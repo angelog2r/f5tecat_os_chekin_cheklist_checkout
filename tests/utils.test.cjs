@@ -22,6 +22,25 @@ test("máscaras de CPF e telefone", () => {
   assert.equal(utils.mascaraTelefone("5133334444"), "(51) 3333-4444");
 });
 
+test("normaliza e valida WhatsApp do cliente", () => {
+  assert.equal(utils.normalizarWhatsapp("(51) 99999-1234"), "5551999991234");
+  assert.equal(utils.normalizarWhatsapp("+55 51 99999-1234"), "5551999991234");
+  assert.equal(utils.normalizarWhatsapp("5133334444"), "555133334444");
+  assert.equal(utils.whatsappValido("(51) 99999-1234"), true);
+  assert.equal(utils.whatsappValido("5133334444"), true);
+  assert.equal(utils.whatsappValido("123"), false);
+  assert.equal(utils.whatsappValido(""), false);
+});
+
+test("horário comercial aceita somente 9h às 17h", () => {
+  assert.equal(utils.horarioComercialValido("2026-11-30T09:00"), true);
+  assert.equal(utils.horarioComercialValido("2026-11-30T17:00"), true);
+  assert.equal(utils.horarioComercialValido("2026-11-30T08:59"), false);
+  assert.equal(utils.horarioComercialValido("2026-11-30T17:01"), false);
+  assert.equal(utils.horarioComercialValido(""), false);
+  assert.equal(utils.horarioComercialValido("30/11/2026 10:00"), false);
+});
+
 test("calcularPagamento aplica taxa somente no cartão", () => {
   const cartao = utils.calcularPagamento({ total: 1000, forma: "Cartão de Crédito", parcelas: 2, taxaTexto: "10,5" });
   assert.equal(cartao.taxaValida, true);

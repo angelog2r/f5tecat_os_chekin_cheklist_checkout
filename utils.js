@@ -1,5 +1,5 @@
 /* ================= UTILITÁRIOS PUROS ================= */
-/* Funciones sem DOM: reutilizadas no app e nos testes Node.     */
+/* Funções sem DOM: reutilizadas no app e nos testes Node.     */
 (function (root, factory) {
   "use strict";
   const api = factory();
@@ -8,12 +8,22 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  // ================= ESCAPE HTML =================
+  // Não escapamos "/" porque:
+  //   - em innerHTML, "/" é inofensivo;
+  //   - em URLs, seria transformado em "&#47;&#47;" e ficaria ilegível.
+  // Só seria necessário escapar "/" se o valor fosse interpolado dentro
+  // de um <script> inline — o que não é o caso aqui.
   const HTML_ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
   function escapeHTML(valor) {
     return String(valor == null ? "" : valor).replace(/[&<>"']/g, ch => HTML_ENTITIES[ch]);
   }
 
+  // ================= SHA-256 =================
+  // Browser: usa `crypto.subtle` (assíncrono, exige HTTPS ou localhost).
+  // Node (testes): cai para `require("crypto")`.
+  // Se nenhum estiver disponível, lança erro — cabe ao chamador tratar.
   async function sha256(texto) {
     const cripto = globalThis.crypto || globalThis.msCrypto;
     if (cripto && cripto.subtle && cripto.subtle.digest) {
@@ -27,6 +37,9 @@
     throw new Error("SHA-256 não disponível neste ambiente");
   }
 
+  // ================= CPF =================
+  // Validação matemática dos dois dígitos verificadores.
+  // Rejeita também sequências repetidas (111.111.111-11, etc.).
   function validarCPF(valor) {
     const cpf = String(valor || "").replace(/\D/g, "");
     if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -42,6 +55,7 @@
     return d2 === Number(cpf[10]);
   }
 
+  // Máscara de CPF: 000.000.000-00. Trunca em 11 dígitos e ignora o resto.
   function mascaraCPF(valor) {
     const d = String(valor || "").replace(/\D/g, "").slice(0, 11);
     return d
@@ -50,8 +64,18 @@
       .replace(/\.(\d{3})(\d)/, ".$1-$2");
   }
 
+  // ================= TELEFONE =================
+  // Máscara de telefone brasileiro: (DDD) 99999-9999 ou (DDD) 9999-9999.
+  //
+  // Comportamento com DDI:
+  //   - 10 ou 11 dígitos → tratado como DDD + número (não mexe)
+  //   - 12 ou 13 dígitos começando com "55" → remove o DDI "55" antes
+  //     de formatar. O DDD "55" (Santa Maria/RS) tem 10 ou 11 dígitos,
+  //     então não é afetado por essa regra.
   function mascaraTelefone(valor) {
-    const d = String(valor || "").replace(/\D/g, "").slice(0, 13);
+    let d = String(valor || "").replace(/\D/g, "");
+    if (d.length >= 12 && d.startsWith("55")) d = d.slice(2);
+    d = d.slice(0, 11);
     if (!d) return "";
     if (d.length <= 2) return `(${d}`;
     if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
@@ -59,31 +83,86 @@
     return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   }
 
-  function normalizarTexto(texto) {
-    return String(texto == null ? "" : texto).replace(/\s+/g, " ").trim();
+  // ================= WHATSAPP =================
+  // Converte o telefone do cadastro para o formato aceito pelo wa.me:
+  // 55 + DDD + número, sem "+", espaços ou pontuação.
+  function normalizarWhatsapp(valor) {
+    let d = String(valor || "").replace(/\D/g, "");
+    d = d.replace(/^0+/, "");
+    if ((d.length === 10 || d.length === 11) && !d.startsWith("55")) d = "55" + d;
+    return d;
   }
 
+  // Validação de formato. Não é possível confirmar a existência da conta
+  // WhatsApp sem consultar um serviço externo; aqui verificamos DDI, DDD e
+  // quantidade de dígitos para evitar abrir uma conversa inválida.
+  function whatsappValido(valor) {
+    const numero = normalizarWhatsapp(valor);
+    if (!/^55\d{10,11}$/.test(numero)) return false;
+    const ddd = Number(numero.slice(2, 4));
+    return ddd >= 11 && ddd <= 99;
+  }
+
+  // ================= HORÁRIO COMERCIAL =================
+  // Recebe uma data/hora local no formato `YYYY-MM-DDTHH:MM`.
+  // O atendimento da F5TEC é somente das 9h às 17h.
+  function horarioComercialValido(valor) {
+    const m = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})$/.exec(String(valor || ""));
+    if (!m) return false;
+    const minutos = Number(m[1]) * 60 + Number(m[2]);
+    return minutos >= 9 * 60 && minutos <= 17 * 60;
+  }
+
+  // ================= TEXTO =================
+  // Normaliza para busca: NFD + remove diacríticos + colapsa espaços.
+  // "João  da Silva" → "Joao da Silva"
+  function normalizarTexto(texto) {
+    return String(texto == null ? "" : texto)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // ================= PAGAMENTO =================
+  // Calcula total com cartão de crédito (acréscimo por taxa) e valor da parcela.
+  // `taxaTexto` aceita tanto "12,5" (formato BR) quanto "12.5" (formato EN).
+  // Também remove separador de milhar quando presente:
+  //   "1.234,56" → 1234.56
+  //   "12,5"     → 12.5
+  //   "12.5"     → 12.5
+  //   ""         → taxaValida = false (taxa tratada como 0)
   function calcularPagamento(entrada) {
     const e = entrada || {};
     const total = Number(e.total) || 0;
     const forma = e.forma || "";
     const parcelas = Math.max(1, Number(e.parcelas) || 1);
-    const texto = String(e.taxaTexto == null ? "" : e.taxaTexto).trim().replace(",", ".");
+
+    let texto = String(e.taxaTexto == null ? "" : e.taxaTexto).trim();
+    // Heurística: se tem vírgula, o ponto é separador de milhar.
+    // Se não tem vírgula, o ponto (se houver) é decimal.
+    if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
+
     const taxaNumero = Number(texto);
     const taxaValida = texto !== "" && Number.isFinite(taxaNumero) && taxaNumero >= 0;
     const taxa = taxaValida ? taxaNumero : 0;
+
     let totalFinal = total;
     let acrescimo = 0;
     if (forma === "Cartão de Crédito" && taxa > 0) {
       totalFinal = total * (1 + taxa / 100);
       acrescimo = totalFinal - total;
     }
+
     return {
       forma, total, parcelas, taxa, taxaValida, acrescimo, totalFinal,
       valorParcela: totalFinal / parcelas
     };
   }
 
+  // ================= NÚMERO DE OS =================
+  // Gera o próximo número no formato AAAA-NNNN, reiniciando a contagem por ano.
+  // `historico` pode vir de `localStorage` — por isso o `Array.isArray` defensivo.
   function proximoNumeroOS(historico, ano) {
     const anoRef = ano || new Date().getFullYear();
     const lista = Array.isArray(historico) ? historico : [];
@@ -91,12 +170,13 @@
       .map(os => String((os && os.numero) || ""))
       .filter(n => n.startsWith(anoRef + "-"))
       .map(n => parseInt(n.split("-")[1], 10) || 0);
-    const proximo = numeros.length ? Math.max.apply(null, numeros) + 1 : 1;
+    const proximo = numeros.reduce((max, n) => (n > max ? n : max), 0) + 1;
     return `${anoRef}-${String(proximo).padStart(4, "0")}`;
   }
 
   return {
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
+    normalizarWhatsapp, whatsappValido, horarioComercialValido,
     normalizarTexto, calcularPagamento, proximoNumeroOS
   };
 });

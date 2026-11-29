@@ -7,27 +7,29 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
-  <!-- Bibliotecas Externas -->
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-  <!-- Configuração e utilitários (carregados antes do app) -->
-  <script src="./config.js?v=16" defer></script>
-  <script src="./utils.js?v=16" defer></script>
+  <script src="./config.js?v=18" defer></script>
+  <script src="./utils.js?v=18" defer></script>
 
-  <!-- Folha de Estilos -->
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=18">
 </head>
 <body>
 
+<noscript>
+  <div style="padding:24px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;">
+    Este sistema precisa de JavaScript habilitado para funcionar.
+  </div>
+</noscript>
+
 <header>
-  <img class="header-logo" src="./1777128795714.png" alt="Logo F5TEC" onerror="this.style.display='none'">
+  <img class="header-logo" src="./logo-f5tec.png" alt="Logo F5TEC">
   <h1>F5TEC Assistência Técnica</h1>
   <p>Sistema de Gestão de Ordens de Serviço</p>
 </header>
 
 <main class="container">
-  <!-- NAVEGAÇÃO DE ABAS -->
   <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
     <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" aria-selected="true" aria-controls="blocoDadosOS" onclick="alternarModo('cliente')">1. Cadastro</button>
     <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" aria-selected="false" aria-controls="blocoTecnico" onclick="alternarModo('tecnico')">2. Diagnóstico</button>
@@ -36,13 +38,12 @@
     <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" aria-selected="false" aria-controls="blocoHistorico" onclick="alternarModo('historico')">5. Histórico</button>
   </nav>
 
-  <!-- DIALOG DE ACESSO RESTRITO -->
   <dialog id="dialogAcessoProtegido" role="dialog" aria-modal="true">
     <form id="formAcessoProtegido">
       <h2>Acesso Restrito</h2>
       <div class="field">
         <label for="senhaAbas">Digite a senha</label>
-        <input type="password" id="senhaAbas" required autocomplete="current-password">
+        <input type="password" id="senhaAbas" required autocomplete="off">
       </div>
       <p id="erroSenhaAbas" class="hidden text-danger" role="alert">Senha incorreta.</p>
       <div class="dialog-actions">
@@ -52,8 +53,7 @@
     </form>
   </dialog>
 
-  <!-- DIALOG GENÉRICO -->
-  <dialog id="dialogoModal">
+  <dialog id="dialogoModal" aria-labelledby="dialogoTitulo" aria-describedby="dialogoMensagem">
     <form method="dialog">
       <h3 id="dialogoTitulo">Aviso</h3>
       <p id="dialogoMensagem"></p>
@@ -75,7 +75,8 @@
     <small id="diaSemanaRetiradaRascunho" class="field-note" aria-live="polite">Selecione um dia</small>
     <div class="field calendar-time">
       <label for="horarioRetiradaRascunho">Horário *</label>
-      <input type="time" id="horarioRetiradaRascunho">
+      <input type="time" id="horarioRetiradaRascunho" min="09:00" max="17:00">
+      <small class="field-note">⏰ Atendimento de segunda a sábado, das 9h às 17h.</small>
     </div>
     <small id="erroCalendarioRetirada" class="field-note text-danger hidden" role="alert"></small>
     <div class="date-time-actions">
@@ -85,9 +86,8 @@
     </div>
   </dialog>
 
-  <!-- EDITOR DE PDF -->
   <dialog id="dialogoEditarPDF">
-    <form method="dialog" onsubmit="event.preventDefault();">
+    <form>
       <h3 id="editTitulo">Editar OS antes do PDF</h3>
       <div class="edit-scroll">
         <h4>Cliente</h4>
@@ -107,9 +107,9 @@
           <div class="field"><label for="editCor">Cor</label><input type="text" id="editCor"></div>
           <div class="field"><label for="editTipo">Tipo</label><input type="text" id="editTipo"></div>
         </div>
-        <div class="field"><label for="editDefeito">Defeito Relatado (Reclamação)</label><textarea id="editDefeito" style="min-height:50px;"></textarea></div>
-        <div class="field"><label for="editSolucao">Itens Arrumados / Solução</label><textarea id="editSolucao" style="min-height:50px;"></textarea></div>
-        <div class="field"><label for="editObsPDF">Observação extra para o PDF</label><textarea id="editObsPDF" style="min-height:60px;"></textarea></div>
+        <div class="field"><label for="editDefeito">Defeito Relatado (Reclamação)</label><textarea id="editDefeito"></textarea></div>
+        <div class="field"><label for="editSolucao">Itens Arrumados / Solução</label><textarea id="editSolucao"></textarea></div>
+        <div class="field"><label for="editObsPDF">Observação extra para o PDF</label><textarea id="editObsPDF"></textarea></div>
 
         <h4>Pagamento</h4>
         <div class="field">
@@ -167,10 +167,10 @@
       <div class="field">
         <label for="servicoEntrega">Deseja Tele-busca e Entrega? *</label>
         <select id="servicoEntrega" required onchange="atualizarCamposEntrega()"><option value="" selected disabled>Selecione</option><option>Não</option><option>Sim</option></select>
-        <small class="field-note warn">⚠ Frete R$ 1,00/km, cobrado apenas se o reparo não for efetuado.</small>
       </div>
       <div class="field hidden" id="camposEntrega">
-        <label for="enderecoEntrega">Endereço Completo *</label><input type="text" id="enderecoEntrega" placeholder="Rua, N, Bairro, Cidade">
+        <small class="field-note warn">⚠ Frete R$ 1,00/km, cobrado apenas se o reparo não for efetuado.</small>
+        <label for="enderecoEntrega" style="margin-top:8px;">Endereço Completo *</label><input type="text" id="enderecoEntrega" placeholder="Rua, N, Bairro, Cidade">
         <label for="pontoReferencia" style="margin-top:8px;">Ponto de Referência</label><input type="text" id="pontoReferencia" placeholder="Próximo à padaria X">
         <div class="maps-helper">
           <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="btn-maps">📍 Abrir Google Maps</a>
@@ -182,7 +182,7 @@
             <div class="map-step"><span class="map-ico">↩️</span><span>Volte aqui e <strong>cole</strong> o link no campo abaixo.</span></div>
           </div>
         </div>
-        <label for="linkLocalizacao" style="margin-top:8px;">Link da Localização</label><input type="text" id="linkLocalizacao" placeholder="Cole o link do Google Maps">
+        <label for="linkLocalizacao" style="margin-top:8px;">Link da Localização</label><input type="url" id="linkLocalizacao" placeholder="Cole o link do Google Maps">
         <label for="abrirCalendarioRetirada" style="margin-top:8px;">Dia e Horário de Coleta do Aparelho *</label>
         <button type="button" id="abrirCalendarioRetirada" class="date-picker-trigger" aria-haspopup="dialog" aria-controls="dialogoDataHoraRetirada" aria-expanded="false">
           <span id="valorDataHoraRetirada">Selecione data e horário</span><span aria-hidden="true">▦</span>
@@ -213,17 +213,15 @@
       <div class="field"><label for="observacao">Observação Adicional</label><input type="text" id="observacao" placeholder="Avisos importantes"></div>
     </section>
 
-    <!-- ABA 1.2: TRIAGEM -->
-    <section class="card" id="blocoTriagem" role="tabpanel">
+    <section class="card" id="blocoTriagem">
       <h2>Triagem Inicial (Cliente)</h2>
       <div id="perguntasTriagem"></div>
-      <div id="avisoComodatoCliente" class="field-note hidden" style="margin-top:10px;padding:10px;background:#1e3a8a;border:1px solid #3b82f6;border-radius:6px;color:#dbeafe;">
+      <div id="avisoComodatoCliente" class="aviso-info hidden">
         ℹ️ <strong>A assistência entrará em contato</strong> para confirmar a disponibilidade do aparelho reserva.
       </div>
     </section>
 
-    <!-- ABA 1.3: TERMOS -->
-    <section class="card" id="blocoTermos" role="tabpanel">
+    <section class="card" id="blocoTermos">
       <h2>Termos de Serviço e Garantia</h2>
       <div class="terms-box">
         <p style="text-align:center;font-weight:bold;color:#fff;">⚖️ TERMOS DE SERVIÇO E GARANTIA - F5TEC Assistência Técnica &amp; Atualização Tecnológica ⚖️</p>
@@ -252,13 +250,13 @@
         <strong>💡 3.3 Observações Importantes:</strong><br>
         • Após ser aberto para reparo, o aparelho perde qualquer certificação original de proteção ou resistência contra água e poeira.<br>
         • Funcionamento de aplicativos, sistema operacional e limpeza do aparelho não fazem parte da garantia.<br>
-        • A não apresentação deste termo ou da ordem de serviço inválida a garantia.<br>
+        • A não apresentação deste termo ou da ordem de serviço invalida a garantia.<br>
         • Após o acionamento da garantia, a loja terá o prazo legal de até 7 (sete) dias úteis para análise e resolução do caso.<br><br>
 
         <strong>✅ 4 DECLARAÇÃO DE RECEBIMENTO E ACEITE LEGAL</strong><br><br>
         <strong>👉 4.1</strong> Confirmo que li este termo de orçamento, serviço e garantia e fui orientado sobre o seu conteúdo.<br><br>
         <strong>👍</strong> Declaro que recebi o aparelho nas condições descritas, testei o equipamento no ato da entrega e o mesmo saiu em perfeito estado estético e de funcionamento conforme checklist.<br><br>
-        <strong>🆗</strong> O envio/recebimento digital deste documento e o pagamento do serviço ou a retirada do equipamento constituem ACEITE DIGITAL integral, irrevogável e automático de todas as condições e exclusões aqui descritas, substituindo a assinatura física e possuindo total validade legal.
+        <strong>🆗</strong> O envio/recebimento digital deste documento e o pagamento do serviço ou a retirada do equipamento constituem ACEITE DIGITAL integral, irrevogável e automático de todas as condições e exclusões aqui descritas, substituindo a assinatura física e possuindo total validade legal. <strong>Nenhuma assinatura manuscrita é necessária.</strong>
       </div>
       <template id="resumoTermosWhatsapp">
 *RESUMO DOS TERMOS*
@@ -280,18 +278,19 @@
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico">
       <h2>2. Checklist e Diagnóstico de Entrada</h2>
 
-      <div id="areaAgendamentoColeta" class="field hidden" style="background:#27272a;padding:12px;border-radius:8px;border:1px solid var(--warning);">
-        <h3 style="margin-top:0;font-size:0.95rem;color:#fcd34d;">Confirmar Coleta / Entrega</h3>
+      <!-- AGENDAMENTO DA COLETA -->
+      <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
+        <h3>Agendamento da Coleta</h3>
         <div class="laudo-tecnico">
           <strong>Cliente:</strong> <span id="clienteAgendamento">—</span><br>
           <strong>Telefone:</strong> <span id="telefoneAgendamento">—</span><br>
           <strong>Endereço:</strong> <span id="enderecoAgendamento">—</span><br>
           <strong>Referência:</strong> <span id="referenciaAgendamento">—</span><br>
-          <strong>Localização:</strong> <a id="linkAgendamento" class="hidden" target="_blank" rel="noopener">Abrir Maps</a> <span id="linkAgendamentoTexto">—</span><br>
+          <strong>Localização:</strong> <a id="linkAgendamento" class="hidden" target="_blank" rel="noopener noreferrer">Abrir Maps</a> <span id="linkAgendamentoTexto">—</span><br>
           <strong>Horário preferido:</strong> <span id="preferenciaAgendamento">—</span>
         </div>
         <fieldset class="field" id="confirmacaoAgendamentoField">
-          <legend>O horário do cliente está disponível? *</legend>
+          <legend>O horário solicitado pelo cliente está disponível? *</legend>
           <div class="radio-group">
             <label class="radio-pill option-positive"><input type="radio" name="confirmacaoAgendamento" value="Sim" onchange="atualizarCamposAgendamento()"> Sim, confirmar</label>
             <label class="radio-pill option-negative"><input type="radio" name="confirmacaoAgendamento" value="Não" onchange="atualizarCamposAgendamento()"> Não, sugerir outro</label>
@@ -305,10 +304,19 @@
           <input type="datetime-local" id="dataHoraColetaTecnico" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraColetaTecnico" class="field-note hidden" aria-live="polite"></small>
         </div>
+        <div class="field hidden" id="campoConfirmacaoCliente">
+          <label>O cliente confirmou a nova data pelo WhatsApp? *</label>
+          <div class="radio-group">
+            <label class="radio-pill option-positive"><input type="radio" name="clienteConfirmouAgendamento" value="Sim" onchange="atualizarConfirmacaoCliente()"> Sim, confirmado</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="clienteConfirmouAgendamento" value="Aguardando" onchange="atualizarConfirmacaoCliente()"> Aguardando resposta</label>
+            <label class="radio-pill option-negative"><input type="radio" name="clienteConfirmouAgendamento" value="Propor" onchange="atualizarConfirmacaoCliente()"> Propor nova data</label>
+          </div>
+          <button type="button" class="btn-quick" style="margin-top:8px;" onclick="enviarPropostaAgendamento()">📲 Enviar proposta via WhatsApp</button>
+        </div>
       </div>
 
       <div id="areaComodato" class="comodato-area hidden">
-        <h3 style="margin-top:0;font-size:0.95rem;color:#fff;border-bottom:1px solid var(--border);padding-bottom:8px;">Aparelho Reserva (Comodato)</h3>
+        <h3>Aparelho Reserva (Comodato)</h3>
         <div class="field">
           <label>Há disponibilidade? *</label>
           <div class="radio-group">
@@ -323,68 +331,83 @@
           </div>
           <div class="field"><label for="comodatoCor">Cor *</label><input type="text" id="comodatoCor" placeholder="Preto"></div>
           <div class="field"><label for="comodatoObservacao">Estado / Obs. *</label><input type="text" id="comodatoObservacao"></div>
-          <label style="margin-top:8px;">Fotos * (enviadas no WhatsApp)</label>
+          <fieldset class="field">
+            <legend>Fotos * (enviadas no WhatsApp)</legend>
+            <div class="grid-2">
+              <div><label for="comodatoFotoFrente" class="field-sub-label">Frente</label><input type="file" id="comodatoFotoFrente" accept="image/*" capture="environment"></div>
+              <div><label for="comodatoFotoVerso" class="field-sub-label">Verso</label><input type="file" id="comodatoFotoVerso" accept="image/*" capture="environment"></div>
+              <div><label for="comodatoFotoIMEI" class="field-sub-label">IMEI</label><input type="file" id="comodatoFotoIMEI" accept="image/*" capture="environment"></div>
+            </div>
+          </fieldset>
+          <p class="field-note warn"><strong>⚠ Recolher o aparelho no Checkout.</strong></p>
+        </div>
+      </div>
+
+      <!-- AVISO DE BLOQUEIO DA BANCADA -->
+      <div id="avisoAgendamentoPendente" class="aviso-warn hidden">
+        <strong>⏳ Aguardando confirmação do agendamento</strong>
+        <p id="avisoAgendamentoPendenteTexto">Confirme o horário com o cliente antes de iniciar o check-in de bancada.</p>
+      </div>
+
+      <!-- BANCADA — bloqueada enquanto agendamento pendente -->
+      <div id="blocoBancada">
+        <div class="laudo-tecnico" id="tituloAparelhoCliente">
+          <div class="laudo-tecnico-titulo">Aparelho em Bancada</div>
+          <div id="tituloAparelhoConteudo"></div>
+        </div>
+
+        <fieldset class="field" id="fotosEntrada">
+          <legend>Fotos de Entrada * (6 fotos)</legend>
+          <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização. Se o compartilhamento nativo não estiver disponível, serão hospedadas temporariamente em serviço público — evite fotos de documentos.</small>
           <div class="grid-2">
-            <div><label for="comodatoFotoFrente" style="font-size:0.8rem;font-weight:normal;">Frente</label><input type="file" id="comodatoFotoFrente" accept="image/*" capture="environment"></div>
-            <div><label for="comodatoFotoVerso" style="font-size:0.8rem;font-weight:normal;">Verso</label><input type="file" id="comodatoFotoVerso" accept="image/*" capture="environment"></div>
-            <div><label for="comodatoFotoIMEI" style="font-size:0.8rem;font-weight:normal;">IMEI</label><input type="file" id="comodatoFotoIMEI" accept="image/*" capture="environment"></div>
+            <div><label for="fotoEntrada1" class="field-sub-label">Foto 1</label><input type="file" id="fotoEntrada1" accept="image/*" required></div>
+            <div><label for="fotoEntrada2" class="field-sub-label">Foto 2</label><input type="file" id="fotoEntrada2" accept="image/*" required></div>
+            <div><label for="fotoEntrada3" class="field-sub-label">Foto 3</label><input type="file" id="fotoEntrada3" accept="image/*" required></div>
+            <div><label for="fotoEntrada4" class="field-sub-label">Foto 4</label><input type="file" id="fotoEntrada4" accept="image/*" required></div>
+            <div><label for="fotoEntrada5" class="field-sub-label">Foto 5</label><input type="file" id="fotoEntrada5" accept="image/*" required></div>
+            <div><label for="fotoEntrada6" class="field-sub-label">Foto 6</label><input type="file" id="fotoEntrada6" accept="image/*" required></div>
           </div>
-          <p style="color:#fcd34d;font-size:0.8rem;margin-top:10px;font-weight:bold;">⚠ Recolher o aparelho no Checkout.</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="fotosApp">Fotos Registradas no App?</label>
+          <select id="fotosApp">
+            <option value="" selected disabled>Selecione</option>
+            <option>Sim (Fotos inseridas na OS)</option>
+            <option>Pendente</option>
+          </select>
         </div>
-      </div>
 
-      <div class="laudo-tecnico" id="tituloAparelhoCliente" style="margin-top:16px;">
-        <div style="font-size:0.78rem;text-transform:uppercase;color:#93c5fd;font-weight:700;">Aparelho em Bancada</div>
-        <div id="tituloAparelhoConteudo" style="margin-top:4px;"></div>
-      </div>
-
-      <div class="field" id="fotosEntrada" style="margin-top:16px;">
-        <label>Fotos de Entrada * (6 fotos)</label>
-        <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização. Se o compartilhamento nativo não estiver disponível, serão hospedadas temporariamente em serviço público — evite fotos de documentos.</small>
-        <div class="grid-2">
-          <div><label for="fotoEntrada1">Foto 1</label><input type="file" id="fotoEntrada1" accept="image/*" required></div>
-          <div><label for="fotoEntrada2">Foto 2</label><input type="file" id="fotoEntrada2" accept="image/*" required></div>
-          <div><label for="fotoEntrada3">Foto 3</label><input type="file" id="fotoEntrada3" accept="image/*" required></div>
-          <div><label for="fotoEntrada4">Foto 4</label><input type="file" id="fotoEntrada4" accept="image/*" required></div>
-          <div><label for="fotoEntrada5">Foto 5</label><input type="file" id="fotoEntrada5" accept="image/*" required></div>
-          <div><label for="fotoEntrada6">Foto 6</label><input type="file" id="fotoEntrada6" accept="image/*" required></div>
+        <div id="areaChecklistTecnico">
+          <button type="button" class="btn-quick ok" onclick="marcarTodosOK('hw')">Marcar Todos "OK"</button>
+          <button type="button" class="btn-quick" onclick="marcarTodosNaoTestados('hw')">Aparelho Não Liga (Não Testado)</button>
+          <div id="listaHardware"></div>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="fotosApp">Fotos Registradas no App?</label>
-        <select id="fotosApp"><option>Sim (Fotos inseridas na OS)</option><option>Pendente</option></select>
-      </div>
-
-      <div id="areaChecklistTecnico">
-        <button type="button" class="btn-Quick ok" onclick="marcarTodosOK('hw'); atualizarEstadoEnvio();">Marcar Todos "OK"</button>
-        <button type="button" class="btn-Quick" onclick="marcarTodosNaoTestados('hw'); atualizarEstadoEnvio();">Aparelho Não Liga (Não Testado)</button>
-        <div id="listaHardware"></div>
-      </div>
-
-      <div id="areaDiagnostico" class="hidden" style="margin-top:20px;">
-        <h2 style="border-top:1px solid var(--border);padding-top:14px;color:#fff;">Laudo Preliminar</h2>
-        <div id="conteudoDiagnostico"></div>
-      </div>
-
-      <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
-        <h2 style="border-top:1px solid var(--border);padding-top:14px;color:#fff;">Pré-orçamento anexo ao diagnóstico</h2>
-        <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
-        <div class="field" style="margin-top:12px;">
-          <label for="preOrcamentoObs">Observações do técnico (opcional)</label>
-          <textarea id="preOrcamentoObs" rows="2" placeholder="Ex.: priorizar troca de tela; bateria pode aguardar"></textarea>
+        <div id="areaDiagnostico" class="hidden" style="margin-top:20px;">
+          <h2 class="section-title">Laudo Preliminar</h2>
+          <div id="conteudoDiagnostico"></div>
         </div>
-        <button type="button" class="btn-Quick" style="margin-top:8px;" onclick="alternarModo('os', true)">Ajustar valores na aba 3 →</button>
-      </div>
 
-      <fieldset class="field" id="statusReparoField" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
-        <legend>Resultado do Diagnóstico *</legend>
-        <div class="radio-group">
-          <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado" onchange="atualizarStatusReparo()"> Aprovado</label>
-          <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado" onchange="atualizarStatusReparo()"> Reprovado</label>
-          <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente" onchange="atualizarStatusReparo()"> Pendente</label>
+        <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
+          <h2 class="section-title">Pré-orçamento anexo ao diagnóstico</h2>
+          <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
+          <div class="field" style="margin-top:12px;">
+            <label for="preOrcamentoObs">Observações do técnico (opcional)</label>
+            <textarea id="preOrcamentoObs" rows="2" placeholder="Ex.: priorizar troca de tela; bateria pode aguardar"></textarea>
+          </div>
+          <button type="button" class="btn-quick" style="margin-top:8px;" onclick="alternarModo('os', true)">Ajustar valores na aba 3 →</button>
         </div>
-      </fieldset>
+
+        <fieldset class="field" id="statusReparoField" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
+          <legend>Resultado do Diagnóstico *</legend>
+          <div class="radio-group">
+            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado" onchange="atualizarStatusReparo()"> Aprovado</label>
+            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado" onchange="atualizarStatusReparo()"> Reprovado</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente" onchange="atualizarStatusReparo()"> Pendente</label>
+          </div>
+        </fieldset>
+      </div>
     </section>
 
     <!-- ABA 3: ORÇAMENTO -->
@@ -401,17 +424,17 @@
         <div class="field"><label for="categoriaRegistro">Categoria</label>
           <select id="categoriaRegistro"><option>Peça</option><option>Serviço</option></select>
         </div>
-        <div class="field"><label for="quantidadeRegistro">Qtd.</label><input type="text" id="quantidadeRegistro" inputmode="numeric" pattern="[0-9]+" value="1" maxlength="6"></div>
+        <div class="field"><label for="quantidadeRegistro">Qtd.</label><input type="number" id="quantidadeRegistro" min="1" step="1" value="1"></div>
         <div class="field registro-descricao"><label for="descricaoRegistro">Descrição</label><input type="text" id="descricaoRegistro" placeholder="Troca de tela"></div>
         <div class="field"><label for="valorRegistro">Valor Unitário</label><input type="text" id="valorRegistro" inputmode="decimal" placeholder="0,00"></div>
         <div class="field"><label>&nbsp;</label><button type="button" class="btn-adicionar" onclick="adicionarRegistroOS()">Adicionar</button></div>
       </div>
 
-      <div class="field hidden" id="blocoTaxasReprovado" style="margin-top:10px;background:#27272a;padding:12px;border-radius:6px;">
+      <div class="field surface-box hidden" id="blocoTaxasReprovado" style="margin-top:10px;">
         <label>Taxas (somente em caso de reprovação)</label>
         <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkTaxaDeslocamento" onchange="toggleTaxaDeslocamento()"><span>Taxa de Deslocamento (R$ 1,00/km)</span></label>
         <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
-          <label for="inputDistancia" style="font-size:0.8rem;">Distância (km)</label>
+          <label for="inputDistancia" class="field-sub-label">Distância (km)</label>
           <input type="number" id="inputDistancia" value="1" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
         </div>
         <label class="checkbox-row"><input type="checkbox" id="chkTaxaDiagnostico" onchange="adicionarTaxaDiagnostico()"><span>Taxa de Diagnóstico (R$ 50,00)</span></label>
@@ -441,7 +464,7 @@
         <select id="precisaTroco" onchange="toggleTroco()"><option>Não</option><option>Sim</option></select>
         <div class="field hidden" id="campoValorTroco" style="margin-top:8px;"><label for="valorTroco">Troco para quanto?</label><input type="text" id="valorTroco" inputmode="decimal" placeholder="100,00"></div>
       </div>
-      <div id="avisoPix" class="field-note hidden" style="margin-top:10px;background:#1e3a8a;border:1px solid #3b82f6;padding:12px;border-radius:6px;color:#dbeafe;">🔑 <strong>PIX:</strong> +55 51 99737 1944</div>
+      <div id="avisoPix" class="aviso-info hidden">🔑 <strong>PIX:</strong> +55 51 99737 1944</div>
 
       <div class="resumo-registros">
         <div><span>Forma</span><strong id="resumoFormaPagamento">—</strong></div>
@@ -452,46 +475,64 @@
       </div>
       <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
         <button type="button" class="btn-action" id="btnAprovarFinanceiro" onclick="aprovarFinanceiro()" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
-        <small class="field-note" style="text-align:center;margin-top:8px;">Checkout só libera após aprovação.</small>
+        <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
       </div>
     </section>
 
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout">
       <h2>4. Checkout de Saída</h2>
-      <div class="laudo-tecnico"><strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Recolha o reserva se aplicável.</div>
-      <div id="areaRecolherComodato" class="field hidden" style="background:#450a0a;border:1px solid #7f1d1d;padding:12px;border-radius:8px;margin-bottom:16px;">
-        <strong style="color:#fca5a5;">⚠️ Recolhimento de Comodato</strong>
-        <label class="checkbox-row" style="margin-top:8px;"><input type="checkbox" id="chkComodatoRecolhido" required><span>Aparelho reserva recolhido em perfeito estado.</span></label>
-      </div>
-      <div class="field" id="fotosSaida">
-        <label>Fotos de Saída * (7 fotos)</label>
+      <div class="laudo-tecnico"><strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.</div>
+
+      <fieldset class="field" id="fotosSaida">
+        <legend>Fotos de Saída * (7 fotos)</legend>
         <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização. Se o compartilhamento nativo não estiver disponível, serão hospedadas temporariamente em serviço público — evite fotos de documentos.</small>
         <div class="grid-2">
-          <div><label for="fotoSaida1">Foto 1</label><input type="file" id="fotoSaida1" accept="image/*" required></div>
-          <div><label for="fotoSaida2">Foto 2</label><input type="file" id="fotoSaida2" accept="image/*" required></div>
-          <div><label for="fotoSaida3">Foto 3</label><input type="file" id="fotoSaida3" accept="image/*" required></div>
-          <div><label for="fotoSaida4">Foto 4</label><input type="file" id="fotoSaida4" accept="image/*" required></div>
-          <div><label for="fotoSaida5">Foto 5</label><input type="file" id="fotoSaida5" accept="image/*" required></div>
-          <div><label for="fotoSaida6">Foto 6</label><input type="file" id="fotoSaida6" accept="image/*" required></div>
-          <div><label for="fotoSaida7">Foto 7 (IMEI)</label><input type="file" id="fotoSaida7" accept="image/*" required></div>
+          <div><label for="fotoSaida1" class="field-sub-label">Foto 1</label><input type="file" id="fotoSaida1" accept="image/*" required></div>
+          <div><label for="fotoSaida2" class="field-sub-label">Foto 2</label><input type="file" id="fotoSaida2" accept="image/*" required></div>
+          <div><label for="fotoSaida3" class="field-sub-label">Foto 3</label><input type="file" id="fotoSaida3" accept="image/*" required></div>
+          <div><label for="fotoSaida4" class="field-sub-label">Foto 4</label><input type="file" id="fotoSaida4" accept="image/*" required></div>
+          <div><label for="fotoSaida5" class="field-sub-label">Foto 5</label><input type="file" id="fotoSaida5" accept="image/*" required></div>
+          <div><label for="fotoSaida6" class="field-sub-label">Foto 6</label><input type="file" id="fotoSaida6" accept="image/*" required></div>
+          <div><label for="fotoSaida7" class="field-sub-label">Foto 7 (IMEI)</label><input type="file" id="fotoSaida7" accept="image/*" required></div>
         </div>
-      </div>
+      </fieldset>
       <div id="areaChecklistSaida">
-        <button type="button" class="btn-Quick ok" onclick="marcarTodosOK('out'); atualizarEstadoEnvio();">Marcar Todos "OK"</button>
+        <button type="button" class="btn-quick ok" onclick="marcarTodosOK('out')">Marcar Todos "OK"</button>
         <div id="listaHardwareSaida"></div>
       </div>
+
+      <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);">
+        <small class="field-note" style="color:var(--alert-success-text);">✅ Checklist completo! Envie o laudo e o pagamento ao cliente antes de agendar a entrega.</small>
+        <button type="button" class="btn-quick ok" style="width:100%;margin-top:8px;" onclick="enviarLaudoSaidaAntecipado()">📱 Enviar Laudo e Pagamento ao Cliente</button>
+      </div>
+
       <div class="field" style="margin-top:16px;">
         <label for="tipoEntregaFinal">Como o cliente vai receber? *</label>
-        <select id="tipoEntregaFinal" onchange="atualizarCamposEntregaFinal()">
+        <select id="tipoEntregaFinal" onchange="atualizarCamposEntregaFinal()" required>
           <option value="">Selecione</option><option>Retirada na loja</option><option>Tele-busca e Entrega</option>
         </select>
+        <small class="field-note warn" style="margin-top:6px;">⚠ Atenção: confirme o agendamento da ENTREGA (ou retirada) com o cliente antes de finalizar.</small>
       </div>
       <div id="camposEntregaFinal" class="hidden">
         <label class="checkbox-row" style="margin-bottom:12px;"><input type="checkbox" id="chkMesmoEndereco" onchange="copiarEnderecoColeta()"><span>Usar o mesmo endereço da coleta</span></label>
         <div class="field"><label for="enderecoEntregaFinal">Endereço de Entrega *</label><input type="text" id="enderecoEntregaFinal" placeholder="Rua, N, Bairro, Cidade"></div>
-        <div class="field"><label for="dataHoraAgendamento">Data e Horário *</label><input type="text" id="dataHoraAgendamento" placeholder="Segunda, às 14h"></div>
+        <div class="field">
+          <label for="abrirCalendarioAgendamento">Data e Horário *</label>
+          <button type="button" id="abrirCalendarioAgendamento" class="date-picker-trigger" aria-haspopup="dialog" aria-controls="dialogoDataHoraRetirada" aria-expanded="false">
+            <span id="valorDataHoraAgendamento">Selecione data e horário</span><span aria-hidden="true">▦</span>
+          </button>
+          <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
+          <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
+        </div>
       </div>
+
+      <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
+        <legend>✅ Checklist de Finalização *</legend>
+        <label class="checkbox-row"><input type="checkbox" id="chkAparelhoTestado" required><span>Aparelho do cliente testado e funcionando plenamente.</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Pagamento recebido ou combinado com o cliente.</span></label>
+        <label class="checkbox-row hidden" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido" required><span>Aparelho comodato recolhido em perfeito estado.</span></label>
+      </fieldset>
     </section>
 
     <!-- ABA 5: HISTÓRICO -->
@@ -510,7 +551,6 @@
       </div>
     </section>
 
-    <!-- BOTÃO DE ENVIO -->
     <button type="submit" class="btn-submit">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg>
       <span id="textoBotaoEnvio" aria-live="polite">Enviar para WhatsApp</span>
@@ -520,6 +560,6 @@
   <button type="button" class="btn-novo" onclick="resetarAtendimento()">🔄 Novo Atendimento</button>
 </main>
 
-<script src="./script.js?v=16" defer></script>
+<script src="./script.js?v=19" defer></script>
 </body>
 </html>
