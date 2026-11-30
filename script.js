@@ -1,3 +1,4 @@
+/* ===== INÍCIO: script.js — Parte 1/2 ===== */
 // ================= GUARD DE CARREGAMENTO =================
 if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
   document.body.innerHTML = '<p style="padding:24px;color:#fca5a5;font-family:sans-serif;">Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.</p>';
@@ -24,6 +25,20 @@ const obterResumoTermos = () => {
   if (!tpl) return "";
   return tpl.content.textContent.split("\n").map(l => l.trim()).filter(Boolean).join("\n");
 };
+function obterTermosCompletos() {
+  const box = document.querySelector(".terms-box");
+  if (!box) return "";
+  return box.innerText.trim();
+}
+function primeiroNomeCliente() {
+  const nomeCompleto = document.getElementById("cliente").value.trim();
+  return nomeCompleto.split(/\s+/)[0] || "cliente";
+}
+function modeloAparelho() {
+  const m = document.getElementById("marca").value.trim();
+  const mo = document.getElementById("modelo").value.trim();
+  return `${m} ${mo}`.trim() || "aparelho";
+}
 
 let modoAtual = "cliente", abasProtegidasDesbloqueadas = false, modoProtegidoPendente = null;
 let ultimoFocoAntesDialog = null, sequenciaPadrao = [], validacaoIniciada = false;
@@ -35,6 +50,9 @@ const ajustesChecklist = {};
 let moDispensada = false;
 let enviando = false;
 let consentimentoFotosPublicas = false, salvandoRascunhoId = null, carregandoRascunho = false, debounceBuscaId = null;
+
+// NOVO: backup dos itens do pré-orçamento quando o técnico marca "Reprovado"
+let backupRegistrosReprovado = null;
 
 const TAXAS_PARCELAMENTO = CFG.taxasParcelamento;
 const itensTriagem = [
@@ -65,6 +83,12 @@ const fmtPct = v => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigi
 const fmtData = iso => { try { return new Date(iso).toLocaleString("pt-BR"); } catch { return iso || ""; } };
 const totalCat = cat => registrosOS.filter(r => r.categoria === cat).reduce((t,r) => t + (r.quantidade * r.valor), 0);
 const radioValor = n => { const el = document.querySelector(`input[name="${n}"]:checked`); return el ? el.value : "Não informado"; };
+
+// NOVO: helpers do modo Reprovação
+function ehOrcamentoReprovado() { return radioValor("statusReparo") === "Reprovado"; }
+function ehTaxa(r) {
+  return r.id === "taxa_Taxa de Deslocamento" || r.id === "taxa_Taxa de Diagnóstico";
+}
 
 function obterDiaSemanaLocal(valor) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}$/.exec(valor);
@@ -114,7 +138,7 @@ async function confirmarAcao(msg, titulo, ok, cancel) {
   return r === "ok";
 }
 
-// ================= WHATSAPP DO CLIENTE (validado) =================
+// ================= WHATSAPP DO CLIENTE =================
 function getWhatsappCliente() {
   const raw = document.getElementById("telefone")?.value || "";
   let d = raw.replace(/\D/g, "");
@@ -142,7 +166,31 @@ function atualizarCamposComodato() {
   }
 }
 
+function atualizarAreaComodatoDevolucao() {
+  const area = document.getElementById("areaComodatoDevolucao");
+  if (!area) return;
+  const solicitado = radioValor("comodato").startsWith("Sim");
+  const disponivel = radioValor("disponibilidadeComodato") === "Sim";
+  const mostrar = solicitado && disponivel && modoAtual === "checkout";
+  area.classList.toggle("hidden", !mostrar);
+  if (!mostrar) return;
+  const info = document.getElementById("infoComodatoDevolucao");
+  const marca = document.getElementById("comodatoMarca").value.trim() || "—";
+  const modelo = document.getElementById("comodatoModelo").value.trim() || "—";
+  const cor = document.getElementById("comodatoCor").value.trim();
+  const obs = document.getElementById("comodatoObservacao").value.trim();
+  info.innerHTML = `
+    <div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div>
+    <div><strong>Estado na entrega do comodato:</strong> ${esc(obs || "—")}</div>
+  `;
+  ["comodatoEstadoDevolucao","comodatoObsDevolucao","comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.required = mostrar;
+  });
+}
+
 function atualizarStatusReparo() {
+  const btnAjustar = Array.from(document.querySelectorAll("button")).find(b => b.textContent.includes("Ajustar valores na aba 3"));
+  if (btnAjustar) btnAjustar.classList.toggle("hidden", !preOrcamentoEnviado);
   if (modoAtual !== "tecnico") return;
   const s = radioValor("statusReparo");
   document.getElementById("btnModoOS").disabled = (s !== "Aprovado" && s !== "Reprovado") || !preOrcamentoEnviado;
@@ -150,17 +198,68 @@ function atualizarStatusReparo() {
   if (s === "Reprovado") {
     document.getElementById("avisoReprovado").classList.remove("hidden");
     blocoTaxas.classList.remove("hidden");
-    const chk = document.getElementById("chkTaxaDiagnostico");
-    if (!chk.checked) { chk.checked = true; adicionarTaxaDiagnostico(); }
+    aplicarModoReprovado();
   } else {
     document.getElementById("avisoReprovado").classList.add("hidden");
     blocoTaxas.classList.add("hidden");
-    const chk = document.getElementById("chkTaxaDiagnostico");
-    if (chk.checked) { chk.checked = false; adicionarTaxaDiagnostico(); }
-    const chkD = document.getElementById("chkTaxaDeslocamento");
-    if (chkD.checked) { chkD.checked = false; toggleTaxaDeslocamento(); }
+    removerModoReprovado();
   }
   atualizarEstadoEnvio();
+}
+
+// NOVO: aplica o modo Reprovação (remove itens do pré-orçamento, adiciona taxas automáticas)
+function aplicarModoReprovado() {
+  const aviso = document.getElementById("avisoReprovadoModo");
+  if (aviso) aviso.classList.remove("hidden");
+
+  // Backup dos itens do pré-orçamento (só uma vez, para preservar edições do técnico)
+  if (!backupRegistrosReprovado) {
+    backupRegistrosReprovado = registrosOS.filter(r => !ehTaxa(r)).map(r => ({ ...r }));
+  }
+
+  // Remove os itens do pré-orçamento (mantém apenas as taxas)
+  registrosOS = registrosOS.filter(r => ehTaxa(r));
+
+  // Adiciona Taxa de Diagnóstico se ainda não existir
+  if (!registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico")) {
+    registrosOS.push({ id: "taxa_Taxa de Diagnóstico", categoria: "Serviço", descricao: "Taxa de Diagnóstico", quantidade: 1, valor: CFG.taxaDiagnostico });
+  }
+  document.getElementById("chkTaxaDiagnostico").checked = true;
+
+  // Adiciona Taxa de Deslocamento (padrão Arroio do Sal = R$ 30)
+  document.getElementById("chkTaxaDeslocamento").checked = true;
+  document.getElementById("chkForaArroioDoSal").checked = false;
+  document.getElementById("campoDistanciaDeslocamento").classList.remove("hidden");
+  atualizarTaxaDeslocamento();
+
+  renderizarRegistrosOS();
+}
+
+// NOVO: remove o modo Reprovação (restaura itens do pré-orçamento)
+function removerModoReprovado() {
+  const aviso = document.getElementById("avisoReprovadoModo");
+  if (aviso) aviso.classList.add("hidden");
+
+  if (!backupRegistrosReprovado) return;
+
+  const backupIds = new Set(backupRegistrosReprovado.map(r => r.id));
+  // Remove taxas e itens que estavam no backup
+  registrosOS = registrosOS.filter(r => !ehTaxa(r) && !backupIds.has(r.id));
+  // Restaura os itens do pré-orçamento (preserva itens novos adicionados durante o modo reprovado)
+  registrosOS = [...registrosOS, ...backupRegistrosReprovado];
+  backupRegistrosReprovado = null;
+
+  // Desmarca checkboxes e esconde campos
+  const chkDiag = document.getElementById("chkTaxaDiagnostico");
+  if (chkDiag) chkDiag.checked = false;
+  const chkDesl = document.getElementById("chkTaxaDeslocamento");
+  if (chkDesl) chkDesl.checked = false;
+  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
+  document.getElementById("blocoInputDistancia").classList.add("hidden");
+  const inputDist = document.getElementById("inputDistancia");
+  if (inputDist) inputDist.value = "";
+
+  renderizarRegistrosOS();
 }
 
 function atualizarCamposEntregaFinal() {
@@ -168,21 +267,16 @@ function atualizarCamposEntregaFinal() {
   const isTeleBusca = tipo === "Tele-busca e Entrega";
   const isRetirada = tipo === "Retirada na loja";
   const mostra = isTeleBusca || isRetirada;
-
   document.getElementById("camposEntregaFinal").classList.toggle("hidden", !mostra);
-
   const chkMesmo = document.getElementById("chkMesmoEndereco");
   const enderecoFinal = document.getElementById("enderecoEntregaFinal");
   const linhaMesmo = chkMesmo ? chkMesmo.closest("label") : null;
   const campoEndereco = enderecoFinal ? enderecoFinal.closest(".field") : null;
-
   if (linhaMesmo) linhaMesmo.classList.toggle("hidden", !isTeleBusca);
   if (campoEndereco) campoEndereco.classList.toggle("hidden", !isTeleBusca);
-
   if (enderecoFinal) enderecoFinal.required = isTeleBusca && !chkMesmo.checked;
   const dataHoraAg = document.getElementById("dataHoraAgendamento");
   if (dataHoraAg) dataHoraAg.required = mostra;
-
   atualizarDiaSemanaAgendamento();
   atualizarVisibilidadeChecklistFinalizacao();
   atualizarEstadoEnvio();
@@ -215,6 +309,9 @@ function atualizarConfirmacaoCliente() {
   const campo = document.getElementById("campoConfirmacaoCliente");
   const prop = document.getElementById("servicoEntrega").value === "Sim" && radioValor("confirmacaoAgendamento") === "Não";
   campo.classList.toggle("hidden", !prop);
+  const confirmado = radioValor("clienteConfirmouAgendamento") === "Sim";
+  const btn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.includes("Enviar proposta via WhatsApp"));
+  if (btn) btn.classList.toggle("hidden", confirmado);
   if (prop && radioValor("clienteConfirmouAgendamento") === "Propor") {
     abrirCalendario("coleta");
   }
@@ -249,20 +346,43 @@ function atualizarBloqueioBancada() {
 }
 
 async function enviarPropostaAgendamento() {
+  if (radioValor("clienteConfirmouAgendamento") === "Sim") {
+    await mostrarAlerta("O cliente já confirmou a nova data. Não é necessário reenviar a proposta.", "Já confirmado");
+    return;
+  }
   const novaData = document.getElementById("dataHoraColetaTecnico").value.trim();
   if (!novaData) { await mostrarAlerta("Selecione a nova data primeiro (calendário).", "Faltou a data"); return; }
   if (!horarioComercial(novaData.slice(11, 16))) { await mostrarAlerta("Horário fora do comercial (9h–17h).", "Atenção"); return; }
   const wpp = getWhatsappCliente();
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente. Verifique o cadastro na aba 1.", "Sem WhatsApp"); return; }
-  const nomeCompleto = document.getElementById("cliente").value.trim();
-  const primeiroNome = nomeCompleto.split(/\s+/)[0] || "cliente";
-  const aparelho = `${document.getElementById("marca").value.trim()} ${document.getElementById("modelo").value.trim()}`.trim() || "aparelho";
+  const primeiroNome = primeiroNomeCliente();
+  const aparelho = modeloAparelho();
   const dataFmt = formatarDataHoraLocal(novaData);
-  const msg = `Olá ${primeiroNome}! Sobre a coleta do seu ${aparelho} na F5TEC:\n\n` +
-    `Não conseguimos atender no horário que você pediu.\n` +
+  const msg = `Oi, ${primeiroNome}! Tudo bem? 👋\n\nAqui é da F5TEC, sobre a coleta do seu *${aparelho}*.\n\n` +
+    `Infelizmente não conseguimos atender no horário que você pediu.\n` +
     `Podemos fazer a coleta em: *${dataFmt}*\n\n` +
-    `Esta data e horário ficam bons para você? Responda *SIM* para confirmarmos.\n\n` +
-    `_F5TEC Assistência Técnica_`;
+    `Essa data e horário ficam bons pra você? Responda *SIM* pra gente confirmar.\n\n` +
+    `_Equipe F5TEC_`;
+  abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(msg)}`);
+}
+
+async function enviarConfirmacaoAgendamento() {
+  const tipo = document.getElementById("tipoEntregaFinal").value;
+  if (!tipo) { await mostrarAlerta("Selecione primeiro como o cliente vai receber.", "Tipo pendente"); return; }
+  const dataHora = document.getElementById("dataHoraAgendamento").value.trim();
+  if (!dataHora) { await mostrarAlerta("Selecione a data/horário do agendamento no calendário.", "Data pendente"); return; }
+  const wpp = getWhatsappCliente();
+  if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
+  const primeiroNome = primeiroNomeCliente();
+  const aparelho = modeloAparelho();
+  const dataFmt = formatarDataHoraLocal(dataHora);
+  let msg = `Oi, ${primeiroNome}! Tudo bem? 👋\n\nPassando pra confirmar o agendamento do seu *${aparelho}*.\n\n`;
+  msg += `*Modalidade:* ${tipo}\n`;
+  msg += `*Data e horário:* ${dataFmt}\n`;
+  if (tipo === "Tele-busca e Entrega") {
+    msg += `*Endereço:* ${document.getElementById("enderecoEntregaFinal").value.trim() || "—"}\n`;
+  }
+  msg += `\nPode confirmar pra gente? Responda *SIM* se estiver tudo certo.\n\n_Equipe F5TEC_`;
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(msg)}`);
 }
 
@@ -440,6 +560,7 @@ function renderizarPreOrcamento() {
   const nota = document.createElement("small"); nota.className = "field-note";
   nota.textContent = "Valores informados pelo técnico. Preencha os itens “A definir” antes de enviar.";
   cont.append(total, nota);
+  atualizarStatusReparo();
 }
 function adicionarRegistroOS() {
   const cat = document.getElementById("categoriaRegistro").value;
@@ -470,14 +591,42 @@ function toggleTaxaDeslocamento() {
   document.getElementById("campoDistanciaDeslocamento").classList.toggle("hidden", !chk.checked);
   atualizarTaxaDeslocamento();
 }
+// REESCRITA: agora trata Arroio do Sal (fixo R$ 30) vs. fora (R$ 1/km × 2 ida-e-volta)
 function atualizarTaxaDeslocamento() {
-  const chk = document.getElementById("chkTaxaDeslocamento"), raw = document.getElementById("inputDistancia").value;
-  const dist = Number(raw), id = "taxa_Taxa de Deslocamento";
-  if (!chk.checked || raw === "" || !Number.isFinite(dist) || dist <= 0) { registrosOS = registrosOS.filter(r => r.id !== id); renderizarRegistrosOS(); return; }
-  const valor = dist * CFG.valorKm;
+  const chk = document.getElementById("chkTaxaDeslocamento");
+  const chkFora = document.getElementById("chkForaArroioDoSal");
+  const blocoInput = document.getElementById("blocoInputDistancia");
+  const id = "taxa_Taxa de Deslocamento";
+
+  if (blocoInput) blocoInput.classList.toggle("hidden", !chkFora.checked);
+
+  if (!chk.checked) {
+    registrosOS = registrosOS.filter(r => r.id !== id);
+    renderizarRegistrosOS();
+    return;
+  }
+
+  let valor, descricao;
+  if (chkFora.checked) {
+    const raw = document.getElementById("inputDistancia").value;
+    const dist = Number(raw);
+    if (raw === "" || !Number.isFinite(dist) || dist <= 0) {
+      registrosOS = registrosOS.filter(r => r.id !== id);
+      renderizarRegistrosOS();
+      return;
+    }
+    // Ida e volta: dobra a distância informada
+    valor = dist * 2 * CFG.valorKm;
+    descricao = `Taxa de Deslocamento (${dist} km ida-e-volta)`;
+  } else {
+    // Arroio do Sal: valor fixo de R$ 30
+    valor = CFG.taxaDeslocamentoArroioDoSal;
+    descricao = "Taxa de Deslocamento (Arroio do Sal)";
+  }
+
   const exist = registrosOS.find(r => r.id === id);
-  if (exist) { exist.valor = valor; exist.descricao = `Taxa de Deslocamento (${dist} km)`; }
-  else registrosOS.push({ id, categoria: "Serviço", descricao: `Taxa de Deslocamento (${dist} km)`, quantidade: 1, valor });
+  if (exist) { exist.valor = valor; exist.descricao = descricao; }
+  else registrosOS.push({ id, categoria: "Serviço", descricao, quantidade: 1, valor });
   renderizarRegistrosOS();
 }
 function adicionarTaxaDiagnostico() {
@@ -487,6 +636,8 @@ function adicionarTaxaDiagnostico() {
   renderizarRegistrosOS();
 }
 function sincronizarPecasChecklist() {
+  // NOVO: não sincroniza itens de checklist quando orçamento está Reprovado
+  if (ehOrcamentoReprovado()) return;
   itensHardware.forEach((item, i) => {
     const chave = `hw_${i}`, id = `checklist_${chave}`;
     const comDefeito = radioValor(chave) === "Defeito";
@@ -770,6 +921,8 @@ function atualizarCamposAgendamento() {
 
 // ================= VISIBILIDADE CHECKOUT =================
 function checklistSaidaCompleto() {
+  // NOVO: no modo Reprovado, o checkout é simplificado — não exige fotos nem bancada
+  if (ehOrcamentoReprovado()) return true;
   const fotosOk = fotosSaidaIds.every(id => document.getElementById(id)?.files.length > 0);
   const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
   return fotosOk && bancadaOk;
@@ -778,6 +931,8 @@ function checklistSaidaCompleto() {
 function atualizarVisibilidadeEnviarLaudo() {
   const bloco = document.getElementById("avisoEnviarLaudoSaida");
   if (!bloco) return;
+  // NOVO: no modo Reprovado, não há laudo de saída de manutenção
+  if (ehOrcamentoReprovado()) { bloco.classList.add("hidden"); return; }
   const completo = checklistSaidaCompleto();
   bloco.classList.toggle("hidden", !completo || laudoSaidaEnviado);
   const btn = bloco.querySelector("button");
@@ -793,15 +948,37 @@ function atualizarVisibilidadeChecklistFinalizacao() {
   const completo = checklistSaidaCompleto();
   const valido = completo && tipoOk && agendado;
   bloco.classList.toggle("hidden", !valido);
+  const isReprovado = ehOrcamentoReprovado();
   const chkAp = document.getElementById("chkAparelhoTestado");
   const chkPg = document.getElementById("chkPagamentoRecebido");
   const chkCom = document.getElementById("chkComodatoRecolhido");
-  if (chkAp) chkAp.required = valido;
+  if (chkAp) {
+    const linhaAp = chkAp.closest(".checkbox-row");
+    if (linhaAp) linhaAp.classList.toggle("hidden", isReprovado);
+    chkAp.required = valido && !isReprovado;
+    if (isReprovado) chkAp.checked = false;
+  }
   if (chkPg) chkPg.required = valido;
   if (chkCom) {
     const precisaCom = !document.getElementById("linhaChkComodato")?.classList.contains("hidden");
     chkCom.required = valido && precisaCom;
   }
+}
+
+// NOVO: alterna visibilidade do checkout para o modo Reprovado
+function atualizarModoCheckoutReprovado() {
+  const isReprovado = ehOrcamentoReprovado();
+  const aviso = document.getElementById("avisoCheckoutReprovado");
+  const laudo = document.getElementById("laudoCheckoutNormal");
+  const fotosSaida = document.getElementById("fotosSaida");
+  const areaChecklist = document.getElementById("areaChecklistSaida");
+  const avisoLaudo = document.getElementById("avisoEnviarLaudoSaida");
+
+  if (aviso) aviso.classList.toggle("hidden", !isReprovado);
+  if (laudo) laudo.classList.toggle("hidden", isReprovado);
+  if (fotosSaida) fotosSaida.classList.toggle("hidden", isReprovado);
+  if (areaChecklist) areaChecklist.classList.toggle("hidden", isReprovado);
+  if (avisoLaudo) avisoLaudo.classList.toggle("hidden", isReprovado);
 }
 
 // ================= INDICADORES E DIAGNÓSTICO =================
@@ -1031,20 +1208,24 @@ function atualizarEstadoEnvio() {
       txt.textContent = "Corrija o telefone do cliente (aba 1)";
       return false;
     }
+    const isReprovado = ehOrcamentoReprovado();
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
-    const fotosOk = fotosSaidaIds.every(id => document.getElementById(id).files.length > 0);
-    const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
-    const chkAp = document.getElementById("chkAparelhoTestado")?.checked;
+    atualizarModoCheckoutReprovado();
+    // NOVO: no modo Reprovado, não exige fotos de saída, checklist de bancada nem laudo de saída
+    const fotosOk = isReprovado || fotosSaidaIds.every(id => document.getElementById(id).files.length > 0);
+    const bancadaOk = isReprovado || itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
+    const chkAp = isReprovado || document.getElementById("chkAparelhoTestado")?.checked;
     const chkPg = document.getElementById("chkPagamentoRecebido")?.checked;
     const chkCom = document.getElementById("chkComodatoRecolhido");
     const precisaComodato = !document.getElementById("linhaChkComodato")?.classList.contains("hidden");
     const chkComOk = !precisaComodato || chkCom?.checked;
+    const laudoOk = isReprovado || laudoSaidaEnviado;
     const pend = atualizarIndicadoresPendencia(validacaoIniciada);
-    const pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoSaidaEnviado;
+    const pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoOk;
     btn.classList.toggle("awaiting-completion", !pronto);
     btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = !laudoSaidaEnviado ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída";
+    txt.textContent = !laudoOk ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída";
     return pronto;
   }
   if (modoAtual === "historico") {
@@ -1152,13 +1333,12 @@ document.querySelectorAll('input[name="statusReparo"]').forEach(r => {
   });
 });
 
-// Reabre o calendário de coleta se o usuário clicar em "Propor nova data"
-// mesmo já estando com o radio marcado (o "change" não dispara nesse caso).
 document.querySelectorAll('input[name="clienteConfirmouAgendamento"][value="Propor"]').forEach(el => {
   el.addEventListener("click", () => {
     if (radioValor("confirmacaoAgendamento") === "Não") abrirCalendario("coleta");
   });
 });
+
 // ================= ACESSO PROTEGIDO =================
 const formAcesso = document.getElementById("formAcessoProtegido");
 formAcesso.addEventListener("submit", async e => {
@@ -1191,6 +1371,10 @@ function alternarModo(modo, senhaOk) {
     document.getElementById("dialogAcessoProtegido").showModal(); document.getElementById("senhaAbas").focus();
     return;
   }
+  if (modo === "os" && !preOrcamentoEnviado) {
+    mostrarAlerta("Envie o pré-orçamento ao cliente pela aba 2 antes de acessar o orçamento final.", "Pré-orçamento pendente");
+    return;
+  }
   if (senhaOk) abasProtegidasDesbloqueadas = true;
   if (modo === "cliente") abasProtegidasDesbloqueadas = false;
   modoAtual = modo;
@@ -1217,7 +1401,7 @@ function alternarModo(modo, senhaOk) {
   }
   if (modo === "historico") renderizarHistorico();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
-  if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); }
+  if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarModoCheckoutReprovado(); }
   if (modo !== "cliente" && modo !== "historico") irParaPrimeiraPendencia();
 }
 
@@ -1271,14 +1455,93 @@ function obterFotosEtapaAtual() {
       if (inp?.files) Array.from(inp.files).forEach(f => arr.push(f));
     });
   }
+  if (modoAtual === "checkout" && radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") {
+    ["comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp?.files) Array.from(inp.files).forEach(f => arr.push(f));
+    });
+  }
   return arr;
+}
+/* ===== FIM: script.js — Parte 1/2 ===== */
+/* ===== INÍCIO: script.js — Parte 2/2 ===== */
+
+// =====================================================================
+// ⚠️ CORREÇÃO: substitua as funções "aplicarModoReprovado" e
+// "removerModoReprovado" da Parte 1/2 por estas versões corrigidas.
+// (Evita loop de renderização via early-exit de estado.)
+// =====================================================================
+function aplicarModoReprovado() {
+  const aviso = document.getElementById("avisoReprovadoModo");
+  if (aviso) aviso.classList.remove("hidden");
+
+  // Backup dos itens do pré-orçamento (só uma vez)
+  if (!backupRegistrosReprovado) {
+    backupRegistrosReprovado = registrosOS.filter(r => !ehTaxa(r)).map(r => ({ ...r }));
+  }
+
+  const temNaoTaxa = registrosOS.some(r => !ehTaxa(r));
+  const temDiag = registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico");
+  const temDesl = registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento");
+  const chkDiag = document.getElementById("chkTaxaDiagnostico");
+  const chkDesl = document.getElementById("chkTaxaDeslocamento");
+  // Early-exit: já está tudo pronto (evita loop renderização)
+  if (!temNaoTaxa && temDiag && temDesl && chkDiag.checked && chkDesl.checked) return;
+
+  registrosOS = registrosOS.filter(r => ehTaxa(r));
+  if (!registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico")) {
+    registrosOS.push({ id: "taxa_Taxa de Diagnóstico", categoria: "Serviço", descricao: "Taxa de Diagnóstico", quantidade: 1, valor: CFG.taxaDiagnostico });
+  }
+  if (!registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento")) {
+    registrosOS.push({ id: "taxa_Taxa de Deslocamento", categoria: "Serviço", descricao: "Taxa de Deslocamento (Arroio do Sal)", quantidade: 1, valor: CFG.taxaDeslocamentoArroioDoSal });
+  }
+
+  const desl = registrosOS.find(r => r.id === "taxa_Taxa de Deslocamento");
+  const isFora = desl && /ida-e-volta/.test(desl.descricao);
+
+  chkDiag.checked = true;
+  chkDesl.checked = true;
+  document.getElementById("campoDistanciaDeslocamento").classList.remove("hidden");
+  document.getElementById("chkForaArroioDoSal").checked = Boolean(isFora);
+  document.getElementById("blocoInputDistancia").classList.toggle("hidden", !isFora);
+  const inputDist = document.getElementById("inputDistancia");
+  if (isFora && inputDist) {
+    const m = /\((\d+) km/.exec(desl.descricao);
+    inputDist.value = m ? m[1] : "";
+  }
+
+  renderizarRegistrosOS();
+}
+
+function removerModoReprovado() {
+  const aviso = document.getElementById("avisoReprovadoModo");
+  if (aviso) aviso.classList.add("hidden");
+  if (!backupRegistrosReprovado) return;
+
+  const backupIds = new Set(backupRegistrosReprovado.map(r => r.id));
+  registrosOS = registrosOS.filter(r => !ehTaxa(r) && !backupIds.has(r.id));
+  registrosOS = [...registrosOS, ...backupRegistrosReprovado];
+  backupRegistrosReprovado = null;
+
+  const chkDiag = document.getElementById("chkTaxaDiagnostico");
+  if (chkDiag) chkDiag.checked = false;
+  const chkDesl = document.getElementById("chkTaxaDeslocamento");
+  if (chkDesl) chkDesl.checked = false;
+  const chkFora = document.getElementById("chkForaArroioDoSal");
+  if (chkFora) chkFora.checked = false;
+  const inputDist = document.getElementById("inputDistancia");
+  if (inputDist) inputDist.value = "";
+  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
+  document.getElementById("blocoInputDistancia").classList.add("hidden");
+
+  renderizarRegistrosOS();
 }
 
 // ================= COMPRESSÃO DE URL =================
 const LINK_CAMPOS = [
-  "cliente","telefone","telefoneAdicional","marca","modelo","cor","tipo",
+  "cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo",
   "possuiAcessorios","acessorios","servicoEntrega","enderecoEntrega","pontoReferencia",
-  "linkLocalizacao","dataHoraRetirada","defeito","observacao"
+  "linkLocalizacao","dataHoraRetirada","defeito","observacao","senha"
 ];
 const SEP_CAMPO = "\u001f", SEP_TRIAGEM = "\u001e";
 const VALORES_CURTOS = {
@@ -1541,7 +1804,11 @@ function coletarDadosOS() {
       modelo: document.getElementById("comodatoModelo").value.trim(),
       cor: document.getElementById("comodatoCor").value.trim(),
       observacao: document.getElementById("comodatoObservacao").value.trim(),
-      recolhido: document.getElementById("chkComodatoRecolhido").checked
+      recolhido: document.getElementById("chkComodatoRecolhido").checked,
+      devolucao: {
+        estado: document.getElementById("comodatoEstadoDevolucao")?.value.trim() || "",
+        observacao: document.getElementById("comodatoObsDevolucao")?.value.trim() || ""
+      }
     },
     checkout: {
       tipoEntregaFinal: document.getElementById("tipoEntregaFinal").value,
@@ -1552,6 +1819,8 @@ function coletarDadosOS() {
       laudoSaidaEnviado
     },
     registros: registrosOS.map(r => ({ ...r })),
+    // NOVO: persiste o backup dos itens para permitir restaurar se voltar a Aprovado
+    backupRegistrosReprovado: backupRegistrosReprovado ? backupRegistrosReprovado.map(r => ({ ...r })) : null,
     pagamento: { forma: d.forma, parcelas: d.parcelas, taxa: d.taxa, acrescimo: d.acrescimo, total: d.totalFinal, precisaTroco: d.precisaTroco, valorTroco: d.valorTroco }
   };
 }
@@ -1598,7 +1867,6 @@ function renderizarHistorico() {
 function criarCardOS(os) {
   const c = os.cliente || {}, a = os.aparelho || {}, p = os.pagamento || {}, d = os.diagnostico || {}, co = os.comodato || {}, regs = os.registros || [];
   const card = document.createElement("div"); card.className = "os-card";
-
   const header = document.createElement("div"); header.className = "os-card-header";
   const nb = document.createElement("div");
   const numEl = document.createElement("div"); numEl.className = "os-card-numero"; numEl.textContent = `OS ${os.numero || "—"}`;
@@ -1607,7 +1875,6 @@ function criarCardOS(os) {
   const st = STATUS_OS.find(s => s.key === os.status) || STATUS_OS[0];
   const badge = document.createElement("span"); badge.className = `os-status-badge status-${st.badge}`; badge.textContent = os.status || st.key;
   header.append(nb, badge); card.appendChild(header);
-
   const body = document.createElement("div"); body.className = "os-card-body";
   const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
   const nomeEl = document.createElement("strong"); nomeEl.textContent = c.nome || "—";
@@ -1620,7 +1887,6 @@ function criarCardOS(os) {
     body.appendChild(totEl);
   }
   card.appendChild(body);
-
   const detBtn = document.createElement("button"); detBtn.type = "button"; detBtn.className = "btn-detalhes"; detBtn.textContent = "▼ Ver detalhes";
   const det = document.createElement("div"); det.className = "detalhes-os";
   const addLinha = (label, valor) => {
@@ -1637,17 +1903,55 @@ function criarCardOS(os) {
   if (co.solicitado) addLinha("Comodato", `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`);
   detBtn.onclick = () => { det.classList.toggle("aberto"); detBtn.textContent = det.classList.contains("aberto") ? "▲ Ocultar" : "▼ Ver detalhes"; };
   card.append(detBtn, det);
-
   const sel = document.createElement("select"); sel.className = "status-select";
   STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = s.key; if (s.key === os.status) o.selected = true; sel.appendChild(o); });
   sel.onchange = () => alterarStatusOS(os.numero, sel.value); card.appendChild(sel);
-
   const actions = document.createElement("div"); actions.className = "os-card-actions";
   const be = document.createElement("button"); be.className = "btn-os-edit"; be.textContent = "✏️ Editar"; be.onclick = () => carregarOSNoFormulario(os.numero); actions.appendChild(be);
   const bp = document.createElement("button"); bp.className = "btn-os-pdf"; bp.textContent = "📄 PDF"; bp.disabled = os.status !== "Concluído"; bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF"; bp.onclick = () => abrirMenuPDF(os.numero); actions.appendChild(bp);
   const bd = document.createElement("button"); bd.className = "btn-os-delete"; bd.textContent = "🗑️ Excluir"; bd.onclick = () => excluirOS(os.numero); actions.appendChild(bd);
   card.appendChild(actions);
   return card;
+}
+
+// ================= CPF / SAUDAÇÕES =================
+function obterCpfCliente() {
+  const formCpf = document.getElementById("cpf").value.trim();
+  if (formCpf) return formCpf;
+  if (osSessaoNumero) {
+    const os = getHistorico().find(o => o.numero === osSessaoNumero);
+    if (os?.cliente?.cpf) return os.cliente.cpf;
+  }
+  return "—";
+}
+function saudacaoTecnico() {
+  return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\n` +
+    `Aqui é da F5TEC. Seu *${modeloAparelho()}* chegou na nossa bancada e já fizemos o check-in completo e o diagnóstico técnico.\n` +
+    `Vou te explicar direitinho o que a gente encontrou 👇`;
+}
+function saudacaoOrcamento() {
+  return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
+    `O orçamento final do seu *${modeloAparelho()}* está pronto! 🎯\n` +
+    `Preparei ele com base nos itens que você autorizou e na forma de pagamento que a gente combinou.\n` +
+    `Dá uma olhada e confirma pra gente seguir com o reparo 👇`;
+}
+// NOVO: saudação para o cenário de reprovação
+function saudacaoReprovacao() {
+  return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
+    `Sobre o seu *${modeloAparelho()}*: fizemos toda a análise técnica e, como o orçamento de manutenção não foi autorizado, seguem abaixo as taxas referentes à avaliação.\n` +
+    `Vou deixar o comprovante e a forma de pagamento 👇`;
+}
+function saudacaoLaudoSaida() {
+  return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
+    `Boas notícias: seu *${modeloAparelho()}* está PRONTO! ✅\n\n` +
+    `Passamos por todo o checklist de saída, testamos cada função e está tudo funcionando perfeitamente.\n` +
+    `Segue o laudo completo abaixo 👇`;
+}
+function saudacaoCheckoutFinal() {
+  return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
+    `Seu atendimento na F5TEC foi concluído com sucesso! ✅\n\n` +
+    `Preparamos abaixo um resumo completo de tudo que rolou no seu atendimento, pra você guardar.\n` +
+    `Obrigado pela confiança! 🙏`;
 }
 
 // ================= MENSAGENS WHATSAPP =================
@@ -1657,7 +1961,7 @@ function obterSugestaoAgendamento() {
   return normalizarDataCalendario(document.getElementById("dataHoraColetaTecnico").value);
 }
 function secaoCliente() {
-  return `*1. CLIENTE*\n- Nome: *${document.getElementById("cliente").value || "—"}*\n- CPF: *${document.getElementById("cpf").value || "—"}*\n- Telefone: *${document.getElementById("telefone").value || "—"}*${document.getElementById("telefoneAdicional").value ? `\n- Tel. adicional: *${document.getElementById("telefoneAdicional").value}*` : ""}`;
+  return `*1. CLIENTE*\n- Nome: *${document.getElementById("cliente").value || "—"}*\n- CPF: *${obterCpfCliente()}*\n- Telefone: *${document.getElementById("telefone").value || "—"}*${document.getElementById("telefoneAdicional").value ? `\n- Tel. adicional: *${document.getElementById("telefoneAdicional").value}*` : ""}`;
 }
 function secaoAparelho() {
   const acc = document.getElementById("possuiAcessorios").value;
@@ -1700,6 +2004,7 @@ function obterSolucaoRecomendada() {
 function secaoPreOrcamento() {
   if (!registrosOS.length) return "";
   let r = "*PRÉ-ORÇAMENTO (ESTIMATIVA — NÃO É VALOR FINAL)*\n";
+  r += "Baseado em todos os defeitos que encontramos no diagnóstico, essa é a lista de peças e serviços necessários 👇\n";
   ["Peça","Serviço"].forEach(cat => {
     const regs = registrosOS.filter(x => x.categoria === cat);
     if (!regs.length) return;
@@ -1708,6 +2013,18 @@ function secaoPreOrcamento() {
   });
   r += `\n*TOTAL ESTIMADO: ${fmtMoeda(totalCat("Peça") + totalCat("Serviço"))}*`;
   r += "\n\nEste é um pré-orçamento. O valor final depende dos itens que você autorizar e da forma de pagamento escolhida.";
+  return r;
+}
+// NOVO: seção com o comprovante de taxas (para o cenário de reprovação)
+function secaoTaxasReprovado() {
+  const taxas = registrosOS.filter(ehTaxa);
+  if (!taxas.length) return "";
+  let r = "*COMPROVANTE DE TAXAS*\n";
+  taxas.forEach(t => {
+    r += `• ${t.descricao}: ${fmtMoeda(t.quantidade * t.valor)}\n`;
+  });
+  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
+  r += `\n*TOTAL A PAGAR: ${fmtMoeda(total)}*`;
   return r;
 }
 function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
@@ -1719,8 +2036,8 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
   const arrumar = obterSolucaoRecomendada();
   const total = d.ok.length + d.defeitos.length + d.naoTestados.length;
 
-  let r = tipo === "saida" ? "*LAUDO TÉCNICO DE ENTREGA — F5TEC*\n" : "*LAUDO TÉCNICO DE DIAGNÓSTICO — F5TEC*\n";
-  r += "─────────────────────────────\n\n";
+  let r = tipo === "saida" ? "*🔍 LAUDO TÉCNICO DE ENTREGA*" : "*🔍 LAUDO TÉCNICO DE DIAGNÓSTICO*";
+  r += "\n─────────────────────────────\n\n";
   r += `*Aparelho:* *${marca} ${modelo}${cor ? ` (${cor})` : ""}*\n`;
   r += `*OS / Protocolo:* *${numeroOS || "—"}*\n`;
   r += `*Reclamação:* *${defeito || "—"}*\n\n`;
@@ -1764,15 +2081,12 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
     } else {
       const pre = secaoPreOrcamento();
       if (pre) r += `${pre}\n\n`;
-      const sugestao = obterSugestaoAgendamento();
       r += "*PRÓXIMOS PASSOS*\n";
-      if (sugestao) r += `*Atenção:* não foi possível atender na data pedida. Confirmamos a nova data proposta (*${formatarDataHoraLocal(sugestao)}*) no item de agendamento adiante.\n\n`;
       r += "1) Quais itens do *pré-orçamento acima* você autoriza? (Priorize a SOLUÇÃO RECOMENDADA!)\n";
       r += "2) Qual sua *intenção de pagamento*?\n";
       r += "• Dinheiro: Precisa de troco? Para quanto? Ou já tem o dinheiro exato?\n";
       r += "• PIX\n";
       r += "• Cartão de crédito: informe as parcelas\n";
-      if (sugestao) r += "3) A *nova data proposta* está confirmada?\n";
       r += "\n";
       r += "Após sua resposta, ajustamos os itens e o pagamento e enviamos o orçamento para sua aprovação.\n";
       r += "_Ao aprovar o orçamento você concorda com os Termos de Serviço e Garantia da F5TEC._";
@@ -1785,11 +2099,11 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
 function secaoAgendamento() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
   const conf = radioValor("confirmacaoAgendamento"), novo = document.getElementById("dataHoraColetaTecnico").value.trim();
-  let r = "*COLETA / ENTREGA*\n";
+  let r = "*📅 AGENDAMENTO DA COLETA*\n";
   r += `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*\n`;
   if (document.getElementById("pontoReferencia").value) r += `- Referência: *${document.getElementById("pontoReferencia").value}*\n`;
   if (document.getElementById("linkLocalizacao").value) r += `- Localização: ${document.getElementById("linkLocalizacao").value}\n`;
-  r += `- Preferência de coleta informada pelo cliente: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n`;
+  r += `- Preferência informada: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n`;
   r += `- Confirmação: *${conf}*`;
   if (conf === "Não" && novo) {
     r += `\n\n*NOVA DATA PROPOSTA PELA ASSISTÊNCIA:* *${formatarDataHoraLocal(novo)}*`;
@@ -1800,13 +2114,23 @@ function secaoAgendamento() {
 function secaoComodato() {
   if (!radioValor("comodato").startsWith("Sim")) return "";
   const disp = radioValor("disponibilidadeComodato");
-  let r = "*APARELHO RESERVA (COMODATO)*\n- Disponibilidade: *" + (disp || "—") + "*";
+  let r = "*📱 APARELHO RESERVA (COMODATO)*\n- Disponibilidade: *" + (disp || "—") + "*";
   if (disp === "Sim") {
     const cor = document.getElementById("comodatoCor").value;
     r += `\n- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}*`;
     if (document.getElementById("comodatoObservacao").value) r += `\n- Estado: *${document.getElementById("comodatoObservacao").value}*`;
     r += `\n- Fotos do comodato anexadas acima.`;
   }
+  return r;
+}
+function secaoComodatoDevolucao() {
+  if (!radioValor("comodato").startsWith("Sim") || radioValor("disponibilidadeComodato") !== "Sim") return "";
+  const estado = document.getElementById("comodatoEstadoDevolucao")?.value.trim() || "—";
+  const obs = document.getElementById("comodatoObsDevolucao")?.value.trim() || "—";
+  let r = "*🔄 DEVOLUÇÃO DO COMODATO*\n";
+  r += `- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}*\n`;
+  r += `- Estado na devolução: *${estado}*\n`;
+  r += `- Obs.: *${obs}*`;
   return r;
 }
 function gerarMensagemCheckin(link) {
@@ -1817,19 +2141,19 @@ function gerarMensagemCheckin(link) {
 }
 function gerarMensagemTecnico(numeroOS) {
   const partes = [
-    "*F5TEC — LAUDO TÉCNICO*",
+    saudacaoTecnico(),
     secaoCliente(),
-    secaoAparelho(),
-    secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre")
+    secaoAparelho()
   ];
   const ag = secaoAgendamento(); if (ag) partes.push(ag);
   const co = secaoComodato(); if (co) partes.push(co);
+  partes.push(secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre"));
   const termos = obterResumoTermos(); if (termos) partes.push(termos);
   return partes.filter(Boolean).join("\n\n");
 }
 function gerarMensagemOrcamento(numeroOS) {
   const partes = [
-    "*F5TEC — ORÇAMENTO*",
+    saudacaoOrcamento(),
     secaoCliente(),
     secaoAparelho(),
     secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "final"),
@@ -1839,9 +2163,22 @@ function gerarMensagemOrcamento(numeroOS) {
   ];
   return partes.filter(Boolean).join("\n\n");
 }
+// NOVO: mensagem específica para orçamento reprovado
+function gerarMensagemReprovacao(numeroOS) {
+  const partes = [
+    saudacaoReprovacao(),
+    secaoCliente(),
+    secaoAparelho(),
+    secaoTaxasReprovado(),
+    gerarResumoPagamento(),
+    "*O aparelho será devolvido nas mesmas condições em que foi recebido.*",
+    obterResumoTermos()
+  ];
+  return partes.filter(Boolean).join("\n\n");
+}
 function gerarMensagemLaudoSaida(numeroOS) {
   const partes = [
-    "*F5TEC — LAUDO DE MANUTENÇÃO E PAGAMENTO*",
+    saudacaoLaudoSaida(),
     secaoCliente(),
     secaoAparelho(),
     secaoLaudoCompleto("out_", "saida", numeroOS),
@@ -1849,32 +2186,206 @@ function gerarMensagemLaudoSaida(numeroOS) {
     gerarResumoPagamento()
   ];
   partes.push(
-    "*COMO DESEJA RECEBER O APARELHO?*\n" +
+    "*📦 COMO DESEJA RECEBER O APARELHO?*\n" +
     "• Retirada na loja\n" +
     "• Tele-busca e Entrega (informe endereço e melhor data/horário)\n\n" +
-    "Responda esta mensagem com a sua preferência e o melhor dia/horário para que possamos agendar."
+    "Responda esta mensagem com a sua preferência e o melhor dia/horário pra gente agendar."
   );
   return partes.filter(Boolean).join("\n\n");
 }
+// ATUALIZADO: mensagem de checkout agora considera o cenário de reprovação
 function gerarMensagemCheckout(numeroOS) {
-  const partes = ["*F5TEC — CHECKOUT*", secaoCliente(), secaoAparelho(), secaoLaudoCompleto("out_", "saida", numeroOS), gerarResumoRegistrosOS(), gerarResumoPagamento()];
+  const isReprovado = ehOrcamentoReprovado();
+  const partes = [];
+
+  if (isReprovado) {
+    partes.push(
+      `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
+      `Seu *${modeloAparelho()}* está sendo devolvido nas mesmas condições em que foi recebido, conforme combinado.\n` +
+      `Segue abaixo o resumo do atendimento e o comprovante das taxas 👇`
+    );
+    partes.push("━━━━━━━━━━━━━━━━━━━━");
+    partes.push(secaoCliente());
+    partes.push(secaoAparelho());
+    partes.push(secaoTaxasReprovado());
+    partes.push(gerarResumoPagamento());
+    partes.push("*O aparelho não foi submetido a nenhum procedimento de manutenção. Será entregue exatamente como recebido.*");
+  } else {
+    partes.push(saudacaoCheckoutFinal());
+    partes.push("━━━━━━━━━━━━━━━━━━━━");
+    partes.push(secaoCliente());
+    partes.push(secaoAparelho());
+    partes.push(secaoTriagem());
+    partes.push(secaoLaudoCompleto("out_", "saida", numeroOS));
+    partes.push(gerarResumoRegistrosOS());
+    partes.push(gerarResumoPagamento());
+  }
+
   const tipo = document.getElementById("tipoEntregaFinal").value;
   if (tipo) {
-    let e = `*ENTREGA FINAL*\n- Modalidade: *${tipo}*`;
+    let e = `*📦 ENTREGA FINAL*\n- Modalidade: *${tipo}*`;
     if (tipo === "Tele-busca e Entrega") {
       e += `\n- Endereço: *${document.getElementById("enderecoEntregaFinal").value || "—"}*`;
     }
     e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`;
     partes.push(e);
   }
-  if (radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") {
-    partes.push(`Aparelho reserva recolhido: *${document.getElementById("chkComodatoRecolhido").checked ? "Sim" : "Não"}*`);
-  }
+
+  const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
+  partes.push("━━━━━━━━━━━━━━━━━━━━");
+  partes.push("*📋 TERMOS COMPLETOS DE SERVIÇO E GARANTIA*\n\n" + obterTermosCompletos());
+  partes.push(
+    "━━━━━━━━━━━━━━━━━━━━\n" +
+    "*⭐ AVALIE NOSSO ATENDIMENTO*\n\n" +
+    "Se o atendimento foi bom, sua avaliação no Google ajuda MUITO a gente a continuar crescendo:\n\n" +
+    `👉 ${CFG.linkAvaliacaoGoogle}\n\n` +
+    "Muito obrigado pela confiança! Volte sempre que precisar. 💙\n" +
+    "_Equipe F5TEC_"
+  );
   return partes.filter(Boolean).join("\n\n");
+}
+
+// ================= M4: COMPROVANTE DE REPROVAÇÃO =================
+async function enviarComprovanteReprovadoWhatsApp() {
+  if (!ehOrcamentoReprovado()) {
+    await mostrarAlerta("Este botão só está disponível quando o orçamento está Reprovado.", "Aviso");
+    return;
+  }
+  const taxas = registrosOS.filter(ehTaxa);
+  if (!taxas.length) {
+    await mostrarAlerta("Adicione as taxas (deslocamento e/ou diagnóstico) antes de enviar.", "Sem taxas");
+    return;
+  }
+  const wpp = getWhatsappCliente();
+  if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
+
+  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
+  const linhasTaxas = taxas.map(t => `• ${t.descricao}: ${fmtMoeda(t.quantidade * t.valor)}`).join("\n");
+  const msg = `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
+    `Sobre o seu *${modeloAparelho()}*: como o orçamento de manutenção não foi autorizado, seguem abaixo as taxas referentes à avaliação técnica.\n\n` +
+    `*COMPROVANTE DE TAXAS*\n${linhasTaxas}\n\n` +
+    `*TOTAL A PAGAR: ${fmtMoeda(total)}*\n\n` +
+    `${gerarResumoPagamento()}\n\n` +
+    `O aparelho será entregue nas mesmas condições em que foi recebido.\n\n` +
+    `Qualquer dúvida, estamos à disposição!\n_Equipe F5TEC_`;
+  abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(msg)}`);
+}
+
+async function gerarComprovanteReprovadoPDF(formato) {
+  if (!ehOrcamentoReprovado()) {
+    await mostrarAlerta("O comprovante só pode ser gerado quando o orçamento está Reprovado.", "Aviso");
+    return;
+  }
+  const taxas = registrosOS.filter(ehTaxa);
+  if (!taxas.length) {
+    await mostrarAlerta("Adicione as taxas antes de gerar o comprovante.", "Sem taxas");
+    return;
+  }
+  const { jsPDF } = window.jspdf || {};
+  if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
+
+  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
+  const nomeCliente = document.getElementById("cliente").value.trim() || "—";
+  const cpfCliente = document.getElementById("cpf").value.trim() || "—";
+  const telefoneCliente = document.getElementById("telefone").value.trim() || "—";
+  const aparelho = modeloAparelho();
+  const formaPag = document.getElementById("formaPagamento").value || "A definir";
+  const numero = osSessaoNumero || "(em aberto)";
+  const dataStr = new Date().toLocaleDateString("pt-BR");
+
+  if (formato === "a4") {
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const pageW = doc.internal.pageSize.getWidth();
+    const maxW = pageW - 28;
+    let y = 15;
+    doc.setFontSize(14); doc.setFont("helvetica","bold");
+    doc.text("F5Tec Assistência Técnica", pageW / 2, y, { align: "center" }); y += 6;
+    doc.setFontSize(9); doc.setFont("helvetica","normal");
+    doc.text(`CPF/CNPJ: ${CFG.cnpj} · Contato: ${CFG.telefoneContato}`, pageW / 2, y, { align: "center" }); y += 4;
+    doc.text(CFG.enderecoEmpresa, pageW / 2, y, { align: "center" }); y += 6;
+    doc.setDrawColor(0,0,0); doc.line(14, y, pageW - 14, y); y += 6;
+    doc.setFontSize(16); doc.setFont("helvetica","bold");
+    doc.text("Comprovante de Taxas", pageW / 2, y, { align: "center" }); y += 4;
+    doc.setFontSize(10); doc.setFont("helvetica","normal");
+    doc.text("(Orçamento de manutenção não autorizado)", pageW / 2, y, { align: "center" }); y += 8;
+
+    doc.setFontSize(10);
+    doc.text(`O.S. Nº: ${numero}`, 14, y);
+    doc.text(`Data: ${dataStr}`, pageW - 14, y, { align: "right" }); y += 6;
+    doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6;
+
+    doc.setFont("helvetica","bold"); doc.text("Cliente:", 14, y); y += 5;
+    doc.setFont("helvetica","normal"); doc.text(`${nomeCliente}`, 14, y); y += 4;
+    doc.text(`CPF: ${cpfCliente} · Tel: ${telefoneCliente}`, 14, y); y += 6;
+    doc.setFont("helvetica","bold"); doc.text(`Aparelho: ${aparelho}`, 14, y); y += 8;
+
+    doc.setFont("helvetica","bold"); doc.text("Taxas:", 14, y); y += 6;
+    doc.setFont("helvetica","normal");
+    taxas.forEach(t => {
+      doc.text(`- ${t.descricao}`, 16, y);
+      doc.text(fmtMoeda(t.quantidade * t.valor), pageW - 16, y, { align: "right" }); y += 5;
+    });
+    y += 2;
+    doc.setDrawColor(0,0,0); doc.line(14, y, pageW - 14, y); y += 5;
+    doc.setFontSize(12); doc.setFont("helvetica","bold");
+    doc.text("TOTAL A PAGAR:", 14, y);
+    doc.text(fmtMoeda(total), pageW - 14, y, { align: "right" }); y += 8;
+    doc.setFontSize(10); doc.setFont("helvetica","normal");
+    doc.text(`Forma de pagamento: ${formaPag}`, 14, y); y += 10;
+    doc.setFontSize(9); doc.setFont("helvetica","italic");
+    const obs = "O aparelho será devolvido nas mesmas condições em que foi recebido. Este comprovante refere-se exclusivamente às taxas de avaliação técnica (diagnóstico e/ou deslocamento) referentes ao orçamento de manutenção que não foi autorizado.";
+    const lines = doc.splitTextToSize(obs, maxW);
+    doc.text(lines, 14, y);
+    doc.save(`F5TEC_Comprovante_${numero}_A4.pdf`);
+  } else {
+    const largura = formato === "58mm" ? 58 : 60;
+    const doc = new jsPDF({ unit: "mm", format: [largura, 250] });
+    const pageW = doc.internal.pageSize.getWidth();
+    const margin = 3, maxW = pageW - margin * 2;
+    let y = 8;
+    const txt = (text, size = 8, style = "normal", align) => {
+      doc.setFontSize(size); doc.setFont("helvetica", style);
+      doc.splitTextToSize(String(text || "—"), maxW).forEach(line => {
+        doc.text(line, align === "center" ? pageW / 2 : margin, y, { align: align === "center" ? "center" : "left" });
+        y += 4;
+      });
+    };
+    txt("F5Tec Assistência Técnica", 10, "bold", "center");
+    txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center");
+    txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center");
+    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
+    txt("COMPROVANTE DE TAXAS", 10, "bold", "center");
+    txt("(Orçamento não autorizado)", 7, "italic", "center");
+    y += 2;
+    txt(`O.S.: ${numero}`, 7);
+    txt(`Data: ${dataStr}`, 7);
+    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
+    txt(`Cliente: ${nomeCliente}`, 7);
+    txt(`CPF: ${cpfCliente}`, 7);
+    txt(`Tel: ${telefoneCliente}`, 7);
+    txt(`Aparelho: ${aparelho}`, 7);
+    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
+    txt("TAXAS", 8, "bold");
+    taxas.forEach(t => {
+      txt(`- ${t.descricao}`, 7);
+      txt(`  ${fmtMoeda(t.quantidade * t.valor)}`, 7, "bold");
+    });
+    y += 1; doc.line(margin, y, pageW - margin, y); y += 2;
+    txt(`TOTAL: ${fmtMoeda(total)}`, 10, "bold", "center");
+    txt(`Pagamento: ${formaPag}`, 7, "normal", "center");
+    y += 3; doc.line(margin, y, pageW - margin, y); y += 3;
+    txt("O aparelho será devolvido nas mesmas condições em que foi recebido.", 6, "italic", "center");
+    txt("Este comprovante refere-se apenas às taxas de avaliação técnica.", 6, "italic", "center");
+    doc.save(`F5TEC_Comprovante_${numero}_${largura}mm.pdf`);
+  }
 }
 
 // ================= AÇÃO: ENVIAR LAUDO DE SAÍDA ANTECIPADO =================
 async function enviarLaudoSaidaAntecipado() {
+  if (ehOrcamentoReprovado()) {
+    await mostrarAlerta("Checkout não se aplica — orçamento reprovado. Utilize o comprovante de taxas na aba 3.", "Aviso");
+    return;
+  }
   if (laudoSaidaEnviado) {
     await mostrarAlerta("O laudo de saída já foi enviado ao cliente.", "Já enviado");
     return;
@@ -1908,12 +2419,26 @@ async function enviarLaudoSaidaAntecipado() {
   }
 }
 
+// ================= GERAÇÃO DE QR CODE =================
+async function gerarQRCodeDataURL(texto) {
+  return new Promise((resolve) => {
+    if (typeof QRCode === "undefined") { console.warn("QRCode lib não carregada"); resolve(null); return; }
+    try {
+      QRCode.toDataURL(texto, { width: 400, margin: 1, color: { dark: "#000000", light: "#ffffff" } }, (err, url) => {
+        if (err) { console.warn("QR code falhou:", err); resolve(null); return; }
+        resolve(url);
+      });
+    } catch (e) { console.warn("QR code exception:", e); resolve(null); }
+  });
+}
+
 // ================= GERAÇÃO DE PDF =================
 async function gerarPDFA4(numero, dadosCustom) {
   const os = dadosCustom || getHistorico().find(o => o.numero === numero);
   if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
+  const qrUrl = await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle);
   const doc = new jsPDF({ unit:"mm", format:"a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const maxW = pageW - 28;
@@ -1980,7 +2505,21 @@ async function gerarPDFA4(numero, dadosCustom) {
     const lines = doc.splitTextToSize("Obs: " + os.observacaoPDF, maxW);
     doc.text(lines, 16, y); y += Math.max(1, lines.length) * 5;
   }
-  y += 8;
+  y += 6;
+  if (qrUrl) {
+    doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6;
+    doc.setFontSize(11); doc.setFont("helvetica","bold");
+    doc.text("Avalie nosso atendimento no Google:", 14, y); y += 6;
+    doc.addImage(qrUrl, "PNG", 14, y, 35, 35);
+    doc.setFontSize(8); doc.setFont("helvetica","normal");
+    const reviewLines = doc.splitTextToSize(
+      "Escaneie o QR code com a câmera do celular para avaliar a F5TEC.\n" + CFG.linkAvaliacaoGoogle,
+      maxW - 45
+    );
+    doc.text(reviewLines, 52, y + 4);
+    y += 40;
+  }
+  y += 3;
   doc.setFontSize(9); doc.setFont("helvetica","italic");
   const notaAceite = "Documento com ACEITE DIGITAL — o cliente concordou com os Termos de Serviço e Garantia no ato do check-in via WhatsApp. Nenhuma assinatura física é necessária.";
   const lines = doc.splitTextToSize(notaAceite, maxW);
@@ -1992,6 +2531,7 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
+  const qrUrl = await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle);
   const doc = new jsPDF({ unit:"mm", format:[largura, 300] });
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 3, maxW = pageW - margin * 2;
@@ -2050,6 +2590,15 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
     y += 1;
     txt(`Obs: ${os.observacaoPDF}`, 6, "italic");
   }
+  if (qrUrl) {
+    y += 3; doc.line(margin, y, pageW - margin, y); y += 4;
+    txt("AVALIE NO GOOGLE", 9, "bold", "center");
+    const qrSize = largura === 58 ? 35 : 40;
+    const qrX = (pageW - qrSize) / 2;
+    doc.addImage(qrUrl, "PNG", qrX, y, qrSize, qrSize);
+    y += qrSize + 2;
+    txt("Escaneie o QR code acima", 6, "italic", "center");
+  }
   y += 4;
   doc.line(margin, y, pageW - margin, y); y += 3;
   txt("Aceite digital — o cliente concordou com os Termos de Serviço e Garantia via WhatsApp.", 6, "italic", "center");
@@ -2105,17 +2654,19 @@ async function enviarWhatsApp(event) {
       const msg = gerarMensagemTecnico(numero);
       const fotos = obterFotosEtapaAtual();
       await enviarMensagemComFotos(numeroDestino, msg, fotos);
-      // Só libera aba 3 após envio bem-sucedido
       preOrcamentoEnviado = true;
       marcarPreOrcamentoEnviado(numero);
       atualizarStatusReparo();
     } else if (modoAtual === "os") {
-      const status = radioValor("statusReparo") === "Reprovado" ? "Reprovado" : "Aprovado";
+      // ATUALIZADO: roteia para mensagem de reprovação quando for o caso
+      const status = ehOrcamentoReprovado() ? "Reprovado" : "Aprovado";
       const numero = salvarOS(status);
-      const msg = gerarMensagemOrcamento(numero);
+      const msg = status === "Reprovado" ? gerarMensagemReprovacao(numero) : gerarMensagemOrcamento(numero);
       abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`);
     } else if (modoAtual === "checkout") {
-      const numero = salvarOS("Concluído");
+      // ATUALIZADO: no modo reprovado mantém status "Reprovado" no histórico
+      const statusFinal = ehOrcamentoReprovado() ? "Reprovado" : "Concluído";
+      const numero = salvarOS(statusFinal);
       const msg = gerarMensagemCheckout(numero);
       const fotos = obterFotosEtapaAtual();
       await enviarMensagemComFotos(numeroDestino, msg, fotos);
@@ -2133,7 +2684,7 @@ async function enviarWhatsApp(event) {
 // ================= RASCUNHO =================
 function salvarRascunho() {
   if (carregandoRascunho) return;
-  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, modoAtual, salvoEm: new Date().toISOString() };
+  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, modoAtual, backupRegistrosReprovado, salvoEm: new Date().toISOString() };
   document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => {
     if (el.type === "file" || el.type === "radio" || el.type === "checkbox") return;
     dados.fields[el.id] = el.value;
@@ -2178,6 +2729,7 @@ function carregarRascunho() {
     financeiroAprovado = Boolean(dados.financeiroAprovado);
     preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado);
     laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado);
+    backupRegistrosReprovado = Array.isArray(dados.backupRegistrosReprovado) ? dados.backupRegistrosReprovado.map(r => ({ ...r })) : null;
     atualizarCampoAcessorios();
     atualizarCamposEntrega();
     atualizarCamposEntregaFinal();
@@ -2189,6 +2741,8 @@ function carregarRascunho() {
     atualizarBloqueioBancada();
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
+    atualizarAreaComodatoDevolucao();
+    atualizarModoCheckoutReprovado();
     const aviso = document.getElementById("avisoRascunho");
     if (aviso) { aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`; aviso.classList.remove("hidden"); }
   } finally {
@@ -2311,6 +2865,8 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("chkPagamentoRecebido").checked = Boolean(os.checkout?.pagamentoRecebido);
   atualizarCamposEntregaFinal();
   document.getElementById("chkComodatoRecolhido").checked = Boolean(os.comodato?.recolhido);
+  if (document.getElementById("comodatoEstadoDevolucao")) document.getElementById("comodatoEstadoDevolucao").value = os.comodato?.devolucao?.estado || "";
+  if (document.getElementById("comodatoObsDevolucao")) document.getElementById("comodatoObsDevolucao").value = os.comodato?.devolucao?.observacao || "";
   if (os.triagem) itensTriagem.forEach(i => {
     const v = os.triagem[i.id]; if (!v || v === "Não informado") return;
     const inp = document.querySelector(`input[name="${i.id}"][value="${CSS.escape(v)}"]`); if (inp) inp.checked = true;
@@ -2342,6 +2898,8 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("preOrcamentoObs").value = os.preOrcamento?.observacao || "";
   registrosOS = Array.isArray(os.registros) ? os.registros.map(r => ({ ...r })) : [];
   proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
+  // NOVO: restaura o backup dos itens do pré-orçamento (para permitir voltar a Aprovado)
+  backupRegistrosReprovado = Array.isArray(os.backupRegistrosReprovado) ? os.backupRegistrosReprovado.map(r => ({ ...r })) : null;
   reconstruirAjustesChecklist();
   if (os.pagamento?.forma) {
     document.getElementById("formaPagamento").value = os.pagamento.forma;
@@ -2354,6 +2912,8 @@ function carregarOSNoFormulario(numero) {
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada();
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
+  atualizarAreaComodatoDevolucao();
+  atualizarModoCheckoutReprovado();
   alternarModo("tecnico", true);
   setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100);
 }
@@ -2413,6 +2973,7 @@ async function resetarAtendimento() {
   validacaoIniciada = false;
   abasProtegidasDesbloqueadas = false;
   enviando = false;
+  backupRegistrosReprovado = null;
   try { localStorage.removeItem(CFG.rascunhoKey); } catch {}
   const aviso = document.getElementById("avisoRascunho");
   if (aviso) aviso.classList.add("hidden");
@@ -2428,6 +2989,8 @@ async function resetarAtendimento() {
   atualizarBloqueioBancada();
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
+  atualizarAreaComodatoDevolucao();
+  atualizarModoCheckoutReprovado();
   alternarModo("cliente", true);
   configurarPreviewsFotos();
   atualizarEstadoEnvio();
@@ -2451,4 +3014,7 @@ async function resetarAtendimento() {
   atualizarEstadoEnvio();
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
+  atualizarAreaComodatoDevolucao();
+  atualizarModoCheckoutReprovado();
 })();
+/* ===== FIM: script.js — Parte 2/2 ===== */

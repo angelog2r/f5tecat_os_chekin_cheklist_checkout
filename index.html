@@ -1,3 +1,4 @@
+<!-- ===== INÍCIO: index.html ===== -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,13 +8,14 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=18" defer></script>
-  <script src="./utils.js?v=18" defer></script>
+  <script src="./config.js?v=21" defer></script>
+  <script src="./utils.js?v=21" defer></script>
 
-  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=21">
 </head>
 <body>
 
@@ -169,7 +171,7 @@
         <select id="servicoEntrega" required onchange="atualizarCamposEntrega()"><option value="" selected disabled>Selecione</option><option>Não</option><option>Sim</option></select>
       </div>
       <div class="field hidden" id="camposEntrega">
-        <small class="field-note warn">⚠ Frete R$ 1,00/km, cobrado apenas se o reparo não for efetuado.</small>
+        <small class="field-note warn">⚠ Frete: R$ 30,00 fixo para Arroio do Sal · R$ 1,00/km (ida e volta) para outras cidades. Cobrado apenas se o reparo não for efetuado.</small>
         <label for="enderecoEntrega" style="margin-top:8px;">Endereço Completo *</label><input type="text" id="enderecoEntrega" placeholder="Rua, N, Bairro, Cidade">
         <label for="pontoReferencia" style="margin-top:8px;">Ponto de Referência</label><input type="text" id="pontoReferencia" placeholder="Próximo à padaria X">
         <div class="maps-helper">
@@ -235,7 +237,7 @@
         <strong>🎨 2.5 Riscos Estéticos e Pintura:</strong> O cliente fica ciente de que alguns aparelhos podem descascar a tinta ao serem abertos e que a F5TEC fica imune ao prejuízo caso isso acontecer. O cliente será informado e, caso queira substituir a peça, será orçado; do contrário, será instalada a peça danificada, já que se trata apenas de fins estéticos.<br><br>
         <strong>💧 2.6 Danos por Líquido / Aparelhos Molhados:</strong> Aparelhos com contato prévio com líquidos podem apresentar falhas secundárias invisíveis mesmo após o reparo. A F5TEC não se responsabiliza por componentes adicionais afetados por oxidação.<br><br>
         <strong>📱 2.7 Acessórios e Chips:</strong> A assistência não se responsabiliza por películas, capas, chips (SIM), cartões de memória ou quaisquer partes externas e acessórios deixados junto ao aparelho.<br><br>
-        <strong>🛵 2.8 Logística (Tele-busca e Entrega):</strong> Oferecemos serviço de coleta e entrega. O serviço será isento caso o orçamento seja aprovado. Caso reprovado ou em caso de desistência, será cobrada uma taxa de deslocamento previamente informada.<br><br>
+        <strong>🛵 2.8 Logística (Tele-busca e Entrega):</strong> Oferecemos serviço de coleta e entrega. O serviço será isento caso o orçamento seja aprovado. Caso reprovado ou em caso de desistência, será cobrada uma taxa de deslocamento previamente informada. Para clientes de Arroio do Sal, a taxa é fixa em R$ 30,00. Para clientes de outras cidades, o valor é calculado por quilômetro rodado (R$ 1,00/km), considerando o trajeto de ida e volta.<br><br>
         <strong>🔄 2.9 Aparelho Reserva (Comodato):</strong> Caso a F5TEC disponibilize um aparelho reserva em regime de comodato, este é de uso temporário e deve ser devolvido nas mesmas condições. Quaisquer danos, quedas, mau uso ou furto serão de responsabilidade total do cliente, podendo o valor de reposição ser retido sobre o aparelho original em manutenção.<br><br>
 
         <strong>🛡️ 3 TERMO DE GARANTIA</strong><br><br>
@@ -265,7 +267,7 @@
 • Sem responsabilidade por dados/senhas; desative bloqueios e informe o PIN.
 • Reparo em placa pode causar morte súbita; após abertura, perde-se a resistência à água.
 • Garantia de 90 dias apenas para peça/serviço desta OS; perdida com quedas, umidade, lacre violado ou conserto por terceiros.
-• Coleta/entrega isenta se aprovado; se reprovado, cobrado deslocamento.
+• Coleta/entrega isenta se aprovado; se reprovado, cobrado deslocamento (R$ 30,00 fixo para Arroio do Sal; R$ 1,00/km ida-e-volta para outras cidades).
 *Os termos completos foram lidos e aceitos digitalmente no início do atendimento (aba 1).*
       </template>
       <label class="checkbox-row" for="aceiteTermos">
@@ -278,7 +280,6 @@
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico">
       <h2>2. Checklist e Diagnóstico de Entrada</h2>
 
-      <!-- AGENDAMENTO DA COLETA -->
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
         <h3>Agendamento da Coleta</h3>
         <div class="laudo-tecnico">
@@ -343,13 +344,11 @@
         </div>
       </div>
 
-      <!-- AVISO DE BLOQUEIO DA BANCADA -->
       <div id="avisoAgendamentoPendente" class="aviso-warn hidden">
         <strong>⏳ Aguardando confirmação do agendamento</strong>
         <p id="avisoAgendamentoPendenteTexto">Confirme o horário com o cliente antes de iniciar o check-in de bancada.</p>
       </div>
 
-      <!-- BANCADA — bloqueada enquanto agendamento pendente -->
       <div id="blocoBancada">
         <div class="laudo-tecnico" id="tituloAparelhoCliente">
           <div class="laudo-tecnico-titulo">Aparelho em Bancada</div>
@@ -417,7 +416,14 @@
       <div id="avisoReprovado" class="aviso-taxas hidden">
         <strong>⚠️ Reparo Não Autorizado</strong>
         <p>Cobre as taxas abaixo antes de finalizar:</p>
-        <ul><li><strong>Taxa de Diagnóstico: R$ 50,00</strong></li><li><strong>Taxa de Deslocamento: R$ 1,00/km</strong></li></ul>
+        <ul>
+          <li><strong>Taxa de Diagnóstico: R$ 50,00</strong></li>
+          <li><strong>Taxa de Deslocamento:</strong> R$ 30,00 fixo (Arroio do Sal) ou R$ 1,00/km ida-e-volta (outras cidades)</li>
+        </ul>
+      </div>
+
+      <div id="avisoReprovadoModo" class="aviso-info hidden">
+        ℹ️ <strong>Modo Reprovação ativo:</strong> os itens do pré-orçamento foram removidos. O aparelho será devolvido nas mesmas condições em que foi recebido — <strong>o checkout de manutenção não se aplica</strong>.
       </div>
 
       <div class="registro-grid">
@@ -432,10 +438,14 @@
 
       <div class="field surface-box hidden" id="blocoTaxasReprovado" style="margin-top:10px;">
         <label>Taxas (somente em caso de reprovação)</label>
-        <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkTaxaDeslocamento" onchange="toggleTaxaDeslocamento()"><span>Taxa de Deslocamento (R$ 1,00/km)</span></label>
+        <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkTaxaDeslocamento" onchange="toggleTaxaDeslocamento()"><span>Taxa de Deslocamento</span></label>
         <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
-          <label for="inputDistancia" class="field-sub-label">Distância (km)</label>
-          <input type="number" id="inputDistancia" value="1" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
+          <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkForaArroioDoSal" onchange="atualizarTaxaDeslocamento()"><span>Cliente fora de Arroio do Sal (cobrar por km ida-e-volta)</span></label>
+          <div id="blocoInputDistancia" class="hidden">
+            <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
+            <input type="number" id="inputDistancia" value="" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
+            <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
+          </div>
         </div>
         <label class="checkbox-row"><input type="checkbox" id="chkTaxaDiagnostico" onchange="adicionarTaxaDiagnostico()"><span>Taxa de Diagnóstico (R$ 50,00)</span></label>
       </div>
@@ -473,6 +483,15 @@
         <div id="linhaTroco" class="hidden"><span>Troco para</span><strong id="resumoTroco">—</strong></div>
         <div class="total-geral"><span>Total a pagar</span><strong id="totalComPagamento">R$ 0,00</strong></div>
       </div>
+
+      <div id="areaComprovanteReprovado" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-danger-border);">
+        <h3 style="margin:0 0 10px;color:var(--alert-danger-text);">📄 Comprovante das Taxas (Reprovação)</h3>
+        <small class="field-note warn" style="display:block;margin-bottom:10px;">O cliente vai receber o comprovante com os valores das taxas e mão de obra (se houver).</small>
+        <button type="button" class="btn-quick ok" style="width:100%;margin-bottom:8px;" onclick="enviarComprovanteReprovadoWhatsApp()">📱 Enviar comprovante via WhatsApp</button>
+        <button type="button" class="btn-quick" style="width:100%;background:#dc2626;" onclick="gerarComprovanteReprovadoPDF('a4')">📄 Baixar comprovante (A4)</button>
+        <button type="button" class="btn-quick" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="gerarComprovanteReprovadoPDF('58mm')">🧾 Baixar comprovante (58mm)</button>
+      </div>
+
       <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
         <button type="button" class="btn-action" id="btnAprovarFinanceiro" onclick="aprovarFinanceiro()" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
         <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
@@ -482,7 +501,13 @@
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout">
       <h2>4. Checkout de Saída</h2>
-      <div class="laudo-tecnico"><strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.</div>
+
+      <div id="avisoCheckoutReprovado" class="aviso-warn hidden">
+        <strong>⚠️ Checkout não se aplica — reparo reprovado</strong>
+        <p>O cliente recusou o orçamento. O aparelho será devolvido nas mesmas condições em que foi recebido. Confirme a entrega abaixo.</p>
+      </div>
+
+      <div class="laudo-tecnico" id="laudoCheckoutNormal"><strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.</div>
 
       <fieldset class="field" id="fotosSaida">
         <legend>Fotos de Saída * (7 fotos)</legend>
@@ -525,6 +550,7 @@
           <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
         </div>
+        <button type="button" class="btn-quick" style="width:100%;margin-top:12px;" onclick="enviarConfirmacaoAgendamento()">📲 Enviar confirmação do agendamento ao cliente</button>
       </div>
 
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
@@ -533,6 +559,28 @@
         <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Pagamento recebido ou combinado com o cliente.</span></label>
         <label class="checkbox-row hidden" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido" required><span>Aparelho comodato recolhido em perfeito estado.</span></label>
       </fieldset>
+
+      <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
+        <h3>Devolução do Aparelho Comodato</h3>
+        <div id="infoComodatoDevolucao" class="laudo-tecnico"></div>
+        <div class="field">
+          <label for="comodatoEstadoDevolucao">Estado do aparelho devolvido *</label>
+          <input type="text" id="comodatoEstadoDevolucao" placeholder="Ex.: bom estado, pequenos riscos na tela">
+        </div>
+        <div class="field">
+          <label for="comodatoObsDevolucao">Observação *</label>
+          <input type="text" id="comodatoObsDevolucao" placeholder="Ex.: devolvido com carregador">
+        </div>
+        <fieldset class="field">
+          <legend>Fotos do comodato devolvido *</legend>
+          <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização.</small>
+          <div class="grid-2">
+            <div><label for="comodatoDevFrente" class="field-sub-label">Frente</label><input type="file" id="comodatoDevFrente" accept="image/*" capture="environment"></div>
+            <div><label for="comodatoDevVerso" class="field-sub-label">Verso</label><input type="file" id="comodatoDevVerso" accept="image/*" capture="environment"></div>
+            <div><label for="comodatoDevIMEI" class="field-sub-label">IMEI</label><input type="file" id="comodatoDevIMEI" accept="image/*" capture="environment"></div>
+          </div>
+        </fieldset>
+      </div>
     </section>
 
     <!-- ABA 5: HISTÓRICO -->
@@ -560,6 +608,7 @@
   <button type="button" class="btn-novo" onclick="resetarAtendimento()">🔄 Novo Atendimento</button>
 </main>
 
-<script src="./script.js?v=19" defer></script>
+<script src="./script.js?v=21" defer></script>
 </body>
 </html>
+<!-- ===== FIM: index.html ===== -->
