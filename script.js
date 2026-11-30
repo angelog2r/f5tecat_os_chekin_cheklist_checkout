@@ -1,4 +1,4 @@
-/* ===== INÍCIO: script.js — Parte 1/2 ===== */
+/* ===== INÍCIO: script.js (completo) ===== */
 // ================= GUARD DE CARREGAMENTO =================
 if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
   document.body.innerHTML = '<p style="padding:24px;color:#fca5a5;font-family:sans-serif;">Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.</p>';
@@ -50,8 +50,6 @@ const ajustesChecklist = {};
 let moDispensada = false;
 let enviando = false;
 let consentimentoFotosPublicas = false, salvandoRascunhoId = null, carregandoRascunho = false, debounceBuscaId = null;
-
-// NOVO: backup dos itens do pré-orçamento quando o técnico marca "Reprovado"
 let backupRegistrosReprovado = null;
 
 const TAXAS_PARCELAMENTO = CFG.taxasParcelamento;
@@ -84,7 +82,6 @@ const fmtData = iso => { try { return new Date(iso).toLocaleString("pt-BR"); } c
 const totalCat = cat => registrosOS.filter(r => r.categoria === cat).reduce((t,r) => t + (r.quantidade * r.valor), 0);
 const radioValor = n => { const el = document.querySelector(`input[name="${n}"]:checked`); return el ? el.value : "Não informado"; };
 
-// NOVO: helpers do modo Reprovação
 function ehOrcamentoReprovado() { return radioValor("statusReparo") === "Reprovado"; }
 function ehTaxa(r) {
   return r.id === "taxa_Taxa de Deslocamento" || r.id === "taxa_Taxa de Diagnóstico";
@@ -207,57 +204,66 @@ function atualizarStatusReparo() {
   atualizarEstadoEnvio();
 }
 
-// NOVO: aplica o modo Reprovação (remove itens do pré-orçamento, adiciona taxas automáticas)
 function aplicarModoReprovado() {
   const aviso = document.getElementById("avisoReprovadoModo");
   if (aviso) aviso.classList.remove("hidden");
 
-  // Backup dos itens do pré-orçamento (só uma vez, para preservar edições do técnico)
   if (!backupRegistrosReprovado) {
     backupRegistrosReprovado = registrosOS.filter(r => !ehTaxa(r)).map(r => ({ ...r }));
   }
 
-  // Remove os itens do pré-orçamento (mantém apenas as taxas)
-  registrosOS = registrosOS.filter(r => ehTaxa(r));
+  const temNaoTaxa = registrosOS.some(r => !ehTaxa(r));
+  const temDiag = registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico");
+  const temDesl = registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento");
+  const chkDiag = document.getElementById("chkTaxaDiagnostico");
+  const chkDesl = document.getElementById("chkTaxaDeslocamento");
+  if (!temNaoTaxa && temDiag && temDesl && chkDiag.checked && chkDesl.checked) return;
 
-  // Adiciona Taxa de Diagnóstico se ainda não existir
+  registrosOS = registrosOS.filter(r => ehTaxa(r));
   if (!registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico")) {
     registrosOS.push({ id: "taxa_Taxa de Diagnóstico", categoria: "Serviço", descricao: "Taxa de Diagnóstico", quantidade: 1, valor: CFG.taxaDiagnostico });
   }
-  document.getElementById("chkTaxaDiagnostico").checked = true;
+  if (!registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento")) {
+    registrosOS.push({ id: "taxa_Taxa de Deslocamento", categoria: "Serviço", descricao: "Taxa de Deslocamento (Arroio do Sal)", quantidade: 1, valor: CFG.taxaDeslocamentoArroioDoSal });
+  }
 
-  // Adiciona Taxa de Deslocamento (padrão Arroio do Sal = R$ 30)
-  document.getElementById("chkTaxaDeslocamento").checked = true;
-  document.getElementById("chkForaArroioDoSal").checked = false;
+  const desl = registrosOS.find(r => r.id === "taxa_Taxa de Deslocamento");
+  const isFora = desl && /ida-e-volta/.test(desl.descricao);
+
+  chkDiag.checked = true;
+  chkDesl.checked = true;
   document.getElementById("campoDistanciaDeslocamento").classList.remove("hidden");
-  atualizarTaxaDeslocamento();
+  document.getElementById("chkForaArroioDoSal").checked = Boolean(isFora);
+  document.getElementById("blocoInputDistancia").classList.toggle("hidden", !isFora);
+  const inputDist = document.getElementById("inputDistancia");
+  if (isFora && inputDist) {
+    const m = /\((\d+) km/.exec(desl.descricao);
+    inputDist.value = m ? m[1] : "";
+  }
 
   renderizarRegistrosOS();
 }
 
-// NOVO: remove o modo Reprovação (restaura itens do pré-orçamento)
 function removerModoReprovado() {
   const aviso = document.getElementById("avisoReprovadoModo");
   if (aviso) aviso.classList.add("hidden");
-
   if (!backupRegistrosReprovado) return;
 
   const backupIds = new Set(backupRegistrosReprovado.map(r => r.id));
-  // Remove taxas e itens que estavam no backup
   registrosOS = registrosOS.filter(r => !ehTaxa(r) && !backupIds.has(r.id));
-  // Restaura os itens do pré-orçamento (preserva itens novos adicionados durante o modo reprovado)
   registrosOS = [...registrosOS, ...backupRegistrosReprovado];
   backupRegistrosReprovado = null;
 
-  // Desmarca checkboxes e esconde campos
   const chkDiag = document.getElementById("chkTaxaDiagnostico");
   if (chkDiag) chkDiag.checked = false;
   const chkDesl = document.getElementById("chkTaxaDeslocamento");
   if (chkDesl) chkDesl.checked = false;
-  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
-  document.getElementById("blocoInputDistancia").classList.add("hidden");
+  const chkFora = document.getElementById("chkForaArroioDoSal");
+  if (chkFora) chkFora.checked = false;
   const inputDist = document.getElementById("inputDistancia");
   if (inputDist) inputDist.value = "";
+  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
+  document.getElementById("blocoInputDistancia").classList.add("hidden");
 
   renderizarRegistrosOS();
 }
@@ -591,7 +597,6 @@ function toggleTaxaDeslocamento() {
   document.getElementById("campoDistanciaDeslocamento").classList.toggle("hidden", !chk.checked);
   atualizarTaxaDeslocamento();
 }
-// REESCRITA: agora trata Arroio do Sal (fixo R$ 30) vs. fora (R$ 1/km × 2 ida-e-volta)
 function atualizarTaxaDeslocamento() {
   const chk = document.getElementById("chkTaxaDeslocamento");
   const chkFora = document.getElementById("chkForaArroioDoSal");
@@ -615,11 +620,9 @@ function atualizarTaxaDeslocamento() {
       renderizarRegistrosOS();
       return;
     }
-    // Ida e volta: dobra a distância informada
     valor = dist * 2 * CFG.valorKm;
     descricao = `Taxa de Deslocamento (${dist} km ida-e-volta)`;
   } else {
-    // Arroio do Sal: valor fixo de R$ 30
     valor = CFG.taxaDeslocamentoArroioDoSal;
     descricao = "Taxa de Deslocamento (Arroio do Sal)";
   }
@@ -636,7 +639,6 @@ function adicionarTaxaDiagnostico() {
   renderizarRegistrosOS();
 }
 function sincronizarPecasChecklist() {
-  // NOVO: não sincroniza itens de checklist quando orçamento está Reprovado
   if (ehOrcamentoReprovado()) return;
   itensHardware.forEach((item, i) => {
     const chave = `hw_${i}`, id = `checklist_${chave}`;
@@ -921,7 +923,6 @@ function atualizarCamposAgendamento() {
 
 // ================= VISIBILIDADE CHECKOUT =================
 function checklistSaidaCompleto() {
-  // NOVO: no modo Reprovado, o checkout é simplificado — não exige fotos nem bancada
   if (ehOrcamentoReprovado()) return true;
   const fotosOk = fotosSaidaIds.every(id => document.getElementById(id)?.files.length > 0);
   const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
@@ -931,7 +932,6 @@ function checklistSaidaCompleto() {
 function atualizarVisibilidadeEnviarLaudo() {
   const bloco = document.getElementById("avisoEnviarLaudoSaida");
   if (!bloco) return;
-  // NOVO: no modo Reprovado, não há laudo de saída de manutenção
   if (ehOrcamentoReprovado()) { bloco.classList.add("hidden"); return; }
   const completo = checklistSaidaCompleto();
   bloco.classList.toggle("hidden", !completo || laudoSaidaEnviado);
@@ -965,7 +965,6 @@ function atualizarVisibilidadeChecklistFinalizacao() {
   }
 }
 
-// NOVO: alterna visibilidade do checkout para o modo Reprovado
 function atualizarModoCheckoutReprovado() {
   const isReprovado = ehOrcamentoReprovado();
   const aviso = document.getElementById("avisoCheckoutReprovado");
@@ -1212,7 +1211,6 @@ function atualizarEstadoEnvio() {
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
     atualizarModoCheckoutReprovado();
-    // NOVO: no modo Reprovado, não exige fotos de saída, checklist de bancada nem laudo de saída
     const fotosOk = isReprovado || fotosSaidaIds.every(id => document.getElementById(id).files.length > 0);
     const bancadaOk = isReprovado || itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
     const chkAp = isReprovado || document.getElementById("chkAparelhoTestado")?.checked;
@@ -1462,79 +1460,6 @@ function obterFotosEtapaAtual() {
     });
   }
   return arr;
-}
-/* ===== FIM: script.js — Parte 1/2 ===== */
-/* ===== INÍCIO: script.js — Parte 2/2 ===== */
-
-// =====================================================================
-// ⚠️ CORREÇÃO: substitua as funções "aplicarModoReprovado" e
-// "removerModoReprovado" da Parte 1/2 por estas versões corrigidas.
-// (Evita loop de renderização via early-exit de estado.)
-// =====================================================================
-function aplicarModoReprovado() {
-  const aviso = document.getElementById("avisoReprovadoModo");
-  if (aviso) aviso.classList.remove("hidden");
-
-  // Backup dos itens do pré-orçamento (só uma vez)
-  if (!backupRegistrosReprovado) {
-    backupRegistrosReprovado = registrosOS.filter(r => !ehTaxa(r)).map(r => ({ ...r }));
-  }
-
-  const temNaoTaxa = registrosOS.some(r => !ehTaxa(r));
-  const temDiag = registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico");
-  const temDesl = registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento");
-  const chkDiag = document.getElementById("chkTaxaDiagnostico");
-  const chkDesl = document.getElementById("chkTaxaDeslocamento");
-  // Early-exit: já está tudo pronto (evita loop renderização)
-  if (!temNaoTaxa && temDiag && temDesl && chkDiag.checked && chkDesl.checked) return;
-
-  registrosOS = registrosOS.filter(r => ehTaxa(r));
-  if (!registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico")) {
-    registrosOS.push({ id: "taxa_Taxa de Diagnóstico", categoria: "Serviço", descricao: "Taxa de Diagnóstico", quantidade: 1, valor: CFG.taxaDiagnostico });
-  }
-  if (!registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento")) {
-    registrosOS.push({ id: "taxa_Taxa de Deslocamento", categoria: "Serviço", descricao: "Taxa de Deslocamento (Arroio do Sal)", quantidade: 1, valor: CFG.taxaDeslocamentoArroioDoSal });
-  }
-
-  const desl = registrosOS.find(r => r.id === "taxa_Taxa de Deslocamento");
-  const isFora = desl && /ida-e-volta/.test(desl.descricao);
-
-  chkDiag.checked = true;
-  chkDesl.checked = true;
-  document.getElementById("campoDistanciaDeslocamento").classList.remove("hidden");
-  document.getElementById("chkForaArroioDoSal").checked = Boolean(isFora);
-  document.getElementById("blocoInputDistancia").classList.toggle("hidden", !isFora);
-  const inputDist = document.getElementById("inputDistancia");
-  if (isFora && inputDist) {
-    const m = /\((\d+) km/.exec(desl.descricao);
-    inputDist.value = m ? m[1] : "";
-  }
-
-  renderizarRegistrosOS();
-}
-
-function removerModoReprovado() {
-  const aviso = document.getElementById("avisoReprovadoModo");
-  if (aviso) aviso.classList.add("hidden");
-  if (!backupRegistrosReprovado) return;
-
-  const backupIds = new Set(backupRegistrosReprovado.map(r => r.id));
-  registrosOS = registrosOS.filter(r => !ehTaxa(r) && !backupIds.has(r.id));
-  registrosOS = [...registrosOS, ...backupRegistrosReprovado];
-  backupRegistrosReprovado = null;
-
-  const chkDiag = document.getElementById("chkTaxaDiagnostico");
-  if (chkDiag) chkDiag.checked = false;
-  const chkDesl = document.getElementById("chkTaxaDeslocamento");
-  if (chkDesl) chkDesl.checked = false;
-  const chkFora = document.getElementById("chkForaArroioDoSal");
-  if (chkFora) chkFora.checked = false;
-  const inputDist = document.getElementById("inputDistancia");
-  if (inputDist) inputDist.value = "";
-  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
-  document.getElementById("blocoInputDistancia").classList.add("hidden");
-
-  renderizarRegistrosOS();
 }
 
 // ================= COMPRESSÃO DE URL =================
@@ -1819,7 +1744,6 @@ function coletarDadosOS() {
       laudoSaidaEnviado
     },
     registros: registrosOS.map(r => ({ ...r })),
-    // NOVO: persiste o backup dos itens para permitir restaurar se voltar a Aprovado
     backupRegistrosReprovado: backupRegistrosReprovado ? backupRegistrosReprovado.map(r => ({ ...r })) : null,
     pagamento: { forma: d.forma, parcelas: d.parcelas, taxa: d.taxa, acrescimo: d.acrescimo, total: d.totalFinal, precisaTroco: d.precisaTroco, valorTroco: d.valorTroco }
   };
@@ -1926,16 +1850,14 @@ function obterCpfCliente() {
 }
 function saudacaoTecnico() {
   return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\n` +
-    `Aqui é da F5TEC. Seu *${modeloAparelho()}* chegou na nossa bancada e já fizemos o check-in completo e o diagnóstico técnico.\n` +
-    `Vou te explicar direitinho o que a gente encontrou 👇`;
+    `Aqui é da F5TEC. Seu *${modeloAparelho()}* chegou na nossa bancada e já concluímos o *check-in completo* e o *laudo de diagnóstico técnico*.\n\n` +
+    `Testamos TODAS as funcionalidades de hardware e software do aparelho — abaixo você vê o resultado completo e o nosso pré-orçamento 👇`;
 }
 function saudacaoOrcamento() {
   return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
-    `O orçamento final do seu *${modeloAparelho()}* está pronto! 🎯\n` +
-    `Preparei ele com base nos itens que você autorizou e na forma de pagamento que a gente combinou.\n` +
-    `Dá uma olhada e confirma pra gente seguir com o reparo 👇`;
+    `O *orçamento final* do seu *${modeloAparelho()}* está pronto! 🎯\n\n` +
+    `Com base no laudo de diagnóstico que te enviamos, aqui estão os itens que você autorizou reparar e as condições de pagamento combinadas:\n`;
 }
-// NOVO: saudação para o cenário de reprovação
 function saudacaoReprovacao() {
   return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
     `Sobre o seu *${modeloAparelho()}*: fizemos toda a análise técnica e, como o orçamento de manutenção não foi autorizado, seguem abaixo as taxas referentes à avaliação.\n` +
@@ -1944,14 +1866,12 @@ function saudacaoReprovacao() {
 function saudacaoLaudoSaida() {
   return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
     `Boas notícias: seu *${modeloAparelho()}* está PRONTO! ✅\n\n` +
-    `Passamos por todo o checklist de saída, testamos cada função e está tudo funcionando perfeitamente.\n` +
-    `Segue o laudo completo abaixo 👇`;
+    `Concluímos todos os reparos autorizados e refizemos o *checklist completo* de TODAS as funcionalidades — abaixo segue o *laudo de entrega* com o resultado final 👇`;
 }
 function saudacaoCheckoutFinal() {
   return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
-    `Seu atendimento na F5TEC foi concluído com sucesso! ✅\n\n` +
-    `Preparamos abaixo um resumo completo de tudo que rolou no seu atendimento, pra você guardar.\n` +
-    `Obrigado pela confiança! 🙏`;
+    `Seu *${modeloAparelho()}* está PRONTO para entrega! ✅\n\n` +
+    `Concluímos todos os reparos autorizados e refizemos o *checklist completo* de TODAS as funcionalidades — abaixo segue o *laudo de entrega* com o resultado final 👇`;
 }
 
 // ================= MENSAGENS WHATSAPP =================
@@ -2015,7 +1935,6 @@ function secaoPreOrcamento() {
   r += "\n\nEste é um pré-orçamento. O valor final depende dos itens que você autorizar e da forma de pagamento escolhida.";
   return r;
 }
-// NOVO: seção com o comprovante de taxas (para o cenário de reprovação)
 function secaoTaxasReprovado() {
   const taxas = registrosOS.filter(ehTaxa);
   if (!taxas.length) return "";
@@ -2027,73 +1946,45 @@ function secaoTaxasReprovado() {
   r += `\n*TOTAL A PAGAR: ${fmtMoeda(total)}*`;
   return r;
 }
-function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
+function secaoLaudoDiagnosticoCompleto(prefixo, titulo) {
   const d = gerarRelatorioDiagnostico(prefixo);
-  const marca = document.getElementById("marca").value.trim();
-  const modelo = document.getElementById("modelo").value.trim();
-  const cor = document.getElementById("cor").value.trim();
-  const defeito = document.getElementById("defeito").value.trim();
-  const arrumar = obterSolucaoRecomendada();
-  const total = d.ok.length + d.defeitos.length + d.naoTestados.length;
+  const total = itensHardware.length;
 
-  let r = tipo === "saida" ? "*🔍 LAUDO TÉCNICO DE ENTREGA*" : "*🔍 LAUDO TÉCNICO DE DIAGNÓSTICO*";
-  r += "\n─────────────────────────────\n\n";
-  r += `*Aparelho:* *${marca} ${modelo}${cor ? ` (${cor})` : ""}*\n`;
-  r += `*OS / Protocolo:* *${numeroOS || "—"}*\n`;
-  r += `*Reclamação:* *${defeito || "—"}*\n\n`;
-  r += `Após abertura técnica e testes de bancada, identificamos o seguinte quadro no seu aparelho:\n\n`;
+  let r = `*${titulo}*\n`;
+  r += `─────────────────────────────\n`;
+  r += `Testamos *${total} funcionalidades* de hardware e software do aparelho.\n\n`;
 
-  if (tipo === "saida" && arrumar) {
-    r += `*SERVIÇOS REALIZADOS*\n`;
-    registrosOS.filter(x => x.categoria === "Serviço").forEach(x => r += `• *${x.descricao}*\n`);
+  if (d.ok.length) {
+    r += `✅ *Funcionando (${d.ok.length}/${total}):*\n`;
+    d.ok.forEach(x => r += `• ${x}\n`);
     r += "\n";
-    if (d.defeitos.length) {
-      r += `*DIAGNÓSTICO CONSTATADO*\n`;
-      d.defeitos.forEach(x => r += `• *${x}*\n`);
-      r += "\n";
-    }
-  } else {
-    r += `*DIAGNÓSTICO CONSTATADO*\n`;
-    if (d.defeitos.length) {
-      d.defeitos.forEach(x => r += `• *${x}*\n`);
-    } else {
-      r += `• *Nenhum defeito funcional identificado nos itens testados.*\n`;
-    }
-    if (d.naoTestados.length) {
-      r += `\n*ITENS NÃO TESTADOS*\n`;
-      d.naoTestados.forEach(x => r += `• *${x}*\n`);
-    }
-    r += `\n*SOLUÇÃO RECOMENDADA*\n`;
-    r += `• *${arrumar || "A definir conforme aprovação do orçamento."}*\n`;
   }
-
-  r += `\n*RESUMO DO CHECKLIST*\n`;
-  r += `- Itens avaliados: *${total}*\n`;
-  r += `- Aprovados: *${d.ok.length}*\n`;
-  r += `- Defeitos: *${d.defeitos.length}*\n`;
-  r += `- Não testados: *${d.naoTestados.length}*\n\n`;
-
-  if (tipo === "diagnostico") {
-    if (variante === "final") {
-      r += "*ORÇAMENTO FINAL*\n";
-      r += "Confira os valores abaixo e nos confirme a aprovação para seguirmos com o reparo.\n";
-      r += "_Ao aprovar você concorda com os Termos de Serviço e Garantia da F5TEC._";
-    } else {
-      const pre = secaoPreOrcamento();
-      if (pre) r += `${pre}\n\n`;
-      r += "*PRÓXIMOS PASSOS*\n";
-      r += "1) Quais itens do *pré-orçamento acima* você autoriza? (Priorize a SOLUÇÃO RECOMENDADA!)\n";
-      r += "2) Qual sua *intenção de pagamento*?\n";
-      r += "• Dinheiro: Precisa de troco? Para quanto? Ou já tem o dinheiro exato?\n";
-      r += "• PIX\n";
-      r += "• Cartão de crédito: informe as parcelas\n";
-      r += "\n";
-      r += "Após sua resposta, ajustamos os itens e o pagamento e enviamos o orçamento para sua aprovação.\n";
-      r += "_Ao aprovar o orçamento você concorda com os Termos de Serviço e Garantia da F5TEC._";
-    }
-  } else {
-    r += "Aparelho liberado para entrega após conferência dos itens acima.";
+  if (d.defeitos.length) {
+    r += `⚠️ *Com defeito (${d.defeitos.length}/${total}):*\n`;
+    d.defeitos.forEach(x => r += `• ${x}\n`);
+    r += "\n";
   }
+  if (d.naoTestados.length) {
+    r += `⬜ *Não testados (${d.naoTestados.length}/${total}):*\n`;
+    d.naoTestados.forEach(x => r += `• ${x}\n`);
+    r += "\n";
+  }
+  r += `*RESUMO:* ✅ ${d.ok.length} OK · ⚠️ ${d.defeitos.length} com defeito · ⬜ ${d.naoTestados.length} não testados`;
+  return r;
+}
+function secaoResumoDiagnosticoBreve() {
+  const d = gerarRelatorioDiagnostico("hw_");
+  const arrumar = obterSolucaoRecomendada();
+
+  let r = "*🔍 RESUMO DO DIAGNÓSTICO*\n";
+  r += `• Itens com defeito identificados: *${d.defeitos.length}*\n`;
+  r += `• Itens não testados: *${d.naoTestados.length}*\n`;
+
+  if (d.defeitos.length) {
+    r += `\n*Itens com defeito:*\n`;
+    d.defeitos.forEach(x => r += `• ${x}\n`);
+  }
+  if (arrumar) r += `\n*Prioridade técnica:* ${arrumar}`;
   return r;
 }
 function secaoAgendamento() {
@@ -2147,7 +2038,18 @@ function gerarMensagemTecnico(numeroOS) {
   ];
   const ag = secaoAgendamento(); if (ag) partes.push(ag);
   const co = secaoComodato(); if (co) partes.push(co);
-  partes.push(secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre"));
+  partes.push(secaoLaudoDiagnosticoCompleto("hw_", "🔍 LAUDO DE DIAGNÓSTICO — CHECKLIST COMPLETO"));
+  const pre = secaoPreOrcamento();
+  if (pre) partes.push(pre);
+  partes.push(
+    "*PRÓXIMOS PASSOS*\n" +
+    "1) Quais itens do *pré-orçamento acima* você autoriza? (Priorize a SOLUÇÃO RECOMENDADA!)\n" +
+    "2) Qual sua *intenção de pagamento*?\n" +
+    "• Dinheiro: Precisa de troco? Para quanto? Ou já tem o dinheiro exato?\n" +
+    "• PIX\n" +
+    "• Cartão de crédito: informe as parcelas\n\n" +
+    "_Ao aprovar o orçamento você concorda com os Termos de Serviço e Garantia da F5TEC._"
+  );
   const termos = obterResumoTermos(); if (termos) partes.push(termos);
   return partes.filter(Boolean).join("\n\n");
 }
@@ -2156,14 +2058,15 @@ function gerarMensagemOrcamento(numeroOS) {
     saudacaoOrcamento(),
     secaoCliente(),
     secaoAparelho(),
-    secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "final"),
+    secaoResumoDiagnosticoBreve(),
+    "*🎯 ITENS ESCOLHIDOS PARA REPARO*",
     gerarResumoRegistrosOS(),
     gerarResumoPagamento(),
+    "_Ao aprovar você concorda com os Termos de Serviço e Garantia da F5TEC._",
     obterResumoTermos()
   ];
   return partes.filter(Boolean).join("\n\n");
 }
-// NOVO: mensagem específica para orçamento reprovado
 function gerarMensagemReprovacao(numeroOS) {
   const partes = [
     saudacaoReprovacao(),
@@ -2181,7 +2084,7 @@ function gerarMensagemLaudoSaida(numeroOS) {
     saudacaoLaudoSaida(),
     secaoCliente(),
     secaoAparelho(),
-    secaoLaudoCompleto("out_", "saida", numeroOS),
+    secaoLaudoDiagnosticoCompleto("out_", "✅ LAUDO DE ENTREGA — CHECKLIST FINAL"),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento()
   ];
@@ -2193,7 +2096,6 @@ function gerarMensagemLaudoSaida(numeroOS) {
   );
   return partes.filter(Boolean).join("\n\n");
 }
-// ATUALIZADO: mensagem de checkout agora considera o cenário de reprovação
 function gerarMensagemCheckout(numeroOS) {
   const isReprovado = ehOrcamentoReprovado();
   const partes = [];
@@ -2215,8 +2117,7 @@ function gerarMensagemCheckout(numeroOS) {
     partes.push("━━━━━━━━━━━━━━━━━━━━");
     partes.push(secaoCliente());
     partes.push(secaoAparelho());
-    partes.push(secaoTriagem());
-    partes.push(secaoLaudoCompleto("out_", "saida", numeroOS));
+    partes.push(secaoLaudoDiagnosticoCompleto("out_", "✅ LAUDO DE ENTREGA — CHECKLIST FINAL"));
     partes.push(gerarResumoRegistrosOS());
     partes.push(gerarResumoPagamento());
   }
@@ -2658,13 +2559,11 @@ async function enviarWhatsApp(event) {
       marcarPreOrcamentoEnviado(numero);
       atualizarStatusReparo();
     } else if (modoAtual === "os") {
-      // ATUALIZADO: roteia para mensagem de reprovação quando for o caso
       const status = ehOrcamentoReprovado() ? "Reprovado" : "Aprovado";
       const numero = salvarOS(status);
       const msg = status === "Reprovado" ? gerarMensagemReprovacao(numero) : gerarMensagemOrcamento(numero);
       abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`);
     } else if (modoAtual === "checkout") {
-      // ATUALIZADO: no modo reprovado mantém status "Reprovado" no histórico
       const statusFinal = ehOrcamentoReprovado() ? "Reprovado" : "Concluído";
       const numero = salvarOS(statusFinal);
       const msg = gerarMensagemCheckout(numero);
@@ -2898,7 +2797,6 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("preOrcamentoObs").value = os.preOrcamento?.observacao || "";
   registrosOS = Array.isArray(os.registros) ? os.registros.map(r => ({ ...r })) : [];
   proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
-  // NOVO: restaura o backup dos itens do pré-orçamento (para permitir voltar a Aprovado)
   backupRegistrosReprovado = Array.isArray(os.backupRegistrosReprovado) ? os.backupRegistrosReprovado.map(r => ({ ...r })) : null;
   reconstruirAjustesChecklist();
   if (os.pagamento?.forma) {
@@ -3017,4 +2915,4 @@ async function resetarAtendimento() {
   atualizarAreaComodatoDevolucao();
   atualizarModoCheckoutReprovado();
 })();
-/* ===== FIM: script.js — Parte 2/2 ===== */
+/* ===== FIM: script.js (completo) ===== */
