@@ -1120,7 +1120,6 @@ document.getElementById("possuiAcessorios").addEventListener("change", atualizar
 document.getElementById("formaPagamento").addEventListener("change", atualizarCamposPagamento);
 document.getElementById("parcelasCartao").addEventListener("change", () => { atualizarTaxaCartao(); renderizarPagamento(); });
 document.getElementById("taxaCartao").addEventListener("input", renderizarPagamento);
-document.getElementById("tipoEntregaFinal").addEventListener("change", atualizarCamposEntregaFinal);
 document.getElementById("chkMesmoEndereco").addEventListener("change", atualizarVisibilidadeChecklistFinalizacao);
 document.getElementById("blocoOS").addEventListener("input", () => {
   if (financeiroAprovado) {
@@ -1153,6 +1152,13 @@ document.querySelectorAll('input[name="statusReparo"]').forEach(r => {
   });
 });
 
+// Reabre o calendário de coleta se o usuário clicar em "Propor nova data"
+// mesmo já estando com o radio marcado (o "change" não dispara nesse caso).
+document.querySelectorAll('input[name="clienteConfirmouAgendamento"][value="Propor"]').forEach(el => {
+  el.addEventListener("click", () => {
+    if (radioValor("confirmacaoAgendamento") === "Não") abrirCalendario("coleta");
+  });
+});
 // ================= ACESSO PROTEGIDO =================
 const formAcesso = document.getElementById("formAcessoProtegido");
 formAcesso.addEventListener("submit", async e => {
@@ -1299,7 +1305,8 @@ const b64UrlToUtf8 = b => {
 };
 function comprimirPayload(texto) {
   if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) {
-    try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch {}
+    try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); }
+    catch (e) { console.warn("LZString compress falhou, usando base64:", e); }
   }
   return "B" + utf8ToB64Url(texto);
 }
@@ -1413,9 +1420,9 @@ function comprimirImagem(file, maxDim = 1600, q = 0.82) {
   });
 }
 async function uploadFotoTemporaria(file) {
-  try { const fd = new FormData(); fd.append("reqtype","fileupload"); fd.append("fileToUpload",file); const r = await fetch("https://catbox.moe/user/api.php",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch {}
-  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://tmpfiles.org/api/v1/upload",{method:"POST",body:fd}); if (r.ok) { const j = await r.json(); const u = j?.data?.url; if (u) return u.replace("tmpfiles.org/","tmpfiles.org/dl/"); } } catch {}
-  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://0x0.st",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch {}
+  try { const fd = new FormData(); fd.append("reqtype","fileupload"); fd.append("fileToUpload",file); const r = await fetch("https://catbox.moe/user/api.php",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch (e) { console.warn("catbox.moe falhou:", e); }
+  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://tmpfiles.org/api/v1/upload",{method:"POST",body:fd}); if (r.ok) { const j = await r.json(); const u = j?.data?.url; if (u) return u.replace("tmpfiles.org/","tmpfiles.org/dl/"); } } catch (e) { console.warn("tmpfiles.org falhou:", e); }
+  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://0x0.st",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch (e) { console.warn("0x0.st falhou:", e); }
   return null;
 }
 
@@ -1591,30 +1598,50 @@ function renderizarHistorico() {
 function criarCardOS(os) {
   const c = os.cliente || {}, a = os.aparelho || {}, p = os.pagamento || {}, d = os.diagnostico || {}, co = os.comodato || {}, regs = os.registros || [];
   const card = document.createElement("div"); card.className = "os-card";
+
   const header = document.createElement("div"); header.className = "os-card-header";
   const nb = document.createElement("div");
-  nb.innerHTML = `<div class="os-card-numero">OS ${esc(os.numero || "—")}</div><div class="os-card-data">Criada em ${esc(fmtData(os.criadoEm))}</div>`;
+  const numEl = document.createElement("div"); numEl.className = "os-card-numero"; numEl.textContent = `OS ${os.numero || "—"}`;
+  const dataEl = document.createElement("div"); dataEl.className = "os-card-data"; dataEl.textContent = `Criada em ${fmtData(os.criadoEm)}`;
+  nb.append(numEl, dataEl);
   const st = STATUS_OS.find(s => s.key === os.status) || STATUS_OS[0];
   const badge = document.createElement("span"); badge.className = `os-status-badge status-${st.badge}`; badge.textContent = os.status || st.key;
   header.append(nb, badge); card.appendChild(header);
+
   const body = document.createElement("div"); body.className = "os-card-body";
   const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
-  body.innerHTML = `<strong>${esc(c.nome || "—")}</strong><br>${esc(a.marca || "")} ${esc(a.modelo || "")}<br>${regs.length ? `<span style="color:#d1d5db;">Total: ${esc(fmtMoeda(total))}</span>` : ""}`;
+  const nomeEl = document.createElement("strong"); nomeEl.textContent = c.nome || "—";
+  body.appendChild(nomeEl);
+  body.appendChild(document.createElement("br"));
+  body.appendChild(document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`));
+  body.appendChild(document.createElement("br"));
+  if (regs.length) {
+    const totEl = document.createElement("span"); totEl.style.color = "#d1d5db"; totEl.textContent = `Total: ${fmtMoeda(total)}`;
+    body.appendChild(totEl);
+  }
   card.appendChild(body);
+
   const detBtn = document.createElement("button"); detBtn.type = "button"; detBtn.className = "btn-detalhes"; detBtn.textContent = "▼ Ver detalhes";
   const det = document.createElement("div"); det.className = "detalhes-os";
-  det.innerHTML = `
-    <div><strong>CPF:</strong> ${esc(c.cpf || "—")}</div>
-    <div><strong>Telefone:</strong> ${esc(c.telefone || "—")}</div>
-    <div><strong>Defeito:</strong> ${esc(a.defeito || "—")}</div>
-    <div><strong>Diagnóstico:</strong> ${esc(d.statusReparo || "—")} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}</div>
-    <div><strong>Pagamento:</strong> ${esc(p.forma || "—")} · Total: ${esc(fmtMoeda(total))}</div>${co.solicitado ? `<div><strong>Comodato:</strong> ${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}</div>` : ""}
-  `;
+  const addLinha = (label, valor) => {
+    const div = document.createElement("div");
+    const b = document.createElement("strong"); b.textContent = `${label}:`;
+    div.appendChild(b); div.appendChild(document.createTextNode(` ${valor}`));
+    det.appendChild(div);
+  };
+  addLinha("CPF", c.cpf || "—");
+  addLinha("Telefone", c.telefone || "—");
+  addLinha("Defeito", a.defeito || "—");
+  addLinha("Diagnóstico", `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`);
+  addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
+  if (co.solicitado) addLinha("Comodato", `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`);
   detBtn.onclick = () => { det.classList.toggle("aberto"); detBtn.textContent = det.classList.contains("aberto") ? "▲ Ocultar" : "▼ Ver detalhes"; };
   card.append(detBtn, det);
+
   const sel = document.createElement("select"); sel.className = "status-select";
   STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = s.key; if (s.key === os.status) o.selected = true; sel.appendChild(o); });
   sel.onchange = () => alterarStatusOS(os.numero, sel.value); card.appendChild(sel);
+
   const actions = document.createElement("div"); actions.className = "os-card-actions";
   const be = document.createElement("button"); be.className = "btn-os-edit"; be.textContent = "✏️ Editar"; be.onclick = () => carregarOSNoFormulario(os.numero); actions.appendChild(be);
   const bp = document.createElement("button"); bp.className = "btn-os-pdf"; bp.textContent = "📄 PDF"; bp.disabled = os.status !== "Concluído"; bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF"; bp.onclick = () => abrirMenuPDF(os.numero); actions.appendChild(bp);
