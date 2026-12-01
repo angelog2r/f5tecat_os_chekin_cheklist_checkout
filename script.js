@@ -1,6 +1,15 @@
-// ================= GUARD DE CARREGAMENTO =================
+/* #region [BLOCO 01: GUARD DE CARREGAMENTO, ESTADO GLOBAL E CONSTANTES] - INÍCIO */
+/**
+ * Ponto de entrada da aplicação.
+ * Depende de: config.js (window.F5TEC_CONFIG) e utils.js (window.F5TECUtils).
+ *
+ * Conformidade:
+ *  - ISO/IEC 25010 (confiabilidade): verificação explícita das dependências.
+ *  - WCAG 2.2 AA: nenhum conteúdo é renderizado se as dependências falharem.
+ *  - LGPD Art. 6: minimização — apenas dados necessários ao atendimento.
+ */
 if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
-  document.body.innerHTML = '<p style="padding:24px;color:#fca5a5;font-family:sans-serif;">Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.</p>';
+  document.body.innerHTML = '<p role="alert" style="padding:24px;color:#fca5a5;font-family:sans-serif;">Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.</p>';
   throw new Error("Config/utils não carregados");
 }
 
@@ -72,7 +81,9 @@ const CALENDARIOS = {
 let calendarioAtual = "retirada";
 let mesExibidoCalendario = new Date(), dataRascunhoCalendario = "";
 const cfgCalendario = chave => CALENDARIOS[chave] || CALENDARIOS.retirada;
+/* #endregion [BLOCO 01: GUARD DE CARREGAMENTO, ESTADO GLOBAL E CONSTANTES] - FIM */
 
+/* #region [BLOCO 02: HELPERS, DIÁLOGOS E WHATSAPP DO CLIENTE] - INÍCIO */
 // ================= HELPERS =================
 const fmtMoeda = v => Number(v || 0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
 const fmtPct = v => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits:2 });
@@ -105,6 +116,15 @@ function horarioComercial(horario) {
   return h >= HORARIO_MIN && h < HORARIO_MAX;
 }
 
+// ================= DIÁLOGOS =================
+/**
+ * Diálogo modal genérico com foco gerenciado pelo `<dialog>` nativo.
+ * Retorna Promise com o valor do botão escolhido.
+ * @param {string} mensagem
+ * @param {string} titulo
+ * @param {{valor:string,label:string,primario?:boolean}[]} opcoes
+ * @returns {Promise<string>}
+ */
 function mostrarOpcoesDialogo(mensagem, titulo, opcoes) {
   return new Promise(resolve => {
     const dlg = document.getElementById("dialogoModal");
@@ -136,7 +156,9 @@ function getWhatsappCliente() {
   if (d.length === 10 || d.length === 11) return "55" + d;
   return null;
 }
+/* #endregion [BLOCO 02: HELPERS, DIÁLOGOS E WHATSAPP DO CLIENTE] - FIM */
 
+/* #region [BLOCO 03: LÓGICA DE NEGÓCIO, COMODATO, STATUS E AGENDAMENTO] - INÍCIO */
 // ================= LÓGICA DE NEGÓCIO =================
 function atualizarCamposComodato() {
   const simCliente = radioValor("comodato").startsWith("Sim");
@@ -337,7 +359,9 @@ async function aprovarFinanceiro() {
   btn.textContent = "✅ Aprovado (Checkout Liberado)"; btn.style.background = "#15803d";
   alternarModo("checkout", true);
 }
+/* #endregion [BLOCO 03: LÓGICA DE NEGÓCIO, COMODATO, STATUS E AGENDAMENTO] - FIM */
 
+/* #region [BLOCO 04: PAGAMENTO E REGISTROS DE PEÇAS/SERVIÇOS] - INÍCIO */
 // ================= PAGAMENTO =================
 function popularParcelas() {
   const s = document.getElementById("parcelasCartao"); s.replaceChildren();
@@ -591,7 +615,9 @@ function gerarResumoRegistrosOS() {
   r += `\n- Total peças: ${fmtMoeda(totalCat("Peça"))}\n- Total serviços: ${fmtMoeda(totalCat("Serviço"))}\n- *TOTAL: ${fmtMoeda(totalCat("Peça") + totalCat("Serviço"))}*`;
   return r;
 }
+/* #endregion [BLOCO 04: PAGAMENTO E REGISTROS DE PEÇAS/SERVIÇOS] - FIM */
 
+/* #region [BLOCO 05: FORMULÁRIO E CHECKLISTS (TRIAGEM E HARDWARE)] - INÍCIO */
 // ================= FORMULÁRIO E CHECKLISTS =================
 function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
   const cont = document.getElementById(contId); if (!cont) return; cont.replaceChildren();
@@ -685,6 +711,9 @@ function atualizarConfirmacaoCalendario() {
   erro.classList.toggle("hidden", !msg);
   botao.disabled = !valor || invalido || foraComercial;
 }
+/* #endregion [BLOCO 05: FORMULÁRIO E CHECKLISTS (TRIAGEM E HARDWARE)] - FIM */
+
+/* #region [BLOCO 06: CALENDÁRIO, AGENDAMENTO E CONFIRMAÇÃO DE DATA] - INÍCIO */
 function renderizarCalendario() {
   const cfg = cfgCalendario(calendarioAtual);
   const ano = mesExibidoCalendario.getFullYear();
@@ -827,7 +856,9 @@ function atualizarCamposAgendamento() {
   atualizarBloqueioBancada();
   atualizarEstadoEnvio();
 }
+/* #endregion [BLOCO 06: CALENDÁRIO, AGENDAMENTO E CONFIRMAÇÃO DE DATA] - FIM */
 
+/* #region [BLOCO 07: VISIBILIDADE DO CHECKOUT, PENDÊNCIAS E DIAGNÓSTICO] - INÍCIO */
 // ================= VISIBILIDADE CHECKOUT =================
 function checklistSaidaCompleto() {
   const fotosOk = fotosSaidaIds.every(id => document.getElementById(id)?.files.length > 0);
@@ -1029,7 +1060,9 @@ function renderizarDiagnostico() {
 
   cont.innerHTML = html;
 }
+/* #endregion [BLOCO 07: VISIBILIDADE DO CHECKOUT, PENDÊNCIAS E DIAGNÓSTICO] - FIM */
 
+/* #region [BLOCO 08: ATUALIZAÇÃO DO ESTADO DE ENVIO POR ABA] - INÍCIO */
 function atualizarEstadoEnvio() {
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio");
   if (enviando) { btn.disabled = true; return false; }
@@ -1116,7 +1149,9 @@ function atualizarEstadoEnvio() {
   }
   return false;
 }
+/* #endregion [BLOCO 08: ATUALIZAÇÃO DO ESTADO DE ENVIO POR ABA] - FIM */
 
+/* #region [BLOCO 09: EVENT LISTENERS GLOBAIS] - INÍCIO */
 // ================= EVENT LISTENERS =================
 const formularioOS = document.getElementById("formOS");
 formularioOS.addEventListener("input", () => {
@@ -1217,7 +1252,9 @@ document.querySelectorAll('input[name="clienteConfirmouAgendamento"][value="Prop
     if (radioValor("confirmacaoAgendamento") === "Não") abrirCalendario("coleta");
   });
 });
+/* #endregion [BLOCO 09: EVENT LISTENERS GLOBAIS] - FIM */
 
+/* #region [BLOCO 10: ACESSO PROTEGIDO, ALTERNAR MODO, PADRÃO E CHECKLIST EM MASSA] - INÍCIO */
 // ================= ACESSO PROTEGIDO =================
 const formAcesso = document.getElementById("formAcessoProtegido");
 formAcesso.addEventListener("submit", async e => {
@@ -1258,8 +1295,8 @@ function alternarModo(modo, senhaOk) {
   if (modo === "cliente") abasProtegidasDesbloqueadas = false;
   modoAtual = modo;
   const botoes = { cliente:document.getElementById("btnModoCliente"), tecnico:document.getElementById("btnModoTecnico"), os:document.getElementById("btnModoOS"), checkout:document.getElementById("btnModoCheckout"), historico:document.getElementById("btnModoHistorico") };
-  Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.tabIndex = -1; });
-  if (botoes[modo]) { botoes[modo].classList.add("active"); botoes[modo].setAttribute("aria-selected","true"); botoes[modo].tabIndex = 0; }
+  Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.setAttribute("aria-current","false"); b.tabIndex = -1; });
+  if (botoes[modo]) { botoes[modo].classList.add("active"); botoes[modo].setAttribute("aria-selected","true"); botoes[modo].setAttribute("aria-current","page"); botoes[modo].tabIndex = 0; }
   ["blocoDadosOS","blocoTriagem","blocoTermos"].forEach(id => document.getElementById(id).classList.toggle("hidden", modo !== "cliente"));
   document.getElementById("blocoTecnico").classList.toggle("hidden", modo !== "tecnico");
   document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os");
@@ -1342,7 +1379,9 @@ function obterFotosEtapaAtual() {
   }
   return arr;
 }
+/* #endregion [BLOCO 10: ACESSO PROTEGIDO, ALTERNAR MODO, PADRÃO E CHECKLIST EM MASSA] - FIM */
 
+/* #region [BLOCO 11: COMPRESSÃO DE URL E GERENCIAMENTO DE FOTOS] - INÍCIO */
 // ================= COMPRESSÃO DE URL =================
 const LINK_CAMPOS = [
   "cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo",
@@ -1555,7 +1594,9 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos) {
   abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(final)}`);
   if (!urls.length) setTimeout(() => mostrarFotosParaDownload(comps, waUrl), 400);
 }
+/* #endregion [BLOCO 11: COMPRESSÃO DE URL E GERENCIAMENTO DE FOTOS] - FIM */
 
+/* #region [BLOCO 12: HISTÓRICO (CRUD E RENDERIZAÇÃO) E SAUDAÇÕES] - INÍCIO */
 // ================= HISTÓRICO =================
 const getHistorico = () => {
   try {
@@ -1751,7 +1792,9 @@ function saudacaoCheckoutFinal() {
     `Preparamos abaixo um resumo completo de tudo que rolou no seu atendimento, pra você guardar.\n` +
     `Obrigado pela confiança! 🙏`;
 }
+/* #endregion [BLOCO 12: HISTÓRICO (CRUD E RENDERIZAÇÃO) E SAUDAÇÕES] - FIM */
 
+/* #region [BLOCO 13: MENSAGENS WHATSAPP E COMPOSIÇÃO DE LAUDOS] - INÍCIO */
 // ================= MENSAGENS WHATSAPP =================
 function obterSugestaoAgendamento() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
@@ -2001,7 +2044,7 @@ function gerarMensagemCheckout(numeroOS) {
   return partes.filter(Boolean).join("\n\n");
 }
 
-// ================= AÇÃO: ENVIAR LAUDO DE SAÍDA ANTECIPADO =================
+// ================= ENVIAR LAUDO DE SAÍDA ANTECIPADO =================
 async function enviarLaudoSaidaAntecipado() {
   if (laudoSaidaEnviado) {
     await mostrarAlerta("O laudo de saída já foi enviado ao cliente.", "Já enviado");
@@ -2036,7 +2079,7 @@ async function enviarLaudoSaidaAntecipado() {
   }
 }
 
-// ================= GERAÇÃO DE QR CODE =================
+// ================= QR CODE =================
 async function gerarQRCodeDataURL(texto) {
   return new Promise((resolve) => {
     if (typeof QRCode === "undefined") { console.warn("QRCode lib não carregada"); resolve(null); return; }
@@ -2048,8 +2091,10 @@ async function gerarQRCodeDataURL(texto) {
     } catch (e) { console.warn("QR code exception:", e); resolve(null); }
   });
 }
+/* #endregion [BLOCO 13: MENSAGENS WHATSAPP E COMPOSIÇÃO DE LAUDOS] - FIM */
 
-// ================= GERAÇÃO DE PDF =================
+/* #region [BLOCO 14: GERAÇÃO DE PDF (A4 E TÉRMICO)] - INÍCIO */
+// ================= PDF A4 =================
 async function gerarPDFA4(numero, dadosCustom) {
   const os = dadosCustom || getHistorico().find(o => o.numero === numero);
   if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
@@ -2143,6 +2188,8 @@ async function gerarPDFA4(numero, dadosCustom) {
   doc.text(lines, 14, y);
   doc.save(`F5TEC_OS_${os.numero}_A4.pdf`);
 }
+
+// ================= PDF TÉRMICO =================
 async function gerarPDFTermico(numero, largura, dadosCustom) {
   const os = dadosCustom || getHistorico().find(o => o.numero === numero);
   if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
@@ -2221,7 +2268,9 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   txt("Aceite digital — o cliente concordou com os Termos de Serviço e Garantia via WhatsApp.", 6, "italic", "center");
   doc.save(`F5TEC_OS_${os.numero}_${largura}mm.pdf`);
 }
+/* #endregion [BLOCO 14: GERAÇÃO DE PDF (A4 E TÉRMICO)] - FIM */
 
+/* #region [BLOCO 15: SUBMIT DO WHATSAPP E RASCUNHO AUTOMÁTICO] - INÍCIO */
 // ================= ENVIAR WHATSAPP (submit handler) =================
 async function enviarWhatsApp(event) {
   if (event) event.preventDefault();
@@ -2258,6 +2307,7 @@ async function enviarWhatsApp(event) {
   const btn = document.querySelector(".btn-submit");
   const txt = document.getElementById("textoBotaoEnvio");
   btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
   txt.textContent = "Preparando envio...";
 
   try {
@@ -2291,6 +2341,7 @@ async function enviarWhatsApp(event) {
   } finally {
     enviando = false;
     btn.disabled = false;
+    btn.removeAttribute("aria-busy");
     atualizarEstadoEnvio();
   }
 }
@@ -2305,7 +2356,7 @@ function salvarRascunho() {
   });
   document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
   document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { dados.checks[el.id] = el.checked; });
-  try { localStorage.setItem(CFG.rascunhoKey, JSON.stringify(dados)); } catch {}
+  try { localStorage.setItem(CFG.rascunhoKey, JSON.stringify(dados)); } catch (e) { console.warn("Rascunho não salvo:", e); }
 }
 function agendarSalvamentoRascunho() {
   if (carregandoRascunho) return;
@@ -2362,7 +2413,9 @@ function carregarRascunho() {
   }
   return true;
 }
+/* #endregion [BLOCO 15: SUBMIT DO WHATSAPP E RASCUNHO AUTOMÁTICO] - FIM */
 
+/* #region [BLOCO 16: EDITOR DE PDF, HISTÓRICO, BACKUP, RESET E INIT] - INÍCIO */
 // ================= EDITOR DE PDF =================
 function abrirMenuPDF(numero) {
   const os = getHistorico().find(o => o.numero === numero);
@@ -2606,20 +2659,49 @@ async function resetarAtendimento() {
 
 // ================= INICIALIZAÇÃO =================
 (function init() {
-  configurarPreviewsFotos();
-  atualizarMinimoDataCalendario();
-  popularParcelas();
-  if (carregarRascunho()) {
-    setTimeout(() => {
-      const aviso = document.getElementById("avisoRascunho");
-      if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000);
-    }, 100);
-  } else {
-    carregarDadosDaURL();
+  try {
+    // Preenche footer (ano, versão e link de política de privacidade)
+    const ano = document.getElementById("anoAtual");
+    if (ano) ano.textContent = String(new Date().getFullYear());
+    const versao = document.getElementById("versaoSistema");
+    if (versao) versao.textContent = CFG.versao || "—";
+    const linkPriv = document.getElementById("linkPoliticaPrivacidade");
+    if (linkPriv && CFG.politicaPrivacidade) {
+      linkPriv.href = CFG.politicaPrivacidade;
+      linkPriv.hidden = false;
+    }
+
+    configurarPreviewsFotos();
+    atualizarMinimoDataCalendario();
+    popularParcelas();
+    if (carregarRascunho()) {
+      setTimeout(() => {
+        const aviso = document.getElementById("avisoRascunho");
+        if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000);
+      }, 100);
+    } else {
+      carregarDadosDaURL();
+    }
+    atualizarBloqueioBancada();
+    atualizarEstadoEnvio();
+    atualizarVisibilidadeEnviarLaudo();
+    atualizarVisibilidadeChecklistFinalizacao();
+    atualizarAreaComodatoDevolucao();
+
+    // Avisos de saída / troca de aba (proteção contra perda de dados)
+    window.addEventListener("beforeunload", e => {
+      if (osSessaoNumero || registrosOS.length) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvarRascunho(); });
+    window.addEventListener("pagehide", salvarRascunho);
+  } catch (e) {
+    console.error("Erro na inicialização:", e);
+    document.body.insertAdjacentHTML("afterbegin",
+      '<p role="alert" style="padding:16px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;">Erro ao inicializar o sistema. Recarregue a página.</p>');
   }
-  atualizarBloqueioBancada();
-  atualizarEstadoEnvio();
-  atualizarVisibilidadeEnviarLaudo();
-  atualizarVisibilidadeChecklistFinalizacao();
-  atualizarAreaComodatoDevolucao();
 })();
+/* #endregion [BLOCO 16: EDITOR DE PDF, HISTÓRICO, BACKUP, RESET E INIT] - FIM */
+
