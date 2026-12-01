@@ -1,4 +1,3 @@
-<!-- ===== INÍCIO: index.html ===== -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -12,10 +11,10 @@
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=22" defer></script>
-  <script src="./utils.js?v=22" defer></script>
+  <script src="./config.js?v=21" defer></script>
+  <script src="./utils.js?v=21" defer></script>
 
-  <link rel="stylesheet" href="./style.css?v=22">
+  <link rel="stylesheet" href="./style.css?v=21">
 </head>
 <body>
 
@@ -441,11 +440,9 @@
         <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkTaxaDeslocamento" onchange="toggleTaxaDeslocamento()"><span>Taxa de Deslocamento</span></label>
         <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
           <label class="checkbox-row" style="margin-bottom:8px;"><input type="checkbox" id="chkForaArroioDoSal" onchange="atualizarTaxaDeslocamento()"><span>Cliente fora de Arroio do Sal (cobrar por km ida-e-volta)</span></label>
-          <div id="blocoInputDistancia" class="hidden">
-            <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
-            <input type="number" id="inputDistancia" value="" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
-            <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
-          </div>
+          <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
+          <input type="number" id="inputDistancia" value="1" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
+          <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
         </div>
         <label class="checkbox-row"><input type="checkbox" id="chkTaxaDiagnostico" onchange="adicionarTaxaDiagnostico()"><span>Taxa de Diagnóstico (R$ 50,00)</span></label>
       </div>
@@ -608,7 +605,6 @@
   <button type="button" class="btn-novo" onclick="resetarAtendimento()">🔄 Novo Atendimento</button>
 </main>
 
-<script src="./script.js?v=22" defer></script>
+<script src="./script.js?v=21" defer></script>
 </body>
 </html>
-<!-- ===== FIM: index.html ===== -->

@@ -1,4 +1,3 @@
-/* ===== INÍCIO: script.js (completo) ===== */
 // ================= GUARD DE CARREGAMENTO =================
 if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
   document.body.innerHTML = '<p style="padding:24px;color:#fca5a5;font-family:sans-serif;">Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.</p>';
@@ -50,7 +49,6 @@ const ajustesChecklist = {};
 let moDispensada = false;
 let enviando = false;
 let consentimentoFotosPublicas = false, salvandoRascunhoId = null, carregandoRascunho = false, debounceBuscaId = null;
-let backupRegistrosReprovado = null;
 
 const TAXAS_PARCELAMENTO = CFG.taxasParcelamento;
 const itensTriagem = [
@@ -81,11 +79,6 @@ const fmtPct = v => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigi
 const fmtData = iso => { try { return new Date(iso).toLocaleString("pt-BR"); } catch { return iso || ""; } };
 const totalCat = cat => registrosOS.filter(r => r.categoria === cat).reduce((t,r) => t + (r.quantidade * r.valor), 0);
 const radioValor = n => { const el = document.querySelector(`input[name="${n}"]:checked`); return el ? el.value : "Não informado"; };
-
-function ehOrcamentoReprovado() { return radioValor("statusReparo") === "Reprovado"; }
-function ehTaxa(r) {
-  return r.id === "taxa_Taxa de Deslocamento" || r.id === "taxa_Taxa de Diagnóstico";
-}
 
 function obterDiaSemanaLocal(valor) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}$/.exec(valor);
@@ -195,77 +188,17 @@ function atualizarStatusReparo() {
   if (s === "Reprovado") {
     document.getElementById("avisoReprovado").classList.remove("hidden");
     blocoTaxas.classList.remove("hidden");
-    aplicarModoReprovado();
+    const chk = document.getElementById("chkTaxaDiagnostico");
+    if (!chk.checked) { chk.checked = true; adicionarTaxaDiagnostico(); }
   } else {
     document.getElementById("avisoReprovado").classList.add("hidden");
     blocoTaxas.classList.add("hidden");
-    removerModoReprovado();
+    const chk = document.getElementById("chkTaxaDiagnostico");
+    if (chk.checked) { chk.checked = false; adicionarTaxaDiagnostico(); }
+    const chkD = document.getElementById("chkTaxaDeslocamento");
+    if (chkD.checked) { chkD.checked = false; toggleTaxaDeslocamento(); }
   }
   atualizarEstadoEnvio();
-}
-
-function aplicarModoReprovado() {
-  const aviso = document.getElementById("avisoReprovadoModo");
-  if (aviso) aviso.classList.remove("hidden");
-
-  if (!backupRegistrosReprovado) {
-    backupRegistrosReprovado = registrosOS.filter(r => !ehTaxa(r)).map(r => ({ ...r }));
-  }
-
-  const temNaoTaxa = registrosOS.some(r => !ehTaxa(r));
-  const temDiag = registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico");
-  const temDesl = registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento");
-  const chkDiag = document.getElementById("chkTaxaDiagnostico");
-  const chkDesl = document.getElementById("chkTaxaDeslocamento");
-  if (!temNaoTaxa && temDiag && temDesl && chkDiag.checked && chkDesl.checked) return;
-
-  registrosOS = registrosOS.filter(r => ehTaxa(r));
-  if (!registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico")) {
-    registrosOS.push({ id: "taxa_Taxa de Diagnóstico", categoria: "Serviço", descricao: "Taxa de Diagnóstico", quantidade: 1, valor: CFG.taxaDiagnostico });
-  }
-  if (!registrosOS.some(r => r.id === "taxa_Taxa de Deslocamento")) {
-    registrosOS.push({ id: "taxa_Taxa de Deslocamento", categoria: "Serviço", descricao: "Taxa de Deslocamento (Arroio do Sal)", quantidade: 1, valor: CFG.taxaDeslocamentoArroioDoSal });
-  }
-
-  const desl = registrosOS.find(r => r.id === "taxa_Taxa de Deslocamento");
-  const isFora = desl && /ida-e-volta/.test(desl.descricao);
-
-  chkDiag.checked = true;
-  chkDesl.checked = true;
-  document.getElementById("campoDistanciaDeslocamento").classList.remove("hidden");
-  document.getElementById("chkForaArroioDoSal").checked = Boolean(isFora);
-  document.getElementById("blocoInputDistancia").classList.toggle("hidden", !isFora);
-  const inputDist = document.getElementById("inputDistancia");
-  if (isFora && inputDist) {
-    const m = /\((\d+) km/.exec(desl.descricao);
-    inputDist.value = m ? m[1] : "";
-  }
-
-  renderizarRegistrosOS();
-}
-
-function removerModoReprovado() {
-  const aviso = document.getElementById("avisoReprovadoModo");
-  if (aviso) aviso.classList.add("hidden");
-  if (!backupRegistrosReprovado) return;
-
-  const backupIds = new Set(backupRegistrosReprovado.map(r => r.id));
-  registrosOS = registrosOS.filter(r => !ehTaxa(r) && !backupIds.has(r.id));
-  registrosOS = [...registrosOS, ...backupRegistrosReprovado];
-  backupRegistrosReprovado = null;
-
-  const chkDiag = document.getElementById("chkTaxaDiagnostico");
-  if (chkDiag) chkDiag.checked = false;
-  const chkDesl = document.getElementById("chkTaxaDeslocamento");
-  if (chkDesl) chkDesl.checked = false;
-  const chkFora = document.getElementById("chkForaArroioDoSal");
-  if (chkFora) chkFora.checked = false;
-  const inputDist = document.getElementById("inputDistancia");
-  if (inputDist) inputDist.value = "";
-  document.getElementById("campoDistanciaDeslocamento").classList.add("hidden");
-  document.getElementById("blocoInputDistancia").classList.add("hidden");
-
-  renderizarRegistrosOS();
 }
 
 function atualizarCamposEntregaFinal() {
@@ -598,38 +531,13 @@ function toggleTaxaDeslocamento() {
   atualizarTaxaDeslocamento();
 }
 function atualizarTaxaDeslocamento() {
-  const chk = document.getElementById("chkTaxaDeslocamento");
-  const chkFora = document.getElementById("chkForaArroioDoSal");
-  const blocoInput = document.getElementById("blocoInputDistancia");
-  const id = "taxa_Taxa de Deslocamento";
-
-  if (blocoInput) blocoInput.classList.toggle("hidden", !chkFora.checked);
-
-  if (!chk.checked) {
-    registrosOS = registrosOS.filter(r => r.id !== id);
-    renderizarRegistrosOS();
-    return;
-  }
-
-  let valor, descricao;
-  if (chkFora.checked) {
-    const raw = document.getElementById("inputDistancia").value;
-    const dist = Number(raw);
-    if (raw === "" || !Number.isFinite(dist) || dist <= 0) {
-      registrosOS = registrosOS.filter(r => r.id !== id);
-      renderizarRegistrosOS();
-      return;
-    }
-    valor = dist * 2 * CFG.valorKm;
-    descricao = `Taxa de Deslocamento (${dist} km ida-e-volta)`;
-  } else {
-    valor = CFG.taxaDeslocamentoArroioDoSal;
-    descricao = "Taxa de Deslocamento (Arroio do Sal)";
-  }
-
+  const chk = document.getElementById("chkTaxaDeslocamento"), raw = document.getElementById("inputDistancia").value;
+  const dist = Number(raw), id = "taxa_Taxa de Deslocamento";
+  if (!chk.checked || raw === "" || !Number.isFinite(dist) || dist <= 0) { registrosOS = registrosOS.filter(r => r.id !== id); renderizarRegistrosOS(); return; }
+  const valor = dist * CFG.valorKm;
   const exist = registrosOS.find(r => r.id === id);
-  if (exist) { exist.valor = valor; exist.descricao = descricao; }
-  else registrosOS.push({ id, categoria: "Serviço", descricao, quantidade: 1, valor });
+  if (exist) { exist.valor = valor; exist.descricao = `Taxa de Deslocamento (${dist} km)`; }
+  else registrosOS.push({ id, categoria: "Serviço", descricao: `Taxa de Deslocamento (${dist} km)`, quantidade: 1, valor });
   renderizarRegistrosOS();
 }
 function adicionarTaxaDiagnostico() {
@@ -639,7 +547,6 @@ function adicionarTaxaDiagnostico() {
   renderizarRegistrosOS();
 }
 function sincronizarPecasChecklist() {
-  if (ehOrcamentoReprovado()) return;
   itensHardware.forEach((item, i) => {
     const chave = `hw_${i}`, id = `checklist_${chave}`;
     const comDefeito = radioValor(chave) === "Defeito";
@@ -923,7 +830,6 @@ function atualizarCamposAgendamento() {
 
 // ================= VISIBILIDADE CHECKOUT =================
 function checklistSaidaCompleto() {
-  if (ehOrcamentoReprovado()) return true;
   const fotosOk = fotosSaidaIds.every(id => document.getElementById(id)?.files.length > 0);
   const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
   return fotosOk && bancadaOk;
@@ -932,7 +838,6 @@ function checklistSaidaCompleto() {
 function atualizarVisibilidadeEnviarLaudo() {
   const bloco = document.getElementById("avisoEnviarLaudoSaida");
   if (!bloco) return;
-  if (ehOrcamentoReprovado()) { bloco.classList.add("hidden"); return; }
   const completo = checklistSaidaCompleto();
   bloco.classList.toggle("hidden", !completo || laudoSaidaEnviado);
   const btn = bloco.querySelector("button");
@@ -948,36 +853,15 @@ function atualizarVisibilidadeChecklistFinalizacao() {
   const completo = checklistSaidaCompleto();
   const valido = completo && tipoOk && agendado;
   bloco.classList.toggle("hidden", !valido);
-  const isReprovado = ehOrcamentoReprovado();
   const chkAp = document.getElementById("chkAparelhoTestado");
   const chkPg = document.getElementById("chkPagamentoRecebido");
   const chkCom = document.getElementById("chkComodatoRecolhido");
-  if (chkAp) {
-    const linhaAp = chkAp.closest(".checkbox-row");
-    if (linhaAp) linhaAp.classList.toggle("hidden", isReprovado);
-    chkAp.required = valido && !isReprovado;
-    if (isReprovado) chkAp.checked = false;
-  }
+  if (chkAp) chkAp.required = valido;
   if (chkPg) chkPg.required = valido;
   if (chkCom) {
     const precisaCom = !document.getElementById("linhaChkComodato")?.classList.contains("hidden");
     chkCom.required = valido && precisaCom;
   }
-}
-
-function atualizarModoCheckoutReprovado() {
-  const isReprovado = ehOrcamentoReprovado();
-  const aviso = document.getElementById("avisoCheckoutReprovado");
-  const laudo = document.getElementById("laudoCheckoutNormal");
-  const fotosSaida = document.getElementById("fotosSaida");
-  const areaChecklist = document.getElementById("areaChecklistSaida");
-  const avisoLaudo = document.getElementById("avisoEnviarLaudoSaida");
-
-  if (aviso) aviso.classList.toggle("hidden", !isReprovado);
-  if (laudo) laudo.classList.toggle("hidden", isReprovado);
-  if (fotosSaida) fotosSaida.classList.toggle("hidden", isReprovado);
-  if (areaChecklist) areaChecklist.classList.toggle("hidden", isReprovado);
-  if (avisoLaudo) avisoLaudo.classList.toggle("hidden", isReprovado);
 }
 
 // ================= INDICADORES E DIAGNÓSTICO =================
@@ -1207,23 +1091,20 @@ function atualizarEstadoEnvio() {
       txt.textContent = "Corrija o telefone do cliente (aba 1)";
       return false;
     }
-    const isReprovado = ehOrcamentoReprovado();
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
-    atualizarModoCheckoutReprovado();
-    const fotosOk = isReprovado || fotosSaidaIds.every(id => document.getElementById(id).files.length > 0);
-    const bancadaOk = isReprovado || itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
-    const chkAp = isReprovado || document.getElementById("chkAparelhoTestado")?.checked;
+    const fotosOk = fotosSaidaIds.every(id => document.getElementById(id).files.length > 0);
+    const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
+    const chkAp = document.getElementById("chkAparelhoTestado")?.checked;
     const chkPg = document.getElementById("chkPagamentoRecebido")?.checked;
     const chkCom = document.getElementById("chkComodatoRecolhido");
     const precisaComodato = !document.getElementById("linhaChkComodato")?.classList.contains("hidden");
     const chkComOk = !precisaComodato || chkCom?.checked;
-    const laudoOk = isReprovado || laudoSaidaEnviado;
     const pend = atualizarIndicadoresPendencia(validacaoIniciada);
-    const pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoOk;
+    const pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoSaidaEnviado;
     btn.classList.toggle("awaiting-completion", !pronto);
     btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = !laudoOk ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída";
+    txt.textContent = !laudoSaidaEnviado ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída";
     return pronto;
   }
   if (modoAtual === "historico") {
@@ -1399,7 +1280,7 @@ function alternarModo(modo, senhaOk) {
   }
   if (modo === "historico") renderizarHistorico();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
-  if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarModoCheckoutReprovado(); }
+  if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
   if (modo !== "cliente" && modo !== "historico") irParaPrimeiraPendencia();
 }
 
@@ -1744,7 +1625,6 @@ function coletarDadosOS() {
       laudoSaidaEnviado
     },
     registros: registrosOS.map(r => ({ ...r })),
-    backupRegistrosReprovado: backupRegistrosReprovado ? backupRegistrosReprovado.map(r => ({ ...r })) : null,
     pagamento: { forma: d.forma, parcelas: d.parcelas, taxa: d.taxa, acrescimo: d.acrescimo, total: d.totalFinal, precisaTroco: d.precisaTroco, valorTroco: d.valorTroco }
   };
 }
@@ -1850,28 +1730,26 @@ function obterCpfCliente() {
 }
 function saudacaoTecnico() {
   return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\n` +
-    `Aqui é da F5TEC. Seu *${modeloAparelho()}* chegou na nossa bancada e já concluímos o *check-in completo* e o *laudo de diagnóstico técnico*.\n\n` +
-    `Testamos TODAS as funcionalidades de hardware e software do aparelho — abaixo você vê o resultado completo e o nosso pré-orçamento 👇`;
+    `Aqui é da F5TEC. Seu *${modeloAparelho()}* chegou na nossa bancada e já fizemos o check-in completo e o diagnóstico técnico.\n` +
+    `Vou te explicar direitinho o que a gente encontrou 👇`;
 }
 function saudacaoOrcamento() {
   return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
-    `O *orçamento final* do seu *${modeloAparelho()}* está pronto! 🎯\n\n` +
-    `Com base no laudo de diagnóstico que te enviamos, aqui estão os itens que você autorizou reparar e as condições de pagamento combinadas:\n`;
-}
-function saudacaoReprovacao() {
-  return `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
-    `Sobre o seu *${modeloAparelho()}*: fizemos toda a análise técnica e, como o orçamento de manutenção não foi autorizado, seguem abaixo as taxas referentes à avaliação.\n` +
-    `Vou deixar o comprovante e a forma de pagamento 👇`;
+    `O orçamento final do seu *${modeloAparelho()}* está pronto! 🎯\n` +
+    `Preparei ele com base nos itens que você autorizou e na forma de pagamento que a gente combinou.\n` +
+    `Dá uma olhada e confirma pra gente seguir com o reparo 👇`;
 }
 function saudacaoLaudoSaida() {
   return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
     `Boas notícias: seu *${modeloAparelho()}* está PRONTO! ✅\n\n` +
-    `Concluímos todos os reparos autorizados e refizemos o *checklist completo* de TODAS as funcionalidades — abaixo segue o *laudo de entrega* com o resultado final 👇`;
+    `Passamos por todo o checklist de saída, testamos cada função e está tudo funcionando perfeitamente.\n` +
+    `Segue o laudo completo abaixo 👇`;
 }
 function saudacaoCheckoutFinal() {
   return `Oi, ${primeiroNomeCliente()}! 🎉\n\n` +
-    `Seu *${modeloAparelho()}* está PRONTO para entrega! ✅\n\n` +
-    `Concluímos todos os reparos autorizados e refizemos o *checklist completo* de TODAS as funcionalidades — abaixo segue o *laudo de entrega* com o resultado final 👇`;
+    `Seu atendimento na F5TEC foi concluído com sucesso! ✅\n\n` +
+    `Preparamos abaixo um resumo completo de tudo que rolou no seu atendimento, pra você guardar.\n` +
+    `Obrigado pela confiança! 🙏`;
 }
 
 // ================= MENSAGENS WHATSAPP =================
@@ -1935,56 +1813,73 @@ function secaoPreOrcamento() {
   r += "\n\nEste é um pré-orçamento. O valor final depende dos itens que você autorizar e da forma de pagamento escolhida.";
   return r;
 }
-function secaoTaxasReprovado() {
-  const taxas = registrosOS.filter(ehTaxa);
-  if (!taxas.length) return "";
-  let r = "*COMPROVANTE DE TAXAS*\n";
-  taxas.forEach(t => {
-    r += `• ${t.descricao}: ${fmtMoeda(t.quantidade * t.valor)}\n`;
-  });
-  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
-  r += `\n*TOTAL A PAGAR: ${fmtMoeda(total)}*`;
-  return r;
-}
-function secaoLaudoDiagnosticoCompleto(prefixo, titulo) {
+function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre") {
   const d = gerarRelatorioDiagnostico(prefixo);
-  const total = itensHardware.length;
-
-  let r = `*${titulo}*\n`;
-  r += `─────────────────────────────\n`;
-  r += `Testamos *${total} funcionalidades* de hardware e software do aparelho.\n\n`;
-
-  if (d.ok.length) {
-    r += `✅ *Funcionando (${d.ok.length}/${total}):*\n`;
-    d.ok.forEach(x => r += `• ${x}\n`);
-    r += "\n";
-  }
-  if (d.defeitos.length) {
-    r += `⚠️ *Com defeito (${d.defeitos.length}/${total}):*\n`;
-    d.defeitos.forEach(x => r += `• ${x}\n`);
-    r += "\n";
-  }
-  if (d.naoTestados.length) {
-    r += `⬜ *Não testados (${d.naoTestados.length}/${total}):*\n`;
-    d.naoTestados.forEach(x => r += `• ${x}\n`);
-    r += "\n";
-  }
-  r += `*RESUMO:* ✅ ${d.ok.length} OK · ⚠️ ${d.defeitos.length} com defeito · ⬜ ${d.naoTestados.length} não testados`;
-  return r;
-}
-function secaoResumoDiagnosticoBreve() {
-  const d = gerarRelatorioDiagnostico("hw_");
+  const marca = document.getElementById("marca").value.trim();
+  const modelo = document.getElementById("modelo").value.trim();
+  const cor = document.getElementById("cor").value.trim();
+  const defeito = document.getElementById("defeito").value.trim();
   const arrumar = obterSolucaoRecomendada();
+  const total = d.ok.length + d.defeitos.length + d.naoTestados.length;
 
-  let r = "*🔍 RESUMO DO DIAGNÓSTICO*\n";
-  r += `• Itens com defeito identificados: *${d.defeitos.length}*\n`;
-  r += `• Itens não testados: *${d.naoTestados.length}*\n`;
+  let r = tipo === "saida" ? "*🔍 LAUDO TÉCNICO DE ENTREGA*" : "*🔍 LAUDO TÉCNICO DE DIAGNÓSTICO*";
+  r += "\n─────────────────────────────\n\n";
+  r += `*Aparelho:* *${marca} ${modelo}${cor ? ` (${cor})` : ""}*\n`;
+  r += `*OS / Protocolo:* *${numeroOS || "—"}*\n`;
+  r += `*Reclamação:* *${defeito || "—"}*\n\n`;
+  r += `Após abertura técnica e testes de bancada, identificamos o seguinte quadro no seu aparelho:\n\n`;
 
-  if (d.defeitos.length) {
-    r += `\n*Itens com defeito:*\n`;
-    d.defeitos.forEach(x => r += `• ${x}\n`);
+  if (tipo === "saida" && arrumar) {
+    r += `*SERVIÇOS REALIZADOS*\n`;
+    registrosOS.filter(x => x.categoria === "Serviço").forEach(x => r += `• *${x.descricao}*\n`);
+    r += "\n";
+    if (d.defeitos.length) {
+      r += `*DIAGNÓSTICO CONSTATADO*\n`;
+      d.defeitos.forEach(x => r += `• *${x}*\n`);
+      r += "\n";
+    }
+  } else {
+    r += `*DIAGNÓSTICO CONSTATADO*\n`;
+    if (d.defeitos.length) {
+      d.defeitos.forEach(x => r += `• *${x}*\n`);
+    } else {
+      r += `• *Nenhum defeito funcional identificado nos itens testados.*\n`;
+    }
+    if (d.naoTestados.length) {
+      r += `\n*ITENS NÃO TESTADOS*\n`;
+      d.naoTestados.forEach(x => r += `• *${x}*\n`);
+    }
+    r += `\n*SOLUÇÃO RECOMENDADA*\n`;
+    r += `• *${arrumar || "A definir conforme aprovação do orçamento."}*\n`;
   }
-  if (arrumar) r += `\n*Prioridade técnica:* ${arrumar}`;
+
+  r += `\n*RESUMO DO CHECKLIST*\n`;
+  r += `- Itens avaliados: *${total}*\n`;
+  r += `- Aprovados: *${d.ok.length}*\n`;
+  r += `- Defeitos: *${d.defeitos.length}*\n`;
+  r += `- Não testados: *${d.naoTestados.length}*\n\n`;
+
+  if (tipo === "diagnostico") {
+    if (variante === "final") {
+      r += "*ORÇAMENTO FINAL*\n";
+      r += "Confira os valores abaixo e nos confirme a aprovação para seguirmos com o reparo.\n";
+      r += "_Ao aprovar você concorda com os Termos de Serviço e Garantia da F5TEC._";
+    } else {
+      const pre = secaoPreOrcamento();
+      if (pre) r += `${pre}\n\n`;
+      r += "*PRÓXIMOS PASSOS*\n";
+      r += "1) Quais itens do *pré-orçamento acima* você autoriza? (Priorize a SOLUÇÃO RECOMENDADA!)\n";
+      r += "2) Qual sua *intenção de pagamento*?\n";
+      r += "• Dinheiro: Precisa de troco? Para quanto? Ou já tem o dinheiro exato?\n";
+      r += "• PIX\n";
+      r += "• Cartão de crédito: informe as parcelas\n";
+      r += "\n";
+      r += "Após sua resposta, ajustamos os itens e o pagamento e enviamos o orçamento para sua aprovação.\n";
+      r += "_Ao aprovar o orçamento você concorda com os Termos de Serviço e Garantia da F5TEC._";
+    }
+  } else {
+    r += "Aparelho liberado para entrega após conferência dos itens acima.";
+  }
   return r;
 }
 function secaoAgendamento() {
@@ -2038,18 +1933,7 @@ function gerarMensagemTecnico(numeroOS) {
   ];
   const ag = secaoAgendamento(); if (ag) partes.push(ag);
   const co = secaoComodato(); if (co) partes.push(co);
-  partes.push(secaoLaudoDiagnosticoCompleto("hw_", "🔍 LAUDO DE DIAGNÓSTICO — CHECKLIST COMPLETO"));
-  const pre = secaoPreOrcamento();
-  if (pre) partes.push(pre);
-  partes.push(
-    "*PRÓXIMOS PASSOS*\n" +
-    "1) Quais itens do *pré-orçamento acima* você autoriza? (Priorize a SOLUÇÃO RECOMENDADA!)\n" +
-    "2) Qual sua *intenção de pagamento*?\n" +
-    "• Dinheiro: Precisa de troco? Para quanto? Ou já tem o dinheiro exato?\n" +
-    "• PIX\n" +
-    "• Cartão de crédito: informe as parcelas\n\n" +
-    "_Ao aprovar o orçamento você concorda com os Termos de Serviço e Garantia da F5TEC._"
-  );
+  partes.push(secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre"));
   const termos = obterResumoTermos(); if (termos) partes.push(termos);
   return partes.filter(Boolean).join("\n\n");
 }
@@ -2058,23 +1942,9 @@ function gerarMensagemOrcamento(numeroOS) {
     saudacaoOrcamento(),
     secaoCliente(),
     secaoAparelho(),
-    secaoResumoDiagnosticoBreve(),
-    "*🎯 ITENS ESCOLHIDOS PARA REPARO*",
+    secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "final"),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento(),
-    "_Ao aprovar você concorda com os Termos de Serviço e Garantia da F5TEC._",
-    obterResumoTermos()
-  ];
-  return partes.filter(Boolean).join("\n\n");
-}
-function gerarMensagemReprovacao(numeroOS) {
-  const partes = [
-    saudacaoReprovacao(),
-    secaoCliente(),
-    secaoAparelho(),
-    secaoTaxasReprovado(),
-    gerarResumoPagamento(),
-    "*O aparelho será devolvido nas mesmas condições em que foi recebido.*",
     obterResumoTermos()
   ];
   return partes.filter(Boolean).join("\n\n");
@@ -2084,7 +1954,7 @@ function gerarMensagemLaudoSaida(numeroOS) {
     saudacaoLaudoSaida(),
     secaoCliente(),
     secaoAparelho(),
-    secaoLaudoDiagnosticoCompleto("out_", "✅ LAUDO DE ENTREGA — CHECKLIST FINAL"),
+    secaoLaudoCompleto("out_", "saida", numeroOS),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento()
   ];
@@ -2097,31 +1967,17 @@ function gerarMensagemLaudoSaida(numeroOS) {
   return partes.filter(Boolean).join("\n\n");
 }
 function gerarMensagemCheckout(numeroOS) {
-  const isReprovado = ehOrcamentoReprovado();
-  const partes = [];
-
-  if (isReprovado) {
-    partes.push(
-      `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
-      `Seu *${modeloAparelho()}* está sendo devolvido nas mesmas condições em que foi recebido, conforme combinado.\n` +
-      `Segue abaixo o resumo do atendimento e o comprovante das taxas 👇`
-    );
-    partes.push("━━━━━━━━━━━━━━━━━━━━");
-    partes.push(secaoCliente());
-    partes.push(secaoAparelho());
-    partes.push(secaoTaxasReprovado());
-    partes.push(gerarResumoPagamento());
-    partes.push("*O aparelho não foi submetido a nenhum procedimento de manutenção. Será entregue exatamente como recebido.*");
-  } else {
-    partes.push(saudacaoCheckoutFinal());
-    partes.push("━━━━━━━━━━━━━━━━━━━━");
-    partes.push(secaoCliente());
-    partes.push(secaoAparelho());
-    partes.push(secaoLaudoDiagnosticoCompleto("out_", "✅ LAUDO DE ENTREGA — CHECKLIST FINAL"));
-    partes.push(gerarResumoRegistrosOS());
-    partes.push(gerarResumoPagamento());
-  }
-
+  const os = getHistorico().find(o => o.numero === numeroOS);
+  const partes = [
+    saudacaoCheckoutFinal(),
+    "━━━━━━━━━━━━━━━━━━━━",
+    secaoCliente(),
+    secaoAparelho(),
+    secaoTriagem(),
+    secaoLaudoCompleto("out_", "saida", numeroOS),
+    gerarResumoRegistrosOS(),
+    gerarResumoPagamento()
+  ];
   const tipo = document.getElementById("tipoEntregaFinal").value;
   if (tipo) {
     let e = `*📦 ENTREGA FINAL*\n- Modalidade: *${tipo}*`;
@@ -2131,7 +1987,6 @@ function gerarMensagemCheckout(numeroOS) {
     e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`;
     partes.push(e);
   }
-
   const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
   partes.push("━━━━━━━━━━━━━━━━━━━━");
   partes.push("*📋 TERMOS COMPLETOS DE SERVIÇO E GARANTIA*\n\n" + obterTermosCompletos());
@@ -2146,147 +2001,8 @@ function gerarMensagemCheckout(numeroOS) {
   return partes.filter(Boolean).join("\n\n");
 }
 
-// ================= M4: COMPROVANTE DE REPROVAÇÃO =================
-async function enviarComprovanteReprovadoWhatsApp() {
-  if (!ehOrcamentoReprovado()) {
-    await mostrarAlerta("Este botão só está disponível quando o orçamento está Reprovado.", "Aviso");
-    return;
-  }
-  const taxas = registrosOS.filter(ehTaxa);
-  if (!taxas.length) {
-    await mostrarAlerta("Adicione as taxas (deslocamento e/ou diagnóstico) antes de enviar.", "Sem taxas");
-    return;
-  }
-  const wpp = getWhatsappCliente();
-  if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
-
-  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
-  const linhasTaxas = taxas.map(t => `• ${t.descricao}: ${fmtMoeda(t.quantidade * t.valor)}`).join("\n");
-  const msg = `Oi, ${primeiroNomeCliente()}! 👋\n\n` +
-    `Sobre o seu *${modeloAparelho()}*: como o orçamento de manutenção não foi autorizado, seguem abaixo as taxas referentes à avaliação técnica.\n\n` +
-    `*COMPROVANTE DE TAXAS*\n${linhasTaxas}\n\n` +
-    `*TOTAL A PAGAR: ${fmtMoeda(total)}*\n\n` +
-    `${gerarResumoPagamento()}\n\n` +
-    `O aparelho será entregue nas mesmas condições em que foi recebido.\n\n` +
-    `Qualquer dúvida, estamos à disposição!\n_Equipe F5TEC_`;
-  abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(msg)}`);
-}
-
-async function gerarComprovanteReprovadoPDF(formato) {
-  if (!ehOrcamentoReprovado()) {
-    await mostrarAlerta("O comprovante só pode ser gerado quando o orçamento está Reprovado.", "Aviso");
-    return;
-  }
-  const taxas = registrosOS.filter(ehTaxa);
-  if (!taxas.length) {
-    await mostrarAlerta("Adicione as taxas antes de gerar o comprovante.", "Sem taxas");
-    return;
-  }
-  const { jsPDF } = window.jspdf || {};
-  if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
-
-  const total = taxas.reduce((s, t) => s + t.quantidade * t.valor, 0);
-  const nomeCliente = document.getElementById("cliente").value.trim() || "—";
-  const cpfCliente = document.getElementById("cpf").value.trim() || "—";
-  const telefoneCliente = document.getElementById("telefone").value.trim() || "—";
-  const aparelho = modeloAparelho();
-  const formaPag = document.getElementById("formaPagamento").value || "A definir";
-  const numero = osSessaoNumero || "(em aberto)";
-  const dataStr = new Date().toLocaleDateString("pt-BR");
-
-  if (formato === "a4") {
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const pageW = doc.internal.pageSize.getWidth();
-    const maxW = pageW - 28;
-    let y = 15;
-    doc.setFontSize(14); doc.setFont("helvetica","bold");
-    doc.text("F5Tec Assistência Técnica", pageW / 2, y, { align: "center" }); y += 6;
-    doc.setFontSize(9); doc.setFont("helvetica","normal");
-    doc.text(`CPF/CNPJ: ${CFG.cnpj} · Contato: ${CFG.telefoneContato}`, pageW / 2, y, { align: "center" }); y += 4;
-    doc.text(CFG.enderecoEmpresa, pageW / 2, y, { align: "center" }); y += 6;
-    doc.setDrawColor(0,0,0); doc.line(14, y, pageW - 14, y); y += 6;
-    doc.setFontSize(16); doc.setFont("helvetica","bold");
-    doc.text("Comprovante de Taxas", pageW / 2, y, { align: "center" }); y += 4;
-    doc.setFontSize(10); doc.setFont("helvetica","normal");
-    doc.text("(Orçamento de manutenção não autorizado)", pageW / 2, y, { align: "center" }); y += 8;
-
-    doc.setFontSize(10);
-    doc.text(`O.S. Nº: ${numero}`, 14, y);
-    doc.text(`Data: ${dataStr}`, pageW - 14, y, { align: "right" }); y += 6;
-    doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6;
-
-    doc.setFont("helvetica","bold"); doc.text("Cliente:", 14, y); y += 5;
-    doc.setFont("helvetica","normal"); doc.text(`${nomeCliente}`, 14, y); y += 4;
-    doc.text(`CPF: ${cpfCliente} · Tel: ${telefoneCliente}`, 14, y); y += 6;
-    doc.setFont("helvetica","bold"); doc.text(`Aparelho: ${aparelho}`, 14, y); y += 8;
-
-    doc.setFont("helvetica","bold"); doc.text("Taxas:", 14, y); y += 6;
-    doc.setFont("helvetica","normal");
-    taxas.forEach(t => {
-      doc.text(`- ${t.descricao}`, 16, y);
-      doc.text(fmtMoeda(t.quantidade * t.valor), pageW - 16, y, { align: "right" }); y += 5;
-    });
-    y += 2;
-    doc.setDrawColor(0,0,0); doc.line(14, y, pageW - 14, y); y += 5;
-    doc.setFontSize(12); doc.setFont("helvetica","bold");
-    doc.text("TOTAL A PAGAR:", 14, y);
-    doc.text(fmtMoeda(total), pageW - 14, y, { align: "right" }); y += 8;
-    doc.setFontSize(10); doc.setFont("helvetica","normal");
-    doc.text(`Forma de pagamento: ${formaPag}`, 14, y); y += 10;
-    doc.setFontSize(9); doc.setFont("helvetica","italic");
-    const obs = "O aparelho será devolvido nas mesmas condições em que foi recebido. Este comprovante refere-se exclusivamente às taxas de avaliação técnica (diagnóstico e/ou deslocamento) referentes ao orçamento de manutenção que não foi autorizado.";
-    const lines = doc.splitTextToSize(obs, maxW);
-    doc.text(lines, 14, y);
-    doc.save(`F5TEC_Comprovante_${numero}_A4.pdf`);
-  } else {
-    const largura = formato === "58mm" ? 58 : 60;
-    const doc = new jsPDF({ unit: "mm", format: [largura, 250] });
-    const pageW = doc.internal.pageSize.getWidth();
-    const margin = 3, maxW = pageW - margin * 2;
-    let y = 8;
-    const txt = (text, size = 8, style = "normal", align) => {
-      doc.setFontSize(size); doc.setFont("helvetica", style);
-      doc.splitTextToSize(String(text || "—"), maxW).forEach(line => {
-        doc.text(line, align === "center" ? pageW / 2 : margin, y, { align: align === "center" ? "center" : "left" });
-        y += 4;
-      });
-    };
-    txt("F5Tec Assistência Técnica", 10, "bold", "center");
-    txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center");
-    txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center");
-    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
-    txt("COMPROVANTE DE TAXAS", 10, "bold", "center");
-    txt("(Orçamento não autorizado)", 7, "italic", "center");
-    y += 2;
-    txt(`O.S.: ${numero}`, 7);
-    txt(`Data: ${dataStr}`, 7);
-    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
-    txt(`Cliente: ${nomeCliente}`, 7);
-    txt(`CPF: ${cpfCliente}`, 7);
-    txt(`Tel: ${telefoneCliente}`, 7);
-    txt(`Aparelho: ${aparelho}`, 7);
-    y += 1; doc.line(margin, y, pageW - margin, y); y += 3;
-    txt("TAXAS", 8, "bold");
-    taxas.forEach(t => {
-      txt(`- ${t.descricao}`, 7);
-      txt(`  ${fmtMoeda(t.quantidade * t.valor)}`, 7, "bold");
-    });
-    y += 1; doc.line(margin, y, pageW - margin, y); y += 2;
-    txt(`TOTAL: ${fmtMoeda(total)}`, 10, "bold", "center");
-    txt(`Pagamento: ${formaPag}`, 7, "normal", "center");
-    y += 3; doc.line(margin, y, pageW - margin, y); y += 3;
-    txt("O aparelho será devolvido nas mesmas condições em que foi recebido.", 6, "italic", "center");
-    txt("Este comprovante refere-se apenas às taxas de avaliação técnica.", 6, "italic", "center");
-    doc.save(`F5TEC_Comprovante_${numero}_${largura}mm.pdf`);
-  }
-}
-
 // ================= AÇÃO: ENVIAR LAUDO DE SAÍDA ANTECIPADO =================
 async function enviarLaudoSaidaAntecipado() {
-  if (ehOrcamentoReprovado()) {
-    await mostrarAlerta("Checkout não se aplica — orçamento reprovado. Utilize o comprovante de taxas na aba 3.", "Aviso");
-    return;
-  }
   if (laudoSaidaEnviado) {
     await mostrarAlerta("O laudo de saída já foi enviado ao cliente.", "Já enviado");
     return;
@@ -2559,13 +2275,12 @@ async function enviarWhatsApp(event) {
       marcarPreOrcamentoEnviado(numero);
       atualizarStatusReparo();
     } else if (modoAtual === "os") {
-      const status = ehOrcamentoReprovado() ? "Reprovado" : "Aprovado";
+      const status = radioValor("statusReparo") === "Reprovado" ? "Reprovado" : "Aprovado";
       const numero = salvarOS(status);
-      const msg = status === "Reprovado" ? gerarMensagemReprovacao(numero) : gerarMensagemOrcamento(numero);
+      const msg = gerarMensagemOrcamento(numero);
       abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`);
     } else if (modoAtual === "checkout") {
-      const statusFinal = ehOrcamentoReprovado() ? "Reprovado" : "Concluído";
-      const numero = salvarOS(statusFinal);
+      const numero = salvarOS("Concluído");
       const msg = gerarMensagemCheckout(numero);
       const fotos = obterFotosEtapaAtual();
       await enviarMensagemComFotos(numeroDestino, msg, fotos);
@@ -2583,7 +2298,7 @@ async function enviarWhatsApp(event) {
 // ================= RASCUNHO =================
 function salvarRascunho() {
   if (carregandoRascunho) return;
-  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, modoAtual, backupRegistrosReprovado, salvoEm: new Date().toISOString() };
+  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, modoAtual, salvoEm: new Date().toISOString() };
   document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => {
     if (el.type === "file" || el.type === "radio" || el.type === "checkbox") return;
     dados.fields[el.id] = el.value;
@@ -2628,7 +2343,6 @@ function carregarRascunho() {
     financeiroAprovado = Boolean(dados.financeiroAprovado);
     preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado);
     laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado);
-    backupRegistrosReprovado = Array.isArray(dados.backupRegistrosReprovado) ? dados.backupRegistrosReprovado.map(r => ({ ...r })) : null;
     atualizarCampoAcessorios();
     atualizarCamposEntrega();
     atualizarCamposEntregaFinal();
@@ -2641,7 +2355,6 @@ function carregarRascunho() {
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
     atualizarAreaComodatoDevolucao();
-    atualizarModoCheckoutReprovado();
     const aviso = document.getElementById("avisoRascunho");
     if (aviso) { aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`; aviso.classList.remove("hidden"); }
   } finally {
@@ -2797,7 +2510,6 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("preOrcamentoObs").value = os.preOrcamento?.observacao || "";
   registrosOS = Array.isArray(os.registros) ? os.registros.map(r => ({ ...r })) : [];
   proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
-  backupRegistrosReprovado = Array.isArray(os.backupRegistrosReprovado) ? os.backupRegistrosReprovado.map(r => ({ ...r })) : null;
   reconstruirAjustesChecklist();
   if (os.pagamento?.forma) {
     document.getElementById("formaPagamento").value = os.pagamento.forma;
@@ -2811,7 +2523,6 @@ function carregarOSNoFormulario(numero) {
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
   atualizarAreaComodatoDevolucao();
-  atualizarModoCheckoutReprovado();
   alternarModo("tecnico", true);
   setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100);
 }
@@ -2871,7 +2582,6 @@ async function resetarAtendimento() {
   validacaoIniciada = false;
   abasProtegidasDesbloqueadas = false;
   enviando = false;
-  backupRegistrosReprovado = null;
   try { localStorage.removeItem(CFG.rascunhoKey); } catch {}
   const aviso = document.getElementById("avisoRascunho");
   if (aviso) aviso.classList.add("hidden");
@@ -2888,7 +2598,6 @@ async function resetarAtendimento() {
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
   atualizarAreaComodatoDevolucao();
-  atualizarModoCheckoutReprovado();
   alternarModo("cliente", true);
   configurarPreviewsFotos();
   atualizarEstadoEnvio();
@@ -2913,6 +2622,4 @@ async function resetarAtendimento() {
   atualizarVisibilidadeEnviarLaudo();
   atualizarVisibilidadeChecklistFinalizacao();
   atualizarAreaComodatoDevolucao();
-  atualizarModoCheckoutReprovado();
 })();
-/* ===== FIM: script.js (completo) ===== */
