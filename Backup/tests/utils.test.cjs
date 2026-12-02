@@ -1,3 +1,4 @@
+/* #region [BLOCO 01: TESTES DE UTILITÁRIOS PUROS] - INÍCIO */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const utils = require("../utils.js");
@@ -30,6 +31,10 @@ test("normaliza e valida WhatsApp do cliente", () => {
   assert.equal(utils.whatsappValido("5133334444"), true);
   assert.equal(utils.whatsappValido("123"), false);
   assert.equal(utils.whatsappValido(""), false);
+});
+
+test("normalizarWhatsapp preserva DDD 55 (Santa Maria)", () => {
+  assert.equal(utils.normalizarWhatsapp("(55) 99999-1234"), "5555999991234");
 });
 
 test("horário comercial aceita somente 9h às 17h", () => {
@@ -67,3 +72,5 @@ test("hash da senha das abas não expõe o valor em claro", async () => {
   assert.equal(await utils.sha256("0101"), config.senhaAbasHash);
   assert.notEqual(config.senhaAbasHash, "0101");
 });
+/* #endregion [BLOCO 01: TESTES DE UTILITÁRIOS PUROS] - FIM */
+

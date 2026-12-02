@@ -1,3 +1,4 @@
+/* #region [BLOCO 01: TESTES DE CONFIGURAÇÃO] - INÍCIO */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const cfg = require("../config.js");
@@ -17,3 +18,10 @@ test("solução padrão de manutenção está definida", () => {
   assert.match(cfg.solucaoManutencaoCompleta, /funcionamento total e pleno/);
   assert.match(cfg.solucaoManutencaoCompleta, /itens com falha ou defeito/);
 });
+
+test("config.js expõe versão e política de privacidade (LGPD)", () => {
+  assert.match(cfg.versao, /^\d+\.\d+\.\d+$/);
+  assert.equal(typeof cfg.politicaPrivacidade, "string");
+});
+/* #endregion [BLOCO 01: TESTES DE CONFIGURAÇÃO] - FIM */
+

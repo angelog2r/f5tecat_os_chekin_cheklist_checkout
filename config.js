@@ -1,48 +1,36 @@
 /* #region [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - INÍCIO */
-/**
- * Configuração centralizada da F5TEC.
- * Fonte única de verdade para contatos, taxas oficiais, URLs, status e
- * parâmetros de segurança. Nenhum preço de peça/serviço é definido aqui:
- * os valores são informados pelo técnico em cada OS (LGPD: minimização).
- *
- * Conformidade:
- *  - ISO/IEC 25010 (manutenibilidade, confiabilidade): separação de dados e lógica.
- *  - LGPD Art. 6 e 46: minimização e segurança no armazenamento local.
- *  - WCAG 2.2 AA: textos neutros, sem jargão.
- */
 (function (root) {
   "use strict";
 
   const CONFIG = Object.freeze({
-    versao: "1.2.0",
+    versao: "1.2.2",
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",
     pix: "+55 51 99737 1944",
     cnpj: "023.349.620-31",
     telefoneContato: "(51) 99737-1944",
+    emailContato: "f5tecat@gmail.com",
     enderecoEmpresa: "Arroio Seco - CEP 95585-000 - Arroio do Sal",
 
     // ================= SEGURANÇA =================
-    /**
-     * Hash SHA-256 da senha de acesso às abas protegidas.
-     * Limitação conhecida: SHA-256 sem salt é vulnerável a rainbow tables.
-     * Mitigação recomendada: migrar para PBKDF2/Argon2 em versão futura.
-     */
     senhaAbasHash: "07334386287751ba02a4588c1a0875dbd074a61bd9e6ab7c48d244eacd0c99e0",
 
     // ================= ARMAZENAMENTO LOCAL (LGPD) =================
     storageKey: "f5tec_os_history_v1",
     rascunhoKey: "f5tec_os_rascunho_v1",
 
-    // ================= URLS =================
+    // ================= URLS E REDES SOCIAIS =================
     urlBaseOficial: "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
-    linkAvaliacaoGoogle: "https://search.google.com/local/writereview?placeid=ChIJKU3iRYVrtGsRI8KpM0gRSqg&source=g.page.m._&laa=merchant-review-solicitation",
-    /**
-     * URL pública da política de privacidade (LGPD Art. 9 e 18).
-     * Aponta para a página estática empacotada com o sistema.
-     */
+    linkAvaliacaoGoogle: "https://g.page/r/CSPCqTNIEUqoEAE/review",
     politicaPrivacidade: "./politica-privacidade.html",
+    redesSociais: Object.freeze({
+      instagram: "https://instagram.com/f5tecat",
+      tiktok: "https://tiktok.com/@f5tecat",
+      whatsapp: "https://wa.me/+555197371944",
+      cadastro: "https://forms.gle/ER2tGvcLwse9np1w7",
+      google: "https://g.page/r/CSPCqTNIEUqoEAE/review"
+    }),
 
     // ================= REGRAS FINANCEIRAS =================
     taxaDiagnostico: 50,
@@ -69,7 +57,6 @@
       Object.freeze({ key: "Concluído",       badge: "Concluido"      })
     ])
   });
-
 /* #endregion [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - FIM */
 
 /* #region [BLOCO 02: EXPOSIÇÃO GLOBAL E EXPORTAÇÃO NODE] - INÍCIO */

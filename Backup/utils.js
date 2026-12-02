@@ -1,5 +1,15 @@
-/* ================= UTILITÁRIOS PUROS ================= */
-/* Funções sem DOM: reutilizadas no app e nos testes Node.     */
+/* #region [BLOCO 01: UMD, ESCAPE HTML E SHA-256] - INÍCIO */
+/**
+ * Utilitários puros sem dependência de DOM.
+ * Reutilizados pelo app (window.F5TECUtils) e pelos testes Node.
+ *
+ * Conformidade:
+ *  - ISO/IEC 25010 (testabilidade, manutenibilidade).
+ *  - WCAG 2.2: não gera HTML inseguro (escapeHTML elimina XSS).
+ *  - LGPD Art. 46: sha256 para proteger a senha das abas protegidas.
+ *
+ * Wrapper UMD: expõe `F5TECUtils` no browser e `module.exports` no Node.
+ */
 (function (root, factory) {
   "use strict";
   const api = factory();
@@ -16,6 +26,11 @@
   // de um <script> inline — o que não é o caso aqui.
   const HTML_ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
+  /**
+   * Escapa caracteres especiais de HTML (&, <, >, ", ').
+   * @param {*} valor
+   * @returns {string}
+   */
   function escapeHTML(valor) {
     return String(valor == null ? "" : valor).replace(/[&<>"']/g, ch => HTML_ENTITIES[ch]);
   }
@@ -36,10 +51,17 @@
     }
     throw new Error("SHA-256 não disponível neste ambiente");
   }
+/* #endregion [BLOCO 01: UMD, ESCAPE HTML E SHA-256] - FIM */
 
+/* #region [BLOCO 02: CPF E TELEFONE (VALIDAÇÃO E MÁSCARA)] - INÍCIO */
   // ================= CPF =================
   // Validação matemática dos dois dígitos verificadores.
   // Rejeita também sequências repetidas (111.111.111-11, etc.).
+  /**
+   * Valida CPF pelo algoritmo módulo 11.
+   * @param {string} valor
+   * @returns {boolean}
+   */
   function validarCPF(valor) {
     const cpf = String(valor || "").replace(/\D/g, "");
     if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -82,14 +104,23 @@
     if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
     return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   }
+/* #endregion [BLOCO 02: CPF E TELEFONE (VALIDAÇÃO E MÁSCARA)] - FIM */
 
+/* #region [BLOCO 03: WHATSAPP, HORÁRIO COMERCIAL E TEXTO] - INÍCIO */
   // ================= WHATSAPP =================
   // Converte o telefone do cadastro para o formato aceito pelo wa.me:
   // 55 + DDD + número, sem "+", espaços ou pontuação.
+  //
+  // Regra aplicada:
+  //   - 10 ou 11 dígitos → sempre prefixa "55" (país + DDD + número).
+  //     Isso cobre o caso do DDD 55 (Santa Maria/RS): "(55) 99999-1234"
+  //     vira "5555999991234" e não perde o DDI.
+  //   - 12 ou 13 dígitos → assume que o DDI "55" já está presente.
+  //     Não altera; só remove zeros à esquerda.
   function normalizarWhatsapp(valor) {
     let d = String(valor || "").replace(/\D/g, "");
     d = d.replace(/^0+/, "");
-    if ((d.length === 10 || d.length === 11) && !d.startsWith("55")) d = "55" + d;
+    if (d.length === 10 || d.length === 11) d = "55" + d;
     return d;
   }
 
@@ -123,7 +154,9 @@
       .replace(/\s+/g, " ")
       .trim();
   }
+/* #endregion [BLOCO 03: WHATSAPP, HORÁRIO COMERCIAL E TEXTO] - FIM */
 
+/* #region [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - INÍCIO */
   // ================= PAGAMENTO =================
   // Calcula total com cartão de crédito (acréscimo por taxa) e valor da parcela.
   // `taxaTexto` aceita tanto "12,5" (formato BR) quanto "12.5" (formato EN).
@@ -180,3 +213,4 @@
     normalizarTexto, calcularPagamento, proximoNumeroOS
   };
 });
+/* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */
