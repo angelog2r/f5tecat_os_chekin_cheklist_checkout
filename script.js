@@ -29,8 +29,14 @@ function obterTermosCompletos() {
   return box.innerText.trim();
 }
 function primeiroNomeCliente() {
-  const nomeCompleto = document.getElementById("cliente").value.trim();
+  const nomeCompleto = nomeCompletoCliente();
   return nomeCompleto.split(/\s+/)[0] || "cliente";
+}
+function nomeCompletoCliente() {
+  const nomePreenchido = document.getElementById("cliente")?.value.trim();
+  if (nomePreenchido) return nomePreenchido;
+  if (!osSessaoNumero) return "";
+  return getHistorico().find(os => os.numero === osSessaoNumero)?.cliente?.nome?.trim() || "";
 }
 function modeloAparelho() {
   const m = document.getElementById("marca").value.trim();
@@ -43,6 +49,7 @@ let ultimoFocoAntesDialog = null, sequenciaPadrao = [], validacaoIniciada = fals
 let financeiroAprovado = false, osSessaoNumero = null, filtroHistoricoAtual = "Todos";
 let preOrcamentoEnviado = false;
 let laudoSaidaEnviado = false;
+let statusOSAtual = "Em Diagnóstico";
 let osEmEdicaoPDF = null, debounceEnvioId = null, registrosOS = [], proximoRegistroId = 1;
 const ajustesChecklist = {};
 let moDispensada = false;
@@ -63,7 +70,9 @@ const itensTriagem = [
 ];
 const itensHardware = ["Aro","Tampa","Lentes da câmera","Tela","Bateria","Carregamento","Auricular","Campainha Viva-voz","Microfone 1","Microfone 2","Conector Fone","Connector USB","Câmera frontal","Câmera traseira","Flash","Wifi Bluetooth GPS","Rede móvel","Chip e cartão de memória","Botão +","Botão -","Botão Power","Botão Biometria","Botão Assistente","Vibracall","Aproximação"];
 const fotosEntradaIds = ["fotoEntrada1","fotoEntrada2","fotoEntrada3","fotoEntrada4","fotoEntrada5","fotoEntrada6"];
-const fotosSaidaIds = ["fotoSaida1","fotoSaida2","fotoSaida3","fotoSaida4","fotoSaida5","fotoSaida6","fotoSaida7"];
+const fotosSaidaCapturaIds = ["fotoSaida1","fotoSaida2","fotoSaida7","fotoSaida3","fotoSaida4","fotoSaida5","fotoSaida6"];
+const fotosComodatoEntradaIds = ["comodatoFotoFrente","comodatoFotoVerso","comodatoFotoIMEI"];
+const fotosComodatoSaidaIds = ["comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"];
 const CALENDARIOS = {
   retirada:    { titulo:"Selecionar data e horário de coleta do aparelho",   input:"dataHoraRetirada",       botao:"abrirCalendarioRetirada",       valor:"valorDataHoraRetirada",       confirmacao:"confirmacaoDataHoraRetirada" },
   coleta:      { titulo:"Selecionar nova data e horário de coleta",          input:"dataHoraColetaTecnico",  botao:"abrirCalendarioColetaTecnico",  valor:"valorDataHoraColetaTecnico",  confirmacao:"confirmacaoDataHoraColetaTecnico" },
@@ -146,6 +155,7 @@ function atualizarCamposComodato() {
   const requerDadosComodato = simCliente && modoAtual === "tecnico" && temDisp;
   document.querySelectorAll('input[name="disponibilidadeComodato"]').forEach(el => { el.required = simCliente && modoAtual === "tecnico"; });
   document.getElementById("areaComodato").classList.toggle("hidden", !simCliente || modoAtual !== "tecnico");
+  document.getElementById("avisoComodatoIndisponivel").classList.toggle("hidden", !simCliente || modoAtual !== "tecnico" || radioValor("disponibilidadeComodato") !== "Não");
   atualizarVisibilidadeAgendamentoColeta();
   document.getElementById("avisoComodatoCliente").classList.toggle("hidden", !simCliente || modoAtual === "tecnico");
   ["comodatoMarca","comodatoModelo","comodatoCor","comodatoObservacao","comodatoFotoFrente","comodatoFotoVerso"].forEach(id => { const el = document.getElementById(id); if (el) el.required = requerDadosComodato; });
@@ -154,13 +164,6 @@ function atualizarCamposComodato() {
   } else {
     document.getElementById("camposComodato").classList.add("hidden");
   }
-  const linha = document.getElementById("linhaChkComodato");
-  const chk = document.getElementById("chkComodatoRecolhido");
-  if (linha) {
-    const deveMostrar = simCliente && temDisp;
-    linha.classList.toggle("hidden", !deveMostrar);
-    if (chk) chk.required = deveMostrar;
-  }
 }
 
 function atualizarVisibilidadeAgendamentoColeta() {
@@ -168,6 +171,7 @@ function atualizarVisibilidadeAgendamentoColeta() {
   const comodatoSolicitado = radioValor("comodato").startsWith("Sim");
   document.getElementById("areaAgendamentoColeta").classList.toggle("hidden", modoAtual !== "tecnico" || (!coleta && !comodatoSolicitado));
   document.getElementById("informacoesAgendamentoColeta").classList.toggle("hidden", !coleta);
+  document.getElementById("areaBotaoPropostaAgendamento").classList.toggle("hidden", modoAtual !== "tecnico" || !coleta);
 }
 
 function comodatoTecnicoCompleto() {
@@ -189,6 +193,10 @@ function atualizarAreaComodatoDevolucao() {
   const disponivel = radioValor("disponibilidadeComodato") === "Sim";
   const mostrar = solicitado && disponivel && modoAtual === "checkout";
   area.classList.toggle("hidden", !mostrar);
+  const linhaRecolhimento = document.getElementById("linhaChkComodato");
+  const checkboxRecolhimento = document.getElementById("chkComodatoRecolhido");
+  if (linhaRecolhimento) linhaRecolhimento.classList.toggle("hidden", !mostrar);
+  if (checkboxRecolhimento) checkboxRecolhimento.required = mostrar;
   if (!mostrar) return;
   const info = document.getElementById("infoComodatoDevolucao");
   const marca = document.getElementById("comodatoMarca").value.trim() || "—";
@@ -285,12 +293,10 @@ function atualizarConfirmacaoCliente() {
   const campo = document.getElementById("campoConfirmacaoCliente");
   const prop = document.getElementById("servicoEntrega").value === "Sim" && radioValor("confirmacaoAgendamento") === "Não";
   campo.classList.toggle("hidden", !prop);
-  const confirmado = radioValor("clienteConfirmouAgendamento") === "Sim";
-  const areaProposta = document.getElementById("areaBotaoPropostaAgendamento");
-  if (areaProposta) areaProposta.classList.toggle("hidden", !prop || confirmado);
   if (prop && radioValor("clienteConfirmouAgendamento") === "Propor") {
     abrirCalendario("coleta");
   }
+  atualizarVisibilidadeAgendamentoColeta();
   atualizarBloqueioBancada();
   atualizarEstadoEnvio();
 }
@@ -316,43 +322,43 @@ function atualizarBloqueioBancada() {
   }
 }
 
-async function enviarPropostaAgendamento() {
-  if (radioValor("clienteConfirmouAgendamento") === "Sim") { await mostrarAlerta("O cliente já confirmou a nova data.", "Já confirmado"); return; }
-  const comodatoSolicitado = radioValor("comodato");
-  if (comodatoSolicitado === "Não informado") { await mostrarAlerta("Informe na aba 1 se o cliente precisa de aparelho em comodato.", "Comodato pendente"); return; }
-  if (comodatoSolicitado.startsWith("Sim")) {
-    const disponibilidade = radioValor("disponibilidadeComodato");
-    if (disponibilidade !== "Sim" && disponibilidade !== "Não") { await mostrarAlerta("Selecione a disponibilidade do aparelho em comodato antes de enviar a mensagem.", "Comodato pendente"); return; }
-    if (disponibilidade === "Sim" && ["comodatoMarca", "comodatoModelo", "comodatoCor"].some(id => !document.getElementById(id).value.trim())) {
-      await mostrarAlerta("Preencha marca, modelo e cor do aparelho em comodato antes de enviar a mensagem.", "Dados do comodato");
-      return;
-    }
+function resumoDisponibilidadeComodato() {
+  if (!radioValor("comodato").startsWith("Sim")) return "O cliente informou que não precisa de aparelho em comodato.";
+  const disponibilidade = radioValor("disponibilidadeComodato");
+  if (disponibilidade === "Não") return "No momento, não há aparelho de comodato disponível. O atendimento seguirá sem aparelho reserva.";
+  if (disponibilidade !== "Sim") return "A disponibilidade do aparelho de comodato ainda será confirmada.";
+  const marca = document.getElementById("comodatoMarca").value.trim();
+  const modelo = document.getElementById("comodatoModelo").value.trim();
+  const cor = document.getElementById("comodatoCor").value.trim();
+  return `Há aparelho de comodato disponível${marca || modelo ? `: *${`${marca} ${modelo}`.trim()}${cor ? ` (${cor})` : ""}*` : ""}.`;
+}
+
+function resumoAgendamentoColeta() {
+  const confirmacao = radioValor("confirmacaoAgendamento");
+  const preferida = document.getElementById("dataHoraRetirada").value.trim();
+  const alternativa = document.getElementById("dataHoraColetaTecnico").value.trim();
+  const clienteConfirmou = radioValor("clienteConfirmouAgendamento");
+  if (confirmacao === "Sim") {
+    return `Horário solicitado confirmado: *${formatarDataHoraLocal(preferida) || "a combinar"}*.`;
   }
-  const novaData = document.getElementById("dataHoraColetaTecnico").value.trim();
-  if (!novaData) { await mostrarAlerta("Selecione a nova data primeiro (calendário).", "Faltou a data"); return; }
-  if (!horarioComercial(novaData.slice(11, 16))) { await mostrarAlerta("Horário fora do comercial (9h–17h).", "Atenção"); return; }
+  if (confirmacao === "Não" && alternativa && clienteConfirmou === "Sim") {
+    return `Novo horário confirmado com o cliente: *${formatarDataHoraLocal(alternativa)}*.`;
+  }
+  if (confirmacao === "Não" && alternativa) {
+    return `Não foi possível atender no horário solicitado. Nova opção proposta: *${formatarDataHoraLocal(alternativa)}*. Aguardamos sua confirmação.`;
+  }
+  if (confirmacao === "Não") return "Não foi possível atender no horário solicitado. A assistência enviará uma nova opção de data e horário.";
+  return `Horário solicitado: *${formatarDataHoraLocal(preferida) || "a combinar"}*. A confirmação da agenda está pendente.`;
+}
+
+async function enviarConfirmacaoColeta() {
+  if (document.getElementById("servicoEntrega").value !== "Sim") {
+    await mostrarAlerta("Este envio é exclusivo para agendamentos de coleta.", "Coleta não selecionada");
+    return;
+  }
   const wpp = getWhatsappCliente();
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente.", "Sem WhatsApp"); return; }
-  const dataFmt = formatarDataHoraLocal(novaData);
-  
-  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAqui é da F5TEC, sobre a coleta do seu *${modeloAparelho()}*.\n\n` +
-    `Infelizmente não conseguimos atender no horário que você pediu.\n` +
-    `Podemos fazer a coleta em: *${dataFmt}*\n\n`;
-
-  if (comodatoSolicitado.startsWith("Sim")) {
-    if (radioValor("disponibilidadeComodato") === "Sim") {
-      const marca = document.getElementById("comodatoMarca").value.trim();
-      const modelo = document.getElementById("comodatoModelo").value.trim();
-      const cor = document.getElementById("comodatoCor").value.trim();
-      msg += `*Sobre o aparelho em comodato:*\nTemos disponível o modelo *${marca} ${modelo}*${cor ? ` (${cor})` : ""} para você usar enquanto o seu estiver em manutenção.\n\n`;
-    } else {
-      msg += `*Sobre o aparelho em comodato:*\nNo momento, não há aparelho disponível para empréstimo. Cuidaremos do seu aparelho com toda a agilidade possível.\n\n`;
-    }
-  } else {
-    msg += "*Aparelho em comodato:* você informou que não precisa de um.\n\n";
-  }
-
-  msg += `Essa data e horário ficam bons para você? Responda *SIM* para confirmarmos.\n\nEquipe F5TEC`;
+  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento()}\n\n*Agendamento da coleta*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
 }
 
@@ -365,9 +371,10 @@ async function enviarConfirmacaoAgendamento() {
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
   const dataFmt = formatarDataHoraLocal(dataHora);
   let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando pra confirmar o agendamento do seu *${modeloAparelho()}*.\n\n`;
-  msg += `*Modalidade:* ${tipo}\n*Data e horário:* ${dataFmt}\n`;
+  msg += `${secaoStatusAtendimento()}\n\n*Modalidade:* ${tipo}\n*Data e horário:* ${dataFmt}\n`;
   if (tipo === "Tele-busca e Entrega") msg += `*Endereço:* ${document.getElementById("enderecoEntregaFinal").value.trim() || "—"}\n`;
-  if (radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") msg += "\nA assistência também recolherá o aparelho em comodato neste atendimento.\n";
+  msg += `\n*Comodato:* ${resumoDisponibilidadeComodato()}\n`;
+  if (tipo === "Tele-busca e Entrega") msg += "\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n";
   msg += `\nPode confirmar pra gente? Responda *SIM* se estiver tudo certo.\n\n_Equipe F5TEC_`;
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
 }
@@ -378,6 +385,7 @@ async function aprovarFinanceiro() {
   if (d.forma === "Cartão de Crédito" && !d.taxaValida) { await mostrarAlerta("Informe a taxa.", "Taxa ausente"); document.getElementById("taxaCartao").focus(); return; }
   if (!(d.total > 0 && d.forma)) { await mostrarAlerta("Adicione itens e forma de pagamento.", "Vazio"); return; }
   financeiroAprovado = true;
+  atualizarStatusOS("Em Manutenção");
   document.getElementById("btnModoCheckout").disabled = false;
   const btn = document.getElementById("btnAprovarFinanceiro");
   btn.textContent = "✅ Aprovado (Checkout Liberado)"; btn.style.background = "#15803d";
@@ -444,7 +452,7 @@ function gerarResumoPagamento() {
   let r = "*FORMA DE PAGAMENTO*\n";
   if (!d.forma) return r + "- Não informada";
   r += `- Forma: *${d.forma}*\n`;
-  if (d.forma === "Cartão de Crédito") { r += `- Parcelas: *${d.parcelas}x de ${fmtMoeda(d.valorParcela)}*\n`; r += `- Taxa: *${fmtPct(d.taxa)}%* (acréscimo ${fmtMoeda(d.acrescimo)})\n`; }
+  if (d.forma === "Cartão de Crédito") { r += `- Parcelas: *${d.parcelas}x de ${fmtMoeda(d.valorParcela)}*\n`; r += `- Taxa: *${fmtPct(d.taxa)}%* (acréscimo ${fmtMoeda(d.acrescimo)})\n- As taxas são de responsabilidade da operadora/administradora da maquininha e podem mudar a qualquer momento, sem aviso prévio.\n`; }
   else if (d.forma === "PIX") r += `- PIX: *${CFG.pix}*\n`;
   else if (d.forma === "Dinheiro") r += `- Troco: *${d.precisaTroco ? `Sim, para R$ ${d.valorTroco}` : "Não (exato)"}*\n`;
   r += `- *Total a pagar: ${fmtMoeda(d.totalFinal)}*`;
@@ -614,7 +622,7 @@ function atualizarCamposEntrega() {
   document.getElementById("enderecoEntrega").required = sim;
   document.getElementById("dataHoraRetirada").required = sim;
   if (!sim) {
-    ["enderecoEntrega","pontoReferencia","linkLocalizacao","dataHoraRetirada","dataHoraColetaTecnico"].forEach(id => document.getElementById(id).value = "");
+    ["enderecoEntrega","pontoReferencia","dataHoraRetirada","dataHoraColetaTecnico"].forEach(id => document.getElementById(id).value = "");
     document.querySelectorAll('input[name="confirmacaoAgendamento"]').forEach(r => r.checked = false);
     document.querySelectorAll('input[name="clienteConfirmouAgendamento"]').forEach(r => r.checked = false);
   }
@@ -699,7 +707,7 @@ function confirmarDataHoraCalendario() {
   campo.dispatchEvent(new Event("input", { bubbles: true })); campo.dispatchEvent(new Event("change", { bubbles: true }));
   document.getElementById("dialogoDataHoraRetirada").close();
   if (calendarioAtual === "coleta" && radioValor("clienteConfirmouAgendamento") === "Propor") {
-    setTimeout(async () => { await enviarPropostaAgendamento(); const aguardando = document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]'); if (aguardando) { aguardando.checked = true; atualizarConfirmacaoCliente(); } }, 150);
+    setTimeout(async () => { await enviarConfirmacaoColeta(); const aguardando = document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]'); if (aguardando) { aguardando.checked = true; atualizarConfirmacaoCliente(); } }, 150);
   }
 }
 const confirmarDataHoraRetirada = () => confirmarDataHoraCalendario();
@@ -715,10 +723,6 @@ function atualizarResumoAgendamento() {
   document.getElementById("enderecoAgendamento").textContent = document.getElementById("enderecoEntrega").value.trim() || "—";
   document.getElementById("referenciaAgendamento").textContent = document.getElementById("pontoReferencia").value.trim() || "—";
   document.getElementById("preferenciaAgendamento").textContent = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—";
-  const link = document.getElementById("linkLocalizacao").value.trim(), linkEl = document.getElementById("linkAgendamento"), txtEl = document.getElementById("linkAgendamentoTexto");
-  linkEl.classList.add("hidden"); txtEl.classList.toggle("hidden", !link); txtEl.textContent = link || "—"; if (!link) return;
-  let url = link; if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-  try { const u = new URL(url); if (u.protocol === "http:" || u.protocol === "https:") { linkEl.href = u.href; linkEl.classList.remove("hidden"); txtEl.classList.add("hidden"); } } catch {}
 }
 function atualizarCamposAgendamento() {
   const sol = document.getElementById("servicoEntrega").value === "Sim", res = radioValor("confirmacaoAgendamento"), prop = sol && res === "Não";
@@ -731,7 +735,7 @@ function atualizarCamposAgendamento() {
 
 /* #region [BLOCO 07: VISIBILIDADE, PENDÊNCIAS E DIAGNÓSTICO] - INÍCIO */
 function checklistSaidaCompleto() {
-  const fotosOk = ["fotoSaida1", "fotoSaida2", "fotoSaida7"].every(id => document.getElementById(id)?.files.length > 0);
+  const fotosOk = ["fotoSaida1", "fotoSaida2", "fotoSaida7"].every(id => document.getElementById(id)?.files.length > 0 || obterFotoSalva("checkout", id) != null);
   const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`));
   return fotosOk && bancadaOk;
 }
@@ -747,7 +751,7 @@ function atualizarVisibilidadeChecklistFinalizacao() {
   bloco.classList.toggle("hidden", !valido);
   const chkAp = document.getElementById("chkAparelhoTestado"), chkPg = document.getElementById("chkPagamentoRecebido"), chkCom = document.getElementById("chkComodatoRecolhido");
   if (chkAp) chkAp.required = valido; if (chkPg) chkPg.required = valido;
-  if (chkCom) { const precisaCom = !document.getElementById("linhaChkComodato")?.classList.contains("hidden"); chkCom.required = valido && precisaCom; }
+  if (chkCom) { const precisaCom = !document.getElementById("areaComodatoDevolucao")?.classList.contains("hidden"); chkCom.required = valido && precisaCom; }
 }
 function atualizarIndicadoresPendencia(mostrar) {
   const pend = []; const sel = modoAtual === "os" ? "#blocoDadosOS .field, #blocoOS .field" : modoAtual === "checkout" ? "#blocoCheckout .field, #blocoCheckout .checkbox-row" : "#formOS .field, #formOS .checkbox-row";
@@ -772,6 +776,7 @@ function atualizarIndicadoresPendencia(mostrar) {
     c.querySelectorAll('input:not([type="radio"]), select, textarea').forEach(ctrl => {
       if (!direto(ctrl) || !ctrl.willValidate) return;
       if (ctrl.id === "dataHoraRetirada" || ctrl.id === "dataHoraColetaTecnico" || ctrl.id === "dataHoraAgendamento") return;
+      if (ctrl.type === "file" && obterFotoSalva(modoAtual === "checkout" ? "checkout" : "checkin", ctrl.id)) { limpar(ctrl, rotuloDe(c, ctrl, ctrl)); return; }
       const alvo = rotuloDe(c, ctrl, ctrl); if (!ctrl.checkValidity()) marcar(ctrl, alvo); else limpar(ctrl, alvo);
     });
     calendarios.forEach(([inputId, btnId]) => {
@@ -786,6 +791,7 @@ function atualizarIndicadoresPendencia(mostrar) {
 }
 const formularioValidoVisivel = () => Array.from(document.getElementById("formOS").elements).every(c => {
   if (c.id === "dataHoraRetirada" || c.id === "dataHoraColetaTecnico" || c.id === "dataHoraAgendamento") return true;
+  if (c.type === "file" && obterFotoSalva(modoAtual === "checkout" ? "checkout" : "checkin", c.id)) return true;
   return !c.willValidate || c.getClientRects().length === 0 || c.checkValidity();
 }) && (document.getElementById("servicoEntrega").value !== "Sim" || Boolean(document.getElementById("dataHoraRetirada").value)) && (!document.getElementById("dataHoraColetaTecnico").required || Boolean(document.getElementById("dataHoraColetaTecnico").value));
 function irParaPrimeiraPendencia() {
@@ -844,8 +850,8 @@ function atualizarEstadoEnvio() {
   if (modoAtual === "checkout") {
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
     atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao();
-    const fotosOk = ["fotoSaida1", "fotoSaida2", "fotoSaida7"].every(id => document.getElementById(id).files.length > 0);
-    const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`)), chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkPg = document.getElementById("chkPagamentoRecebido")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = !document.getElementById("linhaChkComodato")?.classList.contains("hidden"), chkComOk = !precisaComodato || chkCom?.checked;
+    const fotosOk = ["fotoSaida1", "fotoSaida2", "fotoSaida7"].every(id => document.getElementById(id).files.length > 0 || obterFotoSalva("checkout", id) != null);
+    const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`)), chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkPg = document.getElementById("chkPagamentoRecebido")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = !document.getElementById("areaComodatoDevolucao")?.classList.contains("hidden"), chkComOk = !precisaComodato || chkCom?.checked;
     const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoSaidaEnviado;
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
     txt.textContent = !laudoSaidaEnviado ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída"; return pronto;
@@ -895,7 +901,7 @@ const parcelasCartao = document.getElementById("parcelasCartao"); if (parcelasCa
 const taxaCartao = document.getElementById("taxaCartao"); if (taxaCartao) taxaCartao.addEventListener("input", renderizarPagamento);
 const chkMesmoEndereco = document.getElementById("chkMesmoEndereco"); if (chkMesmoEndereco) chkMesmoEndereco.addEventListener("change", atualizarVisibilidadeChecklistFinalizacao);
 const blocoOS = document.getElementById("blocoOS"); if (blocoOS) blocoOS.addEventListener("input", () => {
-  if (financeiroAprovado) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; const btn = document.getElementById("btnAprovarFinanceiro"); btn.textContent = "✅ Aprovar Orçamento e Liberar Checkout"; btn.style.background = ""; atualizarEstadoEnvio(); }
+  if (financeiroAprovado) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; const btn = document.getElementById("btnAprovarFinanceiro"); btn.textContent = "✅ Aprovar Orçamento e Liberar Checkout"; btn.style.background = ""; if (statusOSAtual === "Em Manutenção") atualizarStatusOS(radioValor("statusReparo") === "Aprovado" ? "Aprovado" : "Em Orçamento"); atualizarEstadoEnvio(); }
 });
 document.querySelectorAll(".dot-btn").forEach(btn => {
   btn.addEventListener("click", function(e) { e.preventDefault(); const num = Number(this.getAttribute("data-ponto")); if (num) addPonto(num, this); });
@@ -962,18 +968,49 @@ function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPad
 function limparPadrao() { sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected")); document.getElementById("senha").value = ""; }
 function marcarTodosOK(prefixo) { itensHardware.forEach((item, idx) => { const grp = document.getElementById("grp_" + prefixo + "_" + idx); if (!grp) return; const val = item === "Botão Assistente" ? "Não Testado" : "OK", alvo = grp.querySelector(`input[value="${val}"]`); if (alvo) alvo.checked = true; }); if (prefixo === "hw") sincronizarPecasChecklist(); renderizarDiagnostico(); atualizarEstadoEnvio(); }
 function marcarTodosNaoTestados(prefixo) { itensHardware.forEach((item, idx) => { if (["Aro","Tampa","Lentes da câmera"].includes(item)) return; const grp = document.getElementById("grp_" + prefixo + "_" + idx); if (!grp) return; const alvo = grp.querySelector('input[value="Não Testado"]'); if (alvo) alvo.checked = true; }); if (prefixo === "hw") sincronizarPecasChecklist(); renderizarDiagnostico(); atualizarEstadoEnvio(); }
-function abrirWhatsApp(url) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+function reservarJanelaWhatsApp() { return window.open("about:blank", "_blank"); }
+function abrirWhatsApp(url, janela = null, navegarNaJanelaAtual = false) {
+  if (janela && !janela.closed) { janela.location.href = url; return true; }
+  if (navegarNaJanelaAtual) { navegandoParaWhatsApp = true; window.location.assign(url); return true; }
+  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  return true;
+}
+function idsFotosOS(etapa) {
+  const ids = etapa === "checkin" ? [...fotosEntradaIds] : [...fotosSaidaCapturaIds];
+  if (radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") {
+    ids.push(...(etapa === "checkin" ? fotosComodatoEntradaIds : fotosComodatoSaidaIds));
+  }
+  return ids;
+}
+function obterFotoSalva(etapa, inputId) {
+  if (!osSessaoNumero) return null;
+  const os = getHistorico().find(item => item.numero === osSessaoNumero);
+  const fotos = os?.fotos?.[etapa] || [], indiceSalvo = os?.fotos?.indices?.[etapa]?.[inputId];
+  if (Number.isInteger(indiceSalvo)) return fotos[indiceSalvo] || null;
+  if (inputId.startsWith("comodato")) return null;
+  const idsBase = etapa === "checkin" ? fotosEntradaIds : fotosSaidaCapturaIds;
+  const indiceBase = idsBase.indexOf(inputId);
+  return indiceBase < 0 ? null : fotos[indiceBase] || null;
+}
+function arquivoDeFotoSalva(dataUrl, inputId) {
+  const partes = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/.exec(dataUrl || "");
+  if (!partes) return null;
+  const binario = atob(partes[2]), bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+  return new File([bytes], `${inputId}.jpg`, { type: partes[1] });
+}
 function obterFotosEtapaAtual() {
-  const ids = modoAtual === "tecnico" ? fotosEntradaIds : fotosSaidaIds, arr = [];
-  ids.forEach(id => { const inp = document.getElementById(id); if (inp?.files) Array.from(inp.files).forEach(f => arr.push(f)); });
-  if (modoAtual === "tecnico" && radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") ["comodatoFotoFrente","comodatoFotoVerso","comodatoFotoIMEI"].forEach(id => { const inp = document.getElementById(id); if (inp?.files) Array.from(inp.files).forEach(f => arr.push(f)); });
-  if (modoAtual === "checkout" && radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") ["comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"].forEach(id => { const inp = document.getElementById(id); if (inp?.files) Array.from(inp.files).forEach(f => arr.push(f)); });
-  return arr;
+  const etapa = modoAtual === "tecnico" ? "checkin" : "checkout";
+  const os = getHistorico().find(item => item.numero === osSessaoNumero);
+  const salvas = os?.fotos?.[etapa] || [];
+  const arquivos = salvas.map((foto, indice) => arquivoDeFotoSalva(foto, `foto-${etapa}-${indice + 1}`)).filter(Boolean);
+  if (arquivos.length) return arquivos;
+  return idsFotosOS(etapa).map(id => document.getElementById(id)?.files?.[0]).filter(Boolean);
 }
 /* #endregion */
 
 /* #region [BLOCO 11: COMPRESSÃO DE URL E FOTOS] - INÍCIO */
-const LINK_CAMPOS = ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","possuiAcessorios","acessorios","servicoEntrega","enderecoEntrega","pontoReferencia","linkLocalizacao","dataHoraRetirada","defeito","observacao","senha"];
+const LINK_CAMPOS = ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","possuiAcessorios","acessorios","servicoEntrega","enderecoEntrega","pontoReferencia",null,"dataHoraRetirada","defeito","observacao","senha"];
 const SEP_CAMPO = "\u001f", SEP_TRIAGEM = "\u001e", VALORES_CURTOS = { "Sim": "S", "Não": "N", "Não sei": "I", "Reiniciando": "R", "Sim (Sujeito a disponibilidade)": "C" };
 const VALORES_LONGOS = Object.fromEntries(Object.entries(VALORES_CURTOS).map(([k, v]) => [v, k]));
 const valorCurto = v => VALORES_CURTOS[v] || v, valorLongo = v => VALORES_LONGOS[v] || v, modoCurto = m => m === "os" ? "O" : m === "tecnico" ? "T" : (m || ""), modoLongo = m => m === "O" ? "os" : m === "T" ? "tecnico" : (m || "");
@@ -983,14 +1020,14 @@ const b64UrlToUtf8 = b => { let s = b.replace(/-/g,"+").replace(/_/g,"/"); while
 function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch (e) { console.warn("LZString compress falhou:", e); } } return "B" + utf8ToB64Url(texto); }
 function descomprimirPayload(enc) { if (!enc) throw new Error("vazio"); const flag = enc[0], corpo = enc.slice(1); if (flag === "C" || flag === "L") { if (typeof LZString === "undefined") throw new Error("LZString"); const r = LZString.decompressFromEncodedURIComponent(lzDeUri(corpo)); if (!r) throw new Error("vazio"); return r; } if (flag === "B") return b64UrlToUtf8(corpo); throw new Error("formato de link desconhecido"); }
 function gerarPayloadCompacto(modo) {
-  const valores = LINK_CAMPOS.map(id => { const v = document.getElementById(id)?.value || ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
+  const valores = LINK_CAMPOS.map(id => { const v = id ? document.getElementById(id)?.value || "" : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
   const triagem = itensTriagem.map(i => { const v = radioValor(i.id); return v === "Não informado" ? "" : valorCurto(v); });
   return ["C1", modoCurto(modo), ...valores, triagem.join(SEP_TRIAGEM)].join(SEP_CAMPO);
 }
 function parsearPayload(raw, modoUrl) {
   if (raw.startsWith("C1" + SEP_CAMPO)) {
     const p = raw.split(SEP_CAMPO), dados = {};
-    LINK_CAMPOS.forEach((id, i) => { let v = p[i + 2]; if (v && (id === "possuiAcessorios" || id === "servicoEntrega")) v = valorLongo(v); if (v) dados[id] = v; });
+    LINK_CAMPOS.forEach((id, i) => { if (!id) return; let v = p[i + 2]; if (v && (id === "possuiAcessorios" || id === "servicoEntrega")) v = valorLongo(v); if (v) dados[id] = v; });
     const triagem = p[LINK_CAMPOS.length + 2];
     if (triagem) { const valores = triagem.split(SEP_TRIAGEM); dados.triagem = {}; itensTriagem.forEach((item, i) => { if (valores[i]) dados.triagem[item.id] = valorLongo(valores[i]); }); }
     return { dados, modo: modoLongo(p[1]) || modoUrl || "" };
@@ -1002,7 +1039,7 @@ function carregarDadosDaURL() {
   const p = new URLSearchParams(window.location.search), d = p.get("d"), m = p.get("m"); if (!d) return false;
   try {
     const { dados, modo } = parsearPayload(descomprimirPayload(d), m);
-    ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","senha","defeito","observacao","enderecoEntrega","pontoReferencia","linkLocalizacao","dataHoraRetirada"].forEach(id => { if (dados[id] != null) { const el = document.getElementById(id); if (!el) return; el.value = id === "cpf" ? mascaraCPF(dados[id]) : id === "telefone" || id === "telefoneAdicional" ? mascaraTelefone(dados[id]) : dados[id]; } });
+    ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","senha","defeito","observacao","enderecoEntrega","pontoReferencia","dataHoraRetirada"].forEach(id => { if (dados[id] != null) { const el = document.getElementById(id); if (!el) return; el.value = id === "cpf" ? mascaraCPF(dados[id]) : id === "telefone" || id === "telefoneAdicional" ? mascaraTelefone(dados[id]) : dados[id]; } });
     if (dados.possuiAcessorios) { document.getElementById("possuiAcessorios").value = dados.possuiAcessorios; atualizarCampoAcessorios(); if (dados.acessorios) document.getElementById("acessorios").value = dados.acessorios; }
     if (dados.servicoEntrega) { document.getElementById("servicoEntrega").value = dados.servicoEntrega; atualizarCamposEntrega(); }
     if (dados.triagem) itensTriagem.forEach(item => { const v = dados.triagem[item.id]; if (!v || v === "Não informado") return; const inp = document.querySelector(`input[name="${item.id}"][value="${CSS.escape(v)}"]`); if (inp) inp.checked = true; });
@@ -1044,23 +1081,30 @@ function mostrarFotosParaDownload(arquivos, waUrl) {
   const dlg = document.createElement("dialog"); dlg.setAttribute("aria-labelledby", "tituloFotosDl"); const urls = [];
   let html = `<form method="dialog"><h2 id="tituloFotosDl">Fotos prontas</h2><p style="font-size:0.88rem;color:#9ca3af;">Baixe as fotos abaixo e anexe manualmente no WhatsApp.</p><div style="max-height:50vh;overflow-y:auto;display:grid;gap:12px;margin-bottom:12px;">`;
   arquivos.forEach((f, i) => { const u = URL.createObjectURL(f); urls.push(u); html += `<div><img src="${esc(u)}" alt="Foto ${i+1}" style="max-width:100%;border-radius:6px;display:block;margin-bottom:6px;"><a href="${esc(u)}" download="f5tec_foto_${i+1}.jpg" style="display:inline-block;padding:8px 14px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">Baixar Foto ${i+1}</a></div>`; });
-  html += `</div><a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-bottom:8px;padding:12px;background:#22c55e;color:#fff;text-align:center;text-decoration:none;border-radius:6px;font-weight:700;">Abrir WhatsApp</a><div class="dialog-actions"><button type="submit" class="btn-primary">Fechar</button></div></form>`;
+  html += `</div><a href="${esc(waUrl)}" class="btn-whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Abrir conversa no WhatsApp</span></a><div class="dialog-actions"><button type="submit" class="btn-primary">Fechar</button></div></form>`;
   dlg.innerHTML = html; dlg.addEventListener("close", () => { urls.forEach(u => URL.revokeObjectURL(u)); dlg.remove(); }, { once: true }); document.body.appendChild(dlg); dlg.showModal();
 }
-async function enviarMensagemComFotos(numero, textoBase, arquivos) {
+async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsApp = null) {
   const waUrl = `https://wa.me/${numero}?text=${encodeURIComponent(textoBase)}`;
-  if (!arquivos.length) { abrirWhatsApp(waUrl); return; }
+  if (!arquivos.length) return abrirWhatsApp(waUrl, janelaWhatsApp, true);
   const comps = []; for (const f of arquivos) comps.push(await comprimirImagem(f));
-  if (navigator.share) { try { await navigator.share({ files: comps, text: textoBase }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  if (navigator.share) {
+    try { await navigator.share({ files: comps, text: textoBase }); if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return true; }
+    catch (e) { if (e?.name === "AbortError") { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return false; } }
+  }
   if (!consentimentoFotosPublicas) {
     const escolha = await mostrarOpcoesDialogo("O compartilhamento nativo não está disponível neste navegador. Para anexar as fotos, elas serão enviadas para um serviço público temporário.\n\nVocê autoriza esse envio?", "Privacidade das fotos", [{ valor: "manual", label: "Baixar e anexar depois" }, { valor: "upload", label: "Autorizo envio temporário", primario: true }, { valor: "texto", label: "Enviar só o texto" }]);
-    if (escolha === "texto") { abrirWhatsApp(waUrl); return; } if (escolha === "manual") { mostrarFotosParaDownload(comps, waUrl); return; } if (escolha === "upload") consentimentoFotosPublicas = true;
+    if (escolha === "texto") return abrirWhatsApp(waUrl, janelaWhatsApp, true);
+    if (escolha === "manual") { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); mostrarFotosParaDownload(comps, waUrl); return true; }
+    if (escolha === "upload") consentimentoFotosPublicas = true;
+    else { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return false; }
   }
   let urls = [];
   try { const r = await Promise.all(comps.map(f => Promise.race([uploadFotoTemporaria(f), new Promise(res => setTimeout(() => res(null), 7000))]))); urls = r.filter(u => u); } catch {}
   let final = textoBase; if (urls.length) { final += "\n\nFotos da inspeção:"; urls.forEach((u, i) => final += `\nFoto ${i+1}:${u}`); }
-  abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(final)}`);
+  abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(final)}`, janelaWhatsApp, true);
   if (!urls.length) setTimeout(() => mostrarFotosParaDownload(comps, waUrl), 400);
+  return true;
 }
 /* #endregion */
 
@@ -1088,35 +1132,55 @@ function marcarPreOrcamentoEnviado(numero) {
 function gerarNumeroOS() { return proximoNumeroOS(getHistorico(), new Date().getFullYear()); }
 async function converterFotoBase64(inputId) {
   const input = document.getElementById(inputId); if (!input || !input.files || !input.files[0]) return null;
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const file = input.files[0]; const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement("canvas"); let w = img.width, h = img.height; const max = 800;
-        if (w > max || h > max) { const ratio = Math.min(max / w, max / h); w *= ratio; h *= ratio; }
-        canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", 0.6));
+        try {
+          const canvas = document.createElement("canvas"); let w = img.width, h = img.height; const max = 800;
+          if (w > max || h > max) { const ratio = Math.min(max / w, max / h); w *= ratio; h *= ratio; }
+          canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.6));
+        } catch (error) { reject(error); }
       };
+      img.onerror = () => reject(new Error(`Não foi possível carregar a foto ${inputId}.`));
       img.src = e.target.result;
     };
+    reader.onerror = () => reject(new Error(`Não foi possível ler a foto ${inputId}.`));
     reader.readAsDataURL(file);
   });
 }
-async function capturarFotosOS() {
-  const checkin = [], checkout = [];
-  for (const id of ["fotoEntrada1", "fotoEntrada2", "fotoEntrada3", "fotoEntrada4", "fotoEntrada5", "fotoEntrada6"]) { const b64 = await converterFotoBase64(id); if (b64) checkin.push(b64); }
-  if (radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") { for (const id of ["comodatoFotoFrente", "comodatoFotoVerso", "comodatoFotoIMEI"]) { const b64 = await converterFotoBase64(id); if (b64) checkin.push(b64); } }
-  for (const id of ["fotoSaida1", "fotoSaida2", "fotoSaida7", "fotoSaida3", "fotoSaida4", "fotoSaida5", "fotoSaida6"]) { const b64 = await converterFotoBase64(id); if (b64) checkout.push(b64); }
-  if (radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim") { for (const id of ["comodatoDevFrente", "comodatoDevVerso", "comodatoDevIMEI"]) { const b64 = await converterFotoBase64(id); if (b64) checkout.push(b64); } }
-  return { checkin, checkout };
+async function capturarFotosEtapa(ids, anteriores = [], indicesAnteriores = {}) {
+  const fotos = [...anteriores], indices = { ...indicesAnteriores };
+  for (const id of ids) {
+    const base64 = await converterFotoBase64(id);
+    if (base64) {
+      let indice = fotos.indexOf(base64);
+      if (indice < 0) { indice = fotos.length; fotos.push(base64); }
+      indices[id] = indice;
+    }
+  }
+  return { fotos, indices };
+}
+async function capturarFotosOS(anteriores = {}) {
+  const comComodato = radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim";
+  const idsCheckin = [...fotosEntradaIds, ...(comComodato ? fotosComodatoEntradaIds : [])];
+  const idsCheckout = [...fotosSaidaCapturaIds, ...(comComodato ? fotosComodatoSaidaIds : [])];
+  const checkin = await capturarFotosEtapa(idsCheckin, anteriores.checkin || [], anteriores.indices?.checkin || {});
+  const checkout = await capturarFotosEtapa(idsCheckout, anteriores.checkout || [], anteriores.indices?.checkout || {});
+  return {
+    checkin: checkin.fotos,
+    checkout: checkout.fotos,
+    indices: { checkin: checkin.indices, checkout: checkout.indices }
+  };
 }
 function coletarDadosOS() {
   const d = obterDadosPagamento(), diag = gerarRelatorioDiagnostico("hw_"), diagOut = gerarRelatorioDiagnostico("out_");
   return {
     cliente: { nome: document.getElementById("cliente").value.trim(), cpf: document.getElementById("cpf").value.trim(), telefone: document.getElementById("telefone").value.trim(), telefoneAdicional: document.getElementById("telefoneAdicional").value.trim() },
     aparelho: { marca: document.getElementById("marca").value.trim(), modelo: document.getElementById("modelo").value.trim(), cor: document.getElementById("cor").value.trim(), tipo: document.getElementById("tipo").value, senha: document.getElementById("senha").value, defeito: document.getElementById("defeito").value.trim(), observacao: document.getElementById("observacao").value.trim(), possuiAcessorios: document.getElementById("possuiAcessorios").value, acessorios: document.getElementById("acessorios").value.trim() },
-    entrega: { servico: document.getElementById("servicoEntrega").value, endereco: document.getElementById("enderecoEntrega").value.trim(), referencia: document.getElementById("pontoReferencia").value.trim(), link: document.getElementById("linkLocalizacao").value.trim(), dataHora: document.getElementById("dataHoraRetirada").value.trim(), agendamentoConfirmado: radioValor("confirmacaoAgendamento"), dataHoraColetaTecnico: document.getElementById("dataHoraColetaTecnico").value.trim(), clienteConfirmouAgendamento: radioValor("clienteConfirmouAgendamento") },
+    entrega: { servico: document.getElementById("servicoEntrega").value, endereco: document.getElementById("enderecoEntrega").value.trim(), referencia: document.getElementById("pontoReferencia").value.trim(), dataHora: document.getElementById("dataHoraRetirada").value.trim(), agendamentoConfirmado: radioValor("confirmacaoAgendamento"), dataHoraColetaTecnico: document.getElementById("dataHoraColetaTecnico").value.trim(), clienteConfirmouAgendamento: radioValor("clienteConfirmouAgendamento") },
     triagem: itensTriagem.reduce((a, i) => { a[i.id] = radioValor(i.id); return a; }, {}),
     preOrcamento: { observacao: document.getElementById("preOrcamentoObs")?.value?.trim() || "", enviado: preOrcamentoEnviado, registrosOriginais: registrosOS.map(r => ({ ...r })) },
     termosAceitos: document.getElementById("aceiteTermos").checked,
@@ -1131,7 +1195,9 @@ function coletarDadosOS() {
   };
 }
 async function salvarOS(status) {
-  const h = getHistorico(), dados = coletarDadosOS(); dados.atualizadoEm = new Date().toISOString(); dados.status = status; dados.fotos = await capturarFotosOS();
+  const h = getHistorico(), dados = coletarDadosOS(), anteriorAtual = h.find(o => o.numero === osSessaoNumero);
+  dados.atualizadoEm = new Date().toISOString(); dados.status = status; dados.fotos = await capturarFotosOS(anteriorAtual?.fotos);
+  statusOSAtual = dados.status; sincronizarStatusEtapas(statusOSAtual);
   if (osSessaoNumero) {
     const idx = h.findIndex(o => o.numero === osSessaoNumero);
     if (idx >= 0) {
@@ -1156,6 +1222,25 @@ async function salvarOS(status) {
 function renderizarFiltroStatus() {
   const cont = document.getElementById("filtroStatus"); cont.replaceChildren();
   ["Todos", ...STATUS_OS.map(s => s.key)].forEach(op => { const b = document.createElement("button"); b.type = "button"; b.className = "filtro-btn" + (filtroHistoricoAtual === op ? " active" : ""); b.textContent = op; b.onclick = () => { filtroHistoricoAtual = op; renderizarHistorico(); }; cont.appendChild(b); });
+}
+function sincronizarStatusEtapas(status) {
+  if (STATUS_OS.some(item => item.key === status)) statusOSAtual = status;
+  document.querySelectorAll(".status-workflow-value").forEach(element => { element.textContent = statusOSAtual; });
+}
+function configurarStatusWorkflow() {
+  sincronizarStatusEtapas(statusOSAtual);
+}
+function atualizarStatusOS(status) {
+  if (!STATUS_OS.some(item => item.key === status)) throw new Error(`Status de OS inválido: ${status}`);
+  statusOSAtual = status;
+  sincronizarStatusEtapas(status);
+  if (!osSessaoNumero) return;
+  const historico = getHistorico(), indice = historico.findIndex(os => os.numero === osSessaoNumero);
+  if (indice < 0 || historico[indice].status === status) return;
+  historico[indice].status = status;
+  historico[indice].atualizadoEm = new Date().toISOString();
+  setHistorico(historico);
+  if (modoAtual === "historico") renderizarHistorico();
 }
 function renderizarHistorico() {
   renderizarFiltroStatus(); const cont = document.getElementById("listaHistorico"); cont.replaceChildren();
@@ -1207,7 +1292,8 @@ function saudacaoCheckoutFinal() {
 
 /* #region [BLOCO 13: MENSAGENS WHATSAPP E LAUDOS] - INÍCIO */
 function obterSugestaoAgendamento() { if (document.getElementById("servicoEntrega").value !== "Sim") return ""; if (radioValor("confirmacaoAgendamento") !== "Não") return ""; return normalizarDataCalendario(document.getElementById("dataHoraColetaTecnico").value); }
-function secaoCliente() { return `*1. CLIENTE* 👤\n- Nome: *${document.getElementById("cliente").value || "—"}*\n- CPF: *${obterCpfCliente()}*\n- Telefone: *${document.getElementById("telefone").value || "—"}*${document.getElementById("telefoneAdicional").value ? `\n- Tel. adicional: *${document.getElementById("telefoneAdicional").value}*` : ""}`; }
+function secaoCliente() { return `*1. CLIENTE* 👤\n- Nome: *${nomeCompletoCliente() || "—"}*\n- CPF: *${obterCpfCliente()}*\n- Telefone: *${document.getElementById("telefone").value || "—"}*${document.getElementById("telefoneAdicional").value ? `\n- Tel. adicional: *${document.getElementById("telefoneAdicional").value}*` : ""}`; }
+function secaoStatusAtendimento(status = statusOSAtual) { return `*STATUS DO ATENDIMENTO: ${status}*`; }
 function secaoAparelho() {
   const acc = document.getElementById("possuiAcessorios").value, accessories = acc === "Sim" && document.getElementById("acessorios").value ? " - " + document.getElementById("acessorios").value : "", observation = document.getElementById("observacao").value;
   return `*2. APARELHO* 📱\n- Modelo: *${document.getElementById("marca").value} ${document.getElementById("modelo").value} (${document.getElementById("cor").value})*\n- Tipo: *${document.getElementById("tipo").value}*\n- Acessórios: *${acc}*${accessories}\n- Defeito: *${document.getElementById("defeito").value || "—"}*${observation ? `\n- Obs: *${observation}*` : ""}`;
@@ -1216,8 +1302,8 @@ function secaoTriagem() { return "*3. CHECK-LIST DO CHECK-IN* 📝\n" + itensTri
 function secaoColetaCliente() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
   const linhas = ["*4. AGENDAMENTO DA COLETA* 📍", `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*`];
-  const referencia = document.getElementById("pontoReferencia").value.trim(), mapa = document.getElementById("linkLocalizacao").value.trim(), dataHora = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim());
-  if (referencia) linhas.push(`- Referência: *${referencia}*`); if (mapa) linhas.push(`- Link do Maps: ${mapa}`); linhas.push(`- Preferência de coleta do aparelho: *${dataHora || "—"}*`); return linhas.join("\n");
+  const referencia = document.getElementById("pontoReferencia").value.trim(), dataHora = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim());
+  if (referencia) linhas.push(`- Referência: *${referencia}*`); linhas.push(`- Preferência de coleta do aparelho: *${dataHora || "—"}*`); return linhas.join("\n");
 }
 function obterSolucaoRecomendada() {
   const obs = document.getElementById("preOrcamentoObs")?.value?.trim() || "", temMO = registrosOS.some(r => r.id === "checklist_mao_de_obra") || itensHardware.some((_, i) => radioValor(`hw_${i}`) === "Defeito");
@@ -1270,13 +1356,13 @@ function secaoAgendamento() {
   const conf = radioValor("confirmacaoAgendamento"), novo = document.getElementById("dataHoraColetaTecnico").value.trim();
   let r = "*AGENDAMENTO DA COLETA*\n"; r += `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*\n`;
   if (document.getElementById("pontoReferencia").value) r += `- Referência: *${document.getElementById("pontoReferencia").value}*\n`;
-  if (document.getElementById("linkLocalizacao").value) r += `- Localização: ${document.getElementById("linkLocalizacao").value}\n`;
   r += `- Preferência informada: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n- Confirmação: *${conf}*`;
   if (conf === "Não" && novo) { r += `\n\n*NOVA DATA PROPOSTA PELA ASSISTÊNCIA:* *${formatarDataHoraLocal(novo)}*`; r += `\nConfirmação do cliente: *${radioValor("clienteConfirmouAgendamento")}*`; } return r;
 }
 function secaoComodato(incluirFotosAnexadas = true) {
   if (!radioValor("comodato").startsWith("Sim")) return "";
   const disp = radioValor("disponibilidadeComodato"); let r = "*APARELHO EM COMODATO*\n- Disponibilidade: *" + (disp || "—") + "*";
+  if (disp === "Não") return `${r}\n\n*IMPORTANTE:* No momento não há aparelho de comodato disponível. O atendimento seguirá sem aparelho reserva.`;
   if (disp === "Sim") { const cor = document.getElementById("comodatoCor").value; r += `\n- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}*`; if (document.getElementById("comodatoObservacao").value) r += `\n- Estado: *${document.getElementById("comodatoObservacao").value}*`; if (incluirFotosAnexadas) r += "\n- Fotos do aparelho em comodato anexadas."; } return r;
 }
 function secaoComodatoDevolucao() {
@@ -1289,14 +1375,10 @@ function secaoComodatoDevolucao() {
   return r;
 }
 function secaoAvaliacaoAtendimento() { return `*AVALIE NOSSO ATENDIMENTO*\nSe sua experiência foi positiva, deixe uma avaliação no Google. Sua opinião ajuda a F5TEC a melhorar:\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos imediatamente pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
-function obterSolucaoEscolhida(registros = registrosOS) {
-  const itens = registros.filter(r => !r.descricao.startsWith("Taxa") && r.id !== "checklist_mao_de_obra");
-  return itens.map(item => item.descricao).filter((descricao, indice, lista) => lista.indexOf(descricao) === indice).join(", ");
-}
 function secaoSolucaoEscolhida() {
   const itens = registrosOS.filter(r => !r.descricao.startsWith("Taxa") && r.id !== "checklist_mao_de_obra");
-  if (!itens.length) return "*SOLUÇÃO ESCOLHIDA PELO CLIENTE*\nNenhum item de reparo foi selecionado.";
-  const linhas = ["*SOLUÇÃO ESCOLHIDA PELO CLIENTE*"];
+  if (!itens.length) return "*ITENS ESCOLHIDOS PELO CLIENTE*\nNenhum item de reparo foi selecionado.";
+  const linhas = ["*ITENS ESCOLHIDOS PELO CLIENTE*"];
   ["Peça", "Serviço"].forEach(categoria => {
     const selecionados = itens.filter(item => item.categoria === categoria);
     if (selecionados.length) linhas.push(`- ${categoria === "Peça" ? "Peças" : "Serviços"}: ${selecionados.map(item => item.descricao).join(", ")}`);
@@ -1304,7 +1386,7 @@ function secaoSolucaoEscolhida() {
   return linhas.join("\n");
 }
 function gerarMensagemCheckin(link) {
-  const partes = ["*F5TEC - CHECK-IN* 📋", secaoCliente(), secaoAparelho(), secaoTriagem(), secaoColetaCliente()];
+  const partes = ["*F5TEC - CHECK-IN* 📋", secaoStatusAtendimento("Em Diagnóstico"), secaoCliente(), secaoAparelho(), secaoTriagem(), secaoColetaCliente()];
   if (document.getElementById("aceiteTermos").checked) partes.push("*Termos de serviço:* Aceitos digitalmente ✅");
   if (link) partes.push(`*LINK PARA O TÉCNICO CONTINUAR:*\n${link}\n\nEste link contém dados do cliente. Compartilhe apenas com a equipe técnica.`); return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
@@ -1313,7 +1395,7 @@ function gerarMensagemTecnico(numeroOS, preOrcamentoOriginal = null) {
     registros: preOrcamentoOriginal.registrosOriginais || [],
     solucaoRecomendada: preOrcamentoOriginal.solucaoRecomendada || ""
   } : {};
-  const partes = [saudacaoTecnico(), secaoCliente(), secaoAparelho()];
+  const partes = [saudacaoTecnico(), secaoStatusAtendimento(), secaoCliente(), secaoAparelho()];
   const ag = secaoAgendamento(); if (ag) partes.push(ag);
   const co = secaoComodato(!preOrcamentoOriginal); if (co) partes.push(co);
   partes.push(secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre", opcoesLaudo));
@@ -1321,27 +1403,26 @@ function gerarMensagemTecnico(numeroOS, preOrcamentoOriginal = null) {
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemOrcamento(numeroOS) {
-  const solucaoEscolhida = obterSolucaoEscolhida() || "Nenhum item de reparo selecionado.";
   const partes = [saudacaoOrcamento(), secaoCliente(), secaoAparelho(),
-    secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "resumo", { solucaoRecomendada: solucaoEscolhida, solucaoEscolhida: true }),
-    secaoSolucaoEscolhida(), "*ORÇAMENTO FINAL*", gerarResumoRegistrosOS(), gerarResumoPagamento(), obterResumoTermos()];
+    secaoStatusAtendimento(), secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "resumo", { solucaoRecomendada: obterSolucaoRecomendada() }),
+    secaoSolucaoEscolhida(), "*ORÇAMENTO FINAL — ITENS ESCOLHIDOS PELO CLIENTE*", gerarResumoRegistrosOS(), gerarResumoPagamento(), obterResumoTermos()];
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemLaudoSaida(numeroOS) {
-  const partes = [saudacaoLaudoSaida(), secaoCliente(), secaoAparelho(), secaoLaudoCompleto("out_", "saida", numeroOS), "*ORÇAMENTO E ITENS AUTORIZADOS PELO CLIENTE*", gerarResumoRegistrosOS(), gerarResumoPagamento(), secaoComodato(false)];
+  const partes = [saudacaoLaudoSaida(), secaoStatusAtendimento(), secaoCliente(), secaoAparelho(), secaoLaudoCompleto("out_", "saida", numeroOS), "*ORÇAMENTO E ITENS AUTORIZADOS PELO CLIENTE*", gerarResumoRegistrosOS(), gerarResumoPagamento(), secaoComodato(false)];
   partes.push("*COMO DESEJA RECEBER O APARELHO?*\n- Retirada na loja\n- Tele-busca e entrega (informe endereço e melhor data/horário)\n\nSe recebeu um aparelho em comodato, lembre-se de devolvê-lo no momento da entrega do seu aparelho.\nResponda esta mensagem com sua preferência e o melhor dia/horário para agendarmos.");
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemCancelamento(numeroOS) {
   const os = getHistorico().find(item => item.numero === numeroOS);
   const original = os?.preOrcamento?.registrosOriginais || registrosOS;
-  const solucao = os?.diagnostico?.solucaoRecomendada || obterSolucaoRecomendada();
+  const solucao = obterSolucaoRecomendada();
   const taxas = registrosOS.filter(item => item.descricao.startsWith("Taxa"));
   const totalTaxas = taxas.reduce((total, item) => total + item.quantidade * item.valor, 0);
   const resumoTaxas = `*TAXAS APLICÁVEIS*\n${taxas.length ? taxas.map(item => `- ${item.descricao}: ${fmtMoeda(item.quantidade * item.valor)}`).join("\n") : "- Nenhuma taxa registrada."}\n- *Total: ${fmtMoeda(totalTaxas)}*`;
   const partes = [
     `Oi, ${primeiroNomeCliente()}! O atendimento do seu *${modeloAparelho()}* foi cancelado. Nenhum reparo foi realizado.`,
-    secaoCliente(), secaoAparelho(),
+    secaoStatusAtendimento(), secaoCliente(), secaoAparelho(),
     secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "resumo", { registros: original, solucaoRecomendada: solucao }),
     "*COMPROVANTE DE CANCELAMENTO*", resumoTaxas,
     "O aparelho será devolvido sem reparo. Entre em contato conosco para combinar a devolução."
@@ -1350,8 +1431,8 @@ function gerarMensagemCancelamento(numeroOS) {
 }
 function gerarMensagemCheckout(numeroOS) {
   const os = getHistorico().find(o => o.numero === numeroOS);
-  const solucaoRecomendada = os?.diagnostico?.solucaoRecomendada ?? obterSolucaoRecomendada();
-  const partes = [saudacaoCheckoutFinal(), secaoAvaliacaoAtendimento(), "RESUMO COMPLETO DO ATENDIMENTO", secaoCliente(), secaoAparelho(), secaoTriagem(), secaoColetaCliente(), secaoAgendamento(), secaoComodato(false),
+  const solucaoRecomendada = obterSolucaoRecomendada();
+  const partes = [saudacaoCheckoutFinal(), secaoStatusAtendimento("Concluído"), secaoAvaliacaoAtendimento(), "RESUMO COMPLETO DO ATENDIMENTO", secaoCliente(), secaoAparelho(), secaoTriagem(), secaoColetaCliente(), secaoAgendamento(), secaoComodato(false),
     secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "resumo", { solucaoRecomendada }), secaoSolucaoEscolhida(), secaoServicosRealizados(os),
     "*Check-list do Check-out*\nSegue o Laudo Técnico abaixo:"];
   partes.push(secaoLaudoCompleto("out_", "saida", numeroOS), "*ORÇAMENTO E ITENS AUTORIZADOS PELO CLIENTE*", gerarResumoRegistrosOS(), gerarResumoPagamento());
@@ -1365,18 +1446,22 @@ function gerarMensagemCheckout(numeroOS) {
 async function reenviarPreOrcamento() {
   const numeroDestino = getWhatsappCliente();
   if (!numeroDestino) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "WhatsApp do cliente"); return; }
-  let os = getHistorico().find(item => item.numero === osSessaoNumero);
-  if (!os) {
-    const numero = await salvarOS("Em Orçamento");
-    os = getHistorico().find(item => item.numero === numero);
+  const waWin = reservarJanelaWhatsApp();
+  try {
+    const statusReenvio = statusOSAtual === "Em Diagnóstico" ? "Em Orçamento" : statusOSAtual;
+    const numero = await salvarOS(statusReenvio);
+    const os = getHistorico().find(item => item.numero === numero);
+    if (!os) throw new Error("Não foi possível carregar os dados da OS para o envio.");
+    const msg = gerarMensagemTecnico(os.numero, {
+      registrosOriginais: os.preOrcamento?.registrosOriginais || os.registros || registrosOS.map(r => ({ ...r })),
+      solucaoRecomendada: obterSolucaoRecomendada()
+    });
+    abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`, waWin, true);
+    if (!os.preOrcamento?.enviado) marcarPreOrcamentoEnviado(os.numero);
+  } catch (e) {
+    if (waWin && !waWin.closed) waWin.close();
+    console.error(e); await mostrarAlerta("Erro ao preparar o laudo: " + e.message, "Erro");
   }
-  if (!os) { await mostrarAlerta("Não foi possível carregar os dados da OS para o envio.", "Erro"); return; }
-  const msg = gerarMensagemTecnico(os.numero, {
-    registrosOriginais: os.preOrcamento?.registrosOriginais || os.registros || registrosOS.map(r => ({ ...r })),
-    solucaoRecomendada: os.diagnostico?.solucaoRecomendada || ""
-  });
-  abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
-  if (!os.preOrcamento?.enviado) marcarPreOrcamentoEnviado(os.numero);
 }
 async function enviarComprovanteReprovadoWhatsApp() {
   if (radioValor("statusReparo") !== "Cancelamento") {
@@ -1385,18 +1470,36 @@ async function enviarComprovanteReprovadoWhatsApp() {
   }
   const numeroDestino = getWhatsappCliente();
   if (!numeroDestino) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "WhatsApp do cliente"); return; }
-  const numero = await salvarOS("Reprovado");
-  const mensagem = gerarMensagemCancelamento(numero);
-  abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(formatarMensagemWhatsApp(mensagem))}`);
+  const waWin = reservarJanelaWhatsApp();
+  try {
+    const numero = await salvarOS("Reprovado");
+    const mensagem = gerarMensagemCancelamento(numero);
+    abrirWhatsApp(`https://wa.me/${numeroDestino}?text=${encodeURIComponent(formatarMensagemWhatsApp(mensagem))}`, waWin, true);
+  } catch (e) {
+    if (waWin && !waWin.closed) waWin.close();
+    console.error(e); await mostrarAlerta("Erro ao preparar o comprovante: " + e.message, "Erro");
+  }
 }
 async function enviarLaudoSaidaAntecipado() {
   if (laudoSaidaEnviado) { await mostrarAlerta("O Laudo de saída já foi enviado ao cliente.", "Já enviado"); return; }
   if (!checklistSaidaCompleto()) { await mostrarAlerta("Preencha todas as fotos de saída e o checklist do aparelho antes de enviar.", "Checklist incompleto"); return; }
   if (!obterServicosRealizados()) { await mostrarAlerta("Registre os serviços realmente realizados pela assistência antes de enviar o Laudo.", "Serviços realizados"); document.getElementById("servicosRealizados").focus(); return; }
   const wpp = getWhatsappCliente(); if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
-  const numero = await salvarOS(osSessaoNumero ? (getHistorico().find(o => o.numero === osSessaoNumero)?.status || "Em Manutenção") : "Em Manutenção");
-  const msg = gerarMensagemLaudoSaida(numero);
-  try { await enviarMensagemComFotos(wpp, msg, obterFotosEtapaAtual()); laudoSaidaEnviado = true; const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx >= 0) { h[idx].checkout = { ...(h[idx].checkout || {}), laudoSaidaEnviado: true }; setHistorico(h); } atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarEstadoEnvio(); await mostrarAlerta(radioValor("statusReparo") === "Cancelamento" ? "Laudo de saída enviado ao cliente." : "Laudo de manutenção e pagamento enviados ao cliente. Aguarde a resposta com a forma de recebimento.", "Enviado"); } catch (e) { console.error(e); await mostrarAlerta("Erro ao enviar: " + e.message, "Erro"); }
+  const waWin = reservarJanelaWhatsApp();
+  try {
+    const status = osSessaoNumero ? (getHistorico().find(o => o.numero === osSessaoNumero)?.status || "Em Manutenção") : "Em Manutenção";
+    const numero = await salvarOS(status), msg = gerarMensagemLaudoSaida(numero);
+    const enviado = await enviarMensagemComFotos(wpp, msg, obterFotosEtapaAtual(), waWin);
+    if (!enviado) { await mostrarAlerta("O compartilhamento foi cancelado. O laudo continua pendente de envio.", "Envio cancelado"); return; }
+    laudoSaidaEnviado = true;
+    const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
+    if (idx >= 0) { h[idx].checkout = { ...(h[idx].checkout || {}), laudoSaidaEnviado: true }; setHistorico(h); }
+    atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarEstadoEnvio();
+    await mostrarAlerta(radioValor("statusReparo") === "Cancelamento" ? "Laudo de saída preparado para envio ao cliente." : "Laudo de manutenção e pagamento preparados para envio. Aguarde a resposta com a forma de recebimento.", "WhatsApp aberto");
+  } catch (e) {
+    if (waWin && !waWin.closed) waWin.close();
+    console.error(e); await mostrarAlerta("Erro ao enviar: " + e.message, "Erro");
+  }
 }
 async function gerarQRCodeDataURL(texto) { return new Promise((resolve) => { if (typeof QRCode === "undefined") { console.warn("QRCode lib não carregada"); resolve(null); return; } try { QRCode.toDataURL(texto, { width: 400, margin: 1, color: { dark: "#000000", light: "#ffffff" } }, (err, url) => { if (err) { console.warn("QR code falhou:", err); resolve(null); return; } resolve(url); }); } catch (e) { console.warn("QR code exception:", e); resolve(null); } }); }
 /* #endregion */
@@ -1500,7 +1603,7 @@ async function enviarWhatsApp(event) {
   if (modosCliente.includes(modoAtual) && !numeroDestino) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1 (Cadastro).", "WhatsApp do cliente"); return; }
 
   // Abre uma aba em branco imediatamente para evitar bloqueio de pop-up
-  const waWin = window.open('about:blank', '_blank');
+  const waWin = reservarJanelaWhatsApp();
 
   enviando = true; 
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); 
@@ -1512,34 +1615,36 @@ async function enviarWhatsApp(event) {
       const link = gerarLinkCheckin("tecnico"); 
       const msg = gerarMensagemCheckin(link); 
       const url = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`;
-      if (waWin && !waWin.closed) waWin.location.href = url;
-      else { navegandoParaWhatsApp = true; window.location.assign(url); }
+      abrirWhatsApp(url, waWin, true);
     } 
     else if (modoAtual === "tecnico") { 
-      const numero = await salvarOS("Em Orçamento"); 
+      const statusAnterior = statusOSAtual;
+      const statusEnvio = statusAnterior === "Em Diagnóstico" ? "Em Orçamento" : statusAnterior;
+      const numero = await salvarOS(statusEnvio);
       const msg = gerarMensagemTecnico(numero); 
       const fotos = obterFotosEtapaAtual(); 
-      if (waWin) waWin.close();
-      await enviarMensagemComFotos(numeroDestino, msg, fotos); 
+      const enviado = await enviarMensagemComFotos(numeroDestino, msg, fotos, waWin);
+      if (!enviado) { await salvarOS(statusAnterior); await mostrarAlerta("O compartilhamento foi cancelado. O laudo continua pendente de envio.", "Envio cancelado"); return; }
       preOrcamentoEnviado = true; marcarPreOrcamentoEnviado(numero); atualizarStatusReparo(); 
     } 
     else if (modoAtual === "os") { 
       const statusReparo = radioValor("statusReparo");
-      const status = statusReparo === "Reprovado" || statusReparo === "Cancelamento" ? "Reprovado" : "Aprovado";
+      const status = statusReparo === "Reprovado" || statusReparo === "Cancelamento" ? "Reprovado" : statusReparo === "Aprovado" ? "Aprovado" : "Em Orçamento";
       const numero = await salvarOS(status); 
       const msg = statusReparo === "Cancelamento" ? gerarMensagemCancelamento(numero) : gerarMensagemOrcamento(numero); 
       const url = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`;
-      if (waWin) waWin.location.href = url; else abrirWhatsApp(url);
+      abrirWhatsApp(url, waWin, true);
     } 
     else if (modoAtual === "checkout") { 
-      const numero = await salvarOS("Concluído"); 
+      const numero = await salvarOS("Em Manutenção");
       const msg = gerarMensagemCheckout(numero); 
       const fotos = obterFotosEtapaAtual(); 
-      if (waWin) waWin.close();
-      await enviarMensagemComFotos(numeroDestino, msg, fotos); 
+      const enviado = await enviarMensagemComFotos(numeroDestino, msg, fotos, waWin);
+      if (!enviado) { await mostrarAlerta("O compartilhamento foi cancelado. O checkout continua pendente de envio.", "Envio cancelado"); return; }
+      await salvarOS("Concluído");
     }
   } catch (e) { 
-    if (waWin) waWin.close();
+    if (waWin && !waWin.closed) waWin.close();
     console.error(e); await mostrarAlerta("Erro ao enviar: " + e.message, "Erro"); 
   } finally { 
     enviando = false; btn.disabled = false; btn.removeAttribute("aria-busy"); atualizarEstadoEnvio(); 
@@ -1547,7 +1652,7 @@ async function enviarWhatsApp(event) {
 }
 function salvarRascunho() {
   if (carregandoRascunho) return;
-  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, modoAtual, salvoEm: new Date().toISOString() };
+  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, statusOSAtual, modoAtual, salvoEm: new Date().toISOString() };
   document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => { if (el.type === "file" || el.type === "radio" || el.type === "checkbox") return; dados.fields[el.id] = el.value; });
   document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
   document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { dados.checks[el.id] = el.checked; });
@@ -1567,7 +1672,7 @@ function carregarRascunho() {
     registrosOS = Array.isArray(dados.registrosOS) ? dados.registrosOS : []; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
     moDispensada = Boolean(dados.moDispensada); Object.assign(ajustesChecklist, dados.ajustesChecklist || {}); sequenciaPadrao = Array.isArray(dados.sequenciaPadrao) ? dados.sequenciaPadrao : [];
     sequenciaPadrao.forEach(n => { const btn = document.querySelector(`.dot-btn[onclick*="addPonto(${n}"]`); if (btn) btn.classList.add("selected"); });
-    osSessaoNumero = dados.osSessaoNumero || null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado);
+    osSessaoNumero = dados.osSessaoNumero || null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado); statusOSAtual = (osSessaoNumero && getHistorico().find(os => os.numero === osSessaoNumero)?.status) || dados.statusOSAtual || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
     atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); renderizarRegistrosOS();
     if (financeiroAprovado) { document.getElementById("btnModoCheckout").disabled = false; const btn = document.getElementById("btnAprovarFinanceiro"); btn.textContent = "✅ Aprovado (Checkout Liberado)"; btn.style.background = "#15803d"; }
     atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
@@ -1592,11 +1697,12 @@ async function aplicarEdicaoPDF() {
   const solucao = document.getElementById("editSolucao").value.trim(); if (solucao) os.diagnostico = { ...(os.diagnostico || {}), solucaoCustom: solucao }; const obsPDF = document.getElementById("editObsPDF").value.trim(); if (obsPDF) os.observacaoPDF = obsPDF; else delete os.observacaoPDF; const formaEd = document.getElementById("editFormaPagamento").value; if (formaEd) os.pagamento = { ...(os.pagamento || {}), forma: formaEd }; h[idx] = os; setHistorico(h);
   const formato = document.querySelector('input[name="formatoPDF"]:checked')?.value || "a4"; fecharEditorPDF(); if (formato === "58mm") await gerarPDFTermico(numero, 58, os); else await gerarPDFA4(numero, os); renderizarHistorico();
 }
-function alterarStatusOS(numero, novoStatus) { const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); setHistorico(h); renderizarHistorico(); }
+function alterarStatusOS(numero, novoStatus) { const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); if (osSessaoNumero === numero) { statusOSAtual = novoStatus; sincronizarStatusEtapas(novoStatus); } setHistorico(h); renderizarHistorico(); }
 async function excluirOS(numero) { const ok = await confirmarAcao(`Excluir a OS ${numero}? Esta ação não pode ser desfeita.`, "Excluir OS", "Excluir", "Cancelar"); if (!ok) return; const h = getHistorico().filter(o => o.numero !== numero); setHistorico(h); if (osSessaoNumero === numero) osSessaoNumero = null; renderizarHistorico(); }
 async function limparHistorico() { const ok = await confirmarAcao("Excluir TODAS as ordens do histórico? Recomendamos exportar um backup antes.", "Limpar Histórico", "Apagar tudo", "Cancelar"); if (!ok) return; try { localStorage.removeItem(STORAGE_KEY); } catch {} osSessaoNumero = null; renderizarHistorico(); mostrarAlerta("Histórico limpo.", "Pronto"); }
 function carregarOSNoFormulario(numero) {
   const os = getHistorico().find(o => o.numero === numero); if (!os) { mostrarAlerta("OS não encontrada.", "Erro"); return; } osSessaoNumero = numero;
+  statusOSAtual = os.status || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
   const radioComodato = document.querySelector(`input[name="comodato"][value="${os.comodato?.solicitado ? "Sim (Sujeito a disponibilidade)" : "Não"}"]`);
   if (radioComodato) radioComodato.checked = true;
   const disponibilidade = os.comodato?.disponibilidade || (os.comodato?.solicitado ? (os.comodato?.disponivel ? "Sim" : "Não") : "");
@@ -1605,7 +1711,7 @@ function carregarOSNoFormulario(numero) {
     if (radioDisponibilidade) radioDisponibilidade.checked = true;
   }
   document.getElementById("cliente").value = os.cliente?.nome || ""; document.getElementById("cpf").value = os.cliente?.cpf || ""; document.getElementById("telefone").value = os.cliente?.telefone || ""; document.getElementById("telefoneAdicional").value = os.cliente?.telefoneAdicional || ""; document.getElementById("marca").value = os.aparelho?.marca || ""; document.getElementById("modelo").value = os.aparelho?.modelo || ""; document.getElementById("cor").value = os.aparelho?.cor || ""; document.getElementById("tipo").value = os.aparelho?.tipo || ""; document.getElementById("senha").value = os.aparelho?.senha || ""; document.getElementById("defeito").value = os.aparelho?.defeito || ""; document.getElementById("observacao").value = os.aparelho?.observacao || ""; document.getElementById("possuiAcessorios").value = os.aparelho?.possuiAcessorios || "";
-  atualizarCampoAcessorios(); document.getElementById("acessorios").value = os.aparelho?.acessorios || ""; document.getElementById("servicoEntrega").value = os.entrega?.servico || ""; atualizarCamposEntrega(); document.getElementById("enderecoEntrega").value = os.entrega?.endereco || ""; document.getElementById("pontoReferencia").value = os.entrega?.referencia || ""; document.getElementById("linkLocalizacao").value = os.entrega?.link || ""; document.getElementById("dataHoraRetirada").value = os.entrega?.dataHora || ""; document.getElementById("dataHoraColetaTecnico").value = os.entrega?.dataHoraColetaTecnico || "";
+  atualizarCampoAcessorios(); document.getElementById("acessorios").value = os.aparelho?.acessorios || ""; document.getElementById("servicoEntrega").value = os.entrega?.servico || ""; atualizarCamposEntrega(); document.getElementById("enderecoEntrega").value = os.entrega?.endereco || ""; document.getElementById("pontoReferencia").value = os.entrega?.referencia || ""; document.getElementById("dataHoraRetirada").value = os.entrega?.dataHora || ""; document.getElementById("dataHoraColetaTecnico").value = os.entrega?.dataHoraColetaTecnico || "";
   atualizarDiaSemanaRetirada(); atualizarDiaSemanaColeta(); atualizarResumoAgendamento(); document.getElementById("aceiteTermos").checked = Boolean(os.termosAceitos); document.getElementById("tipoEntregaFinal").value = os.checkout?.tipoEntregaFinal || ""; document.getElementById("enderecoEntregaFinal").value = os.checkout?.enderecoEntregaFinal || ""; document.getElementById("dataHoraAgendamento").value = os.checkout?.dataHoraAgendamento || ""; atualizarDiaSemanaAgendamento(); document.getElementById("chkAparelhoTestado").checked = Boolean(os.checkout?.aparelhoTestado); document.getElementById("chkPagamentoRecebido").checked = Boolean(os.checkout?.pagamentoRecebido); atualizarCamposEntregaFinal();
   document.getElementById("chkComodatoRecolhido").checked = Boolean(os.comodato?.recolhido);
   const estadoComodato = os.comodato?.devolucao?.estado || "";
@@ -1645,7 +1751,7 @@ async function resetarAtendimento() {
   const ok = await confirmarAcao("Resetar todos os dados do atendimento atual?", "Novo Atendimento", "Sim, resetar", "Cancelar"); if (!ok) return;
   document.getElementById("formOS").reset(); registrosOS = []; proximoRegistroId = 1; Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]); moDispensada = false; sequenciaPadrao = [];
   document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected")); document.querySelectorAll(".foto-preview").forEach(p => p.remove()); document.querySelectorAll('input[type="file"]').forEach(inp => { delete inp.dataset.previewReady; });
-  osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false;
+  osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; statusOSAtual = "Em Diagnóstico"; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false; sincronizarStatusEtapas(statusOSAtual);
   try { localStorage.removeItem(CFG.rascunhoKey); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   const btnApr = document.getElementById("btnAprovarFinanceiro"); btnApr.textContent = "✅ Aprovar Orçamento e Liberar Checkout"; btnApr.style.background = ""; btnApr.disabled = true; document.getElementById("btnModoCheckout").disabled = true; document.getElementById("btnModoOS").disabled = true;
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
@@ -1656,8 +1762,9 @@ async function resetarAtendimento() {
     const ano = document.getElementById("anoAtual"); if (ano) ano.textContent = String(new Date().getFullYear());
     const versao = document.getElementById("versaoSistema"); if (versao) versao.textContent = CFG.versao || "—";
     const linkPriv = document.getElementById("linkPoliticaPrivacidade"); if (linkPriv && CFG.politicaPrivacidade) { linkPriv.href = CFG.politicaPrivacidade; linkPriv.hidden = false; }
-    configurarPreviewsFotos(); atualizarMinimoDataCalendario(); popularParcelas();
-    if (carregarRascunho()) { setTimeout(() => { const aviso = document.getElementById("avisoRascunho"); if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000); }, 100); } else { carregarDadosDaURL(); }
+    configurarPreviewsFotos(); atualizarMinimoDataCalendario(); popularParcelas(); configurarStatusWorkflow();
+    if (new URLSearchParams(window.location.search).has("d")) carregarDadosDaURL();
+    else if (carregarRascunho()) { setTimeout(() => { const aviso = document.getElementById("avisoRascunho"); if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000); }, 100); }
     atualizarBloqueioBancada(); atualizarEstadoEnvio(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     window.addEventListener("beforeunload", e => { if (navegandoParaWhatsApp) return; if (osSessaoNumero || registrosOS.length) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvarRascunho(); }); window.addEventListener("pagehide", salvarRascunho);

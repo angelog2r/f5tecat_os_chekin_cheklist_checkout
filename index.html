@@ -15,9 +15,9 @@
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=30" defer></script>
+  <script src="./config.js?v=32" defer></script>
   <script src="./utils.js?v=30" defer></script>
-  <link rel="stylesheet" href="./style.css?v=30">
+  <link rel="stylesheet" href="./style.css?v=32">
 </head>
 <body>
 
@@ -210,18 +210,6 @@
         <input type="text" id="enderecoEntrega" autocomplete="street-address" placeholder="Rua, N, Bairro, Cidade">
         <label for="pontoReferencia" style="margin-top:8px;">Ponto de Referência</label>
         <input type="text" id="pontoReferencia" placeholder="Próximo à padaria X">
-        <div class="maps-helper">
-          <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="btn-maps">📍 Abrir Google Maps</a>
-          <div class="maps-steps">
-            <div class="map-step"><span class="map-ico">1️⃣</span><span>Abra o <strong>Google Maps</strong> e localize o endereço exato.</span></div>
-            <div class="map-step"><span class="map-ico">📍</span><span>Toque na <strong>bússola</strong> ou segure o dedo no local por 2 segundos para fixar o pino.</span></div>
-            <div class="map-step"><span class="map-ico">🔺</span><span>Toque no botão <strong>Compartilhar</strong>.</span></div>
-            <div class="map-step"><span class="map-ico">📋</span><span>Escolha <strong>Copiar link</strong>.</span></div>
-            <div class="map-step"><span class="map-ico">↩️</span><span>Volte aqui e <strong>cole</strong> no campo abaixo.</span></div>
-          </div>
-        </div>
-        <label for="linkLocalizacao" style="margin-top:8px;">Link da Localização</label>
-        <input type="url" id="linkLocalizacao" placeholder="Cole o link do Google Maps">
         <label for="abrirCalendarioRetirada" style="margin-top:8px;">Dia e Horário de Coleta do Aparelho *</label>
         <button type="button" id="abrirCalendarioRetirada" class="date-picker-trigger" aria-haspopup="dialog" aria-controls="dialogoDataHoraRetirada" aria-expanded="false">
           <span id="valorDataHoraRetirada">Selecione data e horário</span><span aria-hidden="true">▦</span>
@@ -314,6 +302,14 @@
     <!-- ABA 2 -->
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico">
       <h2>2. Checklist e Diagnóstico de Entrada</h2>
+      <div class="field status-os-field">
+        <strong>Andamento automático da OS:</strong>
+        <span id="statusOSDiagnostico" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+      </div>
+      <div class="aviso-info">
+        <strong>Etapa 1 — Diagnóstico e pré-orçamento</strong>
+        <p>Conclua o checklist técnico e envie o laudo com a estimativa. O orçamento final só deve ser enviado na aba 3, depois de registrar os itens escolhidos pelo cliente.</p>
+      </div>
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
         <div id="informacoesAgendamentoColeta">
           <h3>Agendamento da Coleta</h3>
@@ -322,7 +318,6 @@
             <strong>Telefone:</strong> <span id="telefoneAgendamento">—</span><br>
             <strong>Endereço:</strong> <span id="enderecoAgendamento">—</span><br>
             <strong>Referência:</strong> <span id="referenciaAgendamento">—</span><br>
-            <strong>Localização:</strong> <a id="linkAgendamento" class="hidden" target="_blank" rel="noopener noreferrer">Abrir Maps</a> <span id="linkAgendamentoTexto">—</span><br>
             <strong>Horário preferido:</strong> <span id="preferenciaAgendamento">—</span>
           </div>
           <fieldset class="field" id="confirmacaoAgendamentoField">
@@ -358,6 +353,10 @@
               <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não" onchange="atualizarCamposComodato()"> Não</label>
             </div>
           </fieldset>
+          <div id="avisoComodatoIndisponivel" class="aviso-warn hidden" role="status">
+            <strong>Sem aparelho reserva disponível</strong>
+            <p>Avise o cliente junto com o laudo. O atendimento seguirá sem comodato.</p>
+          </div>
           <div id="camposComodato" class="hidden">
             <div class="grid-2">
               <div class="field"><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca"></div>
@@ -376,7 +375,7 @@
           </div>
         </div>
         <div class="field hidden" id="areaBotaoPropostaAgendamento">
-          <button type="button" class="btn-quick" style="width:100%;margin-top:8px;" onclick="enviarPropostaAgendamento()">Enviar proposta via WhatsApp</button>
+          <button type="button" class="btn-whatsapp" onclick="enviarConfirmacaoColeta()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação/atualização da coleta ao cliente</span></button>
         </div>
       </div>
       <div id="avisoAgendamentoPendente" class="aviso-warn hidden" role="status">
@@ -399,10 +398,6 @@
             <div><label for="fotoEntrada6" class="field-sub-label">Foto 6</label><input type="file" id="fotoEntrada6" accept="image/*"></div>
           </div>
         </fieldset>
-        <div class="field">
-          <label for="fotosApp">Fotos Registradas no App?</label>
-          <select id="fotosApp"><option value="" selected disabled>Selecione</option><option>Sim (Fotos inseridas na OS)</option><option>Pendente</option></select>
-        </div>
         <div id="areaChecklistTecnico">
           <button type="button" class="btn-quick ok" onclick="marcarTodosOK('hw')">Marcar Todos "OK"</button>
           <button type="button" class="btn-quick" onclick="marcarTodosNaoTestados('hw')">Aparelho Não Liga</button>
@@ -413,13 +408,13 @@
           <div id="conteudoDiagnostico"></div>
         </div>
         <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
-          <h2 class="section-title">Pré-orçamento</h2>
+          <h2 class="section-title">Laudo técnico e pré-orçamento (Etapa 1)</h2>
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
-          <div class="field" style="margin-top:12px;">
-            <label for="preOrcamentoObs">Observações</label>
-            <textarea id="preOrcamentoObs" rows="2">PRIORIDADE: </textarea>
-          </div>
           <button type="button" class="btn-quick" id="btnAjustarValoresOS" style="margin-top:8px;" onclick="alternarModo('os', true)">Ajustar valores na aba 3 →</button>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
+          <textarea id="preOrcamentoObs" rows="2">PRIORIDADE: </textarea>
         </div>
         <fieldset class="field" id="statusReparoField" style="margin-top:16px;">
           <legend>Resultado do Diagnóstico *</legend>
@@ -439,6 +434,10 @@
     <!-- ABA 3: ORÇAMENTO -->
     <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS">
       <h2>3. Orçamento e Financeiro</h2>
+      <div class="field status-os-field">
+        <strong>Andamento automático da OS:</strong>
+        <span id="statusOSOrcamento" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+      </div>
 
       <div id="avisoReprovado" class="aviso-taxas hidden" role="alert">
         <strong>Cancelamento do reparo</strong>
@@ -451,11 +450,6 @@
 
       <div id="avisoReprovadoModo" class="aviso-info hidden">
         <strong>Pré-orçamento não aprovado integralmente:</strong> ajuste na aba 3 os itens escolhidos pelo cliente e a forma de pagamento antes de enviar o orçamento final.
-      </div>
-
-      <div id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
-        <strong>Laudo do diagnóstico e pré-orçamento da aba 2</strong>
-        <button type="button" class="btn-quick" id="btnReenviarPreOrcamento" style="width:100%;margin-top:8px;" onclick="reenviarPreOrcamento()">Enviar Laudo e pré-orçamento ao cliente</button>
       </div>
 
       <div class="registro-grid">
@@ -531,6 +525,7 @@
         <div class="field registro-descricao hidden" id="campoTaxaCartao">
           <label for="taxaCartao">Taxa da Maquininha (%)</label>
           <input type="text" id="taxaCartao" inputmode="decimal" placeholder="12,5">
+          <small class="field-note warn">As taxas são de responsabilidade da operadora/administradora da maquininha e podem mudar a qualquer momento, sem aviso prévio.</small>
         </div>
       </div>
       <div class="field hidden" id="campoDinheiro">
@@ -554,12 +549,18 @@
       <div id="areaComprovanteReprovado" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-danger-border);">
         <h3 style="margin:0 0 10px;color:var(--alert-danger-text);">Comprovante de cancelamento</h3>
         <small class="field-note warn" style="display:block;margin-bottom:10px;">O comprovante apresenta as taxas aplicáveis e informa que nenhum reparo foi realizado.</small>
-        <button type="button" class="btn-quick ok" style="width:100%;margin-bottom:8px;" onclick="enviarComprovanteReprovadoWhatsApp()">Enviar comprovante via WhatsApp</button>
+        <button type="button" class="btn-whatsapp" onclick="enviarComprovanteReprovadoWhatsApp()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar comprovante de cancelamento</span></button>
       </div>
 
       <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
         <button type="button" class="btn-action" id="btnAprovarFinanceiro" onclick="aprovarFinanceiro()" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
         <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
+      </div>
+      <div id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
+        <strong>1. Laudo técnico e pré-orçamento da aba 2</strong>
+        <p>Envie após concluir o checklist de diagnóstico. O pré-orçamento é uma estimativa, diferente do orçamento final.</p>
+        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento" onclick="reenviarPreOrcamento()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo e pré-orçamento</span></button>
+        <small class="field-note">2. Depois de registrar os itens escolhidos pelo cliente e o pagamento, use o botão WhatsApp principal no fim da aba para enviar o orçamento final.</small>
       </div>
     </section>
 <!-- #endregion [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - FIM -->
@@ -569,6 +570,10 @@
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout">
       <h2>4. Checkout de Saída</h2>
+      <div class="field status-os-field">
+        <strong>Andamento automático da OS:</strong>
+        <span id="statusOSCheckout" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+      </div>
 
       <div id="avisoCheckoutReprovado" class="aviso-warn hidden" role="alert">
         <strong>Cancelamento — nenhum reparo realizado</strong>
@@ -586,7 +591,7 @@
 
       <fieldset class="field" id="fotosSaida">
         <legend>Fotos de Saída * (Frente, Verso e IMEI obrigatórias)</legend>
-        <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização.</small>
+        <small class="field-note warn">🔒 As fotos salvas nesta OS são recuperadas automaticamente para o envio. O compartilhamento só ocorre com sua autorização.</small>
         <div class="grid-2">
           <div><label for="fotoSaida1" class="field-sub-label">Frente *</label><input type="file" id="fotoSaida1" accept="image/*" required></div>
           <div><label for="fotoSaida2" class="field-sub-label">Verso *</label><input type="file" id="fotoSaida2" accept="image/*" required></div>
@@ -604,7 +609,7 @@
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
         <small class="field-note" style="color:var(--alert-success-text);">Checklist completo! Envie o Laudo e o pagamento ao cliente antes de agendar a entrega.</small>
-        <button type="button" class="btn-quick ok" style="width:100%;margin-top:8px;" onclick="enviarLaudoSaidaAntecipado()">Enviar Laudo e pagamento ao cliente</button>
+        <button type="button" class="btn-whatsapp" onclick="enviarLaudoSaidaAntecipado()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo de saída e pagamento</span></button>
       </div>
 
       <div class="field" style="margin-top:16px;">
@@ -634,7 +639,7 @@
           <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
         </div>
-        <button type="button" class="btn-quick" style="width:100%;margin-top:12px;" onclick="enviarConfirmacaoAgendamento()">📲 Enviar confirmação do agendamento ao cliente</button>
+        <button type="button" class="btn-whatsapp" onclick="enviarConfirmacaoAgendamento()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação do agendamento</span></button>
       </div>
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
@@ -650,6 +655,7 @@
             <label class="radio-pill option-indecisive"><input type="radio" name="comodatoEstadoDevolucao" value="Não Testado"> Não Testado</label>
           </div>
         </fieldset>
+        <label class="checkbox-row" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido"><span>Aparelho comodato recolhido em perfeito estado.</span></label>
         <div class="field">
           <label for="comodatoObsDevolucao">Observação</label>
           <input type="text" id="comodatoObsDevolucao" placeholder="Ex.: devolvido com carregador">
@@ -669,7 +675,6 @@
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
         <label class="checkbox-row"><input type="checkbox" id="chkAparelhoTestado" required><span>Aparelho do cliente testado e funcionando plenamente.</span></label>
         <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Pagamento recebido ou combinado com o cliente.</span></label>
-        <label class="checkbox-row hidden" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido" required><span>Aparelho comodato recolhido em perfeito estado.</span></label>
       </fieldset>
     </section>
 <!-- #endregion [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - FIM -->
@@ -694,7 +699,7 @@
       </div>
     </section>
 
-    <button type="submit" class="btn-submit">
+    <button type="submit" class="btn-submit btn-whatsapp">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg>
       <span id="textoBotaoEnvio" aria-live="polite">Enviar para F5TEC Assistência Técnica</span>
     </button>
@@ -721,7 +726,7 @@
   </div>
 </footer>
 
-<script src="./script.js?v=30" defer></script>
+<script src="./script.js?v=32" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

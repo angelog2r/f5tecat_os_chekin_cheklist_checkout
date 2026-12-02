@@ -76,7 +76,6 @@ button:focus-visible,
 .date-picker-trigger:focus-visible,
 .btn-detalhes:focus-visible,
 .status-select:focus-visible,
-.btn-maps:focus-visible,
 .btn-quick:focus-visible,
 .btn-remover:focus-visible,
 .btn-link:focus-visible,
@@ -155,11 +154,15 @@ textarea[aria-invalid="true"],
 .validation-summary button { border: none; background: transparent; color: var(--alert-danger-text); text-decoration: underline; font-weight: 600; cursor: pointer; min-height: var(--touch-target); padding: 0 8px; }
 /* #endregion [BLOCO 01: VARIÁVEIS, RESET, TIPOGRAFIA, FOCO, HEADER, LAYOUT, NAV, CARDS, CAMPOS, GRID, RADIO, FIELDSET, VALIDAÇÃO] - FIM */
 
-/* #region [BLOCO 02: BOTÕES, REGISTROS, TERMOS, CHECKBOX, PREVIEW, DIALOGS, EDITOR PDF, HISTÓRICO, LAUDO, AVISOS, COMODATO, MAPS, FORCED-COLORS, FOOTER] - INÍCIO */
+/* #region [BLOCO 02: BOTÕES, REGISTROS, TERMOS, CHECKBOX, PREVIEW, DIALOGS, EDITOR PDF, HISTÓRICO, LAUDO, AVISOS, COMODATO, FORCED-COLORS, FOOTER] - INÍCIO */
 /* ================= BOTÕES ================= */
-.btn-submit { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 64px; padding: 18px 20px; background: var(--success); color: #fff; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: var(--transition); }
-.btn-submit svg { width: 28px; height: 28px; }
-.btn-submit.awaiting-completion { background: #4b5563; color: var(--text-muted); }
+.btn-submit,
+.btn-whatsapp { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 64px; padding: 14px 20px; background: #25d366; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: var(--transition); text-align: center; text-decoration: none; }
+.btn-submit svg,
+.btn-whatsapp svg { width: 24px; height: 24px; flex: 0 0 24px; fill: currentColor; }
+.btn-whatsapp:hover,
+.btn-submit:not(:disabled):hover { background: #1fb855; }
+.btn-submit.awaiting-completion { background: #25d366; color: #fff; }
 .btn-submit:disabled { opacity: 0.7; cursor: wait; }
 
 .btn-quick { background: #b45309; color: #fff; border: none; padding: 10px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-bottom: 8px; width: 100%; transition: var(--transition); min-height: var(--touch-target); }
@@ -300,14 +303,8 @@ dialog p { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.45; color: #d1d5
 .checkout-finalizacao .checkbox-row { margin-bottom: 8px; }
 .checkout-finalizacao .checkbox-row:last-child { margin-bottom: 0; }
 
-.maps-helper { background: var(--surface-2); border: 1px solid var(--alert-info-border); border-radius: 8px; padding: 12px; margin: 8px 0 10px; }
-.btn-maps { display: block; text-align: center; padding: 11px 12px; background: #1e40af; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; margin-bottom: 10px; transition: var(--transition); min-height: var(--touch-target); }
-.btn-maps:hover { background: #1d4ed8; }
-.btn-maps:active { background: var(--alert-info-bg); }
-.maps-steps { display: grid; gap: 8px; }
-.map-step { display: flex; gap: 10px; align-items: flex-start; font-size: 0.82rem; color: var(--alert-info-text); line-height: 1.45; }
-.map-ico { flex-shrink: 0; font-size: 1rem; line-height: 1.45; }
-.map-step strong { color: #fff; }
+.status-os-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.status-workflow-value { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--alert-info-border); border-radius: 999px; background: var(--alert-info-bg); color: var(--alert-info-text); font-size: 0.84rem; font-weight: 700; }
 
 /* ================= CALENDÁRIO ================= */
 .date-time-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
