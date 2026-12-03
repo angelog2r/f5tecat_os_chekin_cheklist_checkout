@@ -37,7 +37,14 @@ function registrar(resultado) {
   const imagem=await request.newContext();
   try {
    const res=await imagem.get(resultado.link,{timeout:30000});
-   assert.equal(res.ok(),true); assert.match(res.headers()['content-type'],/^image\//);
+   assert.equal(res.ok(),true);
+   if (!/^image\//.test(res.headers()['content-type'] || '')) {
+    const texto = await res.text();
+    const original = resultado.link.replace('/dl/','/');
+    const pagina = await imagem.get(original,{timeout:30000});
+    registrar({etapa:'inspecao-do-link',link:resultado.link,tipo:res.headers()['content-type'],html:texto.slice(0,3500),original,httpOriginal:pagina.status(),tipoOriginal:pagina.headers()['content-type'],htmlOriginal:(await pagina.text()).slice(0,5500)});
+    throw Error('Link retornou HTML em vez de imagem; consulte a inspeção nas anotações');
+   }
    const bytes=await res.body(); assert.ok(bytes.length>100);
    registrar({sucesso:true,...resultado,provedoresContatados:requisicoes,httpImagem:res.status(),tipo:res.headers()['content-type'],bytes:bytes.length,nota:'Imagem sintética. Upload real no Chromium com CORS; sem envio WhatsApp.'});
   } finally { await imagem.dispose(); }
