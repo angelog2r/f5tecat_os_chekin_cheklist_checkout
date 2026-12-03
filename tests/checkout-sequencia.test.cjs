@@ -65,7 +65,7 @@ test('restauração respeita disponibilidade explícita e infere solicitação d
 
 test('primeiro clique no checkout envia laudo sem exigir agendamento ou recolhimento ainda, e não conclui OS', async t => {
   const {w,doc}=saida(t);emprestar(doc);w.atualizarAreaComodatoDevolucao();let arquivos;
-  w.enviarMensagemComFotos=async(numero,texto,fotos)=>{arquivos=fotos;assert.match(texto,/LAUDO DE ENCERRAMENTO/);return true;};
+  w.enviarMensagemComFotos=async(numero,texto,fotos)=>{arquivos=fotos;assert.match(texto,/RELATÓRIO DE REPARO E TESTES/);return true;};
   assert.equal(w.atualizarEstadoEnvio(),true);
   assert.match(doc.getElementById('textoBotaoEnvio').textContent,/Enviar laudo do checklist/);
   await w.enviarWhatsApp();

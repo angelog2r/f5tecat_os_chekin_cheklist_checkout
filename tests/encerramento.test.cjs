@@ -107,7 +107,7 @@ test('checkout envia primeiro o laudo e depois finaliza com agendamento e confer
   assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
   await w.enviarWhatsApp();
   assert.equal(compartilhado.arquivos.length, 3);
-  assert.match(compartilhado.mensagem, /LAUDO DE ENCERRAMENTO/);
+  assert.match(compartilhado.mensagem, /RELATÓRIO DE REPARO E TESTES/);
   assert.match(compartilhado.mensagem, /Limpeza e troca de conector/);
   assert.match(compartilhado.mensagem, /TERMOS COMPLETOS/);
   assert.equal(w.getHistorico()[0].status, 'Concluído');

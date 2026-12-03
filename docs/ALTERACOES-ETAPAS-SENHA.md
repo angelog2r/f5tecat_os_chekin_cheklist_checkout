@@ -1,5 +1,7 @@
 # Cinco etapas, senha obrigatória e status agrupados
 
+> Registro da entrega anterior. O comportamento atual de envio da senha, seleção de itens, agendamento pendente e relatório de saída está documentado em [Fluxo operacional](FLUXO-OPERACIONAL.md). Os diffs abaixo são históricos e não devem ser reaplicados.
+
 ## Aplicação e compatibilidade
 
 Alterações cirúrgicas aplicadas ao aplicativo estático. Não foi introduzido servidor Node.js, framework ou dependência de build em tempo de execução. Os comandos npm existentes servem somente para testes e empacotamento da publicação.
