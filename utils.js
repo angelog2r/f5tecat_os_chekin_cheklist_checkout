@@ -286,7 +286,7 @@
         cliente: textos("nome cpf telefone telefoneAdicional"),
         aparelho: textos("marca modelo cor tipo defeito observacao possuiAcessorios acessorios"),
         entrega: textos("servico endereco referencia dataHora agendamentoConfirmado dataHoraColetaTecnico clienteConfirmouAgendamento"),
-        checkout: { ...textos("tipoEntregaFinal enderecoEntregaFinal dataHoraAgendamento servicosRealizados"), aparelhoTestado: v => typeof v === "boolean", pagamentoRecebido: v => typeof v === "boolean", laudoSaidaEnviado: v => typeof v === "boolean" },
+        checkout: { ...textos("tipoEntregaFinal enderecoEntregaFinal dataHoraAgendamento servicosRealizados"), aparelhoTestado: v => typeof v === "boolean", pagamentoRecebido: v => typeof v === "boolean", financeiroAprovado: v => typeof v === "boolean", laudoSaidaEnviado: v => typeof v === "boolean" },
         pagamento: { ...textos("forma valorTroco"), parcelas: v => Number.isInteger(v) && v >= 1 && v <= 18, taxa: numero, acrescimo: numero, total: numero, precisaTroco: v => typeof v === "boolean" },
         diagnostico: { ...textos("statusReparo solucaoRecomendada solucaoCustom"), defeitos: listaTextos, naoTestados: listaTextos, ok: numero },
         diagnosticoSaida: { defeitos: listaTextos, naoTestados: listaTextos, ok: numero },

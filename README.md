@@ -57,9 +57,9 @@ A abertura integrada tem visual clean e monocromático, com o logotipo da assist
 
 Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.png` (recorte do logotipo original), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
-## Privacidade e mudanças na versão 1.3.0
+## Privacidade e comportamento atual
 
-- Fotos não são mais enviadas automaticamente a serviços públicos. Use compartilhamento nativo ou baixe e anexe manualmente.
+- Fotos são enviadas por links públicos após confirmação explícita do operador a cada mensagem. Catbox é o provedor principal e Tmpfiles é a alternativa. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
 - Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
 - Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
@@ -71,3 +71,13 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 A revisão usa WCAG 2.2, semântica HTML/WAI-ARIA e princípios de qualidade, segurança e privacidade como referência. Não é certificação ISO nem parecer jurídico. Termos de serviço, identificação fiscal, retenção, base legal e processos organizacionais precisam de validação especializada antes de produção. Leia o relatório antes de usar dados reais.
 
 A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicador circular de atividade. Em falha, os botões de recarregar e consultar a página aparecem para recuperação.
+
+## Fluxo unificado
+
+- Aba 2 sem o atalho laranja de ajustar valores. O WhatsApp principal envia o diagnóstico e, se o preparo da mensagem for bem-sucedido, avança para a aba 3.
+- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O reenvio do diagnóstico original fica recolhido como opção secundária.
+- O envio do orçamento não aprova automaticamente o serviço. Alterar valores ou pagamento invalida a aprovação, inclusive no histórico.
+- Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
+- Rotinas comuns concentram validação de diagnóstico, envio/reenvio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
+
+Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENTO.md).

@@ -19,17 +19,15 @@ function historico(w) {
   w.eval("osSessaoNumero = '2026-0001'; statusOSAtual = 'Agendamento de Entrega'");
 }
 
-test('confirmação da pré-OS fica somente na aba 3 entre os dois envios', t => {
-  const { doc, w } = abrir(t);
+test('resposta do cliente fica na aba 3 com seletor e apenas uma ação principal', t => {
+  const { doc } = abrir(t);
   const field = doc.getElementById('statusReparoField');
   assert.equal(field.closest('section').id, 'blocoOS');
   assert.equal(doc.querySelectorAll('#blocoTecnico [name=statusReparo]').length, 0);
   assert.ok(doc.getElementById('btnReenviarPreOrcamento').compareDocumentPosition(field) & 4);
-  assert.ok(field.compareDocumentPosition(doc.getElementById('btnEnviarOrcamentoFinal')) & 4);
-  assert.deepEqual([...field.querySelectorAll('input')].map(el => el.value), ['Aprovado', 'Reprovado', 'Cancelamento', 'Pendente']);
-  let chamadas = 0; w.enviarWhatsApp = async () => { chamadas++; };
-  doc.getElementById('btnEnviarOrcamentoFinal').click();
-  assert.equal(chamadas, 1);
+  assert.ok(field.compareDocumentPosition(doc.querySelector('.btn-submit')) & 4);
+  assert.deepEqual([...field.querySelectorAll('option')].map(el => el.value).sort(), ['Aprovado', 'Cancelamento', 'Pendente', 'Reprovado']);
+  for (const id of ['btnAjustarValoresOS', 'btnEnviarOrcamentoFinal', 'btnAprovarFinanceiro', 'btnComprovanteReprovado']) assert.equal(doc.getElementById(id), null);
 });
 
 test('combina fotos salvas e anexos novos por campo sem ignorar substituições', t => {
@@ -152,17 +150,6 @@ test('agendamentos exibem entrada/coleta e saída/devolução sem migrar chaves 
   assert.match(urls[1], /saída — entrega\/devolução/);
 });
 
-test('fallback oferece laudo completo e fotos locais sem publicar anexos', async t => {
-  const { w, doc } = abrir(t); const revogadas = [];
-  w.URL.createObjectURL = () => `blob:local-${Math.random()}`;
-  w.URL.revokeObjectURL = url => revogadas.push(url);
-  const resultado = w.mostrarFotosParaDownload([new w.File(['foto'], 'foto.jpg')], 'https://wa.me/5551999990000', 'LAUDO DE ENCERRAMENTO completo');
-  assert.ok(doc.querySelector('a[download="f5tec-laudo.txt"]'));
-  assert.equal(doc.querySelectorAll('dialog[open] a[download]').length, 2);
-  doc.querySelector('dialog[open]').close();
-  assert.equal(await resultado, false); assert.equal(revogadas.length, 2);
-});
-
 test('substituir foto em histórico legado preserva o mapa das demais fotos', async t => {
   const { w } = abrir(t);
   w.converterFotoBase64 = async id => id === 'fotoSaida2' ? foto('nova') : null;
@@ -173,9 +160,9 @@ test('substituir foto em histórico legado preserva o mapa das demais fotos', as
   assert.equal(resultado.fotos[resultado.indices.fotoSaida7], foto(7));
 });
 
-test('compartilhamento nativo cancelado não é declarado como envio', async t => {
+test('consentimento de links públicos cancelado não é declarado como envio', async t => {
   const { w } = abrir(t);
-  w.navigator.canShare = () => true;
-  w.navigator.share = async () => { throw new w.DOMException('Cancelado', 'AbortError'); };
+  w.mostrarOpcoesDialogo = async () => 'cancel';
+  w.fetch = () => { throw new Error('Não deve fazer upload sem consentimento'); };
   assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['foto'], 'foto.jpg', { type: 'image/jpeg' })]), false);
 });

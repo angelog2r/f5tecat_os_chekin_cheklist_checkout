@@ -1,40 +1,65 @@
-# Pré-OS, agendamentos e encerramento
+# Diagnóstico, orçamento unificado e encerramento
 
-## Organização
+## Ações por etapa
 
-- Aba 2: checklist e laudo de diagnóstico com pré-orçamento.
-- Aba 3: envio/reenvio do laudo e pré-orçamento → confirmação do cliente (Aprovado, Reprovado, Cancelamento, Pendente) → envio do orçamento final → aprovação financeira para liberar checkout.
-- Aba 4: serviços realizados, checklist/fotos de saída, laudo de encerramento, agendamento de saída e conferência final.
+- **Aba 2:** o atalho laranja “Ajustar valores na aba 3” foi removido. O botão WhatsApp principal valida e prepara diagnóstico, pré-orçamento e links das fotos. Somente após retorno positivo dessa preparação libera e avança para a aba 3.
+- **Aba 3:** resposta do cliente em um seletor (Pendente, Aprovado, Reprovado, Cancelamento), com **um único botão principal contextual**. O reenvio do diagnóstico original fica recolhido em uma opção secundária; não aprova valores.
+- **Aba 4:** checklist/fotos de saída, serviços efetivamente realizados, agendamento e conferências finais. O botão final gera o laudo de encerramento completo; o laudo antecipado continua opcional, pois serve para combinar a entrega antes do encerramento.
 
-Os controles de resposta foram movidos, mantendo os nomes e valores internos para compatibilidade com histórico/rascunho. O botão de orçamento final na aba 3 usa a mesma validação e rotina do botão WhatsApp principal.
+O botão principal da aba 3 executa:
 
-## Correções de fotos e envio
+| Estado informado | Ação |
+| --- | --- |
+| Pendente ou Reprovado | Enviar orçamento final/revisado para o cliente; não aprova nem libera checkout |
+| Aprovado | Pedir confirmação explícita de que o cliente aprovou os itens, valores finais e pagamento; persistir aprovação e liberar checkout |
+| Cancelamento | Confirmar cancelamento/taxas, abrir o comprovante no WhatsApp e liberar checkout para devolução sem reparo |
+| Aprovação já registrada | Continuar para o checkout sem reenviar documentos |
 
-Problemas identificados no código e cobertos por regressão:
+Envio de orçamento não comprova aceite. A aprovação é uma declaração do operador com confirmação, não uma resposta obtida automaticamente do WhatsApp. Alterações no orçamento, pagamento ou resposta invalidam a liberação, inclusive no histórico. Rascunhos antigos com radios e OS sem a nova flag de aprovação permanecem compatíveis.
 
-1. A seleção para compartilhar devolvia somente as fotos salvas se existisse qualquer foto no histórico, ignorando anexos novos. Agora combina os campos individualmente e prioriza a substituição atual.
-2. O salvamento de checkout relia arquivos temporários da entrada mesmo quando as imagens já estavam persistidas. Agora preserva as fotos de entrada nessa etapa e reutiliza o processamento dos objetos File já lidos, evitando releituras no salvamento/compartilhamento seguinte.
-3. O envio final exigia uma marca de envio antecipado do laudo. Agora o próprio botão final gera o laudo completo com fotos; continuam obrigatórios os serviços realizados, fotos, checklist, aprovação financeira e conferências finais.
-4. O envio final sobrescrevia o status de agendamento com “Em Manutenção” antes do compartilhamento. Agora mantém o status anterior se o compartilhamento for cancelado. Só marca Concluído após retorno positivo da rotina de compartilhamento.
-5. Históricos sem mapa de fotos continuam aceitos; ao substituir uma foto, as posições legadas recebem índices antes da atualização. Campos sem índice em um mapa existente não herdam fotos de outros campos.
+## Duplicações removidas e responsabilidades preservadas
 
-Não foi possível determinar o formato/dispositivo do arquivo que originou o erro relatado pelo usuário. Falhas de leitura/decodificação agora identificam o campo e orientam a selecionar novamente em JPEG, PNG ou WebP. HEIC/HEIF depende do suporte de decodificação do navegador; não há conversor adicional embutido.
+- Removidos botões locais redundantes de orçamento final, aprovação financeira e comprovante de cancelamento; o fluxo é contextualizado no botão principal.
+- Uma rotina concentra a decisão de orçamento/aprovação/cancelamento.
+- Primeiro envio e reenvio de diagnóstico usam a mesma preparação, inclusive fotos de entrada e validação.
+- Uma rotina de envio controla janela do WhatsApp, trava contra cliques simultâneos, estado ocupado e tratamento de erro; formulário e navegação ficam temporariamente inertes durante o envio.
+- Um pipeline normaliza/processa imagens para salvamento e upload. Foram removidos o compressor redundante e o antigo canal de compartilhamento nativo/download manual de fotos.
+- Checklist de saída e regra de comodato disponível são reutilizados na validação, nas fotos e nos lembretes.
+- PDF A4, PDF térmico, diagnóstico, orçamento, laudo antecipado e encerramento não são considerados duplicados: têm finalidades/conteúdos diferentes.
 
-## WhatsApp e privacidade
+## Fotos por links públicos — escolha explícita do responsável
 
-O aplicativo não consegue comprovar que o cliente recebeu uma mensagem. O retorno positivo representa conclusão do compartilhamento nativo ou abertura da conversa pelo usuário, não confirmação de entrega. Nenhuma foto é publicada em hospedagem pública.
+O responsável escolheu restaurar o compartilhamento público após ser informado do risco de acesso por qualquer pessoa com o link. A implementação atual substitui o compartilhamento nativo/manual descrito na revisão anterior.
 
-Quando o navegador não permite compartilhar arquivos diretamente, abre-se o diálogo local para baixar fotos e anexá-las manualmente no WhatsApp. O laudo também fica disponível como arquivo de texto completo, útil se o WhatsApp limitar/truncar mensagens longas. Baixe os anexos antes de abrir a conversa. Cancelar o diálogo/compartilhamento não conclui a OS.
+1. Cada mensagem com fotos pede confirmação antes de qualquer upload e identifica Catbox (principal) e Tmpfiles (alternativa).
+2. O operador deve obter autorização do titular. Imagens podem mostrar IMEI e dados pessoais. Links não têm login nem controle de acesso.
+3. As imagens são normalizadas em JPEG pelo mesmo pipeline usado no salvamento; o arquivo enviado recebe nome genérico, sem nome original do arquivo/cliente/OS.
+4. Cada requisição tem timeout de 15 segundos com AbortController. Se Catbox falhar (rede/CORS/resposta inválida), tenta somente Tmpfiles. Respostas precisam ser HTTPS, sem credenciais/query/fragmento, em hosts e caminhos conhecidos.
+5. O WhatsApp só é aberto quando **todas** as fotos tiverem links válidos. Uma falha não omite silenciosamente a foto nem marca o laudo como preparado.
+6. Links de imagens idênticas são reutilizados por até 15 minutos, apenas em memória, para evitar uploads repetidos. O cache não garante que o provedor manterá o arquivo disponível.
+7. Não há upload de fotos para o GitHub/repositório. Fotos continuam no histórico local e nos backups como antes. O sistema não garante exclusão, permanência, prazo de retenção ou expiração em serviços externos; cancelar depois de upload parcial ou apagar dados locais não apaga esses arquivos.
+8. Não há fallback silencioso para compartilhamento nativo/manual. Falhas dos provedores devem ser informadas, e o operador pode tentar novamente.
 
-## Agendamentos
+A CSP permite conexões somente à própria origem e aos dois provedores de upload. Política de privacidade e avisos na interface descrevem esse comportamento. A adequação jurídica do uso desses serviços precisa ser avaliada pelo responsável.
 
-As chaves históricas “Agendamento” e “Agendamento de Entrega” foram preservadas. Seus rótulos no andamento, histórico/filtros e mensagens distinguem:
+## Correções de fotos preservadas
 
-- **Agendamento de entrada — coleta/busca**.
-- **Agendamento de saída — entrega/devolução**.
+- Fotos novas substituem apenas seu campo e são combinadas com fotos salvas.
+- Arquivos temporários de entrada já persistidos não são relidos no checkout.
+- Cache por objeto File evita processamento repetido; falhas de leitura permitem nova tentativa com orientação ao operador.
+- Mapas de fotos legados recebem índices antes de substituições, preservando as demais imagens.
+- HEIC/HEIF depende da capacidade de decodificação do navegador. Quando necessário, exporte para JPEG/PNG/WebP e selecione novamente.
+- Cancelar envio não conclui a OS. O status anterior do agendamento final é preservado até o preparo completo da mensagem.
 
-## Validação desta alteração
+## Comodato e agendamentos
 
-- Testes Node/jsdom de localização/ordem dos controles, substituição/combinação de fotos, mapas legados, cache por File, erro de leitura com nova tentativa, envio final com fotos e serviços, cancelamento, campos obrigatórios, rótulos dos agendamentos e download privado do laudo.
-- Inspeção Chromium headless, viewport 390×844: abertura sem botão de pular, loading animado, sem overflow horizontal; controles na ordem solicitada; checkout com três PNGs reais convertidos para JPEG, geração do laudo e persistência de Concluído sem erro JavaScript. Envio externo interceptado nessa inspeção: não houve mensagem real para terceiros.
-- Compartilhamento real em WhatsApp, Safari/iOS e arquivos do dispositivo do usuário ainda requerem conferência no aparelho. Os testes automatizados não substituem essa validação.
+Sem solicitação com disponibilidade confirmada, não há lembrete de devolver aparelho reserva, seção de devolução, fotos de comodato ou exigência de recolhimento. Uma informação inicial de indisponibilidade ainda pode ser enviada no diagnóstico; não é um lembrete de devolução.
+
+As chaves históricas dos agendamentos foram preservadas, com rótulos claros de **entrada — coleta/busca** e **saída — entrega/devolução**.
+
+## Verificações e limites
+
+- Testes Node/jsdom cobrem ação única, confirmação e cancelamento de aprovação, persistência/migração/invalidação, envio e reenvio de diagnóstico, comodato, consentimento, URLs, alternativa de provedor, timeout/aborto, uploads parciais e cache.
+- Chromium headless em 390×844: diagnóstico com fotos sintéticas → autorização pública → aba 3 simplificada → envio de orçamento sem aprovação automática → confirmação de aprovação → checkout com três fotos/links → Concluído. Sem overflow horizontal ou erro JavaScript. As requisições externas foram **interceptadas e simuladas**; nenhuma foto ou mensagem real foi enviada.
+- Rede deste ambiente de desenvolvimento não permite validar diretamente Catbox/Tmpfiles. Disponibilidade, CORS e funcionamento real dos serviços externos precisam ser conferidos no navegador de operação; não há garantia de funcionamento permanente nem de entrega/leitura no WhatsApp.
+- Safari/iOS, aparelhos físicos, leitores de tela e homologação jurídica não foram validados nesta alteração. Os testes não equivalem a certificação de acessibilidade, segurança ou conformidade.
