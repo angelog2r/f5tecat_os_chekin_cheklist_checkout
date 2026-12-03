@@ -464,11 +464,9 @@ function rotuloAcaoOrcamento() {
 }
 function orcamentoProntoParaEnvio() {
   const d = obterDadosPagamento();
-  const cancelado = radioValor("statusReparo") === "Cancelamento";
-  const escolhasRegistradas = cancelado || !registrosOS.some(r => r.selecionado === false) || document.getElementById("clienteAnalisouDiagnostico").checked;
   const distancia = document.getElementById("inputDistancia");
   const distanciaValida = !document.getElementById("chkTaxaDeslocamento").checked || (Number(distancia.value) > 0 && distancia.checkValidity());
-  return Boolean(escolhasRegistradas && distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
+  return Boolean(distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
     (d.forma !== "Cartão de Crédito" || d.taxaValida));
 }
 async function processarOrcamentoCliente(waWin) {
@@ -540,6 +538,7 @@ function renderizarPagamento() {
   }
   if (dinheiro && d.precisaTroco) document.getElementById("resumoTroco").textContent = d.valorTroco ? `R$ ${d.valorTroco}` : "Informe";
   document.getElementById("totalComPagamento").textContent = fmtMoeda(d.totalFinal);
+  atualizarResumoEscolhasCliente();
 }
 function toggleTroco() {
   const p = document.getElementById("precisaTroco").value === "Sim";
@@ -644,9 +643,6 @@ function renderizarRegistrosOS() {
   document.getElementById("totalPecas").textContent = fmtMoeda(totalCat("Peça"));
   document.getElementById("totalServicos").textContent = fmtMoeda(totalCat("Serviço"));
   document.getElementById("totalGeral").textContent = fmtMoeda(totalCat("Peça") + totalCat("Serviço"));
-  const selecionados = registrosSelecionados().filter(r => !String(r.id).startsWith("taxa_"));
-  const adiados = registrosOS.filter(r => r.selecionado === false);
-  document.getElementById("resumoEscolhasCliente").textContent = `${selecionados.length} item(ns) selecionado(s); ${adiados.length} deixado(s) para depois. Total selecionado: ${fmtMoeda(totalCat("Peça") + totalCat("Serviço"))}.`;
   renderizarPreOrcamento(); renderizarPagamento();
 }
 function fmtItemValor(valor) { return valor > 0 ? fmtMoeda(valor) : "A definir"; }
@@ -1033,7 +1029,6 @@ function atualizarEstadoEnvio() {
   }
   if (modoAtual === "os") {
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
-    document.getElementById("clienteAnalisouDiagnostico").required = radioValor("statusReparo") !== "Cancelamento" && registrosOS.some(r => r.selecionado === false);
     const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = pend.length === 0 && (financeiroAprovado || orcamentoProntoParaEnvio());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
     txt.textContent = pronto ? rotuloAcaoOrcamento() : "Verificar dados do orçamento"; return pronto;
@@ -1226,7 +1221,6 @@ function alternarModo(modo, senhaOk) {
   if (senhaOk) abasProtegidasDesbloqueadas = true; if (modo === "cliente") abasProtegidasDesbloqueadas = false;
   if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo)) return;
   modoAtual = modo;
-  document.getElementById("clienteAnalisouDiagnostico").required = false;
   validacaoIniciada = false;
   const botoes = { cliente:document.getElementById("btnModoCliente"), tecnico:document.getElementById("btnModoTecnico"), os:document.getElementById("btnModoOS"), checkout:document.getElementById("btnModoCheckout"), historico:document.getElementById("btnModoHistorico") };
   Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.tabIndex = -1; });
@@ -1842,6 +1836,18 @@ function secaoComodatoDevolucao() {
   return r;
 }
 function secaoAvaliacaoAtendimento() { return `*AVALIE NOSSO ATENDIMENTO*\nSua opinião sincera ajuda a F5TEC a melhorar. Escolha a nota que representa sua experiência:\n${"\u2B50".repeat(5)}\nAvalie de 1 a 5 estrelas.\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
+function atualizarResumoEscolhasCliente() {
+  const selecionados = registrosSelecionados().filter(r => !String(r.id).startsWith("taxa_"));
+  const adiados = registrosOS.filter(r => r.selecionado === false);
+  const pagamento = obterDadosPagamento();
+  document.getElementById("resumoEscolhasCliente").textContent = [
+    `Escolhidos pelo cliente: ${selecionados.length ? selecionados.map(r => r.descricao).join(", ") : "Nenhum item de reparo selecionado"}.`,
+    `Deixados para depois: ${adiados.length ? adiados.map(r => r.descricao).join(", ") : "Nenhum"}.`,
+    `Pagamento: ${pagamento.forma || "Selecione a forma de pagamento abaixo"}${pagamento.forma === "Cartão de Crédito" ? ` (${pagamento.parcelas}x)` : ""}.`,
+    `Total do orçamento final: ${fmtMoeda(pagamento.totalFinal)}.`,
+    "A aprovação dos valores finais continua sendo confirmada separadamente."
+  ].join("\n");
+}
 function coletarEscolhasCliente() {
   return { analisouDiagnostico: document.getElementById("clienteAnalisouDiagnostico").checked,
     observacao: document.getElementById("escolhasClienteObs").value.trim(),
@@ -1852,10 +1858,9 @@ function coletarEscolhasCliente() {
 function secaoEscolhasCliente() {
   const escolha = coletarEscolhasCliente(), adiados = registrosOS.filter(r => r.selecionado === false);
   return "*REGISTRO DAS ESCOLHAS DO CLIENTE*\n" +
-    (escolha.analisouDiagnostico ? "A assistência registrou que o cliente analisou o diagnóstico técnico e informou os itens abaixo para realizar agora." : "Seleção apresentada para análise e confirmação do cliente; ainda não registrada como autorizada.") +
+    "Os itens incluídos neste orçamento correspondem às escolhas do cliente registradas pela assistência na seleção do orçamento." +
     `\n- Forma de pagamento escolhida: ${escolha.formaPagamento || "A confirmar"}` +
     (adiados.length ? `\n- Não incluídos neste orçamento (ficam para depois): ${adiados.map(r => r.descricao).join(", ")}` : "\n- Todos os itens listados foram incluídos.") +
-    (escolha.observacao ? `\n- Resposta / prioridades: ${escolha.observacao}` : "") +
     "\nEste registro não equivale à aprovação dos valores finais. Responda APROVADO após conferir o orçamento.";
 }
 function secaoSolucaoEscolhida() {

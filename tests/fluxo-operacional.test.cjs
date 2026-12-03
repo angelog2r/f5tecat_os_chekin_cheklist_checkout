@@ -87,7 +87,7 @@ test('escolher apenas prioridade recalcula sem apagar diagnóstico e registra pa
   const { w, doc } = orcamento(t); const numero = await w.salvarOS('Em Orçamento'); w.marcarPreOrcamentoEnviado(numero);
   doc.querySelector('[data-registro-id="bateria"] .registro-selecionado').click();
   assert.equal(w.eval('registrosOS.length'),3); assert.equal(w.obterDadosPagamento().total,250);
-  assert.equal(w.orcamentoProntoParaEnvio(),false,'Itens adiados exigem confirmação de que houve análise do cliente');
+  assert.equal(w.orcamentoProntoParaEnvio(),true,'A própria seleção registra a escolha, sem confirmação duplicada');
   doc.getElementById('clienteAnalisouDiagnostico').checked=true; doc.getElementById('escolhasClienteObs').value='Cliente preferiu reparar só a tela'; doc.getElementById('formaPagamento').value='Dinheiro';
   assert.equal(w.orcamentoProntoParaEnvio(),true);
   const mensagem=w.gerarMensagemOrcamento(numero);

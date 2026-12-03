@@ -28,8 +28,8 @@ Todos os `input` de texto, telefone, pesquisa, senha e número e todos os `texta
 
 1. Envie o diagnóstico e pré-orçamento normalmente. O primeiro envio preserva a lista original em `preOrcamento.registrosOriginais`.
 2. Após a resposta no WhatsApp, na aba 3 desmarque **Incluir no orçamento final** nos itens que ficaram para depois. Eles continuam visíveis, fora da cobrança, sem apagar o checklist técnico.
-3. Registre que o cliente analisou o diagnóstico, acrescente sua resposta/prioridades e selecione sua forma de pagamento no campo já existente. Se houver itens adiados, a confirmação de análise é obrigatória para enviar o orçamento final.
-4. O orçamento final inclui **Registro das escolhas do cliente**: itens selecionados, adiados, resposta/prioridades e forma de pagamento. O sistema não declara autorização quando o operador não a registrou.
+3. Selecione a forma de pagamento no campo já existente. As marcações **Incluir no orçamento final** já são o registro das escolhas/autorização dos itens pelo cliente, conforme informado à assistência. Não há textarea para repetir a escolha nem checkbox adicional de análise. O resumo de itens selecionados, adiados, pagamento e total é preenchido automaticamente.
+4. O orçamento final inclui **Registro das escolhas do cliente**, usando exclusivamente os itens selecionados/adiados e a forma de pagamento. A autorização dos itens para compor o orçamento não equivale à aprovação dos valores finais. Anotações antigas são preservadas nos dados, mas não reaparecem como exigência nem substituem a seleção atual.
 5. Envie o orçamento final pelo botão principal. Só depois de o cliente confirmar os valores, selecione **Aprovado** e confirme no botão para liberar a execução.
 
 A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta/reenvio.
@@ -87,7 +87,7 @@ Todas as fotos salvas de cada etapa são incluídas quando a opção corresponde
 
 ## Evidências de validação
 
-- **174 testes**, incluindo 20 novas regressões operacionais; validação sintática, build e auditoria de produção.
+- **178 testes**, incluindo 20 regressões operacionais e 4 de escolhas automáticas; validação sintática, build e auditoria de produção.
 - Chromium móvel: placeholders, seleção não destrutiva, totais, cancelamento sem modal, agendamento pendente, nova data do cliente e saída sem substituir a aba da OS.
 - Check-in completo em navegador: senha obrigatória, texto/padrão/Sem senha aceitos; mensagem destinada ao número oficial contém o desbloqueio; histórico/rascunho/link não contêm a senha.
 - Layout verificado a 360, 390, 768 e 1440 px, sem overflow horizontal.
