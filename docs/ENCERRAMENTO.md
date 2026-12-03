@@ -29,7 +29,7 @@ Envio de orçamento não comprova aceite. A aprovação é uma declaração do o
 
 ## Fotos por links públicos — escolha explícita do responsável
 
-O responsável escolheu restaurar o compartilhamento público após ser informado do risco de acesso por qualquer pessoa com o link e, em pedido posterior, solicitou remover a confirmação adicional. A implementação atual inicia o upload somente no clique em enviar o laudo, sem modal extra. Um aviso permanente informa o caráter público e os provedores.
+O responsável escolheu restaurar o compartilhamento público após ser informado do risco de acesso por qualquer pessoa com o link e, em pedido posterior, solicitou remover a confirmação adicional. A implementação atual inicia o upload somente no clique em enviar o laudo, sem modal extra. Por solicitação posterior do responsável, os avisos foram retirados da área técnica; esta documentação e a política de privacidade mantêm a informação sobre o caráter público e os provedores.
 
 1. Cada clique em enviar um laudo gera os links sem confirmação adicional. Selecionar fotos, abrir a página ou editar campos não inicia upload. Foi restaurada a cadeia encontrada nas versões `ce12a37` e `a6101c2`: Catbox → Tmpfiles → 0x0.st. Não foi encontrada integração com Telegram/Telegraph no histórico consultado.
 2. O operador deve obter autorização do titular. Imagens podem mostrar IMEI e dados pessoais. Links não têm login nem controle de acesso.
@@ -40,7 +40,7 @@ O responsável escolheu restaurar o compartilhamento público após ser informad
 7. Não há upload de fotos para o GitHub/repositório. Fotos continuam no histórico local e nos backups como antes. O sistema não garante exclusão, permanência, prazo de retenção ou expiração em serviços externos; cancelar depois de upload parcial ou apagar dados locais não apaga esses arquivos.
 8. Não há fallback silencioso para compartilhamento nativo/manual. Falhas dos provedores identificam HTTP, timeout ou rede/CORS e informam que arquivos parciais podem ter sido hospedados. O operador pode reenviar a mensagem de erro para diagnóstico.
 
-A CSP permite conexões somente à própria origem e aos três provedores de upload. Política de privacidade e avisos na interface descrevem esse comportamento. A adequação jurídica do uso desses serviços precisa ser avaliada pelo responsável.
+A CSP permite conexões somente à própria origem e aos três provedores de upload. A política de privacidade descreve esse comportamento. A adequação jurídica do uso desses serviços precisa ser avaliada pelo responsável.
 
 ## Correções de fotos preservadas
 
@@ -55,7 +55,7 @@ A CSP permite conexões somente à própria origem e aos três provedores de upl
 
 Sem solicitação com disponibilidade confirmada, não há lembrete de devolver aparelho reserva, seção de devolução, fotos de comodato ou exigência de recolhimento. Uma informação inicial de indisponibilidade ainda pode ser enviada no diagnóstico; não é um lembrete de devolução.
 
-As chaves históricas dos agendamentos foram preservadas, com rótulos claros de **entrada — coleta/busca** e **saída — entrega/devolução**.
+As chaves históricas dos agendamentos foram preservadas, com os rótulos **Agendamento de coleta** e **Agendamento de entrega**.
 
 ## Verificações e limites
 
@@ -69,3 +69,7 @@ As chaves históricas dos agendamentos foram preservadas, com rótulos claros de
 Restaurar os provedores do código antigo não comprova que continuam aceitando uploads reais hoje. Nenhum dos testes simulados substitui a verificação na rede/navegador do operador. CORS é uma política imposta pelo serviço externo; uma página estática do GitHub Pages não consegue removê-la. Não foram adicionados proxies públicos, tokens de bots Telegram ou segredos no frontend. O erro real do usuário não pôde ser reproduzido com acesso direto aos provedores neste ambiente restrito.
 
 “Novo Atendimento” foi movido para o início do painel da aba 1, com visibilidade/guarda exclusiva dessa aba. A confirmação de apagar o formulário atual continua ativa para evitar perda acidental; os históricos salvos não são apagados por essa ação.
+
+## Acesso à edição do pré-orçamento
+
+A aba 3 permite editar preços antes do envio do pré-orçamento, mantendo a proteção visual de acesso técnico. O botão “Preencher valores do pré-orçamento” da aba 2 apenas navega para o topo da aba 3, sem upload ou abertura do WhatsApp. As validações para envio e a aprovação financeira explícita para liberar o checkout continuam obrigatórias. Endereços são normalizados para evitar espaços ou asteriscos aninhados que prejudiquem o negrito no WhatsApp; o aceite usa rótulo normal e resposta em negrito.

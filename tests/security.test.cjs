@@ -43,5 +43,6 @@ test('CSP sem execução inline/CDNs e upload limitado aos provedores autorizado
   const js = fs.readFileSync('script.js', 'utf8');
   assert.match(html, /connect-src 'self' https:\/\/catbox\.moe https:\/\/tmpfiles\.org https:\/\/0x0\.st;/);
   assert.doesNotMatch(js, /uploadFotoTemporaria/);
-  assert.match(html, /Ao enviar um laudo pelo WhatsApp/);
+  assert.match(js, /uploadFotoPublica/);
+  assert.match(fs.readFileSync("politica-privacidade.html", "utf8"), /Esses links são públicos/);
 });

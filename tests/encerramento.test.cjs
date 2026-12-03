@@ -131,14 +131,14 @@ test('checklist, financeiro, serviços e fotos continuam obrigatórios no encerr
   assert.equal(w.atualizarEstadoEnvio(), false);
 });
 
-test('agendamentos exibem entrada/coleta e saída/devolução sem migrar chaves históricas', async t => {
+test('agendamentos exibem coleta e entrega sem migrar chaves históricas', async t => {
   const { w, doc } = abrir(t);
-  assert.match(w.secaoStatusAtendimento('Agendamento'), /entrada — coleta\/busca/);
-  assert.match(w.secaoStatusAtendimento('Agendamento de Entrega'), /saída — entrega\/devolução/);
+  assert.match(w.secaoStatusAtendimento('Agendamento'), /Agendamento de coleta/);
+  assert.match(w.secaoStatusAtendimento('Agendamento de Entrega'), /Agendamento de entrega/);
   w.sincronizarStatusEtapas('Agendamento');
-  assert.match(doc.getElementById('statusOSCheckout').textContent, /entrada/);
+  assert.match(doc.getElementById('statusOSCheckout').textContent, /coleta/);
   w.renderizarFiltroStatus();
-  assert.ok([...doc.querySelectorAll('#filtroStatus button')].some(b => /saída/.test(b.textContent)));
+  assert.ok([...doc.querySelectorAll('#filtroStatus button')].some(b => /entrega/.test(b.textContent)));
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('servicoEntrega').value = 'Sim';
   const urls = []; w.abrirWhatsApp = url => urls.push(decodeURIComponent(url));
@@ -146,8 +146,8 @@ test('agendamentos exibem entrada/coleta e saída/devolução sem migrar chaves 
   doc.getElementById('tipoEntregaFinal').value = 'Retirada na loja';
   doc.getElementById('dataHoraAgendamento').value = '2026-12-05T14:30';
   await w.enviarConfirmacaoAgendamento();
-  assert.match(urls[0], /entrada — coleta\/busca/);
-  assert.match(urls[1], /saída — entrega\/devolução/);
+  assert.match(urls[0], /Agendamento de coleta/);
+  assert.match(urls[1], /Agendamento de entrega/);
 });
 
 test('substituir foto em histórico legado preserva o mapa das demais fotos', async t => {

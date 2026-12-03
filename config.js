@@ -49,14 +49,14 @@
 
     // ================= STATUS DO HISTÓRICO =================
     statusOS: Object.freeze([
-      Object.freeze({ key: "Agendamento", label: "Agendamento de entrada — coleta/busca", badge: "Agendamento"        }),
+      Object.freeze({ key: "Agendamento", label: "Agendamento de coleta", badge: "Agendamento"        }),
       Object.freeze({ key: "Em Diagnóstico",         badge: "EmDiagnostico"      }),
       Object.freeze({ key: "Em Orçamento",           badge: "EmOrcamento"        }),
       Object.freeze({ key: "Aprovado",               badge: "Aprovado"           }),
       Object.freeze({ key: "Reprovado",              badge: "Reprovado"          }),
       Object.freeze({ key: "Aguardando Peça",        badge: "AguardandoPeca"     }),
       Object.freeze({ key: "Em Manutenção",          badge: "EmManutencao"       }),
-      Object.freeze({ key: "Agendamento de Entrega", label: "Agendamento de saída — entrega/devolução", badge: "AgendamentoEntrega" }),
+      Object.freeze({ key: "Agendamento de Entrega", label: "Agendamento de entrega", badge: "AgendamentoEntrega" }),
       Object.freeze({ key: "Concluído",              badge: "Concluido"          })
     ])
   });
