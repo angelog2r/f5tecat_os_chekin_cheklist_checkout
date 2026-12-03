@@ -32,12 +32,25 @@ test('um botão contextual envia orçamento pendente sem aprovar ou liberar chec
   assert.equal(w.getHistorico()[0].status, 'Em Orçamento');
 });
 
-test('mesmo botão registra aprovação confirmada e persiste liberação do checkout', async t => {
-  const { w, doc } = prepararOrcamento(t);
+test('aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera checkout', async t => {
+  const { w, doc } = prepararOrcamento(t); let mensagem, prompts = 0, abasEmBranco = 0;
   doc.getElementById('statusReparo').value = 'Aprovado';
-  w.abrirWhatsApp = () => { throw Error('Aprovar não reenvia orçamento'); };
+  w.abrirWhatsApp = (url, janela, navegarNaJanelaAtual) => {
+    assert.equal(janela, undefined);
+    assert.equal(navegarNaJanelaAtual, undefined);
+    mensagem = new URL(url).searchParams.get('text');
+    return true;
+  };
+  w.reservarJanelaWhatsApp = () => { abasEmBranco++; return null; };
+  w.mostrarOpcoesDialogo = async () => { prompts++; return 'cancel'; };
   w.atualizarEstadoEnvio(); assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Confirmar aprovação/);
   await w.enviarWhatsApp();
+  assert.equal(prompts, 0);
+  assert.equal(abasEmBranco, 0);
+  assert.match(mensagem, /APROVAÇÃO CONFIRMADA/);
+  assert.match(mensagem, /STATUS DO ATENDIMENTO: Em Manutenção/);
+  assert.match(mensagem, /iniciar a manutenção do aparelho na bancada/);
+  assert.doesNotMatch(mensagem, /ORÇAMENTO FINAL/);
   assert.equal(w.eval('modoAtual'), 'checkout');
   assert.equal(w.getHistorico()[0].status, 'Em Manutenção');
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, true);
@@ -45,16 +58,6 @@ test('mesmo botão registra aprovação confirmada e persiste liberação do che
   // A flag é restaurada pelo histórico, inclusive após alterações/cancelamento.
   w.carregarOSNoFormulario(w.getHistorico()[0].numero);
   assert.equal(w.eval('financeiroAprovado'), true);
-});
-
-test('cancelar confirmação de aprovação não altera dados ou libera checkout', async t => {
-  const { w, doc } = prepararOrcamento(t);
-  doc.getElementById('statusReparo').value = 'Aprovado';
-  w.mostrarOpcoesDialogo = async () => 'cancel';
-  await w.enviarWhatsApp();
-  assert.equal(w.eval('financeiroAprovado'), false);
-  assert.equal(w.getHistorico().length, 0);
-  assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 
 test('aprovação com erro de armazenamento não libera checkout nem inventa sucesso', async t => {
@@ -148,7 +151,7 @@ test('retirar disponibilidade também retira obrigatoriedade dos campos de devol
 
 test('upload Catbox usa somente imagem normalizada, nome genérico e não envia credenciais', async t => {
   const { w } = abrir(t); const chamadas = [];
-  w.fetch = async (url, options) => { if (url.includes('litterbox') || url.includes('tmpfiles')) throw Error('Indisponível'); chamadas.push({ url, options }); return { ok: true, text: async () => 'https://files.catbox.moe/abc123.jpg\n' }; };
+  w.fetch = async (url, options) => { if (url.includes('onlyfiles') || url.includes('litterbox') || url.includes('tmpfiles')) throw Error('Indisponível'); chamadas.push({ url, options }); return { ok: true, text: async () => 'https://files.catbox.moe/abc123.jpg\n' }; };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'cliente-CPF.jpg', { type: 'image/jpeg' })), 'https://files.catbox.moe/abc123.jpg');
   assert.equal(chamadas.length, 1);
   const { options } = chamadas[0];
@@ -157,11 +160,11 @@ test('upload Catbox usa somente imagem normalizada, nome genérico e não envia 
   assert.equal(options.body.get('reqtype'), 'fileupload');
 });
 
-test('upload prioriza link direto Tmpfiles sem tentar provedores extras', async t => {
+test('upload usa Tmpfiles como alternativa após falha do OnlyFiles', async t => {
   const { w } = abrir(t); const chamadas = [];
-  w.fetch = async url => { chamadas.push(url); if (url.includes('catbox')) throw Error('CORS'); return { ok: true, json: async () => ({ data: { url: 'https://tmpfiles.org/12345/foto.jpg' } }) }; };
+  w.fetch = async url => { chamadas.push(url); if (url.includes('onlyfiles')) return { ok: false, status: 503 }; if (url.includes('catbox')) throw Error('CORS'); return { ok: true, json: async () => ({ data: { url: 'https://tmpfiles.org/12345/foto.jpg' } }) }; };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), 'https://tmpfiles.org/dl/12345/foto.jpg');
-  assert.equal(chamadas.length, 1);
+  assert.deepEqual(chamadas, ['https://api.onlyfiles.com/v1/upload', 'https://tmpfiles.org/api/v1/upload']);
 });
 
 test('timeout aborta requisições, inclusive a alternativa, sem deixar upload solto', async t => {
@@ -169,7 +172,7 @@ test('timeout aborta requisições, inclusive a alternativa, sem deixar upload s
   const timeout = w.setTimeout.bind(w); w.setTimeout = (fn, ms) => timeout(fn, (ms === 15000 || ms === 45000) ? 0 : ms);
   w.fetch = (url, { signal }) => new Promise((resolve, reject) => { signal.addEventListener('abort', () => { abortados++; reject(Error('Abortado')); }); });
   await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), /tempo limite/);
-  assert.equal(abortados, 3);
+  assert.equal(abortados, 4);
 });
 
 test('retornos de upload só aceitam HTTPS de hosts e caminhos autorizados', t => {

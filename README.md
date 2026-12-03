@@ -1,6 +1,6 @@
 # F5TEC — Sistema de Gestão de OS
 
-Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados.
+Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados. Recursos novos devem funcionar no GitHub Pages estático e não podem depender de backend não implantado.
 
 ## Executar
 
@@ -23,7 +23,7 @@ npm audit          # avisos conhecidos das dependências na data da execução
 npm run build      # copia somente arquivos públicos para dist/
 ```
 
-Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: `Backup/` contém uma versão antiga, com riscos que não foram corrigidos. O build não a inclui. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: ela contém código-fonte, testes e ferramentas de diagnóstico. O snapshot legado `Backup/` foi removido da árvore ativa; suas versões anteriores continuam recuperáveis pelo histórico do Git. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
 
 O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
 
@@ -42,7 +42,6 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `tests/` | Testes de utilitários, segurança, interface e servidor |
 | `.github/workflows/test.yml` | CI para push e pull request |
 | `.github/workflows/deploy.yml` | Validação e publicação de `dist/` no Pages a partir da `main` |
-| `Backup/` | Snapshot legado, preservado e excluído da publicação recomendada |
 | `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
 
 ## Tela de inicialização — versão 1.4.0
@@ -55,11 +54,11 @@ A abertura integrada tem visual clean e monocromático, com o logotipo da assist
 - Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
 - A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
 
-Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.png` (recorte do logotipo original), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
+Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.jpg` (logotipo da tela de abertura), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
 ## Privacidade e comportamento atual
 
-- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza Tmpfiles (temporário, aproximadamente uma hora), seguido por Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
+- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza OnlyFiles com `expire=0` (retenção “Forever”, best-effort e sujeita a remoção antecipada), seguido por Tmpfiles, Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
 - Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
 - Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.

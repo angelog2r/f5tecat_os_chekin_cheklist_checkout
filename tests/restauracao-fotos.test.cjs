@@ -32,13 +32,14 @@ test('Catbox permanece como alternativa; não há requisição ao 0x0.st que des
   const { w } = abrir(t); const chamadas = [];
   w.fetch = async (url, options) => {
     chamadas.push(url); assert.equal(options.credentials, 'omit');
+    if (url.includes('onlyfiles')) return { ok: false, status: 503 };
     if (url.includes('tmpfiles')) return { ok: false, status: 503 };
     if (url.includes('litterbox')) throw Error('CORS');
     assert.equal(url, 'https://catbox.moe/user/api.php');
     return { ok: true, url, text: async () => 'https://files.catbox.moe/Ab_12.jpg\n' };
   };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'nome-original.jpg')), 'https://files.catbox.moe/Ab_12.jpg');
-  assert.deepEqual(chamadas, ['https://tmpfiles.org/api/v1/upload','https://litterbox.catbox.moe/resources/internals/api.php','https://catbox.moe/user/api.php']);
+  assert.deepEqual(chamadas, ['https://api.onlyfiles.com/v1/upload','https://tmpfiles.org/api/v1/upload','https://litterbox.catbox.moe/resources/internals/api.php','https://catbox.moe/user/api.php']);
 });
 
 test('Tmpfiles normaliza http e rota de visualização para link direto HTTPS, sem liberar outros hosts', t => {
@@ -55,22 +56,24 @@ test('retorno de redirecionamento de outro provedor é rejeitado antes de usar o
   const { w } = abrir(t); let n = 0;
   w.fetch = async () => {
     n++;
-    if (n <= 2) return { ok: true, url: 'https://evil.test/', text: async () => 'https://files.catbox.moe/teste.jpg' };
+    if (n <= 3) return { ok: true, url: 'https://evil.test/', text: async () => 'https://files.catbox.moe/teste.jpg' };
     return { ok: true, url: 'https://catbox.moe/user/api.php', text: async () => 'https://files.catbox.moe/foto.jpg' };
   };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), 'https://files.catbox.moe/foto.jpg');
-  assert.equal(n, 3);
+  assert.equal(n, 4);
 });
 
 test('erro de upload identifica falha de cada serviço, sem alegar entrega ou esconder uploads parciais', async t => {
   const { w } = abrir(t);
   w.fetch = async url => {
+    if (url.includes('onlyfiles')) return { ok: false, status: 503 };
     if (url.includes('catbox')) throw Error('Failed to fetch');
     if (url.includes('tmpfiles')) return { ok: false, status: 429 };
     return { ok: true, text: async () => '<html>Não é um link</html>' };
   };
   await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), erro => {
     assert.match(erro.message, /Catbox: rede\/CORS/);
+    assert.match(erro.message, /OnlyFiles: HTTP 503/);
     assert.match(erro.message, /Tmpfiles: HTTP 429/);
     assert.match(erro.message, /Litterbox: rede\/CORS/);
     assert.match(erro.message, /Alguns arquivos podem já ter sido hospedados/);

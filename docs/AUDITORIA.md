@@ -1,6 +1,8 @@
 # Auditoria técnica — F5TEC OS
 
 > Registro histórico da revisão 1.3.0. Em alteração posterior, o responsável escolheu restaurar links públicos de fotos iniciados pelo clique em enviar, sem confirmação extra (Catbox/Tmpfiles/0x0.st), conforme solicitação posterior. As afirmações abaixo sobre ausência de uploads públicos descrevem a versão auditada, não o comportamento atual. Consulte `ENCERRAMENTO.md` e a política de privacidade atual.
+>
+> Atualização de manutenção (03/12/2026): o snapshot `Backup/` citado nesta auditoria foi removido da árvore ativa; os commits antigos permanecem no histórico Git. As referências ao diretório abaixo registram o estado e os riscos avaliados na revisão original.
 
 **Data:** 03/12/2026 · **Versão revisada:** 1.3.0  
 **Escopo:** código da aplicação estática na raiz, configuração, dependências, testes, documentação e publicação recomendada. `Backup/` foi identificado como legado e preservado; suas falhas não foram corrigidas. A infraestrutura de produção, dispositivos dos usuários, mensagens já enviadas e processos da empresa não foram auditados.
@@ -60,7 +62,7 @@ Severidades são classificações técnicas desta revisão, não pontuações CV
 
 1. **Autenticação e autorização reais.** Criar backend com sessão segura, controle de perfis e verificação server-side em cada operação. Uma senha curta cujo hash está no código público é recuperável e contornável. A configuração legada foi preservada por compatibilidade; trocá-la por outra senha no cliente não resolve o problema.
 2. **Termos jurídicos e identidade fiscal.** O número hoje rotulado como CNPJ tem formato de CPF (11 dígitos). Validar a identificação correta sem inventar outro cadastro. Os termos contêm referência a “Art. 1.263, inciso III”, presunção de abandono/venda após 90 dias, imunidades de responsabilidade, invalidação automática de garantia e afirmação de validade legal integral do aceite. Estas cláusulas **não foram homologadas nem reescritas como parecer jurídico**; exigem revisão especializada antes de produção. A declaração de equipamento testado também deve corresponder à etapa real do atendimento, não ser presumida no cadastro.
-3. **Publicação do legado.** Publicar apenas `dist/`. Se a hospedagem atual serve a raiz, `/Backup/` pode continuar acessível e conter os comportamentos antigos. O build recomendado exclui essa pasta, mas nenhuma hospedagem externa foi alterada nesta sessão.
+3. **Publicação do legado.** Publicar apenas `dist/`. Hospedagens ainda apontadas para um checkout histórico que contenha `/Backup/` podem continuar expondo os comportamentos antigos. O build atual publica uma lista permitida, mas nenhuma hospedagem externa foi alterada nesta sessão.
 
 ### P1 — Privacidade, operação e acessibilidade
 
@@ -120,6 +122,6 @@ Use somente dados fictícios, em Chrome/Firefox e Safari quando disponível, com
 
 ## 7. Publicação e preservação
 
-Não houve commit, push, merge ou deploy nesta revisão. As alterações permanecem na branch atual. `Backup/` e as regras de preços/contato foram preservados; a versão foi alinhada para 1.3.0.
+Não houve commit, push, merge ou deploy naquela revisão. Naquele estado, `Backup/` e as regras de preços/contato foram preservados; a versão foi alinhada para 1.3.0. A nota de manutenção acima registra a remoção posterior do snapshot legado da árvore ativa.
 
 Antes de atualizar uma instalação com dados reais: obter backup protegido, testar a migração em ambiente separado com dados fictícios/anonimizados, executar os testes manuais e aprovar a política de retenção e os textos jurídicos. Publique somente o artefato `dist/` após essas validações.

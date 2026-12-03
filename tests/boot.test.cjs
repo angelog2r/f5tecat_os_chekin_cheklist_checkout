@@ -23,8 +23,9 @@ test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', as
 });
 
 test('sem confirmação de conclusão o boot não inventa progresso', async t => {
-  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
+  advance(2375);
   w.F5TECBoot.checkpoint(0); w.F5TECBoot.checkpoint(99); w.F5TECBoot.checkpoint(1.5);
   assert.equal(doc.getElementById('bootProgress').value, 1);
   assert.equal(doc.getElementById('bootScreen').open, true);
@@ -39,6 +40,14 @@ test('abertura tem loading, boas-vindas simples e nenhum botão de pular', t => 
   assert.equal(doc.getElementById('bootDismiss').hidden, true);
 });
 
+test('boot adapta o logo à altura disponível e não exibe rolagem', t => {
+  const { w, doc } = boot(t, { initialize: false });
+  const screen = doc.getElementById('bootScreen');
+  assert.equal(w.getComputedStyle(screen).overflowY, 'hidden');
+  const maxLogoHeight = parseFloat(w.getComputedStyle(screen.querySelector('.boot-logo')).maxHeight);
+  assert.ok(Math.abs(maxLogoHeight - w.innerHeight * 0.35) < 1);
+});
+
 test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   const { w, doc } = boot(t);
   doc.getElementById('bootScreen').dispatchEvent(new w.Event('cancel', { cancelable: true }));
@@ -47,15 +56,28 @@ test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   assert.ok(doc.querySelector('#perguntasTriagem input'));
 });
 
-test('movimento reduzido não adiciona espera de apresentação', t => {
-  const { doc } = boot(t, { reducedMotion: true });
+test('boot anima a progressão e fica aberto por dez segundos mesmo com movimento reduzido', t => {
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
+  w.F5TECBoot.ready();
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 1);
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 2);
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 3);
+  advance(2375);
   assert.equal(doc.getElementById('bootProgress').value, 4);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(499);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(1);
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 
 test('falha mostra recuperação, não marca pronto e permite sair', t => {
-  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
+  advance(2375);
   w.F5TECBoot.fail('Falha de teste');
   w.F5TECBoot.ready();
   assert.equal(doc.getElementById('bootProgress').value, 1);
@@ -103,10 +125,10 @@ test('axe-core: abertura e falha do boot (sem layout/contraste no jsdom)', async
   }
 });
 
-function timedBoot(t) {
+function timedBoot(t, { reducedMotion = false } = {}) {
   let now = 0, nextId = 0;
   const tasks = new Map();
-  const result = boot(t, { initialize: false, configure(w) {
+  const result = boot(t, { initialize: false, reducedMotion, configure(w) {
     Object.defineProperty(w.performance, 'now', { value: () => now });
     w.setTimeout = (fn, delay) => {
       const id = ++nextId;
@@ -153,7 +175,7 @@ test('abertura clean destaca o logo da assistência sem painel de terminal', t =
   const { doc } = boot(t, { initialize: false });
   const screen = doc.getElementById('bootScreen');
   assert.equal(screen.querySelectorAll('img').length, 1);
-  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.png');
+  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.jpg');
   assert.equal(screen.querySelector('img').alt, 'F5TEC Assistência Técnica');
   assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
   assert.equal(doc.getElementById('bootProgress').max, 4);

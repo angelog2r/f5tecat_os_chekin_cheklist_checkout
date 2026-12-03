@@ -101,7 +101,7 @@ function respostaEmNegritoWhatsApp(valor) {
   const texto = String(valor || "").replace(/\*/g, "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
   return `*${texto || "—"}*`;
 }
-const formatarMensagemWhatsApp = texto => String(texto).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu, "").replace(/[ \t]+\n/g, "\n");
+const formatarMensagemWhatsApp = texto => String(texto).replace(/(?!⭐)[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu, "").replace(/[ \t]+\n/g, "\n");
 
 function obterDiaSemanaLocal(valor) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}$/.exec(valor);
@@ -443,16 +443,29 @@ function orcamentoProntoParaEnvio() {
 async function processarOrcamentoCliente(waWin) {
   if (financeiroAprovado) { alternarModo("checkout", true); return true; }
   const resposta = radioValor("statusReparo"), cancelado = resposta === "Cancelamento", aprovado = resposta === "Aprovado";
-  if (aprovado || cancelado) {
-    const confirmado = await confirmarAcao(cancelado
-      ? "Confirma o cancelamento sem reparo e as taxas conferidas? O comprovante será aberto no WhatsApp e o checkout será liberado para devolução."
-      : "O cliente confirmou os itens e valores FINAIS e a forma de pagamento? Esta ação registra a aprovação informada por você e libera o checkout; o envio do orçamento sozinho não comprova aprovação.",
-      cancelado ? "Confirmar cancelamento" : "Registrar aprovação do cliente", "Confirmar e continuar", "Voltar");
+  if (aprovado) {
+    financeiroAprovado = true;
+    let osSalva = false;
+    try {
+      const historico = getHistorico();
+      const numeroPrevisto = osSessaoNumero && historico.some(os => os.numero === osSessaoNumero) ? osSessaoNumero : gerarNumeroOS();
+      abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numeroPrevisto))}`);
+      await salvarOS("Em Manutenção");
+      osSalva = true;
+      document.getElementById("btnModoCheckout").disabled = false;
+      salvarRascunho(); alternarModo("checkout", true);
+      return true;
+    } catch (erro) { if (!osSalva) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; } throw erro; }
+  }
+  if (cancelado) {
+    const confirmado = await confirmarAcao(
+      "Confirma o cancelamento sem reparo e as taxas conferidas? O comprovante será aberto no WhatsApp e o checkout será liberado para devolução.",
+      "Confirmar cancelamento", "Confirmar e continuar", "Voltar");
     if (!confirmado) { if (waWin && !waWin.closed) waWin.close(); return false; }
     financeiroAprovado = true;
     try {
-      const numero = await salvarOS(cancelado ? "Reprovado" : "Em Manutenção");
-      if (cancelado && !abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemCancelamento(numero))}`, waWin, true)) {
+      const numero = await salvarOS("Reprovado");
+      if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemCancelamento(numero))}`, waWin, true)) {
         financeiroAprovado = false; await salvarOS("Reprovado"); return false;
       }
       document.getElementById("btnModoCheckout").disabled = false;
@@ -1293,6 +1306,14 @@ function validarLinkFotoPublica(valor, provedor) {
   try {
     const url = new URL(String(valor).trim());
     if (url.username || url.password || url.port || url.hash) return null;
+    if (provedor === "onlyfiles") {
+      if (url.hostname !== "onlyfiles.com" || url.protocol !== "https:" || url.search) return null;
+      const caminho = /^\/([a-zA-Z0-9_-]{8,64})(?:\/([^/]+))?$/.exec(url.pathname);
+      if (!caminho) return null;
+      const nome = caminho[2] ? decodeURIComponent(caminho[2]) : "";
+      if (nome && !/^[\p{L}\p{N}_. ()-]+$/u.test(nome)) return null;
+      return `https://onlyfiles.com/${caminho[1]}${nome ? `/${encodeURIComponent(nome)}` : ""}`;
+    }
     if (provedor === "tmpfiles") {
       if (!["tmpfiles.org", "www.tmpfiles.org"].includes(url.hostname) || !["http:", "https:"].includes(url.protocol)) return null;
       // Aceita www, nomes escapados e o parâmetro de download conhecido.
@@ -1315,11 +1336,11 @@ function validarLinkFotoPublica(valor, provedor) {
   return null;
 }
 async function uploadFotoPublica(arquivo) {
-  // Litterbox é uma API distinta do Catbox permanente. POST multipart simples,
-  // sem headers customizados/progresso de upload (evita preflight OPTIONS).
-  // Tmpfiles primeiro: upload/CORS confirmado no diagnóstico real.
+  // OnlyFiles solicita retenção "Forever" (best-effort); os demais provedores são alternativas.
+  // POST multipart simples, sem headers customizados, para evitar preflight desnecessário.
   // 0x0.st desativou uploads; links legados ainda são reconhecidos, mas não há novos envios.
   const provedores = [
+    { id: "onlyfiles", nome: "OnlyFiles", endpoint: "https://api.onlyfiles.com/v1/upload", campo: "file", origem: "https://api.onlyfiles.com", timeout: 45000 },
     { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org", timeout: 45000 },
     { id: "litterbox", nome: "Litterbox", endpoint: "https://litterbox.catbox.moe/resources/internals/api.php", campo: "fileToUpload", origem: "https://litterbox.catbox.moe", timeout: 45000 },
     { id: "catbox", nome: "Catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload", origem: "https://catbox.moe" }
@@ -1333,6 +1354,7 @@ async function uploadFotoPublica(arquivo) {
         const dados = new FormData();
         if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
         if (provedor.id === "litterbox") dados.append("time", "72h");
+        if (provedor.id === "onlyfiles") dados.append("expire", "0");
         dados.append(provedor.campo, arquivo, "foto.jpg");
         // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
         // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
@@ -1349,7 +1371,14 @@ async function uploadFotoPublica(arquivo) {
         }
         if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); break; }
         let valor;
-        if (provedor.id === "tmpfiles") {
+        if (provedor.id === "onlyfiles") {
+          const dadosResposta = await resposta.json();
+          if (dadosResposta?.status !== true) {
+            const detalhe = String(dadosResposta?.error?.message || "resposta sem confirmação de sucesso").replace(/[\r\n<>]/g, " ").slice(0, 160);
+            falhas.push(`${provedor.nome}: ${detalhe}`); break;
+          }
+          valor = dadosResposta?.data?.file?.url?.full;
+        } else if (provedor.id === "tmpfiles") {
           const dadosResposta = await resposta.json();
           valor = dadosResposta?.data?.url;
           if (!valor && (dadosResposta?.message || dadosResposta?.error)) {
@@ -1699,7 +1728,11 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre", opcoes = 
   r += `\n*RESUMO DO CHECKLIST*\n- Itens avaliados: *${total}*\n- Aprovados: *${d.ok.length}*\n- Defeitos: *${d.defeitos.length}*\n- Não testados: *${d.naoTestados.length}*\n\n`;
   if (tipo === "diagnostico") {
     if (variante === "final") { r += "*ORÇAMENTO FINAL*\nConfira os valores abaixo e confirme a aprovação para seguirmos com o reparo.\n_Ao aprovar, você concorda com os Termos de Serviço e Garantia da F5TEC._"; }
-    else if (variante === "pre") { const pre = secaoPreOrcamento(registros); if (pre) r += `${pre}\n\n`; r += "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Qual é a sua *intenção de pagamento*?\n• Dinheiro: precisa de troco? Para quanto?\n• PIX\n• Cartão de crédito: informe as parcelas\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.\n_Ao aprovar o orçamento, você concorda com os Termos de Serviço e Garantia da F5TEC._"; }
+    else if (variante === "pre") {
+      const pre = secaoPreOrcamento(registros);
+      if (pre) r += `${pre}\n\n`;
+      r += "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Forma de pagamento padrão: *PIX*.\nSe preferir outra forma, informe:\n• Dinheiro: precisa de troco? Para quanto?\n• Cartão de crédito: informe as parcelas\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.\n_Ao aprovar o orçamento, você concorda com os Termos de Serviço e Garantia da F5TEC._";
+    }
   } else if (tipo === "saida") { r += "Aparelho liberado para entrega após conferência dos itens acima."; }
   return r;
 }
@@ -1726,7 +1759,7 @@ function secaoComodatoDevolucao() {
   r += "\n- Fotos do aparelho devolvido nos links ao final.";
   return r;
 }
-function secaoAvaliacaoAtendimento() { return `*AVALIE NOSSO ATENDIMENTO*\nSe sua experiência foi positiva, deixe uma avaliação no Google. Sua opinião ajuda a F5TEC a melhorar:\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos imediatamente pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
+function secaoAvaliacaoAtendimento() { return `*AVALIE NOSSO ATENDIMENTO*\nSua opinião sincera ajuda a F5TEC a melhorar. Escolha a nota que representa sua experiência:\n⭐⭐⭐⭐⭐\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
 function secaoSolucaoEscolhida() {
   const itens = registrosOS.filter(r => !r.descricao.startsWith("Taxa") && r.id !== "checklist_mao_de_obra");
   if (!itens.length) return "*ITENS ESCOLHIDOS PELO CLIENTE*\nNenhum item de reparo foi selecionado.";
@@ -1769,6 +1802,15 @@ function gerarMensagemOrcamento(numeroOS) {
     obterResumoTermos()
   ];
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
+}
+function gerarMensagemAprovacao(numeroOS) {
+  const partes = [
+    `Oi, ${primeiroNomeCliente()}! 👋\n\nRecebemos sua aprovação do orçamento final do seu *${modeloAparelho()}*.`,
+    `*APROVAÇÃO CONFIRMADA — OS ${numeroOS || "—"}*`,
+    secaoStatusAtendimento("Em Manutenção"),
+    "Vamos iniciar a manutenção do aparelho na bancada e avisaremos você quando houver uma nova atualização."
+  ];
+  return formatarMensagemWhatsApp(partes.join("\n\n"));
 }
 function gerarMensagemLaudoSaida(numeroOS) {
   const partes = [

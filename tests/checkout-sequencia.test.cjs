@@ -19,6 +19,16 @@ function saida(t) {
   return a;
 }
 
+test('pré-orçamento indica PIX como padrão e mantém alternativas de pagamento', t => {
+  const { w } = abrir(t);
+  w.eval(`registrosOS = [{id:'pre',categoria:'Serviço',descricao:'Limpeza',quantidade:1,valor:100}]`);
+  const mensagem = w.gerarMensagemTecnico('2026-0001');
+  assert.match(mensagem, /Forma de pagamento padrão: \*PIX\*/);
+  assert.match(mensagem, /Dinheiro: precisa de troco/);
+  assert.match(mensagem, /Cartão de crédito: informe as parcelas/);
+  assert.doesNotMatch(mensagem, /intenção de pagamento/);
+});
+
 test('Cancelado é o rótulo visível; Cancelamento continua a chave compatível com histórico', t => {
   const { w, doc } = abrir(t);
   const op=doc.querySelector('#statusReparo option[value="Cancelamento"]'); assert.equal(op.textContent,'Cancelado — devolver sem reparo');
@@ -79,11 +89,11 @@ test('alterar checklist ou fotos de saída invalida laudo preparado; agendar ent
   assert.equal(w.eval('laudoSaidaEnviado'),false);
 });
 
-test('Tmpfiles alfanumérico real é aceito e priorizado, sem depender dos provedores indisponíveis', async t => {
+test('Tmpfiles alfanumérico continua como alternativa quando OnlyFiles está indisponível', async t => {
   const {w}=abrir(t);const chamadas=[];
-  w.fetch=async(url,opcoes)=>{chamadas.push(url);assert.equal(opcoes.body.get('file').name,'foto.jpg');return{ok:true,url,json:async()=>({status:'success',data:{url:'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg'}})};};
+  w.fetch=async(url,opcoes)=>{chamadas.push(url);if(url.includes('onlyfiles'))return{ok:false,status:503};assert.equal(opcoes.body.get('file').name,'foto.jpg');return{ok:true,url,json:async()=>({status:'success',data:{url:'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg'}})};};
   assert.equal(await w.uploadFotoPublica(new w.File(['f'],'foto.jpg')),'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg');
-  assert.deepEqual(chamadas,['https://tmpfiles.org/api/v1/upload']);
+  assert.deepEqual(chamadas,['https://api.onlyfiles.com/v1/upload','https://tmpfiles.org/api/v1/upload']);
   assert.equal(w.validarLinkFotoPublica('https://tmpfiles.org/dl/12345/foto.jpg','tmpfiles'),'https://tmpfiles.org/dl/12345/foto.jpg');
 });
 

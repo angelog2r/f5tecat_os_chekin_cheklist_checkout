@@ -7,7 +7,6 @@
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
   const dismissButton = document.getElementById("bootDismiss");
-  const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const MIN_VISIBLE_MS = 10000, STEP_INTERVAL_MS = 2375, READY_HOLD_MS = 500;
   let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
@@ -23,7 +22,6 @@
     clearTimeout(tick); clearTimeout(exitTimer); clearTimeout(watchdog);
     observer.disconnect();
     window.removeEventListener("error", onResourceError, true);
-    motion?.removeEventListener?.("change", onMotionChange);
     document.body.classList.remove("boot-active");
   }
 
@@ -47,13 +45,11 @@
   function advance() {
     tick = null;
     if (finished || failed) return;
-    if (motion?.matches) displayed = completed;
-    else if (displayed < completed) displayed++;
+    if (displayed < completed) displayed++;
     render();
     if (displayed === messages.length) {
       clearTimeout(watchdog);
-      if (motion?.matches) dismiss();
-      else exitTimer = setTimeout(dismiss, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
+      exitTimer = setTimeout(dismiss, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
     } else if (displayed < completed) tick = setTimeout(advance, STEP_INTERVAL_MS);
   }
 
@@ -63,8 +59,7 @@
     if (completed === messages.length) clearTimeout(watchdog);
     const version = window.F5TEC_CONFIG?.versao;
     if (version) document.getElementById("bootVersion").textContent = `v${version}`;
-    if (motion?.matches) advance();
-    else if (!tick) tick = setTimeout(advance, STEP_INTERVAL_MS);
+    if (!tick) tick = setTimeout(advance, STEP_INTERVAL_MS);
   }
 
   function fail(message = "Não foi possível concluir a inicialização. Recarregue a página para tentar novamente.") {
@@ -86,13 +81,6 @@
     const source = event.target?.src || event.filename || "";
     if (/(?:config|utils|script)\.js(?:[?#]|$)/.test(source)) fail();
   }
-  function onMotionChange() {
-    if (motion?.matches && !failed && !finished) {
-      clearTimeout(tick); clearTimeout(exitTimer);
-      advance();
-    }
-  }
-
   // Links recebidos e alertas de recuperação podem abrir outro diálogo durante o boot.
   const observer = new MutationObserver(records => {
     if (!dialog.isConnected) { dismiss({ focusPage: false }); return; }
@@ -109,7 +97,6 @@
     document.body.classList.add("boot-active");
     observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
     window.addEventListener("error", onResourceError, true);
-    motion?.addEventListener?.("change", onMotionChange);
     // Sem sinal de conclusão real, não mantém uma animação infinita nem exibe sucesso.
     watchdog = setTimeout(() => fail("O carregamento está demorando mais que o esperado. Verifique sua conexão e recarregue, ou abra a página para consultar possíveis avisos."), 12000);
   } catch {
