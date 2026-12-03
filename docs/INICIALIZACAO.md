@@ -13,7 +13,7 @@ A API `window.F5TECBoot` recebe sinais reais:
 3. `checkpoint(3)`: tentativa de restauração local/link encerrada e preparação do formulário.
 4. `ready()`: inicialização síncrona da aplicação concluída.
 
-A apresentação revela as etapas já recebidas a cada 360 ms e aguarda 500 ms após a última antes de sair. O progresso representa **etapas**, não porcentagem de bytes ou diagnóstico do dispositivo. Se a aplicação demora, a apresentação aguarda o sinal correspondente. Restaurar um formulário vazio também é um resultado válido; mensagens de recuperação de dados continuam a cargo da aplicação.
+A apresentação revela as etapas já recebidas a cada 625 ms e aguarda pelo menos 500 ms após a última antes de sair, garantindo no mínimo 3 segundos de exibição desde a abertura. Em carregamento normal, a sequência completa dura aproximadamente 3 segundos. O progresso representa **etapas**, não porcentagem de bytes ou diagnóstico do dispositivo. Se a aplicação demora, a apresentação aguarda o sinal correspondente. Restaurar um formulário vazio também é um resultado válido; mensagens de recuperação de dados continuam a cargo da aplicação.
 
 **Pular animação** e Escape dispensam apenas essa camada, sem cancelar scripts, limpar dados ou liberar abas protegidas. Se outro diálogo da aplicação abrir, a abertura é dispensada sem roubar seu foco. Sem outro diálogo, ao sair o foco segue para o formulário quando estava na abertura.
 

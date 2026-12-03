@@ -47,7 +47,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 
 ## Tela de inicialização — versão 1.4.0
 
-A abertura integrada tem a identidade da F5TEC e aparência de terminal de inicialização. Ela acompanha os sinais reais de preparação da aplicação e apresenta quatro etapas em uma sequência visual curta (aproximadamente dois segundos em condições normais).
+A abertura integrada tem a identidade da F5TEC e aparência de terminal de inicialização. Ela acompanha os sinais reais de preparação da aplicação e apresenta quatro etapas em uma sequência visual curta (três segundos em condições normais).
 
 - **Pular animação** ou **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
 - Com `prefers-reduced-motion: reduce`, não há espera visual adicional.

@@ -103,3 +103,48 @@ test('axe-core: abertura e falha do boot (sem layout/contraste no jsdom)', async
     assert.equal(results.violations.length, 0, JSON.stringify(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))));
   }
 });
+
+function timedBoot(t) {
+  let now = 0, nextId = 0;
+  const tasks = new Map();
+  const result = boot(t, { initialize: false, configure(w) {
+    Object.defineProperty(w.performance, 'now', { value: () => now });
+    w.setTimeout = (fn, delay) => {
+      const id = ++nextId;
+      tasks.set(id, { fn, at: now + delay });
+      return id;
+    };
+    w.clearTimeout = id => tasks.delete(id);
+  } });
+  return { ...result, advance(ms) {
+    const target = now + ms;
+    for (;;) {
+      const next = [...tasks.entries()].filter(([, task]) => task.at <= target).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next) break;
+      const [id, task] = next; tasks.delete(id); now = task.at; task.fn();
+    }
+    now = target;
+  } };
+}
+
+test('animação normal fica aberta até completar três segundos no total', t => {
+  const { w, doc, advance } = timedBoot(t);
+  w.F5TECBoot.ready();
+  advance(2500);
+  assert.equal(doc.getElementById('bootProgress').value, 4);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(499);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(1);
+  assert.equal(doc.getElementById('bootScreen').open, false);
+});
+
+test('passar de três segundos não dispensa a confirmação real do sistema', t => {
+  const { w, doc, advance } = timedBoot(t);
+  advance(3100);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  assert.equal(doc.getElementById('bootProgress').value, 0);
+  w.F5TECBoot.ready();
+  advance(3000);
+  assert.equal(doc.getElementById('bootScreen').open, false);
+});
