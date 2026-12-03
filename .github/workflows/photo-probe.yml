@@ -18,6 +18,13 @@ jobs:
       - name: Testar somente imagem sintética nos provedores
         run: node scripts/probe-photo-providers.cjs
       - name: Instalar navegador para teste real de CORS
-        run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
+        run: |
+          if ! npm install --prefix /tmp/f5-probe --no-save --package-lock=false playwright-core@1.56.1 > /tmp/probe-install.log 2>&1; then
+            while IFS= read -r line; do echo "::error::$line"; done < /tmp/probe-install.log
+            exit 1
+          fi
+          command -v google-chrome
       - name: Conferir upload real no Chromium e abertura do link
+        env:
+          PLAYWRIGHT_MODULE: /tmp/f5-probe/node_modules/playwright-core
         run: node scripts/probe-photo-browser.cjs

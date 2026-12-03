@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const base = 'https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/';
 const root = path.join(__dirname, '..');
 const arquivos = new Set(require('./public-files.cjs'));
@@ -12,7 +12,7 @@ function registrar(resultado) {
   if (process.env.GITHUB_ACTIONS) console.log('::notice title=Upload real em Chromium::' + texto.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
 }
 (async () => {
- const browser = await chromium.launch({headless:true});
+ const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN || '/usr/bin/google-chrome',args:['--no-sandbox']});
  try {
   const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   // Serve o checkout desta revisão sob a origem verdadeira do Pages.
