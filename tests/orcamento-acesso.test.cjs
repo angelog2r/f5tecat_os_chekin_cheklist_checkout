@@ -31,7 +31,7 @@ test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, en
   assert.equal(w.atualizarEstadoEnvio(), true);
   assert.equal(doc.querySelector('.btn-submit').disabled, false);
   assert.equal(doc.querySelector('.btn-submit').getAttribute('aria-disabled'), 'false');
-  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Preencher valores/);
+  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Preencher ou revisar valores/);
   await w.enviarWhatsApp();
   assert.equal(w.eval('modoAtual'), 'os');
   assert.equal(doc.activeElement.id, 'blocoOS');

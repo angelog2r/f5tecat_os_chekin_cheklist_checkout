@@ -904,19 +904,10 @@ function atualizarEstadoEnvio() {
     txt.textContent = pronto ? "Enviar para F5TEC Assistência Técnica" : "Verificar Preenchimento"; return pronto;
   }
   if (modoAtual === "tecnico") {
-    if (itensSemPreco().length) {
-      atualizarIndicadoresPendencia(false); renderizarDiagnostico();
-      btn.classList.remove("awaiting-completion"); btn.setAttribute("aria-disabled", "false");
-      txt.textContent = "Preencher valores do pré-orçamento";
-      return true; // Ação de navegação, não autorização para enviar laudo incompleto.
-    }
-    if (!isBancadaLiberada()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Aguardando confirmação do agendamento"; return false; }
-    if (!getWhatsappCliente()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
-    if (!comodatoTecnicoCompleto()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Confirme a disponibilidade do comodato"; return false; }
-    atualizarIndicadoresPendencia(validacaoIniciada); renderizarDiagnostico();
-    const pronto = diagnosticoProntoParaEnvio();
-    btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = pronto ? "Enviar Laudo e Pré-orçamento para o Cliente" : "Verificar Checklist"; return pronto;
+    atualizarIndicadoresPendencia(false); renderizarDiagnostico();
+    btn.classList.remove("awaiting-completion"); btn.setAttribute("aria-disabled", "false");
+    txt.textContent = "Preencher ou revisar valores do pré-orçamento";
+    return true; // Aba 2 apenas navega; o envio com fotos é feito na aba 3.
   }
   if (modoAtual === "os") {
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
@@ -1227,20 +1218,26 @@ function configurarPreviewsFotos() {
 // O clique em enviar inicia o upload; não há confirmação extra nem upload ao selecionar fotos.
 // Não há upload para o GitHub e não há promessa de privacidade/expiração dos links.
 const cacheLinksFotos = new Map(), linksFotosEmAndamento = new Map();
+let filaUploadsFotos = Promise.resolve();
 function validarLinkFotoPublica(valor, provedor) {
   try {
     const url = new URL(String(valor).trim());
-    if (url.username || url.password || url.port || url.search || url.hash) return null;
-    // Aceita também um link http caso o Tmpfiles o retorne. Só este
-    // host conhecido é normalizado; a conversa sempre recebe um link HTTPS.
-    if (provedor === "tmpfiles" && url.protocol === "http:" && url.hostname === "tmpfiles.org" && !url.port) url.protocol = "https:";
-    if (url.protocol !== "https:") return null;
+    if (url.username || url.password || url.port || url.hash) return null;
+    if (provedor === "tmpfiles") {
+      if (!["tmpfiles.org", "www.tmpfiles.org"].includes(url.hostname) || !["http:", "https:"].includes(url.protocol)) return null;
+      // Aceita www, nomes escapados e o parâmetro de download conhecido.
+      // Mantém a validação de host/caminho; nunca aceita URLs arbitrárias.
+      if (url.search && url.search !== "?download=1" && url.search !== "?download") return null;
+      const caminho = /^\/(?:dl\/)?(\d+)\/([^/]+)$/.exec(url.pathname);
+      if (!caminho) return null;
+      const nome = decodeURIComponent(caminho[2]);
+      if (!/^[\p{L}\p{N}_. ()-]+$/u.test(nome) || nome === "." || nome === "..") return null;
+      return `https://tmpfiles.org/dl/${caminho[1]}/${encodeURIComponent(nome)}`;
+    }
+    if (url.search || url.protocol !== "https:") return null;
     if (provedor === "litterbox" && url.hostname === "litter.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
     if (provedor === "0x0" && url.hostname === "0x0.st" && /^\/[a-zA-Z0-9_-]+(?:\.(jpg|jpeg|png|webp))?$/.test(url.pathname)) return url.href;
     if (provedor === "catbox" && url.hostname === "files.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
-    if (provedor === "tmpfiles" && url.hostname === "tmpfiles.org" && /^\/(?:dl\/)?\d+\/[a-zA-Z0-9_.-]+$/.test(url.pathname)) {
-      url.pathname = url.pathname.replace(/^\/(?!dl\/)/, "/dl/"); return url.href;
-    }
   } catch {}
   return null;
 }
@@ -1256,28 +1253,45 @@ async function uploadFotoPublica(arquivo) {
   ];
   const falhas = [];
   for (const provedor of provedores) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), provedor.timeout || 15000);
-    try {
-      const dados = new FormData();
-      if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
-      if (provedor.id === "litterbox") dados.append("time", "72h");
-      dados.append(provedor.campo, arquivo, "foto.jpg");
-      // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
-      // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
-      const resposta = await fetch(provedor.endpoint, {
-        method: "POST", body: dados, signal: controller.signal,
-        mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
-      });
-      if (!resposta.ok) { falhas.push(`${provedor.nome}: HTTP ${resposta.status}`); continue; }
-      if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); continue; }
-      const valor = provedor.id === "tmpfiles" ? (await resposta.json())?.data?.url : await resposta.text();
-      const url = validarLinkFotoPublica(valor, provedor.id);
-      if (url) return url;
-      falhas.push(`${provedor.nome}: resposta sem link válido`);
-    } catch {
-      falhas.push(`${provedor.nome}: ${controller.signal.aborted ? "tempo limite" : "rede/CORS ou resposta inválida"}`);
-    } finally { clearTimeout(timeout); }
+    for (let tentativa = 0; tentativa < (provedor.id === "litterbox" ? 2 : 1); tentativa++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), provedor.timeout || 15000);
+      try {
+        const dados = new FormData();
+        if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
+        if (provedor.id === "litterbox") dados.append("time", "72h");
+        dados.append(provedor.campo, arquivo, "foto.jpg");
+        // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
+        // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
+        const resposta = await fetch(provedor.endpoint, {
+          method: "POST", body: dados, signal: controller.signal,
+          mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
+        });
+        if (!resposta.ok) {
+          if (provedor.id === "litterbox" && resposta.status >= 500 && tentativa === 0) {
+            await new Promise(resolve => setTimeout(resolve, 600));
+            continue; // Falha transitória: uma repetição, com novo FormData/AbortController.
+          }
+          falhas.push(`${provedor.nome}: HTTP ${resposta.status}`); break;
+        }
+        if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); break; }
+        let valor;
+        if (provedor.id === "tmpfiles") {
+          const dadosResposta = await resposta.json();
+          valor = dadosResposta?.data?.url;
+          if (!valor && (dadosResposta?.message || dadosResposta?.error)) {
+            const detalhe = String(dadosResposta.message || dadosResposta.error).replace(/[\r\n<>]/g, " ").slice(0, 160);
+            falhas.push(`${provedor.nome}: ${detalhe}`); break;
+          }
+        } else valor = await resposta.text();
+        const url = validarLinkFotoPublica(valor, provedor.id);
+        if (url) return url;
+        falhas.push(`${provedor.nome}: resposta sem link válido`);
+      } catch {
+        falhas.push(`${provedor.nome}: ${controller.signal.aborted ? "tempo limite" : "rede/CORS ou resposta inválida"}`);
+      } finally { clearTimeout(timeout); }
+      break;
+    }
   }
   throw new Error(`Não foi possível gerar o link da foto. ${falhas.join("; ")}. Nenhum laudo foi marcado como enviado. Alguns arquivos podem já ter sido hospedados. Confira sua conexão e tente enviar novamente. As fotos continuam selecionadas para uma nova tentativa.`);
 }
@@ -1289,12 +1303,15 @@ async function obterLinkFotoPublica(arquivo) {
   if (linksFotosEmAndamento.has(base64)) return linksFotosEmAndamento.get(base64);
   const normalizado = arquivoDeFotoSalva(base64, "foto");
   if (!normalizado) throw new Error("A imagem não pôde ser preparada para gerar o link.");
-  const pendente = uploadFotoPublica(normalizado).then(url => {
+  // Os hosts públicos recebem somente um arquivo por vez: evita rajadas de
+  // uploads do mesmo navegador. Processamento local/deduplicação seguem em paralelo.
+  const pendente = filaUploadsFotos.then(() => uploadFotoPublica(normalizado)).then(url => {
     // Cache somente em memória e curto: links externos podem expirar ou ser removidos.
     if (cacheLinksFotos.size >= 100) cacheLinksFotos.delete(cacheLinksFotos.keys().next().value);
     cacheLinksFotos.set(base64, { url, expiraEm: Date.now() + 15 * 60 * 1000 });
     return url;
   }).finally(() => linksFotosEmAndamento.delete(base64));
+  filaUploadsFotos = pendente.catch(() => {}); // Uma falha não bloqueia a próxima tentativa.
   linksFotosEmAndamento.set(base64, pendente);
   return pendente;
 }
@@ -1348,6 +1365,8 @@ const setHistorico = (h, recuperar = false) => {
 function atualizarVisibilidadeReenvioPreOrcamento() {
   const area = document.getElementById("areaReenviarPreOrcamento");
   if (area) area.classList.remove("hidden");
+  const texto = document.querySelector("#btnReenviarPreOrcamento span");
+  if (texto) texto.textContent = preOrcamentoEnviado ? "Reenviar diagnóstico e pré-orçamento" : "Enviar diagnóstico e pré-orçamento";
 }
 function marcarPreOrcamentoEnviado(numero) {
   const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
@@ -1752,8 +1771,8 @@ async function enviarDiagnosticoCliente(numeroDestino, waWin, reenvio = false) {
 }
 async function reenviarPreOrcamento() {
   if (!getWhatsappCliente()) { await mostrarAlerta("Corrija o telefone do cliente na aba 1.", "Telefone inválido"); return; }
-  if (!diagnosticoProntoParaEnvio()) { await mostrarAlerta("Conclua o checklist, as fotos e os preços do diagnóstico antes de reenviar.", "Diagnóstico incompleto"); return; }
-  return executarEnvioWhatsApp(waWin => enviarDiagnosticoCliente(getWhatsappCliente(), waWin, true));
+  if (!diagnosticoProntoParaEnvio()) { await mostrarAlerta("Conclua o checklist, as fotos e os preços do diagnóstico antes de enviar.", "Diagnóstico incompleto"); return; }
+  return executarEnvioWhatsApp(waWin => enviarDiagnosticoCliente(getWhatsappCliente(), waWin, preOrcamentoEnviado));
 }
 async function enviarLaudoSaidaAntecipado() {
   if (laudoSaidaEnviado) { await mostrarAlerta("O Laudo de encerramento já foi enviado ao cliente.", "Já enviado"); return; }
@@ -1928,7 +1947,7 @@ async function executarEnvioWhatsApp(acao, reservar = true) {
 }
 async function enviarWhatsApp(event) {
   if (event) event.preventDefault(); if (enviando) return;
-  if (modoAtual === "tecnico" && itensSemPreco().length) {
+  if (modoAtual === "tecnico") {
     alternarModo("os");
     return;
   }
@@ -1953,10 +1972,6 @@ async function enviarWhatsApp(event) {
       const url = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`;
       abrirWhatsApp(url, waWin, true);
     } 
-    else if (modoAtual === "tecnico") {
-      const enviado = await enviarDiagnosticoCliente(numeroDestino, waWin);
-      if (enviado) alternarModo("os", true);
-    }
     else if (modoAtual === "os") {
       await processarOrcamentoCliente(waWin);
     }
