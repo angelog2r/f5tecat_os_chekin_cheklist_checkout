@@ -40,7 +40,7 @@
   // Node (testes): cai para `require("crypto")`.
   // Se nenhum estiver disponível, lança erro — cabe ao chamador tratar.
   async function sha256(texto) {
-    const cripto = globalThis.crypto || globalThis.msCrypto;
+    const cripto = globalThis.crypto;
     if (cripto && cripto.subtle && cripto.subtle.digest) {
       const bytes = new TextEncoder().encode(String(texto));
       const hash = await cripto.subtle.digest("SHA-256", bytes);
@@ -138,9 +138,14 @@
   // Recebe uma data/hora local no formato `YYYY-MM-DDTHH:MM`.
   // O atendimento da F5TEC é somente das 9h às 17h.
   function horarioComercialValido(valor) {
-    const m = /^\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})$/.exec(String(valor || ""));
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(valor || ""));
     if (!m) return false;
-    const minutos = Number(m[1]) * 60 + Number(m[2]);
+    const ano = Number(m[1]), mes = Number(m[2]), dia = Number(m[3]);
+    const hora = Number(m[4]), min = Number(m[5]);
+    if (hora > 23 || min > 59) return false;
+    const data = new Date(ano, mes - 1, dia);
+    if (data.getFullYear() !== ano || data.getMonth() !== mes - 1 || data.getDate() !== dia) return false;
+    const minutos = hora * 60 + min;
     return minutos >= 9 * 60 && minutos <= 17 * 60;
   }
 
@@ -158,6 +163,21 @@
 
 /* #region [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - INÍCIO */
   // ================= PAGAMENTO =================
+  /**
+   * Converte string numérica (BR "1.234,56" ou EN "1234.56") para Number.
+   * Retorna NaN para entrada vazia ou inválida.
+   * @param {*} valor
+   * @returns {number}
+   */
+  function parseNumeroDecimal(valor) {
+    let texto = String(valor == null ? "" : valor).trim();
+    if (!texto) return NaN;
+    // Heurística: se tem vírgula, o ponto é separador de milhar.
+    // Se não tem vírgula, o ponto (se houver) é decimal.
+    if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
+    return Number(texto);
+  }
+
   // Calcula total com cartão de crédito (acréscimo por taxa) e valor da parcela.
   // `taxaTexto` aceita tanto "12,5" (formato BR) quanto "12.5" (formato EN).
   // Também remove separador de milhar quando presente:
@@ -171,13 +191,8 @@
     const forma = e.forma || "";
     const parcelas = Math.max(1, Number(e.parcelas) || 1);
 
-    let texto = String(e.taxaTexto == null ? "" : e.taxaTexto).trim();
-    // Heurística: se tem vírgula, o ponto é separador de milhar.
-    // Se não tem vírgula, o ponto (se houver) é decimal.
-    if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
-
-    const taxaNumero = Number(texto);
-    const taxaValida = texto !== "" && Number.isFinite(taxaNumero) && taxaNumero >= 0;
+    const taxaNumero = parseNumeroDecimal(e.taxaTexto);
+    const taxaValida = Number.isFinite(taxaNumero) && taxaNumero >= 0;
     const taxa = taxaValida ? taxaNumero : 0;
 
     let totalFinal = total;
@@ -210,7 +225,7 @@
   return {
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
     normalizarWhatsapp, whatsappValido, horarioComercialValido,
-    normalizarTexto, calcularPagamento, proximoNumeroOS
+    normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS
   };
 });
 /* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */

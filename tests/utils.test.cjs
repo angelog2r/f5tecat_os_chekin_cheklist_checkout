@@ -37,13 +37,22 @@ test("normalizarWhatsapp preserva DDD 55 (Santa Maria)", () => {
   assert.equal(utils.normalizarWhatsapp("(55) 99999-1234"), "5555999991234");
 });
 
-test("horário comercial aceita somente 9h às 17h", () => {
+test("horário comercial aceita somente 9h às 17h e datas válidas", () => {
   assert.equal(utils.horarioComercialValido("2026-11-30T09:00"), true);
   assert.equal(utils.horarioComercialValido("2026-11-30T17:00"), true);
   assert.equal(utils.horarioComercialValido("2026-11-30T08:59"), false);
   assert.equal(utils.horarioComercialValido("2026-11-30T17:01"), false);
+  assert.equal(utils.horarioComercialValido("2026-11-30T10:99"), false);
+  assert.equal(utils.horarioComercialValido("2026-02-31T10:00"), false);
   assert.equal(utils.horarioComercialValido(""), false);
   assert.equal(utils.horarioComercialValido("30/11/2026 10:00"), false);
+});
+
+test("parseNumeroDecimal converte formatos BR e EN", () => {
+  assert.equal(utils.parseNumeroDecimal("1.234,56"), 1234.56);
+  assert.equal(utils.parseNumeroDecimal("12,5"), 12.5);
+  assert.equal(utils.parseNumeroDecimal("12.5"), 12.5);
+  assert.equal(Number.isNaN(utils.parseNumeroDecimal("")), true);
 });
 
 test("calcularPagamento aplica taxa somente no cartão", () => {

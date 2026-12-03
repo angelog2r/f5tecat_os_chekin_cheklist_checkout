@@ -27,7 +27,7 @@
     redesSociais: Object.freeze({
       instagram: "https://instagram.com/f5tecat",
       tiktok: "https://tiktok.com/@f5tecat",
-      whatsapp: "https://wa.me/+555197371944",
+      whatsapp: "https://wa.me/5551997371944",
       cadastro: "https://forms.gle/ER2tGvcLwse9np1w7",
       google: "https://g.page/r/CSPCqTNIEUqoEAE/review"
     }),
@@ -48,13 +48,15 @@
 
     // ================= STATUS DO HISTÓRICO =================
     statusOS: Object.freeze([
-      Object.freeze({ key: "Em Diagnóstico",  badge: "EmDiagnostico"  }),
-      Object.freeze({ key: "Em Orçamento",    badge: "EmOrcamento"    }),
-      Object.freeze({ key: "Aprovado",        badge: "Aprovado"       }),
-      Object.freeze({ key: "Reprovado",       badge: "Reprovado"      }),
-      Object.freeze({ key: "Aguardando Peça", badge: "AguardandoPeca" }),
-      Object.freeze({ key: "Em Manutenção",   badge: "EmManutencao"   }),
-      Object.freeze({ key: "Concluído",       badge: "Concluido"      })
+      Object.freeze({ key: "Agendamento",            badge: "Agendamento"        }),
+      Object.freeze({ key: "Em Diagnóstico",         badge: "EmDiagnostico"      }),
+      Object.freeze({ key: "Em Orçamento",           badge: "EmOrcamento"        }),
+      Object.freeze({ key: "Aprovado",               badge: "Aprovado"           }),
+      Object.freeze({ key: "Reprovado",              badge: "Reprovado"          }),
+      Object.freeze({ key: "Aguardando Peça",        badge: "AguardandoPeca"     }),
+      Object.freeze({ key: "Em Manutenção",          badge: "EmManutencao"       }),
+      Object.freeze({ key: "Agendamento de Entrega", badge: "AgendamentoEntrega" }),
+      Object.freeze({ key: "Concluído",              badge: "Concluido"          })
     ])
   });
 /* #endregion [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - FIM */
