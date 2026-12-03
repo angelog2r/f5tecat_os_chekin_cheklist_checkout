@@ -1092,6 +1092,7 @@ function alternarModo(modo, senhaOk) {
   document.getElementById("painelCliente").classList.toggle("hidden", modo !== "cliente");
   ["blocoDadosOS","blocoTriagem","blocoTermos"].forEach(id => document.getElementById(id).classList.toggle("hidden", modo !== "cliente"));
   document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modo !== "cliente");
+  document.getElementById("avisoLinksFotos")?.classList.toggle("hidden", !["tecnico", "os", "checkout"].includes(modo));
   document.getElementById("blocoTecnico").classList.toggle("hidden", modo !== "tecnico"); document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os"); document.getElementById("blocoCheckout").classList.toggle("hidden", modo !== "checkout"); document.getElementById("blocoHistorico").classList.toggle("hidden", modo !== "historico");
   atualizarVisibilidadeAgendamentoColeta();
   atualizarResumoAgendamento(); atualizarCamposAgendamento();
@@ -1213,13 +1214,18 @@ function configurarPreviewsFotos() {
     });
   });
 }
-// Somente estes provedores recebem fotos, após autorização explícita em cada envio.
+// O clique em enviar inicia o upload; não há confirmação extra nem upload ao selecionar fotos.
 // Não há upload para o GitHub e não há promessa de privacidade/expiração dos links.
-const cacheLinksFotos = new Map();
+const cacheLinksFotos = new Map(), linksFotosEmAndamento = new Map();
 function validarLinkFotoPublica(valor, provedor) {
   try {
     const url = new URL(String(valor).trim());
-    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) return null;
+    if (url.username || url.password || url.port || url.search || url.hash) return null;
+    // Aceita também um link http caso o Tmpfiles o retorne. Só este
+    // host conhecido é normalizado; a conversa sempre recebe um link HTTPS.
+    if (provedor === "tmpfiles" && url.protocol === "http:" && url.hostname === "tmpfiles.org" && !url.port) url.protocol = "https:";
+    if (url.protocol !== "https:") return null;
+    if (provedor === "0x0" && url.hostname === "0x0.st" && /^\/[a-zA-Z0-9_-]+(?:\.(jpg|jpeg|png|webp))?$/.test(url.pathname)) return url.href;
     if (provedor === "catbox" && url.hostname === "files.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
     if (provedor === "tmpfiles" && url.hostname === "tmpfiles.org" && /^\/(?:dl\/)?\d+\/[a-zA-Z0-9_.-]+$/.test(url.pathname)) {
       url.pathname = url.pathname.replace(/^\/(?!dl\/)/, "/dl/"); return url.href;
@@ -1228,58 +1234,75 @@ function validarLinkFotoPublica(valor, provedor) {
   return null;
 }
 async function uploadFotoPublica(arquivo) {
+  // Cadeia recuperada do histórico (ex.: ce12a37 e a6101c2).
   const provedores = [
-    { id: "catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload" },
-    { id: "tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file" }
+    { id: "catbox", nome: "Catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload", origem: "https://catbox.moe" },
+    { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org" },
+    { id: "0x0", nome: "0x0.st", endpoint: "https://0x0.st", campo: "file", origem: "https://0x0.st" }
   ];
+  const falhas = [];
   for (const provedor of provedores) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const dados = new FormData();
       if (provedor.id === "catbox") dados.append("reqtype", "fileupload");
-      // Nome genérico: não expõe nome do cliente, OS ou o nome original do arquivo.
       dados.append(provedor.campo, arquivo, "foto.jpg");
+      // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
+      // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
       const resposta = await fetch(provedor.endpoint, {
         method: "POST", body: dados, signal: controller.signal,
-        credentials: "omit", referrerPolicy: "no-referrer", redirect: "error"
+        credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
       });
-      if (!resposta.ok) continue;
-      const valor = provedor.id === "catbox" ? await resposta.text() : (await resposta.json())?.data?.url;
+      if (!resposta.ok) { falhas.push(`${provedor.nome}: HTTP ${resposta.status}`); continue; }
+      if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); continue; }
+      const valor = provedor.id === "tmpfiles" ? (await resposta.json())?.data?.url : await resposta.text();
       const url = validarLinkFotoPublica(valor, provedor.id);
       if (url) return url;
+      falhas.push(`${provedor.nome}: resposta sem link válido`);
     } catch {
-      // CORS, indisponibilidade e timeout: tenta somente o provedor alternativo informado.
+      falhas.push(`${provedor.nome}: ${controller.signal.aborted ? "tempo limite" : "rede/CORS ou resposta inválida"}`);
     } finally { clearTimeout(timeout); }
   }
-  throw new Error("Os serviços de links de fotos não responderam ou bloquearam o upload (rede/CORS). Tente novamente. Nenhum laudo foi marcado como enviado; alguns arquivos podem já ter sido hospedados.");
+  throw new Error(`Não foi possível gerar o link da foto. ${falhas.join("; ")}. Nenhum laudo foi marcado como enviado. Alguns arquivos podem já ter sido hospedados. Se persistir, envie esta mensagem de erro à assistência; bloqueios de CORS exigem um serviço de upload com suporte ao navegador ou um backend próprio.`);
 }
 async function obterLinkFotoPublica(arquivo) {
   // Reutiliza o mesmo pipeline de normalização do salvamento, sem EXIF do original.
   const base64 = await processarFotoArquivo(arquivo, "foto para compartilhar");
   const existente = cacheLinksFotos.get(base64);
   if (existente && Date.now() < existente.expiraEm) return existente.url;
+  if (linksFotosEmAndamento.has(base64)) return linksFotosEmAndamento.get(base64);
   const normalizado = arquivoDeFotoSalva(base64, "foto");
   if (!normalizado) throw new Error("A imagem não pôde ser preparada para gerar o link.");
-  const url = await uploadFotoPublica(normalizado);
-  // Cache somente em memória e curto: links externos podem expirar ou ser removidos.
-  if (cacheLinksFotos.size >= 100) cacheLinksFotos.delete(cacheLinksFotos.keys().next().value);
-  cacheLinksFotos.set(base64, { url, expiraEm: Date.now() + 15 * 60 * 1000 });
-  return url;
+  const pendente = uploadFotoPublica(normalizado).then(url => {
+    // Cache somente em memória e curto: links externos podem expirar ou ser removidos.
+    if (cacheLinksFotos.size >= 100) cacheLinksFotos.delete(cacheLinksFotos.keys().next().value);
+    cacheLinksFotos.set(base64, { url, expiraEm: Date.now() + 15 * 60 * 1000 });
+    return url;
+  }).finally(() => linksFotosEmAndamento.delete(base64));
+  linksFotosEmAndamento.set(base64, pendente);
+  return pendente;
 }
 async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsApp = null) {
   const fecharJanela = () => { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); };
   if (!arquivos.length) return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(textoBase)}`, janelaWhatsApp, true);
   try {
-    const autorizado = await confirmarAcao(
-      `Gerar links públicos de ${arquivos.length} foto(s)? As imagens serão hospedadas no Catbox e, se houver falha, no Tmpfiles. Qualquer pessoa com o link poderá ver as fotos, inclusive IMEI e dados visíveis. Confirme que tem autorização do titular. Não há controle de acesso nem garantia de exclusão/expiração pelo sistema. Cancelar depois não apaga uploads já concluídos.`,
-      "Autorizar fotos por link público", "Autorizar e gerar links", "Cancelar");
-    if (!autorizado) { fecharJanela(); return false; }
-    const urls = [];
-    for (let i = 0; i < arquivos.length; i++) {
-      document.getElementById("textoBotaoEnvio").textContent = `Gerando link da foto ${i + 1} de ${arquivos.length}...`;
-      urls.push(await obterLinkFotoPublica(arquivos[i]));
-    }
+    const urls = new Array(arquivos.length);
+    let proximo = 0, concluidas = 0, falha = null;
+    const gerarLinks = async () => {
+      while (!falha && proximo < arquivos.length) {
+        const indice = proximo++;
+        try {
+          urls[indice] = await obterLinkFotoPublica(arquivos[indice]);
+          concluidas++;
+          document.getElementById("textoBotaoEnvio").textContent = `Gerando links: ${concluidas} de ${arquivos.length} foto(s)...`;
+        } catch (erro) { if (!falha) falha = new Error(`Foto ${indice + 1}: ${erro.message}`); }
+      }
+    };
+    // Como no fluxo antigo, processa mais de uma foto por vez, mas limita a
+    // concorrência e aguarda as requisições ativas antes de liberar novo envio.
+    await Promise.all(Array.from({ length: Math.min(3, arquivos.length) }, gerarLinks));
+    if (falha) throw falha;
     // Só abre o WhatsApp se TODAS as fotos tiverem link válido. Nunca omite falhas.
     const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO — LINKS PÚBLICOS*\n${urls.map((url, i) => `Foto ${i + 1}: ${url}`).join("\n")}\n\nCompartilhe estes links somente com as pessoas autorizadas.`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
@@ -2080,6 +2103,7 @@ async function importarBackup(file) {
   } catch (e) { await mostrarAlerta("Erro ao importar: " + e.message, "Erro"); }
 }
 async function resetarAtendimento() {
+  if (modoAtual !== "cliente" || enviando) return;
   const ok = await confirmarAcao("Reiniciar todos os dados do atendimento atual?", "Novo Atendimento", "Sim, reiniciar", "Cancelar"); if (!ok) return;
   reiniciarFormulario();
 }

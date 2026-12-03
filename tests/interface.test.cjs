@@ -131,12 +131,13 @@ for (const modo of ['tecnico', 'os', 'checkout', 'historico']) {
   });
 }
 
-test('cancelar diálogo de links públicos não declara envio concluído nem faz upload', async t => {
+test('envio de fotos não pede confirmação extra e informa links públicos na interface', async t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
-  w.fetch = () => { throw new Error('Não deve fazer upload'); };
-  const resultado = w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['foto'], 'foto.jpg')]);
-  assert.match(doc.getElementById('dialogoMensagem').textContent, /Catbox.*Tmpfiles/);
-  assert.match(doc.getElementById('dialogoMensagem').textContent, /Qualquer pessoa/);
-  doc.getElementById('dialogoModal').close('cancel');
-  assert.equal(await resultado, false);
+  w.mostrarOpcoesDialogo = () => { throw Error('Não deve abrir confirmação'); };
+  w.obterLinkFotoPublica = async () => 'https://0x0.st/teste.jpg';
+  let mensagem; w.abrirWhatsApp = url => { mensagem = decodeURIComponent(url); return true; };
+  assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [{}]), true);
+  assert.match(mensagem, /https:\/\/0x0.st\/teste.jpg/);
+  assert.match(doc.getElementById('avisoLinksFotos').textContent, /sem confirmação extra/);
+  assert.equal(doc.getElementById('dialogoModal').open, false);
 });

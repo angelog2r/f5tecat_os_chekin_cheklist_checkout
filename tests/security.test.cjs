@@ -41,7 +41,7 @@ test('CSP sem execução inline/CDNs e upload limitado aos provedores autorizado
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
   const js = fs.readFileSync('script.js', 'utf8');
-  assert.match(html, /connect-src 'self' https:\/\/catbox\.moe https:\/\/tmpfiles\.org;/);
-  assert.doesNotMatch(js, /0x0\.st|uploadFotoTemporaria/);
-  assert.match(js, /Autorizar fotos por link público/);
+  assert.match(html, /connect-src 'self' https:\/\/catbox\.moe https:\/\/tmpfiles\.org https:\/\/0x0\.st;/);
+  assert.doesNotMatch(js, /uploadFotoTemporaria/);
+  assert.match(html, /Ao enviar um laudo pelo WhatsApp/);
 });

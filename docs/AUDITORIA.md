@@ -1,6 +1,6 @@
 # Auditoria técnica — F5TEC OS
 
-> Registro histórico da revisão 1.3.0. Em alteração posterior, o responsável escolheu restaurar links públicos de fotos com confirmação explícita por envio (Catbox/Tmpfiles). As afirmações abaixo sobre ausência de uploads públicos descrevem a versão auditada, não o comportamento atual. Consulte `ENCERRAMENTO.md` e a política de privacidade atual.
+> Registro histórico da revisão 1.3.0. Em alteração posterior, o responsável escolheu restaurar links públicos de fotos iniciados pelo clique em enviar, sem confirmação extra (Catbox/Tmpfiles/0x0.st), conforme solicitação posterior. As afirmações abaixo sobre ausência de uploads públicos descrevem a versão auditada, não o comportamento atual. Consulte `ENCERRAMENTO.md` e a política de privacidade atual.
 
 **Data:** 03/12/2026 · **Versão revisada:** 1.3.0  
 **Escopo:** código da aplicação estática na raiz, configuração, dependências, testes, documentação e publicação recomendada. `Backup/` foi identificado como legado e preservado; suas falhas não foram corrigidas. A infraestrutura de produção, dispositivos dos usuários, mensagens já enviadas e processos da empresa não foram auditados.
