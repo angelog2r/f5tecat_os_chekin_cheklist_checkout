@@ -29,18 +29,18 @@ Envio de orçamento não comprova aceite. A aprovação é uma declaração do o
 
 ## Fotos por links públicos — escolha explícita do responsável
 
-O responsável escolheu restaurar o compartilhamento público após ser informado do risco de acesso por qualquer pessoa com o link. A implementação atual substitui o compartilhamento nativo/manual descrito na revisão anterior.
+O responsável escolheu restaurar o compartilhamento público após ser informado do risco de acesso por qualquer pessoa com o link e, em pedido posterior, solicitou remover a confirmação adicional. A implementação atual inicia o upload somente no clique em enviar o laudo, sem modal extra. Um aviso permanente informa o caráter público e os provedores.
 
-1. Cada mensagem com fotos pede confirmação antes de qualquer upload e identifica Catbox (principal) e Tmpfiles (alternativa).
+1. Cada clique em enviar um laudo gera os links sem confirmação adicional. Selecionar fotos, abrir a página ou editar campos não inicia upload. Foi restaurada a cadeia encontrada nas versões `ce12a37` e `a6101c2`: Catbox → Tmpfiles → 0x0.st. Não foi encontrada integração com Telegram/Telegraph no histórico consultado.
 2. O operador deve obter autorização do titular. Imagens podem mostrar IMEI e dados pessoais. Links não têm login nem controle de acesso.
 3. As imagens são normalizadas em JPEG pelo mesmo pipeline usado no salvamento; o arquivo enviado recebe nome genérico, sem nome original do arquivo/cliente/OS.
-4. Cada requisição tem timeout de 15 segundos com AbortController. Se Catbox falhar (rede/CORS/resposta inválida), tenta somente Tmpfiles. Respostas precisam ser HTTPS, sem credenciais/query/fragmento, em hosts e caminhos conhecidos.
+4. Cada requisição tem timeout de 15 segundos com AbortController. Se Catbox falhar, tenta Tmpfiles e depois 0x0.st. Redirecionamentos normais são aceitos, mas o provedor final da resposta é conferido. Links precisam ser HTTPS, sem credenciais/query/fragmento, em hosts e caminhos conhecidos; links HTTP retornados pelo Tmpfiles são normalizados apenas nesse host.
 5. O WhatsApp só é aberto quando **todas** as fotos tiverem links válidos. Uma falha não omite silenciosamente a foto nem marca o laudo como preparado.
-6. Links de imagens idênticas são reutilizados por até 15 minutos, apenas em memória, para evitar uploads repetidos. O cache não garante que o provedor manterá o arquivo disponível.
+6. A fila processa até três fotos em paralelo, preserva a ordem e aguarda as requisições ativas mesmo após falha, antes de liberar novo envio. Fotos idênticas em andamento compartilham uma requisição. Links de imagens idênticas são reutilizados por até 15 minutos, apenas em memória, para evitar uploads repetidos. O cache não garante que o provedor manterá o arquivo disponível.
 7. Não há upload de fotos para o GitHub/repositório. Fotos continuam no histórico local e nos backups como antes. O sistema não garante exclusão, permanência, prazo de retenção ou expiração em serviços externos; cancelar depois de upload parcial ou apagar dados locais não apaga esses arquivos.
-8. Não há fallback silencioso para compartilhamento nativo/manual. Falhas dos provedores devem ser informadas, e o operador pode tentar novamente.
+8. Não há fallback silencioso para compartilhamento nativo/manual. Falhas dos provedores identificam HTTP, timeout ou rede/CORS e informam que arquivos parciais podem ter sido hospedados. O operador pode reenviar a mensagem de erro para diagnóstico.
 
-A CSP permite conexões somente à própria origem e aos dois provedores de upload. Política de privacidade e avisos na interface descrevem esse comportamento. A adequação jurídica do uso desses serviços precisa ser avaliada pelo responsável.
+A CSP permite conexões somente à própria origem e aos três provedores de upload. Política de privacidade e avisos na interface descrevem esse comportamento. A adequação jurídica do uso desses serviços precisa ser avaliada pelo responsável.
 
 ## Correções de fotos preservadas
 
@@ -59,7 +59,13 @@ As chaves históricas dos agendamentos foram preservadas, com rótulos claros de
 
 ## Verificações e limites
 
-- Testes Node/jsdom cobrem ação única, confirmação e cancelamento de aprovação, persistência/migração/invalidação, envio e reenvio de diagnóstico, comodato, consentimento, URLs, alternativa de provedor, timeout/aborto, uploads parciais e cache.
-- Chromium headless em 390×844: diagnóstico com fotos sintéticas → autorização pública → aba 3 simplificada → envio de orçamento sem aprovação automática → confirmação de aprovação → checkout com três fotos/links → Concluído. Sem overflow horizontal ou erro JavaScript. As requisições externas foram **interceptadas e simuladas**; nenhuma foto ou mensagem real foi enviada.
-- Rede deste ambiente de desenvolvimento não permite validar diretamente Catbox/Tmpfiles. Disponibilidade, CORS e funcionamento real dos serviços externos precisam ser conferidos no navegador de operação; não há garantia de funcionamento permanente nem de entrega/leitura no WhatsApp.
+- Testes Node/jsdom cobrem ação única, confirmação e cancelamento de aprovação, persistência/migração/invalidação, envio e reenvio de diagnóstico, comodato, ausência de confirmação extra, upload somente por ação explícita, URLs, alternativa de provedor, timeout/aborto, uploads parciais e cache.
+- Chromium headless em 390×844: diagnóstico com fotos sintéticas → links sem confirmação extra → aba 3 simplificada → envio de orçamento sem aprovação automática → confirmação de aprovação → checkout com três fotos/links → Concluído. Sem overflow horizontal ou erro JavaScript. A restauração de 0x0.st é validada simulando falha dos dois primeiros provedores. As requisições externas foram **interceptadas e simuladas**; nenhuma foto ou mensagem real foi enviada.
+- Rede deste ambiente de desenvolvimento não permite validar diretamente Catbox/Tmpfiles/0x0.st. Disponibilidade, CORS e funcionamento real dos serviços externos precisam ser conferidos no navegador de operação; não há garantia de funcionamento permanente nem de entrega/leitura no WhatsApp.
 - Safari/iOS, aparelhos físicos, leitores de tela e homologação jurídica não foram validados nesta alteração. Os testes não equivalem a certificação de acessibilidade, segurança ou conformidade.
+
+### Limite importante da restauração
+
+Restaurar os provedores do código antigo não comprova que continuam aceitando uploads reais hoje. Nenhum dos testes simulados substitui a verificação na rede/navegador do operador. CORS é uma política imposta pelo serviço externo; uma página estática do GitHub Pages não consegue removê-la. Não foram adicionados proxies públicos, tokens de bots Telegram ou segredos no frontend. O erro real do usuário não pôde ser reproduzido com acesso direto aos provedores neste ambiente restrito.
+
+“Novo Atendimento” foi movido para o início do painel da aba 1, com visibilidade/guarda exclusiva dessa aba. A confirmação de apagar o formulário atual continua ativa para evitar perda acidental; os históricos salvos não são apagados por essa ação.

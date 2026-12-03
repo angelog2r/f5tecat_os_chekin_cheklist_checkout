@@ -153,7 +153,7 @@ test('upload Catbox usa somente imagem normalizada, nome genérico e não envia 
   assert.equal(chamadas.length, 1);
   const { options } = chamadas[0];
   assert.equal(options.credentials, 'omit'); assert.equal(options.referrerPolicy, 'no-referrer');
-  assert.equal(options.redirect, 'error'); assert.equal(options.body.get('fileToUpload').name, 'foto.jpg');
+  assert.equal(options.redirect, 'follow'); assert.equal(options.body.get('fileToUpload').name, 'foto.jpg');
   assert.equal(options.body.get('reqtype'), 'fileupload');
 });
 
@@ -168,8 +168,8 @@ test('timeout aborta requisições, inclusive a alternativa, sem deixar upload s
   const { w } = abrir(t); let abortados = 0;
   const timeout = w.setTimeout.bind(w); w.setTimeout = (fn, ms) => timeout(fn, ms === 15000 ? 0 : ms);
   w.fetch = (url, { signal }) => new Promise((resolve, reject) => { signal.addEventListener('abort', () => { abortados++; reject(Error('Abortado')); }); });
-  await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), /rede\/CORS/);
-  assert.equal(abortados, 2);
+  await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), /tempo limite/);
+  assert.equal(abortados, 3);
 });
 
 test('retornos de upload só aceitam HTTPS de hosts e caminhos autorizados', t => {

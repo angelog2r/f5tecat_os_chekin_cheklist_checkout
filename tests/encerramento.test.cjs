@@ -160,9 +160,10 @@ test('substituir foto em histórico legado preserva o mapa das demais fotos', as
   assert.equal(resultado.fotos[resultado.indices.fotoSaida7], foto(7));
 });
 
-test('consentimento de links públicos cancelado não é declarado como envio', async t => {
+test('falha na geração de links fecha a janela e não declara envio completo', async t => {
   const { w } = abrir(t);
-  w.mostrarOpcoesDialogo = async () => 'cancel';
-  w.fetch = () => { throw new Error('Não deve fazer upload sem consentimento'); };
-  assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['foto'], 'foto.jpg', { type: 'image/jpeg' })]), false);
+  const janela = { closed: false, close() { this.closed = true; } };
+  w.obterLinkFotoPublica = async () => { throw Error('Serviço indisponível'); };
+  await assert.rejects(w.enviarMensagemComFotos('5551999990000', 'Laudo', [{}], janela), /Foto 1: Serviço indisponível/);
+  assert.equal(janela.closed, true);
 });
