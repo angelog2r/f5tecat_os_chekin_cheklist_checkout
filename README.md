@@ -1,6 +1,6 @@
 # F5TEC — Sistema de Gestão de OS
 
-Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados.
+Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados. Recursos novos devem funcionar no GitHub Pages estático e não podem depender de backend não implantado.
 
 ## Executar
 
@@ -36,8 +36,6 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
 | `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
 | `script.js` | Fluxos da aplicação, WhatsApp, PDF, histórico e rascunho |
-| `assistant.js`, `assistant.css` | Interface opcional do assistente, sem acesso ao cadastro ou às fotos |
-| `worker/ai-assistant/` | Worker Cloudflare e proteção de limite de solicitações para o assistente AI Horde |
 | `politica-privacidade.html` | Descrição do tratamento de dados e suas limitações |
 | `vendor/`, `package-lock.json` | Bibliotecas locais, licenças e versões reproduzíveis |
 | `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
@@ -66,10 +64,6 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
 - Backups são JSON sem criptografia: proteja os arquivos. Limites: 50 MiB, 2000 OS e validação das estruturas usadas pela interface. A importação substitui o histórico inteiro após confirmação; não faz mesclagem nem importação parcial.
 - Erros de persistência impedem sucesso de gravação. Histórico corrompido não é sobrescrito silenciosamente; a importação permite recuperação com download prévio do original (que pode conter credenciais antigas).
-
-## Assistente AI Horde (opcional)
-
-O assistente vem desativado até que o Worker seja implantado e configurado. A chave da AI Horde deve existir **somente como segredo do Cloudflare Worker**, nunca em `config.js`, no navegador ou no repositório. O Worker envia à AI Horde apenas o texto da conversa, limita o tamanho e a frequência, rejeita padrões comuns de identificadores pessoais e não recebe dados da OS ou imagens. A validação não substitui a orientação para não inserir dados sensíveis. As respostas são geradas por workers comunitários e podem estar erradas; não alteram status, aprovações nem valores. Consulte [`docs/ASSISTENTE-AI.md`](docs/ASSISTENTE-AI.md) para a implantação.
 
 ## Limites normativos
 

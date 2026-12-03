@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const root = path.join(__dirname, '../..');
-function app({ page = 'index.html', url = 'https://app.example/', storage = {}, boot = false, initialize = true, reducedMotion = false, assistantEndpoint = '', configure } = {}) {
+function app({ page = 'index.html', url = 'https://app.example/', storage = {}, boot = false, initialize = true, reducedMotion = false, configure } = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(e.message));
@@ -28,12 +28,7 @@ function app({ page = 'index.html', url = 'https://app.example/', storage = {}, 
   const run = file => require('node:vm').runInContext(fs.readFileSync(path.join(root, file), 'utf8'), dom.getInternalVMContext(), { filename: file });
   if (boot && page === 'index.html') run('boot.js');
   for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
-  if (initialize && page === 'index.html') for (const file of ['vendor/lz-string.min.js', 'config.js', 'utils.js', 'script.js', 'assistant.js']) {
-    if (file === 'assistant.js' && assistantEndpoint) {
-      w.F5TEC_CONFIG = Object.freeze({ ...w.F5TEC_CONFIG, assistenteEndpoint: assistantEndpoint });
-    }
-    run(file);
-  }
+  if (initialize && page === 'index.html') for (const file of ['vendor/lz-string.min.js', 'config.js', 'utils.js', 'script.js']) run(file);
   return { dom, w, doc: w.document, errors };
 }
 module.exports = { app };

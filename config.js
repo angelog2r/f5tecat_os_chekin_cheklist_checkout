@@ -23,7 +23,6 @@
 
     // ================= URLS E REDES SOCIAIS =================
     urlBaseOficial: "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
-    assistenteEndpoint: "",
     linkAvaliacaoGoogle: "https://g.page/r/CSPCqTNIEUqoEAE/review",
     politicaPrivacidade: "./politica-privacidade.html",
     redesSociais: Object.freeze({

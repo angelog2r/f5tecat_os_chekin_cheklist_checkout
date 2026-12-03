@@ -33,7 +33,7 @@
   </header>
   <main id="conteudoPolitica" class="politica-container" tabindex="-1">
     <h1>Política de Privacidade</h1>
-    <p class="meta">Versão 1.5 · Última atualização: 03/12/2026 · Informações sobre o tratamento de dados (Lei 13.709/2018)</p>
+    <p class="meta">Versão 1.4 · Última atualização: 03/12/2026 · Informações sobre o tratamento de dados (Lei 13.709/2018)</p>
 
     <p><strong>Aviso:</strong> esta página descreve o funcionamento técnico do sistema. As bases legais, os prazos de retenção e a identificação do controlador devem ser validados pelo responsável e por assessoria jurídica; não constitui certificação de conformidade.</p>
 
@@ -61,14 +61,11 @@
     <h2>4. Forma e duração do tratamento</h2>
     <p>Os dados são armazenados no navegador do próprio usuário (localStorage). Não utilizamos servidores próprios para armazenamento permanente. O histórico de OS e os rascunhos permanecem no dispositivo até que o usuário use “Limpar dados locais” ou remova os dados do site no navegador. Não há prazo automático de exclusão; o controlador deve definir e executar uma política de retenção adequada. Quem tem acesso ao perfil do navegador pode ler esses dados.</p>
     <p>Ao clicar em enviar um laudo pelo WhatsApp, o operador inicia o processamento e o upload das fotos anexadas, sem uma confirmação adicional. As imagens são normalizadas em JPEG e hospedadas em OnlyFiles (solicitando retenção “Forever” por meio de <code>expire=0</code>), seguido por Tmpfiles, Litterbox (solicitando retenção de 72 horas) e Catbox, para incluir links na mensagem do WhatsApp. A OnlyFiles descreve essa retenção como best-effort e pode remover arquivos antes por capacidade ou violação dos termos; não há garantia de permanência. Selecionar um arquivo ou abrir a página não inicia upload. Esses links são públicos, sem autenticação: qualquer pessoa com o endereço poderá ver as imagens e os dados visíveis nelas, inclusive IMEI. O operador deve obter autorização do titular antes de clicar em enviar. Os destinos e o caráter público dos links estão descritos nesta política. O Tmpfiles informa expiração aproximada de uma hora para os arquivos temporários. A retenção e a disponibilidade dependem do provedor externo; não garantimos exclusão automática, permanência ou expiração. Apagar dados locais ou cancelar após um upload parcial não remove cópias externas. Não há upload de fotos para o repositório GitHub. Mensagens, fotos e backups já enviados ou baixados precisam ser geridos separadamente.</p>
-    <p>O assistente de IA é opcional e só fica ativo após configurar um serviço intermediário. Quando habilitado, as mensagens digitadas são enviadas ao Worker da Cloudflare e processadas pela AI Horde e por workers comunitários. O assistente não recebe acesso ao cadastro, histórico de OS, fotos ou campos da aplicação. Não envie dados pessoais, senhas, informações confidenciais ou identificadores do aparelho; verificações automáticas de texto não detectam todos os casos. As mensagens podem ser processadas fora do Brasil e estão sujeitas às políticas e à retenção dos serviços externos. A conversa fica apenas na memória da página enquanto ela está aberta; não é salva no histórico local pelo sistema.</p>
-
     <h2>5. Compartilhamento</h2>
     <p>Compartilhamos dados apenas com:</p>
     <ul>
       <li><strong>WhatsApp:</strong> para envio de laudos, orçamentos, checklists e fotos ao cliente.</li>
       <li><strong>OnlyFiles, Tmpfiles, Litterbox e Catbox:</strong> recebem imagens autorizadas e os dados técnicos da conexão necessários para gerar links públicos. O uso está sujeito às políticas desses serviços e pode envolver armazenamento ou transferência internacional. Não são serviços operados pela F5TEC.</li>
-      <li><strong>Cloudflare Workers e AI Horde:</strong> quando o assistente está habilitado, recebem a pergunta e um pequeno contexto da conversa para gerar uma resposta. Não são serviços operados pela F5TEC, e a AI Horde pode encaminhar o processamento a workers comunitários.</li>
       <li><strong>Autoridades:</strong> quando exigido por lei.</li>
     </ul>
 
