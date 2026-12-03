@@ -138,12 +138,12 @@ test('checklist, financeiro, serviços e fotos continuam obrigatórios no encerr
 
 test('agendamentos exibem coleta e entrega sem migrar chaves históricas', async t => {
   const { w, doc } = abrir(t);
-  assert.match(w.secaoStatusAtendimento('Agendamento'), /Agendamento de coleta/);
-  assert.match(w.secaoStatusAtendimento('Agendamento de Entrega'), /Agendamento de entrega/);
+  assert.match(w.secaoStatusAtendimento('Agendamento'), /Agendamento Confirmado/);
+  assert.match(w.secaoStatusAtendimento('Agendamento de Entrega'), /Tele-entrega Agendada/);
   w.sincronizarStatusEtapas('Agendamento');
-  assert.match(doc.getElementById('statusOSCheckout').textContent, /coleta/);
+  assert.match(doc.getElementById('statusOSCheckout').textContent, /Coleta/);
   w.renderizarFiltroStatus();
-  assert.ok([...doc.querySelectorAll('#filtroStatus button')].some(b => /entrega/.test(b.textContent)));
+  assert.ok([...doc.querySelectorAll('#filtroStatus button')].some(b => /entrega/i.test(b.textContent)));
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('servicoEntrega').value = 'Sim';
   const urls = []; w.abrirWhatsApp = url => urls.push(decodeURIComponent(url));
@@ -152,7 +152,7 @@ test('agendamentos exibem coleta e entrega sem migrar chaves históricas', async
   doc.getElementById('dataHoraAgendamento').value = '2026-12-05T14:30';
   await w.enviarConfirmacaoAgendamento();
   assert.match(urls[0], /Agendamento de coleta/);
-  assert.match(urls[1], /Agendamento de entrega/);
+  assert.match(urls[1], /agendamento de entrega/i);
 });
 
 test('substituir foto em histórico legado preserva o mapa das demais fotos', async t => {
