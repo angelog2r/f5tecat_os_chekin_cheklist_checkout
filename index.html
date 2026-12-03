@@ -9,15 +9,15 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <meta name="color-scheme" content="dark">
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
   <script src="./vendor/qrcode.min.js" defer></script>
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=35" defer></script>
-  <script src="./utils.js?v=33" defer></script>
+  <script src="./config.js?v=36" defer></script>
+  <script src="./utils.js?v=36" defer></script>
   <link rel="stylesheet" href="./style.css?v=33">
   <link rel="stylesheet" href="./boot.css?v=3">
 </head>
@@ -439,7 +439,6 @@
         <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
           <h2 class="section-title">Laudo técnico e pré-orçamento (Etapa 1)</h2>
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
-          <button type="button" class="btn-quick" id="btnAjustarValoresOS" style="margin-top:8px;">Ajustar valores na aba 3 →</button>
         </div>
         <div class="field" style="margin-top:12px;">
           <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
@@ -570,32 +569,24 @@
       <div id="areaComprovanteReprovado" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-danger-border);">
         <h3 style="margin:0 0 10px;color:var(--alert-danger-text);">Comprovante de cancelamento</h3>
         <small class="field-note warn" style="display:block;margin-bottom:10px;">O comprovante apresenta as taxas aplicáveis e informa que nenhum reparo foi realizado.</small>
-        <button type="button" id="btnComprovanteReprovado" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar comprovante de cancelamento</span></button>
+
       </div>
 
-      <div id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
-        <strong>1. Laudo técnico e pré-orçamento da aba 2</strong>
-        <p>Envie após concluir o checklist de diagnóstico. O pré-orçamento é uma estimativa, diferente do orçamento final.</p>
-        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo e pré-orçamento</span></button>
-        <small class="field-note">Depois do envio da estimativa, registre abaixo a resposta do cliente antes de enviar o orçamento final.</small>
-      </div>
-        <fieldset class="field" id="statusReparoField" style="margin-top:16px;">
-          <legend>2. Confirmação do cliente sobre a pré-OS *</legend>
-          <div class="radio-group">
-            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado"> Aprovado</label>
-            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado"> Reprovado (ajustar orçamento)</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Cancelamento"> Cancelamento</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente"> Pendente</label>
-          </div>
-        </fieldset>
-      <div class="surface-box" id="areaEnviarOrcamentoFinal" style="margin-top:16px;">
-        <h3>3. Orçamento final</h3>
-        <p>Confira os itens escolhidos e a forma de pagamento e envie os valores finais para aprovação do cliente.</p>
-        <button type="button" class="btn-whatsapp" id="btnEnviarOrcamentoFinal">Enviar orçamento final ao cliente</button>
-      </div>
-      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
-        <button type="button" class="btn-action" id="btnAprovarFinanceiro" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
-        <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
+      <details id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
+        <summary>Reenviar diagnóstico anterior (opcional)</summary>
+        <p>Reenvio opcional do diagnóstico original. Para enviar o orçamento final ou registrar a aprovação, use o botão principal abaixo.</p>
+        <button type="button" class="btn-quick" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Reenviar diagnóstico e pré-orçamento</span></button>
+        <small class="field-note">Este reenvio não aprova valores nem libera o checkout.</small>
+      </details>
+      <div class="field" id="statusReparoField" style="margin-top:16px;">
+        <label for="statusReparo">Resposta do cliente ao orçamento *</label>
+        <select id="statusReparo" name="statusReparo" required>
+          <option value="Pendente">Pendente — enviar orçamento para análise</option>
+          <option value="Aprovado">Aprovado — cliente confirmou os valores finais</option>
+          <option value="Reprovado">Reprovado — ajustar os itens e reenviar</option>
+          <option value="Cancelamento">Cancelamento — devolver sem reparo</option>
+        </select>
+        <small class="field-note">Use o único botão WhatsApp principal abaixo. Enviar o orçamento não registra aprovação. Após a resposta do cliente, selecione Aprovado e confirme no mesmo botão para liberar o checkout.</small>
       </div>
     </section>
 <!-- #endregion [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - FIM -->
@@ -697,7 +688,7 @@
         </div>
         <fieldset class="field">
           <legend>Fotos do comodato devolvido * (Frente, Verso e IMEI obrigatórias)</legend>
-          <small class="field-note warn">🔒 As fotos são enviadas apenas com sua autorização.</small>
+          <small class="field-note warn">As fotos serão compartilhadas por links públicos, após sua confirmação. Qualquer pessoa com o link poderá acessá-las.</small>
           <div class="grid-2">
             <div><label for="comodatoDevFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoDevFrente" accept="image/*" capture="environment" required></div>
             <div><label for="comodatoDevVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoDevVerso" accept="image/*" capture="environment" required></div>
@@ -761,7 +752,7 @@
   </div>
 </footer>
 
-<script src="./script.js?v=35" defer></script>
+<script src="./script.js?v=36" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

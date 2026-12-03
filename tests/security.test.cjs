@@ -35,11 +35,13 @@ test('decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas',
   assert.equal(utils.proximoNumeroOS([{ numero: '2026-9999abc' }, { numero: '2026-0002' }], 2026), '2026-0003');
 });
 
-test('CSP sem execução inline, CDNs ou hospedagem pública de fotos', () => {
+test('CSP sem execução inline/CDNs e upload limitado aos provedores autorizados', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /script-src 'self';/);
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
   const js = fs.readFileSync('script.js', 'utf8');
-  assert.doesNotMatch(js, /catbox\.moe|tmpfiles\.org|0x0\.st|uploadFotoTemporaria/);
+  assert.match(html, /connect-src 'self' https:\/\/catbox\.moe https:\/\/tmpfiles\.org;/);
+  assert.doesNotMatch(js, /0x0\.st|uploadFotoTemporaria/);
+  assert.match(js, /Autorizar fotos por link público/);
 });

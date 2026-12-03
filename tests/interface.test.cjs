@@ -131,17 +131,12 @@ for (const modo of ['tecnico', 'os', 'checkout', 'historico']) {
   });
 }
 
-test('cancelar download manual de fotos não declara envio concluído', async t => {
+test('cancelar diálogo de links públicos não declara envio concluído nem faz upload', async t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
-  const resultado = w.mostrarFotosParaDownload([], 'https://wa.me/5551999990000');
-  doc.querySelector('dialog[open]').close();
+  w.fetch = () => { throw new Error('Não deve fazer upload'); };
+  const resultado = w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['foto'], 'foto.jpg')]);
+  assert.match(doc.getElementById('dialogoMensagem').textContent, /Catbox.*Tmpfiles/);
+  assert.match(doc.getElementById('dialogoMensagem').textContent, /Qualquer pessoa/);
+  doc.getElementById('dialogoModal').close('cancel');
   assert.equal(await resultado, false);
-});
-
-test('fallback de compartilhamento não envia fotos pela rede e propaga cancelamento', async t => {
-  const { dom, w } = app(); t.after(() => dom.window.close());
-  w.comprimirImagem = async arquivo => arquivo;
-  w.mostrarFotosParaDownload = async () => false;
-  w.fetch = () => { throw new Error('Não deve publicar fotos'); };
-  assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Mensagem', [{}]), false);
 });
