@@ -192,17 +192,22 @@ function atualizarVisibilidadeAgendamentoColeta() {
   document.getElementById("areaBotaoPropostaAgendamento").classList.toggle("hidden", modoAtual !== "tecnico" || !coleta);
 }
 
-function comodatoTecnicoCompleto() {
-  if (!radioValor("comodato").startsWith("Sim")) return true;
+function pendenciasComodatoTecnico() {
+  const pendencias = [];
+  if (!radioValor("comodato").startsWith("Sim")) return pendencias;
   const disponibilidade = radioValor("disponibilidadeComodato");
-  if (disponibilidade === "Não") return true;
-  if (disponibilidade !== "Sim") return false;
-  const dadosPreenchidos = ["comodatoMarca", "comodatoModelo", "comodatoCor", "comodatoObservacao"]
-    .every(id => document.getElementById(id).value.trim());
-  const fotosObrigatorias = ["comodatoFotoFrente", "comodatoFotoVerso"]
-    .every(id => document.getElementById(id).files.length > 0 || obterFotoSalva("checkin", id) != null);
-  return dadosPreenchidos && fotosObrigatorias;
+  if (disponibilidade === "Não") return pendencias;
+  if (disponibilidade !== "Sim") return [{ texto: "Confirme se há aparelho em comodato disponível (aba 2).", modo: "tecnico", seletor: 'input[name="disponibilidadeComodato"]' }];
+  const campos = { comodatoMarca: "marca", comodatoModelo: "modelo", comodatoCor: "cor", comodatoObservacao: "estado / observação" };
+  Object.entries(campos).forEach(([id, nome]) => {
+    if (!document.getElementById(id).value.trim()) pendencias.push({ texto: `Comodato: preencha ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
+  });
+  [["comodatoFotoFrente", "frente"], ["comodatoFotoVerso", "verso"]].forEach(([id, nome]) => {
+    if (!document.getElementById(id).files.length && !obterFotoSalva("checkin", id)) pendencias.push({ texto: `Comodato: anexe a foto de ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
+  });
+  return pendencias;
 }
+function comodatoTecnicoCompleto() { return pendenciasComodatoTecnico().length === 0; }
 
 function atualizarAreaComodatoDevolucao() {
   const area = document.getElementById("areaComodatoDevolucao");
@@ -530,13 +535,29 @@ function registrarAjusteChecklist(r, campo, valor) {
   if (r.origem !== "checklist" || !r.chave) return;
   ajustesChecklist[r.chave] = { ...(ajustesChecklist[r.chave] || {}), [campo]: valor };
 }
+function recuperarChecklistDeAjustesLegados(ajustes) {
+  // Versões antigas apagavam o rádio ao remover a peça. Um ajuste salvo de
+  // uma peça automática é evidência do Defeito anterior; nunca sobrescreve resposta.
+  if (!ajustes || typeof ajustes !== "object" || Array.isArray(ajustes)) return;
+  itensHardware.forEach((_, i) => {
+    const chave = `hw_${i}`, ajuste = ajustes[chave];
+    if (!ajuste || typeof ajuste !== "object" || Array.isArray(ajuste) || document.querySelector(`input[name="${chave}"]:checked`)) return;
+    if ((Number.isFinite(ajuste.valor) && ajuste.valor >= 0) || (Number.isInteger(ajuste.quantidade) && ajuste.quantidade > 0)) {
+      document.querySelector(`input[name="${chave}"][value="Defeito"]`).checked = true;
+    }
+  });
+}
 function reconstruirAjustesChecklist() {
   Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]);
-  moDispensada = false;
   registrosOS.filter(r => r.origem === "checklist" && r.chave).forEach(r => { ajustesChecklist[r.chave] = { quantidade: r.quantidade, valor: r.valor }; });
+  itensHardware.forEach((_, i) => {
+    const chave = `hw_${i}`;
+    if (radioValor(chave) === "Defeito" && !registrosOS.some(r => r.id === `checklist_${chave}`)) ajustesChecklist[chave] = { removido: true };
+  });
+  moDispensada = itensHardware.some((_, i) => radioValor(`hw_${i}`) === "Defeito") && !registrosOS.some(r => r.id === "checklist_mao_de_obra");
 }
 function criarItemRegistro(r) {
-  const item = document.createElement("div"); item.className = "registro-item";
+  const item = document.createElement("div"); item.className = "registro-item"; item.dataset.registroId = String(r.id);
   const det = document.createElement("div");
   const desc = document.createElement("strong"); desc.textContent = r.descricao;
   if (r.origem === "checklist") { const origem = document.createElement("small"); origem.className = "registro-origem"; origem.textContent = " sugerido pelo checklist"; desc.appendChild(origem); }
@@ -609,7 +630,10 @@ function removerRegistroOS(id) {
   if (id === "taxa_Taxa de Deslocamento") { document.getElementById("chkTaxaDeslocamento").checked = false; document.getElementById("campoDistanciaDeslocamento")?.classList.add("hidden"); }
   if (id === "taxa_Taxa de Diagnóstico") document.getElementById("chkTaxaDiagnostico").checked = false;
   if (id === "checklist_mao_de_obra") moDispensada = true;
-  if (removido?.origem === "checklist" && removido.chave) { document.querySelectorAll(`input[name="${removido.chave}"]`).forEach(r => r.checked = false); renderizarDiagnostico(); }
+  if (removido?.origem === "checklist" && removido.chave) {
+    // Retirar uma peça do orçamento não desfaz o teste já registrado na bancada.
+    ajustesChecklist[removido.chave] = { ...(ajustesChecklist[removido.chave] || {}), removido: true };
+  }
   renderizarRegistrosOS(); agendarSalvamentoRascunho();
 }
 function toggleTaxaDeslocamento() { const chk = document.getElementById("chkTaxaDeslocamento"); document.getElementById("campoDistanciaDeslocamento").classList.toggle("hidden", !chk.checked); atualizarTaxaDeslocamento(); }
@@ -631,8 +655,9 @@ function adicionarTaxaDiagnostico() {
 function sincronizarPecasChecklist() {
   itensHardware.forEach((item, i) => {
     const chave = `hw_${i}`, id = `checklist_${chave}`, comDefeito = radioValor(chave) === "Defeito", existente = registrosOS.find(r => r.id === id);
-    if (comDefeito && !existente) {
-      const ajuste = ajustesChecklist[chave] || {};
+    const ajuste = ajustesChecklist[chave] || {};
+    if (!comDefeito) delete ajuste.removido;
+    if (comDefeito && !existente && !ajuste.removido) {
       registrosOS.push({ id, origem: "checklist", chave, categoria: "Peça", descricao: item, quantidade: Number.isInteger(ajuste.quantidade) && ajuste.quantidade > 0 ? ajuste.quantidade : 1, valor: Number.isFinite(ajuste.valor) ? ajuste.valor : 0 });
     } else if (!comDefeito && existente) registrosOS = registrosOS.filter(r => r.id !== id);
   });
@@ -896,11 +921,35 @@ function renderizarDiagnostico() {
 /* #endregion */
 
 /* #region [BLOCO 08: ATUALIZAÇÃO DO ESTADO DE ENVIO] - INÍCIO */
-function diagnosticoProntoParaEnvio() {
-  return isBancadaLiberada() && comodatoTecnicoCompleto() && itensSemPreco().length === 0 &&
-    ["fotoEntrada1", "fotoEntrada2"].every(id => document.getElementById(id).files.length || obterFotoSalva("checkin", id)) &&
-    itensHardware.every((_, i) => document.querySelector(`input[name="hw_${i}"]:checked`));
+function obterPendenciasDiagnostico() {
+  const pendencias = [];
+  if (!isBancadaLiberada()) {
+    const novaData = radioValor("confirmacaoAgendamento") === "Não";
+    pendencias.push({ texto: novaData ? "Confirme a nova data de coleta e a resposta do cliente (aba 2)." : "Confirme o agendamento de coleta (aba 2).", modo: "tecnico", seletor: novaData ? (document.getElementById("dataHoraColetaTecnico").value ? 'input[name="clienteConfirmouAgendamento"]' : '#abrirCalendarioColetaTecnico') : 'input[name="confirmacaoAgendamento"]' });
+  }
+  pendencias.push(...pendenciasComodatoTecnico());
+  [["fotoEntrada1", "frente"], ["fotoEntrada2", "verso"]].forEach(([id, nome]) => {
+    if (!document.getElementById(id).files.length && !obterFotoSalva("checkin", id)) pendencias.push({ texto: `Aparelho do cliente: anexe a foto de ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
+  });
+  itensHardware.forEach((item, i) => {
+    if (!document.querySelector(`input[name="hw_${i}"]:checked`)) pendencias.push({ texto: `Checklist: informe o resultado de “${item}” (aba 2).`, modo: "tecnico", seletor: `input[name="hw_${i}"]` });
+  });
+  itensSemPreco().forEach(item => pendencias.push({ texto: `Informe o valor de “${item.descricao}” (aba 3).`, modo: "os", seletor: `[data-registro-id="${CSS.escape(String(item.id))}"] .registro-valor-input` }));
+  return pendencias;
 }
+function diagnosticoProntoParaEnvio() { return obterPendenciasDiagnostico().length === 0; }
+async function mostrarPendenciasDiagnostico(pendencias) {
+  await mostrarAlerta("Revise os itens abaixo:\n\n" + pendencias.map(p => "• " + p.texto).join("\n"), "Pendências do diagnóstico");
+  const primeira = pendencias[0];
+  alternarModo(primeira.modo);
+  const campo = document.querySelector(primeira.seletor);
+  if (campo) {
+    campo.setAttribute("aria-invalid", "true");
+    campo.scrollIntoView({ block: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    campo.focus({ preventScroll: true });
+  }
+}
+
 function atualizarEstadoEnvio() {
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); if (enviando) { btn.disabled = true; return false; }
   btn.disabled = false;
@@ -1795,7 +1844,8 @@ async function enviarDiagnosticoCliente(numeroDestino, waWin, reenvio = false) {
 }
 async function reenviarPreOrcamento() {
   if (!getWhatsappCliente()) { await mostrarAlerta("Corrija o telefone do cliente na aba 1.", "Telefone inválido"); return; }
-  if (!diagnosticoProntoParaEnvio()) { await mostrarAlerta("Conclua o checklist, as fotos e os preços do diagnóstico antes de enviar.", "Diagnóstico incompleto"); return; }
+  const pendencias = obterPendenciasDiagnostico();
+  if (pendencias.length) { await mostrarPendenciasDiagnostico(pendencias); return false; }
   return executarEnvioWhatsApp(waWin => enviarDiagnosticoCliente(getWhatsappCliente(), waWin, preOrcamentoEnviado));
 }
 async function enviarLaudoSaidaAntecipado() {
@@ -2037,6 +2087,7 @@ function carregarRascunho() {
     if (!dados.fields?.statusReparo && dados.radios?.statusReparo) document.getElementById("statusReparo").value = dados.radios.statusReparo === "Negada" ? "Reprovado" : dados.radios.statusReparo;
     Object.entries(dados.checks || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el?.closest("#formOS") && el.type === "checkbox" && typeof val === "boolean") el.checked = val; });
     registrosOS = validarHistorico([{ numero: "2000-0001", registros: dados.registrosOS || [] }])[0].registros; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
+    recuperarChecklistDeAjustesLegados(dados.ajustesChecklist);
     reconstruirAjustesChecklist(); moDispensada = Boolean(dados.moDispensada); sequenciaPadrao = [];
     sequenciaPadrao.forEach(n => { const btn = document.querySelector(`.dot-btn[data-ponto="${CSS.escape(String(n))}"]`); if (btn) btn.classList.add("selected"); });
     osSessaoNumero = typeof dados.osSessaoNumero === "string" ? dados.osSessaoNumero : null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado); statusOSAtual = (osSessaoNumero && getHistorico().find(os => os.numero === osSessaoNumero)?.status) || dados.statusOSAtual || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
