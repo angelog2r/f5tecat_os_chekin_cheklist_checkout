@@ -55,7 +55,7 @@ A abertura integrada tem visual clean e monocromático, com o logotipo da assist
 - Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
 - A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
 
-Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.png` (recorte do logotipo original), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
+Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.jpg` (logotipo da tela de abertura), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
 ## Privacidade e comportamento atual
 

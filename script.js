@@ -438,25 +438,35 @@ function orcamentoProntoParaEnvio() {
 async function processarOrcamentoCliente(waWin) {
   if (financeiroAprovado) { alternarModo("checkout", true); return true; }
   const resposta = radioValor("statusReparo"), cancelado = resposta === "Cancelamento", aprovado = resposta === "Aprovado";
-  if (aprovado || cancelado) {
-    const confirmado = await confirmarAcao(cancelado
-      ? "Confirma o cancelamento sem reparo e as taxas conferidas? O comprovante será aberto no WhatsApp e o checkout será liberado para devolução."
-      : "O cliente confirmou os itens e valores FINAIS e a forma de pagamento? Esta ação registra a aprovação informada por você e libera o checkout; o envio do orçamento sozinho não comprova aprovação.",
-      cancelado ? "Confirmar cancelamento" : "Registrar aprovação do cliente", "Confirmar e continuar", "Voltar");
-    if (!confirmado) { if (waWin && !waWin.closed) waWin.close(); return false; }
+  if (aprovado) {
     financeiroAprovado = true;
     let osSalva = false;
     try {
-      const numero = await salvarOS(cancelado ? "Reprovado" : "Em Manutenção");
+      const historico = getHistorico();
+      const numeroPrevisto = osSessaoNumero && historico.some(os => os.numero === osSessaoNumero) ? osSessaoNumero : gerarNumeroOS();
+      abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numeroPrevisto))}`);
+      await salvarOS("Em Manutenção");
       osSalva = true;
-      if (cancelado && !abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemCancelamento(numero))}`, waWin, true)) {
-        financeiroAprovado = false; await salvarOS("Reprovado"); return false;
-      }
-      if (aprovado) abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numero))}`, waWin, true);
       document.getElementById("btnModoCheckout").disabled = false;
       salvarRascunho(); alternarModo("checkout", true);
       return true;
     } catch (erro) { if (!osSalva) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; } throw erro; }
+  }
+  if (cancelado) {
+    const confirmado = await confirmarAcao(
+      "Confirma o cancelamento sem reparo e as taxas conferidas? O comprovante será aberto no WhatsApp e o checkout será liberado para devolução.",
+      "Confirmar cancelamento", "Confirmar e continuar", "Voltar");
+    if (!confirmado) { if (waWin && !waWin.closed) waWin.close(); return false; }
+    financeiroAprovado = true;
+    try {
+      const numero = await salvarOS("Reprovado");
+      if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemCancelamento(numero))}`, waWin, true)) {
+        financeiroAprovado = false; await salvarOS("Reprovado"); return false;
+      }
+      document.getElementById("btnModoCheckout").disabled = false;
+      salvarRascunho(); alternarModo("checkout", true);
+      return true;
+    } catch (erro) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; throw erro; }
   }
   const numero = await salvarOS("Em Orçamento");
   return abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemOrcamento(numero))}`, waWin, true);
@@ -2044,7 +2054,7 @@ async function enviarWhatsApp(event) {
       laudoSaidaEnviado = true;
       await salvarOS("Concluído");
     }
-  }, !(modoAtual === "os" && financeiroAprovado));
+  }, !(modoAtual === "os" && (financeiroAprovado || radioValor("statusReparo") === "Aprovado")));
 }
 
 function salvarRascunho() {

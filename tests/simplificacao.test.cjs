@@ -32,12 +32,21 @@ test('um botão contextual envia orçamento pendente sem aprovar ou liberar chec
   assert.equal(w.getHistorico()[0].status, 'Em Orçamento');
 });
 
-test('mesmo botão envia confirmação de aprovação e persiste liberação do checkout', async t => {
-  const { w, doc } = prepararOrcamento(t); let mensagem;
+test('aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera checkout', async t => {
+  const { w, doc } = prepararOrcamento(t); let mensagem, prompts = 0, abasEmBranco = 0;
   doc.getElementById('statusReparo').value = 'Aprovado';
-  w.abrirWhatsApp = url => { mensagem = new URL(url).searchParams.get('text'); return true; };
+  w.abrirWhatsApp = (url, janela, navegarNaJanelaAtual) => {
+    assert.equal(janela, undefined);
+    assert.equal(navegarNaJanelaAtual, undefined);
+    mensagem = new URL(url).searchParams.get('text');
+    return true;
+  };
+  w.reservarJanelaWhatsApp = () => { abasEmBranco++; return null; };
+  w.mostrarOpcoesDialogo = async () => { prompts++; return 'cancel'; };
   w.atualizarEstadoEnvio(); assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Confirmar aprovação/);
   await w.enviarWhatsApp();
+  assert.equal(prompts, 0);
+  assert.equal(abasEmBranco, 0);
   assert.match(mensagem, /APROVAÇÃO CONFIRMADA/);
   assert.match(mensagem, /STATUS DO ATENDIMENTO: Em Manutenção/);
   assert.match(mensagem, /iniciar a manutenção do aparelho na bancada/);
@@ -49,16 +58,6 @@ test('mesmo botão envia confirmação de aprovação e persiste liberação do 
   // A flag é restaurada pelo histórico, inclusive após alterações/cancelamento.
   w.carregarOSNoFormulario(w.getHistorico()[0].numero);
   assert.equal(w.eval('financeiroAprovado'), true);
-});
-
-test('cancelar confirmação de aprovação não altera dados ou libera checkout', async t => {
-  const { w, doc } = prepararOrcamento(t);
-  doc.getElementById('statusReparo').value = 'Aprovado';
-  w.mostrarOpcoesDialogo = async () => 'cancel';
-  await w.enviarWhatsApp();
-  assert.equal(w.eval('financeiroAprovado'), false);
-  assert.equal(w.getHistorico().length, 0);
-  assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 
 test('aprovação com erro de armazenamento não libera checkout nem inventa sucesso', async t => {

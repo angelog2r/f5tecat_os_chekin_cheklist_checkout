@@ -33,7 +33,7 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 
 ## Logotipo
 
-`logo-f5tec-abertura.png` é um recorte de `logo-f5tec.png`, sem geração de imagem, redesenho ou alteração da marca. Foram retiradas somente as margens externas e a estrela decorativa do canto para destacar o logotipo. Recorte na imagem original de 1524×704: retângulo (435, 130)–(1210, 550), resultando em 775×420. O arquivo original foi preservado, inclusive no cabeçalho principal.
+`logo-f5tec-abertura.jpg` usa a imagem de logotipo fornecida para a tela de abertura. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
 
 ## Verificações
 
