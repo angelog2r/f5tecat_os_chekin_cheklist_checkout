@@ -1,5 +1,7 @@
 # Investigação de envio das fotos — 03/12/2026
 
+**Atualização:** o diagnóstico externo posterior confirmou o upload e encontrou IDs alfanuméricos do Tmpfiles rejeitados pelo código. Veja a seção final; os limites registrados abaixo descrevem a primeira rodada, não o resultado atual.
+
 ## Dez primeiros salvamentos do Git
 
 Consultados em ordem cronológica com `git log --reverse` e `git show`/`git grep`, sem substituir a aplicação atual por uma versão antiga:
@@ -41,3 +43,15 @@ Outras alternativas foram examinadas e não adicionadas indiscriminadamente: a [
 - As respostas de hospedagem no teste em navegador foram **simuladas**. Os testes não demonstram que o servidor externo está disponível ou autorizando CORS neste momento.
 - O ambiente de execução só permite acesso de rede a GitHub e registros de pacotes. Não foi feito upload real para Litterbox, Catbox, Tmpfiles ou 0x0.st, nem verificação de abertura de imagem no aparelho do cliente ou envio real pelo WhatsApp.
 - Sem o erro da sessão do usuário ou teste real do provedor, a causa específica da falha relatada permanece não confirmada. A mudança adiciona um caminho de upload diferente e mais tolerante a conexões móveis, em vez de afirmar que restaurar o código antigo resolve disponibilidade/CORS externos.
+
+## Atualização: investigação externa e causa confirmada
+
+Foi criado um workflow opcional no GitHub Actions, usando apenas JPEG sintético de 96×96 pixels com “TEST ONLY”. Nenhuma foto de cliente foi enviada para diagnóstico. As anotações da [execução 47106924500](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/47106924500) registraram:
+
+- Tmpfiles: HTTP 200, `Access-Control-Allow-Origin: *`, JSON `status: success`, URL `https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg`. O regex antigo exigia `\d+` na posição do ID e rejeitava esse sucesso.
+- Catbox e Litterbox: HTTP 412, “Invalid uploader”, no runner. Isso descreve o teste no runner, não prova a mesma resposta no telefone.
+- 0x0.st: HTTP 503 e resposta informando uploads desativados. Removido das novas tentativas.
+
+A inspeção adicional da página do Tmpfiles mostrou que o link de download direto atual contém um token de servidor antes do ID; portanto não basta inventar `/dl/ID/foto.jpg`. Para IDs alfanuméricos, preserva-se a página oficial de visualização retornada pela API. Ela contém a imagem, e o cliente pode abri-la pelo link. Links numéricos legados continuam sendo normalizados como antes. O serviço informa aproximadamente uma hora de retenção, não permanência.
+
+A [execução 47108481815](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/47108481815) concluiu também o teste **real em Chrome**, usando o código do checkout servido sob a origem `https://angelog2r.github.io`: upload, leitura da resposta pela política CORS do navegador, leitura do link do provedor, HTTP 200 `image/jpeg` (1183 bytes) e imagem visível no Chrome. O teste não envia mensagens de WhatsApp. Há cobertura unitária adicional para as listas de fotos de entrada/saída do aparelho e do comodato e para o primeiro laudo de saída separado do recolhimento posterior.

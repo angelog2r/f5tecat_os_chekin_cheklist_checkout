@@ -95,12 +95,16 @@ function prepararCheckout(t) {
   return a;
 }
 
-test('última etapa gera laudo e fotos sem exigir envio antecipado e só então conclui', async t => {
+test('checkout envia primeiro o laudo e depois finaliza com agendamento e conferências', async t => {
   const { w, doc } = prepararCheckout(t);
   assert.equal(w.atualizarEstadoEnvio(), true);
-  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Laudo de encerramento/);
+  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Enviar laudo do checklist de saída/);
   let compartilhado;
   w.enviarMensagemComFotos = async (numero, mensagem, arquivos) => { compartilhado = { numero, mensagem, arquivos }; return true; };
+  w.mostrarOpcoesDialogo = async () => 'ok';
+  await w.enviarWhatsApp();
+  assert.equal(w.getHistorico()[0].status, 'Agendamento de Entrega');
+  assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
   await w.enviarWhatsApp();
   assert.equal(compartilhado.arquivos.length, 3);
   assert.match(compartilhado.mensagem, /LAUDO DE ENCERRAMENTO/);
@@ -120,6 +124,7 @@ test('cancelar compartilhamento final mantém status e encerramento pendente', a
 
 test('checklist, financeiro, serviços e fotos continuam obrigatórios no encerramento', t => {
   const { w, doc } = prepararCheckout(t);
+  w.eval('laudoSaidaEnviado = true');
   assert.equal(w.atualizarEstadoEnvio(), true);
   doc.getElementById('servicosRealizados').value = ''; assert.equal(w.atualizarEstadoEnvio(), false);
   doc.getElementById('servicosRealizados').value = 'Teste';

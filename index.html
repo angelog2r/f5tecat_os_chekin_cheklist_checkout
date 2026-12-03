@@ -9,7 +9,7 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <meta name="color-scheme" content="dark">
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org https://0x0.st; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
   <script src="./vendor/qrcode.min.js" defer></script>
@@ -586,7 +586,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <option value="Pendente">Pendente — enviar orçamento para análise</option>
           <option value="Aprovado">Aprovado — cliente confirmou os valores finais</option>
           <option value="Reprovado">Reprovado — ajustar os itens e reenviar</option>
-          <option value="Cancelamento">Cancelamento — devolver sem reparo</option>
+          <option value="Cancelamento">Cancelado — devolver sem reparo</option>
         </select>
         <small class="field-note">Use o botão principal abaixo para o orçamento final e a aprovação. Enviar o orçamento não registra aprovação. Após a resposta do cliente, selecione Aprovado e confirme no mesmo botão para liberar o checkout.</small>
       </div>
@@ -604,7 +604,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="avisoCheckoutReprovado" class="aviso-warn hidden" role="alert">
-        <strong>Cancelamento — nenhum reparo realizado</strong>
+        <strong>Cancelado — nenhum reparo realizado</strong>
         <p>Registre o estado de saída e confirme a devolução do aparelho ao cliente.</p>
       </div>
 
@@ -619,7 +619,6 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <fieldset class="field" id="fotosSaida">
         <legend>Fotos de Saída * (Frente, Verso e IMEI obrigatórias)</legend>
-        <small class="field-note warn">🔒 As fotos salvas nesta OS são recuperadas automaticamente para o envio. O compartilhamento só ocorre com sua autorização.</small>
         <div class="grid-2">
           <div><label for="fotoSaida1" class="field-sub-label">Frente *</label><input type="file" id="fotoSaida1" accept="image/*" required></div>
           <div><label for="fotoSaida2" class="field-sub-label">Verso *</label><input type="file" id="fotoSaida2" accept="image/*" required></div>
@@ -636,7 +635,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
-        <small class="field-note" style="color:var(--alert-success-text);">Confira o laudo de encerramento e o pagamento com o cliente para combinar a devolução. O botão final também gera o laudo.</small>
+        <small class="field-note" style="color:var(--alert-success-text);">1. Envie o laudo do checklist de saída e o pagamento ao cliente. 2. Combine a entrega e confira o recolhimento do comodato. 3. Finalize a OS.</small>
         <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar laudo de encerramento e pagamento</span></button>
       </div>
 
@@ -671,7 +670,9 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
-        <h3>Devolução do Aparelho Comodato</h3>
+        <h3>Recolhimento do aparelho em comodato</h3>
+        <p id="statusRecolhimentoComodato" role="status" aria-live="polite"></p>
+        <div id="camposRecolhimentoComodato" class="hidden">
         <div id="infoComodatoDevolucao" class="laudo-tecnico"></div>
         <fieldset class="field" id="grupoEstadoComodatoDevolucao">
           <legend>Estado do aparelho devolvido *</legend>
@@ -683,7 +684,7 @@ Termos completos: *Lidos e aceitos digitalmente*
             <label class="radio-pill option-indecisive"><input type="radio" name="comodatoEstadoDevolucao" value="Não Testado"> Não Testado</label>
           </div>
         </fieldset>
-        <label class="checkbox-row" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido"><span>Aparelho comodato recolhido em perfeito estado.</span></label>
+        <label class="checkbox-row" id="linhaChkComodato"><input type="checkbox" id="chkComodatoRecolhido"><span>Aparelho em comodato recolhido pela assistência.</span></label>
         <div class="field">
           <label for="comodatoObsDevolucao">Observação</label>
           <input type="text" id="comodatoObsDevolucao" placeholder="Ex.: devolvido com carregador">
@@ -696,6 +697,7 @@ Termos completos: *Lidos e aceitos digitalmente*
             <div><label for="comodatoDevIMEI" class="field-sub-label">IMEI *</label><input type="file" id="comodatoDevIMEI" accept="image/*" capture="environment" required></div>
           </div>
         </fieldset>
+        </div>
       </div>
 
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
@@ -752,7 +754,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=40" defer></script>
+<script src="./script.js?v=41" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
