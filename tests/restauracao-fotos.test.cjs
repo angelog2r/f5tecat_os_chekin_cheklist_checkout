@@ -39,7 +39,7 @@ test('restaura 0x0.st como terceira alternativa quando Catbox e Tmpfiles falham'
     return { ok: true, url: 'https://0x0.st/', text: async () => 'https://0x0.st/Ab_12.jpg\n' };
   };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'nome-original.jpg')), 'https://0x0.st/Ab_12.jpg');
-  assert.deepEqual(chamadas, ['https://catbox.moe/user/api.php', 'https://tmpfiles.org/api/v1/upload', 'https://0x0.st']);
+  assert.deepEqual(chamadas, ['https://litterbox.catbox.moe/resources/internals/api.php', 'https://catbox.moe/user/api.php', 'https://tmpfiles.org/api/v1/upload', 'https://0x0.st']);
 });
 
 test('Tmpfiles normaliza http e rota de visualização para link direto HTTPS, sem liberar outros hosts', t => {
@@ -56,11 +56,11 @@ test('retorno de redirecionamento de outro provedor é rejeitado antes de usar o
   const { w } = abrir(t); let n = 0;
   w.fetch = async () => {
     n++;
-    if (n === 1) return { ok: true, url: 'https://evil.test/', text: async () => 'https://files.catbox.moe/teste.jpg' };
+    if (n <= 2) return { ok: true, url: 'https://evil.test/', text: async () => 'https://files.catbox.moe/teste.jpg' };
     return { ok: true, url: 'https://tmpfiles.org/api/v1/upload/', json: async () => ({ data: { url: 'https://tmpfiles.org/1234/foto.jpg' } }) };
   };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), 'https://tmpfiles.org/dl/1234/foto.jpg');
-  assert.equal(n, 2);
+  assert.equal(n, 3);
 });
 
 test('erro de upload identifica falha de cada serviço, sem alegar entrega ou esconder uploads parciais', async t => {
