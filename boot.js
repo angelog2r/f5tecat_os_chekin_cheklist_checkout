@@ -9,6 +9,8 @@
   const status = document.getElementById("bootStatus");
   const skip = document.getElementById("bootSkip");
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const MIN_VISIBLE_MS = 3000, STEP_INTERVAL_MS = 625, READY_HOLD_MS = 500;
+  let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
   let tick = null, exitTimer = null, watchdog = null;
   const messages = [
@@ -57,8 +59,8 @@
     if (displayed === steps.length) {
       clearTimeout(watchdog);
       if (motion?.matches) dismiss();
-      else exitTimer = setTimeout(dismiss, 500);
-    } else if (displayed < completed) tick = setTimeout(advance, 360);
+      else exitTimer = setTimeout(dismiss, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
+    } else if (displayed < completed) tick = setTimeout(advance, STEP_INTERVAL_MS);
   }
 
   function checkpoint(value) {
@@ -68,7 +70,7 @@
     const version = window.F5TEC_CONFIG?.versao;
     if (version) document.getElementById("bootVersion").textContent = `v${version}`;
     if (motion?.matches) advance();
-    else if (!tick) tick = setTimeout(advance, 360);
+    else if (!tick) tick = setTimeout(advance, STEP_INTERVAL_MS);
   }
 
   function fail(message = "Não foi possível concluir a inicialização. Recarregue a página para tentar novamente.") {
@@ -110,6 +112,7 @@
   dialog.addEventListener("close", () => dismiss());
   try {
     dialog.showModal();
+    shownAt = performance.now();
     document.body.classList.add("boot-active");
     observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
     window.addEventListener("error", onResourceError, true);
