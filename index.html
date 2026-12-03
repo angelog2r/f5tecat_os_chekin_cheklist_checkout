@@ -16,10 +16,10 @@
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=34" defer></script>
+  <script src="./config.js?v=35" defer></script>
   <script src="./utils.js?v=33" defer></script>
   <link rel="stylesheet" href="./style.css?v=33">
-  <link rel="stylesheet" href="./boot.css?v=2">
+  <link rel="stylesheet" href="./boot.css?v=3">
 </head>
 <body>
 
@@ -27,21 +27,22 @@
 <dialog id="bootScreen" class="boot-screen" aria-labelledby="bootTitle" aria-describedby="bootDescription">
   <div class="boot-content">
     <img src="./logo-f5tec-abertura.png" class="boot-logo" alt="F5TEC Assistência Técnica" width="775" height="420" fetchpriority="high">
-    <h2 id="bootTitle" class="boot-title">Bem-vindo à F5TEC.</h2>
+    <h2 id="bootTitle" class="boot-title">Bem-vindo</h2>
     <p id="bootDescription" class="boot-description">Cuidado em cada etapa do seu atendimento.</p>
     <div class="boot-loading">
+      <span class="boot-spinner" aria-hidden="true"></span>
       <progress id="bootProgress" class="boot-progress" max="4" value="0" aria-label="Etapas concluídas da inicialização"></progress>
       <p id="bootStatus" class="boot-status" role="status">Preparando seu ambiente de trabalho…</p>
     </div>
     <p id="bootError" class="boot-error" role="alert" hidden></p>
     <div class="boot-actions">
       <button id="bootRetry" class="boot-retry" type="button" hidden>Recarregar sistema</button>
-      <button id="bootSkip" class="boot-skip" type="button" autofocus>Pular abertura <span aria-hidden="true">→</span></button>
+      <button id="bootDismiss" class="boot-dismiss" type="button" hidden>Ver página do sistema</button>
     </div>
   </div>
   <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5TEC OS</span></p>
 </dialog>
-<script src="./boot.js?v=3"></script>
+<script src="./boot.js?v=4"></script>
 
 
 
@@ -340,7 +341,7 @@
       </div>
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
         <div id="informacoesAgendamentoColeta">
-          <h3>Agendamento da Coleta</h3>
+          <h3>Agendamento de entrada — coleta/busca</h3>
           <div class="laudo-tecnico">
             <strong>Cliente:</strong> <span id="clienteAgendamento">—</span><br>
             <strong>Telefone:</strong> <span id="telefoneAgendamento">—</span><br>
@@ -444,15 +445,7 @@
           <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
           <textarea id="preOrcamentoObs" rows="2">PRIORIDADE: </textarea>
         </div>
-        <fieldset class="field" id="statusReparoField" style="margin-top:16px;">
-          <legend>Resultado do Diagnóstico *</legend>
-          <div class="radio-group">
-            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado"> Aprovado</label>
-            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado"> Reprovado (ajustar orçamento)</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Cancelamento"> Cancelamento</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente"> Pendente</label>
-          </div>
-        </fieldset>
+
       </div>
     </section>
 <!-- #endregion [BLOCO 03: TRIAGEM, TERMOS E ABA 2 (DIAGNÓSTICO)] - FIM -->
@@ -580,15 +573,29 @@
         <button type="button" id="btnComprovanteReprovado" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar comprovante de cancelamento</span></button>
       </div>
 
-      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
-        <button type="button" class="btn-action" id="btnAprovarFinanceiro" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
-        <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
-      </div>
       <div id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
         <strong>1. Laudo técnico e pré-orçamento da aba 2</strong>
         <p>Envie após concluir o checklist de diagnóstico. O pré-orçamento é uma estimativa, diferente do orçamento final.</p>
         <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo e pré-orçamento</span></button>
-        <small class="field-note">2. Depois de registrar os itens escolhidos pelo cliente e o pagamento, use o botão WhatsApp principal no fim da aba para enviar o orçamento final.</small>
+        <small class="field-note">Depois do envio da estimativa, registre abaixo a resposta do cliente antes de enviar o orçamento final.</small>
+      </div>
+        <fieldset class="field" id="statusReparoField" style="margin-top:16px;">
+          <legend>2. Confirmação do cliente sobre a pré-OS *</legend>
+          <div class="radio-group">
+            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado"> Aprovado</label>
+            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado"> Reprovado (ajustar orçamento)</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Cancelamento"> Cancelamento</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente"> Pendente</label>
+          </div>
+        </fieldset>
+      <div class="surface-box" id="areaEnviarOrcamentoFinal" style="margin-top:16px;">
+        <h3>3. Orçamento final</h3>
+        <p>Confira os itens escolhidos e a forma de pagamento e envie os valores finais para aprovação do cliente.</p>
+        <button type="button" class="btn-whatsapp" id="btnEnviarOrcamentoFinal">Enviar orçamento final ao cliente</button>
+      </div>
+      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
+        <button type="button" class="btn-action" id="btnAprovarFinanceiro" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
+        <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
       </div>
     </section>
 <!-- #endregion [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - FIM -->
@@ -597,7 +604,7 @@
 <!-- #region [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - INÍCIO -->
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout" tabindex="0">
-      <h2>4. Checkout de Saída</h2>
+      <h2>4. Checkout e Encerramento</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
         <span id="statusOSCheckout" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
@@ -609,7 +616,7 @@
       </div>
 
       <div class="laudo-tecnico" id="laudoCheckoutNormal">
-        <strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.
+        <strong>Laudo de encerramento:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.
       </div>
 
       <div class="field" id="campoServicosRealizados">
@@ -636,8 +643,8 @@
       </div>
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
-        <small class="field-note" style="color:var(--alert-success-text);">Checklist completo! Envie o Laudo e o pagamento ao cliente antes de agendar a entrega.</small>
-        <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo de saída e pagamento</span></button>
+        <small class="field-note" style="color:var(--alert-success-text);">Confira o laudo de encerramento e o pagamento com o cliente para combinar a devolução. O botão final também gera o laudo.</small>
+        <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo de encerramento e pagamento</span></button>
       </div>
 
       <div class="field" style="margin-top:16px;">
@@ -667,7 +674,7 @@
           <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
         </div>
-        <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação do agendamento</span></button>
+        <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar agendamento de saída — entrega/devolução</span></button>
       </div>
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
@@ -754,7 +761,7 @@
   </div>
 </footer>
 
-<script src="./script.js?v=34" defer></script>
+<script src="./script.js?v=35" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

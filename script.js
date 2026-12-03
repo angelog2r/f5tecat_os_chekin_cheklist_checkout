@@ -34,7 +34,7 @@ const obterResumoTermos = () => {
 function obterTermosCompletos() {
   const box = document.querySelector(".terms-box");
   if (!box) return "";
-  return box.innerText.trim();
+  return (box.innerText || box.textContent || "").trim();
 }
 function primeiroNomeCliente() {
   const nomeCompleto = nomeCompletoCliente();
@@ -232,8 +232,8 @@ function atualizarStatusReparo() {
   const cancelamento = s === "Cancelamento";
   document.getElementById("avisoCheckoutReprovado").classList.toggle("hidden", !cancelamento);
   document.getElementById("laudoCheckoutNormal").innerHTML = cancelamento
-    ? "<strong>Laudo de Entrega:</strong> Aparelho devolvido sem reparo. Confira o estado de saída e o checklist antes de fechar a OS."
-    : "<strong>Laudo de Entrega:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.";
+    ? "<strong>Laudo de encerramento:</strong> Aparelho devolvido sem reparo. Confira o estado de saída e o checklist antes de fechar a OS."
+    : "<strong>Laudo de encerramento:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.";
   if (modoAtual === "tecnico") {
     const precosOk = itensSemPreco().length === 0;
     document.getElementById("btnModoOS").disabled = !precosOk || !preOrcamentoEnviado;
@@ -386,7 +386,7 @@ async function enviarConfirmacaoColeta() {
   const wpp = getWhatsappCliente();
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente.", "Sem WhatsApp"); return; }
   if (["Em Diagnóstico", "Agendamento"].includes(statusOSAtual)) atualizarStatusOS("Agendamento");
-  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento("Agendamento")}\n\n*Agendamento da coleta*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
+  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento("Agendamento")}\n\n*Agendamento de entrada — coleta/busca*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
 }
 
@@ -399,7 +399,7 @@ async function enviarConfirmacaoAgendamento() {
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
   atualizarStatusOS("Agendamento de Entrega");
   const dataFmt = formatarDataHoraLocal(dataHora);
-  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando para confirmar o agendamento da entrega do seu *${modeloAparelho()}*.\n\n`;
+  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando para confirmar o agendamento de saída (entrega/devolução) do seu *${modeloAparelho()}*.\n\n`;
   msg += `${secaoStatusAtendimento("Agendamento de Entrega")}\n\n*Modalidade:* ${tipo}\n*Data e horário:* ${dataFmt}\n`;
   if (tipo === "Tele-busca e Entrega") msg += `*Endereço:* ${document.getElementById("enderecoEntregaFinal").value.trim() || "—"}\n`;
   msg += `\n*Comodato:* ${resumoDisponibilidadeComodato()}\n`;
@@ -886,9 +886,9 @@ function atualizarEstadoEnvio() {
     atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao();
     const fotosOk = ["fotoSaida1", "fotoSaida2", "fotoSaida7"].every(id => document.getElementById(id).files.length > 0 || obterFotoSalva("checkout", id) != null);
     const bancadaOk = itensHardware.every((_, i) => document.querySelector(`input[name="out_${i}"]:checked`)), chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkPg = document.getElementById("chkPagamentoRecebido")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = !document.getElementById("areaComodatoDevolucao")?.classList.contains("hidden"), chkComOk = !precisaComodato || chkCom?.checked;
-    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && laudoSaidaEnviado;
+    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = fotosOk && bancadaOk && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = !laudoSaidaEnviado ? "Envie o Laudo de Saída ao Cliente" : pronto ? "Finalizar OS e Enviar Checkout ao Cliente" : "Verificar Checklist de Saída"; return pronto;
+    txt.textContent = pronto ? "Finalizar OS e enviar Laudo de encerramento" : "Verificar Checklist de Saída"; return pronto;
   }
   if (modoAtual === "historico") { btn.classList.add("awaiting-completion"); btn.disabled = true; btn.setAttribute("aria-disabled", "true"); txt.textContent = "Histórico de Ordens"; return false; }
   return false;
@@ -947,6 +947,7 @@ const blocoOS = document.getElementById("blocoOS"); if (blocoOS) blocoOS.addEven
 document.querySelectorAll(".mode-btn[data-modo]").forEach(btn => {
   btn.addEventListener("click", () => alternarModo(btn.getAttribute("data-modo")));
 });
+document.getElementById("btnEnviarOrcamentoFinal")?.addEventListener("click", () => executarAcao(() => enviarWhatsApp()));
 document.getElementById("btnCancelarPDF")?.addEventListener("click", fecharEditorPDF);
 document.getElementById("btnSalvarPDF")?.addEventListener("click", () => executarAcao(aplicarEdicaoPDF));
 document.querySelectorAll('input[name="confirmacaoAgendamento"]').forEach(el => el.addEventListener("change", atualizarCamposAgendamento));
@@ -1093,6 +1094,7 @@ function obterFotoSalva(etapa, inputId) {
   const os = getHistorico().find(item => item.numero === osSessaoNumero);
   const fotos = os?.fotos?.[etapa] || [], indiceSalvo = os?.fotos?.indices?.[etapa]?.[inputId];
   if (Number.isInteger(indiceSalvo)) return fotos[indiceSalvo] || null;
+  if (os?.fotos?.indices?.[etapa] && Object.keys(os.fotos.indices[etapa]).length) return null;
   if (inputId.startsWith("comodato")) return null;
   const idsBase = etapa === "checkin" ? fotosEntradaIds : fotosSaidaCapturaIds;
   const indiceBase = idsBase.indexOf(inputId);
@@ -1105,13 +1107,13 @@ function arquivoDeFotoSalva(dataUrl, inputId) {
   for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
   return new File([bytes], `${inputId}.jpg`, { type: partes[1] });
 }
-function obterFotosEtapaAtual() {
-  const etapa = modoAtual === "tecnico" ? "checkin" : "checkout";
-  const os = getHistorico().find(item => item.numero === osSessaoNumero);
-  const salvas = os?.fotos?.[etapa] || [];
-  const arquivos = salvas.map((foto, indice) => arquivoDeFotoSalva(foto, `foto-${etapa}-${indice + 1}`)).filter(Boolean);
-  if (arquivos.length) return arquivos;
-  return idsFotosOS(etapa).map(id => document.getElementById(id)?.files?.[0]).filter(Boolean);
+function obterFotosEtapaAtual(etapa = modoAtual === "tecnico" ? "checkin" : "checkout") {
+  // Um anexo novo substitui apenas sua posição, não todas as fotos salvas.
+  return idsFotosOS(etapa).map(id => {
+    const atual = document.getElementById(id)?.files?.[0];
+    if (atual) return arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual;
+    return arquivoDeFotoSalva(obterFotoSalva(etapa, id), id);
+  }).filter(Boolean);
 }
 /* #endregion */
 
@@ -1188,7 +1190,7 @@ function comprimirImagem(file, maxDim = 1600, q = 0.82) {
     } catch { resolve(file); }
   });
 }
-function mostrarFotosParaDownload(arquivos, waUrl) {
+function mostrarFotosParaDownload(arquivos, waUrl, texto = "") {
   let resolver, compartilhamentoIniciado = false;
   const resultado = new Promise(resolve => { resolver = resolve; });
   const focoAnterior = document.activeElement;
@@ -1197,8 +1199,8 @@ function mostrarFotosParaDownload(arquivos, waUrl) {
   dlg.setAttribute("aria-labelledby", "tituloFotosDl");
   const urls = [];
   const form = document.createElement("form"); form.method = "dialog";
-  const titulo = document.createElement("h2"); titulo.id = "tituloFotosDl"; titulo.textContent = "Fotos prontas";
-  const desc = document.createElement("p"); desc.style.cssText = "font-size:0.88rem;color:#d1d5db;"; desc.textContent = "Baixe as fotos abaixo e anexe manualmente no WhatsApp.";
+  const titulo = document.createElement("h2"); titulo.id = "tituloFotosDl"; titulo.textContent = "Laudo e fotos prontos";
+  const desc = document.createElement("p"); desc.style.cssText = "font-size:0.88rem;color:#d1d5db;"; desc.textContent = "Baixe as fotos e anexe manualmente no WhatsApp. O laudo vai no texto da conversa e também pode ser baixado completo. O sistema não confirma a entrega ao destinatário.";
   const lista = document.createElement("div"); lista.style.cssText = "max-height:50vh;overflow-y:auto;display:grid;gap:12px;margin-bottom:12px;";
   arquivos.forEach((f, i) => {
     const u = URL.createObjectURL(f); urls.push(u);
@@ -1208,6 +1210,10 @@ function mostrarFotosParaDownload(arquivos, waUrl) {
     dl.style.cssText = "display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;";
     wrap.append(img, dl); lista.appendChild(wrap);
   });
+  if (texto) {
+    const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" })); urls.push(url);
+    const laudo = document.createElement("a"); laudo.href = url; laudo.download = "f5tec-laudo.txt"; laudo.textContent = "Baixar laudo completo (.txt)"; lista.prepend(laudo);
+  }
   const waLink = document.createElement("a"); waLink.href = waUrl; waLink.className = "btn-whatsapp"; waLink.target = "_blank"; waLink.rel = "noopener noreferrer";
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNS, "svg"); svg.setAttribute("viewBox", "0 0 16 16"); svg.setAttribute("aria-hidden", "true");
@@ -1231,14 +1237,14 @@ function mostrarFotosParaDownload(arquivos, waUrl) {
 async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsApp = null) {
   const waUrl = `https://wa.me/${numero}?text=${encodeURIComponent(textoBase)}`;
   if (!arquivos.length) return abrirWhatsApp(waUrl, janelaWhatsApp, true);
-  const comps = []; for (const f of arquivos) comps.push(await comprimirImagem(f));
-  if (navigator.share) {
+  const comps = []; for (const f of arquivos) comps.push(f.type === "image/jpeg" && f.size <= 512 * 1024 ? f : await comprimirImagem(f));
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: comps }))) {
     try { await navigator.share({ files: comps, text: textoBase }); if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return true; }
     catch (e) { if (e?.name === "AbortError") { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return false; } }
   }
   // Não publica fotos de clientes em hospedagens públicas como fallback.
   if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close();
-  return mostrarFotosParaDownload(comps, waUrl);
+  return mostrarFotosParaDownload(comps, waUrl, textoBase);
 }
 /* #endregion */
 
@@ -1280,10 +1286,15 @@ function marcarPreOrcamentoEnviado(numero) {
   atualizarVisibilidadeReenvioPreOrcamento();
 }
 function gerarNumeroOS() { return proximoNumeroOS(getHistorico(), new Date().getFullYear()); }
+const cacheFotosProcessadas = new WeakMap(), cacheFotosBase64 = new WeakMap();
 async function converterFotoBase64(inputId) {
   const input = document.getElementById(inputId); if (!input || !input.files || !input.files[0]) return null;
-  return new Promise((resolve, reject) => {
-    const file = input.files[0]; const reader = new FileReader();
+  const file = input.files[0];
+  if (cacheFotosProcessadas.has(file)) return cacheFotosProcessadas.get(file);
+  const nome = input.labels?.[0]?.textContent.trim() || inputId;
+  const orientacao = `Selecione novamente "${nome}" em JPEG, PNG ou WebP (exporte HEIC/HEIF para JPEG se necessário).`;
+  const processamento = new Promise((resolve, reject) => {
+    const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
@@ -1294,15 +1305,24 @@ async function converterFotoBase64(inputId) {
           resolve(canvas.toDataURL("image/jpeg", 0.6));
         } catch (error) { reject(error); }
       };
-      img.onerror = () => reject(new Error(`Não foi possível carregar a foto ${inputId}.`));
+      img.onerror = () => reject(new Error(`Não foi possível decodificar a imagem. ${orientacao}`));
       img.src = e.target.result;
     };
-    reader.onerror = () => reject(new Error(`Não foi possível ler a foto ${inputId}.`));
+    reader.onerror = () => reject(new Error(`Não foi possível ler o arquivo. ${orientacao}`));
+    reader.onabort = () => reject(new Error(`A leitura da foto foi interrompida. ${orientacao}`));
     reader.readAsDataURL(file);
   });
+  cacheFotosProcessadas.set(file, processamento);
+  try { const base64 = await processamento; cacheFotosBase64.set(file, base64); return base64; }
+  catch (erro) { cacheFotosProcessadas.delete(file); throw erro; }
 }
 async function capturarFotosEtapa(ids, anteriores = [], indicesAnteriores = {}) {
   const fotos = [...anteriores], indices = { ...indicesAnteriores };
+  // Históricos legados não têm mapa; estabeleça as posições antes de substituir
+  // uma foto, para que as demais continuem disponíveis após o salvamento.
+  if (!Object.keys(indices).length && anteriores.length) {
+    ids.filter(id => !id.startsWith("comodato")).forEach((id, i) => { if (i < anteriores.length) indices[id] = i; });
+  }
   for (const id of ids) {
     const base64 = await converterFotoBase64(id);
     if (base64) {
@@ -1323,7 +1343,11 @@ async function capturarFotosOS(anteriores = {}) {
   const comComodato = radioValor("comodato").startsWith("Sim") && radioValor("disponibilidadeComodato") === "Sim";
   const idsCheckin = [...fotosEntradaIds, ...(comComodato ? fotosComodatoEntradaIds : [])];
   const idsCheckout = [...fotosSaidaCapturaIds, ...(comComodato ? fotosComodatoSaidaIds : [])];
-  const checkin = await capturarFotosEtapa(idsCheckin, anteriores.checkin || [], anteriores.indices?.checkin || {});
+  // Na saída, fotos de entrada já persistidas não dependem mais dos arquivos
+  // temporários selecionados na câmera durante a etapa anterior.
+  const checkin = modoAtual === "checkout" && anteriores.checkin?.length
+    ? { fotos: anteriores.checkin, indices: anteriores.indices?.checkin || {} }
+    : await capturarFotosEtapa(idsCheckin, anteriores.checkin || [], anteriores.indices?.checkin || {});
   const checkout = await capturarFotosEtapa(idsCheckout, anteriores.checkout || [], anteriores.indices?.checkout || {});
   return {
     checkin: checkin.fotos,
@@ -1377,11 +1401,11 @@ async function salvarOS(status) {
 }
 function renderizarFiltroStatus() {
   const cont = document.getElementById("filtroStatus"); cont.replaceChildren();
-  ["Todos", ...STATUS_OS.map(s => s.key)].forEach(op => { const b = document.createElement("button"); b.type = "button"; b.className = "filtro-btn" + (filtroHistoricoAtual === op ? " active" : ""); b.textContent = op; b.setAttribute("aria-pressed", String(filtroHistoricoAtual === op)); b.onclick = () => { filtroHistoricoAtual = op; renderizarHistorico(); }; cont.appendChild(b); });
+  ["Todos", ...STATUS_OS.map(s => s.key)].forEach(op => { const b = document.createElement("button"); b.type = "button"; b.className = "filtro-btn" + (filtroHistoricoAtual === op ? " active" : ""); b.textContent = rotuloStatusOS(op); b.setAttribute("aria-pressed", String(filtroHistoricoAtual === op)); b.onclick = () => { filtroHistoricoAtual = op; renderizarHistorico(); }; cont.appendChild(b); });
 }
 function sincronizarStatusEtapas(status) {
   if (STATUS_OS.some(item => item.key === status)) statusOSAtual = status;
-  document.querySelectorAll(".status-workflow-value").forEach(element => { element.textContent = statusOSAtual; });
+  document.querySelectorAll(".status-workflow-value").forEach(element => { element.textContent = rotuloStatusOS(statusOSAtual); });
 }
 function configurarStatusWorkflow() {
   sincronizarStatusEtapas(statusOSAtual);
@@ -1414,7 +1438,7 @@ function criarCardOS(os) {
   const nb = document.createElement("div");
   const numEl = document.createElement("div"); numEl.className = "os-card-numero"; numEl.textContent = `OS ${os.numero || "—"}`;
   const dataEl = document.createElement("div"); dataEl.className = "os-card-data"; dataEl.textContent = `Criada em ${fmtData(os.criadoEm)}`; nb.append(numEl, dataEl);
-  const st = STATUS_OS.find(s => s.key === os.status) || STATUS_OS[0], badge = document.createElement("span"); badge.className = `os-status-badge status-${st.badge}`; badge.textContent = os.status || st.key;
+  const st = STATUS_OS.find(s => s.key === os.status) || STATUS_OS[0], badge = document.createElement("span"); badge.className = `os-status-badge status-${st.badge}`; badge.textContent = rotuloStatusOS(os.status || st.key);
   header.append(nb, badge); card.appendChild(header);
   const body = document.createElement("div"); body.className = "os-card-body"; const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
   const nomeEl = document.createElement("strong"); nomeEl.textContent = c.nome || "—"; body.appendChild(nomeEl); body.appendChild(document.createElement("br")); body.appendChild(document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`)); body.appendChild(document.createElement("br"));
@@ -1427,7 +1451,7 @@ function criarCardOS(os) {
   addLinha("CPF", c.cpf || "—"); addLinha("Telefone", c.telefone || "—"); addLinha("Defeito", a.defeito || "—"); addLinha("Diagnóstico", `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`); addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
   if (co.solicitado) addLinha("Comodato", `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`);
   detBtn.onclick = () => { const aberto = det.classList.toggle("aberto"); detBtn.setAttribute("aria-expanded", String(aberto)); detBtn.textContent = aberto ? "▲ Ocultar" : "▼ Ver detalhes"; }; card.append(detBtn, det);
-  const sel = document.createElement("select"); sel.className = "status-select"; sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`); STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = s.key; if (s.key === os.status) o.selected = true; sel.appendChild(o); }); sel.onchange = () => executarAcao(() => alterarStatusOS(os.numero, sel.value)); card.appendChild(sel);
+  const sel = document.createElement("select"); sel.className = "status-select"; sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`); STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = rotuloStatusOS(s.key); if (s.key === os.status) o.selected = true; sel.appendChild(o); }); sel.onchange = () => executarAcao(() => alterarStatusOS(os.numero, sel.value)); card.appendChild(sel);
   const actions = document.createElement("div"); actions.className = "os-card-actions";
   const be = document.createElement("button"); be.type = "button"; be.className = "btn-os-edit"; be.textContent = "✏️ Editar"; be.onclick = () => carregarOSNoFormulario(os.numero); actions.appendChild(be);
   const bp = document.createElement("button"); bp.type = "button"; bp.className = "btn-os-pdf"; bp.textContent = "📄 PDF"; bp.disabled = os.status !== "Concluído"; bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF"; bp.onclick = () => abrirMenuPDF(os.numero); actions.appendChild(bp);
@@ -1438,8 +1462,8 @@ function obterCpfCliente() { const formCpf = document.getElementById("cpf").valu
 function saudacaoTecnico() { return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\nAqui é da F5TEC. Seu *${modeloAparelho()}* chegou à nossa bancada. Já concluímos o checklist completo de entrada e já temos o Laudo de Diagnóstico Técnico do seu aparelho.\nVeja o que encontramos:`; }
 function saudacaoOrcamento() { return `Oi, ${primeiroNomeCliente()}! 👋\n\nO orçamento final do seu *${modeloAparelho()}* está pronto! ✅\nEle foi preparado com base nos itens escolhidos por você e na forma de pagamento combinada.\nConfira os detalhes abaixo:`; }
 function saudacaoLaudoSaida() {
-  if (radioValor("statusReparo") === "Cancelamento") return `Oi, ${primeiroNomeCliente()}!\n\nO atendimento do seu *${modeloAparelho()}* foi cancelado. O aparelho será devolvido sem reparo.\n\nFinalizamos o checklist de saída. Segue o Laudo Técnico abaixo:`;
-  return `Oi, ${primeiroNomeCliente()}!\n\nBoas notícias: seu *${modeloAparelho()}* está pronto!\n\nFinalizamos o checklist de saída. Segue o Laudo Técnico abaixo:`;
+  if (radioValor("statusReparo") === "Cancelamento") return `Oi, ${primeiroNomeCliente()}!\n\nO atendimento do seu *${modeloAparelho()}* foi cancelado. O aparelho será devolvido sem reparo.\n\nFinalizamos o checklist de saída. Segue o Laudo de encerramento abaixo:`;
+  return `Oi, ${primeiroNomeCliente()}!\n\nBoas notícias: seu *${modeloAparelho()}* está pronto!\n\nFinalizamos o checklist de saída. Segue o Laudo de encerramento abaixo:`;
 }
 function saudacaoCheckoutFinal() {
   return radioValor("statusReparo") === "Cancelamento"
@@ -1450,7 +1474,8 @@ function saudacaoCheckoutFinal() {
 
 /* #region [BLOCO 13: MENSAGENS WHATSAPP E LAUDOS] - INÍCIO */
 function secaoCliente() { return `*1. CLIENTE* 👤\n- Nome: *${nomeCompletoCliente() || "—"}*\n- CPF: *${obterCpfCliente()}*\n- Telefone: *${document.getElementById("telefone").value || "—"}*${document.getElementById("telefoneAdicional").value ? `\n- Tel. adicional: *${document.getElementById("telefoneAdicional").value}*` : ""}`; }
-function secaoStatusAtendimento(status = statusOSAtual) { return `*STATUS DO ATENDIMENTO: ${status}*`; }
+function rotuloStatusOS(status) { return STATUS_OS.find(item => item.key === status)?.label || status; }
+function secaoStatusAtendimento(status = statusOSAtual) { return `*STATUS DO ATENDIMENTO: ${rotuloStatusOS(status)}*`; }
 function secaoAparelho() {
   const acc = document.getElementById("possuiAcessorios").value, accessories = acc === "Sim" && document.getElementById("acessorios").value ? " - " + document.getElementById("acessorios").value : "", observation = document.getElementById("observacao").value;
   return `*2. APARELHO* 📱\n- Modelo: *${document.getElementById("marca").value} ${document.getElementById("modelo").value} (${document.getElementById("cor").value})*\n- Tipo: *${document.getElementById("tipo").value}*\n- Acessórios: *${acc}*${accessories}\n- Defeito: *${document.getElementById("defeito").value || "—"}*${observation ? `\n- Obs.: *${observation}*` : ""}`;
@@ -1458,7 +1483,7 @@ function secaoAparelho() {
 function secaoTriagem() { return "*3. CHECKLIST DE CHECK-IN* 📝\n" + itensTriagem.map(i => `- ${i.label} *${radioValor(i.id)}*`).join("\n"); }
 function secaoColetaCliente() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
-  const linhas = ["*4. AGENDAMENTO DA COLETA* 📍", `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*`];
+  const linhas = ["*4. AGENDAMENTO DE ENTRADA — COLETA/BUSCA* 📍", `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*`];
   const referencia = document.getElementById("pontoReferencia").value.trim(), dataHora = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim());
   if (referencia) linhas.push(`- Referência: *${referencia}*`); linhas.push(`- Preferência de coleta do aparelho: *${dataHora || "—"}*`); return linhas.join("\n");
 }
@@ -1485,7 +1510,7 @@ function secaoPreOrcamento(registros = registrosOS) {
 }
 function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre", opcoes = {}) {
   const d = gerarRelatorioDiagnostico(prefixo), marca = document.getElementById("marca").value.trim(), modelo = document.getElementById("modelo").value.trim(), cor = document.getElementById("cor").value.trim(), defeito = document.getElementById("defeito").value.trim(), arrumar = Object.prototype.hasOwnProperty.call(opcoes, "solucaoRecomendada") ? opcoes.solucaoRecomendada : obterSolucaoRecomendada(), registros = opcoes.registros || registrosOS, total = d.ok.length + d.defeitos.length + d.naoTestados.length;
-  let r = tipo === "saida" ? "*Laudo Técnico de Entrega*" : "*Laudo Técnico de Diagnóstico*"; r += "\n─────────────────────────────\n\n";
+  let r = tipo === "saida" ? "*Laudo de encerramento*" : "*Laudo Técnico de Diagnóstico*"; r += "\n─────────────────────────────\n\n";
   r += `*Aparelho:* *${marca} ${modelo}${cor ? ` (${cor})` : ""}*\n*OS / Protocolo:* *${numeroOS || "—"}*\n*Reclamação:* *${defeito || "—"}*\n\nApós abertura técnica e testes de bancada, identificamos o seguinte quadro no seu aparelho:\n\n`;
   if (tipo === "saida") {
     r += "*SERVIÇOS REALIZADOS*\n";
@@ -1511,7 +1536,7 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre", opcoes = 
 function secaoAgendamento() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
   const conf = radioValor("confirmacaoAgendamento"), novo = document.getElementById("dataHoraColetaTecnico").value.trim();
-  let r = "*AGENDAMENTO DA COLETA*\n"; r += `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*\n`;
+  let r = "*AGENDAMENTO DE ENTRADA — COLETA/BUSCA*\n"; r += `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*\n`;
   if (document.getElementById("pontoReferencia").value) r += `- Referência: *${document.getElementById("pontoReferencia").value}*\n`;
   r += `- Preferência informada: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n- Confirmação: *${conf}*`;
   if (conf === "Não" && novo) { r += `\n\n*NOVA DATA PROPOSTA PELA ASSISTÊNCIA:* *${formatarDataHoraLocal(novo)}*`; r += `\nConfirmação do cliente: *${radioValor("clienteConfirmouAgendamento")}*`; } return r;
@@ -1564,7 +1589,7 @@ function gerarMensagemOrcamento(numeroOS) {
   const partes = [
     saudacaoOrcamento(),
     secaoStatusAtendimento(),
-    `*ORÇAMENTO FINAL — OS ${numeroOS || "—"}*\n_(Valores e itens escolhidos pelo cliente — este documento não é o laudo técnico de entrega)_`,
+    `*ORÇAMENTO FINAL — OS ${numeroOS || "—"}*\n_(Valores e itens escolhidos pelo cliente — este documento não é o laudo de encerramento)_`,
     secaoCliente(),
     secaoAparelho(),
     secaoSolucaoEscolhida(),
@@ -1581,7 +1606,7 @@ function gerarMensagemLaudoSaida(numeroOS) {
     secaoStatusAtendimento(),
     secaoCliente(),
     secaoAparelho(),
-    "*LAUDO TÉCNICO FINAL DE SAÍDA (CHECK-OUT)*\n_(Verificação técnica final após execução/encerramento)_",
+    "*LAUDO DE ENCERRAMENTO*\n_(Verificação técnica final após execução/encerramento)_",
     secaoLaudoCompleto("out_", "saida", numeroOS),
     "*PAGAMENTO DO ORÇAMENTO FINAL APROVADO*",
     gerarResumoRegistrosOS(),
@@ -1626,11 +1651,11 @@ function gerarMensagemCheckout(numeroOS) {
     secaoSolucaoEscolhida(),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento(),
-    "*LAUDO TÉCNICO FINAL DE ENTREGA (CHECK-OUT)*",
+    "*LAUDO DE ENCERRAMENTO*",
     secaoLaudoCompleto("out_", "saida", numeroOS)
   ];
   const tipo = document.getElementById("tipoEntregaFinal").value;
-  if (tipo) { let e = `*AGENDAMENTO DA ENTREGA*\n- Modalidade: *${tipo}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: *${document.getElementById("enderecoEntregaFinal").value || "—"}*`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`; partes.push(e); }
+  if (tipo) { let e = `*AGENDAMENTO DE SAÍDA — ENTREGA/DEVOLUÇÃO*\n- Modalidade: *${tipo}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: *${document.getElementById("enderecoEntregaFinal").value || "—"}*`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`; partes.push(e); }
   const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
   partes.push("*TERMOS COMPLETOS DE SERVIÇO E GARANTIA*\n\n" + obterTermosCompletos());
   partes.push("Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5TEC");
@@ -1674,7 +1699,7 @@ async function enviarComprovanteReprovadoWhatsApp() {
   }
 }
 async function enviarLaudoSaidaAntecipado() {
-  if (laudoSaidaEnviado) { await mostrarAlerta("O Laudo de saída já foi enviado ao cliente.", "Já enviado"); return; }
+  if (laudoSaidaEnviado) { await mostrarAlerta("O Laudo de encerramento já foi enviado ao cliente.", "Já enviado"); return; }
   if (!checklistSaidaCompleto()) { await mostrarAlerta("Preencha todas as fotos de saída e o checklist do aparelho antes de enviar.", "Checklist incompleto"); return; }
   if (!obterServicosRealizados()) { await mostrarAlerta("Registre os serviços realmente realizados pela assistência antes de enviar o Laudo.", "Serviços realizados"); document.getElementById("servicosRealizados").focus(); return; }
   const wpp = getWhatsappCliente(); if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
@@ -1682,13 +1707,13 @@ async function enviarLaudoSaidaAntecipado() {
   try {
     const status = osSessaoNumero ? (getHistorico().find(o => o.numero === osSessaoNumero)?.status || "Em Manutenção") : "Em Manutenção";
     const numero = await salvarOS(status), msg = gerarMensagemLaudoSaida(numero);
-    const enviado = await enviarMensagemComFotos(wpp, msg, obterFotosEtapaAtual(), waWin);
+    const enviado = await enviarMensagemComFotos(wpp, msg, obterFotosEtapaAtual("checkout"), waWin);
     if (!enviado) { await mostrarAlerta("O compartilhamento foi cancelado. O laudo continua pendente de envio.", "Envio cancelado"); return; }
     laudoSaidaEnviado = true;
     const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
     if (idx >= 0) { h[idx].checkout = { ...(h[idx].checkout || {}), laudoSaidaEnviado: true }; setHistorico(h); }
     atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarEstadoEnvio();
-    await mostrarAlerta(radioValor("statusReparo") === "Cancelamento" ? "Laudo de saída preparado para envio ao cliente." : "Laudo de manutenção e resumo do pagamento preparados para envio. Aguarde a resposta do cliente com a forma de recebimento.", "WhatsApp aberto");
+    await mostrarAlerta(radioValor("statusReparo") === "Cancelamento" ? "Laudo de encerramento preparado para envio ao cliente." : "Laudo de encerramento e resumo do pagamento preparados para envio. Aguarde a resposta do cliente com a forma de recebimento.", "WhatsApp aberto");
   } catch (e) {
     if (waWin && !waWin.closed) waWin.close();
     console.error(e); await mostrarAlerta("Erro ao enviar: " + e.message, "Erro");
@@ -1870,11 +1895,13 @@ async function enviarWhatsApp(event) {
       abrirWhatsApp(url, waWin, true);
     } 
     else if (modoAtual === "checkout") { 
-      const numero = await salvarOS("Em Manutenção");
+      const statusAnterior = statusOSAtual;
+      const numero = await salvarOS(statusAnterior);
       const msg = gerarMensagemCheckout(numero); 
       const fotos = obterFotosEtapaAtual(); 
       const enviado = await enviarMensagemComFotos(numeroDestino, msg, fotos, waWin);
       if (!enviado) { await mostrarAlerta("O compartilhamento foi cancelado. O checkout continua pendente de envio.", "Envio cancelado"); return; }
+      laudoSaidaEnviado = true;
       await salvarOS("Concluído");
     }
   } catch (e) { 

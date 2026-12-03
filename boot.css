@@ -74,7 +74,7 @@ dialog.boot-screen {
   white-space: normal;
 }
 .boot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
-.boot-screen .boot-skip, .boot-screen .boot-retry {
+.boot-screen .boot-dismiss, .boot-screen .boot-retry {
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid #525252;
@@ -87,8 +87,7 @@ dialog.boot-screen {
   cursor: pointer;
   transition: border-color 200ms ease, background-color 200ms ease;
 }
-.boot-skip span { margin-left: 10px; }
-.boot-screen .boot-skip:hover, .boot-screen .boot-retry:hover { border-color: #d4d4d4; background: #141414; }
+.boot-screen .boot-dismiss:hover, .boot-screen .boot-retry:hover { border-color: #d4d4d4; background: #141414; }
 .boot-screen .boot-retry { background: #f5f5f5; border-color: #f5f5f5; color: #171717; }
 .boot-screen .boot-retry:hover { background: #d4d4d4; color: #171717; }
 .boot-screen :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 5px; }
@@ -127,7 +126,7 @@ dialog.boot-screen {
 }
 @media (prefers-reduced-motion: reduce) {
   .boot-content { animation: none; }
-  .boot-screen .boot-skip, .boot-screen .boot-retry { transition: none; }
+  .boot-screen .boot-dismiss, .boot-screen .boot-retry { transition: none; }
   .boot-progress::-webkit-progress-value { transition: none; }
 }
 @media (forced-colors: active) {
@@ -135,8 +134,24 @@ dialog.boot-screen {
   .boot-screen h2.boot-title, .boot-screen .boot-description,
   .boot-screen .boot-status, .boot-screen .boot-footer { color: CanvasText; }
   .boot-progress { background: Canvas; color: Highlight; }
-  .boot-screen .boot-skip, .boot-screen .boot-retry { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+  .boot-screen .boot-dismiss, .boot-screen .boot-retry { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
   .boot-screen .boot-error { border-color: CanvasText; color: CanvasText; }
   .boot-screen :focus-visible { outline-color: Highlight; }
 }
 @media print { .boot-screen { display: none !important; } }
+
+/* Indicador visual de atividade; o texto de status é a alternativa acessível. */
+.boot-spinner {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 20px;
+  border: 2px solid #3f3f3f;
+  border-top-color: #ededed;
+  border-radius: 50%;
+  animation: boot-spin 900ms linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+.boot-screen[data-state="error"] .boot-spinner { animation: none; border-color: #a3a3a3; }
+@media (prefers-reduced-motion: reduce) { .boot-spinner { animation: none; } }
+@media (forced-colors: active) { .boot-spinner { border-color: GrayText; border-top-color: Highlight; } }
