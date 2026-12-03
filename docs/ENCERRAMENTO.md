@@ -2,8 +2,8 @@
 
 ## Ações por etapa
 
-- **Aba 2:** o atalho laranja “Ajustar valores na aba 3” foi removido. O botão WhatsApp principal valida e prepara diagnóstico, pré-orçamento e links das fotos. Somente após retorno positivo dessa preparação libera e avança para a aba 3.
-- **Aba 3:** resposta do cliente em um seletor (Pendente, Aprovado, Reprovado, Cancelamento), com **um único botão principal contextual**. O reenvio do diagnóstico original fica recolhido em uma opção secundária; não aprova valores.
+- **Aba 2:** o atalho laranja “Ajustar valores na aba 3” foi removido. O botão principal sempre abre o topo da aba 3 para preencher ou revisar valores, inclusive quando os preços já estão preenchidos. Não envia mensagens ou fotos.
+- **Aba 3:** resposta do cliente em um seletor (Pendente, Aprovado, Reprovado, Cancelamento), com **um único botão principal contextual**. O botão visível de diagnóstico envia o laudo, pré-orçamento e fotos; após o primeiro envio passa a oferecer reenvio. É independente do orçamento final e não aprova valores.
 - **Aba 4:** checklist/fotos de saída, serviços efetivamente realizados, agendamento e conferências finais. O botão final gera o laudo de encerramento completo; o laudo antecipado continua opcional, pois serve para combinar a entrega antes do encerramento.
 
 O botão principal da aba 3 executa:
@@ -34,9 +34,9 @@ O responsável escolheu restaurar o compartilhamento público após ser informad
 1. Cada clique em enviar um laudo gera os links sem confirmação adicional. Selecionar fotos, abrir a página ou editar campos não inicia upload. A cadeia histórica Catbox → Tmpfiles → 0x0.st é mantida como alternativa; agora Litterbox é tentado primeiro. Não foi encontrada integração com Telegram/Telegraph no histórico consultado.
 2. O operador deve obter autorização do titular. Imagens podem mostrar IMEI e dados pessoais. Links não têm login nem controle de acesso.
 3. As imagens são normalizadas em JPEG pelo mesmo pipeline usado no salvamento; o arquivo enviado recebe nome genérico, sem nome original do arquivo/cliente/OS.
-4. Litterbox tem timeout de 45 segundos para conexões móveis; cada alternativa histórica tem 15 segundos, sempre com AbortController. Se Litterbox falhar, tenta Catbox, Tmpfiles e depois 0x0.st. O pedido ao Litterbox solicita retenção de 72 horas, não armazenamento permanente. Redirecionamentos normais são aceitos, mas o provedor final da resposta é conferido. Links precisam ser HTTPS, sem credenciais/query/fragmento, em hosts e caminhos conhecidos; links HTTP retornados pelo Tmpfiles são normalizados apenas nesse host.
+4. Litterbox tem timeout de 45 segundos para conexões móveis e uma única repetição em erro HTTP 5xx; cada alternativa histórica tem 15 segundos, sempre com AbortController. Se Litterbox falhar, tenta Catbox, Tmpfiles e depois 0x0.st. O pedido ao Litterbox solicita retenção de 72 horas, não armazenamento permanente. Redirecionamentos normais são aceitos, mas o provedor final da resposta é conferido. Links precisam ser HTTPS, sem credenciais/fragmento e sem query arbitrária, em hosts e caminhos conhecidos; links HTTP retornados pelo Tmpfiles são normalizados apenas nesse host.
 5. O WhatsApp só é aberto quando **todas** as fotos tiverem links válidos. Uma falha não omite silenciosamente a foto nem marca o laudo como preparado.
-6. A fila processa até três fotos em paralelo, preserva a ordem e aguarda as requisições ativas mesmo após falha, antes de liberar novo envio. Fotos idênticas em andamento compartilham uma requisição. Links de imagens idênticas são reutilizados por até 15 minutos, apenas em memória, para evitar uploads repetidos. O cache não garante que o provedor manterá o arquivo disponível.
+6. O processamento local prepara até três fotos em paralelo; os uploads de rede são serializados (um arquivo por vez), preservando a ordem e aguardando as requisições iniciadas antes de liberar novo envio. Fotos idênticas em andamento compartilham uma requisição. Links de imagens idênticas são reutilizados por até 15 minutos, apenas em memória, para evitar uploads repetidos. O cache não garante que o provedor manterá o arquivo disponível.
 7. Não há upload de fotos para o GitHub/repositório. Fotos continuam no histórico local e nos backups como antes. O sistema não garante exclusão, permanência, prazo de retenção ou expiração em serviços externos; cancelar depois de upload parcial ou apagar dados locais não apaga esses arquivos.
 8. Não há fallback silencioso para compartilhamento nativo/manual. Falhas dos provedores identificam HTTP, timeout ou rede/CORS e informam que arquivos parciais podem ter sido hospedados. Uma nova tentativa mantém os arquivos selecionados e reaproveita links recentes que tenham sido gerados com sucesso.
 
@@ -72,4 +72,12 @@ Restaurar os provedores do código antigo não comprova que continuam aceitando 
 
 ## Acesso à edição do pré-orçamento
 
-A aba 3 permite editar preços antes do envio do pré-orçamento, mantendo a proteção visual de acesso técnico. O botão “Preencher valores do pré-orçamento” da aba 2 apenas navega para o topo da aba 3, sem upload ou abertura do WhatsApp. As validações para envio e a aprovação financeira explícita para liberar o checkout continuam obrigatórias. Endereços são normalizados para evitar espaços ou asteriscos aninhados que prejudiquem o negrito no WhatsApp; o aceite usa rótulo normal e resposta em negrito.
+A aba 3 permite editar preços antes do envio do pré-orçamento, mantendo a proteção visual de acesso técnico. O botão “Preencher ou revisar valores do pré-orçamento” da aba 2 apenas navega para o topo da aba 3, sem upload ou abertura do WhatsApp. As validações para envio e a aprovação financeira explícita para liberar o checkout continuam obrigatórias. Endereços são normalizados para evitar espaços ou asteriscos aninhados que prejudiquem o negrito no WhatsApp; o aceite usa rótulo normal e resposta em negrito.
+
+## Padronização dos botões e falhas relatadas em captura
+
+Todos os cinco controles de envio usam `.btn-whatsapp`: verde, fonte de 16px/700, altura mínima 64px, padding 14px/20px e ícone WhatsApp completo de 24×24px. O reenvio deixa de usar `.btn-quick`, eliminando o ícone gigante. A licença MIT do Bootstrap Icons acompanha o build. O rótulo indica a função; navegar, enviar diagnóstico, orçamento final e aprovar continuam ações distintas.
+
+A captura enviada pelo responsável registra Litterbox HTTP 500, Catbox rede/CORS, Tmpfiles sem link válido e 0x0.st timeout. Foram adicionados envio serial, repetição limitada de 5xx do Litterbox, aceitação segura de nomes escapados/acentos/espaços e parâmetro de download do Tmpfiles, além de preservar mensagens de recusa retornadas por sua API. A captura não contém o JSON do Tmpfiles: não se afirma que nomes escapados eram a causa específica, nem que essas mudanças resolvem indisponibilidade externa.
+
+Validação desta rodada: 117 testes; Chromium móvel com clique real na aba 2 já com preços e nas ações da aba 3; estilos calculados iguais para os cinco botões, ícone 24px, sem overflow ou erro JavaScript. Uma simulação HTTP500 → repetição → Catbox indisponível → Tmpfiles com link escapado prepara o laudo e as fotos sem liberar checkout. As respostas externas são simuladas, não uploads reais.

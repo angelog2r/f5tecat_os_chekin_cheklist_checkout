@@ -74,8 +74,8 @@ A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicado
 
 ## Fluxo unificado
 
-- Aba 2 sem o atalho laranja de ajustar valores. O WhatsApp principal envia o diagnóstico e, se o preparo da mensagem for bem-sucedido, avança para a aba 3.
-- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O reenvio do diagnóstico original fica recolhido como opção secundária.
+- Aba 2 sem o atalho laranja de ajustar valores. O botão principal sempre abre o topo da aba 3 para preencher/revisar valores, sem enviar fotos ou mensagens.
+- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O envio/reenvio do diagnóstico com fotos fica visível em botão próprio na aba 3, com o mesmo padrão verde/ícone dos demais envios.
 - O envio do orçamento não aprova automaticamente o serviço. Alterar valores ou pagamento invalida a aprovação, inclusive no histórico.
 - Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
 - Rotinas comuns concentram validação de diagnóstico, envio/reenvio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
@@ -87,7 +87,7 @@ Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENT
 - “Novo Atendimento” fica no topo do conteúdo da primeira aba, dentro de seu painel. Não aparece nem pode reiniciar dados nas abas 2–5. A confirmação de reiniciar o formulário foi preservada; somente a confirmação extra de envio de fotos foi removida.
 - O histórico completo foi consultado após recuperar os commits anteriores ao checkout raso. As versões `ce12a37` e `a6101c2`, entre outras, usavam Catbox, Tmpfiles e 0x0.st, não Telegram/Telegraph.
 - Litterbox foi acrescentado como primeira tentativa, com multipart simples sem preflight, timeout de 45s e validação do domínio de arquivos `litter.catbox.moe`. Os três provedores antigos e a validação do provedor final foram preservados. Respostas HTTP do Tmpfiles, se ocorrerem, são convertidas para links HTTPS diretos somente desse host conhecido.
-- A geração usa até três fotos simultâneas, mantém a ordem e deduplica imagens iguais. Falhas identificam qual provedor retornou erro HTTP, timeout, rede/CORS ou link inválido, sem concluir um envio parcial como se fosse completo.
+- O processamento local prepara até três fotos simultâneas; a rede hospeda um arquivo por vez para evitar rajadas. Mantém a ordem e deduplica imagens iguais. Erros HTTP 5xx do Litterbox recebem uma única repetição; links Tmpfiles com nomes escapados e parâmetro de download são normalizados com validação de origem. Falhas identificam qual provedor retornou erro HTTP, timeout, rede/CORS ou link inválido, sem concluir um envio parcial como se fosse completo.
 - GitHub Pages não executa proxy/backend. Se os três serviços recusarem o navegador por CORS, é necessário um provedor compatível ou backend próprio; não se deve contornar com tokens públicos, `no-cors` ou proxies abertos.
 
 A comparação dos dez primeiros commits e os limites da validação de upload estão em [docs/INVESTIGACAO-FOTOS.md](docs/INVESTIGACAO-FOTOS.md).

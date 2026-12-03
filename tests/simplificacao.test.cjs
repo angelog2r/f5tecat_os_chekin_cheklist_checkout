@@ -233,7 +233,7 @@ test('remover item por botão também invalida aprovação e bloqueia checkout',
   assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 
-test('primeiro envio avança à aba 3 e reenvio usa o mesmo diagnóstico com fotos de entrada', async t => {
+test('aba 2 apenas avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada', async t => {
   const { w, doc } = abrir(t); let envios = 0;
   doc.getElementById('telefone').value = '(51) 99999-0000';
   w.alternarModo('tecnico', true);
@@ -241,7 +241,8 @@ test('primeiro envio avança à aba 3 e reenvio usa o mesmo diagnóstico com fot
   for (const id of ['fotoEntrada1', 'fotoEntrada2']) Object.defineProperty(doc.getElementById(id), 'files', { configurable: true, value: [new w.File(['foto'], id + '.jpg')] });
   w.converterFotoBase64 = async id => ['fotoEntrada1', 'fotoEntrada2'].includes(id) ? b64(id) : null;
   w.enviarMensagemComFotos = async (numero, texto, arquivos) => { envios++; assert.equal(arquivos.length, 2); assert.match(texto, /Laudo Técnico de Diagnóstico/); return true; };
-  await w.enviarWhatsApp(); assert.equal(w.eval('modoAtual'), 'os');
+  await w.enviarWhatsApp(); assert.equal(w.eval('modoAtual'), 'os'); assert.equal(envios, 0);
+  await w.reenviarPreOrcamento(); assert.equal(envios, 1);
   await w.reenviarPreOrcamento(); assert.equal(envios, 2);
   assert.equal(w.getHistorico()[0].preOrcamento.enviado, true);
 });
