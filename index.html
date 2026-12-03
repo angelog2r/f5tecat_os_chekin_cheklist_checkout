@@ -18,7 +18,7 @@
 
   <script src="./config.js?v=41" defer></script>
   <script src="./utils.js?v=37" defer></script>
-  <link rel="stylesheet" href="./style.css?v=36">
+  <link rel="stylesheet" href="./style.css?v=37">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
 <body>
@@ -522,9 +522,12 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <section id="escolhasCliente" class="surface-box" style="margin-top:16px;">
         <h3>Escolhas do cliente após o diagnóstico</h3>
-        <p>Registre a resposta recebida pelo WhatsApp: desmarque abaixo o que o cliente deixou para depois, sem apagar o diagnóstico original. Selecione a forma de pagamento antes de enviar o orçamento final.</p>
-        <label class="checkbox-row"><input type="checkbox" id="clienteAnalisouDiagnostico"><span>Cliente analisou o diagnóstico e informou os itens que deseja realizar.</span></label>
-        <div class="field"><label for="escolhasClienteObs">Prioridades e resposta do cliente</label><textarea id="escolhasClienteObs" rows="2" placeholder="Ex.: autorizou tela e mão de obra; bateria ficou para depois. Resposta recebida pelo WhatsApp."></textarea></div>
+        <p>Os itens marcados em <strong>Incluir no orçamento final</strong> registram o que o cliente escolheu realizar. Desmarque o que ficou para depois e selecione a forma de pagamento. O resumo abaixo é automático; não é necessário digitar as escolhas.</p>
+        <!-- Compatibilidade: mantém dados de atendimentos antigos sem pedir preenchimento duplicado. -->
+        <div hidden>
+          <input type="checkbox" id="clienteAnalisouDiagnostico">
+          <textarea id="escolhasClienteObs" placeholder="Observação legada do atendimento" aria-label="Observação legada do atendimento"></textarea>
+        </div>
         <p id="resumoEscolhasCliente" class="field-note" aria-live="polite"></p>
       </section>
 
@@ -764,7 +767,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=48" defer></script>
+<script src="./script.js?v=49" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

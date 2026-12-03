@@ -471,3 +471,5 @@ input:focus-visible, select:focus-visible, textarea:focus-visible,
 .registro-item:has(.registro-selecionado:not(:checked)) { border-style: dashed; }
 #linkWhatsAppCheckout { display: inline-block; margin-bottom: 12px; overflow-wrap: anywhere; }
 #linkWhatsAppCheckout.hidden { display: none; }
+
+#resumoEscolhasCliente { white-space: pre-line; }
