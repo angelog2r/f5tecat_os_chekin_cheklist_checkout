@@ -3,10 +3,10 @@
  * Utilitários puros sem dependência de DOM.
  * Reutilizados pelo app (window.F5TECUtils) e pelos testes Node.
  *
- * Conformidade:
- *  - ISO/IEC 25010 (testabilidade, manutenibilidade).
- *  - WCAG 2.2: não gera HTML inseguro (escapeHTML elimina XSS).
- *  - LGPD Art. 46: sha256 para proteger a senha das abas protegidas.
+ * Referências de desenvolvimento: qualidade e testabilidade (ISO/IEC 25010).
+ * Escape HTML só protege o contexto HTML, não valida URLs nem autentica usuários.
+ * SHA-256 no cliente é apenas uma conveniência de interface, não controle de acesso.
+ * Nenhuma certificação ou conformidade normativa é declarada por este arquivo.
  *
  * Wrapper UMD: expõe `F5TECUtils` no browser e `module.exports` no Node.
  */
@@ -172,10 +172,11 @@
   function parseNumeroDecimal(valor) {
     let texto = String(valor == null ? "" : valor).trim();
     if (!texto) return NaN;
-    // Heurística: se tem vírgula, o ponto é separador de milhar.
-    // Se não tem vírgula, o ponto (se houver) é decimal.
+    // Aceita apenas notação decimal BR ou EN, sem hexadecimais/exponentes/Infinity.
+    if (!/^[+-]?(?:\d+(?:[.,]\d+)?|\d{1,3}(?:\.\d{3})+,\d+)$/.test(texto)) return NaN;
     if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
-    return Number(texto);
+    const numero = Number(texto);
+    return Number.isFinite(numero) ? numero : NaN;
   }
 
   // Calcula total com cartão de crédito (acréscimo por taxa) e valor da parcela.
@@ -187,9 +188,11 @@
   //   ""         → taxaValida = false (taxa tratada como 0)
   function calcularPagamento(entrada) {
     const e = entrada || {};
-    const total = Number(e.total) || 0;
+    const totalNumero = Number(e.total);
+    const total = Number.isFinite(totalNumero) && totalNumero >= 0 ? totalNumero : 0;
     const forma = e.forma || "";
-    const parcelas = Math.max(1, Number(e.parcelas) || 1);
+    const parcelasNumero = Number(e.parcelas);
+    const parcelas = Number.isInteger(parcelasNumero) && parcelasNumero >= 1 && parcelasNumero <= 18 ? parcelasNumero : 1;
 
     const taxaNumero = parseNumeroDecimal(e.taxaTexto);
     const taxaValida = Number.isFinite(taxaNumero) && taxaNumero >= 0;
@@ -216,16 +219,110 @@
     const lista = Array.isArray(historico) ? historico : [];
     const numeros = lista
       .map(os => String((os && os.numero) || ""))
-      .filter(n => n.startsWith(anoRef + "-"))
+      .filter(n => new RegExp("^" + anoRef + "-\\d{4,}$").test(n))
       .map(n => parseInt(n.split("-")[1], 10) || 0);
     const proximo = numeros.reduce((max, n) => (n > max ? n : max), 0) + 1;
     return `${anoRef}-${String(proximo).padStart(4, "0")}`;
   }
 
+  const LIMITE_BACKUP_BYTES = 50 * 1024 * 1024;
+
+  /** Clona JSON não confiável, rejeita chaves perigosas e limita complexidade.
+   * Senhas e padrões antigos são descartados, inclusive na exportação. */
+  function sanitizarDados(valor) {
+    let nos = 0;
+    function visitar(v, profundidade) {
+      if (++nos > 200000 || profundidade > 20) throw new Error("Dados muito complexos.");
+      if (v === null || typeof v === "boolean") return v;
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+      if (typeof v === "string" && v.length <= 5 * 1024 * 1024) return v;
+      if (Array.isArray(v)) return v.map(item => visitar(item, profundidade + 1));
+      if (!v || typeof v !== "object" || Object.prototype.toString.call(v) !== "[object Object]") throw new Error("Tipo de dado inválido.");
+      const copia = {};
+      for (const [chave, item] of Object.entries(v)) {
+        if (["__proto__", "constructor", "prototype"].includes(chave)) throw new Error("Chave não permitida.");
+        if (["senha", "senhaAbas", "sequenciaPadrao"].includes(chave)) continue;
+        copia[chave] = visitar(item, profundidade + 1);
+      }
+      return copia;
+    }
+    return visitar(valor, 0);
+  }
+
+  /** Valida o formato das estruturas usadas pela interface. Aceita campos
+   * opcionais legados, mas nunca importa parcialmente um backup inválido. */
+  function validarHistorico(valor) {
+    if (!Array.isArray(valor) || valor.length > 2000) throw new Error("Esperada uma lista com até 2000 OS.");
+    const lista = sanitizarDados(valor), numeros = new Set();
+    const objeto = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    const exigir = (condicao, campo) => { if (!condicao) throw new Error(`Campo inválido: ${campo}.`); };
+    const texto = v => typeof v === "string" && v.length <= 20000;
+    const numero = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
+    function campos(obj, tipos, caminho) {
+      exigir(objeto(obj), caminho);
+      for (const [chave, tipo] of Object.entries(tipos)) {
+        if (obj[chave] == null) continue;
+        exigir(tipo(obj[chave]), `${caminho}.${chave}`);
+      }
+    }
+    function itens(registros, caminho) {
+      exigir(Array.isArray(registros) && registros.length <= 5000, caminho);
+      for (const r of registros) {
+        exigir(objeto(r), caminho);
+        exigir(["Peça", "Serviço"].includes(r.categoria), `${caminho}.categoria`);
+        exigir(texto(r.descricao), `${caminho}.descricao`);
+        exigir(Number.isInteger(r.quantidade) && r.quantidade > 0, `${caminho}.quantidade`);
+        exigir(numero(r.valor) && Number.isFinite(r.valor * r.quantidade), `${caminho}.valor`);
+        campos(r, { origem: texto, chave: texto, id: v => texto(v) || numero(v) }, caminho);
+      }
+    }
+    const textos = nomes => Object.fromEntries(nomes.split(" ").map(n => [n, texto]));
+    const listaTextos = v => Array.isArray(v) && v.every(texto);
+    for (const os of lista) {
+      exigir(objeto(os) && typeof os.numero === "string" && /^\d{4}-\d{4,10}$/.test(os.numero), "numero");
+      exigir(!numeros.has(os.numero), "numero duplicado"); numeros.add(os.numero);
+      campos(os, textos("status criadoEm atualizadoEm observacaoPDF"), "OS");
+      const secoes = {
+        cliente: textos("nome cpf telefone telefoneAdicional"),
+        aparelho: textos("marca modelo cor tipo defeito observacao possuiAcessorios acessorios"),
+        entrega: textos("servico endereco referencia dataHora agendamentoConfirmado dataHoraColetaTecnico clienteConfirmouAgendamento"),
+        checkout: { ...textos("tipoEntregaFinal enderecoEntregaFinal dataHoraAgendamento servicosRealizados"), aparelhoTestado: v => typeof v === "boolean", pagamentoRecebido: v => typeof v === "boolean", laudoSaidaEnviado: v => typeof v === "boolean" },
+        pagamento: { ...textos("forma valorTroco"), parcelas: v => Number.isInteger(v) && v >= 1 && v <= 18, taxa: numero, acrescimo: numero, total: numero, precisaTroco: v => typeof v === "boolean" },
+        diagnostico: { ...textos("statusReparo solucaoRecomendada solucaoCustom"), defeitos: listaTextos, naoTestados: listaTextos, ok: numero },
+        diagnosticoSaida: { defeitos: listaTextos, naoTestados: listaTextos, ok: numero },
+        comodato: { ...textos("disponibilidade marca modelo cor observacao"), solicitado: v => typeof v === "boolean", disponivel: v => typeof v === "boolean", recolhido: v => typeof v === "boolean", devolucao: objeto },
+        preOrcamento: { observacao: texto, enviado: v => typeof v === "boolean" },
+        fotos: {}, checklist: {}, triagem: {}
+      };
+      for (const [secao, tipos] of Object.entries(secoes)) {
+        if (os[secao] == null) os[secao] = {};
+        campos(os[secao], tipos, secao);
+      }
+      for (const valores of [os.triagem, os.checklist.hw || {}, os.checklist.out || {}]) {
+        exigir(objeto(valores) && Object.values(valores).every(texto), "triagem/checklist");
+      }
+      if (os.comodato.devolucao) campos(os.comodato.devolucao, textos("estado observacao"), "comodato.devolucao");
+      if (os.registros == null) os.registros = [];
+      itens(os.registros, "registros");
+      if (os.preOrcamento.registrosOriginais != null) itens(os.preOrcamento.registrosOriginais, "preOrcamento.registrosOriginais");
+      for (const etapa of ["checkin", "checkout"]) {
+        const fotos = os.fotos[etapa];
+        if (fotos != null) exigir(Array.isArray(fotos) && fotos.length <= 100 && fotos.every(f => typeof f === "string" && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(f)), `fotos.${etapa}`);
+      }
+      if (os.fotos.indices != null) {
+        exigir(objeto(os.fotos.indices), "fotos.indices");
+        for (const indices of Object.values(os.fotos.indices)) exigir(objeto(indices) && Object.values(indices).every(n => Number.isInteger(n) && n >= 0 && n < 100), "fotos.indices");
+      }
+      if (os.status === "Negada") os.status = "Reprovado";
+    }
+    return lista;
+  }
+
   return {
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
     normalizarWhatsapp, whatsappValido, horarioComercialValido,
-    normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS
+    normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS,
+    sanitizarDados, validarHistorico, LIMITE_BACKUP_BYTES
   };
 });
 /* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */

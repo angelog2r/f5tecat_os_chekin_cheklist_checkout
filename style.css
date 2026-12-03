@@ -36,7 +36,7 @@
   --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
   --radius: 10px;
   --transition: 0.2s ease;
-  --touch-target: 44px; /* WCAG 2.5.8: alvo mínimo 44x44 px */
+  --touch-target: 44px; /* Alvo de projeto 44px; WCAG 2.5.8 AA prevê 24px e exceções. */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -448,3 +448,17 @@ dialog p { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.45; color: #d1d5
 .pre-linha input[type="number"] { width: 45px; }
 /* #endregion [BLOCO 02: BOTÕES, REGISTROS, TERMOS, CHECKBOX, PREVIEW, DIALOGS, EDITOR PDF, HISTÓRICO, LAUDO, AVISOS, COMODATO, MAPS, FORCED-COLORS, FOOTER] - FIM */
 
+
+/* Reforços de foco e reflow: manter após os estilos específicos de campos. */
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+[role="tabpanel"]:focus-visible, #formOS:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+.field-note a { color: var(--link-color); text-decoration: underline; }
+.grid-2 > *, .registro-item > * { min-width: 0; }
+.card, .terms-box, .detalhes-os, .site-footer { overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  input:focus-visible, select:focus-visible, textarea:focus-visible,
+  [role="tabpanel"]:focus-visible { outline-color: Highlight; }
+}

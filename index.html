@@ -4,20 +4,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#121212">
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <meta name="color-scheme" content="dark">
   
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://catbox.moe https://tmpfiles.org https://0x0.st; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="./vendor/qrcode.min.js" defer></script>
+  <script src="./vendor/lz-string.min.js" defer></script>
+  <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=32" defer></script>
-  <script src="./utils.js?v=30" defer></script>
-  <link rel="stylesheet" href="./style.css?v=32">
+  <script src="./config.js?v=33" defer></script>
+  <script src="./utils.js?v=33" defer></script>
+  <link rel="stylesheet" href="./style.css?v=33">
 </head>
 <body>
 
@@ -36,11 +37,11 @@
 
 <main class="container" id="main">
   <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
-    <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" aria-selected="true" aria-current="page" aria-controls="blocoDadosOS" onclick="alternarModo('cliente')">1. Cadastro</button>
-    <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" aria-selected="false" aria-controls="blocoTecnico" onclick="alternarModo('tecnico')">2. Diagnóstico</button>
-    <button type="button" class="mode-btn" id="btnModoOS" role="tab" aria-selected="false" aria-controls="blocoOS" onclick="alternarModo('os')" disabled>3. Orçamento</button>
-    <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" aria-selected="false" aria-controls="blocoCheckout" onclick="alternarModo('checkout')" disabled>4. Checkout</button>
-    <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" aria-selected="false" aria-controls="blocoHistorico" onclick="alternarModo('historico')">5. Histórico</button>
+    <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Cadastro</button>
+    <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Diagnóstico</button>
+    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS" disabled>3. Orçamento</button>
+    <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Checkout</button>
+    <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico</button>
   </nav>
 
   <!-- MODAIS -->
@@ -49,7 +50,7 @@
       <h2 id="tituloAcessoProtegido">Acesso Restrito</h2>
       <div class="field">
         <label for="senhaAbas">Digite a senha</label>
-        <input type="password" id="senhaAbas" required autocomplete="off" aria-describedby="erroSenhaAbas">
+        <input type="password" id="senhaAbas" required autocomplete="current-password" aria-describedby="erroSenhaAbas">
       </div>
       <p id="erroSenhaAbas" class="hidden text-danger" role="alert">Senha incorreta.</p>
       <div class="dialog-actions">
@@ -77,7 +78,7 @@
     <div class="calendar-weekdays" aria-hidden="true">
       <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
     </div>
-    <div id="calendarioRetirada" class="calendar-grid" role="grid" aria-label="Dias do mês"></div>
+    <div id="calendarioRetirada" class="calendar-grid" role="group" aria-label="Dias do mês"></div>
     <small id="diaSemanaRetiradaRascunho" class="field-note" aria-live="polite">Selecione um dia</small>
     <div class="field calendar-time">
       <label for="horarioRetiradaRascunho">Horário *</label>
@@ -138,8 +139,8 @@
         </fieldset>
       </div>
       <div class="dialog-actions">
-        <button type="button" onclick="fecharEditorPDF()">Cancelar</button>
-        <button type="button" class="btn-primary" onclick="aplicarEdicaoPDF()">Salvar e Gerar PDF</button>
+        <button type="button" id="btnCancelarPDF">Cancelar</button>
+        <button type="button" id="btnSalvarPDF" class="btn-primary">Salvar e Gerar PDF</button>
       </div>
     </form>
   </dialog>
@@ -147,7 +148,8 @@
 
 
 <!-- #region [BLOCO 02: FORMULÁRIO E ABA 1 (CADASTRO)] - INÍCIO -->
-  <form id="formOS" novalidate>
+  <form id="formOS" novalidate tabindex="-1">
+    <p class="field-note">Campos marcados com * são obrigatórios. Os dados ficam neste navegador; evite dispositivos compartilhados. <a href="./politica-privacidade.html">Leia a política de privacidade</a>.</p>
     <div id="validationSummary" class="validation-summary hidden" role="alert">
       <span id="validationMessage"></span>
       <button type="button" id="irParaPendencia">Ir para o campo</button>
@@ -155,7 +157,8 @@
     <div id="avisoRascunho" class="field-note text-success hidden" role="status" aria-live="polite"></div>
 
     <!-- ABA 1: CLIENTE -->
-    <section class="card" id="blocoDadosOS" role="tabpanel" aria-labelledby="btnModoCliente">
+    <div id="painelCliente" role="tabpanel" aria-labelledby="btnModoCliente" tabindex="0">
+    <section class="card" id="blocoDadosOS">
       <h2>1. Dados do Cliente e do Aparelho</h2>
       <div class="field">
         <label for="cliente">Nome Completo *</label>
@@ -217,20 +220,21 @@
         <small id="confirmacaoDataHoraRetirada" class="field-note hidden" aria-live="polite"></small>
       </div>
       <div class="field">
-        <label for="senha">Senha de Desbloqueio *</label>
-        <input type="text" id="senha" required autocomplete="off" placeholder="Senha ou desenhe abaixo">
+        <label for="senha">Senha de Desbloqueio (opcional)</label>
+        <small id="ajudaSenhaDispositivo" class="field-note">Use apenas se necessário ao serviço. A senha e o padrão não são gravados no histórico, rascunhos ou links.</small>
+        <input type="text" id="senha" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha ou desenhe abaixo">
         <div class="pattern-helper">
           <small id="padraoAjuda">Senha de desenho? Toque na ordem:</small>
           <div class="pattern-grid" role="group" aria-describedby="padraoAjuda">
-            <button type="button" class="dot-btn" data-ponto="1" aria-label="Ponto 1">1</button>
-            <button type="button" class="dot-btn" data-ponto="2" aria-label="Ponto 2">2</button>
-            <button type="button" class="dot-btn" data-ponto="3" aria-label="Ponto 3">3</button>
-            <button type="button" class="dot-btn" data-ponto="4" aria-label="Ponto 4">4</button>
-            <button type="button" class="dot-btn" data-ponto="5" aria-label="Ponto 5">5</button>
-            <button type="button" class="dot-btn" data-ponto="6" aria-label="Ponto 6">6</button>
-            <button type="button" class="dot-btn" data-ponto="7" aria-label="Ponto 7">7</button>
-            <button type="button" class="dot-btn" data-ponto="8" aria-label="Ponto 8">8</button>
-            <button type="button" class="dot-btn" data-ponto="9" aria-label="Ponto 9">9</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="1" aria-label="Ponto 1">1</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="2" aria-label="Ponto 2">2</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="3" aria-label="Ponto 3">3</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="4" aria-label="Ponto 4">4</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="5" aria-label="Ponto 5">5</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="6" aria-label="Ponto 6">6</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="7" aria-label="Ponto 7">7</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="8" aria-label="Ponto 8">8</button>
+            <button type="button" class="dot-btn" aria-pressed="false" data-ponto="9" aria-label="Ponto 9">9</button>
           </div>
           <button type="button" class="btn-link" id="btnLimparPadrao">Limpar</button>
         </div>
@@ -298,8 +302,10 @@
       </label>
     </section>
 
+    </div>
+
     <!-- ABA 2 -->
-    <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico">
+    <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico" tabindex="0">
       <h2>2. Checklist e Diagnóstico de Entrada</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
@@ -322,8 +328,8 @@
           <fieldset class="field" id="confirmacaoAgendamentoField">
             <legend>O horário solicitado pelo cliente está disponível? *</legend>
             <div class="radio-group">
-              <label class="radio-pill option-positive"><input type="radio" name="confirmacaoAgendamento" value="Sim" onchange="atualizarCamposAgendamento()"> Sim, confirmar</label>
-              <label class="radio-pill option-negative"><input type="radio" name="confirmacaoAgendamento" value="Não" onchange="atualizarCamposAgendamento()"> Não, sugerir outro</label>
+              <label class="radio-pill option-positive"><input type="radio" name="confirmacaoAgendamento" value="Sim"> Sim, confirmar</label>
+              <label class="radio-pill option-negative"><input type="radio" name="confirmacaoAgendamento" value="Não"> Não, sugerir outro</label>
             </div>
           </fieldset>
           <div class="field hidden" id="campoNovoAgendamento">
@@ -336,9 +342,9 @@
             <fieldset>
               <legend>O cliente confirmou a nova data pelo WhatsApp? *</legend>
               <div class="radio-group">
-                <label class="radio-pill option-positive"><input type="radio" name="clienteConfirmouAgendamento" value="Sim" onchange="atualizarConfirmacaoCliente()"> Sim, confirmado</label>
-                <label class="radio-pill option-indecisive"><input type="radio" name="clienteConfirmouAgendamento" value="Aguardando" onchange="atualizarConfirmacaoCliente()"> Aguardando resposta</label>
-                <label class="radio-pill option-negative"><input type="radio" name="clienteConfirmouAgendamento" value="Propor" onchange="atualizarConfirmacaoCliente()"> Propor nova data</label>
+                <label class="radio-pill option-positive"><input type="radio" name="clienteConfirmouAgendamento" value="Sim"> Sim, confirmado</label>
+                <label class="radio-pill option-indecisive"><input type="radio" name="clienteConfirmouAgendamento" value="Aguardando"> Aguardando resposta</label>
+                <label class="radio-pill option-negative"><input type="radio" name="clienteConfirmouAgendamento" value="Propor"> Propor nova data</label>
               </div>
             </fieldset>
           </div>
@@ -348,8 +354,8 @@
           <fieldset class="field">
             <legend>Há disponibilidade? *</legend>
             <div class="radio-group">
-              <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim" onchange="atualizarCamposComodato()"> Sim</label>
-              <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não" onchange="atualizarCamposComodato()"> Não</label>
+              <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim"> Sim</label>
+              <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não"> Não</label>
             </div>
           </fieldset>
           <div id="avisoComodatoIndisponivel" class="aviso-warn hidden" role="status">
@@ -374,7 +380,7 @@
           </div>
         </div>
         <div class="field hidden" id="areaBotaoPropostaAgendamento">
-          <button type="button" class="btn-whatsapp" onclick="enviarConfirmacaoColeta()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação/atualização da coleta ao cliente</span></button>
+          <button type="button" id="btnEnviarConfirmacaoColeta" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação/atualização da coleta ao cliente</span></button>
         </div>
       </div>
       <div id="avisoAgendamentoPendente" class="aviso-warn hidden" role="status">
@@ -398,8 +404,8 @@
           </div>
         </fieldset>
         <div id="areaChecklistTecnico">
-          <button type="button" class="btn-quick ok" onclick="marcarTodosOK('hw')">Marcar Todos "OK"</button>
-          <button type="button" class="btn-quick" onclick="marcarTodosNaoTestados('hw')">Aparelho Não Liga</button>
+          <button type="button" id="btnMarcarTodosOKHw" class="btn-quick ok">Marcar Todos "OK"</button>
+          <button type="button" id="btnAparelhoNaoLiga" class="btn-quick">Aparelho Não Liga</button>
           <div id="listaHardware"></div>
         </div>
         <div id="areaDiagnostico" class="hidden" style="margin-top:20px;">
@@ -409,7 +415,7 @@
         <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
           <h2 class="section-title">Laudo técnico e pré-orçamento (Etapa 1)</h2>
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
-          <button type="button" class="btn-quick" id="btnAjustarValoresOS" style="margin-top:8px;" onclick="alternarModo('os', true)">Ajustar valores na aba 3 →</button>
+          <button type="button" class="btn-quick" id="btnAjustarValoresOS" style="margin-top:8px;">Ajustar valores na aba 3 →</button>
         </div>
         <div class="field" style="margin-top:12px;">
           <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
@@ -418,10 +424,10 @@
         <fieldset class="field" id="statusReparoField" style="margin-top:16px;">
           <legend>Resultado do Diagnóstico *</legend>
           <div class="radio-group">
-            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado" onchange="atualizarStatusReparo()"> Aprovado</label>
-            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado" onchange="atualizarStatusReparo()"> Reprovado (ajustar orçamento)</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Cancelamento" onchange="atualizarStatusReparo()"> Cancelamento</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente" onchange="atualizarStatusReparo()"> Pendente</label>
+            <label class="radio-pill option-positive"><input type="radio" name="statusReparo" value="Aprovado"> Aprovado</label>
+            <label class="radio-pill option-negative"><input type="radio" name="statusReparo" value="Reprovado"> Reprovado (ajustar orçamento)</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Cancelamento"> Cancelamento</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="statusReparo" value="Pendente"> Pendente</label>
           </div>
         </fieldset>
       </div>
@@ -431,7 +437,7 @@
 
 <!-- #region [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - INÍCIO -->
     <!-- ABA 3: ORÇAMENTO -->
-    <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS">
+    <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS" tabindex="0">
       <h2>3. Orçamento e Financeiro</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
@@ -470,7 +476,7 @@
         </div>
         <div class="field">
           <label for="btnAdicionarRegistro">Registrar item</label>
-          <button type="button" class="btn-adicionar" id="btnAdicionarRegistro" onclick="adicionarRegistroOS()">Adicionar</button>
+          <button type="button" class="btn-adicionar" id="btnAdicionarRegistro">Adicionar</button>
         </div>
       </div>
 
@@ -478,20 +484,20 @@
         <fieldset>
           <legend>Taxas de cancelamento</legend>
           <label class="checkbox-row" style="margin-bottom:8px;">
-            <input type="checkbox" id="chkTaxaDeslocamento" onchange="toggleTaxaDeslocamento()">
+            <input type="checkbox" id="chkTaxaDeslocamento">
             <span>Taxa de Deslocamento</span>
           </label>
           <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
             <label class="checkbox-row" style="margin-bottom:8px;">
-              <input type="checkbox" id="chkForaArroioDoSal" onchange="atualizarTaxaDeslocamento()">
+              <input type="checkbox" id="chkForaArroioDoSal">
               <span>Cliente fora de Arroio do Sal (cobrar por km ida-e-volta)</span>
             </label>
             <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
-            <input type="number" id="inputDistancia" value="1" min="1" step="1" oninput="atualizarTaxaDeslocamento()">
+            <input type="number" id="inputDistancia" value="1" min="1" step="1">
             <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
           </div>
           <label class="checkbox-row">
-            <input type="checkbox" id="chkTaxaDiagnostico" onchange="adicionarTaxaDiagnostico()">
+            <input type="checkbox" id="chkTaxaDiagnostico">
             <span>Taxa de Diagnóstico (R$ 50,00)</span>
           </label>
         </fieldset>
@@ -529,7 +535,7 @@
       </div>
       <div class="field hidden" id="campoDinheiro">
         <label for="precisaTroco">Precisa de troco?</label>
-        <select id="precisaTroco" onchange="toggleTroco()"><option>Não</option><option>Sim</option></select>
+        <select id="precisaTroco"><option>Não</option><option>Sim</option></select>
         <div class="field hidden" id="campoValorTroco" style="margin-top:8px;">
           <label for="valorTroco">Troco para quanto?</label>
           <input type="text" id="valorTroco" inputmode="decimal" placeholder="100,00">
@@ -548,17 +554,17 @@
       <div id="areaComprovanteReprovado" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-danger-border);">
         <h3 style="margin:0 0 10px;color:var(--alert-danger-text);">Comprovante de cancelamento</h3>
         <small class="field-note warn" style="display:block;margin-bottom:10px;">O comprovante apresenta as taxas aplicáveis e informa que nenhum reparo foi realizado.</small>
-        <button type="button" class="btn-whatsapp" onclick="enviarComprovanteReprovadoWhatsApp()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar comprovante de cancelamento</span></button>
+        <button type="button" id="btnComprovanteReprovado" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar comprovante de cancelamento</span></button>
       </div>
 
       <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
-        <button type="button" class="btn-action" id="btnAprovarFinanceiro" onclick="aprovarFinanceiro()" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
+        <button type="button" class="btn-action" id="btnAprovarFinanceiro" disabled>✅ Aprovar Orçamento e Liberar Checkout</button>
         <small class="field-note" style="text-align:center;margin-top:8px;display:block;">Checkout só libera após aprovação.</small>
       </div>
       <div id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
         <strong>1. Laudo técnico e pré-orçamento da aba 2</strong>
         <p>Envie após concluir o checklist de diagnóstico. O pré-orçamento é uma estimativa, diferente do orçamento final.</p>
-        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento" onclick="reenviarPreOrcamento()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo e pré-orçamento</span></button>
+        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo e pré-orçamento</span></button>
         <small class="field-note">2. Depois de registrar os itens escolhidos pelo cliente e o pagamento, use o botão WhatsApp principal no fim da aba para enviar o orçamento final.</small>
       </div>
     </section>
@@ -567,7 +573,7 @@
 
 <!-- #region [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - INÍCIO -->
     <!-- ABA 4: CHECKOUT -->
-    <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout">
+    <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout" tabindex="0">
       <h2>4. Checkout de Saída</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
@@ -602,18 +608,18 @@
         </div>
       </fieldset>
       <div id="areaChecklistSaida">
-        <button type="button" class="btn-quick ok" onclick="marcarTodosOK('out')">Marcar Todos "OK"</button>
+        <button type="button" id="btnMarcarTodosOKOut" class="btn-quick ok">Marcar Todos "OK"</button>
         <div id="listaHardwareSaida"></div>
       </div>
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
         <small class="field-note" style="color:var(--alert-success-text);">Checklist completo! Envie o Laudo e o pagamento ao cliente antes de agendar a entrega.</small>
-        <button type="button" class="btn-whatsapp" onclick="enviarLaudoSaidaAntecipado()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo de saída e pagamento</span></button>
+        <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar laudo de saída e pagamento</span></button>
       </div>
 
       <div class="field" style="margin-top:16px;">
         <label for="tipoEntregaFinal">Como o cliente vai receber? *</label>
-        <select id="tipoEntregaFinal" onchange="atualizarCamposEntregaFinal()" required>
+        <select id="tipoEntregaFinal" required>
           <option value="">Selecione</option>
           <option>Retirada na loja</option>
           <option>Tele-busca e Entrega</option>
@@ -622,7 +628,7 @@
       </div>
       <div id="camposEntregaFinal" class="hidden">
         <label class="checkbox-row" style="margin-bottom:12px;">
-          <input type="checkbox" id="chkMesmoEndereco" onchange="copiarEnderecoColeta()">
+          <input type="checkbox" id="chkMesmoEndereco">
           <span>Usar o mesmo endereço da coleta</span>
         </label>
         <div class="field">
@@ -638,7 +644,7 @@
           <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
         </div>
-        <button type="button" class="btn-whatsapp" onclick="enviarConfirmacaoAgendamento()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação do agendamento</span></button>
+        <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar confirmação do agendamento</span></button>
       </div>
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
@@ -681,20 +687,20 @@
 
 <!-- #region [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - INÍCIO -->
     <!-- ABA 5: HISTÓRICO -->
-    <section class="card hidden" id="blocoHistorico" role="tabpanel" aria-labelledby="btnModoHistorico">
+    <section class="card hidden" id="blocoHistorico" role="tabpanel" aria-labelledby="btnModoHistorico" tabindex="0">
       <h2>5. Histórico de Ordens</h2>
       <div class="historico-toolbar">
         <input type="search" id="buscaHistorico" class="busca-historico"
                placeholder="Buscar cliente, OS, aparelho..."
                aria-label="Buscar ordens de serviço">
-        <button type="button" class="btn-backup" onclick="exportarBackup()">💾 Backup</button>
-        <button type="button" class="btn-import" onclick="document.getElementById('inputImportar').click()">📂 Importar</button>
-        <input type="file" id="inputImportar" accept=".json" style="display:none" onchange="importarBackup(this.files[0]); this.value='';">
+        <button type="button" id="btnBackupHistorico" class="btn-backup">💾 Backup</button>
+        <button type="button" id="btnImportarHistorico" class="btn-import">📂 Importar</button>
+        <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" style="display:none">
       </div>
       <div class="filtro-status" id="filtroStatus" role="group" aria-label="Filtrar por status"></div>
       <div id="listaHistorico" aria-live="polite"></div>
       <div class="field" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
-        <button type="button" class="btn-action" style="background:#7f1d1d;" onclick="limparHistorico()">🗑️ Limpar Histórico</button>
+        <button type="button" id="btnLimparHistorico" class="btn-action" style="background:#7f1d1d;">🗑️ Limpar dados locais</button>
       </div>
     </section>
 
@@ -704,7 +710,7 @@
     </button>
   </form>
 
-  <button type="button" class="btn-novo" onclick="resetarAtendimento()">🔄 Novo Atendimento</button>
+  <button type="button" id="btnNovoAtendimento" class="btn-novo">🔄 Novo Atendimento</button>
 </main>
 
 <footer class="site-footer" role="contentinfo">
@@ -725,7 +731,7 @@
   </div>
 </footer>
 
-<script src="./script.js?v=32" defer></script>
+<script src="./script.js?v=33" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

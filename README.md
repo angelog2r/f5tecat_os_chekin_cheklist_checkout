@@ -1,27 +1,57 @@
 # F5TEC — Sistema de Gestão de OS
 
-Aplicação estática (sem backend) para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço.
+Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados.
+
+## Executar
+
+Use Node compatível com `engines` em `package.json` (Node 22.22.2+ na linha 22).
+
+```bash
+npm ci
+npm start
+```
+
+Abra `http://localhost:5173`. O servidor escuta em `0.0.0.0`; a porta pode ser alterada com `PORT`. Para acesso pela rede e uso de recursos que exigem contexto seguro, configure HTTPS na hospedagem. O servidor incluído é para desenvolvimento, não para operação pública.
+
+As bibliotecas do navegador estão em `vendor/`, com versões exatas e licenças. Não há dependência de CDN em execução. Após atualizar dependências, execute `npm run vendor` e revise o diff. Não altere arquivos vendorizados manualmente.
+
+## Validar e publicar
+
+```bash
+npm run check       # sintaxe, utilitários, integração DOM, axe-core e servidor
+npm audit          # avisos conhecidos das dependências na data da execução
+npm run build      # copia somente arquivos públicos para dist/
+```
+
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: `Backup/` contém uma versão antiga, com riscos que não foram corrigidos. O build não a inclui. Em GitHub Pages, configure um fluxo de publicação do artefato `dist/`, não a publicação direta da raiz da branch.
+
+O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
 
 ## Estrutura
 
-| Arquivo | Função |
+| Caminho | Função |
 | --- | --- |
-| `index.html` | Interface e marcação das cinco etapas |
-| `style.css` | Tema escuro, responsivo, contraste e forced-colors |
-| `config.js` | **Fonte única** de contatos, taxas oficiais, status, hash da senha e URL da política de privacidade |
-| `utils.js` | Funções puras (CPF, máscaras, pagamento, numeração, escape HTML) |
-| `script.js` | Fluxo da aplicação, WhatsApp, PDF, histórico e rascunho |
-| `politica-privacidade.html` | Política de Privacidade (LGPD Art. 9) |
-| `logo-f5tec.png` | Logotipo exibido no cabeçalho |
-| `bk/` | Snapshot antigo (legacy). **Não editar** — usar a raiz como fonte de verdade |
-| `tests/` | Testes Node das funções puras |
-| `.github/workflows/test.yml` | CI que executa `npm test` em push e PR |
+| `index.html`, `style.css` | Interface em português, etapas, diálogos, foco e responsividade |
+| `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
+| `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
+| `script.js` | Fluxos da aplicação, WhatsApp, PDF, histórico e rascunho |
+| `politica-privacidade.html` | Descrição do tratamento de dados e suas limitações |
+| `vendor/`, `package-lock.json` | Bibliotecas locais, licenças e versões reproduzíveis |
+| `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
+| `tests/` | Testes de utilitários, segurança, interface e servidor |
+| `.github/workflows/test.yml` | CI para push e pull request |
+| `Backup/` | Snapshot legado, preservado e excluído da publicação recomendada |
+| `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
 
-## Rodar
+## Privacidade e mudanças na versão 1.3.0
 
-Basta abrir `index.html` em um navegador moderno (ou servir a pasta com qualquer servidor estático). As dependências externas são LZ-String, jsPDF e qrcode via CDN.
+- Fotos não são mais enviadas automaticamente a serviços públicos. Use compartilhamento nativo ou baixe e anexe manualmente.
+- Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
+- Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
+- `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
+- Backups são JSON sem criptografia: proteja os arquivos. Limites: 50 MiB, 2000 OS e validação das estruturas usadas pela interface. A importação substitui o histórico inteiro após confirmação; não faz mesclagem nem importação parcial.
+- Erros de persistência impedem sucesso de gravação. Histórico corrompido não é sobrescrito silenciosamente; a importação permite recuperação com download prévio do original (que pode conter credenciais antigas).
 
-## Testes
+## Limites normativos
 
-```bash
-npm test
+A revisão usa WCAG 2.2, semântica HTML/WAI-ARIA e princípios de qualidade, segurança e privacidade como referência. Não é certificação ISO nem parecer jurídico. Termos de serviço, identificação fiscal, retenção, base legal e processos organizacionais precisam de validação especializada antes de produção. Leia o relatório antes de usar dados reais.
