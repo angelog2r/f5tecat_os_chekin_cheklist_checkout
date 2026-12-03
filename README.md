@@ -23,7 +23,7 @@ npm audit          # avisos conhecidos das dependências na data da execução
 npm run build      # copia somente arquivos públicos para dist/
 ```
 
-Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: `Backup/` contém uma versão antiga, com riscos que não foram corrigidos. O build não a inclui. Em GitHub Pages, configure um fluxo de publicação do artefato `dist/`, não a publicação direta da raiz da branch.
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: `Backup/` contém uma versão antiga, com riscos que não foram corrigidos. O build não a inclui. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
 
 O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
 
@@ -41,6 +41,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
 | `tests/` | Testes de utilitários, segurança, interface e servidor |
 | `.github/workflows/test.yml` | CI para push e pull request |
+| `.github/workflows/deploy.yml` | Validação e publicação de `dist/` no Pages a partir da `main` |
 | `Backup/` | Snapshot legado, preservado e excluído da publicação recomendada |
 | `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
 
