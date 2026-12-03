@@ -6,7 +6,7 @@
 
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
-  const skip = document.getElementById("bootSkip");
+  const dismissButton = document.getElementById("bootDismiss");
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const MIN_VISIBLE_MS = 10000, STEP_INTERVAL_MS = 2375, READY_HOLD_MS = 500;
   let shownAt = 0;
@@ -78,7 +78,7 @@
     error.textContent = message;
     error.hidden = false;
     document.getElementById("bootRetry").hidden = false;
-    skip.textContent = "Ver página do sistema";
+    dismissButton.hidden = false;
     // O erro nunca recebe aparência de conclusão ou progresso de 100%.
   }
 
@@ -99,7 +99,7 @@
     if (records.some(record => record.target !== dialog && record.target.matches?.("dialog[open]"))) dismiss({ focusPage: false });
   });
   window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(messages.length), fail });
-  skip.addEventListener("click", () => dismiss());
+  dismissButton.addEventListener("click", () => dismiss());
   document.getElementById("bootRetry").addEventListener("click", () => window.location.reload());
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener("close", () => dismiss());

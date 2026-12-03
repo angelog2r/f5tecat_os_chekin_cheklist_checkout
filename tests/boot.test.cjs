@@ -31,13 +31,12 @@ test('sem confirmação de conclusão o boot não inventa progresso', async t =>
   assert.match(doc.getElementById('bootStatus').textContent, /Interface/);
 });
 
-test('pular libera a interface sem interferir no formulário', t => {
+test('abertura tem loading, boas-vindas simples e nenhum botão de pular', t => {
   const { doc } = boot(t);
-  doc.getElementById('cliente').value = 'Atendimento em andamento';
-  doc.getElementById('bootSkip').click();
-  assert.equal(doc.getElementById('bootScreen').open, false);
-  assert.equal(doc.getElementById('cliente').value, 'Atendimento em andamento');
-  assert.equal(doc.querySelector('[aria-selected=true]').id, 'btnModoCliente');
+  assert.equal(doc.getElementById('bootTitle').textContent, 'Bem-vindo');
+  assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
+  assert.equal(doc.getElementById('bootSkip'), null);
+  assert.equal(doc.getElementById('bootDismiss').hidden, true);
 });
 
 test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
@@ -63,7 +62,7 @@ test('falha mostra recuperação, não marca pronto e permite sair', t => {
   assert.equal(doc.getElementById('bootError').hidden, false);
   assert.equal(doc.getElementById('bootError').textContent, 'Falha de teste');
   assert.equal(doc.getElementById('bootRetry').hidden, false);
-  doc.getElementById('bootSkip').click();
+  doc.getElementById('bootDismiss').click();
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 

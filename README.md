@@ -49,7 +49,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 
 A abertura integrada tem visual clean e monocromático, com o logotipo da assistência em destaque, boas-vindas e uma barra discreta de progresso. Ela acompanha os quatro sinais reais de preparação da aplicação e permanece visível por **10 segundos** em condições normais. O painel de terminal, a grade e as listas decorativas foram removidos.
 
-- **Pular animação** ou **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
+- **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
 - Com `prefers-reduced-motion: reduce`, não há espera visual adicional.
 - Erros e ausência de confirmação por 12 segundos oferecem recuperação; nunca são apresentados como sucesso.
 - Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
@@ -69,3 +69,5 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 ## Limites normativos
 
 A revisão usa WCAG 2.2, semântica HTML/WAI-ARIA e princípios de qualidade, segurança e privacidade como referência. Não é certificação ISO nem parecer jurídico. Termos de serviço, identificação fiscal, retenção, base legal e processos organizacionais precisam de validação especializada antes de produção. Leia o relatório antes de usar dados reais.
+
+A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicador circular de atividade. Em falha, os botões de recarregar e consultar a página aparecem para recuperação.

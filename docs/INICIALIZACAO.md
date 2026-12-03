@@ -15,7 +15,7 @@ A API `window.F5TECBoot` recebe sinais reais:
 
 A apresentação avança os quatro sinais já recebidos a cada 2375 ms e aguarda pelo menos 500 ms após o último antes de sair, garantindo no mínimo 10 segundos de exibição desde a abertura. Em carregamento normal, a sequência completa dura aproximadamente 10 segundos. Os detalhes técnicos das etapas não são listados visualmente: somente a barra e a mensagem de status são atualizadas. O progresso representa **etapas**, não porcentagem de bytes ou diagnóstico do dispositivo. Se a aplicação demora, a apresentação aguarda o sinal correspondente. Restaurar um formulário vazio também é um resultado válido; mensagens de recuperação de dados continuam a cargo da aplicação.
 
-**Pular animação** e Escape dispensam apenas essa camada, sem cancelar scripts, limpar dados ou liberar abas protegidas. Se outro diálogo da aplicação abrir, a abertura é dispensada sem roubar seu foco. Sem outro diálogo, ao sair o foco segue para o formulário quando estava na abertura.
+Não há botão de pular a animação. Escape dispensa apenas essa camada, sem cancelar scripts, limpar dados ou liberar abas protegidas. Se outro diálogo da aplicação abrir, a abertura é dispensada sem roubar seu foco. Sem outro diálogo, ao sair o foco segue para o formulário quando estava na abertura.
 
 Com preferência por movimento reduzido não há intervalo decorativo nem efeito de entrada; a saída acontece assim que a aplicação informa conclusão. A preferência também é observada se mudar durante a abertura.
 
@@ -37,7 +37,7 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 
 ## Verificações
 
-- Testes de conclusão, sinais reais, pular, Escape, movimento reduzido, falha, timeout, prioridade de diálogo, fallback sem bootstrap e axe-core nos estados de carregamento/erro.
+- Testes de conclusão, sinais reais, indicador de loading, ausência do botão pular, Escape, movimento reduzido, falha, timeout, prioridade de diálogo, fallback sem bootstrap e axe-core nos estados de carregamento/erro.
 - Relógio simulado verifica permanência aos 9999 ms e saída aos 10000 ms; ultrapassar 10 segundos sem sinal de conclusão não exibe sucesso. A duração de boas-vindas e o timeout de falha de carregamento (12 segundos) são controles independentes.
 - Regressão verifica o logotipo e a ausência de terminal/listas decorativas.
 - Servidor e build incluem o logo recortado e os assets locais; não há novas dependências de produção.
@@ -48,3 +48,5 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 As dependências de inspeção Chromium e de recorte da imagem foram usadas apenas durante o desenvolvimento, sem adicioná-las às dependências do projeto. A CI continua usando Node/jsdom; Safari, Firefox, leitores de tela e dispositivos físicos não foram testados nesta alteração.
 
 Para visualizar: execute `npm start`, abra a aplicação e recarregue para repetir a abertura. Para publicar, use `npm run build` e publique somente `dist/`.
+
+A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicador circular de atividade. Em falha, os botões de recarregar e consultar a página aparecem para recuperação.
