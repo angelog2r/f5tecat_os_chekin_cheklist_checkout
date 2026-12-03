@@ -48,16 +48,25 @@
     solucaoManutencaoCompleta: "Para funcionamento total e pleno do aparelho, deve-se fazer a manutenção por completa dos itens com falha ou defeito.",
 
     // ================= STATUS DO HISTÓRICO =================
+    // As chaves legadas são preservadas; grupos e rótulos são apenas apresentação.
     statusOS: Object.freeze([
-      Object.freeze({ key: "Agendamento", label: "Agendamento de coleta", badge: "Agendamento"        }),
-      Object.freeze({ key: "Em Diagnóstico",         badge: "EmDiagnostico"      }),
-      Object.freeze({ key: "Em Orçamento",           badge: "EmOrcamento"        }),
-      Object.freeze({ key: "Aprovado",               badge: "Aprovado"           }),
-      Object.freeze({ key: "Reprovado",              badge: "Reprovado"          }),
-      Object.freeze({ key: "Aguardando Peça",        badge: "AguardandoPeca"     }),
-      Object.freeze({ key: "Em Manutenção",          badge: "EmManutencao"       }),
-      Object.freeze({ key: "Agendamento de Entrega", label: "Agendamento de entrega", badge: "AgendamentoEntrega" }),
-      Object.freeze({ key: "Concluído",              badge: "Concluido"          })
+      Object.freeze({"key": "Pré-Check-in Recebido", "label": "Pré-Check-in Recebido (Aguardando Confirmação)", "grupo": "1. Triagem e Check-in", "badge": "Agendamento"}),
+      Object.freeze({"key": "Agendamento", "label": "Agendamento Confirmado (Coleta / Balcão)", "grupo": "1. Triagem e Check-in", "badge": "Agendamento"}),
+      Object.freeze({"key": "Recebido na Bancada", "label": "Coletado / Recebido na Bancada", "grupo": "1. Triagem e Check-in", "badge": "EmDiagnostico"}),
+      Object.freeze({"key": "Em Diagnóstico", "label": "Em Vistoria Fotográfica e Diagnóstico", "grupo": "2. Vistoria e Diagnóstico", "badge": "EmDiagnostico"}),
+      Object.freeze({"key": "Laudo Preliminar Concluído", "label": "Laudo Preliminar Concluído", "grupo": "2. Vistoria e Diagnóstico", "badge": "EmDiagnostico"}),
+      Object.freeze({"key": "Em Orçamento", "label": "Pré-Orçamento Enviado (Aguardando Seleção)", "grupo": "3. Orçamento e Aprovação", "badge": "EmOrcamento"}),
+      Object.freeze({"key": "Orçamento Final Enviado", "label": "Orçamento Final Enviado", "grupo": "3. Orçamento e Aprovação", "badge": "EmOrcamento"}),
+      Object.freeze({"key": "Aprovado", "label": "Orçamento Aprovado", "grupo": "3. Orçamento e Aprovação", "badge": "Aprovado"}),
+      Object.freeze({"key": "Reprovado", "label": "Recusado pelo Cliente", "grupo": "3. Orçamento e Aprovação", "badge": "Reprovado"}),
+      Object.freeze({"key": "Aguardando Peça", "label": "Aguardando Peça", "grupo": "4. Execução e Check-out", "badge": "AguardandoPeca"}),
+      Object.freeze({"key": "Em Manutenção", "label": "Em Manutenção", "grupo": "4. Execução e Check-out", "badge": "EmManutencao"}),
+      Object.freeze({"key": "Check-out Concluído", "label": "Check-out Concluído (Aguardando Retirada / Entrega)", "grupo": "4. Execução e Check-out", "badge": "AgendamentoEntrega"}),
+      Object.freeze({"key": "Agendamento de Entrega", "label": "Tele-entrega Agendada", "grupo": "4. Execução e Check-out", "badge": "AgendamentoEntrega"}),
+      Object.freeze({"key": "Entregue", "label": "Entregue / Comodato Recolhido", "grupo": "5. Histórico e Encerramento", "badge": "Concluido"}),
+      Object.freeze({"key": "Concluído", "label": "OS Encerrada (Concluída)", "grupo": "5. Histórico e Encerramento", "badge": "Concluido"}),
+      Object.freeze({"key": "Sem Reparo", "label": "Sem Reparo / Inviável", "grupo": "5. Histórico e Encerramento", "badge": "Reprovado"}),
+      Object.freeze({"key": "Cancelado", "label": "Atendimento Cancelado", "grupo": "5. Histórico e Encerramento", "badge": "Reprovado"})
     ])
   });
 /* #endregion [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - FIM */

@@ -84,10 +84,10 @@ test('negrito de endereços normaliza espaços e quebras, sem perder rua, númer
   assert.equal(w.respostaEmNegritoWhatsApp('  '), '*—*');
 });
 
-test('agendamentos de coleta/entrega usam a nomenclatura simples e preservam chaves do histórico', t => {
+test('agendamentos usam os novos rótulos e preservam chaves do histórico', t => {
   const { w, doc } = abrir(t);
-  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento').label, 'Agendamento de coleta');
-  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento de Entrega').label, 'Agendamento de entrega');
+  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento').label, 'Agendamento Confirmado (Coleta / Balcão)');
+  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento de Entrega').label, 'Tele-entrega Agendada');
   doc.getElementById('servicoEntrega').value = 'Sim';
   doc.getElementById('enderecoEntrega').value = '  Rua A, 12, Centro, Osório  ';
   assert.match(w.secaoColetaCliente(), /AGENDAMENTO DE COLETA/);

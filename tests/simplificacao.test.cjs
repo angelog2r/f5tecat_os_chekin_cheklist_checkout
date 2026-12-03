@@ -29,7 +29,7 @@ test('um botão contextual envia orçamento pendente sem aprovar ou liberar chec
   assert.equal(abertos.length, 1); assert.match(abertos[0], /ORÇAMENTO FINAL/);
   assert.equal(w.eval('financeiroAprovado'), false);
   assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
-  assert.equal(w.getHistorico()[0].status, 'Em Orçamento');
+  assert.equal(w.getHistorico()[0].status, 'Orçamento Final Enviado');
 });
 
 test('aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera checkout', async t => {

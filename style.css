@@ -109,6 +109,8 @@ header p { margin-top: 4px; font-size: 0.85rem; opacity: 0.8; }
 /* ================= NAV / TABLIST ================= */
 .mode-switch { display: flex; gap: 4px; margin-bottom: 16px; background: var(--surface-4); padding: 4px; border-radius: 8px; flex-wrap: wrap; }
 .mode-btn { flex: 1; min-width: 100px; padding: 10px 4px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; background: transparent; color: var(--text-muted); transition: var(--transition); font-size: 0.8rem; text-align: center; min-height: var(--touch-target); }
+.mode-btn { overflow-wrap: anywhere; line-height: 1.4; }
+.status-select { max-width: 100%; }
 .mode-btn.active { background: var(--card); color: #fff; box-shadow: var(--shadow-sm); }
 .mode-btn[aria-selected="true"] { font-weight: 700; }
 .mode-btn:disabled { opacity: 0.4; cursor: not-allowed; }

@@ -70,7 +70,7 @@ test('primeiro clique no checkout envia laudo sem exigir agendamento ou recolhim
   assert.match(doc.getElementById('textoBotaoEnvio').textContent,/Enviar laudo do checklist/);
   await w.enviarWhatsApp();
   assert.equal(arquivos.length,3,'Devolução do comodato é conferida depois do primeiro laudo');
-  assert.equal(w.eval('laudoSaidaEnviado'),true);assert.equal(w.getHistorico()[0].status,'Em Manutenção');
+  assert.equal(w.eval('laudoSaidaEnviado'),true);assert.equal(w.getHistorico()[0].status,'Check-out Concluído');
   assert.equal(doc.getElementById('tipoEntregaFinal').value,'');
   assert.equal(w.atualizarEstadoEnvio(),false,'Ainda faltam agendamento e conferências finais');
 });

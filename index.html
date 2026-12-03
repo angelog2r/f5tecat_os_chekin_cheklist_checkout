@@ -16,9 +16,9 @@
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=39" defer></script>
+  <script src="./config.js?v=40" defer></script>
   <script src="./utils.js?v=36" defer></script>
-  <link rel="stylesheet" href="./style.css?v=34">
+  <link rel="stylesheet" href="./style.css?v=35">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
 <body>
@@ -61,11 +61,11 @@
 
 <main class="container" id="main">
   <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
-    <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Cadastro</button>
-    <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Diagnóstico</button>
-    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento</button>
-    <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Checkout</button>
-    <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico</button>
+    <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
+    <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
+    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
+    <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
+    <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
   </nav>
 
   <!-- MODAIS -->
@@ -174,7 +174,10 @@
 <!-- #region [BLOCO 02: FORMULÁRIO E ABA 1 (CADASTRO)] - INÍCIO -->
   <!-- Ícone WhatsApp: Bootstrap Icons (MIT), licença em vendor/bootstrap-icons.LICENSE. -->
   <form id="formOS" novalidate tabindex="-1">
-    <p class="field-note">Campos marcados com * são obrigatórios. Os dados ficam neste navegador; evite dispositivos compartilhados. <a href="./politica-privacidade.html">Leia a política de privacidade</a>.</p>
+    <div id="avisoPrivacidadeCliente">
+    <p class="field-note">Campos marcados com * são obrigatórios. Seus dados ficam salvos apenas neste dispositivo até o envio seguro da solicitação para o WhatsApp oficial da F5TEC. Evite dispositivos compartilhados. <a href="./politica-privacidade.html">Leia a política de privacidade</a>.</p>
+    <p class="field-note">O histórico do atendimento permanece neste navegador após o envio, até sua exclusão. O envio só ocorre ao abrir e confirmar a mensagem no WhatsApp.</p>
+    </div>
     <div id="validationSummary" class="validation-summary hidden" role="alert">
       <span id="validationMessage"></span>
       <button type="button" id="irParaPendencia">Ir para o campo</button>
@@ -185,7 +188,7 @@
     <div id="painelCliente" role="tabpanel" aria-labelledby="btnModoCliente" tabindex="0">
     <button type="button" id="btnNovoAtendimento" class="btn-novo">🔄 Novo Atendimento</button>
     <section class="card" id="blocoDadosOS">
-      <h2>1. Dados do Cliente e do Aparelho</h2>
+      <h2>1. Triagem e Check-in</h2>
       <div class="field">
         <label for="cliente">Nome Completo *</label>
         <input type="text" id="cliente" required autocomplete="name" placeholder="João da Silva">
@@ -246,9 +249,9 @@
         <small id="confirmacaoDataHoraRetirada" class="field-note hidden" aria-live="polite"></small>
       </div>
       <div class="field">
-        <label for="senha">Senha de Desbloqueio (opcional)</label>
-        <small id="ajudaSenhaDispositivo" class="field-note">Use apenas se necessário ao serviço. A senha e o padrão não são gravados no histórico, rascunhos ou links.</small>
-        <input type="text" id="senha" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha ou desenhe abaixo">
+        <label for="senha">Senha de Desbloqueio *</label>
+        <small id="ajudaSenhaDispositivo" class="field-note">Informe a senha ou desenhe o padrão abaixo. Se o aparelho não tiver bloqueio, informe “Sem senha”. A senha e o padrão não são gravados no histórico, rascunhos ou links.</small>
+        <input type="text" id="senha" required pattern=".*\S.*" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha ou desenhe abaixo">
         <div class="pattern-helper">
           <small id="padraoAjuda">Senha de desenho? Toque na ordem:</small>
           <div class="pattern-grid" role="group" aria-describedby="padraoAjuda">
@@ -332,10 +335,10 @@ Termos completos: *Lidos e aceitos digitalmente*
 
     <!-- ABA 2 -->
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico" tabindex="0">
-      <h2>2. Checklist e Diagnóstico de Entrada</h2>
+      <h2>2. Vistoria e Diagnóstico</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
-        <span id="statusOSDiagnostico" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+        <span id="statusOSDiagnostico" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
       </div>
       <div class="aviso-info">
         <strong>Etapa 1 — Diagnóstico e pré-orçamento</strong>
@@ -455,10 +458,10 @@ Termos completos: *Lidos e aceitos digitalmente*
 <!-- #region [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - INÍCIO -->
     <!-- ABA 3: ORÇAMENTO -->
     <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS" tabindex="0">
-      <h2>3. Orçamento e Financeiro</h2>
+      <h2>3. Orçamento e Condições Financeiras</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
-        <span id="statusOSOrcamento" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+        <span id="statusOSOrcamento" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
       </div>
 
       <div id="avisoReprovado" class="aviso-taxas hidden" role="alert">
@@ -597,10 +600,10 @@ Termos completos: *Lidos e aceitos digitalmente*
 <!-- #region [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - INÍCIO -->
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout" tabindex="0">
-      <h2>4. Checkout e Encerramento</h2>
+      <h2>4. Execução e Check-out</h2>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
-        <span id="statusOSCheckout" class="status-workflow-value" aria-live="polite">Em Diagnóstico</span>
+        <span id="statusOSCheckout" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
       </div>
 
       <div id="avisoCheckoutReprovado" class="aviso-warn hidden" role="alert">
@@ -712,7 +715,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 <!-- #region [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - INÍCIO -->
     <!-- ABA 5: HISTÓRICO -->
     <section class="card hidden" id="blocoHistorico" role="tabpanel" aria-labelledby="btnModoHistorico" tabindex="0">
-      <h2>5. Histórico de Ordens</h2>
+      <h2>5. Histórico e Encerramento</h2>
       <div class="historico-toolbar">
         <input type="search" id="buscaHistorico" class="busca-historico"
                placeholder="Buscar cliente, OS, aparelho..."
@@ -754,7 +757,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=46" defer></script>
+<script src="./script.js?v=47" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

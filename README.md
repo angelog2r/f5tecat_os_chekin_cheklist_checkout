@@ -96,3 +96,7 @@ A comparação dos dez primeiros commits e os limites da validação de upload e
 O workflow manual “Diagnóstico real de fotos (imagem sintética)” testa os serviços com JPEG sem dados pessoais e verifica upload/CORS/abertura em Chrome. Os scripts `scripts/probe-photo-providers.cjs` e `scripts/probe-photo-browser.cjs` são diagnósticos opcionais, fora do build e de `npm test`. Não usar fotos de clientes como fixtures. Resultados do protocolo ficam nas anotações da execução; o build público continua limitado pela allowlist.
 
 Ao enviar o diagnóstico, uma pendência real é identificada pelo nome e o sistema leva ao campo correto. Remover uma peça do orçamento não apaga o checklist técnico já realizado; rascunhos antigos afetados são recuperados quando há evidência válida do ajuste salvo.
+
+### Etapas operacionais e senha de desbloqueio
+
+As cinco abas foram padronizadas e a senha de desbloqueio é obrigatória no check-in (texto ou desenho; informe **Sem senha** em aparelho sem bloqueio), sem gravá-la no histórico, rascunho ou link técnico. O histórico organiza os 17 status em cinco grupos, preservando os valores legados. [Guia cirúrgico por arquivo, âncoras e validação](docs/ALTERACOES-ETAPAS-SENHA.md).
