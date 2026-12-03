@@ -1,0 +1,111 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { app } = require('./helpers/app.cjs');
+const cfg = require('../config.js');
+function abrir(t, options) { const a = app(options); t.after(() => a.dom.window.close()); return a; }
+function itemSemPreco(w) {
+  w.eval('registrosOS = [{id:1,categoria:"Peça",descricao:"Tela",quantidade:1,valor:0}]; preOrcamentoEnviado = false;');
+  w.renderizarRegistrosOS();
+}
+
+test('aba 3 é selecionável antes de preencher preços/enviar diagnóstico, mantendo acesso técnico protegido', t => {
+  const { w, doc } = abrir(t);
+  assert.equal(doc.getElementById('btnModoOS').disabled, false);
+  doc.getElementById('btnModoOS').click();
+  assert.equal(doc.getElementById('dialogAcessoProtegido').open, true);
+  assert.equal(w.eval('modoAtual'), 'cliente');
+  doc.getElementById('dialogAcessoProtegido').close();
+  w.alternarModo('tecnico', true); itemSemPreco(w);
+  doc.getElementById('btnModoOS').click();
+  assert.equal(w.eval('modoAtual'), 'os');
+  assert.equal(doc.getElementById('btnModoOS').disabled, false);
+  assert.equal(w.eval('preOrcamentoEnviado'), false);
+});
+
+test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, enviar mensagens ou aprovar serviço', async t => {
+  const { w, doc } = abrir(t); const rolagens = [];
+  w.HTMLElement.prototype.scrollIntoView = function (options) { rolagens.push({ id: this.id, options }); };
+  w.alternarModo('tecnico', true); itemSemPreco(w);
+  w.reservarJanelaWhatsApp = () => { throw Error('Não deve abrir WhatsApp'); };
+  w.enviarMensagemComFotos = async () => { throw Error('Não deve fazer upload'); };
+  assert.equal(w.atualizarEstadoEnvio(), true);
+  assert.equal(doc.querySelector('.btn-submit').disabled, false);
+  assert.equal(doc.querySelector('.btn-submit').getAttribute('aria-disabled'), 'false');
+  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Preencher valores/);
+  await w.enviarWhatsApp();
+  assert.equal(w.eval('modoAtual'), 'os');
+  assert.equal(doc.activeElement.id, 'blocoOS');
+  assert.equal(rolagens.at(-1).id, 'blocoOS'); assert.equal(rolagens.at(-1).options.block, 'start');
+  assert.equal(w.eval('financeiroAprovado'), false);
+  assert.equal(w.eval('preOrcamentoEnviado'), false);
+  assert.equal(w.eval('getHistorico().length'), 0);
+  assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
+});
+
+test('valores podem ser editados na aba 3 sem pré-orçamento enviado e são preservados ao voltar ao diagnóstico', t => {
+  const { w, doc } = abrir(t);
+  w.alternarModo('tecnico', true); itemSemPreco(w); doc.getElementById('btnModoOS').click();
+  const valor = doc.querySelector('.registro-valor-input');
+  valor.value = '150,50'; valor.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(w.eval('registrosOS[0].valor'), 150.5);
+  w.alternarModo('tecnico', true);
+  assert.equal(w.eval('registrosOS[0].valor'), 150.5);
+  assert.equal(w.eval('preOrcamentoEnviado'), false);
+  assert.equal(w.diagnosticoProntoParaEnvio(), false);
+});
+
+test('passagem pelo histórico não deixa o botão principal desabilitado ao retornar ao técnico', t => {
+  const { w, doc } = abrir(t);
+  w.alternarModo('historico', true); assert.equal(doc.querySelector('.btn-submit').disabled, true);
+  w.alternarModo('tecnico', true); itemSemPreco(w);
+  assert.equal(doc.querySelector('.btn-submit').disabled, false);
+  assert.equal(doc.getElementById('btnModoOS').disabled, false);
+  w.reiniciarFormulario(); assert.equal(doc.getElementById('btnModoOS').disabled, false);
+  doc.getElementById('btnModoOS').click(); assert.equal(doc.getElementById('dialogAcessoProtegido').open, true);
+});
+
+test('endereço no check-in usa negrito WhatsApp sem espaços/asteriscos duplicados e aceite destaca a resposta', t => {
+  const { w, doc } = abrir(t);
+  doc.getElementById('servicoEntrega').value = 'Sim';
+  doc.getElementById('enderecoEntrega').value = '  **Rua das Flores, 123, Centro, Osório**  ';
+  doc.getElementById('aceiteTermos').checked = true;
+  const mensagem = w.gerarMensagemCheckin('');
+  assert.match(mensagem, /- Endereço: \*Rua das Flores, 123, Centro, Osório\*/);
+  assert.doesNotMatch(mensagem, /Endereço: \*\s|Osório\s+\*|\*\*Rua/);
+  assert.match(mensagem, /Termos de serviço: \*Aceitos digitalmente\*/);
+  assert.doesNotMatch(mensagem, /\*Termos de serviço:\*/);
+  doc.getElementById('aceiteTermos').checked = false;
+  assert.doesNotMatch(w.gerarMensagemCheckin(''), /Aceitos digitalmente/);
+});
+
+test('negrito de endereços normaliza espaços e quebras, sem perder rua, número, bairro e cidade', t => {
+  const { w } = abrir(t);
+  assert.equal(w.respostaEmNegritoWhatsApp(' \u200bRua A, 12\nBairro Centro\u00a0\u00a0Osório  '), '*Rua A, 12 Bairro Centro Osório*');
+  assert.equal(w.respostaEmNegritoWhatsApp('  '), '*—*');
+});
+
+test('agendamentos de coleta/entrega usam a nomenclatura simples e preservam chaves do histórico', t => {
+  const { w, doc } = abrir(t);
+  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento').label, 'Agendamento de coleta');
+  assert.equal(cfg.statusOS.find(s => s.key === 'Agendamento de Entrega').label, 'Agendamento de entrega');
+  doc.getElementById('servicoEntrega').value = 'Sim';
+  doc.getElementById('enderecoEntrega').value = '  Rua A, 12, Centro, Osório  ';
+  assert.match(w.secaoColetaCliente(), /AGENDAMENTO DE COLETA/);
+  assert.match(w.secaoAgendamento(), /Endereço: \*Rua A, 12, Centro, Osório\*/);
+  doc.getElementById('tipoEntregaFinal').value = 'Tele-busca e Entrega';
+  doc.getElementById('enderecoEntregaFinal').value = '  Rua B, 45, Centro, Osório  ';
+  const mensagem = w.gerarMensagemCheckout('2026-0001');
+  assert.match(mensagem, /AGENDAMENTO DE ENTREGA/);
+  assert.match(mensagem, /Endereço: \*Rua B, 45, Centro, Osório\*/);
+  assert.doesNotMatch(mensagem, /COLETA\/BUSCA|ENTREGA\/DEVOLUÇÃO/);
+});
+
+test('avisos extras de links públicos foram retirados da tela, sem modificar a rotina de upload', t => {
+  const { doc, w } = abrir(t);
+  assert.equal(doc.getElementById('avisoLinksFotos'), null);
+  for (const modo of ['tecnico', 'os', 'checkout']) {
+    w.alternarModo(modo, true);
+    assert.doesNotMatch(doc.getElementById('formOS').textContent, /links públicos|Qualquer pessoa com o link/);
+  }
+  assert.equal(typeof w.uploadFotoPublica, 'function');
+});

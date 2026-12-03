@@ -16,7 +16,7 @@
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=36" defer></script>
+  <script src="./config.js?v=38" defer></script>
   <script src="./utils.js?v=36" defer></script>
   <link rel="stylesheet" href="./style.css?v=33">
   <link rel="stylesheet" href="./boot.css?v=3">
@@ -63,7 +63,7 @@
   <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
     <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Cadastro</button>
     <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Diagnóstico</button>
-    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS" disabled>3. Orçamento</button>
+    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento</button>
     <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Checkout</button>
     <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico</button>
   </nav>
@@ -174,7 +174,6 @@
 <!-- #region [BLOCO 02: FORMULÁRIO E ABA 1 (CADASTRO)] - INÍCIO -->
   <form id="formOS" novalidate tabindex="-1">
     <p class="field-note">Campos marcados com * são obrigatórios. Os dados ficam neste navegador; evite dispositivos compartilhados. <a href="./politica-privacidade.html">Leia a política de privacidade</a>.</p>
-    <p class="field-note hidden" id="avisoLinksFotos">Ao enviar um laudo pelo WhatsApp, as fotos anexadas são hospedadas em Catbox, Tmpfiles ou 0x0.st para gerar links públicos, sem confirmação extra. Qualquer pessoa com o link pode vê-las. Obtenha autorização do titular antes de enviar.</p>
     <div id="validationSummary" class="validation-summary hidden" role="alert">
       <span id="validationMessage"></span>
       <button type="button" id="irParaPendencia">Ir para o campo</button>
@@ -320,7 +319,7 @@
 • Reparo em placa pode causar morte súbita.
 • Garantia de 90 dias apenas para peça/serviço desta OS.
 • Coleta/entrega isenta se aprovado; se reprovado, cobrado deslocamento.
-*Os termos completos foram lidos e aceitos digitalmente.*
+Termos completos: *Lidos e aceitos digitalmente*
       </template>
       <label class="checkbox-row" for="aceiteTermos">
         <input type="checkbox" id="aceiteTermos" required>
@@ -343,7 +342,7 @@
       </div>
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
         <div id="informacoesAgendamentoColeta">
-          <h3>Agendamento de entrada — coleta/busca</h3>
+          <h3>Agendamento de coleta</h3>
           <div class="laudo-tecnico">
             <strong>Cliente:</strong> <span id="clienteAgendamento">—</span><br>
             <strong>Telefone:</strong> <span id="telefoneAgendamento">—</span><br>
@@ -667,7 +666,7 @@
           <input type="datetime-local" id="dataHoraAgendamento" class="hidden" aria-hidden="true" tabindex="-1">
           <small id="confirmacaoDataHoraAgendamento" class="field-note hidden" aria-live="polite"></small>
         </div>
-        <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar agendamento de saída — entrega/devolução</span></button>
+        <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994.004C3.627.004.074 3.557.072 7.924c0 1.393.364 2.75 1.057 3.945L.001 16l4.235-1.11a7.94 7.94 0 0 0 3.8.968h.003c4.367 0 7.92-3.553 7.92-7.92a7.87 7.87 0 0 0-2.36-5.612z"/></svg><span>Enviar agendamento de entrega</span></button>
       </div>
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
@@ -690,7 +689,6 @@
         </div>
         <fieldset class="field">
           <legend>Fotos do comodato devolvido * (Frente, Verso e IMEI obrigatórias)</legend>
-          <small class="field-note warn">Ao clicar em enviar, as fotos serão compartilhadas por links públicos, sem confirmação extra. Qualquer pessoa com o link poderá acessá-las.</small>
           <div class="grid-2">
             <div><label for="comodatoDevFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoDevFrente" accept="image/*" capture="environment" required></div>
             <div><label for="comodatoDevVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoDevVerso" accept="image/*" capture="environment" required></div>
@@ -753,7 +751,7 @@
   </div>
 </footer>
 
-<script src="./script.js?v=37" defer></script>
+<script src="./script.js?v=38" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

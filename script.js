@@ -96,6 +96,11 @@ const fmtPct = v => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigi
 const fmtData = iso => { try { return new Date(iso).toLocaleString("pt-BR"); } catch { return iso || ""; } };
 const totalCat = cat => registrosOS.filter(r => r.categoria === cat).reduce((t,r) => t + (r.quantidade * r.valor), 0);
 const radioValor = n => { const el = document.querySelector(`input[name="${n}"]:checked, select[name="${n}"]`); return el?.value || "Não informado"; };
+// WhatsApp usa um asterisco por lado, sem espaços junto aos delimitadores.
+function respostaEmNegritoWhatsApp(valor) {
+  const texto = String(valor || "").replace(/\*/g, "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+  return `*${texto || "—"}*`;
+}
 const formatarMensagemWhatsApp = texto => String(texto).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu, "").replace(/[ \t]+\n/g, "\n");
 
 function obterDiaSemanaLocal(valor) {
@@ -230,10 +235,6 @@ function atualizarStatusReparo() {
   document.getElementById("laudoCheckoutNormal").innerHTML = cancelamento
     ? "<strong>Laudo de encerramento:</strong> Aparelho devolvido sem reparo. Confira o estado de saída e o checklist antes de fechar a OS."
     : "<strong>Laudo de encerramento:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.";
-  if (modoAtual === "tecnico") {
-    const precosOk = itensSemPreco().length === 0;
-    document.getElementById("btnModoOS").disabled = !financeiroAprovado && (!precosOk || !preOrcamentoEnviado);
-  }
   document.getElementById("avisoReprovadoModo").classList.toggle("hidden", s !== "Reprovado");
   document.getElementById("areaComprovanteReprovado").classList.toggle("hidden", !cancelamento);
   if (cancelamento && !document.getElementById("servicosRealizados").value.trim()) {
@@ -384,7 +385,7 @@ async function enviarConfirmacaoColeta() {
   const wpp = getWhatsappCliente();
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente.", "Sem WhatsApp"); return; }
   if (["Em Diagnóstico", "Agendamento"].includes(statusOSAtual)) atualizarStatusOS("Agendamento");
-  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento("Agendamento")}\n\n*Agendamento de entrada — coleta/busca*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
+  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento("Agendamento")}\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
 }
 
@@ -397,9 +398,9 @@ async function enviarConfirmacaoAgendamento() {
   if (!wpp) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
   atualizarStatusOS("Agendamento de Entrega");
   const dataFmt = formatarDataHoraLocal(dataHora);
-  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando para confirmar o agendamento de saída (entrega/devolução) do seu *${modeloAparelho()}*.\n\n`;
+  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando para confirmar o agendamento de entrega do seu *${modeloAparelho()}*.\n\n`;
   msg += `${secaoStatusAtendimento("Agendamento de Entrega")}\n\n*Modalidade:* ${tipo}\n*Data e horário:* ${dataFmt}\n`;
-  if (tipo === "Tele-busca e Entrega") msg += `*Endereço:* ${document.getElementById("enderecoEntregaFinal").value.trim() || "—"}\n`;
+  if (tipo === "Tele-busca e Entrega") msg += `Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}\n`;
   if (temComodatoDisponibilizado()) msg += `\n*Comodato:* ${resumoDisponibilidadeComodato()}\n`;
   if (tipo === "Tele-busca e Entrega") msg += "\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n";
   msg += `\nPode confirmar para a gente? Responda *SIM* se estiver tudo certo.\n\n_Equipe F5TEC_`;
@@ -896,21 +897,26 @@ function diagnosticoProntoParaEnvio() {
 }
 function atualizarEstadoEnvio() {
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); if (enviando) { btn.disabled = true; return false; }
+  btn.disabled = false;
   if (modoAtual === "cliente") {
     const triagemOk = itensTriagem.every(i => document.querySelector(`input[name="${i.id}"]:checked`)), pronto = formularioValidoVisivel() && triagemOk;
     atualizarIndicadoresPendencia(validacaoIniciada); btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
     txt.textContent = pronto ? "Enviar para F5TEC Assistência Técnica" : "Verificar Preenchimento"; return pronto;
   }
   if (modoAtual === "tecnico") {
+    if (itensSemPreco().length) {
+      atualizarIndicadoresPendencia(false); renderizarDiagnostico();
+      btn.classList.remove("awaiting-completion"); btn.setAttribute("aria-disabled", "false");
+      txt.textContent = "Preencher valores do pré-orçamento";
+      return true; // Ação de navegação, não autorização para enviar laudo incompleto.
+    }
     if (!isBancadaLiberada()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Aguardando confirmação do agendamento"; return false; }
     if (!getWhatsappCliente()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
     if (!comodatoTecnicoCompleto()) { atualizarIndicadoresPendencia(false); btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Confirme a disponibilidade do comodato"; return false; }
-    const precosOk = itensSemPreco().length === 0;
-    document.getElementById("btnModoOS").disabled = !financeiroAprovado && (!precosOk || !preOrcamentoEnviado);
     atualizarIndicadoresPendencia(validacaoIniciada); renderizarDiagnostico();
     const pronto = diagnosticoProntoParaEnvio();
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = !precosOk ? "Preencher Valores do Pré-Orçamento" : pronto ? "Enviar Laudo e Pré-orçamento para o Cliente" : "Verificar Checklist"; return pronto;
+    txt.textContent = pronto ? "Enviar Laudo e Pré-orçamento para o Cliente" : "Verificar Checklist"; return pronto;
   }
   if (modoAtual === "os") {
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
@@ -1092,7 +1098,6 @@ function alternarModo(modo, senhaOk) {
   document.getElementById("painelCliente").classList.toggle("hidden", modo !== "cliente");
   ["blocoDadosOS","blocoTriagem","blocoTermos"].forEach(id => document.getElementById(id).classList.toggle("hidden", modo !== "cliente"));
   document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modo !== "cliente");
-  document.getElementById("avisoLinksFotos")?.classList.toggle("hidden", !["tecnico", "os", "checkout"].includes(modo));
   document.getElementById("blocoTecnico").classList.toggle("hidden", modo !== "tecnico"); document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os"); document.getElementById("blocoCheckout").classList.toggle("hidden", modo !== "checkout"); document.getElementById("blocoHistorico").classList.toggle("hidden", modo !== "historico");
   atualizarVisibilidadeAgendamentoColeta();
   atualizarResumoAgendamento(); atualizarCamposAgendamento();
@@ -1104,7 +1109,12 @@ function alternarModo(modo, senhaOk) {
   if (modo === "historico") renderizarHistorico();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
   if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
-  // Mantém foco na aba; Tab entra no painel (ativação manual WAI-ARIA).
+  if (modo === "os") {
+    const painel = document.getElementById("blocoOS");
+    painel.focus({ preventScroll: true });
+    painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  // As demais abas mantêm ativação manual; Orçamento posiciona o início da edição.
 }
 function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPadrao.push(num); btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); document.getElementById("senha").value = "Padrão: " + sequenciaPadrao.join(" -> "); } }
 function limparPadrao() { sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.getElementById("senha").value = ""; }
@@ -1304,7 +1314,7 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
     await Promise.all(Array.from({ length: Math.min(3, arquivos.length) }, gerarLinks));
     if (falha) throw falha;
     // Só abre o WhatsApp se TODAS as fotos tiverem link válido. Nunca omite falhas.
-    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO — LINKS PÚBLICOS*\n${urls.map((url, i) => `Foto ${i + 1}: ${url}`).join("\n")}\n\nCompartilhe estes links somente com as pessoas autorizadas.`;
+    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${urls.map((url, i) => `Foto ${i + 1}: ${url}`).join("\n")}\n\nCompartilhe estes links somente com as pessoas autorizadas.`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
   } catch (erro) { fecharJanela(); throw erro; }
 }
@@ -1546,7 +1556,7 @@ function secaoAparelho() {
 function secaoTriagem() { return "*3. CHECKLIST DE CHECK-IN* 📝\n" + itensTriagem.map(i => `- ${i.label} *${radioValor(i.id)}*`).join("\n"); }
 function secaoColetaCliente() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
-  const linhas = ["*4. AGENDAMENTO DE ENTRADA — COLETA/BUSCA* 📍", `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*`];
+  const linhas = ["*4. AGENDAMENTO DE COLETA* 📍", `- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntrega").value)}`];
   const referencia = document.getElementById("pontoReferencia").value.trim(), dataHora = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim());
   if (referencia) linhas.push(`- Referência: *${referencia}*`); linhas.push(`- Preferência de coleta do aparelho: *${dataHora || "—"}*`); return linhas.join("\n");
 }
@@ -1599,7 +1609,7 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre", opcoes = 
 function secaoAgendamento() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
   const conf = radioValor("confirmacaoAgendamento"), novo = document.getElementById("dataHoraColetaTecnico").value.trim();
-  let r = "*AGENDAMENTO DE ENTRADA — COLETA/BUSCA*\n"; r += `- Endereço: *${document.getElementById("enderecoEntrega").value || "—"}*\n`;
+  let r = "*AGENDAMENTO DE COLETA*\n"; r += `- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntrega").value)}\n`;
   if (document.getElementById("pontoReferencia").value) r += `- Referência: *${document.getElementById("pontoReferencia").value}*\n`;
   r += `- Preferência informada: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n- Confirmação: *${conf}*`;
   if (conf === "Não" && novo) { r += `\n\n*NOVA DATA PROPOSTA PELA ASSISTÊNCIA:* *${formatarDataHoraLocal(novo)}*`; r += `\nConfirmação do cliente: *${radioValor("clienteConfirmouAgendamento")}*`; } return r;
@@ -1633,7 +1643,7 @@ function secaoSolucaoEscolhida() {
 function gerarMensagemCheckin(link) {
   const statusInicial = document.getElementById("servicoEntrega").value === "Sim" ? "Agendamento" : "Em Diagnóstico";
   const partes = ["*F5TEC - CHECK-IN* 📋", secaoStatusAtendimento(statusInicial), secaoCliente(), secaoAparelho(), secaoTriagem(), secaoColetaCliente()];
-  if (document.getElementById("aceiteTermos").checked) partes.push("*Termos de serviço:* Aceitos digitalmente ✅");
+  if (document.getElementById("aceiteTermos").checked) partes.push("Termos de serviço: *Aceitos digitalmente*");
   if (link) partes.push(`*LINK PARA O TÉCNICO CONTINUAR:*\n${link}\n\nEste link contém dados do cliente. Compartilhe apenas com a equipe técnica.`); return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemTecnico(numeroOS, preOrcamentoOriginal = null) {
@@ -1719,7 +1729,7 @@ function gerarMensagemCheckout(numeroOS) {
     secaoLaudoCompleto("out_", "saida", numeroOS)
   ];
   const tipo = document.getElementById("tipoEntregaFinal").value;
-  if (tipo) { let e = `*AGENDAMENTO DE SAÍDA — ENTREGA/DEVOLUÇÃO*\n- Modalidade: *${tipo}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: *${document.getElementById("enderecoEntregaFinal").value || "—"}*`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`; partes.push(e); }
+  if (tipo) { let e = `*AGENDAMENTO DE ENTREGA*\n- Modalidade: *${tipo}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`; partes.push(e); }
   const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
   partes.push("*TERMOS COMPLETOS DE SERVIÇO E GARANTIA*\n\n" + obterTermosCompletos());
   partes.push("Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5TEC");
@@ -1913,6 +1923,10 @@ async function executarEnvioWhatsApp(acao, reservar = true) {
 }
 async function enviarWhatsApp(event) {
   if (event) event.preventDefault(); if (enviando) return;
+  if (modoAtual === "tecnico" && itensSemPreco().length) {
+    alternarModo("os");
+    return;
+  }
 
   const pronto = atualizarEstadoEnvio(); 
   if (!pronto) { validacaoIniciada = true; atualizarEstadoEnvio(); irParaPrimeiraPendencia(); return; }
@@ -1980,7 +1994,6 @@ function carregarRascunho() {
     sequenciaPadrao.forEach(n => { const btn = document.querySelector(`.dot-btn[data-ponto="${CSS.escape(String(n))}"]`); if (btn) btn.classList.add("selected"); });
     osSessaoNumero = typeof dados.osSessaoNumero === "string" ? dados.osSessaoNumero : null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado); statusOSAtual = (osSessaoNumero && getHistorico().find(os => os.numero === osSessaoNumero)?.status) || dados.statusOSAtual || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
     atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); renderizarRegistrosOS();
-    if (preOrcamentoEnviado || financeiroAprovado) document.getElementById("btnModoOS").disabled = false;
     if (financeiroAprovado) document.getElementById("btnModoCheckout").disabled = false;
     atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`; aviso.classList.remove("hidden"); }
@@ -2076,7 +2089,6 @@ function carregarOSNoFormulario(numero) {
   }
   preOrcamentoEnviado = Boolean(os.preOrcamento?.enviado); laudoSaidaEnviado = Boolean(os.checkout?.laudoSaidaEnviado);
   financeiroAprovado = os.checkout?.financeiroAprovado ?? (["Em Manutenção", "Agendamento de Entrega", "Concluído"].includes(os.status) || laudoSaidaEnviado);
-  document.getElementById("btnModoOS").disabled = !(preOrcamentoEnviado || financeiroAprovado || ["Em Orçamento", "Aprovado", "Reprovado", "Aguardando Peça", "Em Manutenção", "Agendamento de Entrega", "Concluído"].includes(os.status));
   document.getElementById("btnModoCheckout").disabled = !financeiroAprovado;
   renderizarRegistrosOS();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
@@ -2113,7 +2125,7 @@ function reiniciarFormulario() {
   document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.querySelectorAll(".foto-preview").forEach(p => p.remove());
   const enderecoFinal = document.getElementById("enderecoEntregaFinal"); if (enderecoFinal) enderecoFinal.disabled = false;
   const blocoBancada = document.getElementById("blocoBancada"); if (blocoBancada) blocoBancada.inert = false;
-  document.getElementById("btnModoCheckout").disabled = true; document.getElementById("btnModoOS").disabled = true;
+  document.getElementById("btnModoCheckout").disabled = true;
   osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; statusOSAtual = "Em Diagnóstico"; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false; sincronizarStatusEtapas(statusOSAtual);
   try { localStorage.removeItem(CFG.rascunhoKey); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
