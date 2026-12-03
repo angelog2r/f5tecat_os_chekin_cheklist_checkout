@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const { chromium, request } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const base = 'https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/';
 const root = path.join(__dirname, '..');
 const arquivos = new Set(require('./public-files.cjs'));
@@ -34,7 +34,7 @@ function registrar(resultado) {
   },jpeg);
   assert.match(resultado.link,/^https:\/\/tmpfiles.org\/dl\/[a-zA-Z0-9_-]+\//);
   // Confere que o link realmente entrega uma imagem, não somente JSON de sucesso.
-  const imagem=await browser.request.newContext();
+  const imagem=await request.newContext();
   try {
    const res=await imagem.get(resultado.link,{timeout:30000});
    assert.equal(res.ok(),true); assert.match(res.headers()['content-type'],/^image\//);
