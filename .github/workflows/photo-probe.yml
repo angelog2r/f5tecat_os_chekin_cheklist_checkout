@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [arena/e5d30b66-f5tecat-os-chekin-cheklist-che]
-    paths: [scripts/probe-photo-providers.cjs, .github/workflows/photo-probe.yml]
+    paths: [scripts/probe-photo-providers.cjs, scripts/probe-photo-browser.cjs, .github/workflows/photo-probe.yml]
 permissions:
   contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -17,3 +17,7 @@ jobs:
           node-version: '22'
       - name: Testar somente imagem sintética nos provedores
         run: node scripts/probe-photo-providers.cjs
+      - name: Instalar navegador para teste real de CORS
+        run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Conferir upload real no Chromium e abertura do link
+        run: node scripts/probe-photo-browser.cjs
