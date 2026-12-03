@@ -3,7 +3,7 @@
   "use strict";
 
   const CONFIG = Object.freeze({
-    versao: "1.2.4",
+    versao: "1.4.0",
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",
@@ -13,7 +13,8 @@
     emailContato: "f5tecat@gmail.com",
     enderecoEmpresa: "Arroio Seco - CEP 95585-000 - Arroio do Sal",
 
-    // ================= SEGURANÇA =================
+    // ================= BLOQUEIO VISUAL (NÃO É AUTENTICAÇÃO) =================
+    // Tudo neste app é público. Este hash não protege dados contra acesso local.
     senhaAbasHash: "07334386287751ba02a4588c1a0875dbd074a61bd9e6ab7c48d244eacd0c99e0",
 
     // ================= ARMAZENAMENTO LOCAL (LGPD) =================

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#121212">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'none'; object-src 'none'">
   <meta name="description" content="Política de Privacidade da F5TEC Assistência Técnica (LGPD).">
   <title>Política de Privacidade | F5TEC</title>
   <link rel="stylesheet" href="./style.css">
@@ -32,7 +33,9 @@
   </header>
   <main id="conteudoPolitica" class="politica-container" tabindex="-1">
     <h1>Política de Privacidade</h1>
-    <p class="meta">Versão 1.0 · Última atualização: 2026 · Em conformidade com a LGPD (Lei 13.709/2018)</p>
+    <p class="meta">Versão 1.1 · Última atualização: 03/12/2026 · Informações sobre o tratamento de dados (Lei 13.709/2018)</p>
+
+    <p><strong>Aviso:</strong> esta página descreve o funcionamento técnico do sistema. As bases legais, os prazos de retenção e a identificação do controlador devem ser validados pelo responsável e por assessoria jurídica; não constitui certificação de conformidade.</p>
 
     <h2>1. Controlador</h2>
     <p>F5TEC Assistência Técnica &amp; Atualização Tecnológica, CNPJ 023.349.620-31, com endereço em Arroio Seco, CEP 95585-000, Arroio do Sal (RS).</p>
@@ -41,7 +44,7 @@
     <p>Coletamos apenas os dados necessários para a execução do serviço de assistência técnica:</p>
     <ul>
       <li><strong>Dados do cliente:</strong> nome completo, CPF, telefone, telefone adicional e endereço de entrega/coleta.</li>
-      <li><strong>Dados do aparelho:</strong> marca, modelo, cor, tipo, senha de desbloqueio (ou padrão), defeito relatado, observações.</li>
+      <li><strong>Dados do aparelho:</strong> marca, modelo, cor, tipo, senha de desbloqueio (ou padrão) quando necessária ao atendimento, defeito relatado e observações. Novas senhas e padrões ficam apenas no formulário em memória e não são incluídos no histórico, rascunhos, backups ou links de check-in.</li>
       <li><strong>Fotos:</strong> imagens de entrada, saída e do comodato (quando aplicável).</li>
       <li><strong>Dados financeiros:</strong> forma de pagamento, parcelas, taxas, valores e observações.</li>
     </ul>
@@ -56,14 +59,14 @@
     </ul>
 
     <h2>4. Forma e duração do tratamento</h2>
-    <p>Os dados são armazenados no navegador do próprio usuário (localStorage). Não utilizamos servidores próprios para armazenamento permanente. O histórico de OS e os rascunhos permanecem no dispositivo até que o usuário limpe o histórico ou o navegador.</p>
-    <p>As fotos, quando o compartilhamento nativo do navegador não estiver disponível, são enviadas temporariamente a serviços públicos de hospedagem (catbox.moe, tmpfiles.org, 0x0.st) para geração dos links na mensagem. Caso o envio automático falhe, o usuário pode baixar as imagens e anexá-las manualmente.</p>
+    <p>Os dados são armazenados no navegador do próprio usuário (localStorage). Não utilizamos servidores próprios para armazenamento permanente. O histórico de OS e os rascunhos permanecem no dispositivo até que o usuário use “Limpar dados locais” ou remova os dados do site no navegador. Não há prazo automático de exclusão; o controlador deve definir e executar uma política de retenção adequada. Quem tem acesso ao perfil do navegador pode ler esses dados.</p>
+    <p>As fotos podem ser compartilhadas pelo recurso nativo do navegador, mediante ação do usuário. Quando ele não estiver disponível, o sistema oferece download para anexação manual ao WhatsApp. O sistema não envia fotos automaticamente a hospedagens públicas. Mensagens, fotos e backups já enviados ou baixados precisam ser geridos separadamente.</p>
 
     <h2>5. Compartilhamento</h2>
     <p>Compartilhamos dados apenas com:</p>
     <ul>
       <li><strong>WhatsApp:</strong> para envio de laudos, orçamentos, checklists e fotos ao cliente.</li>
-      <li><strong>Serviços temporários de upload de imagem:</strong> para envio das fotos anexadas quando o compartilhamento nativo do navegador não está disponível.</li>
+      <li><strong>Aplicativo escolhido pelo usuário no compartilhamento nativo:</strong> os arquivos são entregues ao aplicativo selecionado, conforme as políticas dele.</li>
       <li><strong>Autoridades:</strong> quando exigido por lei.</li>
     </ul>
 
@@ -77,14 +80,14 @@
       <li>Informação sobre compartilhamento.</li>
       <li>Revogação do consentimento.</li>
     </ul>
-    <p>Para exercer qualquer direito, utilize o botão "Limpar Histórico" no menu Histórico ou entre em contato pelo e-mail ou WhatsApp indicados abaixo.</p>
+    <p>Para solicitar o exercício de direitos, entre em contato pelo e-mail ou WhatsApp indicados abaixo. No dispositivo utilizado, “Limpar dados locais” remove histórico, rascunho e formulário atual; isso não remove backups, mensagens ou cópias em outros dispositivos.</p>
 
     <h2>7. Segurança</h2>
-    <p>Adotamos medidas técnicas e administrativas para proteger seus dados: HTTPS na versão hospedada, escape de HTML em todas as saídas, senha de acesso às abas restritas armazenada como hash SHA-256. O acesso local ao dispositivo é de responsabilidade do usuário.</p>
+    <p>O sistema usa política de segurança de conteúdo, bibliotecas locais e validação de dados importados. A hospedagem de produção deve usar HTTPS. O bloqueio visual de abas com hash SHA-256 não é autenticação: o código e a configuração são públicos e podem ser alterados no navegador. O armazenamento local e os backups não são criptografados por este sistema. Não use em dispositivos compartilhados ou sem proteção de acesso; controle as cópias e evite dados desnecessários.</p>
 
-    <h2>8. Encarregado (DPO)</h2>
+    <h2>8. Canal de privacidade</h2>
     <div class="contato-box">
-      <p><strong>Encarregado de Proteção de Dados:</strong> F5TEC Assistência Técnica</p>
+      <p><strong>Canal de atendimento:</strong> F5TEC Assistência Técnica (a designação formal de encarregado deve ser confirmada pelo controlador)</p>
       <p><strong>E-mail:</strong> <a href="mailto:f5tecat@gmail.com">f5tecat@gmail.com</a></p>
       <p><strong>Telefone:</strong> (51) 99737-1944</p>
       <p><strong>WhatsApp:</strong> <a href="https://wa.me/5551997371944" target="_blank" rel="noopener noreferrer">+55 51 99737-1944</a></p>

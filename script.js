@@ -9,11 +9,13 @@ if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
   throw new Error("Config/utils não carregados");
 }
 
+window.F5TECBoot?.checkpoint(1);
+
 const CFG = window.F5TEC_CONFIG;
 const {
   escapeHTML: esc, sha256, validarCPF, mascaraCPF, mascaraTelefone,
   normalizarWhatsapp, whatsappValido, normalizarTexto, parseNumeroDecimal,
-  calcularPagamento, proximoNumeroOS
+  calcularPagamento, proximoNumeroOS, sanitizarDados, validarHistorico, LIMITE_BACKUP_BYTES
 } = window.F5TECUtils;
 
 const NUMERO_CLIENTE = CFG.numeroWhatsapp;
@@ -704,7 +706,8 @@ function renderizarCalendario() {
     botao.setAttribute("aria-pressed", String(data === dataRascunhoCalendario));
     if (data === dataRascunhoCalendario) botao.classList.add("selected");
     botao.disabled = Boolean(menorData && data < menorData);
-    botao.addEventListener("click", () => { dataRascunhoCalendario = data; renderizarCalendario(); atualizarPreviewCalendario(); });
+    botao.dataset.data = data;
+    botao.addEventListener("click", () => { dataRascunhoCalendario = data; renderizarCalendario(); grade.querySelector(`[data-data="${data}"]`)?.focus(); atualizarPreviewCalendario(); });
     grade.appendChild(botao);
   }
   atualizarPreviewCalendario();
@@ -827,7 +830,7 @@ const formularioValidoVisivel = () => Array.from(document.getElementById("formOS
 }) && (document.getElementById("servicoEntrega").value !== "Sim" || Boolean(document.getElementById("dataHoraRetirada").value)) && (!document.getElementById("dataHoraColetaTecnico").required || Boolean(document.getElementById("dataHoraColetaTecnico").value));
 function irParaPrimeiraPendencia() {
   const p = Array.from(document.querySelectorAll('#formOS [aria-invalid="true"], #formOS .controle-pendente')).find(c => c.getClientRects().length > 0); if (!p) return;
-  p.scrollIntoView({ behavior: "smooth", block: "center" }); let foco = null;
+  p.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); let foco = null;
   if (p.matches("input, select, textarea, button")) foco = p; else if (p.htmlFor) foco = document.getElementById(p.htmlFor);
   if (!foco && p.tagName === "LEGEND") { const fs = p.closest("fieldset"); foco = fs?.querySelector('input:not([type="hidden"]):not(:disabled), select, textarea, button'); }
   if (!foco) foco = p.querySelector("input:not([type='hidden']), select, textarea, button"); foco?.focus();
@@ -927,7 +930,7 @@ const modeSwitch = document.querySelector(".mode-switch"); if (modeSwitch) modeS
   const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(b => !b.disabled), atual = botoes.indexOf(document.activeElement); if (atual < 0) return;
   e.preventDefault(); let proximo = atual;
   if (e.key === "ArrowRight") proximo = (atual + 1) % botoes.length; else if (e.key === "ArrowLeft") proximo = (atual - 1 + botoes.length) % botoes.length; else if (e.key === "Home") proximo = 0; else proximo = botoes.length - 1;
-  botoes[proximo].focus(); botoes[proximo].click();
+  botoes.forEach(b => { b.tabIndex = -1; }); botoes[proximo].tabIndex = 0; botoes[proximo].focus();
 });
 const possuiAcessorios = document.getElementById("possuiAcessorios"); if (possuiAcessorios) possuiAcessorios.addEventListener("change", atualizarCampoAcessorios);
 const servicoEntrega = document.getElementById("servicoEntrega"); if (servicoEntrega) servicoEntrega.addEventListener("change", atualizarCamposEntrega);
@@ -945,11 +948,11 @@ document.querySelectorAll(".mode-btn[data-modo]").forEach(btn => {
   btn.addEventListener("click", () => alternarModo(btn.getAttribute("data-modo")));
 });
 document.getElementById("btnCancelarPDF")?.addEventListener("click", fecharEditorPDF);
-document.getElementById("btnSalvarPDF")?.addEventListener("click", aplicarEdicaoPDF);
+document.getElementById("btnSalvarPDF")?.addEventListener("click", () => executarAcao(aplicarEdicaoPDF));
 document.querySelectorAll('input[name="confirmacaoAgendamento"]').forEach(el => el.addEventListener("change", atualizarCamposAgendamento));
 document.querySelectorAll('input[name="clienteConfirmouAgendamento"]').forEach(el => el.addEventListener("change", atualizarConfirmacaoCliente));
 document.querySelectorAll('input[name="disponibilidadeComodato"]').forEach(el => el.addEventListener("change", atualizarCamposComodato));
-document.getElementById("btnEnviarConfirmacaoColeta")?.addEventListener("click", enviarConfirmacaoColeta);
+document.getElementById("btnEnviarConfirmacaoColeta")?.addEventListener("click", () => executarAcao(enviarConfirmacaoColeta));
 document.getElementById("btnMarcarTodosOKHw")?.addEventListener("click", () => marcarTodosOK("hw"));
 document.getElementById("btnAparelhoNaoLiga")?.addEventListener("click", () => marcarTodosNaoTestados("hw"));
 document.getElementById("btnAjustarValoresOS")?.addEventListener("click", () => alternarModo("os", true));
@@ -959,18 +962,18 @@ document.getElementById("chkForaArroioDoSal")?.addEventListener("change", atuali
 document.getElementById("inputDistancia")?.addEventListener("input", atualizarTaxaDeslocamento);
 document.getElementById("chkTaxaDiagnostico")?.addEventListener("change", adicionarTaxaDiagnostico);
 document.getElementById("precisaTroco")?.addEventListener("change", toggleTroco);
-document.getElementById("btnComprovanteReprovado")?.addEventListener("click", enviarComprovanteReprovadoWhatsApp);
-document.getElementById("btnAprovarFinanceiro")?.addEventListener("click", aprovarFinanceiro);
-document.getElementById("btnReenviarPreOrcamento")?.addEventListener("click", reenviarPreOrcamento);
+document.getElementById("btnComprovanteReprovado")?.addEventListener("click", () => executarAcao(enviarComprovanteReprovadoWhatsApp));
+document.getElementById("btnAprovarFinanceiro")?.addEventListener("click", () => executarAcao(aprovarFinanceiro));
+document.getElementById("btnReenviarPreOrcamento")?.addEventListener("click", () => executarAcao(reenviarPreOrcamento));
 document.getElementById("btnMarcarTodosOKOut")?.addEventListener("click", () => marcarTodosOK("out"));
-document.getElementById("btnEnviarLaudoSaida")?.addEventListener("click", enviarLaudoSaidaAntecipado);
+document.getElementById("btnEnviarLaudoSaida")?.addEventListener("click", () => executarAcao(enviarLaudoSaidaAntecipado));
 document.getElementById("tipoEntregaFinal")?.addEventListener("change", atualizarCamposEntregaFinal);
-document.getElementById("btnEnviarConfirmacaoAgendamento")?.addEventListener("click", enviarConfirmacaoAgendamento);
-document.getElementById("btnBackupHistorico")?.addEventListener("click", exportarBackup);
+document.getElementById("btnEnviarConfirmacaoAgendamento")?.addEventListener("click", () => executarAcao(enviarConfirmacaoAgendamento));
+document.getElementById("btnBackupHistorico")?.addEventListener("click", () => executarAcao(exportarBackup));
 document.getElementById("btnImportarHistorico")?.addEventListener("click", () => document.getElementById("inputImportar")?.click());
 document.getElementById("inputImportar")?.addEventListener("change", function () { importarBackup(this.files[0]); this.value = ""; });
-document.getElementById("btnLimparHistorico")?.addEventListener("click", limparHistorico);
-document.getElementById("btnNovoAtendimento")?.addEventListener("click", resetarAtendimento);
+document.getElementById("btnLimparHistorico")?.addEventListener("click", () => executarAcao(limparHistorico));
+document.getElementById("btnNovoAtendimento")?.addEventListener("click", () => executarAcao(resetarAtendimento));
 document.querySelectorAll(".dot-btn").forEach(btn => {
   btn.addEventListener("click", function(e) { e.preventDefault(); const num = Number(this.getAttribute("data-ponto")); if (num) addPonto(num, this); });
 });
@@ -980,7 +983,7 @@ if (senhaInput) senhaInput.addEventListener("input", () => {
   const esperado = sequenciaPadrao.length ? "Padrão: " + sequenciaPadrao.join(" -> ") : "";
   if (sequenciaPadrao.length && senhaInput.value !== esperado) {
     sequenciaPadrao = [];
-    document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected"));
+    document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
   }
 });
 const cpfInput = document.getElementById("cpf");
@@ -1010,7 +1013,7 @@ if (formAcesso) formAcesso.addEventListener("submit", async e => {
   e.preventDefault();
   const senha = document.getElementById("senhaAbas"), erro = document.getElementById("erroSenhaAbas"); let hash = "";
   try { hash = await sha256(senha.value); } catch (_) { await mostrarAlerta("Este navegador não suporta validação segura. Use HTTPS.", "Erro"); return; }
-  if (!hash || hash !== CFG.senhaAbasHash) { erro.classList.remove("hidden"); senha.select(); return; }
+  if (!hash || hash !== CFG.senhaAbasHash) { erro.classList.remove("hidden"); senha.setAttribute("aria-invalid", "true"); senha.select(); return; }
   const m = modoProtegidoPendente; modoProtegidoPendente = null; formAcesso.reset();
   document.getElementById("dialogAcessoProtegido").close(); erro.classList.add("hidden");
   if (m) alternarModo(m, true);
@@ -1023,6 +1026,19 @@ const cancelarSenha = document.getElementById("cancelarSenha"); if (cancelarSenh
   if (ultimoFocoAntesDialog?.focus) try { ultimoFocoAntesDialog.focus(); } catch {}
   ultimoFocoAntesDialog = null;
 });
+document.getElementById("dialogAcessoProtegido").addEventListener("close", () => {
+  modoProtegidoPendente = null;
+  formAcesso.reset();
+  document.getElementById("erroSenhaAbas").classList.add("hidden");
+  document.getElementById("senhaAbas").removeAttribute("aria-invalid");
+  if (ultimoFocoAntesDialog?.isConnected) ultimoFocoAntesDialog.focus();
+  ultimoFocoAntesDialog = null;
+});
+document.getElementById("dialogoEditarPDF").addEventListener("close", () => {
+  osEmEdicaoPDF = null;
+  if (ultimoFocoAntesPDF?.isConnected) ultimoFocoAntesPDF.focus();
+  ultimoFocoAntesPDF = null;
+});
 function alternarModo(modo, senhaOk) {
   if (["tecnico","os","checkout","historico"].includes(modo) && !abasProtegidasDesbloqueadas && !senhaOk) {
     ultimoFocoAntesDialog = document.activeElement; modoProtegidoPendente = modo;
@@ -1030,11 +1046,13 @@ function alternarModo(modo, senhaOk) {
     document.getElementById("dialogAcessoProtegido").showModal(); document.getElementById("senhaAbas").focus(); return;
   }
   if (senhaOk) abasProtegidasDesbloqueadas = true; if (modo === "cliente") abasProtegidasDesbloqueadas = false;
+  if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo)) return;
   modoAtual = modo;
   validacaoIniciada = false;
   const botoes = { cliente:document.getElementById("btnModoCliente"), tecnico:document.getElementById("btnModoTecnico"), os:document.getElementById("btnModoOS"), checkout:document.getElementById("btnModoCheckout"), historico:document.getElementById("btnModoHistorico") };
   Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.tabIndex = -1; });
   if (botoes[modo]) { botoes[modo].classList.add("active"); botoes[modo].setAttribute("aria-selected","true"); botoes[modo].tabIndex = 0; }
+  document.getElementById("painelCliente").classList.toggle("hidden", modo !== "cliente");
   ["blocoDadosOS","blocoTriagem","blocoTermos"].forEach(id => document.getElementById(id).classList.toggle("hidden", modo !== "cliente"));
   document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modo !== "cliente");
   document.getElementById("blocoTecnico").classList.toggle("hidden", modo !== "tecnico"); document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os"); document.getElementById("blocoCheckout").classList.toggle("hidden", modo !== "checkout"); document.getElementById("blocoHistorico").classList.toggle("hidden", modo !== "historico");
@@ -1048,14 +1066,16 @@ function alternarModo(modo, senhaOk) {
   if (modo === "historico") renderizarHistorico();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
   if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
-  if (modo !== "cliente" && modo !== "historico") irParaPrimeiraPendencia();
+  // Mantém foco na aba; Tab entra no painel (ativação manual WAI-ARIA).
 }
-function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPadrao.push(num); btn.classList.add("selected"); document.getElementById("senha").value = "Padrão: " + sequenciaPadrao.join(" -> "); } }
-function limparPadrao() { sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected")); document.getElementById("senha").value = ""; }
+function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPadrao.push(num); btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); document.getElementById("senha").value = "Padrão: " + sequenciaPadrao.join(" -> "); } }
+function limparPadrao() { sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.getElementById("senha").value = ""; }
 function marcarTodosOK(prefixo) { itensHardware.forEach((item, idx) => { const grp = document.getElementById("grp_" + prefixo + "_" + idx); if (!grp) return; const val = item === "Botão Assistente" ? "Não Testado" : "OK", alvo = grp.querySelector(`input[value="${val}"]`); if (alvo) alvo.checked = true; }); if (prefixo === "hw") sincronizarPecasChecklist(); renderizarDiagnostico(); atualizarEstadoEnvio(); }
 function marcarTodosNaoTestados(prefixo) { itensHardware.forEach((item, idx) => { if (["Aro","Tampa","Lentes da câmera"].includes(item)) return; const grp = document.getElementById("grp_" + prefixo + "_" + idx); if (!grp) return; const alvo = grp.querySelector('input[value="Não Testado"]'); if (alvo) alvo.checked = true; }); if (prefixo === "hw") sincronizarPecasChecklist(); renderizarDiagnostico(); atualizarEstadoEnvio(); }
-function reservarJanelaWhatsApp() { return window.open("about:blank", "_blank"); }
+function reservarJanelaWhatsApp() { const janela = window.open("about:blank", "_blank"); if (janela) janela.opener = null; return janela; }
 function abrirWhatsApp(url, janela = null, navegarNaJanelaAtual = false) {
+  const destino = new URL(url);
+  if (destino.protocol !== "https:" || destino.hostname !== "wa.me") throw new Error("Destino de compartilhamento inválido.");
   if (janela && !janela.closed) { janela.location.href = url; return true; }
   if (navegarNaJanelaAtual) { navegandoParaWhatsApp = true; window.location.assign(url); return true; }
   const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -1104,13 +1124,14 @@ const lzParaUri = s => s.replace(/\+/g, "_").replace(/\$/g, "~"), lzDeUri = s =>
 const utf8ToB64Url = str => { const b = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
 const b64UrlToUtf8 = b => { let s = b.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; const bin = atob(s), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new TextDecoder().decode(arr); };
 function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch (e) { console.warn("LZString compress falhou:", e); } } return "B" + utf8ToB64Url(texto); }
-function descomprimirPayload(enc) { if (!enc) throw new Error("vazio"); const flag = enc[0], corpo = enc.slice(1); if (flag === "C" || flag === "L") { if (typeof LZString === "undefined") throw new Error("LZString"); const r = LZString.decompressFromEncodedURIComponent(lzDeUri(corpo)); if (!r) throw new Error("vazio"); return r; } if (flag === "B") return b64UrlToUtf8(corpo); throw new Error("formato de link desconhecido"); }
+function descomprimirPayload(enc) { if (!enc || enc.length > 24000) throw new Error("Link vazio ou muito longo"); const flag = enc[0], corpo = enc.slice(1); if (flag === "C" || flag === "L") { if (typeof LZString === "undefined") throw new Error("LZString"); const r = LZString.decompressFromEncodedURIComponent(lzDeUri(corpo)); if (!r) throw new Error("vazio"); return r; } if (flag === "B") return b64UrlToUtf8(corpo); throw new Error("formato de link desconhecido"); }
 function gerarPayloadCompacto(modo) {
-  const valores = LINK_CAMPOS.map(id => { const v = id ? document.getElementById(id)?.value || "" : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
+  const valores = LINK_CAMPOS.map(id => { const v = id && id !== "senha" ? (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " ") : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
   const triagem = itensTriagem.map(i => { const v = radioValor(i.id); return v === "Não informado" ? "" : valorCurto(v); });
   return ["C1", modoCurto(modo), ...valores, triagem.join(SEP_TRIAGEM)].join(SEP_CAMPO);
 }
 function parsearPayload(raw, modoUrl) {
+  if (typeof raw !== "string" || raw.length > 64000) throw new Error("Conteúdo do link inválido.");
   if (raw.startsWith("C1" + SEP_CAMPO)) {
     const p = raw.split(SEP_CAMPO), dados = {};
     LINK_CAMPOS.forEach((id, i) => { if (!id) return; let v = p[i + 2]; if (v && (id === "possuiAcessorios" || id === "servicoEntrega")) v = valorLongo(v); if (v) dados[id] = v; });
@@ -1120,17 +1141,27 @@ function parsearPayload(raw, modoUrl) {
   }
   return { dados: JSON.parse(raw), modo: modoUrl || "" };
 }
-function gerarLinkCheckin(modo) { return `${URL_BASE_OFICIAL}?d=${comprimirPayload(gerarPayloadCompacto(modo))}`; }
+function gerarLinkCheckin(modo) { return `${URL_BASE_OFICIAL}#d=${comprimirPayload(gerarPayloadCompacto(modo))}`; }
 function carregarDadosDaURL() {
-  const p = new URLSearchParams(window.location.search), d = p.get("d"), m = p.get("m"); if (!d) return false;
+  const p = new URLSearchParams(window.location.hash.slice(1));
+  const legado = new URLSearchParams(window.location.search);
+  const d = p.get("d") || legado.get("d"), m = p.get("m") || legado.get("m"); if (!d) return false;
+  // Remove dados da barra/histórico da página, inclusive links legados por query.
+  const limpa = new URL(window.location.href); limpa.searchParams.delete("d"); limpa.searchParams.delete("m"); limpa.hash = "";
+  window.history.replaceState(null, "", limpa.pathname + limpa.search);
   try {
     const { dados, modo } = parsearPayload(descomprimirPayload(d), m);
-    ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","senha","defeito","observacao","enderecoEntrega","pontoReferencia","dataHoraRetirada"].forEach(id => { if (dados[id] != null) { const el = document.getElementById(id); if (!el) return; el.value = id === "cpf" ? mascaraCPF(dados[id]) : id === "telefone" || id === "telefoneAdicional" ? mascaraTelefone(dados[id]) : dados[id]; } });
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) throw new Error("Objeto esperado.");
+    for (const id of LINK_CAMPOS.filter(Boolean)) {
+      if (dados[id] != null && (typeof dados[id] !== "string" || dados[id].length > 20000)) throw new Error("Campo de link inválido.");
+    }
+    if (dados.triagem != null && (typeof dados.triagem !== "object" || Array.isArray(dados.triagem) || !Object.values(dados.triagem).every(v => typeof v === "string"))) throw new Error("Triagem inválida.");
+    ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","defeito","observacao","enderecoEntrega","pontoReferencia","dataHoraRetirada"].forEach(id => { if (dados[id] != null) { const el = document.getElementById(id); if (!el) return; el.value = id === "cpf" ? mascaraCPF(dados[id]) : id === "telefone" || id === "telefoneAdicional" ? mascaraTelefone(dados[id]) : dados[id]; } });
     if (dados.possuiAcessorios) { document.getElementById("possuiAcessorios").value = dados.possuiAcessorios; atualizarCampoAcessorios(); if (dados.acessorios) document.getElementById("acessorios").value = dados.acessorios; }
     if (dados.servicoEntrega) { document.getElementById("servicoEntrega").value = dados.servicoEntrega; atualizarCamposEntrega(); }
     if (dados.triagem) itensTriagem.forEach(item => { const v = dados.triagem[item.id]; if (!v || v === "Não informado") return; const inp = document.querySelector(`input[name="${item.id}"][value="${CSS.escape(v)}"]`); if (inp) inp.checked = true; });
-    abasProtegidasDesbloqueadas = true;
-    setTimeout(() => { alternarModo(modo === "os" ? "os" : "tecnico", true); setTimeout(irParaPrimeiraPendencia, 100); }, 80); return true;
+    // Um link externo nunca concede acesso nem prova identidade.
+    setTimeout(() => alternarModo(modo === "os" ? "os" : "tecnico"), 80); return true;
   } catch (e) { console.error(e); setTimeout(() => mostrarAlerta("Link inválido.", "Erro"), 200); return false; }
 }
 function configurarPreviewsFotos() {
@@ -1140,7 +1171,7 @@ function configurarPreviewsFotos() {
       const cont = inp.parentElement; let prev = cont.querySelector(".foto-preview");
       if (!prev) { prev = document.createElement("div"); prev.className = "foto-preview"; cont.appendChild(prev); }
       prev.replaceChildren();
-      if (inp.files?.[0]) { const u = URL.createObjectURL(inp.files[0]), img = document.createElement("img"); img.src = u; img.onload = () => URL.revokeObjectURL(u); img.onerror = () => URL.revokeObjectURL(u); prev.appendChild(img); }
+      if (inp.files?.[0]) { const u = URL.createObjectURL(inp.files[0]), img = document.createElement("img"); img.alt = `Prévia: ${inp.labels?.[0]?.textContent.trim() || "foto selecionada"}`; img.src = u; img.onload = () => URL.revokeObjectURL(u); img.onerror = () => URL.revokeObjectURL(u); prev.appendChild(img); }
     });
   });
 }
@@ -1157,13 +1188,10 @@ function comprimirImagem(file, maxDim = 1600, q = 0.82) {
     } catch { resolve(file); }
   });
 }
-async function uploadFotoTemporaria(file) {
-  try { const fd = new FormData(); fd.append("reqtype","fileupload"); fd.append("fileToUpload",file); const r = await fetch("https://catbox.moe/user/api.php",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch (e) {}
-  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://tmpfiles.org/api/v1/upload",{method:"POST",body:fd}); if (r.ok) { const j = await r.json(); const u = j?.data?.url; if (u) return u.replace("tmpfiles.org/","tmpfiles.org/dl/"); } } catch (e) {}
-  try { const fd = new FormData(); fd.append("file",file); const r = await fetch("https://0x0.st",{method:"POST",body:fd}); if (r.ok) { const t = (await r.text()).trim(); if (t.startsWith("http")) return t; } } catch (e) {}
-  return null;
-}
 function mostrarFotosParaDownload(arquivos, waUrl) {
+  let resolver, compartilhamentoIniciado = false;
+  const resultado = new Promise(resolve => { resolver = resolve; });
+  const focoAnterior = document.activeElement;
   const dlg = document.createElement("dialog");
   dlg.setAttribute("aria-modal", "true");
   dlg.setAttribute("aria-labelledby", "tituloFotosDl");
@@ -1187,13 +1215,18 @@ function mostrarFotosParaDownload(arquivos, waUrl) {
   svg.appendChild(path);
   const waSpan = document.createElement("span"); waSpan.textContent = "Abrir conversa no WhatsApp";
   waLink.append(svg, waSpan);
+  waLink.addEventListener("click", () => {
+    compartilhamentoIniciado = true;
+    setTimeout(() => dlg.close(), 0);
+  });
   const actions = document.createElement("div"); actions.className = "dialog-actions";
   const btnClose = document.createElement("button"); btnClose.type = "submit"; btnClose.className = "btn-primary"; btnClose.textContent = "Fechar";
   actions.appendChild(btnClose);
   form.append(titulo, desc, lista, waLink, actions);
   dlg.appendChild(form);
-  dlg.addEventListener("close", () => { urls.forEach(u => URL.revokeObjectURL(u)); dlg.remove(); }, { once: true });
+  dlg.addEventListener("close", () => { urls.forEach(u => URL.revokeObjectURL(u)); dlg.remove(); if (focoAnterior?.isConnected) focoAnterior.focus(); resolver(compartilhamentoIniciado); }, { once: true });
   document.body.appendChild(dlg); dlg.showModal();
+  return resultado;
 }
 async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsApp = null) {
   const waUrl = `https://wa.me/${numero}?text=${encodeURIComponent(textoBase)}`;
@@ -1203,18 +1236,31 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
     try { await navigator.share({ files: comps, text: textoBase }); if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return true; }
     catch (e) { if (e?.name === "AbortError") { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); return false; } }
   }
-  let urls = [];
-  try { const r = await Promise.all(comps.map(f => Promise.race([uploadFotoTemporaria(f), new Promise(res => setTimeout(() => res(null), 7000))]))); urls = r.filter(u => u); } catch {}
-  let final = textoBase; if (urls.length) { final += "\n\nFotos da inspeção:"; urls.forEach((u, i) => final += `\nFoto ${i+1}:${u}`); }
-  abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(final)}`, janelaWhatsApp, true);
-  if (!urls.length) setTimeout(() => mostrarFotosParaDownload(comps, waUrl), 400);
-  return true;
+  // Não publica fotos de clientes em hospedagens públicas como fallback.
+  if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close();
+  return mostrarFotosParaDownload(comps, waUrl);
 }
 /* #endregion */
 
 /* #region [BLOCO 12: HISTÓRICO E SAUDAÇÕES] - INÍCIO */
-const getHistorico = () => { try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY)); const lista = Array.isArray(parsed) ? parsed : []; return lista.map(os => os && os.status === "Negada" ? { ...os, status: "Reprovado" } : os); } catch { return []; } };
-const setHistorico = h => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(h)); } catch { mostrarAlerta("Não foi possível salvar os dados no navegador.", "Erro"); } };
+let erroHistoricoAvisado = false;
+const getHistorico = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? validarHistorico(JSON.parse(raw)) : [];
+  } catch {
+    if (!erroHistoricoAvisado) {
+      erroHistoricoAvisado = true;
+      setTimeout(() => mostrarAlerta("O histórico está indisponível ou inválido. Os dados originais não foram alterados. Recupere um backup antes de continuar.", "Falha no histórico"), 0);
+    }
+    return [];
+  }
+};
+const setHistorico = (h, recuperar = false) => {
+  if (erroHistoricoAvisado && !recuperar) throw new Error("Histórico indisponível: recarregue após recuperar os dados.");
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(validarHistorico(h))); erroHistoricoAvisado = false; }
+  catch { throw new Error("Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup."); }
+};
 function atualizarVisibilidadeReenvioPreOrcamento() {
   const area = document.getElementById("areaReenviarPreOrcamento");
   if (area) area.classList.remove("hidden");
@@ -1289,7 +1335,7 @@ function coletarDadosOS() {
   const d = obterDadosPagamento(), diag = gerarRelatorioDiagnostico("hw_"), diagOut = gerarRelatorioDiagnostico("out_");
   return {
     cliente: { nome: document.getElementById("cliente").value.trim(), cpf: document.getElementById("cpf").value.trim(), telefone: document.getElementById("telefone").value.trim(), telefoneAdicional: document.getElementById("telefoneAdicional").value.trim() },
-    aparelho: { marca: document.getElementById("marca").value.trim(), modelo: document.getElementById("modelo").value.trim(), cor: document.getElementById("cor").value.trim(), tipo: document.getElementById("tipo").value, senha: document.getElementById("senha").value, defeito: document.getElementById("defeito").value.trim(), observacao: document.getElementById("observacao").value.trim(), possuiAcessorios: document.getElementById("possuiAcessorios").value, acessorios: document.getElementById("acessorios").value.trim() },
+    aparelho: { marca: document.getElementById("marca").value.trim(), modelo: document.getElementById("modelo").value.trim(), cor: document.getElementById("cor").value.trim(), tipo: document.getElementById("tipo").value, defeito: document.getElementById("defeito").value.trim(), observacao: document.getElementById("observacao").value.trim(), possuiAcessorios: document.getElementById("possuiAcessorios").value, acessorios: document.getElementById("acessorios").value.trim() },
     entrega: { servico: document.getElementById("servicoEntrega").value, endereco: document.getElementById("enderecoEntrega").value.trim(), referencia: document.getElementById("pontoReferencia").value.trim(), dataHora: document.getElementById("dataHoraRetirada").value.trim(), agendamentoConfirmado: radioValor("confirmacaoAgendamento"), dataHoraColetaTecnico: document.getElementById("dataHoraColetaTecnico").value.trim(), clienteConfirmouAgendamento: radioValor("clienteConfirmouAgendamento") },
     triagem: itensTriagem.reduce((a, i) => { a[i.id] = radioValor(i.id); return a; }, {}),
     preOrcamento: { observacao: document.getElementById("preOrcamentoObs")?.value?.trim() || "", enviado: preOrcamentoEnviado, registrosOriginais: registrosOS.map(r => ({ ...r })) },
@@ -1327,11 +1373,11 @@ async function salvarOS(status) {
       h[idx] = dados; setHistorico(h); return osSessaoNumero;
     }
   }
-  dados.numero = gerarNumeroOS(); dados.criadoEm = new Date().toISOString(); osSessaoNumero = dados.numero; h.push(dados); setHistorico(h); return dados.numero;
+  dados.numero = gerarNumeroOS(); dados.criadoEm = new Date().toISOString(); h.push(dados); setHistorico(h); osSessaoNumero = dados.numero; return dados.numero;
 }
 function renderizarFiltroStatus() {
   const cont = document.getElementById("filtroStatus"); cont.replaceChildren();
-  ["Todos", ...STATUS_OS.map(s => s.key)].forEach(op => { const b = document.createElement("button"); b.type = "button"; b.className = "filtro-btn" + (filtroHistoricoAtual === op ? " active" : ""); b.textContent = op; b.onclick = () => { filtroHistoricoAtual = op; renderizarHistorico(); }; cont.appendChild(b); });
+  ["Todos", ...STATUS_OS.map(s => s.key)].forEach(op => { const b = document.createElement("button"); b.type = "button"; b.className = "filtro-btn" + (filtroHistoricoAtual === op ? " active" : ""); b.textContent = op; b.setAttribute("aria-pressed", String(filtroHistoricoAtual === op)); b.onclick = () => { filtroHistoricoAtual = op; renderizarHistorico(); }; cont.appendChild(b); });
 }
 function sincronizarStatusEtapas(status) {
   if (STATUS_OS.some(item => item.key === status)) statusOSAtual = status;
@@ -1381,11 +1427,11 @@ function criarCardOS(os) {
   addLinha("CPF", c.cpf || "—"); addLinha("Telefone", c.telefone || "—"); addLinha("Defeito", a.defeito || "—"); addLinha("Diagnóstico", `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`); addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
   if (co.solicitado) addLinha("Comodato", `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`);
   detBtn.onclick = () => { const aberto = det.classList.toggle("aberto"); detBtn.setAttribute("aria-expanded", String(aberto)); detBtn.textContent = aberto ? "▲ Ocultar" : "▼ Ver detalhes"; }; card.append(detBtn, det);
-  const sel = document.createElement("select"); sel.className = "status-select"; sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`); STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = s.key; if (s.key === os.status) o.selected = true; sel.appendChild(o); }); sel.onchange = () => alterarStatusOS(os.numero, sel.value); card.appendChild(sel);
+  const sel = document.createElement("select"); sel.className = "status-select"; sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`); STATUS_OS.forEach(s => { const o = document.createElement("option"); o.value = s.key; o.textContent = s.key; if (s.key === os.status) o.selected = true; sel.appendChild(o); }); sel.onchange = () => executarAcao(() => alterarStatusOS(os.numero, sel.value)); card.appendChild(sel);
   const actions = document.createElement("div"); actions.className = "os-card-actions";
   const be = document.createElement("button"); be.type = "button"; be.className = "btn-os-edit"; be.textContent = "✏️ Editar"; be.onclick = () => carregarOSNoFormulario(os.numero); actions.appendChild(be);
   const bp = document.createElement("button"); bp.type = "button"; bp.className = "btn-os-pdf"; bp.textContent = "📄 PDF"; bp.disabled = os.status !== "Concluído"; bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF"; bp.onclick = () => abrirMenuPDF(os.numero); actions.appendChild(bp);
-  const bd = document.createElement("button"); bd.type = "button"; bd.className = "btn-os-delete"; bd.textContent = "🗑️ Excluir"; bd.onclick = () => excluirOS(os.numero); actions.appendChild(bd);
+  const bd = document.createElement("button"); bd.type = "button"; bd.className = "btn-os-delete"; bd.textContent = "🗑️ Excluir"; bd.onclick = () => executarAcao(() => excluirOS(os.numero)); actions.appendChild(bd);
   card.appendChild(actions); return card;
 }
 function obterCpfCliente() { const formCpf = document.getElementById("cpf").value.trim(); if (formCpf) return formCpf; if (osSessaoNumero) { const os = getHistorico().find(o => o.numero === osSessaoNumero); if (os?.cliente?.cpf) return os.cliente.cpf; } return "—"; }
@@ -1840,33 +1886,34 @@ async function enviarWhatsApp(event) {
 }
 function salvarRascunho() {
   if (carregandoRascunho) return;
-  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, sequenciaPadrao, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, statusOSAtual, modoAtual, salvoEm: new Date().toISOString() };
-  document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => { if (el.type === "file" || el.type === "radio" || el.type === "checkbox") return; dados.fields[el.id] = el.value; });
+  const dados = { fields: {}, radios: {}, checks: {}, registrosOS, proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, statusOSAtual, modoAtual, salvoEm: new Date().toISOString() };
+  document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => { if (el.id === "senha" || el.type === "file" || el.type === "radio" || el.type === "checkbox") return; dados.fields[el.id] = el.value; });
   document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
   document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { dados.checks[el.id] = el.checked; });
-  try { localStorage.setItem(CFG.rascunhoKey, JSON.stringify(dados)); } catch (e) { console.warn("Rascunho não salvo:", e); }
+  try { localStorage.setItem(CFG.rascunhoKey, JSON.stringify(sanitizarDados(dados))); return true; }
+  catch { return false; }
 }
 function agendarSalvamentoRascunho() {
   if (carregandoRascunho) return; if (salvandoRascunhoId) clearTimeout(salvandoRascunhoId);
-  salvandoRascunhoId = setTimeout(() => { salvarRascunho(); salvandoRascunhoId = null; const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = "✓ Rascunho salvo automaticamente"; aviso.classList.remove("hidden"); if (ocultarAvisoRascunhoId) clearTimeout(ocultarAvisoRascunhoId); ocultarAvisoRascunhoId = setTimeout(() => aviso.classList.add("hidden"), 2000); } }, 1500);
+  salvandoRascunhoId = setTimeout(() => { const salvo = salvarRascunho(); salvandoRascunhoId = null; const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = salvo ? "✓ Rascunho salvo automaticamente" : "Rascunho não salvo: verifique espaço e permissões do navegador."; aviso.classList.toggle("text-danger", !salvo); aviso.classList.remove("hidden"); if (ocultarAvisoRascunhoId) clearTimeout(ocultarAvisoRascunhoId); ocultarAvisoRascunhoId = setTimeout(() => aviso.classList.add("hidden"), 2000); } }, 1500);
 }
 function carregarRascunho() {
-  let dados; try { dados = JSON.parse(localStorage.getItem(CFG.rascunhoKey)); } catch { return false; } if (!dados) return false;
+  let dados; try { dados = sanitizarDados(JSON.parse(localStorage.getItem(CFG.rascunhoKey))); } catch { return false; } if (!dados) return false;
   carregandoRascunho = true;
   try {
-    Object.entries(dados.fields || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
-    Object.entries(dados.radios || {}).forEach(([name, val]) => { const el = document.querySelector(`input[name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`); if (el) el.checked = true; });
-    Object.entries(dados.checks || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && el.type === "checkbox") el.checked = val; });
-    registrosOS = Array.isArray(dados.registrosOS) ? dados.registrosOS : []; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
-    moDispensada = Boolean(dados.moDispensada); Object.assign(ajustesChecklist, dados.ajustesChecklist || {}); sequenciaPadrao = Array.isArray(dados.sequenciaPadrao) ? dados.sequenciaPadrao : [];
+    Object.entries(dados.fields || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && el.closest("#formOS") && el.id !== "senha" && !["file", "checkbox", "radio"].includes(el.type) && typeof val === "string") el.value = val; });
+    Object.entries(dados.radios || {}).forEach(([name, val]) => { const el = document.querySelector(`input[name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`); if (el?.closest("#formOS") && typeof val === "string") el.checked = true; });
+    Object.entries(dados.checks || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el?.closest("#formOS") && el.type === "checkbox" && typeof val === "boolean") el.checked = val; });
+    registrosOS = validarHistorico([{ numero: "2000-0001", registros: dados.registrosOS || [] }])[0].registros; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
+    reconstruirAjustesChecklist(); moDispensada = Boolean(dados.moDispensada); sequenciaPadrao = [];
     sequenciaPadrao.forEach(n => { const btn = document.querySelector(`.dot-btn[data-ponto="${CSS.escape(String(n))}"]`); if (btn) btn.classList.add("selected"); });
-    osSessaoNumero = dados.osSessaoNumero || null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado); statusOSAtual = (osSessaoNumero && getHistorico().find(os => os.numero === osSessaoNumero)?.status) || dados.statusOSAtual || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
+    osSessaoNumero = typeof dados.osSessaoNumero === "string" ? dados.osSessaoNumero : null; financeiroAprovado = Boolean(dados.financeiroAprovado); preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado); laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado); statusOSAtual = (osSessaoNumero && getHistorico().find(os => os.numero === osSessaoNumero)?.status) || dados.statusOSAtual || "Em Diagnóstico"; sincronizarStatusEtapas(statusOSAtual);
     atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); renderizarRegistrosOS();
     if (preOrcamentoEnviado || financeiroAprovado) document.getElementById("btnModoOS").disabled = false;
     if (financeiroAprovado) { document.getElementById("btnModoCheckout").disabled = false; const btn = document.getElementById("btnAprovarFinanceiro"); btn.textContent = "✅ Aprovado (Checkout Liberado)"; btn.style.background = "#15803d"; }
     atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`; aviso.classList.remove("hidden"); }
-  } finally { carregandoRascunho = false; } return true;
+  } catch { return false; } finally { carregandoRascunho = false; } return true;
 }
 /* #endregion */
 
@@ -1892,13 +1939,28 @@ async function aplicarEdicaoPDF() {
   const solucao = document.getElementById("editSolucao").value.trim(); if (solucao) os.diagnostico = { ...(os.diagnostico || {}), solucaoCustom: solucao }; const obsPDF = document.getElementById("editObsPDF").value.trim(); if (obsPDF) os.observacaoPDF = obsPDF; else delete os.observacaoPDF; const formaEd = document.getElementById("editFormaPagamento").value; if (formaEd) os.pagamento = { ...(os.pagamento || {}), forma: formaEd }; h[idx] = os; setHistorico(h);
   const formato = document.querySelector('input[name="formatoPDF"]:checked')?.value || "a4"; fecharEditorPDF(); if (formato === "58mm") await gerarPDFTermico(numero, 58, os); else await gerarPDFA4(numero, os); renderizarHistorico();
 }
-function alterarStatusOS(numero, novoStatus) { const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); if (osSessaoNumero === numero) { statusOSAtual = novoStatus; sincronizarStatusEtapas(novoStatus); } setHistorico(h); renderizarHistorico(); }
+function executarAcao(acao) {
+  try { Promise.resolve(acao()).catch(e => mostrarAlerta(e.message || "Não foi possível concluir a ação.", "Erro")); }
+  catch (e) { mostrarAlerta(e.message || "Não foi possível concluir a ação.", "Erro"); }
+}
+function alterarStatusOS(numero, novoStatus) {
+  if (!STATUS_OS.some(s => s.key === novoStatus)) throw new Error("Status inválido."); const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); if (osSessaoNumero === numero) { statusOSAtual = novoStatus; sincronizarStatusEtapas(novoStatus); } setHistorico(h); renderizarHistorico(); }
 async function excluirOS(numero) { const ok = await confirmarAcao(`Excluir a OS ${numero}? Esta ação não pode ser desfeita.`, "Excluir OS", "Excluir", "Cancelar"); if (!ok) return; const h = getHistorico().filter(o => o.numero !== numero); setHistorico(h); if (osSessaoNumero === numero) osSessaoNumero = null; renderizarHistorico(); }
-async function limparHistorico() { const ok = await confirmarAcao("Excluir TODAS as ordens do histórico? Recomendamos exportar um backup antes.", "Limpar Histórico", "Apagar tudo", "Cancelar"); if (!ok) return; try { localStorage.removeItem(STORAGE_KEY); } catch {} osSessaoNumero = null; renderizarHistorico(); mostrarAlerta("Histórico limpo.", "Pronto"); }
+async function limparHistorico() {
+  const ok = await confirmarAcao("Excluir TODAS as ordens, o rascunho e os dados do atendimento neste navegador? Backups baixados e mensagens enviadas não serão apagados. Exporte um backup se necessário.", "Limpar dados locais", "Apagar tudo", "Cancelar");
+  if (!ok) return;
+  // Interrompe salvamentos agendados para não recriar dados pessoais após apagar.
+  clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId);
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(CFG.rascunhoKey); }
+  catch { throw new Error("Não foi possível apagar os dados locais. Verifique as permissões do navegador."); }
+  erroHistoricoAvisado = false;
+  reiniciarFormulario(); renderizarHistorico();
+  await mostrarAlerta("Histórico, rascunho e atendimento removidos deste navegador. Cópias externas devem ser excluídas separadamente.", "Dados locais apagados");
+}
 function carregarOSNoFormulario(numero) {
   const os = getHistorico().find(o => o.numero === numero); if (!os) { mostrarAlerta("OS não encontrada.", "Erro"); return; }
   document.getElementById("formOS").reset();
-  sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected"));
+  sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
   document.querySelectorAll(".foto-preview").forEach(p => p.remove());
   document.getElementById("comodatoObsDevolucao").value = "";
   osSessaoNumero = numero;
@@ -1949,31 +2011,43 @@ function carregarOSNoFormulario(numero) {
   else { btnApr.textContent = "✅ Aprovar Orçamento e Liberar Checkout"; btnApr.style.background = ""; }
   renderizarRegistrosOS();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
-  alternarModo("tecnico", true); setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100);
+  alternarModo("tecnico", true); setTimeout(() => window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 100);
 }
-function baixarJSON(obj, nome) { const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+function baixarJSON(obj, nome) { baixarTextoJSON(JSON.stringify(obj, null, 2), nome); }
+function baixarTextoJSON(texto, nome) { const blob = new Blob([texto], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 function exportarBackup() { const dados = getHistorico(); if (!dados.length) { mostrarAlerta("Nada para exportar.", "Backup"); return; } baixarJSON(dados, `f5tec_backup_${new Date().toISOString().slice(0,10)}.json`); }
 async function importarBackup(file) {
   if (!file) return;
   try {
-    const texto = await file.text(); const dados = JSON.parse(texto); if (!Array.isArray(dados)) throw new Error("Formato inválido: esperava uma lista de OS.");
-    const registrosValidos = dados.filter(item => item && typeof item === "object" && !Array.isArray(item) && typeof item.numero === "string");
-    if (!registrosValidos.length && dados.length) throw new Error("Nenhuma OS válida encontrada no arquivo.");
-    const ok = await confirmarAcao(`Importar ${registrosValidos.length} OS? Os registros atuais serão substituídos (o backup atual será baixado antes).`, "Importar Backup", "Importar", "Cancelar"); if (!ok) return;
-    const atuais = getHistorico(); if (atuais.length) baixarJSON(atuais, `f5tec_backup_pre_import_${Date.now()}.json`); setHistorico(registrosValidos); renderizarHistorico(); await mostrarAlerta(`${registrosValidos.length} OS importadas com sucesso.`, "Sucesso");
+    if (file.size > LIMITE_BACKUP_BYTES) throw new Error("O backup excede o limite de 50 MiB.");
+    const texto = await file.text(); const registrosValidos = validarHistorico(JSON.parse(texto));
+    const ok = await confirmarAcao(`Importar ${registrosValidos.length} OS? Os registros atuais serão substituídos (o backup atual será baixado antes; arquivos antigos podem conter senhas).`, "Importar Backup", "Importar", "Cancelar"); if (!ok) return;
+    const atualRaw = localStorage.getItem(STORAGE_KEY);
+    if (atualRaw) {
+      // Preserva o arquivo original mesmo se estiver corrompido, antes de substituir.
+      let atuais;
+      try { atuais = validarHistorico(JSON.parse(atualRaw)); } catch { atuais = null; }
+      if (atuais) baixarJSON(atuais, `f5tec_backup_pre_import_${Date.now()}.json`);
+      else baixarTextoJSON(atualRaw, `f5tec_recuperacao_original_${Date.now()}.json`);
+    }
+    setHistorico(registrosValidos, true); renderizarHistorico(); await mostrarAlerta(`${registrosValidos.length} OS importadas com sucesso.`, "Sucesso");
   } catch (e) { await mostrarAlerta("Erro ao importar: " + e.message, "Erro"); }
 }
 async function resetarAtendimento() {
   const ok = await confirmarAcao("Reiniciar todos os dados do atendimento atual?", "Novo Atendimento", "Sim, reiniciar", "Cancelar"); if (!ok) return;
+  reiniciarFormulario();
+}
+function reiniciarFormulario() {
+  clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId);
   document.getElementById("formOS").reset(); registrosOS = []; proximoRegistroId = 1; Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]); moDispensada = false; sequenciaPadrao = [];
-  document.querySelectorAll(".dot-btn").forEach(b => b.classList.remove("selected")); document.querySelectorAll(".foto-preview").forEach(p => p.remove());
+  document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.querySelectorAll(".foto-preview").forEach(p => p.remove());
   const enderecoFinal = document.getElementById("enderecoEntregaFinal"); if (enderecoFinal) enderecoFinal.disabled = false;
   const blocoBancada = document.getElementById("blocoBancada"); if (blocoBancada) blocoBancada.inert = false;
   osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; statusOSAtual = "Em Diagnóstico"; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false; sincronizarStatusEtapas(statusOSAtual);
   try { localStorage.removeItem(CFG.rascunhoKey); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   const btnApr = document.getElementById("btnAprovarFinanceiro"); btnApr.textContent = "✅ Aprovar Orçamento e Liberar Checkout"; btnApr.style.background = ""; btnApr.disabled = true; document.getElementById("btnModoCheckout").disabled = true; document.getElementById("btnModoOS").disabled = true;
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
-  alternarModo("cliente", true); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: "smooth" });
+  alternarModo("cliente", true); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 (function init() {
   try {
@@ -1981,13 +2055,17 @@ async function resetarAtendimento() {
     const versao = document.getElementById("versaoSistema"); if (versao) versao.textContent = CFG.versao || "—";
     const linkPriv = document.getElementById("linkPoliticaPrivacidade"); if (linkPriv && CFG.politicaPrivacidade) { linkPriv.href = CFG.politicaPrivacidade; linkPriv.hidden = false; }
     configurarPreviewsFotos(); atualizarMinimoDataCalendario(); popularParcelas(); configurarStatusWorkflow();
-    if (new URLSearchParams(window.location.search).has("d")) carregarDadosDaURL();
+    window.F5TECBoot?.checkpoint(2);
+    if (new URLSearchParams(window.location.search).has("d") || new URLSearchParams(window.location.hash.slice(1)).has("d")) carregarDadosDaURL();
     else if (carregarRascunho()) { setTimeout(() => { const aviso = document.getElementById("avisoRascunho"); if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000); }, 100); }
+    window.F5TECBoot?.checkpoint(3);
     atualizarBloqueioBancada(); atualizarEstadoEnvio(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modoAtual !== "cliente");
     window.addEventListener("beforeunload", e => { if (navegandoParaWhatsApp) return; if (osSessaoNumero || registrosOS.length) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvarRascunho(); }); window.addEventListener("pagehide", salvarRascunho);
+    window.F5TECBoot?.ready();
   } catch (e) {
+    window.F5TECBoot?.fail();
     console.error("Erro na inicialização:", e);
     const errEl = document.createElement("p");
     errEl.setAttribute("role", "alert");

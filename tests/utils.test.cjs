@@ -77,7 +77,7 @@ test("proximoNumeroOS considera apenas o ano corrente", () => {
   assert.equal(utils.proximoNumeroOS([], 2026), "2026-0001");
 });
 
-test("hash da senha das abas não expõe o valor em claro", async () => {
+test("hash mantém compatibilidade com bloqueio visual legado (não é autenticação)", async () => {
   assert.equal(await utils.sha256("0101"), config.senhaAbasHash);
   assert.notEqual(config.senhaAbasHash, "0101");
 });
