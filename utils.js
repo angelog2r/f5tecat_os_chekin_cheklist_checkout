@@ -273,7 +273,7 @@
         exigir(texto(r.descricao), `${caminho}.descricao`);
         exigir(Number.isInteger(r.quantidade) && r.quantidade > 0, `${caminho}.quantidade`);
         exigir(numero(r.valor) && Number.isFinite(r.valor * r.quantidade), `${caminho}.valor`);
-        campos(r, { origem: texto, chave: texto, id: v => texto(v) || numero(v) }, caminho);
+        campos(r, { selecionado: v => typeof v === "boolean", origem: texto, chave: texto, id: v => texto(v) || numero(v) }, caminho);
       }
     }
     const textos = nomes => Object.fromEntries(nomes.split(" ").map(n => [n, texto]));
@@ -285,7 +285,7 @@
       const secoes = {
         cliente: textos("nome cpf telefone telefoneAdicional"),
         aparelho: textos("marca modelo cor tipo defeito observacao possuiAcessorios acessorios"),
-        entrega: textos("servico endereco referencia dataHora agendamentoConfirmado dataHoraColetaTecnico clienteConfirmouAgendamento"),
+        entrega: textos("servico endereco referencia dataHora agendamentoConfirmado dataHoraColetaTecnico origemNovaData clienteConfirmouAgendamento"),
         checkout: { ...textos("tipoEntregaFinal enderecoEntregaFinal dataHoraAgendamento servicosRealizados"), aparelhoTestado: v => typeof v === "boolean", pagamentoRecebido: v => typeof v === "boolean", financeiroAprovado: v => typeof v === "boolean", laudoSaidaEnviado: v => typeof v === "boolean" },
         pagamento: { ...textos("forma valorTroco"), parcelas: v => Number.isInteger(v) && v >= 1 && v <= 18, taxa: numero, acrescimo: numero, total: numero, precisaTroco: v => typeof v === "boolean" },
         diagnostico: { ...textos("statusReparo solucaoRecomendada solucaoCustom"), defeitos: listaTextos, naoTestados: listaTextos, ok: numero },
@@ -305,6 +305,10 @@
       if (os.registros == null) os.registros = [];
       itens(os.registros, "registros");
       if (os.preOrcamento.registrosOriginais != null) itens(os.preOrcamento.registrosOriginais, "preOrcamento.registrosOriginais");
+      if (os.preOrcamento.registrosCancelados != null) itens(os.preOrcamento.registrosCancelados, "preOrcamento.registrosCancelados");
+      if (os.preOrcamento.escolhasCliente != null) {
+        campos(os.preOrcamento.escolhasCliente, { analisouDiagnostico: v => typeof v === "boolean", observacao: texto, formaPagamento: texto, itensSelecionados: listaTextos, itensAdiados: listaTextos }, "preOrcamento.escolhasCliente");
+      }
       for (const etapa of ["checkin", "checkout"]) {
         const fotos = os.fotos[etapa];
         if (fotos != null) exigir(Array.isArray(fotos) && fotos.length <= 100 && fotos.every(f => typeof f === "string" && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(f)), `fotos.${etapa}`);

@@ -51,6 +51,7 @@
     // As chaves legadas são preservadas; grupos e rótulos são apenas apresentação.
     statusOS: Object.freeze([
       Object.freeze({"key": "Pré-Check-in Recebido", "label": "Pré-Check-in Recebido (Aguardando Confirmação)", "grupo": "1. Triagem e Check-in", "badge": "Agendamento"}),
+      Object.freeze({ key: "Agendamento Pendente", label: "Em agendamento (aguardando confirmação)", grupo: "1. Triagem e Check-in", badge: "Agendamento" }),
       Object.freeze({"key": "Agendamento", "label": "Agendamento Confirmado (Coleta / Balcão)", "grupo": "1. Triagem e Check-in", "badge": "Agendamento"}),
       Object.freeze({"key": "Recebido na Bancada", "label": "Coletado / Recebido na Bancada", "grupo": "1. Triagem e Check-in", "badge": "EmDiagnostico"}),
       Object.freeze({"key": "Em Diagnóstico", "label": "Em Vistoria Fotográfica e Diagnóstico", "grupo": "2. Vistoria e Diagnóstico", "badge": "EmDiagnostico"}),

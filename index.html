@@ -16,9 +16,9 @@
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=40" defer></script>
-  <script src="./utils.js?v=36" defer></script>
-  <link rel="stylesheet" href="./style.css?v=35">
+  <script src="./config.js?v=41" defer></script>
+  <script src="./utils.js?v=37" defer></script>
+  <link rel="stylesheet" href="./style.css?v=36">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
 <body>
@@ -74,7 +74,7 @@
       <h2 id="tituloAcessoProtegido">Acesso Restrito</h2>
       <div class="field">
         <label for="senhaAbas">Digite a senha</label>
-        <input type="password" id="senhaAbas" required autocomplete="current-password" aria-describedby="erroSenhaAbas">
+        <input type="password" id="senhaAbas" required autocomplete="current-password" aria-describedby="erroSenhaAbas" placeholder="Senha de acesso da assistência">
       </div>
       <p id="erroSenhaAbas" class="hidden text-danger" role="alert">Senha incorreta.</p>
       <div class="dialog-actions">
@@ -122,24 +122,24 @@
       <h3 id="editTitulo">Editar OS antes do PDF</h3>
       <div class="edit-scroll">
         <h4>Cliente</h4>
-        <div class="field"><label for="editCliente">Nome</label><input type="text" id="editCliente" autocomplete="name"></div>
+        <div class="field"><label for="editCliente">Nome</label><input type="text" id="editCliente" autocomplete="name" placeholder="Nome completo do cliente"></div>
         <div class="grid-2">
-          <div class="field"><label for="editCpf">CPF</label><input type="text" id="editCpf" inputmode="numeric" autocomplete="off"></div>
-          <div class="field"><label for="editTelefone">Telefone</label><input type="tel" id="editTelefone" autocomplete="tel-national"></div>
+          <div class="field"><label for="editCpf">CPF</label><input type="text" id="editCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></div>
+          <div class="field"><label for="editTelefone">Telefone</label><input type="tel" id="editTelefone" autocomplete="tel-national" placeholder="(51) 99999-9999"></div>
         </div>
-        <div class="field"><label for="editEndereco">Endereço</label><input type="text" id="editEndereco" autocomplete="street-address"></div>
+        <div class="field"><label for="editEndereco">Endereço</label><input type="text" id="editEndereco" autocomplete="street-address" placeholder="Rua, número, bairro e cidade"></div>
         <h4>Aparelho</h4>
         <div class="grid-2">
-          <div class="field"><label for="editMarca">Marca</label><input type="text" id="editMarca"></div>
-          <div class="field"><label for="editModelo">Modelo</label><input type="text" id="editModelo"></div>
+          <div class="field"><label for="editMarca">Marca</label><input type="text" id="editMarca" placeholder="Ex.: Samsung"></div>
+          <div class="field"><label for="editModelo">Modelo</label><input type="text" id="editModelo" placeholder="Ex.: Galaxy A52s"></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label for="editCor">Cor</label><input type="text" id="editCor"></div>
-          <div class="field"><label for="editTipo">Tipo</label><input type="text" id="editTipo"></div>
+          <div class="field"><label for="editCor">Cor</label><input type="text" id="editCor" placeholder="Ex.: Preto"></div>
+          <div class="field"><label for="editTipo">Tipo</label><input type="text" id="editTipo" placeholder="Ex.: Smartphone"></div>
         </div>
-        <div class="field"><label for="editDefeito">Defeito Relatado</label><textarea id="editDefeito"></textarea></div>
-        <div class="field"><label for="editSolucao">Itens Arrumados / Solução</label><textarea id="editSolucao"></textarea></div>
-        <div class="field"><label for="editObsPDF">Observação extra para o PDF</label><textarea id="editObsPDF"></textarea></div>
+        <div class="field"><label for="editDefeito">Defeito Relatado</label><textarea id="editDefeito" placeholder="Descreva o defeito relatado pelo cliente"></textarea></div>
+        <div class="field"><label for="editSolucao">Itens Arrumados / Solução</label><textarea id="editSolucao" placeholder="Informe os serviços realmente executados"></textarea></div>
+        <div class="field"><label for="editObsPDF">Observação extra para o PDF</label><textarea id="editObsPDF" placeholder="Informações complementares para constar no PDF"></textarea></div>
         <h4>Pagamento</h4>
         <div class="field">
           <label for="editFormaPagamento">Forma de Pagamento</label>
@@ -250,7 +250,7 @@
       </div>
       <div class="field">
         <label for="senha">Senha de Desbloqueio *</label>
-        <small id="ajudaSenhaDispositivo" class="field-note">Informe a senha ou desenhe o padrão abaixo. Se o aparelho não tiver bloqueio, informe “Sem senha”. A senha e o padrão não são gravados no histórico, rascunhos ou links.</small>
+        <small id="ajudaSenhaDispositivo" class="field-note">Informe a senha ou desenhe o padrão abaixo. Se o aparelho não tiver bloqueio, informe “Sem senha”. A senha ou padrão será incluído somente no check-in enviado ao WhatsApp oficial da assistência, para testes e manutenção. Não fica no histórico, rascunhos ou link técnico.</small>
         <input type="text" id="senha" required pattern=".*\S.*" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha ou desenhe abaixo">
         <div class="pattern-helper">
           <small id="padraoAjuda">Senha de desenho? Toque na ordem:</small>
@@ -365,6 +365,7 @@ Termos completos: *Lidos e aceitos digitalmente*
             <label for="abrirCalendarioColetaTecnico">Nova data e horário *</label>
             <button type="button" id="abrirCalendarioColetaTecnico" class="date-picker-trigger" aria-haspopup="dialog" aria-controls="dialogoDataHoraRetirada" aria-expanded="false"><span id="valorDataHoraColetaTecnico">Selecione data e horário</span><span aria-hidden="true">▦</span></button>
             <input type="datetime-local" id="dataHoraColetaTecnico" class="hidden" aria-hidden="true" tabindex="-1">
+            <input type="hidden" id="origemDataColeta" value="Assistência">
             <small id="confirmacaoDataHoraColetaTecnico" class="field-note hidden" aria-live="polite"></small>
           </div>
         </div>
@@ -383,11 +384,11 @@ Termos completos: *Lidos e aceitos digitalmente*
           </div>
           <div id="camposComodato" class="hidden">
             <div class="grid-2">
-              <div class="field"><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca"></div>
-              <div class="field"><label for="comodatoModelo">Modelo *</label><input type="text" id="comodatoModelo"></div>
+              <div class="field"><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca" placeholder="Ex.: Motorola"></div>
+              <div class="field"><label for="comodatoModelo">Modelo *</label><input type="text" id="comodatoModelo" placeholder="Ex.: Moto G"></div>
             </div>
             <div class="field"><label for="comodatoCor">Cor *</label><input type="text" id="comodatoCor" placeholder="Preto"></div>
-            <div class="field"><label for="comodatoObservacao">Estado / Obs. *</label><input type="text" id="comodatoObservacao"></div>
+            <div class="field"><label for="comodatoObservacao">Estado / Obs. *</label><input type="text" id="comodatoObservacao" placeholder="Ex.: marcas de uso na tampa, tela sem trincas"></div>
             <fieldset class="field">
               <legend>Fotos * (Frente e Verso obrigatórias)</legend>
               <div class="grid-2">
@@ -405,7 +406,7 @@ Termos completos: *Lidos e aceitos digitalmente*
               <div class="radio-group">
                 <label class="radio-pill option-positive"><input type="radio" name="clienteConfirmouAgendamento" value="Sim"> Sim, confirmado</label>
                 <label class="radio-pill option-indecisive"><input type="radio" name="clienteConfirmouAgendamento" value="Aguardando"> Aguardando resposta</label>
-                <label class="radio-pill option-negative"><input type="radio" name="clienteConfirmouAgendamento" value="Propor"> Propor nova data</label>
+                <label class="radio-pill option-negative"><input type="radio" name="clienteConfirmouAgendamento" value="Propor"> Adicionar nova data proposta pelo cliente</label>
               </div>
             </fieldset>
           </div>
@@ -447,7 +448,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
         <div class="field" style="margin-top:12px;">
           <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
-          <textarea id="preOrcamentoObs" rows="2">PRIORIDADE: </textarea>
+          <textarea id="preOrcamentoObs" rows="2" placeholder="Ex.: prioridade — tela; adicional recomendado — bateria"></textarea>
         </div>
 
       </div>
@@ -484,7 +485,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
         <div class="field">
           <label for="quantidadeRegistro">Qtd.</label>
-          <input type="number" id="quantidadeRegistro" min="1" step="1" value="1">
+          <input type="number" id="quantidadeRegistro" min="1" step="1" value="1" placeholder="Ex.: 1">
         </div>
         <div class="field registro-descricao">
           <label for="descricaoRegistro">Descrição</label>
@@ -508,12 +509,8 @@ Termos completos: *Lidos e aceitos digitalmente*
             <span>Taxa de Deslocamento</span>
           </label>
           <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
-            <label class="checkbox-row" style="margin-bottom:8px;">
-              <input type="checkbox" id="chkForaArroioDoSal">
-              <span>Cliente fora de Arroio do Sal (cobrar por km ida-e-volta)</span>
-            </label>
             <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
-            <input type="number" id="inputDistancia" value="1" min="1" step="1">
+            <input type="number" id="inputDistancia" value="1" min="0.1" step="0.1" placeholder="Ex.: 12 (somente ida)">
             <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
           </div>
           <label class="checkbox-row">
@@ -522,6 +519,14 @@ Termos completos: *Lidos e aceitos digitalmente*
           </label>
         </fieldset>
       </div>
+
+      <section id="escolhasCliente" class="surface-box" style="margin-top:16px;">
+        <h3>Escolhas do cliente após o diagnóstico</h3>
+        <p>Registre a resposta recebida pelo WhatsApp: desmarque abaixo o que o cliente deixou para depois, sem apagar o diagnóstico original. Selecione a forma de pagamento antes de enviar o orçamento final.</p>
+        <label class="checkbox-row"><input type="checkbox" id="clienteAnalisouDiagnostico"><span>Cliente analisou o diagnóstico e informou os itens que deseja realizar.</span></label>
+        <div class="field"><label for="escolhasClienteObs">Prioridades e resposta do cliente</label><textarea id="escolhasClienteObs" rows="2" placeholder="Ex.: autorizou tela e mão de obra; bateria ficou para depois. Resposta recebida pelo WhatsApp."></textarea></div>
+        <p id="resumoEscolhasCliente" class="field-note" aria-live="polite"></p>
+      </section>
 
       <h2>Peças</h2>
       <div class="lista-registros" id="listaPecas"><small class="text-muted">Nenhuma peça.</small></div>
@@ -601,6 +606,8 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 4: CHECKOUT -->
     <section class="card hidden" id="blocoCheckout" role="tabpanel" aria-labelledby="btnModoCheckout" tabindex="0">
       <h2>4. Execução e Check-out</h2>
+      <p id="retornoEnvioCheckout" class="field-note hidden" role="status" aria-live="polite"></p>
+      <a id="linkWhatsAppCheckout" class="btn-link hidden" target="_blank" rel="noopener noreferrer">Abrir mensagem preparada no WhatsApp</a>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
         <span id="statusOSCheckout" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
@@ -612,7 +619,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div class="laudo-tecnico" id="laudoCheckoutNormal">
-        <strong>Laudo de encerramento:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.
+        <strong>Relatório de Reparo e Testes:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.
       </div>
 
       <div class="field" id="campoServicosRealizados">
@@ -639,7 +646,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field hidden" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
         <small class="field-note" style="color:var(--alert-success-text);">1. Envie o laudo do checklist de saída e o pagamento ao cliente. 2. Combine a entrega e confira o recolhimento do comodato. 3. Finalize a OS.</small>
-        <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar laudo de encerramento e pagamento</span></button>
+        <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar relatório de reparo e testes e pagamento</span></button>
       </div>
 
       <div class="field" style="margin-top:16px;">
@@ -757,7 +764,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=47" defer></script>
+<script src="./script.js?v=48" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

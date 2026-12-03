@@ -465,3 +465,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible,
   input:focus-visible, select:focus-visible, textarea:focus-visible,
   [role="tabpanel"]:focus-visible { outline-color: Highlight; }
 }
+
+/* Itens não escolhidos continuam visíveis para preservar o diagnóstico original. */
+.registro-escolha { margin-top: 8px; font-size: .85rem; }
+.registro-item:has(.registro-selecionado:not(:checked)) { border-style: dashed; }
+#linkWhatsAppCheckout { display: inline-block; margin-bottom: 12px; overflow-wrap: anywhere; }
+#linkWhatsAppCheckout.hidden { display: none; }

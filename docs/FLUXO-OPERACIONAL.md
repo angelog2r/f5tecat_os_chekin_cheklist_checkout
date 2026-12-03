@@ -1,0 +1,95 @@
+# Fluxo operacional: check-in, escolhas, cancelamento e saída
+
+## O que mudou
+
+### 1. Senha do aparelho destinada à assistência
+
+O check-in da aba 1 inclui **DESBLOQUEIO PARA USO TÉCNICO**, com a senha ou sequência do padrão informada no formulário, na mensagem destinada ao número oficial definido em `config.js`.
+
+A senha continua obrigatória. Em aparelho sem bloqueio, informar **Sem senha**. Ela NÃO é repetida nos laudos/orçamentos enviados ao cliente, no link técnico, no histórico, nos rascunhos, nos backups ou nos PDFs. Depois de enviada, sua cópia na conversa do WhatsApp deve ser gerida pela assistência e pelo cliente. A política de privacidade foi atualizada para refletir esse tratamento.
+
+### 2. Placeholders
+
+Todos os `input` de texto, telefone, pesquisa, senha e número e todos os `textarea` têm exemplos/dicas, inclusive no editor de PDF, comodato e edição dinâmica das quantidades. Rótulos acessíveis foram mantidos.
+
+`select`, datas/horas nativas, checkboxes, rádios e seletores de arquivo não oferecem placeholder nativo compatível. Mantêm opções iniciais, rótulos, textos de calendário e instruções adequadas; não foram adicionados atributos sem efeito nesses controles.
+
+### 3. Agendamento e nova proposta do cliente
+
+- Existe o estado **Em agendamento (aguardando confirmação)**, com a nova chave `Agendamento Pendente`, sem renomear nenhuma chave legada. São agora 18 opções em cinco grupos.
+- Negar um horário revoga a confirmação anterior e marca **Aguardando resposta**. Uma confirmação antiga não pode validar a nova proposta.
+- As respostas permanecem **Sim, confirmado**, **Aguardando resposta** e **Adicionar nova data proposta pelo cliente**. A terceira abre o calendário para registrar a sugestão, não para declará-la aceita.
+- Salvar outra data invalida a confirmação anterior; o calendário não envia WhatsApp automaticamente. O operador pode conferir a proposta antes de enviá-la.
+- A origem da data (assistência ou cliente) é preservada no rascunho e na OS, e o resumo distingue uma sugestão recebida do cliente de uma data já confirmada.
+- A mensagem de atualização informa o estado real da coleta mesmo quando havia um agendamento confirmado anteriormente.
+- Respostas do WhatsApp não são lidas automaticamente pelo aplicativo estático. A assistência registra a resposta efetivamente recebida.
+
+### 4. Escolhas do cliente sem apagar o diagnóstico
+
+1. Envie o diagnóstico e pré-orçamento normalmente. O primeiro envio preserva a lista original em `preOrcamento.registrosOriginais`.
+2. Após a resposta no WhatsApp, na aba 3 desmarque **Incluir no orçamento final** nos itens que ficaram para depois. Eles continuam visíveis, fora da cobrança, sem apagar o checklist técnico.
+3. Registre que o cliente analisou o diagnóstico, acrescente sua resposta/prioridades e selecione sua forma de pagamento no campo já existente. Se houver itens adiados, a confirmação de análise é obrigatória para enviar o orçamento final.
+4. O orçamento final inclui **Registro das escolhas do cliente**: itens selecionados, adiados, resposta/prioridades e forma de pagamento. O sistema não declara autorização quando o operador não a registrou.
+5. Envie o orçamento final pelo botão principal. Só depois de o cliente confirmar os valores, selecione **Aprovado** e confirme no botão para liberar a execução.
+
+A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta/reenvio.
+
+Não foi acrescentada integração de leitura de conversas, banco externo, servidor ou dependência de execução. Seleção e pagamento recebidos no WhatsApp precisam ser registrados pela assistência; não se promete uma sincronização inexistente.
+
+### 5. Cancelamento sem reparo
+
+Selecionar **Cancelado — devolver sem reparo** retira peças, serviços e mão de obra do orçamento ativo, preservando as respostas do checklist. Apenas as taxas oficiais de diagnóstico e deslocamento permanecem na cobrança.
+
+- Diagnóstico: R$ 50,00, conforme configuração existente.
+- Deslocamento: aplicar quando cabível e informar a distância de **ida**. O cálculo considera ida e volta: `km de ida × 2 × valorKm`.
+- Exemplo: 12 km de ida → 24 km × R$ 1,00 = R$ 24,00; com diagnóstico, R$ 74,00.
+- A distância é informada pelo operador. Não há consulta automática a mapas ou cálculo da rota residencial.
+- Campo de distância inválido não libera envio de uma cobrança parcial.
+- O checkbox redundante de regra por cidade foi retirado; o campo passa a informar explicitamente a regra por quilômetro de ida e volta.
+- A taxa não é ligada automaticamente só porque houve solicitação de telebusca: isso não comprova que um deslocamento ocorreu.
+
+Uma cópia dos itens retirados fica em `preOrcamento.registrosCancelados` e no rascunho, separada do orçamento ativo e do diagnóstico original. Se a opção Cancelado for desfeita, os itens voltam, inclusive suas seleções anteriores. Nova sincronização de checklist não recria peças/MO durante o cancelamento. Novo atendimento limpa essa cópia temporária.
+
+A ação de envio do cancelamento é explícita no botão e não abre uma confirmação extra. Aprovação financeira para devolução e checklist final continuam exigidos.
+
+### 6. Relatório de reparo e testes, sem confundir com encerramento da OS
+
+O documento de manutenção/checklist funcional passou a se chamar **Relatório de Reparo e Testes**. Em cancelamento, usa **Relatório de Saída sem Reparo**, sem declarar que houve conserto.
+
+A mensagem do relatório técnico informa **Serviço concluído — aguardando retirada / entrega**, em vez de Em Manutenção. Isso significa que a etapa técnica terminou, não que o cliente já recebeu o aparelho. A OS só é encerrada depois das conferências de entrega, pagamento e eventual devolução do comodato.
+
+- Ações técnicas avançam o andamento com base em fotos e checklist efetivamente registrados; abrir uma aba não equivale a concluir uma etapa.
+- Mensagens, validações e erros de envio na aba 4 são apresentados inline, sem modal de sucesso/erro ou confirmação extra do laudo.
+- A aba da OS não é mais substituída por uma URL do WhatsApp. Na saída, não se reserva uma janela em branco para aguardar o processamento.
+- A abertura efetiva do WhatsApp usa outra aba/aplicativo. Há link da mensagem preparada para recuperação caso o navegador bloqueie a abertura após processamento assíncrono. Isso não exige confirmação adicional para hospedar fotos.
+- Abrir o WhatsApp não comprova que o usuário efetivamente enviou a mensagem. Os indicadores significam preparação/abertura, não confirmação de recebimento.
+
+### 7. Comodato e avaliação
+
+No agendamento de entrega, quando houve empréstimo, a mensagem explica que o aparelho reserva já está com o cliente e deve ser devolvido no recebimento do aparelho dele. Não repete a informação de disponibilidade. Sem empréstimo confirmado, não há lembrete de devolução.
+
+A avaliação usa cinco estrelas Unicode padrão `U+2B50` (`⭐⭐⭐⭐⭐`) preservadas em UTF-8 no texto do WhatsApp, com alternativa textual **Avalie de 1 a 5 estrelas**. A exibição gráfica final depende do WhatsApp, fonte e sistema do destinatário; não é possível garantir aparência idêntica em todos os aparelhos.
+
+### 8. Fotos nos PDFs
+
+O A4 tinha um avanço incorreto de coluna e verificação insuficiente de altura, que podiam cortar imagens no fim da página. Agora reserva a altura integral e organiza duas fotos por linha. Nos formatos térmicos, a quebra também considera a altura inteira da foto. Imagens inválidas não são ignoradas silenciosamente para salvar um PDF incompleto.
+
+Todas as fotos salvas de cada etapa são incluídas quando a opção correspondente está marcada. Não há limite de uma foto por etapa. Foram gerados PDFs reais A4, 58 mm e 80 mm com quatro JPEGs distintos (duas fotos de entrada e duas de saída), com todas as imagens posicionadas dentro das páginas. Históricos antigos que só possuem uma foto não ganham uma segunda foto inventada: é necessário anexá-la ao atendimento.
+
+## Arquivos e âncoras de manutenção
+
+- `index.html`: `id="senha"`, `id="campoConfirmacaoCliente"`, `id="escolhasCliente"`, `id="inputDistancia"`, `id="retornoEnvioCheckout"`.
+- `script.js`: `gerarMensagemCheckin`, `statusAtualDaColeta`, `atualizarConfirmacaoCliente`, `coletarEscolhasCliente`, `registrosSelecionados`, `atualizarStatusReparo`, `atualizarTaxaDeslocamento`, `gerarMensagemLaudoSaida`, `abrirWhatsApp`, `adicionarFotosPDF`, `gerarPDFTermico`.
+- `config.js`: nova opção de agendamento pendente; valores antigos preservados.
+- `utils.js`: validação dos campos opcionais de seleção, resposta, recuperação do cancelamento e origem da nova data.
+- `style.css`: identificação dos itens adiados e link de recuperação de WhatsApp.
+- `politica-privacidade.html`: transmissão da senha ao WhatsApp oficial, sem persistência local.
+
+## Evidências de validação
+
+- **174 testes**, incluindo 20 novas regressões operacionais; validação sintática, build e auditoria de produção.
+- Chromium móvel: placeholders, seleção não destrutiva, totais, cancelamento sem modal, agendamento pendente, nova data do cliente e saída sem substituir a aba da OS.
+- Check-in completo em navegador: senha obrigatória, texto/padrão/Sem senha aceitos; mensagem destinada ao número oficial contém o desbloqueio; histórico/rascunho/link não contêm a senha.
+- Layout verificado a 360, 390, 768 e 1440 px, sem overflow horizontal.
+- Geração real com jsPDF no navegador e inspeção dos três PDFs: quatro imagens posicionadas em cada arquivo e item adiado fora da cobrança. O teste automatizado também verifica as coordenadas das imagens para evitar corte.
+- WhatsApp e envio de fotos foram simulados nesses testes. Nenhuma mensagem ou dado real de cliente foi enviado. O protocolo de upload externo não foi alterado nesta entrega.

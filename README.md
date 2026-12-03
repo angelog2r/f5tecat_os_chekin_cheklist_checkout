@@ -99,4 +99,8 @@ Ao enviar o diagnóstico, uma pendência real é identificada pelo nome e o sist
 
 ### Etapas operacionais e senha de desbloqueio
 
-As cinco abas foram padronizadas e a senha de desbloqueio é obrigatória no check-in (texto ou desenho; informe **Sem senha** em aparelho sem bloqueio), sem gravá-la no histórico, rascunho ou link técnico. O histórico organiza os 17 status em cinco grupos, preservando os valores legados. [Guia cirúrgico por arquivo, âncoras e validação](docs/ALTERACOES-ETAPAS-SENHA.md).
+As cinco abas foram padronizadas e a senha de desbloqueio é obrigatória no check-in (texto ou desenho; informe **Sem senha** em aparelho sem bloqueio), sem gravá-la no histórico, rascunho ou link técnico. O histórico organiza os status em cinco grupos, preservando os valores legados. [Guia cirúrgico por arquivo, âncoras e validação](docs/ALTERACOES-ETAPAS-SENHA.md).
+
+### Fluxo operacional revisado
+
+A senha agora segue no check-in para o WhatsApp oficial da assistência, sem persistência em histórico/rascunho/link e sem repetição nas mensagens ao cliente. Campos compatíveis têm placeholders. A aba 3 registra escolhas sem apagar itens do diagnóstico; cancelamento retira reparos/MO da cobrança e mantém as taxas aplicáveis. Agendamento pendente tem estado próprio. A saída usa **Relatório de Reparo e Testes**, sem modal ou substituição da aba da OS, e o PDF inclui todas as fotos disponíveis com paginação corrigida. [Guia do fluxo, limitações e validação](docs/FLUXO-OPERACIONAL.md).

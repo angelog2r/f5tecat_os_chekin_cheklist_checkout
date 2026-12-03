@@ -99,3 +99,15 @@ Validação desta rodada: 117 testes; Chromium móvel com clique real na aba 2 j
 - O envio apresenta a lista exata de pendências e, após fechar o diálogo, abre a aba correspondente e foca o primeiro campo. Não é mais usado o aviso genérico “Conclua o checklist, as fotos e os preços”. Não há upload nem liberação de checkout enquanto existir pendência real.
 - A captura do responsável não contém os dados do formulário: não comprova qual condição bloqueou aquele atendimento. A remoção de peça que apagava a resposta foi reproduzida como defeito do código, sem presumir que seja a única causa possível da captura.
 - Regressões adicionais cobrem diagnóstico completo, remoção de peça e reabertura, recuperação legada com/sem evidência, fotos salvas, pendências precisas e foco. Chromium móvel confirma envio após remover peça e navegação ao anexo de verso quando ele realmente falta; nesse teste os uploads são simulados. O protocolo de upload externo não foi alterado nesta rodada.
+
+
+## Fluxo operacional: senha, escolhas e saída
+
+- Senha/padrão no check-in para a assistência, não no histórico/rascunho/link/PDF ou laudos do cliente; política atualizada.
+- Placeholders em campos compatíveis; nova data do cliente registrada sem confirmação indevida; estado de agendamento pendente mantém as chaves legadas.
+- Seleção não destrutiva de peças/serviços e registro de escolhas/pagamento no orçamento final, separado da aprovação dos valores.
+- Cancelamento mantém somente taxas aplicáveis, km de ida × 2 e diagnóstico; cópia de recuperação preserva itens e seleção ao desfazer.
+- Relatório de Reparo e Testes (ou saída sem reparo), serviço técnico concluído separado da entrega/encerramento; aba 4 usa avisos inline e não substitui a página pelo WhatsApp.
+- Lembrete correto de devolução do comodato; estrelas Unicode com fallback textual.
+- A4 e térmicos corrigidos para não cortar fotos; PDFs reais inspecionados com duas fotos de cada etapa.
+- 174 testes, build e auditoria de produção; testes de WhatsApp/upload simulados nesta rodada, sem dados reais. Detalhes e limites em `docs/FLUXO-OPERACIONAL.md`.

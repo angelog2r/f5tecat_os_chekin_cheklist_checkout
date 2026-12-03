@@ -133,7 +133,7 @@ for (const disponibilidade of ['Não', 'Sim']) {
     doc.getElementById('dataHoraAgendamento').value = '2026-12-05T14:30';
     let agenda; w.abrirWhatsApp = url => { agenda = decodeURIComponent(url); return true; };
     await w.enviarConfirmacaoAgendamento();
-    assert.equal(/\*Comodato:\*/.test(agenda), disponibilidade === 'Sim');
+    assert.equal(/\*DEVOLUÇÃO DO COMODATO:\*/.test(agenda), disponibilidade === 'Sim');
   });
 }
 

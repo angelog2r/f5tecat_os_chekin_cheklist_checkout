@@ -64,13 +64,13 @@ test('aviso de privacidade mantém link e esclarece retenção do histórico ap�
   assert.ok(doc.querySelector('#formOS a[href="./politica-privacidade.html"]'));
 });
 
-test('histórico agrupa os 17 status em cinco optgroups e preserva os nove valores antigos', t => {
+test('histórico agrupa os 18 status em cinco optgroups e preserva os nove valores antigos', t => {
   const { w, doc } = abrir(t);
   const card = w.criarCardOS({ numero: '2026-0001', status: 'Agendamento de Entrega' });
   const select = card.querySelector('.status-select');
   assert.deepEqual([...select.querySelectorAll('optgroup')].map(el => el.label), etapas);
-  assert.deepEqual([...select.querySelectorAll('optgroup')].map(el => el.children.length), [3, 2, 4, 4, 4]);
-  assert.equal(select.options.length, 17); assert.equal(select.value, 'Agendamento de Entrega');
+  assert.deepEqual([...select.querySelectorAll('optgroup')].map(el => el.children.length), [4, 2, 4, 4, 4]);
+  assert.equal(select.options.length, 18); assert.equal(select.value, 'Agendamento de Entrega');
   assert.equal(select.selectedOptions[0].textContent, 'Tele-entrega Agendada');
   const legados = ['Agendamento', 'Em Diagnóstico', 'Em Orçamento', 'Aprovado', 'Reprovado', 'Aguardando Peça', 'Em Manutenção', 'Agendamento de Entrega', 'Concluído'];
   for (const key of legados) assert.ok([...select.options].some(el => el.value === key));
@@ -78,7 +78,7 @@ test('histórico agrupa os 17 status em cinco optgroups e preserva os nove valor
   assert.equal(doc.querySelectorAll('.status-os-field select').length, 0, 'Andamento automático continua somente leitura');
 });
 
-test('os 17 status são persistidos e selecionados sem migração destrutiva ou aprovação implícita', t => {
+test('os 18 status são persistidos e selecionados sem migração destrutiva ou aprovação implícita', t => {
   const { w } = abrir(t); const numero = '2026-0001';
   w.setHistorico([{ numero, status: 'Em Diagnóstico', cliente: { nome: 'Cliente Teste' } }]);
   w.eval("osSessaoNumero='2026-0001'");
