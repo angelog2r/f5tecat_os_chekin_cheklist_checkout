@@ -37,6 +37,14 @@ test('todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo
   }
 });
 
+test('confirmação da nova data fica agrupada com o botão de confirmação da coleta', t => {
+  const { doc } = abrir(t);
+  const area = doc.getElementById('areaBotaoPropostaAgendamento');
+  const confirmacao = doc.getElementById('campoConfirmacaoCliente');
+  assert.equal(confirmacao.parentElement, area);
+  assert.equal(confirmacao.nextElementSibling, doc.getElementById('btnEnviarConfirmacaoColeta'));
+});
+
 test('diagnóstico na aba 3 fica visível e diferencia primeiro envio de reenvio', t => {
   const { w, doc } = abrir(t);
   w.alternarModo('os', true);
@@ -59,6 +67,7 @@ test('HTTP 500 transitório do Litterbox é repetido uma vez, com novo multipart
   const { w } = abrir(t); const chamadas = [], set = w.setTimeout.bind(w);
   w.setTimeout = (fn, ms) => set(fn, ms === 600 ? 0 : ms);
   w.fetch = async (url, options) => {
+    if (url.includes('onlyfiles')) return { ok: false, status: 403 };
     if (url.includes('tmpfiles')) return { ok: false, status: 403 };
     chamadas.push({ url, options });
     return chamadas.length === 1 ? { ok: false, status: 500 } : { ok: true, text: async () => 'https://litter.catbox.moe/foto.jpg' };
@@ -75,12 +84,13 @@ test('HTTP 500 persistente não repete indefinidamente e permite alternativa Cat
   w.setTimeout = (fn, ms) => set(fn, ms === 600 ? 0 : ms);
   w.fetch = async url => {
     urls.push(url);
+    if (url.includes('onlyfiles')) return { ok: false, status: 503 };
     if (url.includes('litterbox')) return { ok: false, status: 500 };
     if (url.includes('tmpfiles')) return { ok: false, status: 503 };
     return { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' };
   };
   assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'foto.jpg')), 'https://files.catbox.moe/foto.jpg');
-  assert.equal(urls.length, 4);
+  assert.equal(urls.length, 5);
 });
 
 test('mensagem de recusa do Tmpfiles não é escondida como erro de formato de link', async t => {

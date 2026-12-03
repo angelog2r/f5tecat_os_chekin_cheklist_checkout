@@ -23,8 +23,9 @@ test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', as
 });
 
 test('sem confirmação de conclusão o boot não inventa progresso', async t => {
-  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
+  advance(2375);
   w.F5TECBoot.checkpoint(0); w.F5TECBoot.checkpoint(99); w.F5TECBoot.checkpoint(1.5);
   assert.equal(doc.getElementById('bootProgress').value, 1);
   assert.equal(doc.getElementById('bootScreen').open, true);
@@ -47,15 +48,28 @@ test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   assert.ok(doc.querySelector('#perguntasTriagem input'));
 });
 
-test('movimento reduzido não adiciona espera de apresentação', t => {
-  const { doc } = boot(t, { reducedMotion: true });
+test('boot anima a progressão e fica aberto por dez segundos mesmo com movimento reduzido', t => {
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
+  w.F5TECBoot.ready();
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 1);
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 2);
+  advance(2375);
+  assert.equal(doc.getElementById('bootProgress').value, 3);
+  advance(2375);
   assert.equal(doc.getElementById('bootProgress').value, 4);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(499);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  advance(1);
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 
 test('falha mostra recuperação, não marca pronto e permite sair', t => {
-  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
+  advance(2375);
   w.F5TECBoot.fail('Falha de teste');
   w.F5TECBoot.ready();
   assert.equal(doc.getElementById('bootProgress').value, 1);
@@ -103,10 +117,10 @@ test('axe-core: abertura e falha do boot (sem layout/contraste no jsdom)', async
   }
 });
 
-function timedBoot(t) {
+function timedBoot(t, { reducedMotion = false } = {}) {
   let now = 0, nextId = 0;
   const tasks = new Map();
-  const result = boot(t, { initialize: false, configure(w) {
+  const result = boot(t, { initialize: false, reducedMotion, configure(w) {
     Object.defineProperty(w.performance, 'now', { value: () => now });
     w.setTimeout = (fn, delay) => {
       const id = ++nextId;

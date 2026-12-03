@@ -59,7 +59,7 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 
 ## Privacidade e comportamento atual
 
-- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza Tmpfiles (temporário, aproximadamente uma hora), seguido por Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
+- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza OnlyFiles com `expire=0` (retenção “Forever”, best-effort e sujeita a remoção antecipada), seguido por Tmpfiles, Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
 - Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
 - Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.

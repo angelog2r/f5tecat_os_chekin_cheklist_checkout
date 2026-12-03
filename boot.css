@@ -125,9 +125,18 @@ dialog.boot-screen {
   .boot-actions { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot-content { animation: none; }
+  .boot-screen .boot-content {
+    animation-duration: 650ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .boot-screen .boot-spinner {
+    animation-duration: 900ms !important;
+    animation-iteration-count: infinite !important;
+  }
+  .boot-screen .boot-progress::-webkit-progress-value {
+    transition-duration: 200ms !important;
+  }
   .boot-screen .boot-dismiss, .boot-screen .boot-retry { transition: none; }
-  .boot-progress::-webkit-progress-value { transition: none; }
 }
 @media (forced-colors: active) {
   dialog.boot-screen { background: Canvas; color: CanvasText; }
@@ -153,5 +162,4 @@ dialog.boot-screen {
 }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 .boot-screen[data-state="error"] .boot-spinner { animation: none; border-color: #a3a3a3; }
-@media (prefers-reduced-motion: reduce) { .boot-spinner { animation: none; } }
 @media (forced-colors: active) { .boot-spinner { border-color: GrayText; border-top-color: Highlight; } }

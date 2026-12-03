@@ -97,6 +97,8 @@ test('agendamentos de coleta/entrega usam a nomenclatura simples e preservam cha
   const mensagem = w.gerarMensagemCheckout('2026-0001');
   assert.match(mensagem, /AGENDAMENTO DE ENTREGA/);
   assert.match(mensagem, /Endereço: \*Rua B, 45, Centro, Osório\*/);
+  assert.match(mensagem, /⭐⭐⭐⭐⭐/);
+  assert.match(mensagem, /Sua opinião sincera/);
   assert.doesNotMatch(mensagem, /COLETA\/BUSCA|ENTREGA\/DEVOLUÇÃO/);
 });
 
