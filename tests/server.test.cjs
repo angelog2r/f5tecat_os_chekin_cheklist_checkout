@@ -6,7 +6,7 @@ test('servidor publica só arquivos da aplicação e envia cabeçalhos de segura
   await new Promise(resolve => server.listen(0, '0.0.0.0', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
-  for (const caminho of ['/', '/index.html', '/boot.js', '/boot.css', '/politica-privacidade.html', '/vendor/jspdf.umd.min.js']) {
+  for (const caminho of ['/', '/index.html', '/boot.js', '/boot.css', '/logo-f5tec-abertura.png', '/politica-privacidade.html', '/vendor/jspdf.umd.min.js']) {
     const r = await fetch(base + caminho); assert.equal(r.status, 200);
     assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(r.headers.get('x-content-type-options'), 'nosniff');

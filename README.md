@@ -47,7 +47,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 
 ## Tela de inicialização — versão 1.4.0
 
-A abertura integrada tem a identidade da F5TEC e aparência de terminal de inicialização. Ela acompanha os sinais reais de preparação da aplicação e apresenta quatro etapas em uma sequência visual curta (três segundos em condições normais).
+A abertura integrada tem visual clean e monocromático, com o logotipo da assistência em destaque, boas-vindas e uma barra discreta de progresso. Ela acompanha os quatro sinais reais de preparação da aplicação e permanece visível por **10 segundos** em condições normais. O painel de terminal, a grade e as listas decorativas foram removidos.
 
 - **Pular animação** ou **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
 - Com `prefers-reduced-motion: reduce`, não há espera visual adicional.
@@ -55,7 +55,7 @@ A abertura integrada tem a identidade da F5TEC e aparência de terminal de inici
 - Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
 - A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
 
-Arquivos: `boot.js` (ciclo de vida) e `boot.css` (visual responsivo), ambos incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
+Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.png` (recorte do logotipo original), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
 ## Privacidade e mudanças na versão 1.3.0
 

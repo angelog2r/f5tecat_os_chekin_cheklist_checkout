@@ -4,12 +4,11 @@
   const dialog = document.getElementById("bootScreen");
   if (!dialog || typeof dialog.showModal !== "function") return;
 
-  const steps = Array.from(dialog.querySelectorAll(".boot-step"));
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
   const skip = document.getElementById("bootSkip");
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const MIN_VISIBLE_MS = 3000, STEP_INTERVAL_MS = 625, READY_HOLD_MS = 500;
+  const MIN_VISIBLE_MS = 10000, STEP_INTERVAL_MS = 2375, READY_HOLD_MS = 500;
   let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
   let tick = null, exitTimer = null, watchdog = null;
@@ -41,12 +40,7 @@
   }
 
   function render() {
-    steps.forEach((step, i) => {
-      step.dataset.state = i < displayed ? "done" : i === displayed ? "active" : "waiting";
-      step.querySelector(".boot-step-state").textContent = i < displayed ? "✓" : "";
-    });
     progress.value = displayed;
-    document.getElementById("bootCount").textContent = `${displayed} / ${steps.length}`;
     if (displayed) status.textContent = messages[displayed - 1];
   }
 
@@ -56,7 +50,7 @@
     if (motion?.matches) displayed = completed;
     else if (displayed < completed) displayed++;
     render();
-    if (displayed === steps.length) {
+    if (displayed === messages.length) {
       clearTimeout(watchdog);
       if (motion?.matches) dismiss();
       else exitTimer = setTimeout(dismiss, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
@@ -64,9 +58,9 @@
   }
 
   function checkpoint(value) {
-    if (finished || failed || !Number.isInteger(value) || value < 1 || value > steps.length) return;
+    if (finished || failed || !Number.isInteger(value) || value < 1 || value > messages.length) return;
     completed = Math.max(completed, value);
-    if (completed === steps.length) clearTimeout(watchdog);
+    if (completed === messages.length) clearTimeout(watchdog);
     const version = window.F5TEC_CONFIG?.versao;
     if (version) document.getElementById("bootVersion").textContent = `v${version}`;
     if (motion?.matches) advance();
@@ -77,7 +71,7 @@
     if (finished || failed) return;
     failed = true;
     clearTimeout(tick); clearTimeout(exitTimer); clearTimeout(watchdog);
-    if (displayed === steps.length) { displayed--; render(); }
+    if (displayed === messages.length) { displayed--; render(); }
     dialog.dataset.state = "error";
     status.textContent = "A inicialização não foi confirmada.";
     const error = document.getElementById("bootError");
@@ -86,7 +80,6 @@
     document.getElementById("bootRetry").hidden = false;
     skip.textContent = "Ver página do sistema";
     // O erro nunca recebe aparência de conclusão ou progresso de 100%.
-    dialog.querySelectorAll('[data-state="active"]').forEach(step => { step.dataset.state = "waiting"; });
   }
 
   function onResourceError(event) {
@@ -105,7 +98,7 @@
     if (!dialog.isConnected) { dismiss({ focusPage: false }); return; }
     if (records.some(record => record.target !== dialog && record.target.matches?.("dialog[open]"))) dismiss({ focusPage: false });
   });
-  window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(steps.length), fail });
+  window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(messages.length), fail });
   skip.addEventListener("click", () => dismiss());
   document.getElementById("bootRetry").addEventListener("click", () => window.location.reload());
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });

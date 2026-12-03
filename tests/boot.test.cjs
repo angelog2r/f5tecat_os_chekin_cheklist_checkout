@@ -14,7 +14,7 @@ test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', as
   const { w, doc, errors } = boot(t);
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
-  const deadline = Date.now() + 8000;
+  const deadline = Date.now() + 15000;
   while (doc.getElementById("bootScreen").open && Date.now() < deadline) await pause(50);
   assert.equal(doc.getElementById('bootProgress').value, 4);
   assert.equal(doc.getElementById('bootScreen').open, false);
@@ -28,7 +28,7 @@ test('sem confirmação de conclusão o boot não inventa progresso', async t =>
   w.F5TECBoot.checkpoint(0); w.F5TECBoot.checkpoint(99); w.F5TECBoot.checkpoint(1.5);
   assert.equal(doc.getElementById('bootProgress').value, 1);
   assert.equal(doc.getElementById('bootScreen').open, true);
-  assert.equal(doc.querySelectorAll('.boot-step[data-state=done]').length, 1);
+  assert.match(doc.getElementById('bootStatus').textContent, /Interface/);
 });
 
 test('pular libera a interface sem interferir no formulário', t => {
@@ -127,10 +127,10 @@ function timedBoot(t) {
   } };
 }
 
-test('animação normal fica aberta até completar três segundos no total', t => {
+test('animação normal fica aberta até completar dez segundos no total', t => {
   const { w, doc, advance } = timedBoot(t);
   w.F5TECBoot.ready();
-  advance(2500);
+  advance(9500);
   assert.equal(doc.getElementById('bootProgress').value, 4);
   assert.equal(doc.getElementById('bootScreen').open, true);
   advance(499);
@@ -139,12 +139,23 @@ test('animação normal fica aberta até completar três segundos no total', t =
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 
-test('passar de três segundos não dispensa a confirmação real do sistema', t => {
+test('passar de dez segundos não dispensa a confirmação real do sistema', t => {
   const { w, doc, advance } = timedBoot(t);
-  advance(3100);
+  advance(10100);
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
   w.F5TECBoot.ready();
-  advance(3000);
+  advance(10000);
   assert.equal(doc.getElementById('bootScreen').open, false);
+});
+
+
+test('abertura clean destaca o logo da assistência sem painel de terminal', t => {
+  const { doc } = boot(t, { initialize: false });
+  const screen = doc.getElementById('bootScreen');
+  assert.equal(screen.querySelectorAll('img').length, 1);
+  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.png');
+  assert.equal(screen.querySelector('img').alt, 'F5TEC Assistência Técnica');
+  assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
+  assert.equal(doc.getElementById('bootProgress').max, 4);
 });

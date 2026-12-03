@@ -19,52 +19,29 @@
   <script src="./config.js?v=34" defer></script>
   <script src="./utils.js?v=33" defer></script>
   <link rel="stylesheet" href="./style.css?v=33">
-  <link rel="stylesheet" href="./boot.css?v=1">
+  <link rel="stylesheet" href="./boot.css?v=2">
 </head>
 <body>
 
 <!-- Abertura progressiva: sem JavaScript o diálogo permanece fechado. -->
 <dialog id="bootScreen" class="boot-screen" aria-labelledby="bootTitle" aria-describedby="bootDescription">
-  <div class="boot-topbar">
-    <div class="boot-wordmark"><strong>F5TEC</strong><span class="boot-os">OS</span></div>
-    <p class="boot-edition">Ambiente de atendimento <span aria-hidden="true">/</span> <span id="bootVersion">inicialização</span></p>
-  </div>
-  <div class="boot-layout">
-    <div class="boot-identity">
-      <img src="./logo-f5tec.png" class="boot-logo" alt="F5TEC Assistência Técnica" width="1524" height="704">
-      <p class="boot-eyebrow">Assistência &amp; atualização tecnológica</p>
-      <h2 id="bootTitle" class="boot-title">Sua bancada digital.<br><span>Pronta para começar.</span></h2>
-      <p id="bootDescription" class="boot-description">Do primeiro diagnóstico à entrega.<br>Conectando cada etapa do seu atendimento.</p>
+  <div class="boot-content">
+    <img src="./logo-f5tec-abertura.png" class="boot-logo" alt="F5TEC Assistência Técnica" width="775" height="420" fetchpriority="high">
+    <h2 id="bootTitle" class="boot-title">Bem-vindo à F5TEC.</h2>
+    <p id="bootDescription" class="boot-description">Cuidado em cada etapa do seu atendimento.</p>
+    <div class="boot-loading">
+      <progress id="bootProgress" class="boot-progress" max="4" value="0" aria-label="Etapas concluídas da inicialização"></progress>
+      <p id="bootStatus" class="boot-status" role="status">Preparando seu ambiente de trabalho…</p>
     </div>
-    <div>
-      <div class="boot-terminal">
-        <div class="boot-terminal-head"><span class="boot-terminal-name"><span class="boot-indicator" aria-hidden="true"></span>F5TEC OS / INICIALIZAÇÃO</span><span aria-hidden="true">LOCAL</span></div>
-        <div class="boot-terminal-body">
-          <p class="boot-command" aria-hidden="true"><span>❯</span> iniciar ambiente de trabalho</p>
-          <ol class="boot-steps" aria-label="Etapas da inicialização">
-            <li class="boot-step" data-state="active"><span class="boot-step-index" aria-hidden="true">01</span><span>Interface e configuração</span><span class="boot-step-state" aria-hidden="true"></span></li>
-            <li class="boot-step" data-state="waiting"><span class="boot-step-index" aria-hidden="true">02</span><span>Módulos do atendimento</span><span class="boot-step-state" aria-hidden="true"></span></li>
-            <li class="boot-step" data-state="waiting"><span class="boot-step-index" aria-hidden="true">03</span><span>Restauração do atendimento</span><span class="boot-step-state" aria-hidden="true"></span></li>
-            <li class="boot-step" data-state="waiting"><span class="boot-step-index" aria-hidden="true">04</span><span>Ambiente pronto para uso</span><span class="boot-step-state" aria-hidden="true"></span></li>
-          </ol>
-          <div class="boot-progress-meta" aria-hidden="true"><span>Preparando sua bancada</span><span id="bootCount">0 / 4</span></div>
-          <progress id="bootProgress" class="boot-progress" max="4" value="0" aria-label="Etapas concluídas da inicialização"></progress>
-          <p id="bootStatus" class="boot-status" role="status">Carregando os recursos da aplicação…</p>
-          <p id="bootError" class="boot-error" role="alert" hidden></p>
-        </div>
-      </div>
-      <div class="boot-actions">
-        <button id="bootRetry" class="boot-retry" type="button" hidden>Recarregar sistema</button>
-        <button id="bootSkip" class="boot-skip" type="button" autofocus>Pular animação <span aria-hidden="true">↗</span></button>
-      </div>
+    <p id="bootError" class="boot-error" role="alert" hidden></p>
+    <div class="boot-actions">
+      <button id="bootRetry" class="boot-retry" type="button" hidden>Recarregar sistema</button>
+      <button id="bootSkip" class="boot-skip" type="button" autofocus>Pular abertura <span aria-hidden="true">→</span></button>
     </div>
   </div>
-  <div class="boot-bottom">
-    <ol class="boot-services" aria-label="Fluxo da assistência"><li><span>01</span> Cadastro</li><li><span>02</span> Diagnóstico</li><li><span>03</span> Orçamento</li><li><span>04</span> Entrega</li></ol>
-    <p class="boot-footnote">Tecnologia com cuidado.<br>F5TEC Assistência Técnica</p>
-  </div>
+  <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5TEC OS</span></p>
 </dialog>
-<script src="./boot.js?v=2"></script>
+<script src="./boot.js?v=3"></script>
 
 
 
