@@ -18,6 +18,45 @@ test('inicializa sem erros, IDs duplicados, referências ARIA quebradas ou event
   assert.equal(doc.querySelectorAll('[role=tab][tabindex="0"]').length, 1);
 });
 
+test('assistente informa quando está desativado e impede envio sem endpoint', t => {
+  const { dom, doc } = app(); t.after(() => dom.window.close());
+  assert.equal(doc.getElementById('assistantSend').disabled, true);
+  assert.match(doc.getElementById('assistantStatus').textContent, /Ainda não conectado/);
+  const invalid = app({ assistantEndpoint: 'https://untrusted.example' }); t.after(() => invalid.dom.window.close());
+  assert.equal(invalid.doc.getElementById('assistantSend').disabled, true);
+});
+
+test('assistente bloqueia identificadores pessoais e apresenta resposta como texto', async t => {
+  const requests = [];
+  const { dom, w, doc } = app({
+    assistantEndpoint: 'https://assistant.workers.dev',
+    configure(win) {
+      const timer = win.setTimeout.bind(win);
+      win.setTimeout = (callback, delay, ...args) => timer(callback, delay === 3000 ? 0 : delay, ...args);
+      win.fetch = async (url, options = {}) => {
+        requests.push({ url, options });
+        if (options.method === 'POST') return { ok: true, json: async () => ({ id: '00000000-0000-4000-8000-000000000001' }) };
+        return { ok: true, json: async () => ({ status: 'done', reply: '<img src=x onerror=alert(1)>' }) };
+      };
+    }
+  });
+  t.after(() => dom.window.close());
+  const form = doc.getElementById('assistantForm'), prompt = doc.getElementById('assistantPrompt');
+  prompt.value = 'Meu CPF 123.456.789-09';
+  form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 0);
+  assert.match(doc.getElementById('assistantStatus').textContent, /remova dados que identifiquem/);
+
+  prompt.value = 'Como organizo o checklist?';
+  form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(requests.length, 2);
+  const botMessages = [...doc.querySelectorAll('.assistant-message-bot')];
+  assert.equal(botMessages.at(-1).textContent, '<img src=x onerror=alert(1)>');
+  assert.equal(botMessages.at(-1).querySelector('img'), null);
+});
+
 test('abas usam ativação manual e fechamento do diálogo restaura estado sem desbloquear', t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
   const cadastro = doc.getElementById('btnModoCliente'); cadastro.focus();

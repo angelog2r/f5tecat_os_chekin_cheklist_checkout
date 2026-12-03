@@ -16,9 +16,10 @@
   <script src="./vendor/lz-string.min.js" defer></script>
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
-  <script src="./config.js?v=38" defer></script>
+  <script src="./config.js?v=39" defer></script>
   <script src="./utils.js?v=36" defer></script>
   <link rel="stylesheet" href="./style.css?v=34">
+  <link rel="stylesheet" href="./assistant.css?v=2">
   <link rel="stylesheet" href="./boot.css?v=5">
 </head>
 <body>
@@ -60,6 +61,29 @@
 </header>
 
 <main class="container" id="main">
+  <button id="assistantOpen" class="assistant-launcher" type="button" aria-haspopup="dialog" aria-controls="assistantDialog">Assistente IA</button>
+  <dialog id="assistantDialog" class="assistant-dialog" aria-labelledby="assistantTitle" aria-describedby="assistantDescription">
+    <section class="assistant-window">
+      <header class="assistant-header">
+        <div>
+          <h2 id="assistantTitle">Assistente F5TEC</h2>
+          <p id="assistantDescription">Ajuda geral sobre checklist e procedimentos.</p>
+        </div>
+        <button id="assistantClose" class="assistant-close" type="button" aria-label="Fechar assistente">×</button>
+      </header>
+      <p id="assistantStatus" class="assistant-status" role="status" aria-live="polite"></p>
+      <div id="assistantMessages" class="assistant-messages" aria-live="polite" aria-relevant="additions">
+        <p class="assistant-message assistant-message-bot">Olá! Posso ajudar com dúvidas gerais.</p>
+      </div>
+      <form id="assistantForm" class="assistant-form">
+        <label for="assistantPrompt">Sua pergunta</label>
+        <textarea id="assistantPrompt" rows="3" maxlength="800" placeholder="Ex.: como organizar o checklist de entrada?" required></textarea>
+        <small>Perguntas podem ser processadas por serviços externos de IA. Evite compartilhar dados identificáveis. Consulte a <a href="./politica-privacidade.html">política de privacidade</a>.</small>
+        <button id="assistantSend" type="submit" class="btn-primary" disabled>Enviar pergunta</button>
+      </form>
+    </section>
+  </dialog>
+
   <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
     <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Cadastro</button>
     <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Diagnóstico</button>
@@ -755,6 +779,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 </footer>
 
 <script src="./script.js?v=45" defer></script>
+<script src="./assistant.js?v=2" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

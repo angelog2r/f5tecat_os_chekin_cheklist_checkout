@@ -23,7 +23,7 @@ npm audit          # avisos conhecidos das dependências na data da execução
 npm run build      # copia somente arquivos públicos para dist/
 ```
 
-Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: `Backup/` contém uma versão antiga, com riscos que não foram corrigidos. O build não a inclui. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: ela contém código-fonte, testes e ferramentas de diagnóstico. O snapshot legado `Backup/` foi removido da árvore ativa; suas versões anteriores continuam recuperáveis pelo histórico do Git. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
 
 O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
 
@@ -36,13 +36,14 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
 | `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
 | `script.js` | Fluxos da aplicação, WhatsApp, PDF, histórico e rascunho |
+| `assistant.js`, `assistant.css` | Interface opcional do assistente, sem acesso ao cadastro ou às fotos |
+| `worker/ai-assistant/` | Worker Cloudflare e proteção de limite de solicitações para o assistente AI Horde |
 | `politica-privacidade.html` | Descrição do tratamento de dados e suas limitações |
 | `vendor/`, `package-lock.json` | Bibliotecas locais, licenças e versões reproduzíveis |
 | `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
 | `tests/` | Testes de utilitários, segurança, interface e servidor |
 | `.github/workflows/test.yml` | CI para push e pull request |
 | `.github/workflows/deploy.yml` | Validação e publicação de `dist/` no Pages a partir da `main` |
-| `Backup/` | Snapshot legado, preservado e excluído da publicação recomendada |
 | `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
 
 ## Tela de inicialização — versão 1.4.0
@@ -65,6 +66,10 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
 - Backups são JSON sem criptografia: proteja os arquivos. Limites: 50 MiB, 2000 OS e validação das estruturas usadas pela interface. A importação substitui o histórico inteiro após confirmação; não faz mesclagem nem importação parcial.
 - Erros de persistência impedem sucesso de gravação. Histórico corrompido não é sobrescrito silenciosamente; a importação permite recuperação com download prévio do original (que pode conter credenciais antigas).
+
+## Assistente AI Horde (opcional)
+
+O assistente vem desativado até que o Worker seja implantado e configurado. A chave da AI Horde deve existir **somente como segredo do Cloudflare Worker**, nunca em `config.js`, no navegador ou no repositório. O Worker envia à AI Horde apenas o texto da conversa, limita o tamanho e a frequência, rejeita padrões comuns de identificadores pessoais e não recebe dados da OS ou imagens. A validação não substitui a orientação para não inserir dados sensíveis. As respostas são geradas por workers comunitários e podem estar erradas; não alteram status, aprovações nem valores. Consulte [`docs/ASSISTENTE-AI.md`](docs/ASSISTENTE-AI.md) para a implantação.
 
 ## Limites normativos
 
