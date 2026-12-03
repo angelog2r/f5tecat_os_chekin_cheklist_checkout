@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const root = path.join(__dirname, '../..');
-function app({ page = 'index.html', url = 'https://app.example/', storage = {} } = {}) {
+function app({ page = 'index.html', url = 'https://app.example/', storage = {}, boot = false, initialize = true, reducedMotion = false, configure } = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(e.message));
@@ -20,8 +20,15 @@ function app({ page = 'index.html', url = 'https://app.example/', storage = {} }
     this.returnValue = value; this.open = false; this.dispatchEvent(new w.Event('close'));
   };
   const css = w.document.createElement('style'); css.textContent = fs.readFileSync(path.join(root, 'style.css'), 'utf8'); w.document.head.appendChild(css);
+  if (boot) {
+    w.matchMedia = () => ({ matches: reducedMotion, addEventListener() {}, removeEventListener() {} });
+    const bootCSS = w.document.createElement('style'); bootCSS.textContent = fs.readFileSync(path.join(root, 'boot.css'), 'utf8'); w.document.head.appendChild(bootCSS);
+  }
+  if (configure) configure(w);
+  const run = file => require('node:vm').runInContext(fs.readFileSync(path.join(root, file), 'utf8'), dom.getInternalVMContext(), { filename: file });
+  if (boot && page === 'index.html') run('boot.js');
   for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
-  if (page === 'index.html') for (const file of ['vendor/lz-string.min.js', 'config.js', 'utils.js', 'script.js']) require('node:vm').runInContext(fs.readFileSync(path.join(root, file), 'utf8'), dom.getInternalVMContext(), { filename: file });
+  if (initialize && page === 'index.html') for (const file of ['vendor/lz-string.min.js', 'config.js', 'utils.js', 'script.js']) run(file);
   return { dom, w, doc: w.document, errors };
 }
 module.exports = { app };

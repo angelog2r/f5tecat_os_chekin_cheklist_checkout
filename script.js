@@ -9,6 +9,8 @@ if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
   throw new Error("Config/utils não carregados");
 }
 
+window.F5TECBoot?.checkpoint(1);
+
 const CFG = window.F5TEC_CONFIG;
 const {
   escapeHTML: esc, sha256, validarCPF, mascaraCPF, mascaraTelefone,
@@ -2053,13 +2055,17 @@ function reiniciarFormulario() {
     const versao = document.getElementById("versaoSistema"); if (versao) versao.textContent = CFG.versao || "—";
     const linkPriv = document.getElementById("linkPoliticaPrivacidade"); if (linkPriv && CFG.politicaPrivacidade) { linkPriv.href = CFG.politicaPrivacidade; linkPriv.hidden = false; }
     configurarPreviewsFotos(); atualizarMinimoDataCalendario(); popularParcelas(); configurarStatusWorkflow();
+    window.F5TECBoot?.checkpoint(2);
     if (new URLSearchParams(window.location.search).has("d") || new URLSearchParams(window.location.hash.slice(1)).has("d")) carregarDadosDaURL();
     else if (carregarRascunho()) { setTimeout(() => { const aviso = document.getElementById("avisoRascunho"); if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000); }, 100); }
+    window.F5TECBoot?.checkpoint(3);
     atualizarBloqueioBancada(); atualizarEstadoEnvio(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modoAtual !== "cliente");
     window.addEventListener("beforeunload", e => { if (navegandoParaWhatsApp) return; if (osSessaoNumero || registrosOS.length) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvarRascunho(); }); window.addEventListener("pagehide", salvarRascunho);
+    window.F5TECBoot?.ready();
   } catch (e) {
+    window.F5TECBoot?.fail();
     console.error("Erro na inicialização:", e);
     const errEl = document.createElement("p");
     errEl.setAttribute("role", "alert");

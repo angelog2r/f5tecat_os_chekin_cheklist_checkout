@@ -1,0 +1,105 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const axe = require('axe-core');
+const { app } = require('./helpers/app.cjs');
+
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+function boot(t, options = {}) {
+  const result = app({ boot: true, ...options });
+  t.after(() => result.dom.window.close());
+  return result;
+}
+
+test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', async t => {
+  const { w, doc, errors } = boot(t);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  assert.equal(doc.getElementById('bootProgress').value, 0);
+  const deadline = Date.now() + 8000;
+  while (doc.getElementById("bootScreen").open && Date.now() < deadline) await pause(50);
+  assert.equal(doc.getElementById('bootProgress').value, 4);
+  assert.equal(doc.getElementById('bootScreen').open, false);
+  assert.equal(doc.body.classList.contains('boot-active'), false);
+  assert.deepEqual(errors, []);
+});
+
+test('sem confirmação de conclusão o boot não inventa progresso', async t => {
+  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  w.F5TECBoot.checkpoint(1);
+  w.F5TECBoot.checkpoint(0); w.F5TECBoot.checkpoint(99); w.F5TECBoot.checkpoint(1.5);
+  assert.equal(doc.getElementById('bootProgress').value, 1);
+  assert.equal(doc.getElementById('bootScreen').open, true);
+  assert.equal(doc.querySelectorAll('.boot-step[data-state=done]').length, 1);
+});
+
+test('pular libera a interface sem interferir no formulário', t => {
+  const { doc } = boot(t);
+  doc.getElementById('cliente').value = 'Atendimento em andamento';
+  doc.getElementById('bootSkip').click();
+  assert.equal(doc.getElementById('bootScreen').open, false);
+  assert.equal(doc.getElementById('cliente').value, 'Atendimento em andamento');
+  assert.equal(doc.querySelector('[aria-selected=true]').id, 'btnModoCliente');
+});
+
+test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
+  const { w, doc } = boot(t);
+  doc.getElementById('bootScreen').dispatchEvent(new w.Event('cancel', { cancelable: true }));
+  assert.equal(doc.getElementById('bootScreen').open, false);
+  assert.equal(doc.body.classList.contains('boot-active'), false);
+  assert.ok(doc.querySelector('#perguntasTriagem input'));
+});
+
+test('movimento reduzido não adiciona espera de apresentação', t => {
+  const { doc } = boot(t, { reducedMotion: true });
+  assert.equal(doc.getElementById('bootProgress').value, 4);
+  assert.equal(doc.getElementById('bootScreen').open, false);
+});
+
+test('falha mostra recuperação, não marca pronto e permite sair', t => {
+  const { w, doc } = boot(t, { initialize: false, reducedMotion: true });
+  w.F5TECBoot.checkpoint(1);
+  w.F5TECBoot.fail('Falha de teste');
+  w.F5TECBoot.ready();
+  assert.equal(doc.getElementById('bootProgress').value, 1);
+  assert.equal(doc.getElementById('bootError').hidden, false);
+  assert.equal(doc.getElementById('bootError').textContent, 'Falha de teste');
+  assert.equal(doc.getElementById('bootRetry').hidden, false);
+  doc.getElementById('bootSkip').click();
+  assert.equal(doc.getElementById('bootScreen').open, false);
+});
+
+test('watchdog interrompe espera sem fim quando script não sinaliza conclusão', async t => {
+  const { doc } = boot(t, { initialize: false, configure(w) {
+    const timeout = w.setTimeout.bind(w);
+    w.setTimeout = (fn, ms) => timeout(fn, ms === 12000 ? 0 : ms);
+  } });
+  await pause(10);
+  assert.equal(doc.getElementById('bootScreen').dataset.state, 'error');
+  assert.equal(doc.getElementById('bootProgress').value, 0);
+  assert.equal(doc.getElementById('bootRetry').hidden, false);
+});
+
+test('outro diálogo tem prioridade sobre o boot sem roubo de foco', async t => {
+  const { doc } = boot(t);
+  const access = doc.getElementById('dialogAcessoProtegido'); access.showModal();
+  doc.getElementById('senhaAbas').focus();
+  await pause(0);
+  assert.equal(doc.getElementById('bootScreen').open, false);
+  assert.equal(access.open, true);
+  assert.equal(doc.activeElement.id, 'senhaAbas');
+});
+
+test('sem bootstrap JS o diálogo não oculta o sistema', t => {
+  const { dom, doc } = app({ initialize: false }); t.after(() => dom.window.close());
+  assert.equal(doc.getElementById('bootScreen').open, false);
+  assert.equal(doc.body.classList.contains('boot-active'), false);
+});
+
+test('axe-core: abertura e falha do boot (sem layout/contraste no jsdom)', async t => {
+  const { w, doc } = boot(t, { initialize: false });
+  w.eval(axe.source);
+  for (const state of ['loading', 'error']) {
+    if (state === 'error') w.F5TECBoot.fail();
+    const results = await w.axe.run(doc.getElementById('bootScreen'), { rules: { 'color-contrast': { enabled: false } } });
+    assert.equal(results.violations.length, 0, JSON.stringify(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))));
+  }
+});

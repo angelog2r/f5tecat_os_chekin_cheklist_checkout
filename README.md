@@ -31,6 +31,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 
 | Caminho | Função |
 | --- | --- |
+| `boot.js`, `boot.css` | Tela de abertura e acompanhamento da inicialização |
 | `index.html`, `style.css` | Interface em português, etapas, diálogos, foco e responsividade |
 | `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
 | `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
@@ -42,6 +43,18 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `.github/workflows/test.yml` | CI para push e pull request |
 | `Backup/` | Snapshot legado, preservado e excluído da publicação recomendada |
 | `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
+
+## Tela de inicialização — versão 1.4.0
+
+A abertura integrada tem a identidade da F5TEC e aparência de terminal de inicialização. Ela acompanha os sinais reais de preparação da aplicação e apresenta quatro etapas em uma sequência visual curta (aproximadamente dois segundos em condições normais).
+
+- **Pular animação** ou **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
+- Com `prefers-reduced-motion: reduce`, não há espera visual adicional.
+- Erros e ausência de confirmação por 12 segundos oferecem recuperação; nunca são apresentados como sucesso.
+- Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
+- A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
+
+Arquivos: `boot.js` (ciclo de vida) e `boot.css` (visual responsivo), ambos incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
 ## Privacidade e mudanças na versão 1.3.0
 
