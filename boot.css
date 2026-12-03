@@ -9,31 +9,33 @@ dialog.boot-screen {
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: clamp(24px, 5vw, 56px);
+  padding: clamp(10px, 3vh, 40px);
   border: 0;
   border-radius: 0;
   background: #000;
   color: #f5f5f5;
   box-shadow: none;
-  overflow: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   text-align: center;
 }
 .boot-screen:not([open]) { display: none; }
-.boot-screen[open] { display: flex; flex-direction: column; gap: 32px; }
+.boot-screen[open] { display: flex; flex-direction: column; gap: clamp(8px, 2.5vh, 24px); }
 .boot-screen::backdrop { background: #000; backdrop-filter: none; }
 .boot-content {
   width: 100%;
   max-width: 560px;
   margin: auto;
-  padding-block: 20px;
+  padding-block: clamp(0px, 1.5vh, 16px);
   animation: boot-appear 650ms ease-out both;
 }
 .boot-logo {
   display: block;
-  width: min(100%, 430px);
+  width: min(100%, 360px, 35dvh);
+  max-height: 35dvh;
   height: auto;
-  margin: 0 auto 42px;
+  margin: 0 auto clamp(12px, 3vh, 32px);
+  object-fit: contain;
 }
 .boot-screen h2.boot-title {
   margin: 0 0 12px;
@@ -50,7 +52,7 @@ dialog.boot-screen {
   line-height: 1.65;
   white-space: normal;
 }
-.boot-loading { width: min(100%, 280px); margin: 42px auto 0; }
+.boot-loading { width: min(100%, 280px); margin: clamp(18px, 4vh, 36px) auto 0; }
 .boot-progress {
   display: block;
   width: 100%;
@@ -73,7 +75,7 @@ dialog.boot-screen {
   line-height: 1.65;
   white-space: normal;
 }
-.boot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.boot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(8px, 2vh, 18px); }
 .boot-screen .boot-dismiss, .boot-screen .boot-retry {
   min-height: 44px;
   padding: 10px 16px;
@@ -113,16 +115,26 @@ dialog.boot-screen {
 .boot-footer > span:first-child { margin-inline: 6px; }
 @keyframes boot-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 480px) {
-  .boot-logo { width: min(100%, 320px); margin-bottom: 32px; }
+  .boot-logo { width: min(100%, 280px, 35dvh); max-height: 35dvh; margin-bottom: clamp(10px, 3vh, 22px); }
   .boot-screen .boot-description { font-size: 13px; }
-  .boot-loading { width: min(100%, 240px); margin-top: 32px; }
+  .boot-loading { width: min(100%, 240px); margin-top: clamp(14px, 4vh, 24px); }
 }
 @media (max-height: 600px) {
-  .boot-screen[open] { gap: 16px; }
+  .boot-screen[open] { gap: clamp(6px, 2.5vh, 14px); }
   .boot-content { padding-block: 0; }
-  .boot-logo { max-width: 270px; margin-bottom: 24px; }
-  .boot-loading { margin-top: 24px; }
-  .boot-actions { margin-top: 12px; }
+  .boot-logo { width: min(100%, 270px, 33dvh); max-height: 33dvh; margin-bottom: clamp(6px, 2vh, 16px); }
+  .boot-loading { margin-top: clamp(10px, 2.5vh, 16px); }
+  .boot-actions { margin-top: 8px; }
+}
+@media (max-height: 420px) {
+  dialog.boot-screen { padding: 8px 16px; }
+  .boot-screen[open] { gap: 6px; }
+  .boot-logo { width: min(100%, 240px, 28dvh); max-height: 28dvh; margin-bottom: 8px; }
+  .boot-screen h2.boot-title { margin-bottom: 6px; font-size: clamp(20px, 4.5vh, 23px); }
+  .boot-loading { margin-top: 8px; }
+  .boot-screen .boot-spinner { width: 18px; height: 18px; margin-bottom: 8px; }
+  .boot-screen .boot-status { min-height: 32px; margin-top: 8px; line-height: 1.35; }
+  .boot-actions { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot-screen .boot-content {

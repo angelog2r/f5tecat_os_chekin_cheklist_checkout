@@ -40,6 +40,14 @@ test('abertura tem loading, boas-vindas simples e nenhum botão de pular', t => 
   assert.equal(doc.getElementById('bootDismiss').hidden, true);
 });
 
+test('boot adapta o logo à altura disponível e não exibe rolagem', t => {
+  const { w, doc } = boot(t, { initialize: false });
+  const screen = doc.getElementById('bootScreen');
+  assert.equal(w.getComputedStyle(screen).overflowY, 'hidden');
+  const maxLogoHeight = parseFloat(w.getComputedStyle(screen.querySelector('.boot-logo')).maxHeight);
+  assert.ok(Math.abs(maxLogoHeight - w.innerHeight * 0.35) < 1);
+});
+
 test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   const { w, doc } = boot(t);
   doc.getElementById('bootScreen').dispatchEvent(new w.Event('cancel', { cancelable: true }));
