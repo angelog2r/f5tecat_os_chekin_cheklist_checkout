@@ -30,21 +30,28 @@ function registrar(resultado) {
   const resultado = await page.evaluate(async base64 => {
    const bin=atob(base64),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
    const arquivo=new File([bytes],'foto-sintetica.jpg',{type:'image/jpeg'});
-   return {link:await obterLinkFotoPublica(arquivo),origem:location.origin};
+   const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;
+   const desenho=canvas.getContext('2d');desenho.fillStyle='#995533';desenho.fillRect(0,0,96,96);desenho.fillStyle='white';desenho.fillText('TEST TWO',10,45);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.6));
+   const segundo=new File([blob],'foto-sintetica-2.jpg',{type:'image/jpeg'});
+   const links=await Promise.all([obterLinkFotoPublica(arquivo),obterLinkFotoPublica(segundo)]);
+   return {link:links[0],links,origem:location.origin};
   },jpeg);
   assert.match(resultado.link,/^https:\/\/tmpfiles.org\/(?:dl\/)?[a-zA-Z0-9_-]+\//);
   // Confere que o link realmente entrega uma imagem, não somente JSON de sucesso.
   const imagem=await request.newContext();
   try {
-   let res=await imagem.get(resultado.link,{timeout:30000});
+   const verificadas=[];
+   for (const linkAtual of resultado.links) {
+   let res=await imagem.get(linkAtual,{timeout:30000});
    assert.equal(res.ok(),true);
-   let urlImagem = resultado.link;
+   let urlImagem = linkAtual;
    if (!/^image\//.test(res.headers()['content-type'] || '')) {
     // Página oficial do provedor: interpreta HTML sem executar scripts/propagandas.
     const html = await res.text();
     const src = /<img\b[^>]*id=["']img_preview["'][^>]*src=["']([^"']+)["']/i.exec(html)?.[1];
     assert.ok(src, 'Página deve exibir a imagem enviada');
-    const destino = new URL(src, resultado.link);
+    const destino = new URL(src, linkAtual);
     assert.equal(destino.origin, 'https://tmpfiles.org');
     assert.ok(destino.pathname.startsWith('/dl/')); assert.equal(destino.search,''); assert.equal(destino.hash,'');
     urlImagem=destino.href;
@@ -56,8 +63,11 @@ function registrar(resultado) {
    try {
     await visualizacao.goto(urlImagem);
     await visualizacao.waitForFunction(()=>document.images[0]?.complete && document.images[0].naturalWidth>0);
-    registrar({sucesso:true,...resultado,provedoresContatados:requisicoes,httpImagem:res.status(),tipo:res.headers()['content-type'],bytes:bytes.length,imagemVisivelNoChrome:true,nota:'Imagem sintética. Upload real no Chrome com CORS e leitura/visualização real da imagem; sem envio WhatsApp.'});
+    verificadas.push({link:linkAtual,httpImagem:res.status(),tipo:res.headers()['content-type'],bytes:bytes.length,imagemVisivelNoChrome:true});
    } finally {await visualizacao.close();}
+   }
+   assert.equal(verificadas.length,2);assert.equal(requisicoes.length,2);
+   registrar({sucesso:true,...resultado,provedoresContatados:requisicoes,verificadas,nota:'Duas imagens sintéticas distintas. Uploads reais no Chrome com CORS e leitura/visualização real de ambas; sem envio WhatsApp.'});
   } finally { await imagem.dispose(); }
  } finally { await browser.close(); }
 })().catch(e=>{registrar({sucesso:false,erro:e.message});process.exitCode=1});

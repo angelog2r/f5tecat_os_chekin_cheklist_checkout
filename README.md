@@ -59,7 +59,7 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 
 ## Privacidade e comportamento atual
 
-- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload tenta Litterbox (retenção solicitada de 72h) e mantém a cadeia antiga Catbox → Tmpfiles → 0x0.st como alternativa. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
+- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza Tmpfiles (temporário, aproximadamente uma hora), seguido por Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
 - Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
 - Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
@@ -77,7 +77,7 @@ A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicado
 - Aba 2 sem o atalho laranja de ajustar valores. O botão principal sempre abre o topo da aba 3 para preencher/revisar valores, sem enviar fotos ou mensagens.
 - Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O envio/reenvio do diagnóstico com fotos fica visível em botão próprio na aba 3, com o mesmo padrão verde/ícone dos demais envios.
 - O envio do orçamento não aprova automaticamente o serviço. Alterar valores ou pagamento invalida a aprovação, inclusive no histórico.
-- Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
+- No checkout, o laudo de saída é preparado primeiro, depois vêm entrega/recolhimento e finalização. A situação do comodato fica visível após o agendamento; fotos e confirmação são exigidas somente quando houve empréstimo. Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
 - Rotinas comuns concentram validação de diagnóstico, envio/reenvio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
 
 Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENTO.md).
@@ -86,8 +86,12 @@ Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENT
 
 - “Novo Atendimento” fica no topo do conteúdo da primeira aba, dentro de seu painel. Não aparece nem pode reiniciar dados nas abas 2–5. A confirmação de reiniciar o formulário foi preservada; somente a confirmação extra de envio de fotos foi removida.
 - O histórico completo foi consultado após recuperar os commits anteriores ao checkout raso. As versões `ce12a37` e `a6101c2`, entre outras, usavam Catbox, Tmpfiles e 0x0.st, não Telegram/Telegraph.
-- Litterbox foi acrescentado como primeira tentativa, com multipart simples sem preflight, timeout de 45s e validação do domínio de arquivos `litter.catbox.moe`. Os três provedores antigos e a validação do provedor final foram preservados. Respostas HTTP do Tmpfiles, se ocorrerem, são convertidas para links HTTPS diretos somente desse host conhecido.
+- O diagnóstico real encontrou a causa do “link inválido”: o Tmpfiles agora retorna IDs alfanuméricos, antes recusados pelo código. O validador aceita esses IDs e mantém a página oficial que exibe a foto; links numéricos antigos seguem compatíveis. Upload/CORS e leitura da imagem foram testados no Chrome via GitHub Actions com imagem sintética.
 - O processamento local prepara até três fotos simultâneas; a rede hospeda um arquivo por vez para evitar rajadas. Mantém a ordem e deduplica imagens iguais. Erros HTTP 5xx do Litterbox recebem uma única repetição; links Tmpfiles com nomes escapados e parâmetro de download são normalizados com validação de origem. Falhas identificam qual provedor retornou erro HTTP, timeout, rede/CORS ou link inválido, sem concluir um envio parcial como se fosse completo.
 - GitHub Pages não executa proxy/backend. Se os três serviços recusarem o navegador por CORS, é necessário um provedor compatível ou backend próprio; não se deve contornar com tokens públicos, `no-cors` ou proxies abertos.
 
 A comparação dos dez primeiros commits e os limites da validação de upload estão em [docs/INVESTIGACAO-FOTOS.md](docs/INVESTIGACAO-FOTOS.md).
+
+## Diagnóstico real de hospedagem
+
+O workflow manual “Diagnóstico real de fotos (imagem sintética)” testa os serviços com JPEG sem dados pessoais e verifica upload/CORS/abertura em Chrome. Os scripts `scripts/probe-photo-providers.cjs` e `scripts/probe-photo-browser.cjs` são diagnósticos opcionais, fora do build e de `npm test`. Não usar fotos de clientes como fixtures. Resultados do protocolo ficam nas anotações da execução; o build público continua limitado pela allowlist.

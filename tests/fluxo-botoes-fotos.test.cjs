@@ -59,6 +59,7 @@ test('HTTP 500 transitório do Litterbox é repetido uma vez, com novo multipart
   const { w } = abrir(t); const chamadas = [], set = w.setTimeout.bind(w);
   w.setTimeout = (fn, ms) => set(fn, ms === 600 ? 0 : ms);
   w.fetch = async (url, options) => {
+    if (url.includes('tmpfiles')) return { ok: false, status: 403 };
     chamadas.push({ url, options });
     return chamadas.length === 1 ? { ok: false, status: 500 } : { ok: true, text: async () => 'https://litter.catbox.moe/foto.jpg' };
   };
@@ -69,16 +70,16 @@ test('HTTP 500 transitório do Litterbox é repetido uma vez, com novo multipart
   assert.notEqual(chamadas[0].options.signal, chamadas[1].options.signal);
 });
 
-test('HTTP 500 persistente não repete indefinidamente e permite alternativa Tmpfiles com nome escapado', async t => {
+test('HTTP 500 persistente não repete indefinidamente e permite alternativa Catbox', async t => {
   const { w } = abrir(t); const urls = [], set = w.setTimeout.bind(w);
   w.setTimeout = (fn, ms) => set(fn, ms === 600 ? 0 : ms);
   w.fetch = async url => {
     urls.push(url);
     if (url.includes('litterbox')) return { ok: false, status: 500 };
-    if (url.includes('catbox')) throw Error('CORS');
-    return { ok: true, json: async () => ({ status: 'success', data: { url: 'https://tmpfiles.org/123/foto%20verso.jpg' } }) };
+    if (url.includes('tmpfiles')) return { ok: false, status: 503 };
+    return { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' };
   };
-  assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'foto.jpg')), 'https://tmpfiles.org/dl/123/foto%20verso.jpg');
+  assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'foto.jpg')), 'https://files.catbox.moe/foto.jpg');
   assert.equal(urls.length, 4);
 });
 

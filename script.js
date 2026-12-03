@@ -922,8 +922,9 @@ function atualizarEstadoEnvio() {
     txt.textContent = pronto ? rotuloAcaoOrcamento() : "Verificar dados do orçamento"; return pronto;
   }
   if (modoAtual === "checkout") {
+    atualizarAreaComodatoDevolucao();
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
-    atualizarAreaComodatoDevolucao(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao();
+    atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao();
     if (!laudoSaidaEnviado) {
       const pronto = checklistSaidaCompleto() && financeiroAprovado && Boolean(obterServicosRealizados());
       atualizarIndicadoresPendencia(false);
@@ -944,6 +945,13 @@ const formularioOS = document.getElementById("formOS");
 if (formularioOS) {
   const aoEditarFormulario = event => {
     if (event.target.closest("#blocoOS")) invalidarAprovacaoFinanceira();
+    if (laudoSaidaEnviado && event.target.closest("#fotosSaida, #areaChecklistSaida, #campoServicosRealizados")) {
+      laudoSaidaEnviado = false;
+      if (osSessaoNumero) {
+        const h = getHistorico(), os = h.find(item => item.numero === osSessaoNumero);
+        if (os?.checkout) { os.checkout.laudoSaidaEnviado = false; setHistorico(h); }
+      }
+    }
     clearTimeout(debounceEnvioId);
     if (event.type === "change") atualizarEstadoEnvio();
     else debounceEnvioId = setTimeout(atualizarEstadoEnvio, 150);
@@ -1245,7 +1253,10 @@ function validarLinkFotoPublica(valor, provedor) {
       if (!caminho) return null;
       const nome = decodeURIComponent(caminho[2]);
       if (!/^[\p{L}\p{N}_. ()-]+$/u.test(nome) || nome === "." || nome === "..") return null;
-      return `https://tmpfiles.org/dl/${caminho[1]}/${encodeURIComponent(nome)}`;
+      // IDs novos alfanuméricos apontam para a página que exibe a foto.
+      // O download direto atual exige token do servidor; não invente /dl/id.
+      const prefixo = /^\d+$/.test(caminho[1]) ? "dl/" : "";
+      return `https://tmpfiles.org/${prefixo}${caminho[1]}/${encodeURIComponent(nome)}`;
     }
     if (url.search || url.protocol !== "https:") return null;
     if (provedor === "litterbox" && url.hostname === "litter.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
@@ -1491,7 +1502,7 @@ async function salvarOS(status) {
   if (osSessaoNumero) {
     const idx = h.findIndex(o => o.numero === osSessaoNumero);
     if (idx >= 0) {
-      const anterior = h[idx]; dados.numero = osSessaoNumero; dados.criadoEm = anterior.criadoEm;
+      const anterior = h[idx]; dados.numero = osSessaoNumero; dados.criadoEm = anterior.criadoEm || dados.atualizadoEm;
       if (anterior.diagnostico?.solucaoCustom) dados.diagnostico.solucaoCustom = anterior.diagnostico.solucaoCustom;
       if (!dados.diagnostico.solucaoRecomendada && anterior.diagnostico?.solucaoRecomendada) dados.diagnostico.solucaoRecomendada = anterior.diagnostico.solucaoRecomendada;
       if (anterior.observacaoPDF) dados.observacaoPDF = anterior.observacaoPDF;
@@ -1801,6 +1812,7 @@ async function enviarLaudoSaidaAntecipado() {
     laudoSaidaEnviado = true;
     const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
     if (idx >= 0) { h[idx].checkout = { ...(h[idx].checkout || {}), laudoSaidaEnviado: true }; setHistorico(h); }
+    salvarRascunho();
     atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarEstadoEnvio();
     await mostrarAlerta(radioValor("statusReparo") === "Cancelamento" ? "Laudo de encerramento preparado para envio ao cliente." : "Laudo de encerramento e resumo do pagamento preparados para envio. Aguarde a resposta do cliente com a forma de recebimento.", "WhatsApp aberto");
   });

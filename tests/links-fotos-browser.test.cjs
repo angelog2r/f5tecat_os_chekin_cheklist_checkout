@@ -6,6 +6,7 @@ function abrir(t) { const a = app(); t.after(() => a.dom.window.close()); return
 test('Litterbox recebe POST multipart simples sem credenciais, com prazo 72h e nome genérico', async t => {
   const { w } = abrir(t); let chamadas = 0;
   w.fetch = async (url, options) => {
+    if (url.includes('tmpfiles')) return { ok: false, status: 403 };
     chamadas++;
     assert.equal(url, 'https://litterbox.catbox.moe/resources/internals/api.php');
     assert.equal(options.method, 'POST'); assert.equal(options.mode, 'cors');
@@ -34,9 +35,9 @@ test('resposta inválida ou redirecionamento não autorizado do Litterbox tenta 
     { ok: true, url: 'https://evil.test/', text: async () => 'https://litter.catbox.moe/foto.jpg' },
   ]) {
     const chamadas = [];
-    w.fetch = async url => { chamadas.push(url); return url.includes('litterbox') ? resposta : { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' }; };
+    w.fetch = async url => { chamadas.push(url); if (url.includes('tmpfiles')) throw Error('Indisponível'); return url.includes('litterbox') ? resposta : { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' }; };
     assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'f.jpg')), 'https://files.catbox.moe/foto.jpg');
-    assert.equal(chamadas.length, 2);
+    assert.equal(chamadas.length, 3);
   }
 });
 
@@ -45,7 +46,7 @@ test('conexão móvel tem 45 segundos na nova alternativa, e o temporizador é l
   const set = w.setTimeout.bind(w), clear = w.clearTimeout.bind(w);
   w.setTimeout = (fn, ms) => { tempos.push(ms); return set(fn, ms); };
   w.clearTimeout = id => { removidos.push(id); clear(id); };
-  w.fetch = async () => ({ ok: true, text: async () => 'https://litter.catbox.moe/foto.jpg' });
+  w.fetch = async () => ({ ok: true, json: async () => ({data:{url:'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg'}}) });
   await w.uploadFotoPublica(new w.File(['f'], 'f.jpg'));
   assert.deepEqual(tempos, [45000]); assert.equal(removidos.length, 1);
 });
