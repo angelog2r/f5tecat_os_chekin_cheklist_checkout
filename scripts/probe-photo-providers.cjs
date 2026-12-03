@@ -25,5 +25,6 @@ const provedores = [
  }
  const saida = JSON.stringify({data:new Date().toISOString(),imagem:'JPEG sintético TEST ONLY, 96x96; nenhum dado de cliente',nota:'Requisição Node com Origin, não prova CORS em navegador.',resultados:relatorio},null,2);
  console.log(saida);
+ if(process.env.GITHUB_ACTIONS) for(const item of relatorio) console.log('::notice title=Diagnóstico de hospedagem::'+JSON.stringify(item).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
  if(process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Diagnóstico real dos provedores\n\n```json\n'+saida+'\n```\n');
 })().catch(e=>{console.error(e);process.exitCode=1});
