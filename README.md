@@ -59,7 +59,7 @@ Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5te
 
 ## Privacidade e comportamento atual
 
-- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. Foi recuperada a cadeia antiga: Catbox → Tmpfiles → 0x0.st. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
+- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload tenta Litterbox (retenção solicitada de 72h) e mantém a cadeia antiga Catbox → Tmpfiles → 0x0.st como alternativa. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
 - Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
 - Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
 - `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
@@ -86,6 +86,8 @@ Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENT
 
 - “Novo Atendimento” fica no topo do conteúdo da primeira aba, dentro de seu painel. Não aparece nem pode reiniciar dados nas abas 2–5. A confirmação de reiniciar o formulário foi preservada; somente a confirmação extra de envio de fotos foi removida.
 - O histórico completo foi consultado após recuperar os commits anteriores ao checkout raso. As versões `ce12a37` e `a6101c2`, entre outras, usavam Catbox, Tmpfiles e 0x0.st, não Telegram/Telegraph.
-- Foram restaurados o terceiro provedor e redirecionamentos normais do fetch, com validação do provedor final. Respostas HTTP do Tmpfiles, se ocorrerem, são convertidas para links HTTPS diretos somente desse host conhecido.
+- Litterbox foi acrescentado como primeira tentativa, com multipart simples sem preflight, timeout de 45s e validação do domínio de arquivos `litter.catbox.moe`. Os três provedores antigos e a validação do provedor final foram preservados. Respostas HTTP do Tmpfiles, se ocorrerem, são convertidas para links HTTPS diretos somente desse host conhecido.
 - A geração usa até três fotos simultâneas, mantém a ordem e deduplica imagens iguais. Falhas identificam qual provedor retornou erro HTTP, timeout, rede/CORS ou link inválido, sem concluir um envio parcial como se fosse completo.
 - GitHub Pages não executa proxy/backend. Se os três serviços recusarem o navegador por CORS, é necessário um provedor compatível ou backend próprio; não se deve contornar com tokens públicos, `no-cors` ou proxies abertos.
+
+A comparação dos dez primeiros commits e os limites da validação de upload estão em [docs/INVESTIGACAO-FOTOS.md](docs/INVESTIGACAO-FOTOS.md).

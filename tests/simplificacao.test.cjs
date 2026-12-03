@@ -148,7 +148,7 @@ test('retirar disponibilidade também retira obrigatoriedade dos campos de devol
 
 test('upload Catbox usa somente imagem normalizada, nome genérico e não envia credenciais', async t => {
   const { w } = abrir(t); const chamadas = [];
-  w.fetch = async (url, options) => { chamadas.push({ url, options }); return { ok: true, text: async () => 'https://files.catbox.moe/abc123.jpg\n' }; };
+  w.fetch = async (url, options) => { if (url.includes('litterbox')) throw Error('Indisponível'); chamadas.push({ url, options }); return { ok: true, text: async () => 'https://files.catbox.moe/abc123.jpg\n' }; };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'cliente-CPF.jpg', { type: 'image/jpeg' })), 'https://files.catbox.moe/abc123.jpg');
   assert.equal(chamadas.length, 1);
   const { options } = chamadas[0];
@@ -161,15 +161,15 @@ test('upload alternativo retorna link direto Tmpfiles quando Catbox falha', asyn
   const { w } = abrir(t); const chamadas = [];
   w.fetch = async url => { chamadas.push(url); if (url.includes('catbox')) throw Error('CORS'); return { ok: true, json: async () => ({ data: { url: 'https://tmpfiles.org/12345/foto.jpg' } }) }; };
   assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), 'https://tmpfiles.org/dl/12345/foto.jpg');
-  assert.equal(chamadas.length, 2);
+  assert.equal(chamadas.length, 3);
 });
 
 test('timeout aborta requisições, inclusive a alternativa, sem deixar upload solto', async t => {
   const { w } = abrir(t); let abortados = 0;
-  const timeout = w.setTimeout.bind(w); w.setTimeout = (fn, ms) => timeout(fn, ms === 15000 ? 0 : ms);
+  const timeout = w.setTimeout.bind(w); w.setTimeout = (fn, ms) => timeout(fn, (ms === 15000 || ms === 45000) ? 0 : ms);
   w.fetch = (url, { signal }) => new Promise((resolve, reject) => { signal.addEventListener('abort', () => { abortados++; reject(Error('Abortado')); }); });
   await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), /tempo limite/);
-  assert.equal(abortados, 3);
+  assert.equal(abortados, 4);
 });
 
 test('retornos de upload só aceitam HTTPS de hosts e caminhos autorizados', t => {

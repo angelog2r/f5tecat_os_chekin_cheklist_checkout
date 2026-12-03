@@ -1235,6 +1235,7 @@ function validarLinkFotoPublica(valor, provedor) {
     // host conhecido é normalizado; a conversa sempre recebe um link HTTPS.
     if (provedor === "tmpfiles" && url.protocol === "http:" && url.hostname === "tmpfiles.org" && !url.port) url.protocol = "https:";
     if (url.protocol !== "https:") return null;
+    if (provedor === "litterbox" && url.hostname === "litter.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
     if (provedor === "0x0" && url.hostname === "0x0.st" && /^\/[a-zA-Z0-9_-]+(?:\.(jpg|jpeg|png|webp))?$/.test(url.pathname)) return url.href;
     if (provedor === "catbox" && url.hostname === "files.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
     if (provedor === "tmpfiles" && url.hostname === "tmpfiles.org" && /^\/(?:dl\/)?\d+\/[a-zA-Z0-9_.-]+$/.test(url.pathname)) {
@@ -1244,8 +1245,11 @@ function validarLinkFotoPublica(valor, provedor) {
   return null;
 }
 async function uploadFotoPublica(arquivo) {
-  // Cadeia recuperada do histórico (ex.: ce12a37 e a6101c2).
+  // Litterbox é uma API distinta do Catbox permanente. POST multipart simples,
+  // sem headers customizados/progresso de upload (evita preflight OPTIONS).
+  // Os três serviços dos primeiros salvamentos continuam como alternativas.
   const provedores = [
+    { id: "litterbox", nome: "Litterbox", endpoint: "https://litterbox.catbox.moe/resources/internals/api.php", campo: "fileToUpload", origem: "https://litterbox.catbox.moe", timeout: 45000 },
     { id: "catbox", nome: "Catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload", origem: "https://catbox.moe" },
     { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org" },
     { id: "0x0", nome: "0x0.st", endpoint: "https://0x0.st", campo: "file", origem: "https://0x0.st" }
@@ -1253,16 +1257,17 @@ async function uploadFotoPublica(arquivo) {
   const falhas = [];
   for (const provedor of provedores) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), provedor.timeout || 15000);
     try {
       const dados = new FormData();
-      if (provedor.id === "catbox") dados.append("reqtype", "fileupload");
+      if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
+      if (provedor.id === "litterbox") dados.append("time", "72h");
       dados.append(provedor.campo, arquivo, "foto.jpg");
       // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
       // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
       const resposta = await fetch(provedor.endpoint, {
         method: "POST", body: dados, signal: controller.signal,
-        credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
+        mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
       });
       if (!resposta.ok) { falhas.push(`${provedor.nome}: HTTP ${resposta.status}`); continue; }
       if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); continue; }
@@ -1274,7 +1279,7 @@ async function uploadFotoPublica(arquivo) {
       falhas.push(`${provedor.nome}: ${controller.signal.aborted ? "tempo limite" : "rede/CORS ou resposta inválida"}`);
     } finally { clearTimeout(timeout); }
   }
-  throw new Error(`Não foi possível gerar o link da foto. ${falhas.join("; ")}. Nenhum laudo foi marcado como enviado. Alguns arquivos podem já ter sido hospedados. Se persistir, envie esta mensagem de erro à assistência; bloqueios de CORS exigem um serviço de upload com suporte ao navegador ou um backend próprio.`);
+  throw new Error(`Não foi possível gerar o link da foto. ${falhas.join("; ")}. Nenhum laudo foi marcado como enviado. Alguns arquivos podem já ter sido hospedados. Confira sua conexão e tente enviar novamente. As fotos continuam selecionadas para uma nova tentativa.`);
 }
 async function obterLinkFotoPublica(arquivo) {
   // Reutiliza o mesmo pipeline de normalização do salvamento, sem EXIF do original.
@@ -1314,7 +1319,7 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
     await Promise.all(Array.from({ length: Math.min(3, arquivos.length) }, gerarLinks));
     if (falha) throw falha;
     // Só abre o WhatsApp se TODAS as fotos tiverem link válido. Nunca omite falhas.
-    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${urls.map((url, i) => `Foto ${i + 1}: ${url}`).join("\n")}\n\nCompartilhe estes links somente com as pessoas autorizadas.`;
+    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${urls.map((url, i) => `Foto ${i + 1}: ${url}`).join("\n")}`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
   } catch (erro) { fecharJanela(); throw erro; }
 }

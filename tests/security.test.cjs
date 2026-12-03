@@ -41,7 +41,7 @@ test('CSP sem execução inline/CDNs e upload limitado aos provedores autorizado
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
   const js = fs.readFileSync('script.js', 'utf8');
-  assert.match(html, /connect-src 'self' https:\/\/catbox\.moe https:\/\/tmpfiles\.org https:\/\/0x0\.st;/);
+  assert.match(html, /connect-src 'self' https:\/\/litterbox\.catbox\.moe https:\/\/catbox\.moe https:\/\/tmpfiles\.org https:\/\/0x0\.st;/);
   assert.doesNotMatch(js, /uploadFotoTemporaria/);
   assert.match(js, /uploadFotoPublica/);
   assert.match(fs.readFileSync("politica-privacidade.html", "utf8"), /Esses links são públicos/);

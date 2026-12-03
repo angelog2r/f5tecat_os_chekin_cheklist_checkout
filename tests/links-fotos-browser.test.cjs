@@ -1,0 +1,75 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { app } = require('./helpers/app.cjs');
+function abrir(t) { const a = app(); t.after(() => a.dom.window.close()); return a; }
+
+test('Litterbox recebe POST multipart simples sem credenciais, com prazo 72h e nome genérico', async t => {
+  const { w } = abrir(t); let chamadas = 0;
+  w.fetch = async (url, options) => {
+    chamadas++;
+    assert.equal(url, 'https://litterbox.catbox.moe/resources/internals/api.php');
+    assert.equal(options.method, 'POST'); assert.equal(options.mode, 'cors');
+    assert.equal(options.credentials, 'omit'); assert.equal(options.headers, undefined);
+    assert.equal(options.body.get('reqtype'), 'fileupload'); assert.equal(options.body.get('time'), '72h');
+    assert.equal(options.body.get('fileToUpload').name, 'foto.jpg');
+    return { ok: true, url, text: async () => 'https://litter.catbox.moe/Ab123z.jpg\n' };
+  };
+  assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'nome-do-cliente.jpg')), 'https://litter.catbox.moe/Ab123z.jpg');
+  assert.equal(chamadas, 1);
+});
+
+test('Litterbox valida domínio de arquivos distinto do domínio da API, sem aceitar URLs arbitrárias', t => {
+  const { w } = abrir(t);
+  assert.equal(w.validarLinkFotoPublica('https://litter.catbox.moe/Ab123.jpg', 'litterbox'), 'https://litter.catbox.moe/Ab123.jpg');
+  for (const url of ['http://litter.catbox.moe/a.jpg', 'https://litter.catbox.moe.evil.test/a.jpg', 'https://evil.test/a.jpg', 'https://litter.catbox.moe/a.php', 'https://litter.catbox.moe/a.jpg?x=1', 'https://u:p@litter.catbox.moe/a.jpg']) {
+    assert.equal(w.validarLinkFotoPublica(url, 'litterbox'), null, url);
+  }
+});
+
+test('resposta inválida ou redirecionamento não autorizado do Litterbox tenta Catbox em vez de perder a foto', async t => {
+  const { w } = abrir(t);
+  for (const resposta of [
+    { ok: true, text: async () => '<html>Erro</html>' },
+    { ok: false, status: 429 },
+    { ok: true, url: 'https://evil.test/', text: async () => 'https://litter.catbox.moe/foto.jpg' },
+  ]) {
+    const chamadas = [];
+    w.fetch = async url => { chamadas.push(url); return url.includes('litterbox') ? resposta : { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' }; };
+    assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'f.jpg')), 'https://files.catbox.moe/foto.jpg');
+    assert.equal(chamadas.length, 2);
+  }
+});
+
+test('conexão móvel tem 45 segundos na nova alternativa, e o temporizador é limpo após sucesso', async t => {
+  const { w } = abrir(t); const tempos = [], removidos = [];
+  const set = w.setTimeout.bind(w), clear = w.clearTimeout.bind(w);
+  w.setTimeout = (fn, ms) => { tempos.push(ms); return set(fn, ms); };
+  w.clearTimeout = id => { removidos.push(id); clear(id); };
+  w.fetch = async () => ({ ok: true, text: async () => 'https://litter.catbox.moe/foto.jpg' });
+  await w.uploadFotoPublica(new w.File(['f'], 'f.jpg'));
+  assert.deepEqual(tempos, [45000]); assert.equal(removidos.length, 1);
+});
+
+test('mensagem contém todas as fotos por link e nenhum aviso ou confirmação extra', async t => {
+  const { w } = abrir(t); let texto, uploads = 0;
+  w.processarFotoArquivo = async f => 'data:image/jpeg;base64,' + w.btoa(f.name);
+  w.uploadFotoPublica = async () => `https://litter.catbox.moe/foto${++uploads}.jpg`;
+  w.mostrarOpcoesDialogo = async () => { throw Error('Não deve pedir confirmação'); };
+  w.abrirWhatsApp = url => { texto = new URL(url).searchParams.get('text'); return true; };
+  await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['a'], 'frente.jpg'), new w.File(['b'], 'verso.jpg'), new w.File(['c'], 'imei.jpg')]);
+  assert.equal(texto, 'Laudo\n\n*FOTOS DO ATENDIMENTO*\nFoto 1: https://litter.catbox.moe/foto1.jpg\nFoto 2: https://litter.catbox.moe/foto2.jpg\nFoto 3: https://litter.catbox.moe/foto3.jpg');
+  assert.equal(uploads, 3);
+});
+
+test('falha de todos os provedores mantém tentativa posterior disponível e não abre WhatsApp incompleto', async t => {
+  const { w } = abrir(t); let disponivel = false, aberturas = 0;
+  w.processarFotoArquivo = async () => 'data:image/jpeg;base64,Zm90bw==';
+  w.fetch = async () => { if (!disponivel) throw Error('Rede'); return { ok: true, text: async () => 'https://litter.catbox.moe/foto.jpg' }; };
+  w.abrirWhatsApp = () => { aberturas++; return true; };
+  const f = new w.File(['f'], 'f.jpg');
+  await assert.rejects(w.enviarMensagemComFotos('5551999990000', 'Laudo', [f]), /Não foi possível/);
+  assert.equal(aberturas, 0); assert.equal(w.eval('linksFotosEmAndamento.size'), 0);
+  disponivel = true;
+  assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [f]), true);
+  assert.equal(aberturas, 1);
+});
