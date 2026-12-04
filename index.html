@@ -17,7 +17,7 @@
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
   <script src="./config.js?v=41" defer></script>
-  <script src="./utils.js?v=40" defer></script>
+  <script src="./utils.js?v=18" defer></script>
   <script src="./rascunho-fotos.js?v=1" defer></script>
   <link rel="stylesheet" href="./style.css?v=38">
   <link rel="stylesheet" href="./boot.css?v=6">
@@ -337,6 +337,8 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 2 -->
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico" tabindex="0">
       <h2>2. Vistoria e Diagnóstico</h2>
+      <label class="checkbox-row"><input type="checkbox" id="aparelhoRecebido"><span>Aparelho do cliente recebido fisicamente na bancada.</span></label>
+      <p id="evidenciaAceite" class="field-note" role="status"></p>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
         <span id="statusOSDiagnostico" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
@@ -387,7 +389,13 @@ Termos completos: *Lidos e aceitos digitalmente*
           </div>
           <div id="camposComodato" class="hidden">
             <div class="grid-2">
-              <div class="field"><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca" placeholder="Ex.: Motorola"></div>
+              <div class="field"><label for="comodatoUnidade">Identificador único do reserva (patrimônio / IMEI)</label>
+          <input type="text" id="comodatoUnidade" maxlength="80" list="unidadesComodato" placeholder="Ex.: RESERVA-01">
+          <datalist id="unidadesComodato"></datalist><p id="estoqueComodato" role="status"></p>
+          <small class="field-note">Controle neste navegador. O mesmo identificador não pode estar reservado em duas OS. Não há sincronização entre dispositivos.</small>
+          <label for="comodatoKit">Kit entregue com o reserva</label><input type="text" id="comodatoKit" placeholder="Ex.: carregador e cabo; ou somente aparelho">
+          <label class="checkbox-row"><input type="checkbox" id="comodatoEntregue"><span>Reserva entregue fisicamente ao cliente.</span></label>
+          <label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca" placeholder="Ex.: Motorola"></div>
               <div class="field"><label for="comodatoModelo">Modelo *</label><input type="text" id="comodatoModelo" placeholder="Ex.: Moto G"></div>
             </div>
             <div class="field"><label for="comodatoCor">Cor *</label><input type="text" id="comodatoCor" placeholder="Preto"></div>
@@ -520,6 +528,8 @@ Termos completos: *Lidos e aceitos digitalmente*
             <span>Taxa de Deslocamento</span>
           </label>
           <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
+            <label for="localidadeDeslocamento">Localidade da coleta</label>
+            <select id="localidadeDeslocamento"><option value="">Selecione a localidade</option><option value="km">Outra cidade — por km</option><option value="local">Arroio do Sal — R$ 30,00 fixos</option></select>
             <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
             <input type="number" id="inputDistancia" value="1" min="0.1" step="0.1" placeholder="Ex.: 12 (somente ida)">
             <small class="field-note">Ex.: 12 km de ida → 24 km cobrados × R$ 1,00 = R$ 24,00.</small>
@@ -598,6 +608,11 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <div class="field" id="statusReparoField" style="margin-top:16px;">
         <label for="statusReparo">Resposta do cliente ao orçamento *</label>
+        <input type="hidden" id="decisaoTaxaDiagnostico" value="">
+        <input type="hidden" id="referenciaAceite" value="">
+        <input type="hidden" id="recebimentosJSON" value="[]">
+        <label class="checkbox-row"><input type="checkbox" id="desistenciaSemRecebimento"><span>Desistência antes de receber o aparelho (sem vistoria ou diagnóstico físico).</span></label>
+        <small class="field-note">Use somente se o aparelho não foi recebido e nenhum comodato foi entregue. Uma reserva apenas agendada será liberada ao encerrar a desistência. Despesas já realizadas devem ser informadas, nunca presumidas.</small>
         <select id="statusReparo" name="statusReparo" required>
           <option value="" selected disabled>Selecione a situação antes de enviar o orçamento final</option>
           <option value="Pendente">Pendente — enviar orçamento para análise</option>
@@ -700,6 +715,10 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
         <h3>Recolhimento do aparelho em comodato</h3>
+        <div class="field hidden" id="controleOcorrenciaComodato"><label for="resolucaoAvaria">Conferência de avaria / kit do comodato</label>
+          <select id="resolucaoAvaria"><option value="">Sem ocorrência registrada</option><option value="pendente">Avaria ou kit incompleto — em análise</option><option value="resolvida">Ocorrência resolvida com o cliente</option></select>
+          <label for="motivoResolucaoAvaria">Registro da resolução</label><textarea id="motivoResolucaoAvaria" placeholder="Descreva a ocorrência e a solução acordada; eventual cobrança deve ser aprovada na aba 3."></textarea>
+        </div>
         <p id="statusRecolhimentoComodato" role="status" aria-live="polite"></p>
         <div id="camposRecolhimentoComodato" class="hidden">
         <div id="infoComodatoDevolucao" class="laudo-tecnico"></div>
@@ -744,10 +763,18 @@ Termos completos: *Lidos e aceitos digitalmente*
         <small class="field-note">Registre a resposta do cliente. Após preparar o resumo no WhatsApp, abriremos a aba 5 com acesso ao PDF escolhido. Nenhum PDF é enviado automaticamente.</small>
       </div>
 
+      <div class="surface-box" id="controleRecebimentos">
+        <h3>Recebimentos e saldo</h3>
+        <div class="field"><label for="valorRecebimento">Valor recebido agora</label><input type="text" id="valorRecebimento" inputmode="decimal" placeholder="Ex.: 200,00">
+        <label for="formaRecebimento">Forma deste recebimento</label><select id="formaRecebimento"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select>
+        <button type="button" id="btnRegistrarRecebimento" class="btn-adicionar">Registrar recebimento</button></div>
+        <div id="listaRecebimentos"></div><p id="saldoAtendimento" role="status" aria-live="polite"></p>
+        <small class="field-note">Registre cada parcela recebida. Estornos preservam o lançamento original. Um saldo pendente impede encerrar; nenhum banco é consultado automaticamente.</small>
+      </div>
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
         <label class="checkbox-row"><input type="checkbox" id="chkAparelhoTestado" required><span>Aparelho do cliente testado e funcionando plenamente.</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Pagamento recebido ou combinado com o cliente.</span></label>
+        <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Conferi os recebimentos: pagamento integral recebido.</span></label>
       </fieldset>
     </section>
 <!-- #endregion [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - FIM -->
@@ -802,7 +829,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=55" defer></script>
+<script src="./script.js?v=56" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

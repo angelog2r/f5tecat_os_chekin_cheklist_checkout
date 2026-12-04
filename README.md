@@ -29,6 +29,10 @@ Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz
 
 O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
 
+## Correções E2E de dezembro/2026
+
+Fluxos atualizados de encerramento, isenção, desistência sem recebimento, declaração de aceite, pagamentos parciais/estornos e reserva local por unidade: consulte o [roteiro operacional e limites](docs/CORRECOES-E2E-2026-12.md). O controle de comodato é local ao navegador, sem sincronização entre dispositivos.
+
 ## Estrutura
 
 | Caminho | Função |

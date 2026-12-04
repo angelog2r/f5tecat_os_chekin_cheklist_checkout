@@ -29,7 +29,7 @@ const HORARIO_MAX = 17;
 const obterResumoTermos = () => {
   const tpl = document.getElementById("resumoTermosWhatsapp");
   if (!tpl) return "";
-  return tpl.content.textContent.split("\n").map(l => l.trim()).filter(Boolean).join("\n");
+  return tpl.content.textContent.split("\n").map(l => l.trim()).filter(Boolean).join("\n").replace("Termos completos: *Lidos e aceitos digitalmente*", textoEvidenciaAceite());
 };
 function obterTermosCompletos() {
   const box = document.querySelector(".terms-box");
@@ -184,7 +184,7 @@ function atualizarCamposComodato() {
   document.getElementById("avisoComodatoIndisponivel").classList.toggle("hidden", !simCliente || modoAtual !== "tecnico" || radioValor("disponibilidadeComodato") !== "Não");
   atualizarVisibilidadeAgendamentoColeta();
   document.getElementById("avisoComodatoCliente").classList.toggle("hidden", !simCliente || modoAtual === "tecnico");
-  ["comodatoMarca","comodatoModelo","comodatoCor","comodatoObservacao","comodatoFotoFrente","comodatoFotoVerso"].forEach(id => { const el = document.getElementById(id); if (el) el.required = requerDadosComodato; });
+  ["comodatoUnidade","comodatoMarca","comodatoModelo","comodatoCor","comodatoObservacao","comodatoFotoFrente","comodatoFotoVerso"].forEach(id => { const el = document.getElementById(id); if (el) el.required = requerDadosComodato; });
   if (simCliente && modoAtual === "tecnico") {
     document.getElementById("camposComodato").classList.toggle("hidden", !temDisp);
   } else {
@@ -206,7 +206,7 @@ function pendenciasComodatoTecnico() {
   const disponibilidade = radioValor("disponibilidadeComodato");
   if (disponibilidade === "Não") return pendencias;
   if (disponibilidade !== "Sim") return [{ texto: "Confirme se há aparelho em comodato disponível (aba 2).", modo: "tecnico", seletor: 'input[name="disponibilidadeComodato"]' }];
-  const campos = { comodatoMarca: "marca", comodatoModelo: "modelo", comodatoCor: "cor", comodatoObservacao: "estado / observação" };
+  const campos = { comodatoUnidade: "identificador único do reserva", comodatoMarca: "marca", comodatoModelo: "modelo", comodatoCor: "cor", comodatoObservacao: "estado / observação" };
   Object.entries(campos).forEach(([id, nome]) => {
     if (!document.getElementById(id).value.trim()) pendencias.push({ texto: `Comodato: preencha ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
   });
@@ -220,6 +220,7 @@ function atualizarAreaComodatoDevolucao() {
   const area = document.getElementById("areaComodatoDevolucao");
   if (!area) return;
   const mostrar = temComodatoDisponibilizado() && modoAtual === "checkout";
+  document.getElementById("controleOcorrenciaComodato").classList.toggle("hidden", !mostrar);
   area.classList.toggle("hidden", modoAtual !== "checkout");
   document.getElementById("camposRecolhimentoComodato").classList.toggle("hidden", !mostrar);
   const recolhido = document.getElementById("chkComodatoRecolhido").checked;
@@ -277,7 +278,9 @@ function atualizarStatusReparo() {
     document.getElementById("avisoReprovado").classList.remove("hidden");
     blocoTaxas.classList.remove("hidden");
     const chk = document.getElementById("chkTaxaDiagnostico");
-    if (!chk.checked) { chk.checked = true; adicionarTaxaDiagnostico(); }
+    const decisao = campoWorkflow("decisaoTaxaDiagnostico");
+    if (!decisao.value) decisao.value = desistenciaAdministrativa() ? "isentar" : "cobrar";
+    if (chk.checked !== (decisao.value === "cobrar")) { chk.checked = decisao.value === "cobrar"; adicionarTaxaDiagnostico(); }
   } else {
     if (registrosCancelados.length) {
       const restaurados = registrosCancelados; registrosCancelados = [];
@@ -490,7 +493,7 @@ function invalidarAprovacaoFinanceira() {
     const h = getHistorico(), os = h.find(item => item.numero === osSessaoNumero);
     if (os) { os.checkout = { ...os.checkout, financeiroAprovado: false }; setHistorico(h); }
   }
-  if (statusOSAtual === "Em Manutenção") atualizarStatusOS("Em Orçamento");
+  if (["Em Manutenção","Concluído","Entregue","Check-out Concluído","Agendamento de Entrega"].includes(statusOSAtual)) atualizarStatusOS("Em Orçamento");
 }
 function rotuloAcaoOrcamento() {
   if (financeiroAprovado) return "Continuar para o checkout";
@@ -500,12 +503,12 @@ function rotuloAcaoOrcamento() {
   return "Enviar orçamento final ao cliente";
 }
 function statusTecnicoAtualizado() {
-  return isBancadaLiberada() && (!radioValor("comodato").startsWith("Sim") || ["Sim", "Não"].includes(radioValor("disponibilidadeComodato")));
+  return desistenciaAdministrativa() || isBancadaLiberada() && (!radioValor("comodato").startsWith("Sim") || ["Sim", "Não"].includes(radioValor("disponibilidadeComodato")));
 }
 function orcamentoProntoParaEnvio() {
   const d = obterDadosPagamento();
   const distancia = document.getElementById("inputDistancia");
-  const distanciaValida = !document.getElementById("chkTaxaDeslocamento").checked || (Number(distancia.value) > 0 && distancia.checkValidity());
+  const distanciaValida = !document.getElementById("chkTaxaDeslocamento").checked || ["km", "local"].includes(campoWorkflow("localidadeDeslocamento").value) && (campoWorkflow("localidadeDeslocamento").value === "local" || (Number(distancia.value) > 0 && distancia.checkValidity()));
   return Boolean(statusTecnicoAtualizado() && document.getElementById("statusReparo").value && distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
     (d.forma !== "Cartão de Crédito" || d.taxaValida) && validarTroco(d.totalFinal) && Number.isFinite(d.totalFinal));
 }
@@ -523,7 +526,7 @@ async function processarOrcamentoCliente(waWin) {
     try {
       const historico = getHistorico();
       const numeroPrevisto = osSessaoNumero && historico.some(os => os.numero === osSessaoNumero) ? osSessaoNumero : gerarNumeroOS();
-      abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numeroPrevisto))}`);
+      if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numeroPrevisto))}`)) { financeiroAprovado = false; return false; }
       await salvarOS("Em Manutenção");
       osSalva = true;
       document.getElementById("btnModoCheckout").disabled = false;
@@ -532,6 +535,16 @@ async function processarOrcamentoCliente(waWin) {
     } catch (erro) { if (!osSalva) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; } throw erro; }
   }
   if (cancelado) {
+    if (desistenciaAdministrativa()) {
+      const erro = pendenciaDesistencia(); if (erro) throw new Error(erro);
+      financeiroAprovado = true;
+      try {
+        const numero = await salvarOS('Reprovado');
+        if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(mensagemDesistencia(numero))}`, waWin, true)) { financeiroAprovado = false; await salvarOS('Reprovado'); return false; }
+        document.getElementById('btnModoCheckout').disabled = false;
+        alternarModo('checkout', true); salvarRascunho(); return true;
+      } catch(e) { financeiroAprovado = false; throw e; }
+    }
     financeiroAprovado = true;
     try {
       const numero = await salvarOS("Reprovado");
@@ -631,6 +644,8 @@ function gerarResumoPagamento() {
   else if (d.forma === "PIX") r += `- PIX: *${CFG.pix}*\n`;
   else if (d.forma === "Dinheiro") r += `- Troco: *${d.precisaTroco ? (validarTroco(d.totalFinal) ? `Sim, para ${fmtMoeda(parseNumeroDecimal(d.valorTroco))}` : "Valor inválido — revise antes de enviar") : "Não (exato)"}*\n`;
   r += `- *Total a pagar: ${fmtMoeda(d.totalFinal)}*`;
+  const recebido = recebidoCentavos(lerRecebimentos());
+  if (recebido || modoAtual === "checkout") r += `\n- Recebido: ${fmtMoeda(recebido / 100)}\n- Saldo: ${fmtMoeda(Math.max(0, centavos(d.totalFinal) - recebido) / 100)}`;
   return r;
 }
 
@@ -753,10 +768,12 @@ function toggleTaxaDeslocamento() { const chk = document.getElementById("chkTaxa
 function atualizarTaxaDeslocamento() {
   const chk = document.getElementById("chkTaxaDeslocamento"), raw = document.getElementById("inputDistancia").value;
   const dist = Number(raw), id = "taxa_Taxa de Deslocamento";
-  if (!chk.checked || raw === "" || !Number.isFinite(dist) || dist <= 0) { registrosOS = registrosOS.filter(r => r.id !== id); renderizarRegistrosOS(); return; }
-  const valor = dist * 2 * CFG.valorKm; const exist = registrosOS.find(r => r.id === id);
+  const local = campoWorkflow("localidadeDeslocamento").value === "local";
+  if (!chk.checked || (!local && (raw === "" || !Number.isFinite(dist) || dist <= 0))) { registrosOS = registrosOS.filter(r => r.id !== id); renderizarRegistrosOS(); return; }
+  const valor = local ? CFG.taxaDeslocamentoArroioDoSal : dist * 2 * CFG.valorKm; const exist = registrosOS.find(r => r.id === id);
   if (exist) { exist.valor = valor; exist.descricao = `Taxa de Deslocamento (${dist} km de ida × 2 = ${dist * 2} km)`; }
   else registrosOS.push({ id, categoria: "Serviço", descricao: `Taxa de Deslocamento (${dist} km de ida × 2 = ${dist * 2} km)`, quantidade: 1, valor });
+  if (local) { const r = registrosOS.find(r => r.id === id); r.descricao = 'Taxa de Deslocamento (Arroio do Sal — fixo)'; }
   renderizarRegistrosOS();
 }
 function adicionarTaxaDiagnostico() {
@@ -1019,6 +1036,7 @@ function atualizarAndamentoTecnico() {
 }
 function atualizarVisibilidadeEnviarLaudo() {
   const bloco = document.getElementById("avisoEnviarLaudoSaida"); if (!bloco) return;
+  if (desistenciaAdministrativa()) { bloco.classList.add("hidden"); return; }
   // O envio é a etapa anterior à escolha/agendamento da entrega: nunca escondê-lo
   // por faltar uma foto, resposta de teste, pagamento ou dados da próxima etapa.
   bloco.classList.remove("hidden");
@@ -1042,6 +1060,7 @@ function atualizarVisibilidadeEnviarLaudo() {
 
 function atualizarVisibilidadeChecklistFinalizacao() {
   const bloco = document.getElementById("campoChecklistFinalizacao"); if (!bloco) return;
+  if (desistenciaAdministrativa()) { bloco.classList.add("hidden"); return; }
   const tipo = document.getElementById("tipoEntregaFinal").value, tipoOk = tipo === "Retirada na loja" || tipo === "Tele-busca e Entrega";
   const agendado = Boolean(document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim", completo = checklistSaidaCompleto(), valido = laudoSaidaEnviado && completo && tipoOk && agendado;
   bloco.classList.toggle("hidden", !valido);
@@ -1146,7 +1165,7 @@ async function mostrarPendenciasDiagnostico(pendencias) {
 }
 
 function atualizarEstadoEnvio() {
-  revalidarCamposCliente(); validarTroco();
+  revalidarCamposCliente(); validarTroco(); atualizarControlesWorkflow();
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); if (enviando) { btn.disabled = true; return false; }
   btn.disabled = false;
   if (modoAtual === "cliente") {
@@ -1167,6 +1186,13 @@ function atualizarEstadoEnvio() {
     txt.textContent = !statusTecnicoAtualizado() ? "Atualize o agendamento / comodato na aba 2" : !document.getElementById("statusReparo").value ? "Selecione a resposta do cliente ao orçamento" : pronto ? rotuloAcaoOrcamento() : "Verificar dados do orçamento"; return pronto;
   }
   if (modoAtual === "checkout") {
+    if (desistenciaAdministrativa()) {
+      const erro = pendenciaDesistencia();
+      const pronto = !erro && financeiroAprovado && saldoQuitado() && Boolean(getWhatsappCliente());
+      btn.setAttribute('aria-disabled', String(!pronto)); btn.classList.toggle('awaiting-completion', !pronto);
+      txt.textContent = erro || (pronto ? 'Encerrar desistência e enviar comprovante' : 'Registre o recebimento das despesas pendentes');
+      return pronto;
+    }
     atualizarServicosAutomaticos();
     atualizarAvisoDefeitosPorEscolha();
     atualizarAreaComodatoDevolucao();
@@ -1180,17 +1206,189 @@ function atualizarEstadoEnvio() {
       return pronto;
     }
     const chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkPg = document.getElementById("chkPagamentoRecebido")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = temComodatoDisponibilizado(), chkComOk = !precisaComodato || chkCom?.checked;
-    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = Boolean(document.getElementById("tipoEntregaFinal").value && document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim" && checklistSaidaCompleto() && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
+    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = Boolean(document.getElementById("tipoEntregaFinal").value && document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim" && checklistSaidaCompleto() && chkAp && chkPg && saldoQuitado() && avariaResolvida(dadosWorkflow(), radioValor("comodatoEstadoDevolucao")) && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = document.getElementById("respostaAgendamentoEntrega").value !== "Sim" ? "Registre o aceite da entrega / retirada" : pronto ? "Finalizar OS e enviar resumo final" : "Verificar Checklist de Saída"; return pronto;
+    txt.textContent = !avariaResolvida(dadosWorkflow(), radioValor("comodatoEstadoDevolucao")) ? "Resolva a ocorrência do comodato antes de encerrar" : !saldoQuitado() ? "Registre os recebimentos: existe saldo pendente" : document.getElementById("respostaAgendamentoEntrega").value !== "Sim" ? "Registre o aceite da entrega / retirada" : pronto ? "Finalizar OS e enviar resumo final" : "Verificar Checklist de Saída"; return pronto;
   }
   if (modoAtual === "historico") { btn.classList.add("awaiting-completion"); btn.disabled = true; btn.setAttribute("aria-disabled", "true"); txt.textContent = "Histórico de Ordens"; return false; }
   return false;
 }
-/* #endregion *//* #region [BLOCO 09: EVENT LISTENERS GLOBAIS] - INÍCIO */
+/* #endregion */
+
+/* #region [BLOCO 17: INTEGRIDADE DO WORKFLOW, RECEBIMENTOS E COMODATO LOCAL] */
+function campoWorkflow(id) { return document.getElementById(id); }
+function dadosWorkflow() {
+  const campos = ['decisaoTaxaDiagnostico','referenciaAceite','localidadeDeslocamento','comodatoUnidade','comodatoKit','resolucaoAvaria','motivoResolucaoAvaria'];
+  return { ...Object.fromEntries(campos.map(id => [id, campoWorkflow(id).value])),
+    desistenciaSemRecebimento: campoWorkflow('desistenciaSemRecebimento').checked,
+    aparelhoRecebido: campoWorkflow('aparelhoRecebido').checked, comodatoEntregue: campoWorkflow('comodatoEntregue').checked,
+    recebimentos: lerRecebimentos() };
+}
+function restaurarWorkflow(dados = {}) {
+  for (const id of ['decisaoTaxaDiagnostico','referenciaAceite','localidadeDeslocamento','comodatoUnidade','comodatoKit','resolucaoAvaria','motivoResolucaoAvaria']) {
+    campoWorkflow(id).value = dados[id] || '';
+  }
+  for (const id of ['desistenciaSemRecebimento','aparelhoRecebido','comodatoEntregue']) campoWorkflow(id).checked = dados[id] === true;
+  campoWorkflow('recebimentosJSON').value = JSON.stringify(dados.recebimentos || []);
+}
+function lerRecebimentos() {
+  return window.F5TECUtils.validarRecebimentos(JSON.parse(campoWorkflow('recebimentosJSON').value || '[]'));
+}
+function centavos(valor) { return Math.round((Number(valor) + Number.EPSILON) * 100); }
+function recebidoCentavos(itens) { return itens.reduce((s, r) => s + r.centavos, 0); }
+function saldoQuitado() { return recebidoCentavos(lerRecebimentos()) >= centavos(obterDadosPagamento().totalFinal); }
+function registrarRecebimento(estornoId = null) {
+  const btn = campoWorkflow('btnRegistrarRecebimento');
+  if (btn.dataset.salvando === 'true') return;
+  const entrada = { valor: campoWorkflow('valorRecebimento').value, forma: campoWorkflow('formaRecebimento').value };
+  if (!navigator.locks?.request) return registrarRecebimentoLocal(estornoId, entrada);
+  btn.dataset.salvando = 'true'; btn.disabled = true;
+  return comTravaHistorico(() => registrarRecebimentoLocal(estornoId, entrada)).finally(() => { delete btn.dataset.salvando; btn.disabled = false; });
+}
+function registrarRecebimentoLocal(estornoId, entrada) {
+  const itens = lerRecebimentos(), original = estornoId && itens.find(r => r.id === estornoId && r.centavos > 0);
+  if (estornoId && (!original || itens.some(r => r.estornoDe === estornoId))) return;
+  const valor = original ? -original.centavos : centavos(parseNumeroDecimal(entrada.valor));
+  if (!Number.isSafeInteger(valor) || valor === 0 || (!original && valor < 0)) { mostrarAlerta('Informe um valor positivo com até duas casas decimais.', 'Recebimento'); return; }
+  if (!original && Math.abs(parseNumeroDecimal(entrada.valor) * 100 - valor) > 0.00001) { mostrarAlerta('Use no máximo duas casas decimais.', 'Recebimento'); return; }
+  if (!original && valor > Math.max(0, centavos(obterDadosPagamento().totalFinal) - recebidoCentavos(itens))) { mostrarAlerta('O recebimento excede o saldo. Confira o valor antes de registrar.', 'Recebimento'); return; }
+  itens.push({ id: novaChaveFotosRascunho(), centavos: valor, forma: original?.forma || entrada.forma, data: new Date().toISOString(), ...(original ? { estornoDe: original.id } : {}) });
+  const validados = window.F5TECUtils.validarRecebimentos(itens);
+  const h = getHistorico(), os = h.find(o => o.numero === osSessaoNumero);
+  if (os) {
+    if (['Concluído','Entregue','Cancelado','Sem Reparo'].includes(os.status)) throw new Error('Reabra a OS no histórico antes de registrar ou estornar recebimentos.');
+    os.workflow = { ...os.workflow, recebimentos: validados };
+    os.checkout = { ...os.checkout, pagamentoRecebido: recebidoCentavos(validados) >= centavos(obterDadosPagamento().totalFinal) };
+    os.atualizadoEm = new Date().toISOString(); setHistorico(h);
+  }
+  campoWorkflow('recebimentosJSON').value = JSON.stringify(validados);
+  campoWorkflow('valorRecebimento').value = '';
+  campoWorkflow('chkPagamentoRecebido').checked = saldoQuitado();
+  atualizarEstadoEnvio(); salvarRascunho();
+}
+function desistenciaAdministrativa() {
+  return radioValor('statusReparo') === 'Cancelamento' && campoWorkflow('desistenciaSemRecebimento').checked;
+}
+function pendenciaDesistencia(os = null) {
+  const wf = os?.workflow || dadosWorkflow();
+  if (!wf.desistenciaSemRecebimento) return '';
+  const hw = os ? os.checklist?.hw || {} : Object.fromEntries(itensHardware.map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)]));
+  const fotoEntrada = os ? fotosEntradaIds.some(id => fotoDaOS(os, 'checkin', id)) : fotosEntradaIds.some(id => campoWorkflow(id).files.length || obterFotoSalva('checkin', id));
+  const disponibilizado = wf.comodatoEntregue;
+  if (wf.aparelhoRecebido || Object.values(hw).some(v => ['OK','Defeito','Não Testado'].includes(v)) || fotoEntrada || disponibilizado) return 'Há vistoria, fotos de entrada ou comodato disponibilizado. Use a devolução física, não a desistência sem recebimento.';
+  const registros = os ? os.registros || [] : registrosOS;
+  if (registros.some(r => r.id !== 'taxa_Taxa de Deslocamento')) return 'Na desistência sem recebimento, mantenha somente deslocamento efetivamente realizado ou isente as taxas.';
+  return '';
+}
+function fotoDaOS(os, etapa, id) {
+  const ids = etapa === 'checkin' ? [...fotosEntradaIds, ...fotosComodatoEntradaIds] : [...fotosSaidaCapturaIds, ...fotosComodatoSaidaIds];
+  const mapa = os.fotos?.indices?.[etapa];
+  const indice = mapa ? mapa[id] : ids.indexOf(id);
+  return indice >= 0 && Boolean(os.fotos?.[etapa]?.[indice]);
+}
+function avariaResolvida(wf, estado) {
+  const ocorrencia = ['Defeito','Não Liga','Não Testado'].includes(estado) || ['pendente','resolvida'].includes(wf.resolucaoAvaria);
+  return !ocorrencia || (wf.resolucaoAvaria === 'resolvida' && Boolean(wf.motivoResolucaoAvaria?.trim()));
+}
+function pendenciasEncerramento(os) {
+  const p = [], wf = os.workflow || {}, c = os.checkout || {}, total = centavos(os.pagamento?.total || 0);
+  if (!c.financeiroAprovado) p.push('Aprovação financeira pendente.');
+  if ((total > 0 && !c.pagamentoRecebido) || (wf.recebimentos ? recebidoCentavos(wf.recebimentos) < total : !c.pagamentoRecebido)) p.push('Registre o pagamento integral; existe saldo pendente.');
+  if (wf.desistenciaSemRecebimento) {
+    if (os.diagnostico?.statusReparo !== 'Cancelamento') p.push('Selecione Cancelado para desistência sem recebimento.');
+    const erro = pendenciaDesistencia(os); if (erro) p.push(erro);
+    return p;
+  }
+  if (!c.laudoSaidaEnviado || !c.aparelhoTestado || !c.servicosRealizados?.trim()) p.push('Conclua laudo e conferência de saída.');
+  if (!['Retirada na loja','Tele-busca e Entrega'].includes(c.tipoEntregaFinal) || !c.dataHoraAgendamento || c.respostaAgendamentoEntrega !== 'Sim') p.push('Confirme o agendamento de entrega / retirada.');
+  if (c.tipoEntregaFinal === 'Tele-busca e Entrega' && !c.enderecoEntregaFinal?.trim()) p.push('Informe o endereço de entrega.');
+  if (!itensHardware.every((_, i) => ['OK','Defeito','Não Testado'].includes(os.checklist?.out?.[`out_${i}`]))) p.push('Complete o checklist de saída.');
+  if (!['fotoSaida1','fotoSaida2','fotoSaida7'].every(id => fotoDaOS(os, 'checkout', id))) p.push('Anexe frente, verso e IMEI de saída.');
+  if (os.comodato?.disponivel || os.comodato?.disponibilidade === 'Sim') {
+    if (!os.comodato.recolhido || !['comodatoDevFrente','comodatoDevVerso','comodatoDevIMEI'].every(id => fotoDaOS(os, 'checkout', id))) p.push('Conclua recolhimento e fotos do comodato.');
+    if (!['OK','Liga','Defeito','Não Liga','Não Testado'].includes(os.comodato.devolucao?.estado) || !avariaResolvida(wf, os.comodato.devolucao?.estado)) p.push('Resolva e documente a ocorrência do comodato.');
+  }
+  return p;
+}
+function validarTransicaoOS(os, destino, origem = "historico") {
+  if (['Concluído','Entregue','Sem Reparo','Cancelado'].includes(destino)) {
+    const p = pendenciasEncerramento(os); if (p.length) throw new Error(p.join('\n'));
+  }
+  if (origem === 'historico' && ['Aprovado','Em Manutenção','Aguardando Peça','Check-out Concluído','Agendamento de Entrega'].includes(destino) && !os.checkout?.financeiroAprovado) throw new Error('Registre a aprovação na aba 3 antes de avançar a OS.');
+}
+function unidadeComodato(id) { return String(id || '').trim().toUpperCase(); }
+function comodatoLiberado(os) {
+  if (os.status === 'Cancelado' && os.workflow?.desistenciaSemRecebimento && !pendenciaDesistencia(os)) return true;
+  return ['Concluído','Entregue'].includes(os.status) && os.comodato?.recolhido && ['OK','Liga','Defeito','Não Liga','Não Testado'].includes(os.comodato?.devolucao?.estado) && avariaResolvida(os.workflow || {}, os.comodato?.devolucao?.estado);
+}
+function validarReservaLocal(dados, historico, numero) {
+  const id = unidadeComodato(dados.workflow?.comodatoUnidade);
+  const anterior = historico.find(os => os.numero === numero);
+  if (anterior?.workflow?.comodatoUnidade && !comodatoLiberado(anterior) && (!dados.comodato?.disponivel || unidadeComodato(anterior.workflow.comodatoUnidade) !== id)) throw new Error('O reserva já está vinculado a esta OS. Conclua sua devolução antes de trocar a unidade.');
+  if (!id || !dados.comodato?.disponivel) return; // Compatibilidade com empréstimos antigos sem patrimônio.
+  const conflito = historico.find(os => os.numero !== numero && unidadeComodato(os.workflow?.comodatoUnidade) === id && os.comodato?.disponivel && !comodatoLiberado(os));
+  if (conflito) throw new Error(`Reserva ${id} indisponível: vinculada à OS ${conflito.numero}. Recolha e resolva eventuais ocorrências antes de reutilizar.`);
+
+}
+function validarAceiteReferencia(valor) {
+  try {
+    const r = JSON.parse(valor);
+    if (!r || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id) || typeof r.versao !== 'string' || r.versao.length > 30 || typeof r.data !== 'string' || !Number.isFinite(Date.parse(r.data))) return null;
+    return { id: r.id, versao: r.versao, data: r.data, origem: r.origem === 'cliente-neste-navegador' ? r.origem : 'declaracao-via-link' };
+  } catch { return null; }
+}
+function registrarAceiteLocal() {
+  if (!campoWorkflow('aceiteTermos').checked) return;
+  if (!validarAceiteReferencia(campoWorkflow('referenciaAceite').value)) campoWorkflow('referenciaAceite').value = JSON.stringify({ id: novaChaveFotosRascunho(), versao: CFG.versaoTermos || '2026-12-03', data: new Date().toISOString(), origem: 'cliente-neste-navegador' });
+}
+function textoEvidenciaAceite(os = null) {
+  const r = validarAceiteReferencia(os ? os.workflow?.referenciaAceite : campoWorkflow('referenciaAceite').value);
+  if (r?.origem === 'declaracao-via-link') return `Termos: declaração de aceite recebida pelo link (${r.versao}, ${r.data}; referência ${r.id}). Não é assinatura autenticada.`;
+  if (os ? os.termosAceitos : campoWorkflow('aceiteTermos').checked) return r ? `Termos: aceite registrado neste navegador (${r.versao}, ${r.data}; referência ${r.id}).` : 'Termos: aceite informado no cadastro (registro legado sem versão/data).';
+  return 'Termos: aceite ainda não registrado; solicite confirmação ao cliente.';
+}
+function mensagemDesistencia(numero) {
+  return formatarMensagemWhatsApp(`Oi, ${primeiroNomeCliente()}!\n\n*DESISTÊNCIA ANTES DO RECEBIMENTO — OS ${numero}*\n${secaoCliente()}\n\n${secaoAparelho()}\n\nO agendamento foi cancelado. Não recebemos o aparelho, não houve vistoria física, diagnóstico ou reparo, nem entrega de comodato.\n\n${gerarResumoRegistrosOS()}\n\n${gerarResumoPagamento()}\n\nNão há aparelho a devolver. ${textoEvidenciaAceite()}`);
+}
+function atualizarControlesWorkflow() {
+  const admin = desistenciaAdministrativa();
+  for (const id of ['campoServicosRealizados','fotosSaida','areaChecklistSaida','modalidadeEntregaFinal']) campoWorkflow(id)?.classList.toggle('hidden', admin);
+  for (const id of ['avisoEnviarLaudoSaida','campoChecklistFinalizacao','camposEntregaFinal','laudoCheckoutNormal','avisoCheckoutReprovado']) { if (admin) campoWorkflow(id)?.classList.add('hidden'); }
+  campoWorkflow('desistenciaSemRecebimento').setCustomValidity(admin ? pendenciaDesistencia() : '');
+  const distanciaLocal = campoWorkflow('localidadeDeslocamento').value === 'local';
+  campoWorkflow('localidadeDeslocamento').required = campoWorkflow('chkTaxaDeslocamento').checked;
+  campoWorkflow('inputDistancia').required = campoWorkflow('chkTaxaDeslocamento').checked && !distanciaLocal;
+  campoWorkflow('inputDistancia').disabled = distanciaLocal;
+  const lista = campoWorkflow('listaRecebimentos'); lista.replaceChildren();
+  const itens = lerRecebimentos();
+  for (const r of itens) {
+    const linha = document.createElement('p'); linha.textContent = `${r.data}: ${fmtMoeda(r.centavos / 100)} — ${r.forma}${r.estornoDe ? ' (estorno)' : ''} `;
+    if (r.centavos > 0 && !itens.some(e => e.estornoDe === r.id)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Estornar'; b.onclick = () => executarAcao(() => registrarRecebimento(r.id)); linha.appendChild(b); }
+    lista.appendChild(linha);
+  }
+  const saldo = centavos(obterDadosPagamento().totalFinal) - recebidoCentavos(itens);
+  campoWorkflow('evidenciaAceite').textContent = textoEvidenciaAceite();
+  campoWorkflow('saldoAtendimento').textContent = `Recebido: ${fmtMoeda(recebidoCentavos(itens) / 100)} • ${saldo < 0 ? 'Crédito a devolver' : 'Saldo pendente'}: ${fmtMoeda(Math.abs(saldo) / 100)}`;
+  const os = getHistorico(), datalist = campoWorkflow('unidadesComodato'); datalist.replaceChildren();
+  const ids = [...new Set(os.map(o => unidadeComodato(o.workflow?.comodatoUnidade)).filter(Boolean))];
+  campoWorkflow('estoqueComodato').textContent = ids.length ? ids.map(id => `${id}: ${os.some(o => unidadeComodato(o.workflow?.comodatoUnidade) === id && o.comodato?.disponivel && !comodatoLiberado(o)) ? 'reservado / ocorrência pendente' : 'disponível'}`).join(' • ') : 'Informe um identificador para cadastrar e reservar uma unidade neste navegador.';
+  ids.forEach(id => { const op = document.createElement('option'); op.value = id; datalist.appendChild(op); });
+}
+/* #endregion */
+
+/* #region [BLOCO 09: EVENT LISTENERS GLOBAIS] - INÍCIO */
 const formularioOS = document.getElementById("formOS");
 if (formularioOS) {
   const aoEditarFormulario = event => {
+    if (event.target.id === 'chkTaxaDiagnostico') campoWorkflow('decisaoTaxaDiagnostico').value = event.target.checked ? 'cobrar' : 'isentar';
+    if (event.target.id === 'aceiteTermos') { campoWorkflow('referenciaAceite').value = ''; if (event.target.checked) registrarAceiteLocal(); }
+    if (event.target.name === 'comodatoEstadoDevolucao' || event.target.id === 'comodatoKit') { campoWorkflow('resolucaoAvaria').value = ''; campoWorkflow('motivoResolucaoAvaria').value = ''; }
+    if (event.target.id === 'comodatoObsDevolucao' && campoWorkflow('resolucaoAvaria').value === 'resolvida') { campoWorkflow('resolucaoAvaria').value = 'pendente'; campoWorkflow('motivoResolucaoAvaria').value = ''; }
+    if (event.target.id === 'localidadeDeslocamento') atualizarTaxaDeslocamento();
+    if (event.target.id === 'desistenciaSemRecebimento') {
+      campoWorkflow('decisaoTaxaDiagnostico').value = 'isentar'; campoWorkflow('chkTaxaDiagnostico').checked = false; adicionarTaxaDiagnostico();
+    }
+
     if (["dataHoraColetaTecnico", "origemDataColeta"].includes(event.target.id)) {
       document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]').checked = true;
       atualizarConfirmacaoCliente();
@@ -1284,10 +1482,11 @@ document.querySelectorAll('input[name="disponibilidadeComodato"]').forEach(el =>
 document.getElementById("btnEnviarConfirmacaoColeta")?.addEventListener("click", () => executarAcao(enviarConfirmacaoColeta));
 document.getElementById("btnMarcarTodosOKHw")?.addEventListener("click", () => marcarTodosOK("hw"));
 document.getElementById("btnAparelhoNaoLiga")?.addEventListener("click", () => marcarTodosNaoTestados("hw"));
+document.getElementById("btnRegistrarRecebimento")?.addEventListener("click", () => executarAcao(() => registrarRecebimento()));
 document.getElementById("btnAdicionarRegistro")?.addEventListener("click", adicionarRegistroOS);
 document.getElementById("chkTaxaDeslocamento")?.addEventListener("change", toggleTaxaDeslocamento);
 document.getElementById("inputDistancia")?.addEventListener("input", atualizarTaxaDeslocamento);
-document.getElementById("chkTaxaDiagnostico")?.addEventListener("change", adicionarTaxaDiagnostico);
+document.getElementById("chkTaxaDiagnostico")?.addEventListener("change", event => { campoWorkflow("decisaoTaxaDiagnostico").value = event.target.checked ? "cobrar" : "isentar"; adicionarTaxaDiagnostico(); });
 document.getElementById("precisaTroco")?.addEventListener("change", toggleTroco);
 document.getElementById("btnReenviarPreOrcamento")?.addEventListener("click", () => executarAcao(reenviarPreOrcamento));
 document.getElementById("btnMarcarTodosOKOut")?.addEventListener("click", () => marcarTodosOK("out"));
@@ -1492,7 +1691,7 @@ function gerarPayloadCompacto(modo) {
 // C2 removes reserved/password slots and packs each triage answer as one option index.
 // No remote storage or third-party shortener: all triage data remains in the fragment.
 const CAMPOS_ACESSORIOS_LINK = ["situacaoAcessorios", "observacaoAcessorios"];
-const LINK_CAMPOS_C2 = LINK_CAMPOS.filter(id => id && id !== "senha").concat(CAMPOS_ACESSORIOS_LINK);
+const LINK_CAMPOS_C2 = LINK_CAMPOS.filter(id => id && id !== "senha").concat(CAMPOS_ACESSORIOS_LINK, "referenciaAceite");
 function gerarPayloadCompactoV2(modo) {
   const valores = LINK_CAMPOS_C2.map(id => ACESSORIOS_LEGADOS.has(id) ? "" : (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " "));
   const triagem = itensTriagem.map(item => {
@@ -1526,7 +1725,7 @@ function parsearPayload(raw, modoUrl) {
   return { dados: JSON.parse(raw), modo: modoUrl || "" };
 }
 function gerarLinkCheckin(modo) {
-  const alternativas = [gerarPayloadCompacto(modo), gerarPayloadCompactoV2(modo)].map(comprimirPayload);
+  const alternativas = (campoWorkflow("referenciaAceite").value ? [gerarPayloadCompactoV2(modo)] : [gerarPayloadCompacto(modo), gerarPayloadCompactoV2(modo)]).map(comprimirPayload);
   alternativas.sort((a, b) => a.length - b.length);
   return `${URL_BASE_OFICIAL}#d=${alternativas[0]}`;
 }
@@ -1549,6 +1748,9 @@ function carregarDadosDaURL() {
     CAMPOS_ACESSORIOS_LINK.forEach(id => { if (dados[id] && dados.possuiAcessorios === "Sim") document.getElementById(id).value = dados[id]; });
     if (dados.servicoEntrega) { document.getElementById("servicoEntrega").value = dados.servicoEntrega; atualizarCamposEntrega(); }
     if (dados.triagem) itensTriagem.forEach(item => { const v = dados.triagem[item.id]; if (!v || v === "Não informado") return; const inp = document.querySelector(`input[name="${item.id}"][value="${CSS.escape(v)}"]`); if (inp) inp.checked = true; });
+    const aceite = validarAceiteReferencia(dados.referenciaAceite);
+    campoWorkflow('referenciaAceite').value = aceite ? JSON.stringify({ ...aceite, origem: 'declaracao-via-link' }) : '';
+    campoWorkflow('aceiteTermos').checked = false;
     // Um link externo nunca concede acesso nem prova identidade.
     setTimeout(() => alternarModo(modo === "os" ? "os" : "tecnico"), 80); return true;
   } catch (e) { console.error(e); setTimeout(() => mostrarAlerta("Link inválido.", "Erro"), 200); return false; }
@@ -1901,6 +2103,7 @@ function coletarDadosOS() {
     triagem: itensTriagem.reduce((a, i) => { a[i.id] = radioValor(i.id); return a; }, {}),
     preOrcamento: { prioridades: coletarPrioridadesChecklist(), registrosCancelados: registrosCancelados.map(r => ({ ...r })), escolhasCliente: coletarEscolhasCliente(), observacao: document.getElementById("preOrcamentoObs")?.value?.trim() || "", enviado: preOrcamentoEnviado, registrosOriginais: (registrosCancelados.length ? registrosCancelados : registrosOS).map(r => ({ ...r })) },
     termosAceitos: document.getElementById("aceiteTermos").checked,
+    workflow: dadosWorkflow(),
     checklist: { hw: Object.fromEntries(itensHardware.map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)])), out: Object.fromEntries(itensHardware.map((_, i) => [`out_${i}`, radioValor(`out_${i}`)])) },
     diagnostico: { statusReparo: radioValor("statusReparo"), defeitos: diag.defeitos, naoTestados: diag.naoTestados, ok: diag.ok.length, solucaoRecomendada: obterSolucaoRecomendada() },
     diagnosticoSaida: { defeitos: diagOut.defeitos, naoTestados: diagOut.naoTestados, ok: diagOut.ok.length },
@@ -1919,12 +2122,15 @@ function exigirRevisaoOS(numero, anterior, atual) {
   if (JSON.stringify(anterior) !== JSON.stringify(atual)) throw new Error(`A OS ${numero} mudou durante a operação. Reabra-a no histórico antes de tentar novamente.`);
 }
 async function salvarOS(status) {
+  if (conflitoHistorico) throw new Error("Esta OS mudou em outra aba. Reabra-a pelo histórico antes de salvar.");
   const sessao = osSessaoNumero, dados = coletarDadosOS(), anteriorAtual = getHistorico().find(o => o.numero === sessao);
   dados.atualizadoEm = new Date().toISOString(); dados.status = status; dados.fotos = await capturarFotosOS(anteriorAtual?.fotos);
   return comTravaHistorico(() => {
   if (sessao !== osSessaoNumero) throw new Error("O atendimento aberto mudou durante o salvamento.");
   const h = getHistorico();
   exigirRevisaoOS(sessao, anteriorAtual, h.find(o => o.numero === sessao));
+  validarTransicaoOS(dados, status, "formulario");
+  validarReservaLocal(dados, h, sessao);
   if (osSessaoNumero) {
     const idx = h.findIndex(o => o.numero === osSessaoNumero);
     if (idx >= 0) {
@@ -2154,13 +2360,14 @@ function secaoComodato(incluirFotosAnexadas = true) {
   if (!radioValor("comodato").startsWith("Sim")) return "";
   const disp = radioValor("disponibilidadeComodato"); let r = "*APARELHO EM COMODATO*\n- Disponibilidade: *" + (disp || "—") + "*";
   if (disp === "Não") return `${r}\n\n*IMPORTANTE:* No momento, não há aparelho em comodato disponível. O atendimento seguirá sem aparelho reserva.`;
-  if (disp === "Sim") { const cor = document.getElementById("comodatoCor").value; r += `\n- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}*`; if (document.getElementById("comodatoObservacao").value) r += `\n- Estado: *${document.getElementById("comodatoObservacao").value}*`; if (incluirFotosAnexadas) r += "\n- Fotos do aparelho em comodato nos links ao final."; } return r;
+  if (disp === "Sim") { r += `\n- Unidade: *${campoWorkflow("comodatoUnidade").value || "Legado sem identificação"}*\n- Kit: *${campoWorkflow("comodatoKit").value || "Não informado"}*`; const cor = document.getElementById("comodatoCor").value; r += `\n- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}*`; if (document.getElementById("comodatoObservacao").value) r += `\n- Estado: *${document.getElementById("comodatoObservacao").value}*`; if (incluirFotosAnexadas) r += "\n- Fotos do aparelho em comodato nos links ao final."; } return r;
 }
 function secaoComodatoDevolucao() {
   if (!temComodatoDisponibilizado()) return "";
   const estado = radioValor("comodatoEstadoDevolucao"), obs = document.getElementById("comodatoObsDevolucao")?.value.trim() || "";
   let r = "*DEVOLUÇÃO DO COMODATO*\n"; r += `- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}*\n- Estado na devolução: *${estado}*`;
   if (obs) r += `\n- Observação: *${obs}*`;
+  if (campoWorkflow("resolucaoAvaria").value) r += `\n- Ocorrência: ${campoWorkflow("resolucaoAvaria").value} — ${campoWorkflow("motivoResolucaoAvaria").value.trim()}`;
   r += `\n- Recolhido pela assistência: *${document.getElementById("chkComodatoRecolhido").checked ? "Sim" : "Não"}*`;
   r += "\n- Fotos do aparelho devolvido nos links ao final.";
   return r;
@@ -2263,6 +2470,7 @@ function gerarMensagemLaudoSaida(numeroOS) {
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemCancelamento(numeroOS) {
+  if (desistenciaAdministrativa()) return mensagemDesistencia(numeroOS);
   const os = getHistorico().find(item => item.numero === numeroOS);
   const original = os?.preOrcamento?.registrosOriginais || registrosCancelados;
   const solucao = obterSolucaoRecomendada();
@@ -2279,6 +2487,7 @@ function gerarMensagemCancelamento(numeroOS) {
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function gerarMensagemCheckout(numeroOS) {
+  if (desistenciaAdministrativa()) return mensagemDesistencia(numeroOS);
   const solucaoRecomendada = obterSolucaoRecomendada();
   const partes = [
     saudacaoCheckoutFinal(),
@@ -2288,7 +2497,6 @@ function gerarMensagemCheckout(numeroOS) {
     secaoCliente(),
     secaoAparelho(),
     secaoTriagem(),
-    secaoColetaCliente(),
     secaoAgendamento(),
     secaoComodato(false),
     "*LAUDO TÉCNICO DE DIAGNÓSTICO (ENTRADA)*",
@@ -2456,7 +2664,7 @@ async function gerarPDFA4(numero, dadosCustom) {
   const campo = (label, valor) => { if (y > maxY - 10) { doc.addPage(); y = 15; } doc.setFontSize(10); doc.setFont("helvetica","bold"); doc.text(label + ":", 16, y); doc.setFont("helvetica","normal"); const lines = doc.splitTextToSize(String(valor || "—"), maxW - 35); doc.text(lines, 45, y); y += Math.max(1, lines.length) * 5; };
   secao("DADOS DO CLIENTE"); campo("Nome", cli.nome); campo("CPF", cli.cpf || "—"); campo("Endereço", ent.endereco || "Não informado"); campo("Telefone", cli.telefone); y += 3;
   secao("INFORMAÇÕES DO PRODUTO"); campo("Tipo", ap.tipo); campo("Marca", ap.marca); campo("Modelo", ap.modelo); campo("Cor", ap.cor); y += 3;
-  secao("DIAGNÓSTICO E SERVIÇO"); campo("Reclamação", ap.defeito); const solucao = os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; campo("Itens arrumados", solucao); y += 3;
+  secao("DIAGNÓSTICO E SERVIÇO"); campo("Reclamação", ap.defeito); const solucao = os.workflow?.desistenciaSemRecebimento ? "Desistência antes do recebimento: sem vistoria, diagnóstico ou reparo." : os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; campo("Itens arrumados", solucao); y += 3;
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) { secao("DEFEITOS MANTIDOS POR ESCOLHA DO CLIENTE"); campo("Sem reparo", naoReparados.join(", ")); }
   secao("VALORES"); const servicos = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço"), pecas = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Peça");
@@ -2467,7 +2675,8 @@ async function gerarPDFA4(numero, dadosCustom) {
   doc.setFont("helvetica","bold"); doc.text(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 16, y); y += 7; doc.setFontSize(12); doc.text(`Valor Final: ${fmtMoeda(valorFinal)}`, 16, y); y += 6;
   const formaTxt = pag.forma === "Cartão de Crédito" && pag.parcelas > 1 ? `Cartão de Crédito (${pag.parcelas}x de ${fmtMoeda(valorFinal / pag.parcelas)})` : (pag.forma || "Não informada");
   doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.text(`Condição de pagamento: ${formaTxt}`, 16, y); y += 8;
-  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked;
+  if (os.workflow?.recebimentos) { const recebido = recebidoCentavos(os.workflow.recebimentos) / 100; campo("Recebido", fmtMoeda(recebido)); campo("Saldo", fmtMoeda(Math.max(0, valorFinal - recebido))); }
+  const incCheckin = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirCheckout")?.checked;
   if (incCheckin) y = adicionarChecklistPDF(doc, y, maxY, pageW, "CHECKLIST DE ENTRADA (CLIENTE)", os.checklist?.hw);
   if (incLaudo) { secao("Laudo do Diagnóstico"); const diag = os.diagnostico || {}; campo("Resultado", diag.statusReparo || "—"); campo("Defeitos Identificados", (diag.defeitos || []).join(", ") || "Nenhum"); campo("Itens Não Testados", (diag.naoTestados || []).join(", ") || "Nenhum"); y += 3; }
   if (incCheckout) y = adicionarChecklistPDF(doc, y, maxY, pageW, "CHECKLIST DE SAÍDA (CHECKOUT)", os.checklist?.out);
@@ -2476,7 +2685,7 @@ async function gerarPDFA4(numero, dadosCustom) {
   y += 6;
   if (qrUrl) { if (y > maxY - 40) { doc.addPage(); y = 15; } doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6; doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Avalie nosso atendimento no Google:", 14, y); y += 6; doc.addImage(qrUrl, "PNG", 14, y, 35, 35); doc.setFontSize(8); doc.setFont("helvetica","normal"); const reviewLines = doc.splitTextToSize("Escaneie o QR code com a câmera do celular para avaliar a F5TEC.\n" + CFG.linkAvaliacaoGoogle, maxW - 45); doc.text(reviewLines, 52, y + 4); y += 40; }
   if (y > maxY - 12) { doc.addPage(); y = 15; }
-  y += 3; doc.setFontSize(9); doc.setFont("helvetica","italic"); const notaAceite = "Documento com ACEITE DIGITAL — o cliente concordou com os Termos de Serviço e Garantia no ato do check-in via WhatsApp. Nenhuma assinatura física é necessária."; const lines = doc.splitTextToSize(notaAceite, maxW); doc.text(lines, 14, y);
+  y += 3; doc.setFontSize(9); doc.setFont("helvetica","italic"); const notaAceite = textoEvidenciaAceite(os); const lines = doc.splitTextToSize(notaAceite, maxW); doc.text(lines, 14, y);
   doc.save(`F5TEC_OS_${os.numero}_A4.pdf`);
 }
 async function gerarPDFTermico(numero, largura, dadosCustom) {
@@ -2493,13 +2702,15 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   txt(`O.S. Nº: ${os.numero}`, 9, "bold"); txt(`Data: ${dataValida.toLocaleDateString("pt-BR")}`, 7); const prev = new Date(dataValida.getTime() + 90*24*60*60*1000); txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7); linha();
   txt("DADOS DO CLIENTE", 9, "bold"); txt(`Nome: ${cli.nome || "—"}`, 7); txt(`CPF: ${cli.cpf || "—"}`, 7); txt(`Tel: ${cli.telefone || "—"}`, 7); if (ent.endereco) txt(`End: ${ent.endereco}`, 7); linha();
   txt("INFORMAÇÕES DO PRODUTO", 9, "bold"); txt(`Marca: ${ap.marca || "—"}`, 7); txt(`Modelo: ${ap.modelo || "—"}`, 7); txt(`Cor: ${ap.cor || "—"}`, 7); linha();
-  txt("DIAGNÓSTICO E SERVIÇO", 9, "bold"); txt(`Reclamação: ${ap.defeito || "—"}`, 7); const solucao = os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; txt(`Itens arrumados: ${solucao}`, 7); linha();
+  txt("DIAGNÓSTICO E SERVIÇO", 9, "bold"); txt(`Reclamação: ${ap.defeito || "—"}`, 7); const solucao = os.workflow?.desistenciaSemRecebimento ? "Desistência antes do recebimento: sem vistoria, diagnóstico ou reparo." : os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; txt(`Itens arrumados: ${solucao}`, 7); linha();
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) { txt("DEFEITOS MANTIDOS POR ESCOLHA DO CLIENTE", 8, "bold"); txt(naoReparados.join(", "), 7); linha(); }
   txt("VALORES", 9, "bold"); const servicos = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço"), pecas = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Peça");
   servicos.forEach(s => txt(`  ${s.quantidade}x ${s.descricao} - ${fmtMoeda(s.quantidade * s.valor)}`, 7)); const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0); pecas.forEach(p => txt(`  ${p.quantidade}x ${p.descricao} - ${fmtMoeda(p.quantidade * p.valor)}`, 7)); const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
-  txt(`Total: ${fmtMoeda(pag.total || (totServ + totPec))}`, 9, "bold", "center"); linha();
-  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked;
+  txt(`Total: ${fmtMoeda(pag.total || (totServ + totPec))}`, 9, "bold", "center");
+  if (os.workflow?.recebimentos) { const recebido = recebidoCentavos(os.workflow.recebimentos) / 100; txt(`Recebido: ${fmtMoeda(recebido)}`, 7); txt(`Saldo: ${fmtMoeda(Math.max(0, (pag.total || (totServ + totPec)) - recebido))}`, 7); }
+  linha();
+  const incCheckin = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = !os.workflow?.desistenciaSemRecebimento && document.getElementById("pdfIncluirCheckout")?.checked;
   if (incCheckin) { txt("CHECKLIST DE ENTRADA", 8, "bold"); const hw = os.checklist?.hw || {}; itensHardware.forEach((item, i) => { const v = hw[`hw_${i}`]; if (v && v !== "Não informado") txt(`${item}: ${v}`, 7); }); linha(); }
   if (incLaudo) { txt("Laudo do Diagnóstico", 8, "bold"); const d = os.diagnostico || {}; txt(`Resultado: ${d.statusReparo || "—"}`, 7); if (d.defeitos?.length) txt(`Defeitos: ${d.defeitos.join(", ")}`, 7); linha(); }
   if (incCheckout) { txt("CHECKLIST DE SAÍDA", 8, "bold"); const out = os.checklist?.out || {}; itensHardware.forEach((item, i) => { const v = out[`out_${i}`]; if (v && v !== "Não informado") txt(`${item}: ${v}`, 7); }); linha(); }
@@ -2508,7 +2719,7 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   if (fotos.checkout.length) { txt("FOTOS DE CHECK-OUT", 8, "bold"); const imgW = maxW - 4; fotos.checkout.forEach((b64) => { if (y + imgW * 1.2 > maxY) { doc.addPage(); y = 8; } doc.addImage(b64, "JPEG", margin + 2, y, imgW, imgW * 1.2); y += imgW * 1.2 + 4; }); linha(); }
   if (os.observacaoPDF) { txt(`Obs: ${os.observacaoPDF}`, 6, "italic"); linha(); }
   if (qrUrl) { if (y > 330) { doc.addPage(); y = 8; } txt("AVALIE NO GOOGLE", 9, "bold", "center"); const qrSize = largura === 58 ? 35 : 40; doc.addImage(qrUrl, "PNG", (pageW - qrSize) / 2, y, qrSize, qrSize); y += qrSize + 2; txt("Escaneie o QR code acima", 6, "italic", "center"); }
-  y += 4; doc.line(margin, y, pageW - margin, y); y += 3; txt("Aceite digital via WhatsApp.", 6, "italic", "center");
+  y += 4; doc.line(margin, y, pageW - margin, y); y += 3; txt(textoEvidenciaAceite(os), 6, "italic", "center");
   doc.save(`F5TEC_OS_${os.numero}_${largura}mm.pdf`);
 }
 /* #endregion */
@@ -2551,7 +2762,7 @@ async function enviarWhatsApp(event) {
     alternarModo("os");
     return;
   }
-  if (modoAtual === "checkout" && !laudoSaidaEnviado) return enviarLaudoSaidaAntecipado();
+  if (modoAtual === "checkout" && !desistenciaAdministrativa() && !laudoSaidaEnviado) return enviarLaudoSaidaAntecipado();
 
   const pronto = atualizarEstadoEnvio(); 
   if (!pronto) { validacaoIniciada = true; atualizarEstadoEnvio(); irParaPrimeiraPendencia(); return; }
@@ -2567,6 +2778,7 @@ async function enviarWhatsApp(event) {
   return executarEnvioWhatsApp(async waWin => {
     if (modoAtual === "cliente") { 
       const statusInicial = "Pré-Check-in Recebido";
+      registrarAceiteLocal();
       await salvarOS(statusInicial);
       const link = gerarLinkCheckin("tecnico"); 
       const msg = gerarMensagemCheckin(link); 
@@ -2580,11 +2792,11 @@ async function enviarWhatsApp(event) {
       const statusAnterior = statusOSAtual;
       const numero = await salvarOS(statusAnterior);
       const msg = gerarMensagemCheckout(numero); 
-      const fotos = obterFotosEtapaAtual(); 
+      const fotos = desistenciaAdministrativa() ? [] : obterFotosEtapaAtual();
       const enviado = await enviarMensagemComFotos(numeroDestino, msg, fotos, waWin);
       if (!enviado) { notificarCheckout("O compartilhamento foi cancelado. O checkout continua pendente de envio."); return; }
       laudoSaidaEnviado = true;
-      await salvarOS("Concluído");
+      await salvarOS(desistenciaAdministrativa() ? "Cancelado" : "Concluído");
       notificarCheckout("Resumo final preparado no WhatsApp. Atendimento encerrado no sistema.");
       concluirNaAbaHistorico(numero);
     }
@@ -2620,6 +2832,10 @@ function carregarRascunho() {
   let dados; try { dados = sanitizarDados(JSON.parse(localStorage.getItem(CFG.rascunhoKey))); } catch { return false; } if (!dados) return false;
   carregandoRascunho = true;
   try {
+    if (dados.fields?.recebimentosJSON) {
+      try { window.F5TECUtils.validarRecebimentos(JSON.parse(dados.fields.recebimentosJSON)); }
+      catch { campoWorkflow('recebimentosJSON').value = '[]'; throw new Error('Rascunho de recebimentos inválido.'); }
+    }
     if (typeof dados.chaveFotosRascunho === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(dados.chaveFotosRascunho)) chaveFotosRascunho = dados.chaveFotosRascunho;
     Object.entries(dados.fields || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && el.closest("#formOS") && el.id !== "senha" && !["file", "checkbox", "radio"].includes(el.type) && typeof val === "string") el.value = val; });
     Object.entries(dados.radios || {}).forEach(([name, val]) => { const el = document.querySelector(`input[name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`); if (el?.closest("#formOS") && typeof val === "string") el.checked = true; });
@@ -2677,8 +2893,8 @@ function executarAcao(acao) {
   catch (e) { return Promise.resolve(falha(e)); }
 }
 function alterarStatusOS(numero, novoStatus) {
-  if (!STATUS_OS.some(s => s.key === novoStatus)) throw new Error("Status inválido."); const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); if (osSessaoNumero === numero) { statusOSAtual = novoStatus; sincronizarStatusEtapas(novoStatus); } setHistorico(h); renderizarHistorico(); }
-async function excluirOS(numero) { const ok = await confirmarAcao(`Excluir a OS ${numero}? Esta ação não pode ser desfeita.`, "Excluir OS", "Excluir", "Cancelar"); if (!ok) return; const h = getHistorico().filter(o => o.numero !== numero); setHistorico(h); if (osSessaoNumero === numero) osSessaoNumero = null; renderizarHistorico(); }
+  if (!STATUS_OS.some(s => s.key === novoStatus)) throw new Error("Status inválido."); const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) return; validarTransicaoOS(h[idx], novoStatus); h[idx].status = novoStatus; h[idx].atualizadoEm = new Date().toISOString(); if (osSessaoNumero === numero) { statusOSAtual = novoStatus; sincronizarStatusEtapas(novoStatus); } setHistorico(h); renderizarHistorico(); }
+async function excluirOS(numero) { const os = getHistorico().find(o => o.numero === numero); if (os?.workflow?.comodatoUnidade && os.comodato?.disponivel && !comodatoLiberado(os)) throw new Error("Conclua o recolhimento e a ocorrência do comodato antes de excluir esta OS."); const ok = await confirmarAcao(`Excluir a OS ${numero}? Esta ação não pode ser desfeita.`, "Excluir OS", "Excluir", "Cancelar"); if (!ok) return; const h = getHistorico().filter(o => o.numero !== numero); setHistorico(h); if (osSessaoNumero === numero) osSessaoNumero = null; renderizarHistorico(); }
 async function limparHistorico() {
   const ok = await confirmarAcao("Excluir TODAS as ordens, o rascunho e os dados do atendimento neste navegador? Backups baixados e mensagens enviadas não serão apagados. Exporte um backup se necessário.", "Limpar dados locais", "Apagar tudo", "Cancelar");
   if (!ok) return;
@@ -2701,6 +2917,9 @@ function carregarOSNoFormulario(numero) {
   conflitoHistorico = false;
   descartarFotosRascunho();
   document.getElementById("formOS").reset();
+  restaurarWorkflow(os.workflow);
+  // Histórico antigo: preservar a decisão de taxa já gravada, inclusive isenção.
+  if (!os.workflow) campoWorkflow("decisaoTaxaDiagnostico").value = os.registros?.some(r => r.id === "taxa_Taxa de Diagnóstico") ? "cobrar" : "isentar";
   sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
   document.querySelectorAll(".foto-preview").forEach(p => p.remove());
   document.getElementById("comodatoObsDevolucao").value = "";
@@ -2743,6 +2962,7 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("chkTaxaDiagnostico").checked = registrosOS.some(r => r.id === "taxa_Taxa de Diagnóstico");
   document.getElementById("chkTaxaDeslocamento").checked = Boolean(taxaDeslocamentoSalva);
   if (taxaDeslocamentoSalva) {
+    if (!os.workflow?.localidadeDeslocamento) campoWorkflow("localidadeDeslocamento").value = /Arroio do Sal/.test(taxaDeslocamentoSalva.descricao) ? "local" : "km";
     const distanciaNaDescricao = /\(([\d.,]+) km/.exec(taxaDeslocamentoSalva.descricao);
     const distancia = distanciaNaDescricao ? parseNumeroDecimal(distanciaNaDescricao[1]) : taxaDeslocamentoSalva.valor / (2 * CFG.valorKm);
     document.getElementById("inputDistancia").value = String(distancia);
@@ -2806,7 +3026,7 @@ function reiniciarFormulario() {
   clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId); clearTimeout(debounceEnvioId);
   conflitoHistorico = false; revisaoOSSessao = null;
   descartarFotosRascunho();
-  document.getElementById("formOS").reset(); registrosOS = []; proximoRegistroId = 1; Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]); moDispensada = false; sequenciaPadrao = [];
+  document.getElementById("formOS").reset(); restaurarWorkflow(); registrosOS = []; proximoRegistroId = 1; Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]); moDispensada = false; sequenciaPadrao = [];
   document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.querySelectorAll(".foto-preview").forEach(p => p.remove());
   const enderecoFinal = document.getElementById("enderecoEntregaFinal"); if (enderecoFinal) enderecoFinal.disabled = false;
   const blocoBancada = document.getElementById("blocoBancada"); if (blocoBancada) blocoBancada.inert = false;

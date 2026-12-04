@@ -78,11 +78,12 @@ test('histórico agrupa os 18 status em cinco optgroups e preserva os nove valor
   assert.equal(doc.querySelectorAll('.status-os-field select').length, 0, 'Andamento automático continua somente leitura');
 });
 
-test('os 18 status são persistidos e selecionados sem migração destrutiva ou aprovação implícita', t => {
+test('histórico preserva status e dados, mas bloqueia avanço financeiro e encerramento sem requisitos', t => {
   const { w } = abrir(t); const numero = '2026-0001';
   w.setHistorico([{ numero, status: 'Em Diagnóstico', cliente: { nome: 'Cliente Teste' } }]);
   w.eval("osSessaoNumero='2026-0001'");
   for (const item of cfg.statusOS) {
+    if (['Aprovado','Em Manutenção','Aguardando Peça','Check-out Concluído','Agendamento de Entrega','Concluído','Entregue','Sem Reparo','Cancelado'].includes(item.key)) { assert.throws(() => w.alterarStatusOS(numero, item.key), /aprovação|Aprovação/); continue; }
     w.alterarStatusOS(numero, item.key);
     assert.equal(w.getHistorico()[0].status, item.key);
     assert.equal(w.getHistorico()[0].cliente.nome, 'Cliente Teste');
