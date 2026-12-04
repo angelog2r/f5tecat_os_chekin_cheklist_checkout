@@ -72,7 +72,7 @@ test('Tele-Busca é exibido com B maiúsculo, mantendo valor legado do select e 
  doc.getElementById('respostaAgendamentoEntrega').value='Sim';
  let mensagem;w.abrirWhatsApp=url=>{mensagem=new URL(url).searchParams.get('text');return true};await w.enviarConfirmacaoAgendamento();
  assert.match(mensagem,/Modalidade:\* Tele-Busca e Entrega/);assert.doesNotMatch(mensagem,/Tele-busca/);assert.equal(w.eval('statusOSAtual'),'Agendamento de Entrega');
- assert.match(w.gerarMensagemLaudoSaida('2026-0001'),/Tele-Busca e Entrega/);assert.doesNotMatch(w.gerarMensagemCheckout('2026-0001'),/Tele-busca/);
+ assert.match(w.gerarMensagemLaudoSaida('2026-0001'),/Tele-entrega/);assert.doesNotMatch(w.gerarMensagemCheckout('2026-0001'),/Tele-busca/);
 });
 
 test('novo preenchimento automático invalida laudo anterior para não liberar encerramento com resultado antigo',async t=>{
