@@ -17,7 +17,7 @@
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
   <script src="./config.js?v=41" defer></script>
-  <script src="./utils.js?v=38" defer></script>
+  <script src="./utils.js?v=39" defer></script>
   <link rel="stylesheet" href="./style.css?v=37">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
@@ -447,8 +447,8 @@ Termos completos: *Lidos e aceitos digitalmente*
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
         </div>
         <div class="field" style="margin-top:12px;">
-          <label for="preOrcamentoObs">Observações do laudo — PRIORIDADE</label>
-          <textarea id="preOrcamentoObs" rows="2" placeholder="Ex.: prioridade — tela; adicional recomendado — bateria"></textarea>
+          <label for="preOrcamentoObs">Observações complementares do laudo (opcional)</label>
+          <textarea id="preOrcamentoObs" rows="2" placeholder="Informações adicionais, se necessário. Marque as prioridades diretamente nos defeitos acima."></textarea>
         </div>
 
       </div>
@@ -627,7 +627,9 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <div class="field" id="campoServicosRealizados">
         <label for="servicosRealizados">Serviços realizados pela assistência *</label>
-        <textarea id="servicosRealizados" rows="3" required placeholder="Descreva apenas os serviços realmente executados."></textarea>
+        <textarea id="servicosRealizados" rows="3" required placeholder="Preenchido pelos itens autorizados. Confira e ajuste ao que foi realmente executado."></textarea>
+        <small class="field-note">Sugestão automática pelos itens autorizados; confira os serviços realmente executados antes de enviar o laudo.</small>
+        <button type="button" id="btnUsarServicosAutorizados" class="btn-quick">Usar itens autorizados</button>
       </div>
 
       <fieldset class="field" id="fotosSaida">
@@ -714,6 +716,17 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
       </div>
 
+      <div class="field">
+        <label for="preferenciaPDF">O cliente deseja uma versão em PDF para impressão?</label>
+        <select id="preferenciaPDF">
+          <option value="">Ainda não informado</option>
+          <option value="nao">Não solicitado</option>
+          <option value="a4">Sim — A4</option>
+          <option value="58mm">Sim — Térmica 58 mm</option>
+        </select>
+        <small class="field-note">Registre a resposta do cliente. Após preparar o resumo no WhatsApp, abriremos a aba 5 com acesso ao PDF escolhido. Nenhum PDF é enviado automaticamente.</small>
+      </div>
+
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
         <label class="checkbox-row"><input type="checkbox" id="chkAparelhoTestado" required><span>Aparelho do cliente testado e funcionando plenamente.</span></label>
@@ -727,6 +740,10 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 5: HISTÓRICO -->
     <section class="card hidden" id="blocoHistorico" role="tabpanel" aria-labelledby="btnModoHistorico" tabindex="0">
       <h2>5. Histórico e Encerramento</h2>
+      <div id="resumoEncerramentoPDF" class="aviso-warn hidden" role="status" tabindex="-1">
+        <p id="textoEncerramentoPDF"></p>
+        <button type="button" id="btnPDFEncerramento" class="btn-primary">Preparar PDF</button>
+      </div>
       <div class="historico-toolbar">
         <input type="search" id="buscaHistorico" class="busca-historico"
                placeholder="Buscar cliente, OS, aparelho..."
@@ -768,7 +785,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=50" defer></script>
+<script src="./script.js?v=51" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
