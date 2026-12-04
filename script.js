@@ -191,7 +191,7 @@ function atualizarVisibilidadeAgendamentoColeta() {
   const comodatoSolicitado = radioValor("comodato").startsWith("Sim");
   document.getElementById("areaAgendamentoColeta").classList.toggle("hidden", modoAtual !== "tecnico" || (!coleta && !comodatoSolicitado));
   document.getElementById("informacoesAgendamentoColeta").classList.toggle("hidden", !coleta);
-  document.getElementById("areaBotaoPropostaAgendamento").classList.toggle("hidden", modoAtual !== "tecnico" || !coleta);
+  document.getElementById("areaBotaoPropostaAgendamento").classList.toggle("hidden", modoAtual !== "tecnico" || (!coleta && !comodatoSolicitado));
 }
 
 function pendenciasComodatoTecnico() {
@@ -345,6 +345,12 @@ function statusAtualDaColeta() {
   return radioValor("confirmacaoAgendamento") === "Não" ? "Agendamento Pendente" : "Pré-Check-in Recebido";
 }
 function atualizarConfirmacaoCliente() {
+  const doCliente = document.getElementById("origemDataColeta").value === "Cliente";
+  document.getElementById("rotuloRespostaNovaData").textContent = doCliente ? "A assistência aceitou a nova data proposta pelo cliente? *" : "O cliente aceitou a nova data proposta pela assistência? *";
+  document.getElementById("textoAceiteNovaData").textContent = doCliente ? "Aceito pela assistência" : "Aceito pelo cliente";
+  document.getElementById("textoRecusaNovaData").textContent = doCliente ? "Recusado pela assistência" : "Recusado pelo cliente";
+  document.getElementById("textoAguardandoNovaData").textContent = doCliente ? "Aguardando resposta da assistência" : "Aguardando resposta do cliente";
+  document.getElementById("resumoStatusColeta").textContent = resumoAgendamentoColeta().replace(/\*/g, "");
   const campo = document.getElementById("campoConfirmacaoCliente");
   const prop = document.getElementById("servicoEntrega").value === "Sim" && radioValor("confirmacaoAgendamento") === "Não";
   campo.classList.toggle("hidden", !prop);
@@ -396,39 +402,48 @@ function resumoDisponibilidadeComodato() {
 }
 
 function resumoAgendamentoColeta() {
-  const confirmacao = radioValor("confirmacaoAgendamento");
-  const preferida = document.getElementById("dataHoraRetirada").value.trim();
-  const alternativa = document.getElementById("dataHoraColetaTecnico").value.trim();
-  const clienteConfirmou = radioValor("clienteConfirmouAgendamento");
-  if (confirmacao === "Sim") {
-    return `Horário solicitado confirmado: *${formatarDataHoraLocal(preferida) || "a combinar"}*.`;
-  }
-  if (confirmacao === "Não" && alternativa && clienteConfirmou === "Sim") {
-    return `Novo horário confirmado com o cliente: *${formatarDataHoraLocal(alternativa)}*.`;
-  }
-  if (confirmacao === "Não" && alternativa && document.getElementById("origemDataColeta").value === "Cliente") {
-    return `Registramos a data sugerida por você: *${formatarDataHoraLocal(alternativa)}*. O agendamento ainda depende de confirmação.`;
-  }
-  if (confirmacao === "Não" && alternativa) {
-    return `${clienteConfirmou === "Propor" ? "Nova data informada pelo cliente para análise da assistência." : "Não foi possível atender no horário solicitado."} Nova opção proposta: *${formatarDataHoraLocal(alternativa)}*. Aguardamos sua confirmação.`;
-  }
-  if (confirmacao === "Não") return "Não foi possível atender no horário solicitado. A assistência enviará uma nova opção de data e horário.";
-  return `Horário solicitado: *${formatarDataHoraLocal(preferida) || "a combinar"}*. A confirmação da agenda está pendente.`;
+  const conf = radioValor("confirmacaoAgendamento"), preferida = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "a combinar";
+  let texto = `Proposta inicial do cliente: *${preferida}*.\nResposta da assistência: *${conf === "Sim" ? "Aceita" : conf === "Não" ? "Recusada" : "Aguardando análise"}*.`;
+  if (conf === "Sim") return texto + "\nHorário solicitado confirmado entre cliente e assistência.";
+  const nova = document.getElementById("dataHoraColetaTecnico").value.trim();
+  if (conf !== "Não" || !nova) return texto + "\nAgendamento pendente: a assistência ainda precisa combinar o horário.";
+  const origem = document.getElementById("origemDataColeta").value, resposta = radioValor("clienteConfirmouAgendamento"), destinatario = origem === "Cliente" ? "assistência" : "cliente";
+  texto += `\nNova proposta ${origem === "Cliente" ? "do cliente" : "da assistência"}: *${formatarDataHoraLocal(nova)}*.\nResposta ${destinatario === "cliente" ? "do cliente" : "da assistência"}: *${resposta === "Sim" ? "Aceita" : resposta === "Não" || resposta === "Propor" ? "Recusada" : "Aguardando resposta"}*.`;
+  if (resposta === "Sim") texto += "\nNovo horário confirmado entre cliente e assistência.";
+  else if (["Não", "Propor"].includes(resposta)) texto += resposta === "Propor" ? "\nProposta recusada; registre a nova data sugerida pelo cliente antes de confirmar." : "\nProposta recusada; precisamos combinar outra data. Agendamento não confirmado.";
+  else if (origem === "Cliente") texto += "\nRegistramos a data sugerida por você; ela não está confirmada enquanto não houver aceite da assistência.";
+  else texto += "\nAgendamento não confirmado. Aguardamos sua resposta à proposta da assistência.";
+  return texto;
 }
-
 async function enviarConfirmacaoColeta() {
-  if (document.getElementById("servicoEntrega").value !== "Sim") {
-    await mostrarAlerta("Este envio é exclusivo para agendamentos de coleta.", "Coleta não selecionada");
-    return;
-  }
+  if (enviando) return false;
+  const coleta = document.getElementById("servicoEntrega").value === "Sim";
+  if (!coleta && !radioValor("comodato").startsWith("Sim")) { await mostrarAlerta("Selecione coleta ou solicitação de comodato na aba 1.", "Agendamento e comodato"); return false; }
   const wpp = getWhatsappCliente();
-  if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente.", "Sem WhatsApp"); return; }
-  const statusColeta = statusAtualDaColeta();
-  if (["Pré-Check-in Recebido", "Agendamento Pendente", "Em Diagnóstico", "Agendamento"].includes(statusOSAtual)) atualizarStatusOS(statusColeta);
-  const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização da coleta do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(statusColeta)}\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n\nEquipe F5TEC`;
-  abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
+  if (!wpp) { await mostrarAlerta("Telefone do cliente inválido ou ausente.", "Sem WhatsApp"); return false; }
+  if (temComodatoDisponibilizado()) {
+    const pendencias = pendenciasComodatoTecnico();
+    if (pendencias.length) { await mostrarPendenciasDiagnostico(pendencias); return false; }
+  }
+  return executarEnvioWhatsApp(async waWin => {
+    const statusColeta = coleta ? statusAtualDaColeta() : statusOSAtual;
+    const status = coleta && ["Pré-Check-in Recebido", "Agendamento Pendente", "Em Diagnóstico", "Agendamento"].includes(statusOSAtual) ? statusColeta : statusOSAtual;
+    await salvarOS(status);
+    const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização ${coleta ? "da coleta e do comodato" : "do comodato"} do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(status)}${coleta ? `\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}` : ""}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}${temComodatoDisponibilizado() ? "\nFotos do aparelho em comodato nos links ao final (frente, verso e IMEI, quando anexado)." : ""}${coleta ? "\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real." : ""}\n\nEquipe F5TEC`;
+    const enviado = await enviarMensagemComFotos(wpp, formatarMensagemWhatsApp(msg), obterFotosComodatoEntrada(), waWin);
+    if (enviado) salvarRascunho();
+    return enviado;
+  });
 }
 
+function resumoRespostaEntrega() {
+  const origem = document.getElementById("origemAgendamentoEntrega").value;
+  const resposta = document.getElementById("respostaAgendamentoEntrega").value;
+  return `Proposta ${origem === "Cliente" ? "do cliente" : "da assistência"}. Resposta ${origem === "Cliente" ? "da assistência" : "do cliente"}: *${resposta === "Sim" ? "Aceita — horário confirmado" : resposta === "Não" ? "Recusada — combinar outra data" : "Aguardando resposta — não confirmado"}*.`;
+}
+function atualizarRotuloRespostaEntrega() {
+  document.getElementById("rotuloRespostaEntrega").textContent = document.getElementById("origemAgendamentoEntrega").value === "Cliente" ? "Resposta da assistência à proposta do cliente" : "Resposta do cliente à proposta da assistência";
+}
 function rotuloModalidadeEntrega(tipo) { return String(tipo || "").replace(/tele-busca/gi, "Tele-Busca"); }
 
 async function enviarConfirmacaoAgendamento() {
@@ -438,14 +453,18 @@ async function enviarConfirmacaoAgendamento() {
   if (!dataHora) { notificarCheckout("Selecione a data/horário do agendamento no calendário.", "Data pendente"); return; }
   const wpp = getWhatsappCliente();
   if (!wpp) { notificarCheckout("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
-  atualizarStatusOS(tipo === "Tele-busca e Entrega" ? "Agendamento de Entrega" : "Check-out Concluído");
+  if (document.getElementById("respostaAgendamentoEntrega").value === "Sim") atualizarStatusOS(tipo === "Tele-busca e Entrega" ? "Agendamento de Entrega" : "Check-out Concluído");
+  else if (statusOSAtual === "Agendamento de Entrega") atualizarStatusOS("Check-out Concluído");
   const dataFmt = formatarDataHoraLocal(dataHora);
-  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nPassando para confirmar o agendamento de entrega do seu *${modeloAparelho()}*.\n\n`;
-  msg += `${secaoStatusAtendimento()}\n\n*Modalidade:* ${rotuloModalidadeEntrega(tipo)}\n*Data e horário:* ${dataFmt}\n`;
+  let msg = `Oi, ${primeiroNomeCliente()}! Tudo bem? 👋\n\nAtualização do agendamento de entrega do seu *${modeloAparelho()}*.\n\n`;
+  msg += `${secaoStatusAtendimento()}\n\n*Modalidade:* ${rotuloModalidadeEntrega(tipo)}\n*Data e horário:* ${dataFmt}\n${resumoRespostaEntrega()}\n`;
   if (tipo === "Tele-busca e Entrega") msg += `Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}\n`;
   if (temComodatoDisponibilizado()) msg += "\n*DEVOLUÇÃO DO COMODATO:* O aparelho reserva está com você. Devolva-o à assistência no momento de receber seu aparelho reparado.\n";
   if (tipo === "Tele-busca e Entrega") msg += "\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real.\n";
-  msg += `\nPode confirmar para a gente? Responda *SIM* se estiver tudo certo.\n\n_Equipe F5TEC_`;
+  if (document.getElementById("respostaAgendamentoEntrega").value === "Aguardando") msg += document.getElementById("origemAgendamentoEntrega").value === "Cliente" ? "\nA assistência ainda precisa confirmar sua proposta." : "\nPode confirmar para a gente? Responda *SIM* se estiver tudo certo.";
+  msg += "\n\n_Equipe F5TEC_";
+  await salvarOS(statusOSAtual);
+  salvarRascunho();
   abrirWhatsApp(`https://wa.me/${wpp}?text=${encodeURIComponent(formatarMensagemWhatsApp(msg))}`);
 }
 
@@ -466,14 +485,22 @@ function rotuloAcaoOrcamento() {
   if (resposta === "Cancelamento") return "Enviar cancelamento e liberar devolução";
   return "Enviar orçamento final ao cliente";
 }
+function statusTecnicoAtualizado() {
+  return isBancadaLiberada() && (!radioValor("comodato").startsWith("Sim") || ["Sim", "Não"].includes(radioValor("disponibilidadeComodato")));
+}
 function orcamentoProntoParaEnvio() {
   const d = obterDadosPagamento();
   const distancia = document.getElementById("inputDistancia");
   const distanciaValida = !document.getElementById("chkTaxaDeslocamento").checked || (Number(distancia.value) > 0 && distancia.checkValidity());
-  return Boolean(distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
+  return Boolean(statusTecnicoAtualizado() && document.getElementById("statusReparo").value && distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
     (d.forma !== "Cartão de Crédito" || d.taxaValida));
 }
 async function processarOrcamentoCliente(waWin) {
+  if (!statusTecnicoAtualizado() || !document.getElementById("statusReparo").value) {
+    if (waWin && !waWin.closed) waWin.close();
+    await mostrarAlerta("Atualize o aceite do agendamento e a disponibilidade do comodato na aba 2 e selecione a resposta do cliente ao orçamento na aba 3 antes de enviar/liberar a manutenção.", "Status pendente");
+    return false;
+  }
   if (financeiroAprovado) { alternarModo("checkout", true); return true; }
   const resposta = radioValor("statusReparo"), cancelado = resposta === "Cancelamento", aprovado = resposta === "Aprovado";
   if (aprovado) {
@@ -768,11 +795,22 @@ criarGrupoOpcoes("listaHardware", itensHardware, ["OK","Defeito","Não Testado"]
 criarGrupoOpcoes("listaHardwareSaida", itensHardware, ["OK","Defeito","Não Testado"], "out_");
 atualizarPrioridadesChecklist();
 
+function atualizarAcessoriosSaida() {
+  const sim = document.getElementById("possuiAcessorios").value === "Sim";
+  document.getElementById("campoAcessoriosSaida").classList.toggle("hidden", !sim);
+  document.getElementById("situacaoAcessoriosSaida").required = sim && laudoSaidaEnviado;
+  document.getElementById("observacaoAcessoriosSaida").required = sim && laudoSaidaEnviado && document.getElementById("situacaoAcessoriosSaida").value === "Entrega parcial — ver observação";
+}
+function secaoAcessoriosSaida() {
+  if (document.getElementById("possuiAcessorios").value !== "Sim") return "";
+  return `*ENTREGA DOS ACESSÓRIOS*\n- Acessórios: ${document.getElementById("acessorios").value.trim()}\n- Situação: ${document.getElementById("situacaoAcessoriosSaida").value || "Ainda não informada"}${document.getElementById("observacaoAcessoriosSaida").value.trim() ? `\n- Observação: ${document.getElementById("observacaoAcessoriosSaida").value.trim()}` : ""}`;
+}
 function atualizarCampoAcessorios() {
   const sim = document.getElementById("possuiAcessorios").value === "Sim";
   document.getElementById("campoListaAcessorios").classList.toggle("hidden", !sim);
   document.getElementById("acessorios").required = sim;
-  if (!sim) document.getElementById("acessorios").value = "";
+  if (!sim) ["acessorios", "situacaoAcessorios", "observacaoAcessorios", "situacaoAcessoriosSaida", "observacaoAcessoriosSaida"].forEach(id => document.getElementById(id).value = "");
+  atualizarAcessoriosSaida();
 }
 function atualizarCamposEntrega() {
   const sim = document.getElementById("servicoEntrega").value === "Sim";
@@ -793,7 +831,7 @@ function atualizarDiaSemanaCalendario(chave) {
   const cfg = cfgCalendario(chave), campo = document.getElementById(cfg.input); if (!campo) return;
   const diaSemana = obterDiaSemanaLocal(campo.value), valor = document.getElementById(cfg.valor), confirmacao = document.getElementById(cfg.confirmacao);
   if (valor) valor.textContent = campo.value ? formatarDataHoraLocal(campo.value) : "Selecione data e horário";
-  if (confirmacao) { confirmacao.textContent = diaSemana ? "Data e horário confirmados." : ""; confirmacao.classList.toggle("hidden", !diaSemana); }
+  if (confirmacao) { confirmacao.textContent = diaSemana ? "Data e horário registrados. O aceite da proposta é informado separadamente." : ""; confirmacao.classList.toggle("hidden", !diaSemana); }
 }
 function normalizarDataCalendario(valor) { const texto = String(valor || "").trim(); return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(texto) ? texto : ""; }
 const atualizarDiaSemanaRetirada = () => atualizarDiaSemanaCalendario("retirada");
@@ -867,7 +905,7 @@ function confirmarDataHoraCalendario() {
   const valor = `${dataRascunhoCalendario}T${horario}`, minimo = document.getElementById(cfg.input).min;
   if (minimo && valor < minimo) { atualizarConfirmacaoCalendario(); document.getElementById("horarioRetiradaRascunho").focus(); return; }
   if (calendarioAtual === "coleta") {
-    document.getElementById("origemDataColeta").value = radioValor("clienteConfirmouAgendamento") === "Propor" ? "Cliente" : "Assistência";
+    if (radioValor("clienteConfirmouAgendamento") === "Propor") document.getElementById("origemDataColeta").value = "Cliente";
     document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]').checked = true;
   }
   const campo = document.getElementById(cfg.input); campo.value = valor;
@@ -969,7 +1007,7 @@ function atualizarVisibilidadeEnviarLaudo() {
 function atualizarVisibilidadeChecklistFinalizacao() {
   const bloco = document.getElementById("campoChecklistFinalizacao"); if (!bloco) return;
   const tipo = document.getElementById("tipoEntregaFinal").value, tipoOk = tipo === "Retirada na loja" || tipo === "Tele-busca e Entrega";
-  const agendado = Boolean(document.getElementById("dataHoraAgendamento").value), completo = checklistSaidaCompleto(), valido = laudoSaidaEnviado && completo && tipoOk && agendado;
+  const agendado = Boolean(document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim", completo = checklistSaidaCompleto(), valido = laudoSaidaEnviado && completo && tipoOk && agendado;
   bloco.classList.toggle("hidden", !valido);
   const chkAp = document.getElementById("chkAparelhoTestado"), chkPg = document.getElementById("chkPagamentoRecebido"), chkCom = document.getElementById("chkComodatoRecolhido");
   if (chkAp) chkAp.required = valido; if (chkPg) chkPg.required = valido;
@@ -1050,7 +1088,6 @@ function obterPendenciasDiagnostico() {
     const novaData = radioValor("confirmacaoAgendamento") === "Não";
     pendencias.push({ texto: novaData ? "Confirme a nova data de coleta e a resposta do cliente (aba 2)." : "Confirme o agendamento de coleta (aba 2).", modo: "tecnico", seletor: novaData ? (document.getElementById("dataHoraColetaTecnico").value ? 'input[name="clienteConfirmouAgendamento"]' : '#abrirCalendarioColetaTecnico') : 'input[name="confirmacaoAgendamento"]' });
   }
-  pendencias.push(...pendenciasComodatoTecnico());
   [["fotoEntrada1", "frente"], ["fotoEntrada2", "verso"]].forEach(([id, nome]) => {
     if (!document.getElementById(id).files.length && !obterFotoSalva("checkin", id)) pendencias.push({ texto: `Aparelho do cliente: anexe a foto de ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
   });
@@ -1091,9 +1128,10 @@ function atualizarEstadoEnvio() {
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
     const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = pend.length === 0 && (financeiroAprovado || orcamentoProntoParaEnvio());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = pronto ? rotuloAcaoOrcamento() : "Verificar dados do orçamento"; return pronto;
+    txt.textContent = !statusTecnicoAtualizado() ? "Atualize o agendamento / comodato na aba 2" : !document.getElementById("statusReparo").value ? "Selecione a resposta do cliente ao orçamento" : pronto ? rotuloAcaoOrcamento() : "Verificar dados do orçamento"; return pronto;
   }
   if (modoAtual === "checkout") {
+    atualizarAcessoriosSaida();
     atualizarServicosAutomaticos();
     atualizarAvisoDefeitosPorEscolha();
     atualizarAreaComodatoDevolucao();
@@ -1107,9 +1145,9 @@ function atualizarEstadoEnvio() {
       return pronto;
     }
     const chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkPg = document.getElementById("chkPagamentoRecebido")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = temComodatoDisponibilizado(), chkComOk = !precisaComodato || chkCom?.checked;
-    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = checklistSaidaCompleto() && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
+    const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = (document.getElementById("possuiAcessorios").value !== "Sim" || (Boolean(document.getElementById("situacaoAcessoriosSaida").value) && (document.getElementById("situacaoAcessoriosSaida").value !== "Entrega parcial — ver observação" || Boolean(document.getElementById("observacaoAcessoriosSaida").value.trim())))) && Boolean(document.getElementById("tipoEntregaFinal").value && document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim" && checklistSaidaCompleto() && chkAp && chkPg && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = pronto ? "Finalizar OS e enviar resumo final" : "Verificar Checklist de Saída"; return pronto;
+    txt.textContent = document.getElementById("respostaAgendamentoEntrega").value !== "Sim" ? "Registre o aceite da entrega / retirada" : pronto ? "Finalizar OS e enviar resumo final" : "Verificar Checklist de Saída e acessórios"; return pronto;
   }
   if (modoAtual === "historico") { btn.classList.add("awaiting-completion"); btn.disabled = true; btn.setAttribute("aria-disabled", "true"); txt.textContent = "Histórico de Ordens"; return false; }
   return false;
@@ -1118,6 +1156,16 @@ function atualizarEstadoEnvio() {
 const formularioOS = document.getElementById("formOS");
 if (formularioOS) {
   const aoEditarFormulario = event => {
+    if (["dataHoraColetaTecnico", "origemDataColeta"].includes(event.target.id)) {
+      document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]').checked = true;
+      atualizarConfirmacaoCliente();
+    }
+    if (["dataHoraRetirada", "servicoEntrega"].includes(event.target.id) && document.getElementById("servicoEntrega").value === "Sim") {
+      document.querySelectorAll('input[name="confirmacaoAgendamento"],input[name="clienteConfirmouAgendamento"]').forEach(e => e.checked = false);
+      atualizarCamposAgendamento();
+    }
+    if (["dataHoraAgendamento", "origemAgendamentoEntrega", "tipoEntregaFinal"].includes(event.target.id)) document.getElementById("respostaAgendamentoEntrega").value = "Aguardando";
+    if (["dataHoraAgendamento", "origemAgendamentoEntrega", "tipoEntregaFinal", "respostaAgendamentoEntrega"].includes(event.target.id) && document.getElementById("respostaAgendamentoEntrega").value !== "Sim" && statusOSAtual === "Agendamento de Entrega") atualizarStatusOS("Check-out Concluído");
     if (event.target.id === "servicosRealizados") servicosManuais = true;
     if (event.target.name?.startsWith("hw_")) atualizarPrioridadesChecklist();
     if (event.target.name?.startsWith("out_")) saidaPorEscolha.delete(event.target.name);
@@ -1132,6 +1180,7 @@ if (formularioOS) {
         if (os?.checkout) { os.checkout.laudoSaidaEnviado = false; setHistorico(h); }
       }
     }
+    atualizarRotuloRespostaEntrega();
     atualizarAndamentoTecnico();
     clearTimeout(debounceEnvioId);
     if (event.type === "change") atualizarEstadoEnvio();
@@ -1311,12 +1360,14 @@ function alternarModo(modo, senhaOk) {
   }
   if (modo === "checkout") prepararCheckoutPorEscolha();
   if (modo === "historico") renderizarHistorico();
+  atualizarRotuloRespostaEntrega();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
   if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
-  if (modo === "os") {
-    const painel = document.getElementById("blocoOS");
+  if (["os", "checkout"].includes(modo)) {
+    const painel = document.getElementById(modo === "checkout" ? "blocoCheckout" : "blocoOS");
     painel.focus({ preventScroll: true });
-    painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (modo === "checkout") window.scrollTo({ top: 0, behavior: "instant" });
+    else painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   // As demais abas mantêm ativação manual; Orçamento posiciona o início da edição.
 }
@@ -1361,6 +1412,13 @@ function arquivoDeFotoSalva(dataUrl, inputId) {
   for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
   return new File([bytes], `${inputId}.jpg`, { type: partes[1] });
 }
+function obterFotosComodatoEntrada() {
+  if (!temComodatoDisponibilizado()) return [];
+  return fotosComodatoEntradaIds.map(id => {
+    const atual = document.getElementById(id)?.files?.[0];
+    return atual ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual : arquivoDeFotoSalva(obterFotoSalva("checkin", id), id);
+  }).filter(Boolean);
+}
 function obterFotosEtapaAtual(etapa = modoAtual === "tecnico" ? "checkin" : "checkout", incluirComodato = true) {
   // Um anexo novo substitui apenas sua posição, não todas as fotos salvas.
   return idsFotosOS(etapa, incluirComodato).map(id => {
@@ -1388,7 +1446,8 @@ function gerarPayloadCompacto(modo) {
 }
 // C2 removes reserved/password slots and packs each triage answer as one option index.
 // No remote storage or third-party shortener: all triage data remains in the fragment.
-const LINK_CAMPOS_C2 = LINK_CAMPOS.filter(id => id && id !== "senha");
+const CAMPOS_ACESSORIOS_LINK = ["situacaoAcessorios", "observacaoAcessorios"];
+const LINK_CAMPOS_C2 = LINK_CAMPOS.filter(id => id && id !== "senha").concat(CAMPOS_ACESSORIOS_LINK);
 function gerarPayloadCompactoV2(modo) {
   const valores = LINK_CAMPOS_C2.map(id => (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " "));
   const triagem = itensTriagem.map(item => {
@@ -1422,7 +1481,7 @@ function parsearPayload(raw, modoUrl) {
   return { dados: JSON.parse(raw), modo: modoUrl || "" };
 }
 function gerarLinkCheckin(modo) {
-  const alternativas = [gerarPayloadCompacto(modo), gerarPayloadCompactoV2(modo)].map(comprimirPayload);
+  const alternativas = (CAMPOS_ACESSORIOS_LINK.some(id => document.getElementById(id).value) ? [gerarPayloadCompactoV2(modo)] : [gerarPayloadCompacto(modo), gerarPayloadCompactoV2(modo)]).map(comprimirPayload);
   alternativas.sort((a, b) => a.length - b.length);
   return `${URL_BASE_OFICIAL}#d=${alternativas[0]}`;
 }
@@ -1436,12 +1495,13 @@ function carregarDadosDaURL() {
   try {
     const { dados, modo } = parsearPayload(descomprimirPayload(d), m);
     if (!dados || typeof dados !== "object" || Array.isArray(dados)) throw new Error("Objeto esperado.");
-    for (const id of LINK_CAMPOS.filter(Boolean)) {
+    for (const id of LINK_CAMPOS_C2) {
       if (dados[id] != null && (typeof dados[id] !== "string" || dados[id].length > 20000)) throw new Error("Campo de link inválido.");
     }
     if (dados.triagem != null && (typeof dados.triagem !== "object" || Array.isArray(dados.triagem) || !Object.values(dados.triagem).every(v => typeof v === "string"))) throw new Error("Triagem inválida.");
     ["cliente","cpf","telefone","telefoneAdicional","marca","modelo","cor","tipo","defeito","observacao","enderecoEntrega","pontoReferencia","dataHoraRetirada"].forEach(id => { if (dados[id] != null) { const el = document.getElementById(id); if (!el) return; el.value = id === "cpf" ? mascaraCPF(dados[id]) : id === "telefone" || id === "telefoneAdicional" ? mascaraTelefone(dados[id]) : dados[id]; } });
     if (dados.possuiAcessorios) { document.getElementById("possuiAcessorios").value = dados.possuiAcessorios; atualizarCampoAcessorios(); if (dados.acessorios) document.getElementById("acessorios").value = dados.acessorios; }
+    CAMPOS_ACESSORIOS_LINK.forEach(id => { if (dados[id] && dados.possuiAcessorios === "Sim") document.getElementById(id).value = dados[id]; });
     if (dados.servicoEntrega) { document.getElementById("servicoEntrega").value = dados.servicoEntrega; atualizarCamposEntrega(); }
     if (dados.triagem) itensTriagem.forEach(item => { const v = dados.triagem[item.id]; if (!v || v === "Não informado") return; const inp = document.querySelector(`input[name="${item.id}"][value="${CSS.escape(v)}"]`); if (inp) inp.checked = true; });
     // Um link externo nunca concede acesso nem prova identidade.
@@ -1724,7 +1784,7 @@ function coletarDadosOS() {
   const d = obterDadosPagamento(), diag = gerarRelatorioDiagnostico("hw_"), diagOut = gerarRelatorioDiagnostico("out_");
   return {
     cliente: { nome: document.getElementById("cliente").value.trim(), cpf: document.getElementById("cpf").value.trim(), telefone: document.getElementById("telefone").value.trim(), telefoneAdicional: document.getElementById("telefoneAdicional").value.trim() },
-    aparelho: { marca: document.getElementById("marca").value.trim(), modelo: document.getElementById("modelo").value.trim(), cor: document.getElementById("cor").value.trim(), tipo: document.getElementById("tipo").value, defeito: document.getElementById("defeito").value.trim(), observacao: document.getElementById("observacao").value.trim(), possuiAcessorios: document.getElementById("possuiAcessorios").value, acessorios: document.getElementById("acessorios").value.trim() },
+    aparelho: { marca: document.getElementById("marca").value.trim(), modelo: document.getElementById("modelo").value.trim(), cor: document.getElementById("cor").value.trim(), tipo: document.getElementById("tipo").value, defeito: document.getElementById("defeito").value.trim(), observacao: document.getElementById("observacao").value.trim(), possuiAcessorios: document.getElementById("possuiAcessorios").value, acessorios: document.getElementById("acessorios").value.trim(), situacaoAcessorios: document.getElementById("situacaoAcessorios").value, observacaoAcessorios: document.getElementById("observacaoAcessorios").value.trim() },
     entrega: { servico: document.getElementById("servicoEntrega").value, endereco: document.getElementById("enderecoEntrega").value.trim(), referencia: document.getElementById("pontoReferencia").value.trim(), dataHora: document.getElementById("dataHoraRetirada").value.trim(), agendamentoConfirmado: radioValor("confirmacaoAgendamento"), dataHoraColetaTecnico: document.getElementById("dataHoraColetaTecnico").value.trim(), origemNovaData: document.getElementById("origemDataColeta").value, clienteConfirmouAgendamento: radioValor("clienteConfirmouAgendamento") },
     triagem: itensTriagem.reduce((a, i) => { a[i.id] = radioValor(i.id); return a; }, {}),
     preOrcamento: { prioridades: coletarPrioridadesChecklist(), registrosCancelados: registrosCancelados.map(r => ({ ...r })), escolhasCliente: coletarEscolhasCliente(), observacao: document.getElementById("preOrcamentoObs")?.value?.trim() || "", enviado: preOrcamentoEnviado, registrosOriginais: (registrosCancelados.length ? registrosCancelados : registrosOS).map(r => ({ ...r })) },
@@ -1733,7 +1793,7 @@ function coletarDadosOS() {
     diagnostico: { statusReparo: radioValor("statusReparo"), defeitos: diag.defeitos, naoTestados: diag.naoTestados, ok: diag.ok.length, solucaoRecomendada: obterSolucaoRecomendada() },
     diagnosticoSaida: { defeitos: diagOut.defeitos, naoTestados: diagOut.naoTestados, ok: diagOut.ok.length },
     comodato: { solicitado: radioValor("comodato").startsWith("Sim"), disponibilidade: radioValor("disponibilidadeComodato"), disponivel: radioValor("disponibilidadeComodato") === "Sim", marca: document.getElementById("comodatoMarca").value.trim(), modelo: document.getElementById("comodatoModelo").value.trim(), cor: document.getElementById("comodatoCor").value.trim(), observacao: document.getElementById("comodatoObservacao").value.trim(), recolhido: document.getElementById("chkComodatoRecolhido").checked, devolucao: { estado: radioValor("comodatoEstadoDevolucao"), observacao: document.getElementById("comodatoObsDevolucao")?.value.trim() || "" } },
-    checkout: { preferenciaPDF: document.getElementById("preferenciaPDF").value, servicosAutomaticos: !servicosManuais && document.getElementById("servicosRealizados").value === ultimoServicoAutomatico, saidaPorEscolha: [...saidaPorEscolha], tipoEntregaFinal: document.getElementById("tipoEntregaFinal").value, enderecoEntregaFinal: document.getElementById("enderecoEntregaFinal").value.trim(), dataHoraAgendamento: document.getElementById("dataHoraAgendamento").value.trim(), servicosRealizados: document.getElementById("servicosRealizados").value.trim(), aparelhoTestado: document.getElementById("chkAparelhoTestado").checked, pagamentoRecebido: document.getElementById("chkPagamentoRecebido").checked, financeiroAprovado, laudoSaidaEnviado },
+    checkout: { situacaoAcessoriosSaida: document.getElementById("situacaoAcessoriosSaida").value, observacaoAcessoriosSaida: document.getElementById("observacaoAcessoriosSaida").value.trim(), origemAgendamentoEntrega: document.getElementById("origemAgendamentoEntrega").value, respostaAgendamentoEntrega: document.getElementById("respostaAgendamentoEntrega").value, preferenciaPDF: document.getElementById("preferenciaPDF").value, servicosAutomaticos: !servicosManuais && document.getElementById("servicosRealizados").value === ultimoServicoAutomatico, saidaPorEscolha: [...saidaPorEscolha], tipoEntregaFinal: document.getElementById("tipoEntregaFinal").value, enderecoEntregaFinal: document.getElementById("enderecoEntregaFinal").value.trim(), dataHoraAgendamento: document.getElementById("dataHoraAgendamento").value.trim(), servicosRealizados: document.getElementById("servicosRealizados").value.trim(), aparelhoTestado: document.getElementById("chkAparelhoTestado").checked, pagamentoRecebido: document.getElementById("chkPagamentoRecebido").checked, financeiroAprovado, laudoSaidaEnviado },
     registros: registrosOS.map(r => ({ ...r })),
     pagamento: { forma: d.forma, parcelas: d.parcelas, taxa: d.taxa, acrescimo: d.acrescimo, total: d.totalFinal, precisaTroco: d.precisaTroco, valorTroco: d.valorTroco },
     fotos: { checkin: [], checkout: [] }
@@ -1858,14 +1918,14 @@ function rotuloStatusOS(status) { return STATUS_OS.find(item => item.key === sta
 function secaoStatusAtendimento(status = statusOSAtual) { return `*STATUS DO ATENDIMENTO: ${rotuloStatusOS(status)}*`; }
 function secaoAparelho() {
   const acc = document.getElementById("possuiAcessorios").value, accessories = acc === "Sim" && document.getElementById("acessorios").value ? " - " + document.getElementById("acessorios").value : "", observation = document.getElementById("observacao").value;
-  return `*2. APARELHO* 📱\n- Modelo: *${document.getElementById("marca").value} ${document.getElementById("modelo").value} (${document.getElementById("cor").value})*\n- Tipo: *${document.getElementById("tipo").value}*\n- Acessórios: *${acc}*${accessories}\n- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}`;
+  return `*2. APARELHO* 📱\n- Modelo: *${document.getElementById("marca").value} ${document.getElementById("modelo").value} (${document.getElementById("cor").value})*\n- Tipo: *${document.getElementById("tipo").value}*\n- Acessórios: *${acc}*${accessories}\n${acc === "Sim" ? `- Situação dos acessórios: ${document.getElementById("situacaoAcessorios").value || "Ainda não informada"}${document.getElementById("observacaoAcessorios").value.trim() ? ` — ${document.getElementById("observacaoAcessorios").value.trim()}` : ""}\n` : ""}- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}`;
 }
 function secaoTriagem() { return "*3. CHECKLIST DE CHECK-IN* 📝\n" + itensTriagem.map(i => `- ${i.label} *${radioValor(i.id)}*`).join("\n"); }
 function secaoColetaCliente() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
   const linhas = ["*4. AGENDAMENTO DE COLETA* 📍", `- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntrega").value)}`];
   const referencia = document.getElementById("pontoReferencia").value.trim(), dataHora = formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim());
-  if (referencia) linhas.push(`- Referência: *${referencia}*`); linhas.push(`- Preferência de coleta do aparelho: *${dataHora || "—"}*`); return linhas.join("\n");
+  if (referencia) linhas.push(`- Referência: *${referencia}*`); linhas.push(`- Proposta de coleta do cliente (aguardando aceite da assistência): *${dataHora || "—"}*`); return linhas.join("\n");
 }
 function atualizarPrioridadesChecklist() {
   itensHardware.forEach((_, i) => {
@@ -1954,11 +2014,7 @@ function secaoLaudoCompleto(prefixo, tipo, numeroOS, variante = "pre", opcoes = 
 }
 function secaoAgendamento() {
   if (document.getElementById("servicoEntrega").value !== "Sim") return "";
-  const conf = radioValor("confirmacaoAgendamento"), novo = document.getElementById("dataHoraColetaTecnico").value.trim();
-  let r = "*AGENDAMENTO DE COLETA*\n"; r += `- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntrega").value)}\n`;
-  if (document.getElementById("pontoReferencia").value) r += `- Referência: *${document.getElementById("pontoReferencia").value}*\n`;
-  r += `- Preferência informada: *${formatarDataHoraLocal(document.getElementById("dataHoraRetirada").value.trim()) || "—"}*\n- Confirmação: *${conf}*`;
-  if (conf === "Não" && novo) { r += `\n\n*NOVA DATA PROPOSTA PELA ASSISTÊNCIA:* *${formatarDataHoraLocal(novo)}*`; r += `\nConfirmação do cliente: *${radioValor("clienteConfirmouAgendamento")}*`; } return r;
+  return `*AGENDAMENTO DE COLETA*\n- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntrega").value)}${document.getElementById("pontoReferencia").value ? `\n- Referência: ${document.getElementById("pontoReferencia").value.trim()}` : ""}\n${resumoAgendamentoColeta()}`;
 }
 function secaoComodato(incluirFotosAnexadas = true) {
   if (!radioValor("comodato").startsWith("Sim")) return "";
@@ -2026,7 +2082,6 @@ function gerarMensagemTecnico(numeroOS, preOrcamentoOriginal = null) {
   } : {};
   const partes = [saudacaoTecnico(), secaoStatusAtendimento(), secaoCliente(), secaoAparelho()];
   const ag = secaoAgendamento(); if (ag) partes.push(ag);
-  const co = secaoComodato(!preOrcamentoOriginal); if (co) partes.push(co);
   partes.push(secaoLaudoCompleto("hw_", "diagnostico", numeroOS, "pre", opcoesLaudo));
   const termos = obterResumoTermos(); if (termos) partes.push(termos);
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
@@ -2112,9 +2167,10 @@ function gerarMensagemCheckout(numeroOS) {
     secaoLaudoCompleto("out_", "saida", numeroOS)
   ];
   const tipo = document.getElementById("tipoEntregaFinal").value;
-  if (tipo) { let e = `*AGENDAMENTO DE ENTREGA*\n- Modalidade: *${rotuloModalidadeEntrega(tipo)}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*`; partes.push(e); }
+  if (tipo) { let e = `*AGENDAMENTO DE ENTREGA*\n- Modalidade: *${rotuloModalidadeEntrega(tipo)}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*\n${resumoRespostaEntrega()}`; partes.push(e); }
   const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
   partes.push("*TERMOS COMPLETOS DE SERVIÇO E GARANTIA*\n\n" + obterTermosCompletos());
+  partes.push(secaoAcessoriosSaida());
   const pdf = document.getElementById("preferenciaPDF").value;
   if (!pdf) partes.push("*VERSÃO PARA IMPRESSÃO*\nVocê deseja uma cópia em PDF? Podemos preparar em A4 ou para impressora térmica de 58 mm. Informe o formato que prefere.");
   else if (["a4", "58mm"].includes(pdf)) partes.push(`*VERSÃO PARA IMPRESSÃO*\nFormato solicitado: *${pdf === "58mm" ? "Térmica 58 mm" : "A4"}*. A cópia em PDF será preparada pela assistência.`);
@@ -2126,7 +2182,7 @@ async function enviarDiagnosticoCliente(numeroDestino, waWin, reenvio = false) {
   const numero = await salvarOS(["Pré-Check-in Recebido", "Agendamento Pendente", "Recebido na Bancada", "Em Diagnóstico", "Agendamento", "Laudo Preliminar Concluído"].includes(statusAnterior) ? "Em Orçamento" : statusAnterior);
   const os = getHistorico().find(item => item.numero === numero);
   const original = reenvio ? { registrosOriginais: os.preOrcamento?.registrosOriginais || os.registros, solucaoRecomendada: obterSolucaoRecomendada() } : null;
-  const enviado = await enviarMensagemComFotos(numeroDestino, gerarMensagemTecnico(numero, original), obterFotosEtapaAtual("checkin"), waWin);
+  const enviado = await enviarMensagemComFotos(numeroDestino, gerarMensagemTecnico(numero, original), obterFotosEtapaAtual("checkin", false), waWin);
   if (!enviado) { await salvarOS(statusAnterior); return false; }
   marcarPreOrcamentoEnviado(numero); atualizarStatusReparo();
   return true;
@@ -2244,6 +2300,7 @@ async function gerarPDFA4(numero, dadosCustom) {
   secao("DADOS DO CLIENTE"); campo("Nome", cli.nome); campo("CPF", cli.cpf || "—"); campo("Endereço", ent.endereco || "Não informado"); campo("Telefone", cli.telefone); y += 3;
   secao("INFORMAÇÕES DO PRODUTO"); campo("Tipo", ap.tipo); campo("Marca", ap.marca); campo("Modelo", ap.modelo); campo("Cor", ap.cor); y += 3;
   secao("DIAGNÓSTICO E SERVIÇO"); campo("Reclamação", ap.defeito); const solucao = os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; campo("Itens arrumados", solucao); y += 3;
+  if (ap.possuiAcessorios === "Sim") { secao("ACESSÓRIOS"); campo("Itens", ap.acessorios); campo("Na entrada", [ap.situacaoAcessorios || "Não informado", ap.observacaoAcessorios].filter(Boolean).join(" — ")); campo("Na entrega", [os.checkout?.situacaoAcessoriosSaida || "Não informado", os.checkout?.observacaoAcessoriosSaida].filter(Boolean).join(" — ")); }
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) { secao("DEFEITOS MANTIDOS POR ESCOLHA DO CLIENTE"); campo("Sem reparo", naoReparados.join(", ")); }
   secao("VALORES"); const servicos = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço"), pecas = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Peça");
@@ -2280,6 +2337,7 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   txt("DADOS DO CLIENTE", 9, "bold"); txt(`Nome: ${cli.nome || "—"}`, 7); txt(`CPF: ${cli.cpf || "—"}`, 7); txt(`Tel: ${cli.telefone || "—"}`, 7); if (ent.endereco) txt(`End: ${ent.endereco}`, 7); linha();
   txt("INFORMAÇÕES DO PRODUTO", 9, "bold"); txt(`Marca: ${ap.marca || "—"}`, 7); txt(`Modelo: ${ap.modelo || "—"}`, 7); txt(`Cor: ${ap.cor || "—"}`, 7); linha();
   txt("DIAGNÓSTICO E SERVIÇO", 9, "bold"); txt(`Reclamação: ${ap.defeito || "—"}`, 7); const solucao = os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || "A definir"; txt(`Itens arrumados: ${solucao}`, 7); linha();
+  if (ap.possuiAcessorios === "Sim") { txt("ACESSÓRIOS", 9, "bold"); txt(ap.acessorios || "Não informado", 7); txt(`Na entrada: ${[ap.situacaoAcessorios || "Não informado", ap.observacaoAcessorios].filter(Boolean).join(" — ")}`, 7); txt(`Na entrega: ${[os.checkout?.situacaoAcessoriosSaida || "Não informado", os.checkout?.observacaoAcessoriosSaida].filter(Boolean).join(" — ")}`, 7); linha(); }
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) { txt("DEFEITOS MANTIDOS POR ESCOLHA DO CLIENTE", 8, "bold"); txt(naoReparados.join(", "), 7); linha(); }
   txt("VALORES", 9, "bold"); const servicos = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço"), pecas = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Peça");
@@ -2308,7 +2366,7 @@ async function executarEnvioWhatsApp(acao, reservar = true) {
   const areas = [document.getElementById("formOS"), document.querySelector(".mode-switch")].filter(Boolean);
   const estadosInert = areas.map(el => el.inert);
   areas.forEach(el => { el.inert = true; });
-  const botoes = [document.querySelector(".btn-submit"), document.getElementById("btnReenviarPreOrcamento"), document.getElementById("btnEnviarLaudoSaida")].filter(Boolean);
+  const botoes = [document.querySelector(".btn-submit"), document.getElementById("btnReenviarPreOrcamento"), document.getElementById("btnEnviarLaudoSaida"), document.getElementById("btnEnviarConfirmacaoColeta")].filter(Boolean);
   botoes.forEach(btn => { btn.disabled = true; btn.setAttribute("aria-busy", "true"); });
   document.getElementById("textoBotaoEnvio").textContent = "Preparando envio...";
   try { waWin = reservar ? reservarJanelaWhatsApp() : null; return await acao(waWin); }
@@ -2323,7 +2381,10 @@ async function executarEnvioWhatsApp(acao, reservar = true) {
     atualizarVisibilidadeReenvioPreOrcamento();
     areas.forEach((el, i) => { el.inert = estadosInert[i]; });
     atualizarEstadoEnvio();
-    if (!document.querySelector("dialog[open]") && document.activeElement === document.body) {
+    if (modoInicial !== modoAtual && modoAtual === "checkout") {
+      document.getElementById("blocoCheckout").focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (!document.querySelector("dialog[open]") && document.activeElement === document.body) {
       (modoInicial === modoAtual ? document.querySelector(".btn-submit") : document.querySelector('.mode-btn[aria-selected="true"]'))?.focus();
     }
   }
@@ -2531,6 +2592,10 @@ function carregarOSNoFormulario(numero) {
   }
   document.getElementById("clienteAnalisouDiagnostico").checked = Boolean(os.preOrcamento?.escolhasCliente?.analisouDiagnostico);
   document.getElementById("escolhasClienteObs").value = os.preOrcamento?.escolhasCliente?.observacao || "";
+  ["situacaoAcessorios", "observacaoAcessorios"].forEach(id => document.getElementById(id).value = os.aparelho?.[id] || "");
+  ["situacaoAcessoriosSaida", "observacaoAcessoriosSaida"].forEach(id => document.getElementById(id).value = os.checkout?.[id] || "");
+  document.getElementById("origemAgendamentoEntrega").value = os.checkout?.origemAgendamentoEntrega || "Assistência";
+  document.getElementById("respostaAgendamentoEntrega").value = os.checkout?.respostaAgendamentoEntrega || "Aguardando";
   restaurarPrioridadesChecklist(os.preOrcamento?.prioridades);
   document.getElementById("preferenciaPDF").value = os.checkout?.preferenciaPDF || "";
   ultimoServicoAutomatico = os.checkout?.servicosAutomaticos ? document.getElementById("servicosRealizados").value : "";

@@ -85,15 +85,15 @@ test('confirmação de coleta e resultado de hardware são discriminados sem rel
  assert.equal(w.diagnosticoProntoParaEnvio(),false);
 });
 
-test('comodato não disponível não exige fotos/dados; disponível informa exatamente o que falta',t=>{
+test('comodato é validado na mensagem própria, sem bloquear laudo do aparelho do cliente',t=>{
  const {w,doc}=preparar(t);
  doc.querySelector('input[name="comodato"][value^="Sim"]').checked=true;
  doc.querySelector('input[name="disponibilidadeComodato"][value="Não"]').checked=true;
  assert.equal(w.diagnosticoProntoParaEnvio(),true);
  doc.querySelector('input[name="disponibilidadeComodato"][value="Sim"]').checked=true;
- const pendencias=Array.from(w.obterPendenciasDiagnostico(),p=>p.texto);
+ const pendencias=Array.from(w.pendenciasComodatoTecnico(),p=>p.texto);
  assert.ok(pendencias.some(p=>/Comodato: preencha marca/.test(p)));assert.ok(pendencias.some(p=>/Comodato: anexe a foto de frente/.test(p)));
- assert.equal(w.diagnosticoProntoParaEnvio(),false);
+ assert.equal(w.diagnosticoProntoParaEnvio(),true);
 });
 
 test('rascunho conserva a peça removida do orçamento sem desmarcar o checklist',t=>{

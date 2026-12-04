@@ -16,6 +16,7 @@ function prepararOrcamento(t) {
   w.eval('registrosOS = [{id: 1, categoria: "Serviço", descricao: "Limpeza", quantidade: 1, valor: 100}]');
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('formaPagamento').value = 'PIX';
+  doc.getElementById('statusReparo').value = 'Pendente';
   w.alternarModo('os', true);
   return a;
 }

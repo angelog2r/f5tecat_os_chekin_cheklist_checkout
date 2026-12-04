@@ -26,7 +26,7 @@ test('resposta do cliente fica na aba 3 com seletor e apenas uma ação principa
   assert.equal(doc.querySelectorAll('#blocoTecnico [name=statusReparo]').length, 0);
   assert.ok(doc.getElementById('btnReenviarPreOrcamento').compareDocumentPosition(field) & 4);
   assert.ok(field.compareDocumentPosition(doc.querySelector('.btn-submit')) & 4);
-  assert.deepEqual([...field.querySelectorAll('option')].map(el => el.value).sort(), ['Aprovado', 'Cancelamento', 'Pendente', 'Reprovado']);
+  assert.deepEqual([...field.querySelectorAll('option')].map(el => el.value).sort(), ['', 'Aprovado', 'Cancelamento', 'Pendente', 'Reprovado']);
   for (const id of ['btnAjustarValoresOS', 'btnEnviarOrcamentoFinal', 'btnAprovarFinanceiro', 'btnComprovanteReprovado']) assert.equal(doc.getElementById(id), null);
 });
 
@@ -88,6 +88,7 @@ function prepararCheckout(t) {
   doc.querySelectorAll('#blocoCheckout input[name^="out_"][value="OK"]').forEach(el => { el.checked = true; });
   doc.getElementById('tipoEntregaFinal').value = 'Retirada na loja';
   doc.getElementById('dataHoraAgendamento').value = '2026-12-05T14:30';
+  doc.getElementById('respostaAgendamentoEntrega').value='Sim';
   doc.getElementById('chkAparelhoTestado').checked = true;
   doc.getElementById('chkPagamentoRecebido').checked = true;
   w.reservarJanelaWhatsApp = () => null;

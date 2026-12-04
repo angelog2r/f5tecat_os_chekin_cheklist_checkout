@@ -69,6 +69,7 @@ test('item sem defeito na entrada e serviço adiado não criam falso defeito; ca
 test('Tele-Busca é exibido com B maiúsculo, mantendo valor legado do select e agendamento',async t=>{
  const{w,doc}=preparar(t);const opcao=doc.querySelector('#tipoEntregaFinal option[value="Tele-busca e Entrega"]');assert.equal(opcao.textContent,'Tele-Busca e Entrega');
  doc.getElementById('tipoEntregaFinal').value='Tele-busca e Entrega';doc.getElementById('dataHoraAgendamento').value='2027-01-15T10:00';
+ doc.getElementById('respostaAgendamentoEntrega').value='Sim';
  let mensagem;w.abrirWhatsApp=url=>{mensagem=new URL(url).searchParams.get('text');return true};await w.enviarConfirmacaoAgendamento();
  assert.match(mensagem,/Modalidade:\* Tele-Busca e Entrega/);assert.doesNotMatch(mensagem,/Tele-busca/);assert.equal(w.eval('statusOSAtual'),'Agendamento de Entrega');
  assert.match(w.gerarMensagemLaudoSaida('2026-0001'),/Tele-Busca e Entrega/);assert.doesNotMatch(w.gerarMensagemCheckout('2026-0001'),/Tele-busca/);

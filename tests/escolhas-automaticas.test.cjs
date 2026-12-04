@@ -11,6 +11,7 @@ function preparar(t) {
   const a = abrir(t), { w, doc } = a;
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('formaPagamento').value = 'PIX';
+  doc.getElementById('statusReparo').value = 'Pendente';
   w.eval(`registrosOS=[{id:'tela',categoria:'Peça',descricao:'Tela',quantidade:1,valor:100},{id:'bateria',categoria:'Peça',descricao:'Bateria',quantidade:1,valor:80},{id:'mo',categoria:'Serviço',descricao:'Mão de obra',quantidade:1,valor:70}]`);
   w.alternarModo('os', true); w.renderizarRegistrosOS();
   return a;
