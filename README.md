@@ -74,10 +74,10 @@ A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicado
 ## Fluxo unificado
 
 - Aba 2 sem o atalho laranja de ajustar valores. O botão principal sempre abre o topo da aba 3 para preencher/revisar valores, sem enviar fotos ou mensagens.
-- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O envio/reenvio do diagnóstico com fotos fica visível em botão próprio na aba 3, com o mesmo padrão verde/ícone dos demais envios.
+- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O diagnóstico com fotos fica visível em botão próprio na aba 3, desativado após o primeiro envio bem-sucedido, com o mesmo padrão verde/ícone dos demais envios.
 - O envio do orçamento não aprova automaticamente o serviço. Alterar valores ou pagamento invalida a aprovação, inclusive no histórico.
-- No checkout, o laudo de saída é preparado primeiro, depois vêm entrega/recolhimento e finalização. A situação do comodato fica visível após o agendamento; fotos e confirmação são exigidas somente quando houve empréstimo. Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
-- Rotinas comuns concentram validação de diagnóstico, envio/reenvio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
+- No checkout, defeitos constatados cujas peças foram adiadas pelo cliente vêm pré-marcados como Defeito somente nas respostas vazias, com aviso explícito do motivo e revisão individual preservada. O laudo/PDF identifica os defeitos mantidos por escolha do cliente. O laudo de saída é preparado primeiro, depois vêm entrega/recolhimento e finalização. A situação do comodato fica visível após o agendamento; fotos e confirmação são exigidas somente quando houve empréstimo. Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
+- Rotinas comuns concentram validação de diagnóstico, envio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
 
 Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENTO.md).
 
