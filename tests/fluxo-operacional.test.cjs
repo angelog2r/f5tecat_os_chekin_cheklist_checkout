@@ -126,6 +126,7 @@ test('cancelamento retira peças, serviços e MO sem desfazer checklist; taxas p
 test('distância inválida não libera cobrança parcial e cancelar não exige confirmação adicional', async t => {
   const {w,doc}=orcamento(t);
   doc.getElementById('statusReparo').value='Cancelamento';w.atualizarStatusReparo();
+  doc.getElementById('localidadeDeslocamento').value='km';
   doc.getElementById('chkTaxaDeslocamento').checked=true;doc.getElementById('inputDistancia').value='';w.toggleTaxaDeslocamento();
   assert.equal(w.orcamentoProntoParaEnvio(),false);
   doc.getElementById('inputDistancia').value='10';w.atualizarTaxaDeslocamento();assert.equal(w.orcamentoProntoParaEnvio(),true);

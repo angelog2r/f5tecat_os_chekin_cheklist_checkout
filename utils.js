@@ -251,6 +251,22 @@
 
   /** Valida o formato das estruturas usadas pela interface. Aceita campos
    * opcionais legados, mas nunca importa parcialmente um backup inválido. */
+  function validarRecebimentos(valor) {
+    if (!Array.isArray(valor) || valor.length > 1000) throw new Error('Lista de recebimentos inválida.');
+    const ids = new Map(), estornados = new Set(); let soma = 0;
+    for (const r of valor) {
+      if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(r.id) || ids.has(r.id) || !Number.isSafeInteger(r.centavos) || r.centavos === 0 || !['PIX','Dinheiro','Cartão de Crédito'].includes(r.forma) || typeof r.data !== 'string' || !Number.isFinite(Date.parse(r.data))) throw new Error('Recebimento inválido.');
+      if (r.centavos < 0) {
+        const original = ids.get(r.estornoDe);
+        if (!original || original.centavos <= 0 || original.centavos !== -r.centavos || original.forma !== r.forma || estornados.has(r.estornoDe)) throw new Error('Estorno inválido.');
+        estornados.add(r.estornoDe);
+      } else if (r.estornoDe != null) throw new Error('Estorno deve ter valor negativo.');
+      soma += r.centavos; if (!Number.isSafeInteger(soma) || soma < 0) throw new Error('Total de recebimentos inválido.');
+      ids.set(r.id, r);
+    }
+    return valor.map(r => ({ id: r.id, centavos: r.centavos, forma: r.forma, data: r.data, ...(r.estornoDe ? { estornoDe: r.estornoDe } : {}) }));
+  }
+
   function validarHistorico(valor) {
     if (!Array.isArray(valor) || valor.length > 2000) throw new Error("Esperada uma lista com até 2000 OS.");
     const lista = sanitizarDados(valor), numeros = new Set();
@@ -317,6 +333,13 @@
         exigir(objeto(os.fotos.indices), "fotos.indices");
         for (const indices of Object.values(os.fotos.indices)) exigir(objeto(indices) && Object.values(indices).every(n => Number.isInteger(n) && n >= 0 && n < 100), "fotos.indices");
       }
+      if (os.workflow != null) {
+        campos(os.workflow, { ...textos('decisaoTaxaDiagnostico referenciaAceite localidadeDeslocamento comodatoUnidade comodatoKit resolucaoAvaria motivoResolucaoAvaria'), desistenciaSemRecebimento: v => typeof v === 'boolean', aparelhoRecebido: v => typeof v === 'boolean', comodatoEntregue: v => typeof v === 'boolean' }, 'workflow');
+        exigir(['', 'cobrar', 'isentar', undefined].includes(os.workflow.decisaoTaxaDiagnostico), 'decisão de diagnóstico');
+        exigir(['', 'km', 'local', undefined].includes(os.workflow.localidadeDeslocamento), 'localidade');
+        exigir(['', 'pendente', 'resolvida', undefined].includes(os.workflow.resolucaoAvaria), 'resolução de avaria');
+        if (os.workflow.recebimentos != null) os.workflow.recebimentos = validarRecebimentos(os.workflow.recebimentos);
+      }
       if (os.status === "Negada") os.status = "Reprovado";
     }
     return lista;
@@ -326,7 +349,7 @@
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
     normalizarWhatsapp, whatsappValido, horarioComercialValido,
     normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS,
-    sanitizarDados, validarHistorico, LIMITE_BACKUP_BYTES
+    sanitizarDados, validarHistorico, validarRecebimentos, LIMITE_BACKUP_BYTES
   };
 });
 /* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */
