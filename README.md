@@ -112,3 +112,8 @@ As cinco abas foram padronizadas e a senha de desbloqueio é obrigatória no che
 A senha agora segue no check-in para o WhatsApp oficial da assistência, sem persistência em histórico/rascunho/link e sem repetição nas mensagens ao cliente. Campos compatíveis têm placeholders. A aba 3 registra escolhas sem apagar itens do diagnóstico; cancelamento retira reparos/MO da cobrança e mantém as taxas aplicáveis. Agendamento pendente tem estado próprio. A saída usa **Relatório de Reparo e Testes**, sem modal ou substituição da aba da OS, e o PDF inclui todas as fotos disponíveis com paginação corrigida. [Guia do fluxo, limitações e validação](docs/FLUXO-OPERACIONAL.md).
 
 As escolhas do cliente agora são geradas diretamente das marcações **Incluir no orçamento final** e da forma de pagamento. Não é preciso digitar as escolhas nem marcar outra confirmação; apenas a aprovação dos valores finais permanece separada. Dados legados são preservados.
+
+## Pré-diagnóstico e fotos dos PDFs
+
+- Aba 2: botão dedicado permite enviar e reenviar o diagnóstico/pré-orçamento, inclusive após restaurar o atendimento. Bloqueia apenas enquanto envia; não registra aprovação financeira.
+- PDFs A4 e térmicos incluem automaticamente todas as fotos de entrada, saída, comodato e devolução. Anexos novos da OS ativa são capturados antes da geração; fotos de outras OS não são misturadas.

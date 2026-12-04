@@ -154,8 +154,8 @@
         <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirCheckin" checked><span>Incluir Checklist de Entrada (Cliente)</span></label>
         <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirLaudo" checked><span>Incluir Laudo do Diagnóstico</span></label>
         <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirCheckout"><span>Incluir Checklist de Saída (Checkout)</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckin"><span>Incluir Fotos de Check-in (Entrada)</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckout"><span>Incluir Fotos de Check-out (Saída)</span></label>
+        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckin" checked disabled><span>Todas as fotos de entrada e comodato (inclusão automática)</span></label>
+        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckout" checked disabled><span>Todas as fotos de saída e devolução do comodato (inclusão automática)</span></label>
         <h4>Formato de Saída</h4>
         <fieldset class="radio-group" aria-label="Formato do PDF">
           <label class="radio-pill option-positive"><input type="radio" name="formatoPDF" value="a4" checked> A4</label>
@@ -452,6 +452,13 @@ Termos completos: *Lidos e aceitos digitalmente*
           <textarea id="preOrcamentoObs" rows="2" placeholder="Informações adicionais, se necessário. Marque as prioridades diretamente nos defeitos acima."></textarea>
         </div>
 
+      <section id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
+        <h3>Diagnóstico e pré-orçamento</h3>
+        <p>Envie ou reenvie o pré-diagnóstico com as fotos do aparelho do cliente. Revise os valores na aba 3 antes de enviar. O orçamento final e a aprovação continuam na aba 3.</p>
+        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar diagnóstico e pré-orçamento</span></button>
+        <small class="field-note">Este envio não aprova valores nem libera o checkout.</small>
+      </section>
+
       </div>
     </section>
 <!-- #endregion [BLOCO 03: TRIAGEM, TERMOS E ABA 2 (DIAGNÓSTICO)] - FIM -->
@@ -586,12 +593,6 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       </div>
 
-      <section id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
-        <h3>Diagnóstico e pré-orçamento</h3>
-        <p>Confira os valores das peças e serviços acima e envie o laudo de diagnóstico com as fotos ao cliente. Para enviar o orçamento final ou registrar a aprovação, use o botão principal abaixo.</p>
-        <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar diagnóstico e pré-orçamento</span></button>
-        <small class="field-note">Este envio não aprova valores nem libera o checkout.</small>
-      </section>
       <div class="field" id="statusReparoField" style="margin-top:16px;">
         <label for="statusReparo">Resposta do cliente ao orçamento *</label>
         <select id="statusReparo" name="statusReparo" required>
@@ -798,7 +799,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=53" defer></script>
+<script src="./script.js?v=54" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
