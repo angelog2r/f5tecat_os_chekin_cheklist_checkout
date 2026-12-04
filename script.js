@@ -1699,10 +1699,10 @@ function atualizarVisibilidadeReenvioPreOrcamento() {
   if (area) area.classList.remove("hidden");
   const botao = document.getElementById("btnReenviarPreOrcamento");
   if (!botao) return;
-  botao.disabled = preOrcamentoEnviado || enviando;
+  botao.disabled = enviando;
   botao.setAttribute("aria-disabled", String(botao.disabled));
-  botao.querySelector("span").textContent = preOrcamentoEnviado ? "Diagnóstico e pré-orçamento já enviado" : "Enviar diagnóstico e pré-orçamento";
-  botao.title = preOrcamentoEnviado ? "Continue com a seleção dos itens e o envio do orçamento final pelo botão principal." : "";
+  botao.querySelector("span").textContent = preOrcamentoEnviado ? "Reenviar diagnóstico e pré-orçamento" : "Enviar diagnóstico e pré-orçamento";
+  botao.title = "Pode reenviar após revisar os dados. Este envio não aprova valores nem libera o checkout.";
 }
 function marcarPreOrcamentoEnviado(numero) {
   const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
@@ -2196,7 +2196,7 @@ async function enviarDiagnosticoCliente(numeroDestino, waWin, reenvio = false) {
   return true;
 }
 async function reenviarPreOrcamento() {
-  if (preOrcamentoEnviado) return false;
+  if (enviando) return false;
   if (!getWhatsappCliente()) { await mostrarAlerta("Corrija o telefone do cliente na aba 1.", "Telefone inválido"); return; }
   const pendencias = obterPendenciasDiagnostico();
   if (pendencias.length) { await mostrarPendenciasDiagnostico(pendencias); return false; }
@@ -2262,6 +2262,23 @@ async function gerarQRCodeDataURL(texto) {
 /* #endregion */
 
 /* #region [BLOCO 14: GERAÇÃO DE PDF (A4 E TÉRMICO)] - INÍCIO */
+async function prepararFotosAtendimentoPDF(os) {
+  // Nunca misturar os anexos abertos de outra OS com o documento do histórico.
+  if (os.numero !== osSessaoNumero) return os;
+  const entradaIds = [...fotosEntradaIds, ...fotosComodatoEntradaIds];
+  const saidaIds = [...fotosSaidaCapturaIds, ...fotosComodatoSaidaIds];
+  if (![...entradaIds, ...saidaIds].some(id => document.getElementById(id)?.files.length)) return os;
+  // Captura inclusive anexos novos ainda não salvos e fotos do reserva que
+  // continuem anexadas, independentemente da disponibilidade atual do comodato.
+  // Uma falha de leitura impede o PDF; não gera documento faltando uma foto.
+  const anterior = os.fotos || {};
+  const entrada = await capturarFotosEtapa(entradaIds, anterior.checkin || [], anterior.indices?.checkin || {});
+  const saida = await capturarFotosEtapa(saidaIds, anterior.checkout || [], anterior.indices?.checkout || {});
+  const fotos = { ...anterior, checkin: entrada.fotos, checkout: saida.fotos, indices: { ...anterior.indices, checkin: entrada.indices, checkout: saida.indices } };
+  const historico = getHistorico(), salva = historico.find(item => item.numero === os.numero);
+  if (salva) { salva.fotos = fotos; setHistorico(historico); }
+  return { ...os, fotos };
+}
 function obterFotosBase64(os) { return { checkin: os.fotos?.checkin || [], checkout: os.fotos?.checkout || [] }; }
 function adicionarChecklistPDF(doc, y, maxY, pageW, titulo, checklistObj) {
   const margin = 14, maxW = pageW - 28; if (y > maxY - 20) { doc.addPage(); y = 15; }
@@ -2290,7 +2307,8 @@ function adicionarFotosPDF(doc, y, maxY, pageW, titulo, fotos, maxW) {
   return y + 4;
 }
 async function gerarPDFA4(numero, dadosCustom) {
-  const os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
+  let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
+  os = await prepararFotosAtendimentoPDF(os);
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
   const dataCriacao = os.criadoEm ? new Date(os.criadoEm) : new Date();
@@ -2318,11 +2336,11 @@ async function gerarPDFA4(numero, dadosCustom) {
   doc.setFont("helvetica","bold"); doc.text(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 16, y); y += 7; doc.setFontSize(12); doc.text(`Valor Final: ${fmtMoeda(valorFinal)}`, 16, y); y += 6;
   const formaTxt = pag.forma === "Cartão de Crédito" && pag.parcelas > 1 ? `Cartão de Crédito (${pag.parcelas}x de ${fmtMoeda(valorFinal / pag.parcelas)})` : (pag.forma || "Não informada");
   doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.text(`Condição de pagamento: ${formaTxt}`, 16, y); y += 8;
-  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked, incFotosCheckin = document.getElementById("pdfIncluirFotosCheckin")?.checked, incFotosCheckout = document.getElementById("pdfIncluirFotosCheckout")?.checked;
+  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked;
   if (incCheckin) y = adicionarChecklistPDF(doc, y, maxY, pageW, "CHECKLIST DE ENTRADA (CLIENTE)", os.checklist?.hw);
   if (incLaudo) { secao("Laudo do Diagnóstico"); const diag = os.diagnostico || {}; campo("Resultado", diag.statusReparo || "—"); campo("Defeitos Identificados", (diag.defeitos || []).join(", ") || "Nenhum"); campo("Itens Não Testados", (diag.naoTestados || []).join(", ") || "Nenhum"); y += 3; }
   if (incCheckout) y = adicionarChecklistPDF(doc, y, maxY, pageW, "CHECKLIST DE SAÍDA (CHECKOUT)", os.checklist?.out);
-  const fotos = obterFotosBase64(os); if (incFotosCheckin) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-IN (ENTRADA)", fotos.checkin, maxW); if (incFotosCheckout) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-OUT (SAÍDA)", fotos.checkout, maxW);
+  const fotos = obterFotosBase64(os); if (fotos.checkin.length) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-IN (ENTRADA)", fotos.checkin, maxW); if (fotos.checkout.length) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-OUT (SAÍDA)", fotos.checkout, maxW);
   if (os.observacaoPDF) { if (y > maxY - 15) { doc.addPage(); y = 15; } doc.setFont("helvetica","italic"); const lines = doc.splitTextToSize("Obs: " + os.observacaoPDF, maxW); doc.text(lines, 16, y); y += Math.max(1, lines.length) * 5; }
   y += 6;
   if (qrUrl) { if (y > maxY - 40) { doc.addPage(); y = 15; } doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6; doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Avalie nosso atendimento no Google:", 14, y); y += 6; doc.addImage(qrUrl, "PNG", 14, y, 35, 35); doc.setFontSize(8); doc.setFont("helvetica","normal"); const reviewLines = doc.splitTextToSize("Escaneie o QR code com a câmera do celular para avaliar a F5TEC.\n" + CFG.linkAvaliacaoGoogle, maxW - 45); doc.text(reviewLines, 52, y + 4); y += 40; }
@@ -2331,7 +2349,8 @@ async function gerarPDFA4(numero, dadosCustom) {
   doc.save(`F5TEC_OS_${os.numero}_A4.pdf`);
 }
 async function gerarPDFTermico(numero, largura, dadosCustom) {
-  const os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
+  let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
+  os = await prepararFotosAtendimentoPDF(os);
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
   const dataCriacao = os.criadoEm ? new Date(os.criadoEm) : new Date();
@@ -2349,13 +2368,13 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   txt("VALORES", 9, "bold"); const servicos = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço"), pecas = (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Peça");
   servicos.forEach(s => txt(`  ${s.quantidade}x ${s.descricao} - ${fmtMoeda(s.quantidade * s.valor)}`, 7)); const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0); pecas.forEach(p => txt(`  ${p.quantidade}x ${p.descricao} - ${fmtMoeda(p.quantidade * p.valor)}`, 7)); const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
   txt(`Total: ${fmtMoeda(pag.total || (totServ + totPec))}`, 9, "bold", "center"); linha();
-  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked, incFotosCheckin = document.getElementById("pdfIncluirFotosCheckin")?.checked, incFotosCheckout = document.getElementById("pdfIncluirFotosCheckout")?.checked;
+  const incCheckin = document.getElementById("pdfIncluirCheckin")?.checked, incLaudo = document.getElementById("pdfIncluirLaudo")?.checked, incCheckout = document.getElementById("pdfIncluirCheckout")?.checked;
   if (incCheckin) { txt("CHECKLIST DE ENTRADA", 8, "bold"); const hw = os.checklist?.hw || {}; itensHardware.forEach((item, i) => { const v = hw[`hw_${i}`]; if (v && v !== "Não informado") txt(`${item}: ${v}`, 7); }); linha(); }
   if (incLaudo) { txt("Laudo do Diagnóstico", 8, "bold"); const d = os.diagnostico || {}; txt(`Resultado: ${d.statusReparo || "—"}`, 7); if (d.defeitos?.length) txt(`Defeitos: ${d.defeitos.join(", ")}`, 7); linha(); }
   if (incCheckout) { txt("CHECKLIST DE SAÍDA", 8, "bold"); const out = os.checklist?.out || {}; itensHardware.forEach((item, i) => { const v = out[`out_${i}`]; if (v && v !== "Não informado") txt(`${item}: ${v}`, 7); }); linha(); }
   const fotos = obterFotosBase64(os);
-  if (incFotosCheckin && fotos.checkin.length) { txt("FOTOS DE CHECK-IN", 8, "bold"); const imgW = maxW - 4; fotos.checkin.forEach((b64) => { if (y + imgW * 1.2 > maxY) { doc.addPage(); y = 8; } doc.addImage(b64, "JPEG", margin + 2, y, imgW, imgW * 1.2); y += imgW * 1.2 + 4; }); linha(); }
-  if (incFotosCheckout && fotos.checkout.length) { txt("FOTOS DE CHECK-OUT", 8, "bold"); const imgW = maxW - 4; fotos.checkout.forEach((b64) => { if (y + imgW * 1.2 > maxY) { doc.addPage(); y = 8; } doc.addImage(b64, "JPEG", margin + 2, y, imgW, imgW * 1.2); y += imgW * 1.2 + 4; }); linha(); }
+  if (fotos.checkin.length) { txt("FOTOS DE CHECK-IN", 8, "bold"); const imgW = maxW - 4; fotos.checkin.forEach((b64) => { if (y + imgW * 1.2 > maxY) { doc.addPage(); y = 8; } doc.addImage(b64, "JPEG", margin + 2, y, imgW, imgW * 1.2); y += imgW * 1.2 + 4; }); linha(); }
+  if (fotos.checkout.length) { txt("FOTOS DE CHECK-OUT", 8, "bold"); const imgW = maxW - 4; fotos.checkout.forEach((b64) => { if (y + imgW * 1.2 > maxY) { doc.addPage(); y = 8; } doc.addImage(b64, "JPEG", margin + 2, y, imgW, imgW * 1.2); y += imgW * 1.2 + 4; }); linha(); }
   if (os.observacaoPDF) { txt(`Obs: ${os.observacaoPDF}`, 6, "italic"); linha(); }
   if (qrUrl) { if (y > 330) { doc.addPage(); y = 8; } txt("AVALIE NO GOOGLE", 9, "bold", "center"); const qrSize = largura === 58 ? 35 : 40; doc.addImage(qrUrl, "PNG", (pageW - qrSize) / 2, y, qrSize, qrSize); y += qrSize + 2; txt("Escaneie o QR code acima", 6, "italic", "center"); }
   y += 4; doc.line(margin, y, pageW - margin, y); y += 3; txt("Aceite digital via WhatsApp.", 6, "italic", "center");
@@ -2499,7 +2518,7 @@ function abrirMenuPDF(numero) {
   document.getElementById("editCliente").value = os.cliente?.nome || ""; document.getElementById("editCpf").value = os.cliente?.cpf || ""; document.getElementById("editTelefone").value = os.cliente?.telefone || ""; document.getElementById("editEndereco").value = os.entrega?.endereco || "";
   document.getElementById("editMarca").value = os.aparelho?.marca || ""; document.getElementById("editModelo").value = os.aparelho?.modelo || ""; document.getElementById("editCor").value = os.aparelho?.cor || ""; document.getElementById("editTipo").value = os.aparelho?.tipo || "";
   document.getElementById("editDefeito").value = os.aparelho?.defeito || ""; document.getElementById("editSolucao").value = os.diagnostico?.solucaoCustom || os.checkout?.servicosRealizados || (os.registros || []).filter(r => r.selecionado !== false && r.categoria === "Serviço").map(r => r.descricao).join(", ") || ""; document.getElementById("editObsPDF").value = os.observacaoPDF || ""; document.getElementById("editFormaPagamento").value = os.pagamento?.forma || "";
-  document.getElementById("pdfIncluirCheckin").checked = Boolean(os.checklist?.hw); document.getElementById("pdfIncluirLaudo").checked = Boolean(os.diagnostico); document.getElementById("pdfIncluirCheckout").checked = Boolean(os.checklist?.out); document.getElementById("pdfIncluirFotosCheckin").checked = Boolean(os.fotos?.checkin?.length); document.getElementById("pdfIncluirFotosCheckout").checked = Boolean(os.fotos?.checkout?.length);
+  document.getElementById("pdfIncluirCheckin").checked = Boolean(os.checklist?.hw); document.getElementById("pdfIncluirLaudo").checked = Boolean(os.diagnostico); document.getElementById("pdfIncluirCheckout").checked = Boolean(os.checklist?.out); document.getElementById("pdfIncluirFotosCheckin").checked = true; document.getElementById("pdfIncluirFotosCheckout").checked = true;
   document.querySelectorAll('input[name="formatoPDF"]').forEach(r => { r.checked = r.value === (os.checkout?.preferenciaPDF === "58mm" ? "58mm" : "a4"); }); document.getElementById("dialogoEditarPDF").showModal();
 }
 function fecharEditorPDF() {

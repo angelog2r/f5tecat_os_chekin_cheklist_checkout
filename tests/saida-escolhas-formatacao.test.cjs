@@ -12,13 +12,13 @@ test('defeito e observação usam negrito sem espaço junto ao asterisco, mesmo 
  assert.match(new URL('https://wa.me/1?text='+encodeURIComponent(msg)).searchParams.get('text'),/Defeito: \*Bateria fraca\*/);
 });
 
-test('primeiro diagnóstico desativa após sucesso, inclusive depois do finally; falha não desativa',async t=>{
+test('diagnóstico permite reenvio após sucesso e recuperação, sem aprovar financeiro',async t=>{
  const{w,doc}=preparar(t);w.alternarModo('os',true);w.obterPendenciasDiagnostico=()=>[];w.reservarJanelaWhatsApp=()=>null;
  let envios=0;w.enviarMensagemComFotos=async()=>{envios++;return true};
- await w.reenviarPreOrcamento();assert.equal(envios,1);assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,true);assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent,/já enviado/);
- await w.reenviarPreOrcamento();assert.equal(envios,1);assert.equal(w.eval('financeiroAprovado'),false);
+ await w.reenviarPreOrcamento();assert.equal(envios,1);assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,false);assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent,/Reenviar/);
+ await w.reenviarPreOrcamento();assert.equal(envios,2);assert.equal(w.eval('financeiroAprovado'),false);
  w.salvarRascunho();const outro=abrir(t,{storage:{[cfg.rascunhoKey]:w.localStorage.getItem(cfg.rascunhoKey),[cfg.storageKey]:w.localStorage.getItem(cfg.storageKey)}});
- assert.equal(outro.doc.getElementById('btnReenviarPreOrcamento').disabled,true);
+ assert.equal(outro.doc.getElementById('btnReenviarPreOrcamento').disabled,false);
  w.reiniciarFormulario();assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,false);
  w.alternarModo('os',true);doc.getElementById('telefone').value='(51) 99999-0000';w.enviarMensagemComFotos=async()=>false;
  await w.reenviarPreOrcamento();assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,false);assert.equal(w.eval('preOrcamentoEnviado'),false);
@@ -80,4 +80,11 @@ test('novo preenchimento automático invalida laudo anterior para não liberar e
  w.eval('laudoSaidaEnviado=true');const h=w.getHistorico();h[0].checkout.laudoSaidaEnviado=true;w.setHistorico(h);
  w.alternarModo('checkout',true);assert.equal(valor(w,'out_3'),'Defeito');assert.equal(w.eval('laudoSaidaEnviado'),false);
  assert.equal(w.getHistorico().find(o=>o.numero===numero).checkout.laudoSaidaEnviado,false);
+});
+
+test('pré-diagnóstico bloqueia clique duplicado somente durante o envio e libera nova tentativa',async t=>{
+ const{w,doc}=preparar(t);w.alternarModo('tecnico',true);w.obterPendenciasDiagnostico=()=>[];w.reservarJanelaWhatsApp=()=>null;
+ let liberar,iniciou;const aguardarInicio=new Promise(r=>iniciou=r);let envios=0;w.enviarMensagemComFotos=()=>{envios++;iniciou();return new Promise(r=>liberar=r)};
+ const primeiro=w.reenviarPreOrcamento();await aguardarInicio;assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,true);assert.equal(await w.reenviarPreOrcamento(),false);assert.equal(envios,1);liberar(true);await primeiro;assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,false);assert.equal(w.eval('financeiroAprovado'),false);
+ w.enviarMensagemComFotos=async()=>{envios++;return false};await w.reenviarPreOrcamento();assert.equal(envios,2);assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled,false);assert.equal(w.eval('preOrcamentoEnviado'),true);
 });

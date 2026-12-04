@@ -237,7 +237,7 @@ test('remover item por botão também invalida aprovação e bloqueia checkout',
   assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 
-test('aba 2 apenas avança à aba 3; envio único do diagnóstico usa as fotos de entrada', async t => {
+test('ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada', async t => {
   const { w, doc } = abrir(t); let envios = 0;
   doc.getElementById('telefone').value = '(51) 99999-0000';
   w.alternarModo('tecnico', true);
@@ -247,6 +247,6 @@ test('aba 2 apenas avança à aba 3; envio único do diagnóstico usa as fotos d
   w.enviarMensagemComFotos = async (numero, texto, arquivos) => { envios++; assert.equal(arquivos.length, 2); assert.match(texto, /Laudo Técnico de Diagnóstico/); return true; };
   await w.enviarWhatsApp(); assert.equal(w.eval('modoAtual'), 'os'); assert.equal(envios, 0);
   await w.reenviarPreOrcamento(); assert.equal(envios, 1);
-  await w.reenviarPreOrcamento(); assert.equal(envios, 1);
+  await w.reenviarPreOrcamento(); assert.equal(envios, 2);
   assert.equal(w.getHistorico()[0].preOrcamento.enviado, true);
 });

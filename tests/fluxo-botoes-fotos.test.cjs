@@ -45,14 +45,15 @@ test('confirmação da nova data fica agrupada com o botão de confirmação da 
   assert.equal(confirmacao.nextElementSibling, doc.getElementById('btnEnviarConfirmacaoColeta'));
 });
 
-test('diagnóstico na aba 3 fica visível e desativa o botão após o primeiro envio', t => {
+test('diagnóstico na aba 2 permite reenvio após o primeiro envio', t => {
   const { w, doc } = abrir(t);
-  w.alternarModo('os', true);
+  w.alternarModo('tecnico', true);
+  assert.equal(doc.getElementById('btnReenviarPreOrcamento').closest('section[role=tabpanel]').id,'blocoTecnico');
   assert.equal(doc.getElementById('areaReenviarPreOrcamento').tagName, 'SECTION');
   assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent, /^Enviar diagnóstico/);
   w.eval('preOrcamentoEnviado = true'); w.atualizarVisibilidadeReenvioPreOrcamento();
-  assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent, /já enviado/);
-  assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled, true);
+  assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent, /^Reenviar diagnóstico/);
+  assert.equal(doc.getElementById('btnReenviarPreOrcamento').disabled, false);
 });
 
 test('Tmpfiles aceita nomes escapados, www e download sem perder a validação de origem e caminho', t => {

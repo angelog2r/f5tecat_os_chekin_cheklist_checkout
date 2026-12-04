@@ -32,7 +32,7 @@ Todos os `input` de texto, telefone, pesquisa, senha e número e todos os `texta
 4. O orçamento final inclui **Registro das escolhas do cliente**, usando exclusivamente os itens selecionados/adiados e a forma de pagamento. A autorização dos itens para compor o orçamento não equivale à aprovação dos valores finais. Anotações antigas são preservadas nos dados, mas não reaparecem como exigência nem substituem a seleção atual.
 5. Envie o orçamento final pelo botão principal. Só depois de o cliente confirmar os valores, selecione **Aprovado** e confirme no botão para liberar a execução.
 
-A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta. Após o primeiro envio bem-sucedido, o botão do diagnóstico/pré-orçamento fica desativado (inclusive ao recuperar a OS ou o rascunho); o botão principal continua responsável pelo orçamento final e pela aprovação. Falhas de preparação/envio não bloqueiam uma nova tentativa.
+A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta. O botão dedicado do diagnóstico/pré-orçamento fica na aba 2 e permite reenviar após o primeiro sucesso, inclusive ao recuperar a OS ou o rascunho. Fica bloqueado somente durante um envio em andamento, para evitar cliques duplicados. O botão principal continua levando à aba 3, responsável pelos valores, orçamento final e aprovação financeira; reenviar não aprova valores nem libera o checkout. Falhas de preparação/envio permitem uma nova tentativa.
 
 Não foi acrescentada integração de leitura de conversas, banco externo, servidor ou dependência de execução. Seleção e pagamento recebidos no WhatsApp precisam ser registrados pela assistência; não se promete uma sincronização inexistente.
 
@@ -78,7 +78,7 @@ A avaliação usa cinco estrelas Unicode padrão `U+2B50` (`⭐⭐⭐⭐⭐`) pr
 
 O A4 tinha um avanço incorreto de coluna e verificação insuficiente de altura, que podiam cortar imagens no fim da página. Agora reserva a altura integral e organiza duas fotos por linha. Nos formatos térmicos, a quebra também considera a altura inteira da foto. Imagens inválidas não são ignoradas silenciosamente para salvar um PDF incompleto.
 
-Todas as fotos salvas de cada etapa são incluídas quando a opção correspondente está marcada. Não há limite de uma foto por etapa. Foram gerados PDFs reais A4, 58 mm e 80 mm com quatro JPEGs distintos (duas fotos de entrada e duas de saída), com todas as imagens posicionadas dentro das páginas. Históricos antigos que só possuem uma foto não ganham uma segunda foto inventada: é necessário anexá-la ao atendimento.
+Todas as fotos anexadas ao atendimento são incluídas automaticamente nos PDFs A4, 58 mm e 80 mm, sem opção de desmarcar: entrada, saída, comodato e devolução. Ao gerar o PDF da OS ativa, arquivos recém-selecionados também são capturados e salvos no histórico, sem precisar enviar mensagem antes e sem alterar o status. PDFs de outra OS usam apenas suas próprias fotos salvas. Não há limite de uma foto por etapa; a paginação continua para incluir todas. Históricos antigos que só possuem uma foto não ganham uma segunda foto inventada: é necessário anexá-la ao atendimento. Falhas de leitura interrompem a geração para evitar um PDF parcial.
 
 ## Arquivos e âncoras de manutenção
 
@@ -137,3 +137,10 @@ Esta revisão substitui as instruções anteriores de custódia/devolução de a
 O botão **Enviar checklist de saída, pagamento e combinar entrega** aparece logo após o checklist da aba 4 e **não desaparece** por falta de uma foto ou por ainda não ter sido escolhida a entrega. Pendências (incluindo frente, verso e IMEI) aparecem em texto junto ao botão; uma tentativa incompleta informa o que falta inline, sem pop-up ou abertura do WhatsApp. A validação das fotos e dos testes foi mantida.
 
 Com os dados prontos, esse envio prepara no WhatsApp o relatório de reparo/testes (ou saída sem reparo), os itens/valores e a forma de pagamento, e pergunta se o cliente prefere **tele-entrega** ou **retirada na bancada**. Não exige modalidade, data ou aceite da entrega antes de fazer essa pergunta. Só depois a assistência registra a resposta e segue para agendamento/conferência/encerramento. Preparar o checklist não encerra a OS nem muda de aba. Após sucesso, o botão continua visível, desabilitado e identificado como já preparado no WhatsApp; alterar os testes, fotos ou serviços reabre a preparação. Falha no compartilhamento mantém a tentativa disponível.
+
+### Validação do reenvio e fotos automáticas
+
+- 223 testes automatizados aprovados; build concluído e auditoria npm sem vulnerabilidades.
+- Chromium: dois reenvios pela aba 2 após envio anterior, sem aprovar o financeiro.
+- jsPDF real: A4, 58 mm e 80 mm com 20 imagens em cada documento, paginadas dentro dos limites. Inclui seleção de arquivo, leitura e compressão reais de foto nova do comodato.
+- Sem erros JavaScript ou overflow entre 360 e 1440 px. WhatsApp simulado; nenhum envio ou upload externo realizado nesta validação.
