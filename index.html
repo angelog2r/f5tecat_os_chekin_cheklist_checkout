@@ -18,7 +18,8 @@
 
   <script src="./config.js?v=41" defer></script>
   <script src="./utils.js?v=40" defer></script>
-  <link rel="stylesheet" href="./style.css?v=37">
+  <script src="./rascunho-fotos.js?v=1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=38">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
 <body>
@@ -183,6 +184,8 @@
       <button type="button" id="irParaPendencia">Ir para o campo</button>
     </div>
     <div id="avisoRascunho" class="field-note text-success hidden" role="status" aria-live="polite"></div>
+    <div id="avisoFotosRascunho" class="field-note hidden" role="status" aria-live="polite"></div>
+    <div id="avisoConflitoHistorico" class="aviso-danger hidden" role="alert"></div>
 
     <!-- ABA 1: CLIENTE -->
     <div id="painelCliente" role="tabpanel" aria-labelledby="btnModoCliente" tabindex="0">
@@ -783,7 +786,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 
 <footer class="site-footer" role="contentinfo">
   <div class="site-footer-content">
-    <p class="site-footer-contato"><strong>F5TEC Assistência Técnica</strong> · CNPJ: 023.349.620-31</p>
+    <p class="site-footer-contato"><strong>F5TEC Assistência Técnica</strong> · CPF/CNPJ: 023.349.620-31</p>
     <p class="site-footer-links">
       <a href="tel:+5551997371944"><svg viewBox="0 0 24 24" class="footer-icon"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contato</a> ·
       <a href="mailto:f5tecat@gmail.com"><svg viewBox="0 0 24 24" class="footer-icon"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>E-mail</a> ·
@@ -799,7 +802,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=54" defer></script>
+<script src="./script.js?v=55" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

@@ -437,18 +437,6 @@ dialog p { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.45; color: #d1d5
   stroke-linejoin: round;
 }
 
-/* ================= INPUTS DO PRÉ-ORÇAMENTO ================= */
-.pre-linha input {
-  width: 65px;
-  padding: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: #fff;
-  border-radius: 4px;
-  text-align: center;
-  font-size: 0.85rem;
-}
-.pre-linha input[type="number"] { width: 45px; }
 /* #endregion [BLOCO 02: BOTÕES, REGISTROS, TERMOS, CHECKBOX, PREVIEW, DIALOGS, EDITOR PDF, HISTÓRICO, LAUDO, AVISOS, COMODATO, MAPS, FORCED-COLORS, FOOTER] - FIM */
 
 

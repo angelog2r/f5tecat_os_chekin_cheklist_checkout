@@ -51,7 +51,7 @@ test('valores podem ser editados na aba 3 sem pré-orçamento enviado e são pre
   w.alternarModo('tecnico', true);
   assert.equal(w.eval('registrosOS[0].valor'), 150.5);
   assert.equal(w.eval('preOrcamentoEnviado'), false);
-  assert.equal(w.diagnosticoProntoParaEnvio(), false);
+  assert.equal((w.obterPendenciasDiagnostico().length === 0), false);
 });
 
 test('passagem pelo histórico não deixa o botão principal desabilitado ao retornar ao técnico', t => {
