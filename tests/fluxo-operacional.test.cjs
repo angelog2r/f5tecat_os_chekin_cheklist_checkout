@@ -16,6 +16,7 @@ function radio(a, name, value, change = false) {
 function orcamento(t) {
   const a = abrir(t), { w, doc } = a;
   doc.getElementById('telefone').value = '(51) 99999-0000'; doc.getElementById('formaPagamento').value = 'PIX';
+  doc.getElementById('statusReparo').value = 'Pendente';
   w.eval(`registrosOS = [{id:'tela',categoria:'Peça',descricao:'Tela prioritária',quantidade:1,valor:200},{id:'bateria',categoria:'Peça',descricao:'Bateria adicional',quantidade:1,valor:100},{id:'checklist_mao_de_obra',origem:'checklist',chave:'mao_de_obra',categoria:'Serviço',descricao:'Mão de obra',quantidade:1,valor:50}]`);
   w.alternarModo('os', true); w.renderizarRegistrosOS();
   return a;
