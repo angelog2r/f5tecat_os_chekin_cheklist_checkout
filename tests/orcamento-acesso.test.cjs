@@ -97,7 +97,7 @@ test('agendamentos usam os novos rótulos e preservam chaves do histórico', t =
   const mensagem = w.gerarMensagemCheckout('2026-0001');
   assert.match(mensagem, /AGENDAMENTO DE ENTREGA/);
   assert.match(mensagem, /Endereço: \*Rua B, 45, Centro, Osório\*/);
-  assert.match(mensagem, /⭐⭐⭐⭐⭐/);
+  assert.match(mensagem, /(?:⭐\uFE0F){5}/);
   assert.match(mensagem, /Sua opinião sincera/);
   assert.doesNotMatch(mensagem, /COLETA\/BUSCA|ENTREGA\/DEVOLUÇÃO/);
 });

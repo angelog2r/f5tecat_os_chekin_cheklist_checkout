@@ -101,3 +101,19 @@ Todas as fotos salvas de cada etapa são incluídas quando a opção corresponde
 ### Formatação das mensagens
 
 As respostas de **Defeito** e **Obs.** do aparelho são normalizadas antes de aplicar o negrito do WhatsApp, evitando espaços junto aos asteriscos. A grafia visível é **Tele-Busca**; o valor interno legado da modalidade permanece compatível com as OS e os rascunhos existentes.
+
+### Prioridade diretamente no checklist
+
+Na aba 2, a opção **Prioridade no reparo** aparece junto a cada resposta **Defeito**. Marque somente os itens prioritários; não é necessário repetir os nomes em texto. O laudo monta a linha **PRIORIDADE** automaticamente. A marcação não seleciona/desmarca itens do orçamento nem aprova valores. Ao mudar o resultado para OK ou Não Testado, a prioridade desse item é removida. As prioridades ficam em `preOrcamento.prioridades` na OS e nas marcações do rascunho; novo atendimento limpa as opções. O campo `preOrcamentoObs` continua disponível, mas apenas para observações opcionais e dados legados.
+
+### Serviços realizados e PDF no encerramento
+
+Ao entrar na aba 4, **Serviços realizados pela assistência** recebe uma sugestão a partir das peças e serviços autorizados: por exemplo, **Troca de Bateria**. Itens adiados e taxas não viram manutenção realizada; MO genérica não duplica os reparos quando há peças. No cancelamento a sugestão informa que não houve serviço. A assistência deve conferir o que realmente executou: pode editar livremente o texto, e edições manuais/legadas não são sobrescritas. **Usar itens autorizados** restaura o preenchimento automático. A origem automática é preservada na OS/rascunho. Mudanças automáticas no conteúdo invalidam um laudo de saída anterior, exigindo sua atualização. O PDF usa os serviços registrados, salvo uma edição específica no editor de PDF.
+
+No final da aba 4, pergunte ao cliente se deseja PDF e registre **A4**, **Térmica 58 mm**, **Não solicitado** ou deixe **Ainda não informado**. A preferência não impede o encerramento nem equivale a um envio de arquivo. Se ainda não foi informada, o resumo WhatsApp pergunta ao cliente se prefere PDF A4 ou térmica 58 mm; quando já escolhida, o resumo registra o formato solicitado. Não solicitado omite a oferta. A resposta recebida depois continua sendo registrada manualmente pela assistência. Só após preparar com sucesso o resumo final no WhatsApp e salvar a OS como Concluído, o sistema abre automaticamente a aba 5, com um painel inline da OS encerrada. Falha/cancelamento mantém a aba 4 e o atendimento pendente. Não há pop-up ou download automático. O botão do painel abre o editor de PDF com o formato solicitado pré-selecionado; o arquivo só é gerado mediante ação do operador. O pedido de avaliação usa cinco estrelas com apresentação emoji (`U+2B50 U+FE0F`) na mesma linha do título, preservadas na codificação da URL do WhatsApp, e mantém a alternativa textual de nota de 1 a 5.
+
+### Link técnico mais compacto sem serviço externo
+
+A triagem passa a comparar as codificações C1 e C2 e enviar a menor. C2 elimina posições reservadas/vazias e representa cada resposta de triagem pelo índice da opção, preservando os campos do cliente e mantendo a senha fora do link. Links C1 e JSON legados continuam legíveis, e o fallback sem LZString permanece disponível. Os dados continuam no fragmento do endereço; não é usado um encurtador externo nem criado um servidor/banco de links.
+
+A redução é limitada: o endereço ainda precisa carregar a triagem inteira para funcionar em outro dispositivo, sem depender do armazenamento local do cliente. Na amostra do teste móvel, passou de 160 para 152 caracteres (o ganho varia com os dados). Um endereço de poucos caracteres exigiria um serviço de redirecionamento/armazenamento e uma decisão separada sobre hospedagem, privacidade, disponibilidade e retenção. Não foi prometido um link curto desse tipo sem essa infraestrutura.
