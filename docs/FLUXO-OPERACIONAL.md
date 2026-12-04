@@ -32,9 +32,13 @@ Todos os `input` de texto, telefone, pesquisa, senha e número e todos os `texta
 4. O orçamento final inclui **Registro das escolhas do cliente**, usando exclusivamente os itens selecionados/adiados e a forma de pagamento. A autorização dos itens para compor o orçamento não equivale à aprovação dos valores finais. Anotações antigas são preservadas nos dados, mas não reaparecem como exigência nem substituem a seleção atual.
 5. Envie o orçamento final pelo botão principal. Só depois de o cliente confirmar os valores, selecione **Aprovado** e confirme no botão para liberar a execução.
 
-A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta/reenvio.
+A seleção é salva em `registros[].selecionado`; escolhas e resposta ficam em `preOrcamento.escolhasCliente`. Históricos antigos sem esse atributo continuam incluindo seus itens, preservando o comportamento legado. Mensagens de cobrança, totais, cartões do histórico e PDFs desconsideram os itens adiados. O diagnóstico original permanece separado para consulta. Após o primeiro envio bem-sucedido, o botão do diagnóstico/pré-orçamento fica desativado (inclusive ao recuperar a OS ou o rascunho); o botão principal continua responsável pelo orçamento final e pela aprovação. Falhas de preparação/envio não bloqueiam uma nova tentativa.
 
 Não foi acrescentada integração de leitura de conversas, banco externo, servidor ou dependência de execução. Seleção e pagamento recebidos no WhatsApp precisam ser registrados pela assistência; não se promete uma sincronização inexistente.
+
+Ao entrar no checkout, defeitos constatados na entrada cujas peças foram desmarcadas pelo cliente são pré-preenchidos como **Defeito**, somente se a resposta de saída estiver vazia. Um aviso identifica os itens **não reparados por escolha do cliente**. Respostas individuais já registradas são preservadas; o técnico pode corrigir qualquer item após os testes reais. **Marcar Todos OK** preserva o resultado dos itens não reparados, em vez de ocultar o defeito conhecido. Se uma peça voltar ao orçamento, só sua resposta automática pode ser limpa; testes manuais não são apagados. A origem do preenchimento é preservada no histórico/rascunho e limpa no novo atendimento.
+
+O laudo WhatsApp e os PDFs A4/58mm/80mm identificam os defeitos que permaneceram por escolha do cliente, usando os resultados finais de saída. Serviços avulsos adiados, sem defeito de hardware correspondente constatado na entrada, não criam falhas fictícias no checklist. No cancelamento sem reparo, os defeitos constatados também são preservados dessa forma.
 
 ### 5. Cancelamento sem reparo
 
@@ -93,3 +97,7 @@ Todas as fotos salvas de cada etapa são incluídas quando a opção corresponde
 - Layout verificado a 360, 390, 768 e 1440 px, sem overflow horizontal.
 - Geração real com jsPDF no navegador e inspeção dos três PDFs: quatro imagens posicionadas em cada arquivo e item adiado fora da cobrança. O teste automatizado também verifica as coordenadas das imagens para evitar corte.
 - WhatsApp e envio de fotos foram simulados nesses testes. Nenhuma mensagem ou dado real de cliente foi enviado. O protocolo de upload externo não foi alterado nesta entrega.
+
+### Formatação das mensagens
+
+As respostas de **Defeito** e **Obs.** do aparelho são normalizadas antes de aplicar o negrito do WhatsApp, evitando espaços junto aos asteriscos. A grafia visível é **Tele-Busca**; o valor interno legado da modalidade permanece compatível com as OS e os rascunhos existentes.

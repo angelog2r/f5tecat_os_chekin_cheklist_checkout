@@ -17,7 +17,7 @@
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
   <script src="./config.js?v=41" defer></script>
-  <script src="./utils.js?v=37" defer></script>
+  <script src="./utils.js?v=38" defer></script>
   <link rel="stylesheet" href="./style.css?v=37">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
@@ -230,7 +230,7 @@
         <input type="text" id="acessorios" placeholder="Capa, chip, cartão">
       </div>
       <div class="field">
-        <label for="servicoEntrega">Deseja Tele-busca e Entrega? *</label>
+        <label for="servicoEntrega">Deseja Tele-Busca e Entrega? *</label>
         <select id="servicoEntrega" required>
           <option value="" selected disabled>Selecione</option>
           <option>Não</option><option>Sim</option>
@@ -304,7 +304,7 @@
         <strong>2.5 Riscos Estéticos e Pintura:</strong> O cliente fica ciente de que alguns aparelhos podem descascar a tinta ao serem abertos e que a F5TEC fica imune ao prejuízo caso isso acontecer.<br><br>
         <strong>2.6 Danos por Líquido:</strong> Aparelhos com contato prévio com líquidos podem apresentar falhas secundárias invisíveis mesmo após o reparo. A F5TEC não se responsabiliza por componentes adicionais afetados por oxidação.<br><br>
         <strong>2.7 Acessórios e Chips:</strong> A assistência não se responsabiliza por películas, capas, chips (SIM), cartões de memória ou quaisquer partes externas.<br><br>
-        <strong>2.8 Logística (Tele-busca e Entrega):</strong> Oferecemos serviço de coleta e entrega. O serviço será isento caso o orçamento seja aprovado. Caso reprovado, será cobrada uma taxa de deslocamento (R$ 30,00 fixo para Arroio do Sal; R$ 1,00/km ida e volta para outras cidades).<br><br>
+        <strong>2.8 Logística (Tele-Busca e Entrega):</strong> Oferecemos serviço de coleta e entrega. O serviço será isento caso o orçamento seja aprovado. Caso reprovado, será cobrada uma taxa de deslocamento (R$ 30,00 fixo para Arroio do Sal; R$ 1,00/km ida e volta para outras cidades).<br><br>
         <strong>2.9 Aparelho Reserva (Comodato):</strong> Caso a F5TEC disponibilize um aparelho reserva em regime de comodato, este é de uso temporário e deve ser devolvido nas mesmas condições. Quaisquer danos serão de responsabilidade total do cliente.<br><br>
         <strong>3 TERMO DE GARANTIA</strong><br><br>
         <strong>3.1 Cobertura e Prazos:</strong> A garantia é de 90 (noventa) dias, de acordo com o Art. 26, inciso II do CDC. A garantia cobre exclusivamente a peça substituída e o serviço descrito nesta O.S.<br><br>
@@ -643,6 +643,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
       </fieldset>
       <div id="areaChecklistSaida">
+        <p id="avisoDefeitosPorEscolha" class="aviso-warn hidden" role="status" aria-live="polite"></p>
         <button type="button" id="btnMarcarTodosOKOut" class="btn-quick ok">Marcar Todos "OK"</button>
         <div id="listaHardwareSaida"></div>
       </div>
@@ -657,7 +658,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <select id="tipoEntregaFinal" required>
           <option value="">Selecione</option>
           <option>Retirada na loja</option>
-          <option>Tele-busca e Entrega</option>
+          <option value="Tele-busca e Entrega">Tele-Busca e Entrega</option>
         </select>
         <small class="field-note warn" style="margin-top:6px;">⚠ Atenção: confirme o agendamento da ENTREGA (ou retirada) com o cliente antes de finalizar.</small>
       </div>
@@ -767,7 +768,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=49" defer></script>
+<script src="./script.js?v=50" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
