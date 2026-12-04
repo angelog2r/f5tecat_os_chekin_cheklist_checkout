@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run vendor && git diff --exit-code -- vendor
       - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
       - name: Enviar apenas os arquivos públicos

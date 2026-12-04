@@ -144,3 +144,14 @@ Com os dados prontos, esse envio prepara no WhatsApp o relatório de reparo/test
 - Chromium: dois reenvios pela aba 2 após envio anterior, sem aprovar o financeiro.
 - jsPDF real: A4, 58 mm e 80 mm com 20 imagens em cada documento, paginadas dentro dos limites. Inclui seleção de arquivo, leitura e compressão reais de foto nova do comodato.
 - Sem erros JavaScript ou overflow entre 360 e 1440 px. WhatsApp simulado; nenhum envio ou upload externo realizado nesta validação.
+
+## Revisão QA/QC — integridade e recuperação
+
+- Reenvio do diagnóstico/pré-orçamento: envia os preços revisados na aba 3. `preOrcamento.registrosOriginais` conserva a primeira versão; observação e prioridades usam a revisão atual.
+- Checklist de entrada: mudanças que alterem os itens do orçamento revogam aprovação e laudo anterior. Sincronizações sem mudanças não revogam aprovação.
+- Checklist de saída: ações em lote seguem a mesma invalidação do laudo das alterações individuais. Defeitos adiados por escolha do cliente continuam preservados.
+- Rascunho de fotos: seleção grava localmente no IndexedDB; refresh recupera os arquivos sem disparar upload ou invalidar o laudo. Aguarde a confirmação local. Em falha de armazenamento, mantenha a página aberta e salve a OS ou resolva a permissão/espaço. “Novo Atendimento”, carregamento de outra OS e importação descartam o rascunho anterior; “Limpar dados locais” limpa também o IndexedDB.
+- Conflitos: edição concorrente da mesma OS é bloqueada com aviso persistente, inclusive ao recuperar um rascunho antigo. Alterações pendentes não são aplicadas automaticamente por cima de outra revisão; reabra a OS pelo histórico. OS distintas adicionadas durante captura de fotos são preservadas.
+- Importação: substitui o histórico somente após confirmação e cópia de recuperação; limpa formulário/sessão anteriores para não sobrescrever a OS importada no próximo envio.
+- Validação: CPF/telefones são recalculados após carregamento/reset. Troco exige número positivo igual ou maior que o total; texto e valores inferiores não liberam orçamento.
+- CI: regressões jsdom/IndexedDB e Chromium fazem parte dos workflows de qualidade e publicação. O navegador testa subdiretório Pages, 320–1440 px, fotos após refresh, duas abas e PDFs jsPDF reais A4/58mm/80mm. WhatsApp e hospedagens externas não são acionados nessa suíte.

@@ -18,7 +18,9 @@ As bibliotecas do navegador estão em `vendor/`, com versões exatas e licenças
 ## Validar e publicar
 
 ```bash
-npm run check       # sintaxe, utilitários, integração DOM, axe-core e servidor
+npm run check       # sintaxe, utilitários, integração DOM, IndexedDB, axe-core e servidor
+npx playwright install --with-deps chromium
+npm run test:browser # Chromium: fluxos, duas abas, refresh/fotos, acessibilidade e PDF real
 npm audit          # avisos conhecidos das dependências na data da execução
 npm run build      # copia somente arquivos públicos para dist/
 ```
@@ -36,6 +38,7 @@ O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de
 | `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
 | `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
 | `script.js` | Fluxos da aplicação, WhatsApp, PDF, histórico e rascunho |
+| `rascunho-fotos.js` | Persistência local de arquivos do rascunho em IndexedDB, sem rede |
 | `politica-privacidade.html` | Descrição do tratamento de dados e suas limitações |
 | `vendor/`, `package-lock.json` | Bibliotecas locais, licenças e versões reproduzíveis |
 | `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
@@ -117,3 +120,14 @@ As escolhas do cliente agora são geradas diretamente das marcações **Incluir 
 
 - Aba 2: botão dedicado permite enviar e reenviar o diagnóstico/pré-orçamento, inclusive após restaurar o atendimento. Bloqueia apenas enquanto envia; não registra aprovação financeira.
 - PDFs A4 e térmicos incluem automaticamente todas as fotos de entrada, saída, comodato e devolução. Anexos novos da OS ativa são capturados antes da geração; fotos de outras OS não são misturadas.
+
+## Integridade dos dados e limites de segurança
+
+- Alterar itens/preços/escolhas revoga a aprovação financeira. Alterar o checklist de saída, inclusive em lote, permite preparar novo laudo.
+- O reenvio do pré-orçamento usa a revisão atual; o primeiro registro permanece preservado no histórico. Observações e prioridades revisadas são salvas.
+- Fotos ainda não salvas na OS ficam no IndexedDB deste perfil de navegador. Aguarde a confirmação local antes de fechar. Bloqueio de armazenamento/quota gera aviso explícito; senha e padrão continuam fora de qualquer persistência.
+- Importar backup reinicia a sessão de edição anterior. Conflitos com outra aba bloqueiam sobrescrita da mesma OS; reabra pelo histórico para carregar a revisão mais recente. Gravações de OS usam Web Locks quando disponíveis, com verificação de revisão também no fallback. Isso não cria sincronização entre dispositivos, banco transacional ou colaboração multiusuário.
+- O bloqueio de abas **não se tornou autenticação**. Use perfil de navegador exclusivo, proteção de acesso do sistema operacional e backups controlados. O sistema permanece inadequado para segregação confidencial entre operadores em dispositivo compartilhado. Resolver isso integralmente exigiria uma arquitetura de autenticação/autorização fora deste front-end estático.
+- A identificação foi padronizada como **CPF/CNPJ**, mantendo o cadastro existente. A confirmação fiscal e a revisão jurídica dos termos continuam sendo responsabilidade do titular.
+
+Rastreabilidade das correções: [`docs/AUDITORIA-QA-QC-2026-12.md`](docs/AUDITORIA-QA-QC-2026-12.md).

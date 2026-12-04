@@ -38,7 +38,7 @@
     <p><strong>Aviso:</strong> esta página descreve o funcionamento técnico do sistema. As bases legais, os prazos de retenção e a identificação do controlador devem ser validados pelo responsável e por assessoria jurídica; não constitui certificação de conformidade.</p>
 
     <h2>1. Controlador</h2>
-    <p>F5TEC Assistência Técnica &amp; Atualização Tecnológica, CNPJ 023.349.620-31, com endereço em Arroio Seco, CEP 95585-000, Arroio do Sal (RS).</p>
+    <p>F5TEC Assistência Técnica &amp; Atualização Tecnológica, CPF/CNPJ 023.349.620-31, com endereço em Arroio Seco, CEP 95585-000, Arroio do Sal (RS).</p>
 
     <h2>2. Dados coletados</h2>
     <p>Coletamos apenas os dados necessários para a execução do serviço de assistência técnica:</p>
@@ -59,7 +59,7 @@
     </ul>
 
     <h2>4. Forma e duração do tratamento</h2>
-    <p>Os dados são armazenados no navegador do próprio usuário (localStorage). Não utilizamos servidores próprios para armazenamento permanente. O histórico de OS e os rascunhos permanecem no dispositivo até que o usuário use “Limpar dados locais” ou remova os dados do site no navegador. Não há prazo automático de exclusão; o controlador deve definir e executar uma política de retenção adequada. Quem tem acesso ao perfil do navegador pode ler esses dados.</p>
+    <p>Os dados são armazenados no navegador do próprio usuário (localStorage para histórico e campos do rascunho; IndexedDB para arquivos de fotos ainda não salvos na OS). Não utilizamos servidores próprios para armazenamento permanente. O histórico de OS e os rascunhos permanecem no dispositivo até que o usuário use “Limpar dados locais” ou remova os dados do site no navegador. Fotos do rascunho são recuperadas neste mesmo perfil do navegador e removidas ao reiniciar ou substituir esse atendimento; “Limpar dados locais” também limpa o armazenamento de fotos do rascunho. Selecionar fotos apenas as salva localmente, sem upload. Falhas de espaço/permissão são informadas na tela: aguarde a confirmação local antes de fechar a página. Não há prazo automático de exclusão; o controlador deve definir e executar uma política de retenção adequada. Quem tem acesso ao perfil do navegador pode ler esses dados.</p>
     <p>Ao clicar em enviar um laudo pelo WhatsApp, o operador inicia o processamento e o upload das fotos anexadas, sem uma confirmação adicional. As imagens são normalizadas em JPEG e hospedadas em OnlyFiles (solicitando retenção “Forever” por meio de <code>expire=0</code>), seguido por Tmpfiles, Litterbox (solicitando retenção de 72 horas) e Catbox, para incluir links na mensagem do WhatsApp. A OnlyFiles descreve essa retenção como best-effort e pode remover arquivos antes por capacidade ou violação dos termos; não há garantia de permanência. Selecionar um arquivo ou abrir a página não inicia upload. Esses links são públicos, sem autenticação: qualquer pessoa com o endereço poderá ver as imagens e os dados visíveis nelas, inclusive IMEI. O operador deve obter autorização do titular antes de clicar em enviar. Os destinos e o caráter público dos links estão descritos nesta política. O Tmpfiles informa expiração aproximada de uma hora para os arquivos temporários. A retenção e a disponibilidade dependem do provedor externo; não garantimos exclusão automática, permanência ou expiração. Apagar dados locais ou cancelar após um upload parcial não remove cópias externas. Não há upload de fotos para o repositório GitHub. Mensagens, fotos e backups já enviados ou baixados precisam ser geridos separadamente.</p>
     <h2>5. Compartilhamento</h2>
     <p>Compartilhamos dados apenas com:</p>
@@ -98,7 +98,7 @@
     <a href="./index.html" class="voltar">← Voltar ao sistema</a>
   </main>
   <footer class="site-footer" role="contentinfo">
-    <p>F5TEC Assistência Técnica · CNPJ 023.349.620-31</p>
+    <p>F5TEC Assistência Técnica · CPF/CNPJ 023.349.620-31</p>
     <p>Contato: <a href="tel:+5551997371944">(51) 99737-1944</a> · <a href="https://wa.me/5551997371944" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
   </footer>
 </body>

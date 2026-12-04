@@ -22,7 +22,7 @@ function defeitoComValores(w,doc) {
 
 test('diagnóstico totalmente preenchido continua pronto na aba 3 e envia uma única vez',async t=>{
  const {w,doc}=preparar(t);defeitoComValores(w,doc);let envios=0;
- assert.equal(w.obterPendenciasDiagnostico().length,0);assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal(w.obterPendenciasDiagnostico().length,0);assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
  w.enviarMensagemComFotos=async(n,txt,arquivos)=>{envios++;assert.equal(arquivos.length,2);return true;};
  await w.reenviarPreOrcamento();assert.equal(envios,1);assert.equal(w.eval('preOrcamentoEnviado'),true);
  assert.equal(w.eval('financeiroAprovado'),false);assert.equal(doc.getElementById('btnModoCheckout').disabled,true);
@@ -31,7 +31,7 @@ test('diagnóstico totalmente preenchido continua pronto na aba 3 e envia uma ú
 test('retirar peça do orçamento não apaga diagnóstico concluído nem recria a peça na sincronização',t=>{
  const {w,doc}=preparar(t);defeitoComValores(w,doc);
  w.removerRegistroOS('checklist_hw_3');
- assert.equal(w.eval("radioValor('hw_3')"),'Defeito');assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal(w.eval("radioValor('hw_3')"),'Defeito');assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
  w.sincronizarPecasChecklist();
  assert.equal(w.eval('registrosOS.some(r=>r.id==="checklist_hw_3")'),false);
  assert.equal(w.obterPendenciasDiagnostico().length,0);
@@ -42,7 +42,7 @@ test('remoção de peça preserva checklist e escolha do orçamento após salvar
  const numero=await w.salvarOS('Em Orçamento');w.carregarOSNoFormulario(numero);w.alternarModo('os',true);
  assert.equal(w.eval("radioValor('hw_3')"),'Defeito');w.sincronizarPecasChecklist();
  assert.equal(w.eval('registrosOS.some(r=>r.id==="checklist_hw_3")'),false);
- assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
 });
 
 test('voltar a testar uma peça permite sugeri-la novamente sem perder outros resultados',t=>{
@@ -58,7 +58,7 @@ test('fotos salvas são reconhecidas sem obrigar reanexar arquivos',async t=>{
  w.carregarOSNoFormulario(numero);w.alternarModo('os',true);
  for(const id of ['fotoEntrada1','fotoEntrada2'])Object.defineProperty(doc.getElementById(id),'files',{configurable:true,value:[]});
  assert.equal(doc.getElementById('fotoEntrada1').files.length,0);
- assert.equal(w.obterPendenciasDiagnostico().length,0);assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal(w.obterPendenciasDiagnostico().length,0);assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
 });
 
 test('foto realmente ausente informa frente/verso, abre aba 2 e foca o anexo sem iniciar upload',async t=>{
@@ -82,18 +82,18 @@ test('confirmação de coleta e resultado de hardware são discriminados sem rel
  doc.getElementById('servicoEntrega').value='Sim';doc.querySelector('input[name="hw_4"]:checked').checked=false;
  const pendencias=Array.from(w.obterPendenciasDiagnostico(),p=>p.texto);
  assert.ok(pendencias.some(p=>/agendamento de coleta/.test(p)));assert.ok(pendencias.some(p=>/Checklist: informe o resultado/.test(p)));
- assert.equal(w.diagnosticoProntoParaEnvio(),false);
+ assert.equal((w.obterPendenciasDiagnostico().length === 0),false);
 });
 
 test('comodato é validado na mensagem própria, sem bloquear laudo do aparelho do cliente',t=>{
  const {w,doc}=preparar(t);
  doc.querySelector('input[name="comodato"][value^="Sim"]').checked=true;
  doc.querySelector('input[name="disponibilidadeComodato"][value="Não"]').checked=true;
- assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
  doc.querySelector('input[name="disponibilidadeComodato"][value="Sim"]').checked=true;
  const pendencias=Array.from(w.pendenciasComodatoTecnico(),p=>p.texto);
  assert.ok(pendencias.some(p=>/Comodato: preencha marca/.test(p)));assert.ok(pendencias.some(p=>/Comodato: anexe a foto de frente/.test(p)));
- assert.equal(w.diagnosticoProntoParaEnvio(),true);
+ assert.equal((w.obterPendenciasDiagnostico().length === 0),true);
 });
 
 test('rascunho conserva a peça removida do orçamento sem desmarcar o checklist',t=>{

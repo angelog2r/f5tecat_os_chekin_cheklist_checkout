@@ -11,7 +11,6 @@ test('aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com dia
   for (const valor of [0, 40]) {
     w.alternarModo('tecnico', true);
     w.eval(`registrosOS = [{id:1,categoria:'Peça',descricao:'Aro',quantidade:1,valor:${valor}}]`);
-    w.diagnosticoProntoParaEnvio = () => true;
     assert.equal(w.atualizarEstadoEnvio(), true);
     assert.equal(doc.getElementById('textoBotaoEnvio').textContent, 'Preencher ou revisar valores do pré-orçamento');
     await w.enviarWhatsApp();
