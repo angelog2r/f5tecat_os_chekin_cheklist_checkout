@@ -17,9 +17,9 @@
   <script src="./vendor/jspdf.umd.min.js" defer></script>
 
   <script src="./config.js?v=41" defer></script>
-  <script src="./utils.js?v=18" defer></script>
+  <script src="./utils.js?v=19" defer></script>
   <script src="./rascunho-fotos.js?v=1" defer></script>
-  <link rel="stylesheet" href="./style.css?v=38">
+  <link rel="stylesheet" href="./style.css?v=39">
   <link rel="stylesheet" href="./boot.css?v=6">
 </head>
 <body>
@@ -337,7 +337,6 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 2 -->
     <section class="card hidden" id="blocoTecnico" role="tabpanel" aria-labelledby="btnModoTecnico" tabindex="0">
       <h2>2. Vistoria e Diagnóstico</h2>
-      <label class="checkbox-row"><input type="checkbox" id="aparelhoRecebido"><span>Aparelho do cliente recebido fisicamente na bancada.</span></label>
       <p id="evidenciaAceite" class="field-note" role="status"></p>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
@@ -424,6 +423,10 @@ Termos completos: *Lidos e aceitos digitalmente*
           </div>
           <button type="button" id="btnEnviarConfirmacaoColeta" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar agendamento e comodato ao cliente</span></button>
         </div>
+      </div>
+      <div class="field" id="confirmacaoRecebimentoBancada">
+        <label class="checkbox-row"><input type="checkbox" id="aparelhoRecebido"><span>Aparelho do cliente recebido fisicamente na bancada.</span></label>
+        <small class="field-note" id="ajudaRecebimentoBancada">Após confirmar o agendamento e receber o aparelho, marque para liberar fotos, checklist e diagnóstico.</small>
       </div>
       <div id="avisoAgendamentoPendente" class="aviso-warn hidden" role="status">
         <strong>⏳ Aguardando confirmação do agendamento</strong>
@@ -763,18 +766,19 @@ Termos completos: *Lidos e aceitos digitalmente*
         <small class="field-note">Registre a resposta do cliente. Após preparar o resumo no WhatsApp, abriremos a aba 5 com acesso ao PDF escolhido. Nenhum PDF é enviado automaticamente.</small>
       </div>
 
-      <div class="surface-box" id="controleRecebimentos">
+      <!-- Compatibilidade com recebimentos já registrados; gestão financeira feita fora desta OS. -->
+      <div hidden inert id="controleRecebimentos">
         <h3>Recebimentos e saldo</h3>
         <div class="field"><label for="valorRecebimento">Valor recebido agora</label><input type="text" id="valorRecebimento" inputmode="decimal" placeholder="Ex.: 200,00">
         <label for="formaRecebimento">Forma deste recebimento</label><select id="formaRecebimento"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select>
         <button type="button" id="btnRegistrarRecebimento" class="btn-adicionar">Registrar recebimento</button></div>
         <div id="listaRecebimentos"></div><p id="saldoAtendimento" role="status" aria-live="polite"></p>
-        <small class="field-note">Registre cada parcela recebida. Estornos preservam o lançamento original. Um saldo pendente impede encerrar; nenhum banco é consultado automaticamente.</small>
+        <small class="field-note">Registre cada parcela recebida. Estornos preservam o lançamento original. Registros antigos preservados para compatibilidade. Não condicionam o encerramento; nenhum banco é consultado automaticamente.</small>
       </div>
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
         <label class="checkbox-row"><input type="checkbox" id="chkAparelhoTestado" required><span>Aparelho do cliente testado e funcionando plenamente.</span></label>
-        <label class="checkbox-row"><input type="checkbox" id="chkPagamentoRecebido" required><span>Conferi os recebimentos: pagamento integral recebido.</span></label>
+        <label class="checkbox-row hidden" hidden inert><input type="checkbox" id="chkPagamentoRecebido" disabled><span>Conferi os recebimentos: pagamento integral recebido.</span></label>
       </fieldset>
     </section>
 <!-- #endregion [BLOCO 05: ABA 4 - CHECKOUT DE SAÍDA] - FIM -->
@@ -796,7 +800,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <button type="button" id="btnImportarHistorico" class="btn-import">📂 Importar</button>
         <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" style="display:none">
       </div>
-      <div class="filtro-status" id="filtroStatus" role="group" aria-label="Filtrar por status"></div>
+      <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
       <div id="listaHistorico" aria-live="polite"></div>
       <div class="field" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
         <button type="button" id="btnLimparHistorico" class="btn-action" style="background:#7f1d1d;">🗑️ Limpar dados locais</button>
@@ -829,7 +833,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=56" defer></script>
+<script src="./script.js?v=57" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

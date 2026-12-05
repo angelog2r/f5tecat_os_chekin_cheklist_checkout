@@ -16,6 +16,7 @@ function prepararOrcamento(t) {
   w.eval('registrosOS = [{id: 1, categoria: "Serviço", descricao: "Limpeza", quantidade: 1, valor: 100}]');
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('formaPagamento').value = 'PIX';
+  doc.getElementById('aparelhoRecebido').checked = true;
   doc.getElementById('statusReparo').value = 'Pendente';
   w.alternarModo('os', true);
   return a;
@@ -239,6 +240,7 @@ test('remover item por botão também invalida aprovação e bloqueia checkout',
 
 test('ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada', async t => {
   const { w, doc } = abrir(t); let envios = 0;
+  doc.getElementById('aparelhoRecebido').checked=true;
   doc.getElementById('telefone').value = '(51) 99999-0000';
   w.alternarModo('tecnico', true);
   doc.querySelectorAll('input[name^="hw_"][value="OK"]').forEach(el => { el.checked = true; });

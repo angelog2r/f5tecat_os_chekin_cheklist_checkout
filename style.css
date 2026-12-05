@@ -253,7 +253,8 @@ dialog p { margin: 0 0 16px; font-size: 0.92rem; line-height: 1.45; color: #d1d5
 .btn-backup { background: var(--accent-btn); }
 .btn-import { background: #4b5563; }
 
-.filtro-status { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtro-status { display: block; margin-bottom: 12px; }
+.filtro-status select { width: 100%; min-height: var(--touch-target); }
 .filtro-btn { padding: 8px 12px; border: 1px solid var(--border); background: var(--surface-3); color: #d1d5db; border-radius: 20px; font-size: 0.75rem; cursor: pointer; font-weight: 600; min-height: var(--touch-target); }
 .filtro-btn.active { background: var(--accent-btn); color: #fff; border-color: var(--accent-btn); }
 

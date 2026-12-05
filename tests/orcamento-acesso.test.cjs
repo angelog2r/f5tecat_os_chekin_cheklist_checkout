@@ -24,6 +24,7 @@ test('aba 3 é selecionável antes de preencher preços/enviar diagnóstico, man
 
 test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, enviar mensagens ou aprovar serviço', async t => {
   const { w, doc } = abrir(t); const rolagens = [];
+  doc.getElementById('aparelhoRecebido').checked=true;
   w.HTMLElement.prototype.scrollIntoView = function (options) { rolagens.push({ id: this.id, options }); };
   w.alternarModo('tecnico', true); itemSemPreco(w);
   w.reservarJanelaWhatsApp = () => { throw Error('Não deve abrir WhatsApp'); };

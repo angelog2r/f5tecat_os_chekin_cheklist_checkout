@@ -16,6 +16,7 @@ function radio(a, name, value, change = false) {
 function orcamento(t) {
   const a = abrir(t), { w, doc } = a;
   doc.getElementById('telefone').value = '(51) 99999-0000'; doc.getElementById('formaPagamento').value = 'PIX';
+  doc.getElementById('aparelhoRecebido').checked = true;
   doc.getElementById('statusReparo').value = 'Pendente';
   w.eval(`registrosOS = [{id:'tela',categoria:'Peça',descricao:'Tela prioritária',quantidade:1,valor:200},{id:'bateria',categoria:'Peça',descricao:'Bateria adicional',quantidade:1,valor:100},{id:'checklist_mao_de_obra',origem:'checklist',chave:'mao_de_obra',categoria:'Serviço',descricao:'Mão de obra',quantidade:1,valor:50}]`);
   w.alternarModo('os', true); w.renderizarRegistrosOS();
@@ -195,7 +196,7 @@ for(const formato of ['A4',58,80])test(`PDF ${formato} inclui pelo menos duas fo
 });
 
 test('ações técnicas avançam diagnóstico sem regredir orçamento final ou aprovação',t=>{
-  const a=abrir(t),{w,doc}=a;w.alternarModo('tecnico',true);radio(a,'hw_0','OK',true);assert.equal(w.eval('statusOSAtual'),'Em Diagnóstico');
+  const a=abrir(t),{w,doc}=a;doc.getElementById('aparelhoRecebido').checked=true;w.alternarModo('tecnico',true);radio(a,'hw_0','OK',true);assert.equal(w.eval('statusOSAtual'),'Em Diagnóstico');
   w.setHistorico([{numero:'2026-0001',status:'Em Diagnóstico',fotos:{checkin:[foto(1),foto(2)],indices:{checkin:{fotoEntrada1:0,fotoEntrada2:1}}}}]);w.eval("osSessaoNumero='2026-0001'");
   w.marcarTodosOK('hw');assert.equal(w.eval('statusOSAtual'),'Laudo Preliminar Concluído');
   w.atualizarStatusOS('Orçamento Final Enviado');radio(a,'hw_1','OK',true);assert.equal(w.eval('statusOSAtual'),'Orçamento Final Enviado');

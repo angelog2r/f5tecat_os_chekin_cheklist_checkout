@@ -11,10 +11,10 @@ Tratamento dos nove achados da simulação E2E: QC-01 a QC-06 e QA-01 a QA-03. A
 3. **Termos:** o check-in registra referência, versão e data da declaração de aceite. O link transporta essa referência como declaração não autenticada e não marca o checkbox da assistência em nome do cliente. Mensagens e PDFs não anunciam aceite inexistente. Nenhuma senha é incluída nessa referência, link, histórico ou rascunho.
 4. **Desistência anterior ao recebimento:** na aba 3, marcar a opção própria e selecionar Cancelado permite preparar comprovante administrativo e encerrar sem fotos/checklist de um aparelho não recebido. Não inventa diagnóstico nem taxa de diagnóstico. Deslocamento efetivamente realizado pode ser registrado. Evidências de recebimento, checklist, fotos do aparelho ou entrega física do reserva impedem usar essa rota. Reserva apenas agendada é liberada ao encerrar a desistência.
 5. **Deslocamento:** ao cobrar, selecionar explicitamente Arroio do Sal (R$ 30 fixos) ou outra cidade (km de ida × 2 × tarifa). Na modalidade fixa, km é desabilitado e pode estar vazio. Não há geocodificação por endereço. Taxas já salvas não são recalculadas ao simplesmente abrir um histórico antigo.
-6. **Pagamentos:** na aba 4, informar cada recebimento, sua forma e clicar em Registrar. Os valores são somados em centavos e persistidos na OS/rascunho; saldo pendente impede encerrar. Estornar mantém o original e cria lançamento inverso, uma única vez. Não é possível registrar valor negativo, fração de centavo ou recebimento acima do saldo. Para lançar/estornar em OS encerrada, reabrir primeiro. O checkbox de conferência não substitui os lançamentos. Registros antigos sem detalhamento permanecem legíveis; não se presume que um antigo “recebido ou combinado” prove dinheiro recebido.
+6. **Pagamentos (revisado por solicitação operacional):** não há lançamento/conferência de recebimentos na interface nem bloqueio por saldo para encerrar. Parcelamento/recebimentos são geridos externamente na maquininha, banco ou caixa. Valores, forma de pagamento e aprovação do orçamento permanecem. Registros anteriores de recebimentos/estornos são preservados em histórico, rascunho e backup, sem afirmar quitação ou saldo nas mensagens/PDFs.
 7. **Comodato/ocorrências:** identificar patrimônio/IMEI do reserva e kit na aba 2; distinguir agendamento de entrega física. Na saída, avaria, aparelho não testado/não ligando ou kit incompleto exigem resolução documentada antes de encerrar/liberar unidade. Eventual cobrança é serviço adicional na aba 3, com nova aprovação; não é criada automaticamente por uma observação.
 8. **Reserva local:** o mesmo identificador não pode ficar vinculado a duas OS abertas. A gravação verifica conflitos sob Web Locks quando disponível; fallback mantém revisão otimista. Recolhimento com ocorrência pendente não libera unidade. Não é permitido apagar a OS ou desassociar sua unidade enquanto o empréstimo está ativo. A lista de unidades é derivada do histórico local; limpar todo o histórico apaga também esse controle. Backups incluem o estado das unidades via suas OS.
-9. **Resumo:** usa apenas o agendamento consolidado da coleta, sem repetir proposta ainda “aguardando aceite” depois de já confirmada. Recebido/saldo e ocorrência do comodato aparecem conforme o registro real.
+9. **Resumo:** usa apenas o agendamento consolidado da coleta, sem repetir proposta ainda “aguardando aceite” depois de já confirmada. A ocorrência do comodato aparece conforme o registro real. O resumo final com avaliação Google inclui links de todas as fotos do atendimento por categoria (entrada/saída do cliente, entrega/devolução do comodato). Fotos legadas adicionais sem identificação são incluídas como tal, sem atribuição inventada.
 
 ## Persistência e compatibilidade
 
@@ -27,12 +27,13 @@ O controle de unidades é **somente deste navegador/origem**. Não resolve estoq
 ## Regressões automatizadas
 
 - `tests/workflow-integridade.test.cjs`: encerramento, isenção, declaração de aceite, desistência administrativa, deslocamento, recebimentos, estorno, persistência, cobrança extra, avaria, reserva local e schema de importação.
-- `tests/browser/workflow-integridade.spec.cjs`: cinco cenários Chromium com histórico real, desistência completa, saldo/avaria em OS aberta, conflito de reserva entre abas e transporte da declaração por link.
-- Suíte anterior mantida; fixtures que dependiam de pular validação ou encerrar sem lançar pagamento foram atualizadas para a regra nova.
+- `tests/browser/workflow-integridade.spec.cjs`: histórico real, desistência completa, encerramento sem confirmação financeira com avaria documentada e 11 links por categoria, conflito de reserva, declaração por link, gate de recebimento e dropdown de status.
+- `tests/ajustes-recebimento-fotos-filtro.test.cjs`: recebimento após agenda, bloqueio no balcão, persistência do recebimento explícito, fotos categorizadas/legadas/substituídas e filtro select.
+- Suíte anterior mantida; fixtures de aparelho já recebido agora confirmam esse recebimento explicitamente.
 
 WhatsApp e fronteira de upload permanecem interceptados nos testes de fluxo. Passar nesses testes não comprova envio/entrega de mensagens ou upload de produção. PDFs reais continuam cobertos pela suíte Chromium existente.
 
-## Resultado da validação local
+## Resultado da validação anterior (PR21)
 
 - `npm run check`: 262 testes aprovados, zero falhas.
 - `npm run test:browser`: 13 cenários Chromium aprovados, inclusive PDF real A4/58/80 mm.
@@ -40,3 +41,18 @@ WhatsApp e fronteira de upload permanecem interceptados nos testes de fluxo. Pas
 - `npm run build`: aprovado; `npm audit --audit-level=high`: zero vulnerabilidades; `git diff --check`: aprovado.
 
 Os valores são de personas fictícias. Mensagens e uploads foram interceptados, sem envio real ou comprovação de recebimento bancário.
+
+## Ajustes operacionais posteriores à PR21
+
+- Confirmação “Aparelho do cliente recebido fisicamente na bancada” após a agenda de coleta, antes das fotos/checklist. Agenda aceita sozinha não libera a bancada. No balcão, a marcação também é obrigatória. Desmarcar volta a bloquear. O status de agendamento continua independente dessa confirmação.
+- O campo opcional `workflow.confirmacaoRecebimentoExplicita` distingue a regra nova. OS antigas com evidência física já registrada (fotos de entrada/checklist) continuam operáveis; não se presume recebimento de uma OS apenas agendada. Uma confirmação explicitamente desmarcada na regra nova não é inferida de fotos antigas. Chaves de armazenamento e IDs preservados.
+- Recebimentos e confirmação de pagamento saem do fluxo visível e dos requisitos de encerramento; dados antigos não são apagados. A aprovação de valores do orçamento continua independente.
+- Apenas o envio final passa a incluir todas as categorias de fotos. Envios separados de diagnóstico, laudo de saída e comodato conservam suas respectivas fotos. O pipeline de links públicos, cache e tratamento de falhas continua o existente. Preparação local não faz upload; falha em qualquer link impede declarar o resumo completo.
+- Aba 5 usa um único select “Filtrar por status”, com Todos e os status existentes; preserva seleção, teclado e foco. O seletor de alteração de status de cada OS não foi removido.
+
+### Validação desta revisão operacional
+
+- `npm run check`: **268/268** aprovados.
+- Chromium via `npm run test:browser`: **14/14** aprovados, incluindo acessibilidade/layout, gate de recebimento e resumo final com avaliação Google + **11 links nas quatro categorias**, sem recebimentos financeiros lançados.
+- `npm run build`: aprovado; `npm audit --audit-level=high`: **zero vulnerabilidades**; `git diff --check`: aprovado.
+- Links/upload e WhatsApp simulados nessa validação, sem envio/upload externo real. A simulação adicional de 20 mensagens acima pertence à PR21, não foi repetida nesta revisão.
