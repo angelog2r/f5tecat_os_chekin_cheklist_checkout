@@ -33,7 +33,7 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 
 ## Marca da abertura
 
-A tela de abertura usa a marca em texto — "F5 Tec" em serifada itálica, com "Assistência Técnica" e "Atualização Tecnológica" abaixo — no mesmo padrão do logotipo. Não há imagem de logo na abertura; o arquivo `logo-f5tec-abertura.jpg` fica fora da publicação. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
+A tela de abertura usa a marca em texto — "F5 Tec" em serifada itálica, com "Assistência Técnica" abaixo, sem a frase "Atualização Tecnológica" — no mesmo padrão do logotipo. Não há imagem de logo na abertura; o arquivo `logo-f5tec-abertura.jpg` fica fora da publicação. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
 
 ## Verificações
 

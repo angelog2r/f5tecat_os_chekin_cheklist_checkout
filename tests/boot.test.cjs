@@ -177,10 +177,11 @@ test('abertura clean destaca a marca em texto sem painel de terminal', t => {
   assert.equal(screen.querySelectorAll('img').length, 0);
   const brand = screen.querySelector('.boot-brand');
   assert.ok(brand);
-  assert.equal(brand.getAttribute('aria-label'), 'F5TEC Assistência Técnica — Atualização Tecnológica');
+  assert.equal(brand.getAttribute('aria-label'), 'F5TEC Assistência Técnica');
   assert.equal(brand.querySelector('.boot-brand-name').textContent, 'F5 Tec');
   assert.equal(brand.querySelector('.boot-brand-sub').textContent, 'Assistência Técnica');
-  assert.equal(brand.querySelector('.boot-brand-tag').textContent, 'Atualização Tecnológica');
+  assert.equal(brand.querySelector('.boot-brand-tag'), null);
+  assert.doesNotMatch(screen.textContent, /Atualização Tecnológica/);
   assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
   assert.equal(doc.getElementById('bootProgress').max, 4);
 });
