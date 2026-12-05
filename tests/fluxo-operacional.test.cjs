@@ -93,8 +93,8 @@ test('escolher apenas prioridade recalcula sem apagar diagnóstico e registra pa
   doc.getElementById('clienteAnalisouDiagnostico').checked=true; doc.getElementById('escolhasClienteObs').value='Cliente preferiu reparar só a tela'; doc.getElementById('formaPagamento').value='Dinheiro';
   assert.equal(w.orcamentoProntoParaEnvio(),true);
   const mensagem=w.gerarMensagemOrcamento(numero);
-  assert.match(mensagem,/REGISTRO DAS ESCOLHAS DO CLIENTE/);assert.match(mensagem,/Não incluídos neste orçamento \(ficam para depois\): Bateria adicional/);
-  assert.match(mensagem,/Forma de pagamento escolhida: Dinheiro/);assert.doesNotMatch(w.gerarResumoRegistrosOS(),/Bateria adicional/);
+  assert.match(mensagem,/REGISTRO DAS ESCOLHAS DO CLIENTE/);assert.match(mensagem,/Não incluídos neste orçamento \(ficam para depois\): \*Bateria adicional\*/);
+  assert.match(mensagem,/Forma de pagamento escolhida: \*Dinheiro\*/);assert.doesNotMatch(w.gerarResumoRegistrosOS(),/Bateria adicional/);
   assert.match(mensagem,/Responda APROVADO/);assert.equal(w.eval('financeiroAprovado'),false);
   await w.salvarOS('Orçamento Final Enviado');
   const os=w.getHistorico()[0];assert.equal(os.preOrcamento.registrosOriginais.length,3);assert.equal(os.preOrcamento.registrosOriginais.find(r=>r.id==='bateria').selecionado,undefined);
