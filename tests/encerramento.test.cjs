@@ -80,7 +80,7 @@ test('processamento de imagem é reutilizado por File e falha permite tentar nov
 });
 
 function prepararCheckout(t) {
-  const a = abrir(t), { w, doc } = a; historico(w);
+  const a = abrir(t), { w, doc } = a; historico(w); doc.getElementById('aparelhoRecebido').checked=true;
   w.alternarModo('checkout', true);
   w.eval('financeiroAprovado = true; laudoSaidaEnviado = false;');
   doc.getElementById('telefone').value = '(51) 99999-0000';
@@ -107,7 +107,7 @@ test('checkout envia primeiro o laudo e depois finaliza com agendamento e confer
   assert.equal(w.getHistorico()[0].status, 'Agendamento de Entrega');
   assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
   await w.enviarWhatsApp();
-  assert.equal(compartilhado.arquivos.length, 3);
+  assert.equal(compartilhado.arquivos.length, 4);
   assert.match(compartilhado.mensagem, /RELATÓRIO DE REPARO E TESTES/);
   assert.match(compartilhado.mensagem, /Limpeza e troca de conector/);
   assert.match(compartilhado.mensagem, /TERMOS COMPLETOS/);
@@ -129,7 +129,7 @@ test('checklist, financeiro, serviços e fotos continuam obrigatórios no encerr
   assert.equal(w.atualizarEstadoEnvio(), true);
   doc.getElementById('servicosRealizados').value = ''; assert.equal(w.atualizarEstadoEnvio(), false);
   doc.getElementById('servicosRealizados').value = 'Teste';
-  doc.getElementById('chkPagamentoRecebido').checked = false; assert.equal(w.atualizarEstadoEnvio(), false);
+  doc.getElementById('chkPagamentoRecebido').checked = false; assert.equal(w.atualizarEstadoEnvio(), true);
   doc.getElementById('chkPagamentoRecebido').checked = true;
   w.eval('financeiroAprovado = false'); assert.equal(w.atualizarEstadoEnvio(), false);
   w.eval('financeiroAprovado = true');
@@ -144,7 +144,7 @@ test('agendamentos exibem coleta e entrega sem migrar chaves históricas', async
   w.sincronizarStatusEtapas('Agendamento');
   assert.match(doc.getElementById('statusOSCheckout').textContent, /Coleta/);
   w.renderizarFiltroStatus();
-  assert.ok([...doc.querySelectorAll('#filtroStatus button')].some(b => /entrega/i.test(b.textContent)));
+  assert.ok([...doc.querySelectorAll('#filtroStatus option')].some(b => /entrega/i.test(b.textContent)));
   doc.getElementById('telefone').value = '(51) 99999-0000';
   doc.getElementById('servicoEntrega').value = 'Sim';
   const urls = []; w.abrirWhatsApp = url => urls.push(decodeURIComponent(url));

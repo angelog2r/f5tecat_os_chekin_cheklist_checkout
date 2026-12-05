@@ -47,7 +47,7 @@ test('QC-04: reenvio na aba 2 usa valores revisados e preserva original', async 
   await abrir(page);
   await page.evaluate(() => {
     document.getElementById('telefone').value = '(51) 99999-0000'; registrosOS = [{ id: 1, categoria: 'Peça', descricao: 'Tela', quantidade: 1, valor: 100 }];
-    renderizarRegistrosOS(); alternarModo('tecnico', true); obterPendenciasDiagnostico = () => []; reservarJanelaWhatsApp = () => null;
+    document.getElementById('aparelhoRecebido').checked = true; renderizarRegistrosOS(); alternarModo('tecnico', true); obterPendenciasDiagnostico = () => []; reservarJanelaWhatsApp = () => null;
     window.mensagensTeste = []; enviarMensagemComFotos = async (n, msg) => { mensagensTeste.push(msg); return true; };
   });
   const botao = page.locator('#btnReenviarPreOrcamento'); await botao.click(); await expect(botao).toBeEnabled();

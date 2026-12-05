@@ -19,9 +19,9 @@ test('QC-01: todos os status terminais bloqueiam fixture incompleta sem gravar',
  for (const status of ['Concluído','Entregue','Sem Reparo','Cancelado']) assert.throws(()=>a.w.alterarStatusOS('2026-0001',status),/pendente|saída/i);
  assert.equal(a.w.eval('getHistorico()')[0].status,'Em Diagnóstico');
 });
-test('QC-01: conclusão usa dados persistidos, incluindo fotos por índice e saldo', t => {
+test('QC-01: conclusão usa fotos por índice, sem exigir recebimentos administrados fora da OS', t => {
  const a=abrir(t), os=finalValida(a); a.w.eval('setHistorico')([os]); a.w.alterarStatusOS(os.numero,'Concluído'); assert.equal(a.w.eval('getHistorico()')[0].status,'Concluído');
- os.workflow.recebimentos=[recibo('r1',20000)]; assert.match(a.w.pendenciasEncerramento(os).join(' '),/saldo/);
+ os.workflow.recebimentos=[recibo('r1',20000)]; assert.equal(a.w.pendenciasEncerramento(os).length,0);
  delete os.fotos.indices.checkout.fotoSaida7; assert.match(a.w.pendenciasEncerramento(os).join(' '),/IMEI/);
 });
 test('QC-01: salvarOS não oferece outro atalho para Concluído', async t => {
@@ -54,7 +54,7 @@ test('QC-04: desistência não contorna recebimento físico, checklist nem comod
  a.doc.querySelector('input[name="hw_3"][value="Defeito"]').checked=false;a.doc.getElementById('comodatoEntregue').checked=true;assert.match(a.w.pendenciaDesistencia(),/comodato/);
 });
 test('QC-05: modalidade local cobra 30, km cobra ida e volta; sem alterar taxa de diagnóstico', t => {
- const a=abrir(t);evento(a,'statusReparo','Cancelamento');a.doc.getElementById('chkTaxaDeslocamento').checked=true;valor(a,'inputDistancia','12');evento(a,'localidadeDeslocamento','local');assert.equal(a.w.obterDadosPagamento().totalFinal,80);assert.match(a.w.eval('registrosOS').find(r=>r.id==='taxa_Taxa de Deslocamento').descricao,/Arroio do Sal/);
+ const a=abrir(t);a.doc.getElementById('aparelhoRecebido').checked=true;evento(a,'statusReparo','Cancelamento');a.doc.getElementById('chkTaxaDeslocamento').checked=true;valor(a,'inputDistancia','12');evento(a,'localidadeDeslocamento','local');assert.equal(a.w.obterDadosPagamento().totalFinal,80);assert.match(a.w.eval('registrosOS').find(r=>r.id==='taxa_Taxa de Deslocamento').descricao,/Arroio do Sal/);
  evento(a,'localidadeDeslocamento','km');assert.equal(a.w.obterDadosPagamento().totalFinal,74);
 });
 test('QA-01: parcial mantém saldo; integral quita; estorno preserva o original e reabre saldo', t => {
@@ -91,7 +91,7 @@ test('QC-02: decisão de cobrar também é restaurada ao sair e voltar ao cancel
  const a=abrir(t);evento(a,'statusReparo','Cancelamento');assert.equal(a.w.obterDadosPagamento().totalFinal,50);evento(a,'statusReparo','Pendente');assert.equal(a.w.obterDadosPagamento().totalFinal,0);evento(a,'statusReparo','Cancelamento');assert.equal(a.w.obterDadosPagamento().totalFinal,50);
 });
 test('QC-05: tarifa local independe do campo de km vazio; envio exige localidade explícita', t => {
- const a=abrir(t);evento(a,'statusReparo','Cancelamento');a.doc.getElementById('chkTaxaDeslocamento').checked=true;valor(a,'inputDistancia','');evento(a,'localidadeDeslocamento','local');assert.equal(a.w.obterDadosPagamento().totalFinal,80);valor(a,'formaPagamento','PIX');assert.equal(a.w.orcamentoProntoParaEnvio(),true);evento(a,'localidadeDeslocamento','');assert.equal(a.w.orcamentoProntoParaEnvio(),false);
+ const a=abrir(t);a.doc.getElementById('aparelhoRecebido').checked=true;evento(a,'statusReparo','Cancelamento');a.doc.getElementById('chkTaxaDeslocamento').checked=true;valor(a,'inputDistancia','');evento(a,'localidadeDeslocamento','local');assert.equal(a.w.obterDadosPagamento().totalFinal,80);valor(a,'formaPagamento','PIX');assert.equal(a.w.orcamentoProntoParaEnvio(),true);evento(a,'localidadeDeslocamento','');assert.equal(a.w.orcamentoProntoParaEnvio(),false);
 });
 test('QC-03: texto de aceite para PDF usa a OS solicitada, não o formulário de outro cliente', t => {
  const a=abrir(t);a.doc.getElementById('aceiteTermos').checked=true;a.w.registrarAceiteLocal();assert.match(a.w.textoEvidenciaAceite({termosAceitos:false}),/ainda não registrado/);assert.match(a.w.textoEvidenciaAceite({termosAceitos:true}),/legado/);

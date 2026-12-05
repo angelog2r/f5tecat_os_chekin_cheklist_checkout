@@ -334,7 +334,7 @@
         for (const indices of Object.values(os.fotos.indices)) exigir(objeto(indices) && Object.values(indices).every(n => Number.isInteger(n) && n >= 0 && n < 100), "fotos.indices");
       }
       if (os.workflow != null) {
-        campos(os.workflow, { ...textos('decisaoTaxaDiagnostico referenciaAceite localidadeDeslocamento comodatoUnidade comodatoKit resolucaoAvaria motivoResolucaoAvaria'), desistenciaSemRecebimento: v => typeof v === 'boolean', aparelhoRecebido: v => typeof v === 'boolean', comodatoEntregue: v => typeof v === 'boolean' }, 'workflow');
+        campos(os.workflow, { ...textos('decisaoTaxaDiagnostico referenciaAceite localidadeDeslocamento comodatoUnidade comodatoKit resolucaoAvaria motivoResolucaoAvaria'), desistenciaSemRecebimento: v => typeof v === 'boolean', confirmacaoRecebimentoExplicita: v => typeof v === 'boolean', aparelhoRecebido: v => typeof v === 'boolean', comodatoEntregue: v => typeof v === 'boolean' }, 'workflow');
         exigir(['', 'cobrar', 'isentar', undefined].includes(os.workflow.decisaoTaxaDiagnostico), 'decisão de diagnóstico');
         exigir(['', 'km', 'local', undefined].includes(os.workflow.localidadeDeslocamento), 'localidade');
         exigir(['', 'pendente', 'resolvida', undefined].includes(os.workflow.resolucaoAvaria), 'resolução de avaria');

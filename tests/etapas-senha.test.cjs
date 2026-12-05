@@ -124,6 +124,7 @@ test('retirada no balcão não é rotulada como tele-entrega, sem encerrar ou ap
 
 test('falha ao abrir orçamento final preserva status anterior e não libera checkout', async t => {
   const { w, doc } = abrir(t);
+  doc.getElementById('aparelhoRecebido').checked = true;
   doc.getElementById('telefone').value = '(51) 99999-0000'; doc.getElementById('formaPagamento').value = 'PIX';
   doc.getElementById('statusReparo').value='Pendente';
   w.alternarModo('os', true); w.abrirWhatsApp = () => false;

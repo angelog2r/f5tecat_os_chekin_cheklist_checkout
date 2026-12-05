@@ -5,6 +5,7 @@ function abrir(t) { const a = app(); t.after(() => a.dom.window.close()); return
 
 test('aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com diagnóstico completo', async t => {
   const { w, doc } = abrir(t);
+  doc.getElementById('aparelhoRecebido').checked = true;
   w.reservarJanelaWhatsApp = () => { throw Error('Navegação não abre WhatsApp'); };
   w.enviarDiagnosticoCliente = () => { throw Error('Navegação não envia diagnóstico'); };
   w.uploadFotoPublica = () => { throw Error('Navegação não envia fotos'); };

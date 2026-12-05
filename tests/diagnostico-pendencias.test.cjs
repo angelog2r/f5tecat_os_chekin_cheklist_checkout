@@ -6,6 +6,7 @@ const foto = n => `data:image/jpeg;base64,${Buffer.from('foto'+n).toString('base
 function preparar(t, options) {
  const a=app(options);t.after(()=>a.dom.window.close());const {w,doc}=a;
  doc.getElementById('telefone').value='(51) 99999-0000';
+  doc.getElementById('aparelhoRecebido').checked = true;
  w.alternarModo('tecnico',true);
  doc.querySelectorAll('input[name^="hw_"][value="OK"]').forEach(el=>el.checked=true);
  for(const id of ['fotoEntrada1','fotoEntrada2'])Object.defineProperty(doc.getElementById(id),'files',{configurable:true,value:[new w.File(['foto'],id+'.jpg')]});
