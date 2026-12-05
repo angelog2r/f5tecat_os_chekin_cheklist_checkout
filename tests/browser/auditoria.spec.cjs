@@ -43,17 +43,17 @@ test('QC-01/QC-06: aprovação e laudo revogados pelas edições individuais e e
   await expect(page.locator('#btnEnviarLaudoSaida')).toBeDisabled(); await page.locator('#btnMarcarTodosOKOut').click();
   await expect(page.locator('#btnEnviarLaudoSaida')).toBeEnabled(); expect(await page.evaluate(() => laudoSaidaEnviado)).toBe(false);
 });
-test('QC-04: reenvio na aba 2 usa valores revisados e preserva original', async ({ page }) => {
+test('QC-04: reenvio na aba 3 usa valores revisados e preserva original', async ({ page }) => {
   await abrir(page);
   await page.evaluate(() => {
     document.getElementById('telefone').value = '(51) 99999-0000'; registrosOS = [{ id: 1, categoria: 'Peça', descricao: 'Tela', quantidade: 1, valor: 100 }];
     document.getElementById('aparelhoRecebido').checked = true; renderizarRegistrosOS(); alternarModo('tecnico', true); obterPendenciasDiagnostico = () => []; reservarJanelaWhatsApp = () => null;
     window.mensagensTeste = []; enviarMensagemComFotos = async (n, msg) => { mensagensTeste.push(msg); return true; };
   });
-  const botao = page.locator('#btnReenviarPreOrcamento'); await botao.click(); await expect(botao).toBeEnabled();
   await page.evaluate(() => alternarModo('os', true));
+  const botao = page.locator('#btnReenviarPreOrcamento'); await botao.click(); await expect(botao).toBeEnabled();
   const valor = page.locator('.registro-valor-input').first(); await valor.fill('200,00'); await valor.press('Tab');
-  await page.evaluate(() => alternarModo('tecnico', true)); await botao.click(); await expect(botao).toBeEnabled();
+  await botao.click(); await expect(botao).toBeEnabled();
   expect(await page.evaluate(() => mensagensTeste.length)).toBe(2);
   expect(await page.evaluate(() => mensagensTeste[1])).toContain('200,00');
   expect(await page.evaluate(() => getHistorico()[0].preOrcamento.registrosOriginais[0].valor)).toBe(100);

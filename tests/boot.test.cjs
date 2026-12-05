@@ -40,12 +40,12 @@ test('abertura tem loading, boas-vindas simples e nenhum botão de pular', t => 
   assert.equal(doc.getElementById('bootDismiss').hidden, true);
 });
 
-test('boot adapta o logo à altura disponível e não exibe rolagem', t => {
+test('boot adapta a marca à altura disponível e não exibe rolagem', t => {
   const { w, doc } = boot(t, { initialize: false });
   const screen = doc.getElementById('bootScreen');
   assert.equal(w.getComputedStyle(screen).overflowY, 'hidden');
-  const maxLogoHeight = parseFloat(w.getComputedStyle(screen.querySelector('.boot-logo')).maxHeight);
-  assert.ok(Math.abs(maxLogoHeight - w.innerHeight * 0.35) < 1);
+  const maxBrandHeight = parseFloat(w.getComputedStyle(screen.querySelector('.boot-brand')).maxHeight);
+  assert.ok(Math.abs(maxBrandHeight - w.innerHeight * 0.35) < 1);
 });
 
 test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
@@ -171,12 +171,17 @@ test('passar de dez segundos não dispensa a confirmação real do sistema', t =
 });
 
 
-test('abertura clean destaca o logo da assistência sem painel de terminal', t => {
+test('abertura clean destaca a marca em texto sem painel de terminal', t => {
   const { doc } = boot(t, { initialize: false });
   const screen = doc.getElementById('bootScreen');
-  assert.equal(screen.querySelectorAll('img').length, 1);
-  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.jpg?v=2');
-  assert.equal(screen.querySelector('img').alt, 'F5TEC Assistência Técnica');
+  assert.equal(screen.querySelectorAll('img').length, 0);
+  const brand = screen.querySelector('.boot-brand');
+  assert.ok(brand);
+  assert.equal(brand.getAttribute('aria-label'), 'F5TEC Assistência Técnica');
+  assert.equal(brand.querySelector('.boot-brand-name').textContent, 'F5 Tec');
+  assert.equal(brand.querySelector('.boot-brand-sub').textContent, 'Assistência Técnica');
+  assert.equal(brand.querySelector('.boot-brand-tag'), null);
+  assert.doesNotMatch(screen.textContent, /Atualização Tecnológica/);
   assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
   assert.equal(doc.getElementById('bootProgress').max, 4);
 });

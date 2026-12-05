@@ -45,10 +45,10 @@ test('confirmação da nova data fica agrupada com o botão de confirmação da 
   assert.equal(confirmacao.nextElementSibling, doc.getElementById('btnEnviarConfirmacaoColeta'));
 });
 
-test('diagnóstico na aba 2 permite reenvio após o primeiro envio', t => {
+test('diagnóstico na aba 3 permite reenvio após o primeiro envio', t => {
   const { w, doc } = abrir(t);
-  w.alternarModo('tecnico', true);
-  assert.equal(doc.getElementById('btnReenviarPreOrcamento').closest('section[role=tabpanel]').id,'blocoTecnico');
+  w.alternarModo('os', true);
+  assert.equal(doc.getElementById('btnReenviarPreOrcamento').closest('section[role=tabpanel]').id,'blocoOS');
   assert.equal(doc.getElementById('areaReenviarPreOrcamento').tagName, 'SECTION');
   assert.match(doc.querySelector('#btnReenviarPreOrcamento span').textContent, /^Enviar diagnóstico/);
   w.eval('preOrcamentoEnviado = true'); w.atualizarVisibilidadeReenvioPreOrcamento();

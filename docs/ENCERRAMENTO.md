@@ -72,7 +72,7 @@ Restaurar os provedores do código antigo não comprova que continuam aceitando 
 
 ## Acesso à edição do pré-orçamento
 
-A aba 3 permite editar preços antes do envio do pré-orçamento, mantendo a proteção visual de acesso técnico. O botão “Preencher ou revisar valores do pré-orçamento” da aba 2 apenas navega para o topo da aba 3, sem upload ou abertura do WhatsApp. As validações para envio e a aprovação financeira explícita para liberar o checkout continuam obrigatórias. Endereços são normalizados para evitar espaços ou asteriscos aninhados que prejudiquem o negrito no WhatsApp; o aceite usa rótulo normal e resposta em negrito.
+A aba 3 permite editar preços antes do envio do pré-orçamento, mantendo a proteção visual de acesso técnico. O botão “Preencher ou revisar valores do pré-orçamento” da aba 2 apenas navega para o topo da aba 3, sem upload ou abertura do WhatsApp. O botão “Enviar diagnóstico e pré-orçamento” fica na aba 3, acima do botão de orçamento final. As validações para envio e a aprovação financeira explícita para liberar o checkout continuam obrigatórias. Endereços são normalizados para evitar espaços ou asteriscos aninhados que prejudiquem o negrito no WhatsApp; o aceite usa rótulo normal e resposta em negrito.
 
 ## Padronização dos botões e falhas relatadas em captura
 

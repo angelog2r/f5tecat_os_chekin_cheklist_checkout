@@ -31,16 +31,16 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 - Layout centralizado em uma coluna no desktop e no celular. Telas baixas/zoom permitem rolagem vertical dentro do diálogo; não se pretende esconder conteúdo para forçar tudo a caber.
 - Não substitui avaliação completa WCAG com leitores de tela e diferentes navegadores.
 
-## Logotipo
+## Marca da abertura
 
-`logo-f5tec-abertura.jpg` usa a imagem de logotipo fornecida para a tela de abertura, com a frase “Atualização Tecnológica” removida a pedido. O “F5 Tec”, as dimensões de 768 × 768 e os demais elementos da abertura foram preservados. A URL da imagem possui versão para renovar o cache. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
+A tela de abertura usa a marca em texto — "F5 Tec" em serifada itálica, com "Assistência Técnica" abaixo, sem a frase "Atualização Tecnológica" — no mesmo padrão do logotipo. Não há imagem de logo na abertura; o arquivo `logo-f5tec-abertura.jpg` fica fora da publicação. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
 
 ## Verificações
 
 - Testes de conclusão, sinais reais, indicador de loading, ausência do botão pular, Escape, movimento reduzido, falha, timeout, prioridade de diálogo, fallback sem bootstrap e axe-core nos estados de carregamento/erro.
 - Relógio simulado verifica permanência aos 9999 ms e saída aos 10000 ms; ultrapassar 10 segundos sem sinal de conclusão não exibe sucesso. A duração de boas-vindas e o timeout de falha de carregamento (12 segundos) são controles independentes.
-- Regressão verifica o logotipo e a ausência de terminal/listas decorativas.
-- Servidor e build incluem o logo recortado e os assets locais; não há novas dependências de produção.
+- Regressão verifica a marca em texto e a ausência de terminal/listas decorativas.
+- Servidor e build incluem os assets locais; a imagem da abertura não vai mais para a publicação.
 - Inspeção desta versão clean em Chromium headless: exibição normal medida em aproximadamente 10077 ms; telas 1365×900, 390×844 e 320×568. As duas telas móveis não apresentaram rolagem horizontal ou vertical; Escape e movimento reduzido funcionaram e o logotipo carregou corretamente.
 - axe-core executado na abertura também em Chromium com contraste habilitado, sem violações reportadas no estado examinado; nenhum erro de JavaScript/console no fluxo normal.
 - Os testes jsdom não verificam contraste/layout, e a inspeção pontual em navegador não substitui avaliação integral WCAG, testes com leitores de tela ou dispositivos físicos.
