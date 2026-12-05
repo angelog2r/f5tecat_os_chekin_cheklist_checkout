@@ -53,7 +53,7 @@ Fluxos atualizados de encerramento, isenção, desistência sem recebimento, dec
 
 ## Tela de inicialização — versão 1.4.0
 
-A abertura integrada tem visual clean e monocromático, com o logotipo da assistência em destaque, boas-vindas e uma barra discreta de progresso. Ela acompanha os quatro sinais reais de preparação da aplicação e permanece visível por **10 segundos** em condições normais. O painel de terminal, a grade e as listas decorativas foram removidos.
+A abertura integrada tem visual clean e monocromático, com a marca da assistência em texto em destaque, boas-vindas e uma barra discreta de progresso. Ela acompanha os quatro sinais reais de preparação da aplicação e permanece visível por **10 segundos** em condições normais. O painel de terminal, a grade e as listas decorativas foram removidos.
 
 - **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
 - Com `prefers-reduced-motion: reduce`, não há espera visual adicional.
@@ -61,7 +61,7 @@ A abertura integrada tem visual clean e monocromático, com o logotipo da assist
 - Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
 - A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
 
-Arquivos: `boot.js` (ciclo de vida), `boot.css` (visual responsivo) e `logo-f5tec-abertura.jpg` (logotipo da tela de abertura), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
+Arquivos: `boot.js` (ciclo de vida) e `boot.css` (visual responsivo, com a marca em texto), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
 
 ## Privacidade e comportamento atual
 

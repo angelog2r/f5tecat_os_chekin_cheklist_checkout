@@ -1,4 +1,4 @@
-/* Abertura minimalista: logotipo original recortado, sem fontes ou serviços externos. */
+/* Abertura minimalista: marca em texto no mesmo padrão do logotipo, sem fontes ou serviços externos. */
 body.boot-active { overflow: hidden; }
 dialog.boot-screen {
   position: fixed;
@@ -29,13 +29,45 @@ dialog.boot-screen {
   padding-block: clamp(0px, 1.5vh, 16px);
   animation: boot-appear 650ms ease-out both;
 }
-.boot-logo {
-  display: block;
-  width: min(100%, 360px, 35dvh);
+.boot-brand {
+  max-width: 560px;
   max-height: 35dvh;
-  height: auto;
   margin: 0 auto clamp(12px, 3vh, 32px);
-  object-fit: contain;
+}
+.boot-brand-name {
+  display: block;
+  color: #f5f5f5;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(56px, 12dvh, 96px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.boot-brand-rule {
+  display: block;
+  width: min(100%, 260px);
+  height: 1px;
+  margin: 16px auto 14px;
+  background: #404040;
+}
+.boot-brand-sub {
+  display: block;
+  color: #e5e5e5;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+}
+.boot-brand-tag {
+  display: block;
+  margin-top: 8px;
+  color: #a3a3a3;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-style: italic;
+  font-size: clamp(17px, 2.8vh, 21px);
+  line-height: 1.4;
 }
 .boot-screen h2.boot-title {
   margin: 0 0 12px;
@@ -115,21 +147,27 @@ dialog.boot-screen {
 .boot-footer > span:first-child { margin-inline: 6px; }
 @keyframes boot-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 480px) {
-  .boot-logo { width: min(100%, 280px, 35dvh); max-height: 35dvh; margin-bottom: clamp(10px, 3vh, 22px); }
+  .boot-brand { margin-bottom: clamp(10px, 3vh, 22px); }
+  .boot-brand-name { font-size: clamp(48px, 11dvh, 72px); }
+  .boot-brand-rule { margin: 12px auto 10px; }
   .boot-screen .boot-description { font-size: 13px; }
   .boot-loading { width: min(100%, 240px); margin-top: clamp(14px, 4vh, 24px); }
 }
 @media (max-height: 600px) {
   .boot-screen[open] { gap: clamp(6px, 2.5vh, 14px); }
   .boot-content { padding-block: 0; }
-  .boot-logo { width: min(100%, 270px, 33dvh); max-height: 33dvh; margin-bottom: clamp(6px, 2vh, 16px); }
+  .boot-brand { max-height: 33dvh; margin-bottom: clamp(6px, 2vh, 16px); }
+  .boot-brand-name { font-size: clamp(48px, 11dvh, 76px); }
+  .boot-brand-rule { margin: 10px auto 8px; }
   .boot-loading { margin-top: clamp(10px, 2.5vh, 16px); }
   .boot-actions { margin-top: 8px; }
 }
 @media (max-height: 420px) {
   dialog.boot-screen { padding: 8px 16px; }
   .boot-screen[open] { gap: 6px; }
-  .boot-logo { width: min(100%, 240px, 28dvh); max-height: 28dvh; margin-bottom: 8px; }
+  .boot-brand { max-height: 28dvh; margin-bottom: 8px; }
+  .boot-brand-name { font-size: clamp(40px, 10dvh, 60px); }
+  .boot-brand-rule { margin: 8px auto 6px; }
   .boot-screen h2.boot-title { margin-bottom: 6px; font-size: clamp(20px, 4.5vh, 23px); }
   .boot-loading { margin-top: 8px; }
   .boot-screen .boot-spinner { width: 18px; height: 18px; margin-bottom: 8px; }
@@ -152,6 +190,7 @@ dialog.boot-screen {
 }
 @media (forced-colors: active) {
   dialog.boot-screen { background: Canvas; color: CanvasText; }
+  .boot-brand-name, .boot-brand-sub, .boot-brand-tag,
   .boot-screen h2.boot-title, .boot-screen .boot-description,
   .boot-screen .boot-status, .boot-screen .boot-footer { color: CanvasText; }
   .boot-progress { background: Canvas; color: Highlight; }

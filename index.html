@@ -20,14 +20,19 @@
   <script src="./utils.js?v=19" defer></script>
   <script src="./rascunho-fotos.js?v=1" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
-  <link rel="stylesheet" href="./boot.css?v=6">
+  <link rel="stylesheet" href="./boot.css?v=7">
 </head>
 <body>
 
 <!-- Abertura progressiva: sem JavaScript o diálogo permanece fechado. -->
 <dialog id="bootScreen" class="boot-screen" aria-labelledby="bootTitle" aria-describedby="bootDescription">
   <div class="boot-content">
-    <img src="./logo-f5tec-abertura.jpg" class="boot-logo" alt="F5TEC Assistência Técnica" width="768" height="768" fetchpriority="high">
+    <div class="boot-brand" role="img" aria-label="F5TEC Assistência Técnica — Atualização Tecnológica">
+      <span class="boot-brand-name">F5 Tec</span>
+      <span class="boot-brand-rule" aria-hidden="true"></span>
+      <span class="boot-brand-sub">Assistência Técnica</span>
+      <span class="boot-brand-tag">Atualização Tecnológica</span>
+    </div>
     <h2 id="bootTitle" class="boot-title">Bem-vindo</h2>
     <p id="bootDescription" class="boot-description">Cuidado em cada etapa do seu atendimento.</p>
     <div class="boot-loading">
