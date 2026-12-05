@@ -9,7 +9,7 @@ function evento(a, id, v) { valor(a, id, v); a.doc.getElementById(id).dispatchEv
 function dinheiro(a, total = 500) { a.w.eval(`registrosOS = [{id:1,categoria:'Serviço',descricao:'Reparo',quantidade:1,valor:${total}}]`); valor(a, 'formaPagamento', 'PIX'); }
 function receber(a, valorRecebido) { valor(a, 'valorRecebimento', String(valorRecebido)); a.w.registrarRecebimento(); }
 function recibo(id, centavos, extra) { return { id, centavos, data: '2026-12-03T12:00:00Z', forma: 'PIX', ...extra }; }
-function administrativa(a) { valor(a, 'telefone', '(51) 99999-0000'); valor(a, 'formaPagamento', 'PIX'); a.doc.getElementById('desistenciaSemRecebimento').checked = true; evento(a, 'statusReparo', 'Cancelamento'); }
+function administrativa(a) { valor(a, 'telefone', '(51) 99999-0000'); valor(a, 'formaPagamento', 'PIX'); evento(a, 'statusReparo', 'Cancelamento'); }
 function finalValida(a) {
  const f = 'data:image/jpeg;base64,YWJj';
  return { numero:'2026-0001',status:'Agendamento de Entrega',checkout:{financeiroAprovado:true, pagamentoRecebido:true,laudoSaidaEnviado:true,aparelhoTestado:true,servicosRealizados:'Troca de tela',tipoEntregaFinal:'Retirada na loja',dataHoraAgendamento:'2026-12-07T14:00',respostaAgendamentoEntrega:'Sim'}, checklist:{out:Object.fromEntries(Array.from({length:25},(_,i)=>['out_'+i,'OK']))},pagamento:{total:500},workflow:{recebimentos:[recibo('r1',50000)]},fotos:{checkout:[f,f,f],indices:{checkout:{fotoSaida1:0,fotoSaida2:1,fotoSaida7:2}}} };
@@ -42,16 +42,21 @@ test('QC-03: referência de aceite atravessa C2 sem senha nem autorização impl
 test('QC-03: sem evidência, mensagem não afirma aceite; novo atendimento não herda referência', t => {
  const a=abrir(t);assert.match(a.w.eval('obterResumoTermos()'),/ainda não registrado/);a.doc.getElementById('aceiteTermos').checked=true;a.w.registrarAceiteLocal();a.w.reiniciarFormulario();assert.equal(a.doc.getElementById('referenciaAceite').value,'');
 });
-test('QC-04: desistência encerra sem fotos, agenda ou diagnóstico inventado', async t => {
- const a=abrir(t);administrativa(a);a.w.abrirWhatsApp=()=>true;a.w.enviarMensagemComFotos=async()=>true;a.w.alternarModo('os',true);
- assert.equal(a.w.obterDadosPagamento().totalFinal,0);await a.w.processarOrcamentoCliente();assert.equal(a.w.eval('modoAtual'),'checkout');assert.equal(a.w.atualizarEstadoEnvio(),true);
- const m=a.w.gerarMensagemCancelamento('2026-0001');assert.match(m,/Não recebemos o aparelho/);assert.doesNotMatch(m,/Após abertura técnica|Nenhum defeito funcional/);
- await a.w.enviarWhatsApp();assert.equal(a.w.eval('getHistorico()')[0].status,'Cancelado');assert.equal(a.w.eval('modoAtual'),'historico');
+test('QC-04: desistência sem recebimento foi removida; cancelamento usa o fluxo normal', t => {
+ const a=abrir(t);administrativa(a);
+ assert.equal(a.doc.getElementById('desistenciaSemRecebimento'), null);
+ assert.equal(a.w.desistenciaAdministrativa(), false);
+ assert.equal(a.w.obterDadosPagamento().totalFinal, 50);
+ const m=a.w.gerarMensagemCancelamento('2026-0001');assert.doesNotMatch(m,/Não recebemos o aparelho/);assert.match(m,/Nenhum reparo foi realizado/);
 });
-test('QC-04: desistência não contorna recebimento físico, checklist nem comodato entregue', t => {
- const a=abrir(t);administrativa(a);a.doc.getElementById('aparelhoRecebido').checked=true;assert.match(a.w.pendenciaDesistencia(),/vistoria/);a.doc.getElementById('aparelhoRecebido').checked=false;
- a.doc.querySelector('input[name="hw_3"][value="Defeito"]').checked=true;assert.match(a.w.pendenciaDesistencia(),/vistoria/);
- a.doc.querySelector('input[name="hw_3"][value="Defeito"]').checked=false;a.doc.getElementById('comodatoEntregue').checked=true;assert.match(a.w.pendenciaDesistencia(),/comodato/);
+test('QC-04: mensagem de desistência legada continua legível para OS antigas', t => {
+ const a=abrir(t);
+ const antiga={numero:'2026-0001',status:'Cancelado',workflow:{desistenciaSemRecebimento:true},checklist:{hw:{}},registros:[],fotos:{}};
+ assert.match(a.w.mensagemDesistencia('2026-0001'),/Não recebemos o aparelho/);
+ assert.equal(a.w.pendenciaDesistencia(antiga),'');
+ assert.match(a.w.pendenciaDesistencia({...antiga,workflow:{...antiga.workflow,aparelhoRecebido:true}}),/vistoria/);
+ assert.match(a.w.pendenciaDesistencia({...antiga,checklist:{hw:{hw_3:'Defeito'}}}),/vistoria/);
+ assert.match(a.w.pendenciaDesistencia({...antiga,workflow:{...antiga.workflow,comodatoEntregue:true}}),/comodato/);
 });
 test('QC-05: modalidade local cobra 30, km cobra ida e volta; sem alterar taxa de diagnóstico', t => {
  const a=abrir(t);a.doc.getElementById('aparelhoRecebido').checked=true;evento(a,'statusReparo','Cancelamento');a.doc.getElementById('chkTaxaDeslocamento').checked=true;valor(a,'inputDistancia','12');evento(a,'localidadeDeslocamento','local');assert.equal(a.w.obterDadosPagamento().totalFinal,80);assert.match(a.w.eval('registrosOS').find(r=>r.id==='taxa_Taxa de Deslocamento').descricao,/Arroio do Sal/);
@@ -72,10 +77,12 @@ test('QA-01: cobrança extra exige nova aprovação e não apaga pagamentos ante
 test('QA-02: estado avariado ou kit incompleto exigem resolução documentada', t => {
  const a=abrir(t);assert.equal(a.w.avariaResolvida({},'Defeito'),false);assert.equal(a.w.avariaResolvida({resolucaoAvaria:'pendente'},'OK'),false);assert.equal(a.w.avariaResolvida({resolucaoAvaria:'resolvida',motivoResolucaoAvaria:'  '},'Defeito'),false);assert.equal(a.w.avariaResolvida({resolucaoAvaria:'resolvida',motivoResolucaoAvaria:'Peça paga e substituída'},'Defeito'),true);
 });
-test('QA-03: unidade é única localmente até recolhimento e resolução; mudança não deixa órfão', t => {
- const a=abrir(t);const ativa={numero:'2026-0001',status:'Agendamento',comodato:{disponivel:true},workflow:{comodatoUnidade:'reserva-01'}};const nova={comodato:{disponivel:true},workflow:{comodatoUnidade:' RESERVA-01 '}};
- assert.throws(()=>a.w.validarReservaLocal(nova,[ativa],null),/indisponível/);assert.throws(()=>a.w.validarReservaLocal({comodato:{disponivel:false},workflow:{}},[ativa],ativa.numero),/vinculado/);
- ativa.status='Concluído';ativa.comodato.recolhido=true;ativa.comodato.devolucao={estado:'Defeito'};assert.throws(()=>a.w.validarReservaLocal(nova,[ativa],null),/indisponível/);ativa.workflow.resolucaoAvaria='resolvida';ativa.workflow.motivoResolucaoAvaria='Resolvido';assert.doesNotThrow(()=>a.w.validarReservaLocal(nova,[ativa],null));
+test('QA-03: sem identificador único, controle do reserva é pela descrição e fotos; unicidade local removida', t => {
+ const a=abrir(t);
+ assert.equal(typeof a.w.validarReservaLocal, 'undefined');
+ for (const id of ['comodatoUnidade','comodatoKit','comodatoEntregue']) assert.equal(a.doc.getElementById(id), null);
+ assert.doesNotThrow(()=>utils.validarHistorico([{numero:'2026-0001',comodato:{disponivel:true}}]));
+ assert.doesNotThrow(()=>utils.validarHistorico([{numero:'2026-0001',comodato:{disponivel:true},workflow:{comodatoUnidade:'RESERVA-01',comodatoKit:'carregador e cabo',comodatoEntregue:true}}]));
 });
 test('QA-03: reserva apenas agendada é liberada na desistência sem entrega', t => {
  const a=abrir(t);const os={status:'Cancelado',diagnostico:{statusReparo:'Cancelamento'},comodato:{disponivel:true},workflow:{desistenciaSemRecebimento:true,comodatoEntregue:false},registros:[]};assert.equal(a.w.comodatoLiberado(os),true);os.workflow.comodatoEntregue=true;assert.equal(a.w.comodatoLiberado(os),false);

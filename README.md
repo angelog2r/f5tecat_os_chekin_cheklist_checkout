@@ -122,7 +122,7 @@ As escolhas do cliente agora são geradas diretamente das marcações **Incluir 
 
 ## Pré-diagnóstico e fotos dos PDFs
 
-- Aba 2: botão dedicado permite enviar e reenviar o diagnóstico/pré-orçamento, inclusive após restaurar o atendimento. Bloqueia apenas enquanto envia; não registra aprovação financeira.
+- Aba 3: botão dedicado permite enviar e reenviar o diagnóstico/pré-orçamento, acima do botão de orçamento final, inclusive após restaurar o atendimento. Bloqueia apenas enquanto envia; não registra aprovação financeira.
 - PDFs A4 e térmicos incluem automaticamente todas as fotos de entrada, saída, comodato e devolução. Anexos novos da OS ativa são capturados antes da geração; fotos de outras OS não são misturadas.
 
 ## Integridade dos dados e limites de segurança
