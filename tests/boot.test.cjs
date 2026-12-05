@@ -175,7 +175,7 @@ test('abertura clean destaca o logo da assistência sem painel de terminal', t =
   const { doc } = boot(t, { initialize: false });
   const screen = doc.getElementById('bootScreen');
   assert.equal(screen.querySelectorAll('img').length, 1);
-  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.jpg');
+  assert.equal(screen.querySelector('img').getAttribute('src'), './logo-f5tec-abertura.jpg?v=2');
   assert.equal(screen.querySelector('img').alt, 'F5TEC Assistência Técnica');
   assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
   assert.equal(doc.getElementById('bootProgress').max, 4);

@@ -33,7 +33,7 @@ O componente não grava preferências/estados em localStorage ou cookies, não a
 
 ## Logotipo
 
-`logo-f5tec-abertura.jpg` usa a imagem de logotipo fornecida para a tela de abertura. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
+`logo-f5tec-abertura.jpg` usa a imagem de logotipo fornecida para a tela de abertura, com a frase “Atualização Tecnológica” removida a pedido. O “F5 Tec”, as dimensões de 768 × 768 e os demais elementos da abertura foram preservados. A URL da imagem possui versão para renovar o cache. O logotipo do cabeçalho principal (`logo-f5tec.png`) permanece inalterado.
 
 ## Verificações
 
