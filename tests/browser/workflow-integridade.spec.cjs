@@ -12,7 +12,7 @@ test('histórico não conclui OS incompleta pelo seletor',async({page})=>{
  expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Em Diagnóstico');expect(erros).toEqual([]);
 });
 test('opção de desistência sem recebimento foi removida; cancelamento usa o fluxo normal',async({page})=>{
- const erros=await abrir(page);await page.evaluate(()=>{document.getElementById('telefone').value='(51) 99999-0000';document.getElementById('cliente').value='Camila Teste';alternarModo('os',true)});
+ const erros=await abrir(page);await page.evaluate(()=>{document.getElementById('telefone').value='(51) 99999-0000';document.getElementById('cliente').value='Camila Teste';document.getElementById('aparelhoRecebido').checked=true;alternarModo('os',true)});
  await expect(page.locator('#desistenciaSemRecebimento')).toHaveCount(0);
  await page.locator('#formaPagamento').selectOption('PIX');await page.locator('#statusReparo').selectOption('Cancelamento');await page.locator('.btn-submit').click();
  await expect(page.locator('#blocoCheckout')).toBeVisible();
