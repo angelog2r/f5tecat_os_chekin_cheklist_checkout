@@ -1493,6 +1493,7 @@ document.getElementById("btnEnviarTermosCompletos")?.addEventListener("click", (
 document.getElementById("btnEnviarLaudoSaida")?.addEventListener("click", () => executarAcao(enviarLaudoSaidaAntecipado));
 document.getElementById("tipoEntregaFinal")?.addEventListener("change", atualizarCamposEntregaFinal);
 document.getElementById("btnEnviarConfirmacaoAgendamento")?.addEventListener("click", () => executarAcao(enviarConfirmacaoAgendamento));
+document.getElementById("btnCarregarMaisHistorico")?.addEventListener("click", carregarMaisHistorico);
 document.getElementById("btnBackupHistorico")?.addEventListener("click", () => executarAcao(exportarBackup));
 document.getElementById("btnImportarHistorico")?.addEventListener("click", () => document.getElementById("inputImportar")?.click());
 document.getElementById("inputImportar")?.addEventListener("change", function () { importarBackup(this.files[0]); this.value = ""; });
@@ -2010,17 +2011,44 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
 
 /* #region [BLOCO 12: HISTÓRICO E SAUDAÇÕES] - INÍCIO */
 let erroHistoricoAvisado = false;
-const getHistorico = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? validarHistorico(JSON.parse(raw)) : [];
-  } catch {
-    if (!erroHistoricoAvisado) {
-      erroHistoricoAvisado = true;
-      setTimeout(() => mostrarAlerta("O histórico está indisponível ou inválido. Os dados originais não foram alterados. Recupere um backup antes de continuar.", "Falha no histórico"), 0);
-    }
-    return [];
+let cacheHistorico = { raw: undefined, parsed: [] };
+// Alternativa congelar+clonar: o validador produz somente árvores JSON seguras.
+// Reutiliza strings imutáveis (inclusive fotos) sem serializar todo o histórico.
+function copiarHistorico(dados) {
+  if (dados === null || typeof dados !== 'object') return dados;
+  if (Array.isArray(dados)) {
+    const copia = new Array(dados.length);
+    for (let i = 0; i < dados.length; i++) copia[i] = copiarHistorico(dados[i]);
+    return copia;
   }
+  const copia = {};
+  for (const chave of Object.keys(dados)) copia[chave] = copiarHistorico(dados[chave]);
+  return copia;
+}
+function congelarHistorico(dados) {
+  if (dados && typeof dados === 'object' && !Object.isFrozen(dados)) {
+    Object.values(dados).forEach(congelarHistorico); Object.freeze(dados);
+  }
+  return dados;
+}
+// Compara o raw inclusive para escritas externas; o snapshot privado nunca sai sem cópia.
+function lerCacheHistorico() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw !== cacheHistorico.raw) cacheHistorico = { raw, parsed: congelarHistorico(raw ? validarHistorico(JSON.parse(raw)) : []) };
+  return cacheHistorico;
+}
+function falhaLeituraHistorico() {
+  if (!erroHistoricoAvisado) {
+    erroHistoricoAvisado = true;
+    setTimeout(() => mostrarAlerta("O histórico está indisponível ou inválido. Os dados originais não foram alterados. Recupere um backup antes de continuar.", "Falha no histórico"), 0);
+  }
+  return { raw: undefined, parsed: [] };
+}
+function fonteHistorico() {
+  try { return lerCacheHistorico(); } catch { return falhaLeituraHistorico(); }
+}
+const getHistorico = () => {
+  try { return copiarHistorico(lerCacheHistorico().parsed); } catch { return falhaLeituraHistorico().parsed; }
 };
 // Assinatura de revisão local, não criptografia nem autenticação.
 function assinaturaRevisaoOS(os) {
@@ -2041,7 +2069,9 @@ const setHistorico = (h, recuperar = false) => {
   }
   try {
     const validado = validarHistorico(h);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(validado)); erroHistoricoAvisado = false;
+    const raw = JSON.stringify(validado);
+    localStorage.setItem(STORAGE_KEY, raw); erroHistoricoAvisado = false;
+    cacheHistorico = { raw, parsed: congelarHistorico(JSON.parse(raw)) }; // Atualiza somente após gravar com sucesso.
     revisaoOSSessao = assinaturaRevisaoOS(validado.find(o => o.numero === osSessaoNumero));
   } catch { throw new Error("Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup."); }
 };
@@ -2219,17 +2249,27 @@ function mostrarConflitoHistorico() {
   aviso.textContent = "A OS mudou em outra aba ou após este rascunho. Suas alterações não serão gravadas por cima dela. Reabra a OS pelo histórico antes de continuar.";
   aviso.classList.remove("hidden");
 }
+let renderHistoricoStorageId = null;
 window.addEventListener("storage", event => {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
+  // clear() tem old/new nulos: ainda precisa limpar a lista e proteger a sessão.
+  if (event.key !== null && event.oldValue === event.newValue && !osSessaoNumero) return;
   if (osSessaoNumero) {
     try {
-      const antes = event.oldValue ? validarHistorico(JSON.parse(event.oldValue)) : [];
-      const depois = event.newValue ? validarHistorico(JSON.parse(event.newValue)) : [];
-      conflitoHistorico = conflitoHistorico || JSON.stringify(antes.find(o => o.numero === osSessaoNumero)) !== JSON.stringify(depois.find(o => o.numero === osSessaoNumero));
+      if (event.key === null) conflitoHistorico = conflitoHistorico || revisaoOSSessao !== null;
+      else {
+        const antes = event.oldValue ? JSON.parse(event.oldValue) : [];
+        const depois = event.newValue ? JSON.parse(event.newValue) : [];
+        conflitoHistorico = conflitoHistorico || assinaturaRevisaoOS(antes.find(o => o.numero === osSessaoNumero)) !== assinaturaRevisaoOS(depois.find(o => o.numero === osSessaoNumero));
+      }
     } catch { conflitoHistorico = true; }
   }
   if (conflitoHistorico) mostrarConflitoHistorico();
-  if (modoAtual === "historico") renderizarHistorico();
+  // Uma renderização por rajada; a verificação do conflito acima continua imediata.
+  if (modoAtual === "historico") {
+    clearTimeout(renderHistoricoStorageId);
+    renderHistoricoStorageId = setTimeout(() => { renderHistoricoStorageId = null; if (modoAtual === "historico") renderizarHistorico(); }, 120);
+  }
 });
 function configurarStatusWorkflow() {
   sincronizarStatusEtapas(statusOSAtual);
@@ -2246,14 +2286,58 @@ function atualizarStatusOS(status) {
   setHistorico(historico);
   if (modoAtual === "historico") renderizarHistorico();
 }
+const TAMANHO_PAGINA_HISTORICO = 30;
+const visaoHistorico = { fonte: null, ordenados: [], porStatus: new Map(), cards: new Map(), filtro: null, termo: null, limite: TAMANHO_PAGINA_HISTORICO };
+function indiceHistorico() {
+  const fonte = fonteHistorico();
+  if (fonte !== visaoHistorico.fonte) {
+    // Índice, ordem e assinaturas somente quando o snapshot validado mudar.
+    const ordenados = [...fonte.parsed].sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || "")).map(os => ({
+      os, assinatura: assinaturaRevisaoOS(os),
+      buscaKey: normalizarTexto([os.numero, os.cliente?.nome, os.cliente?.telefone, os.aparelho?.marca, os.aparelho?.modelo, os.aparelho?.defeito].join(' ')).toLocaleLowerCase('pt-BR')
+    }));
+    const porStatus = new Map(), atuais = new Map();
+    ordenados.forEach(item => {
+      if (!porStatus.has(item.os.status)) porStatus.set(item.os.status, []);
+      porStatus.get(item.os.status).push(item); atuais.set(item.os.numero, item.assinatura);
+    });
+    for (const [numero, salvo] of visaoHistorico.cards) if (atuais.get(numero) !== salvo.assinatura) visaoHistorico.cards.delete(numero);
+    Object.assign(visaoHistorico, { fonte, ordenados, porStatus });
+  }
+  return visaoHistorico;
+}
+function carregarMaisHistorico() {
+  visaoHistorico.limite += TAMANHO_PAGINA_HISTORICO;
+  renderizarHistorico();
+}
 function renderizarHistorico() {
-  renderizarFiltroStatus(); const cont = document.getElementById("listaHistorico"); cont.replaceChildren();
-  const h = getHistorico().sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""));
-  let fs = filtroHistoricoAtual === "Todos" ? h : h.filter(o => o.status === filtroHistoricoAtual);
+  renderizarFiltroStatus();
+  const cont = document.getElementById("listaHistorico"), mais = document.getElementById('btnCarregarMaisHistorico');
+  const indice = indiceHistorico();
   const termo = normalizarTexto(document.getElementById("buscaHistorico")?.value || "").toLocaleLowerCase("pt-BR");
-  if (termo) fs = fs.filter(o => [o.numero, o.cliente?.nome, o.cliente?.telefone, o.aparelho?.marca, o.aparelho?.modelo, o.aparelho?.defeito].some(v => normalizarTexto(v).toLocaleLowerCase("pt-BR").includes(termo)));
-  if (!fs.length) { const d = document.createElement("div"); d.className = "historico-vazio"; d.textContent = termo ? "Nenhuma OS encontrada." : "Nenhuma OS neste filtro."; cont.appendChild(d); return; }
-  fs.forEach(os => cont.appendChild(criarCardOS(os)));
+  if (indice.filtro !== filtroHistoricoAtual || indice.termo !== termo) indice.limite = TAMANHO_PAGINA_HISTORICO;
+  indice.filtro = filtroHistoricoAtual; indice.termo = termo;
+  let fs = filtroHistoricoAtual === "Todos" ? indice.ordenados : indice.porStatus.get(filtroHistoricoAtual) || [];
+  if (termo) fs = fs.filter(item => item.buscaKey.includes(termo));
+  mais.classList.toggle('hidden', fs.length <= indice.limite);
+  if (!fs.length) {
+    const texto = termo ? "Nenhuma OS encontrada." : "Nenhuma OS neste filtro.";
+    if (cont.children.length !== 1 || !cont.firstElementChild.classList.contains('historico-vazio') || cont.firstElementChild.textContent !== texto) {
+      const d = document.createElement("div"); d.className = "historico-vazio"; d.textContent = texto; cont.replaceChildren(d);
+    }
+    return;
+  }
+  const nos = fs.slice(0, indice.limite).map(item => {
+    let salvo = indice.cards.get(item.os.numero);
+    if (!salvo || salvo.assinatura !== item.assinatura) {
+      salvo = { assinatura: item.assinatura, card: criarCardOS(item.os) }; indice.cards.set(item.os.numero, salvo);
+    }
+    return salvo.card;
+  });
+  // Reutiliza nós inalterados (incluindo foco/detalhes); carregar mais só acrescenta o bloco.
+  const desejados = new Set(nos);
+  for (const filho of [...cont.children]) if (!desejados.has(filho)) filho.remove();
+  nos.forEach((no, i) => { if (cont.children[i] !== no) cont.insertBefore(no, cont.children[i] || null); });
 }
 function popularStatusAgrupados(select, status) {
   select.replaceChildren();
@@ -2282,7 +2366,8 @@ function criarCardOS(os) {
   const nomeEl = document.createElement("strong"); nomeEl.textContent = c.nome || "—"; body.appendChild(nomeEl); body.appendChild(document.createElement("br")); body.appendChild(document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`)); body.appendChild(document.createElement("br"));
   if (regs.length) { const totEl = document.createElement("span"); totEl.style.color = "#d1d5db"; totEl.textContent = `Total: ${fmtMoeda(total)}`; body.appendChild(totEl); }
   card.appendChild(body);
-  const detId = `detalhes_${String(os.numero || "").replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+  const numeroId = String(os.numero || "");
+  const detId = `detalhes_${/[^a-zA-Z0-9_-]/.test(numeroId) ? numeroId.replace(/[^a-zA-Z0-9_-]/g, "_") : numeroId}`;
   const detBtn = document.createElement("button"); detBtn.type = "button"; detBtn.className = "btn-detalhes"; detBtn.textContent = "▼ Ver detalhes"; detBtn.setAttribute("aria-expanded", "false"); detBtn.setAttribute("aria-controls", detId);
   const det = document.createElement("div"); det.className = "detalhes-os"; det.id = detId;
   const addLinha = (label, valor) => { const div = document.createElement("div"), b = document.createElement("strong"); b.textContent = `${label}:`; div.appendChild(b); div.appendChild(document.createTextNode(` ${valor}`)); det.appendChild(div); };
@@ -2721,7 +2806,30 @@ async function enviarLaudoSaidaAntecipado() {
   }, false);
 }
 
+const bibliotecasLocais = new Map();
+function carregarBibliotecaLocal(caminho, disponivel) {
+  if (disponivel()) return Promise.resolve(true);
+  if (!bibliotecasLocais.has(caminho)) {
+    // Promise compartilhada: chamadas simultâneas não duplicam script nem download.
+    const promessa = new Promise(resolve => {
+      const script = document.createElement('script'); script.src = new URL(caminho, document.baseURI).href; script.async = true;
+      let timer;
+      const terminar = sucesso => {
+        clearTimeout(timer); script.onload = script.onerror = null;
+        if (!sucesso) { script.remove(); bibliotecasLocais.delete(caminho); }
+        resolve(sucesso);
+      };
+      script.onload = () => terminar(Boolean(disponivel())); script.onerror = () => terminar(false);
+      timer = setTimeout(() => terminar(false), 15000);
+      document.head.appendChild(script);
+    });
+    bibliotecasLocais.set(caminho, promessa);
+  }
+  return bibliotecasLocais.get(caminho);
+}
+function carregarJSPDF() { return carregarBibliotecaLocal('./vendor/jspdf.umd.min.js', () => Boolean(window.jspdf?.jsPDF)); }
 async function gerarQRCodeDataURL(texto) {
+  await carregarBibliotecaLocal('./vendor/qrcode.min.js', () => typeof QRCode !== 'undefined');
   if (typeof QRCode === "undefined") { console.warn("QRCode lib não carregada"); return null; }
   if (typeof QRCode.toDataURL === "function") {
     return new Promise(resolve => {
@@ -2808,6 +2916,7 @@ function adicionarFotosPDF(doc, y, maxY, pageW, titulo, fotos, maxW) {
 async function gerarPDFA4(numero, dadosCustom) {
   let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
   os = await prepararFotosAtendimentoPDF(os);
+  await carregarJSPDF();
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
   const dataCriacao = os.criadoEm ? new Date(os.criadoEm) : new Date();
@@ -2850,6 +2959,7 @@ async function gerarPDFA4(numero, dadosCustom) {
 async function gerarPDFTermico(numero, largura, dadosCustom) {
   let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
   os = await prepararFotosAtendimentoPDF(os);
+  await carregarJSPDF();
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
   const dataCriacao = os.criadoEm ? new Date(os.criadoEm) : new Date();

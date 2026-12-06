@@ -135,3 +135,7 @@ As escolhas do cliente agora são geradas diretamente das marcações **Incluir 
 - A identificação foi padronizada como **CPF/CNPJ**, mantendo o cadastro existente. A confirmação fiscal e a revisão jurídica dos termos continuam sendo responsabilidade do titular.
 
 Rastreabilidade das correções: [`docs/AUDITORIA-QA-QC-2026-12.md`](docs/AUDITORIA-QA-QC-2026-12.md).
+
+### Desempenho do histórico
+
+Leitura cacheada com cópias profundas, índice de busca por snapshot, cards reutilizados e paginação de 30 OS com **Carregar mais**. jsPDF/QRCode carregam apenas quando necessários ao PDF. [Implementação por tarefa, benchmarks reproduzíveis antes/depois e validações](docs/DESEMPENHO-HISTORICO.md).
