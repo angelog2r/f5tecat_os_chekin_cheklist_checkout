@@ -65,7 +65,7 @@ test('salvar checkout não relê fotos temporárias da entrada já persistida', 
 test('processamento de imagem é reutilizado por File e falha permite tentar novamente', async t => {
   const { w } = abrir(t); let leituras = 0, falhar = false;
   w.FileReader = class {
-    readAsDataURL() { leituras++; queueMicrotask(() => falhar ? this.onerror() : this.onload({ target: { result: foto(1) } })); }
+    readAsDataURL() { leituras++; queueMicrotask(() => falhar ? this.onerror() : this.onload({ target: { result: 'data:image/jpeg;base64,' + require('node:fs').readFileSync('tests/fixtures/photo-probe.jpg').toString('base64') } })); }
   };
   w.Image = class { constructor() { this.width = 1600; this.height = 1200; } set src(v) { queueMicrotask(() => this.onload()); } };
   w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} });

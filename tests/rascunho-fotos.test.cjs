@@ -21,3 +21,7 @@ test('QC-05: substituir ou remover foto atualiza somente a posição corresponde
 test('QC-05: armazenamento indisponível falha explicitamente, sem prometer salvamento', async () => {
   const fotos = modulo(null); await assert.rejects(fotos.salvar('A', 'fotoEntrada1', new Blob(['f'])), /não permite salvar/); await assert.rejects(fotos.ler('A'), /não permite salvar/);
 });
+test('R03: geração invalidada enquanto o banco abria impede foto tardia após limpeza',async()=>{
+ const fotos=modulo();let valido=true;const pendente=fotos.salvar('A','fotoEntrada1',new Blob(['sintética']),()=>valido);valido=false;
+ await assert.rejects(pendente,/mudou durante/);assert.equal((await fotos.ler('A')).length,0);
+});

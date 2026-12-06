@@ -75,18 +75,64 @@ O histórico usa um filtro de status único, busca com debounce e **Carregar mai
 
 ## Dados, fotos e limites de segurança
 
-- Histórico/rascunho usam as chaves definidas em `config.js`; fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
+- Histórico/rascunho preservam as chaves definidas em `config.js`. Cada aba também mantém sua cópia durável em uma chave derivada `:aba:`, com referência em sessionStorage; a chave legada é um espelho de compatibilidade, não a única cópia. Fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
 - Selecionar/editar fotos não faz upload. O envio explícito do laudo/WhatsApp gera links públicos, sem confirmação adicional, por decisão operacional do responsável. OnlyFiles é tentado primeiro (`expire=0`, permanência apenas best-effort); Tmpfiles, Litterbox e Catbox são alternativas. **Qualquer pessoa com o link pode acessar**, inclusive imagens com IMEI. Obtenha autorização e consulte a política de privacidade.
-- O pipeline normaliza imagens, limita o processamento local, serializa uploads e só prepara a mensagem completa quando todas as fotos tiverem links. Links idênticos recentes podem ser reutilizados em memória. Falha/timeout/CORS permite tentar novamente; alguns arquivos podem já ter sido hospedados. Não há garantia de permanência, disponibilidade, exclusão remota ou entrega/leitura de mensagens.
+- Fotos novas devem ser JPEG, PNG ou WebP, com até **20 MiB**, **32 megapixels** e **16.384 px por lado**. O cabeçalho (até cerca de 256 KiB) é verificado antes de criar o decodificador; cabeçalhos não suportados, arquivos truncados e WebP animado são recusados. A prévia usa o JPEG normalizado, não o original sem validação. O pipeline normaliza imagens, limita o processamento local, serializa uploads e só prepara a mensagem completa quando todas as fotos tiverem links. Links idênticos recentes podem ser reutilizados em memória. Falha/timeout/CORS permite tentar novamente; alguns arquivos podem já ter sido hospedados. Não há garantia de permanência, disponibilidade, exclusão remota ou entrega/leitura de mensagens.
 - Senhas/padrões não são persistidos nem repetidos nas mensagens ao cliente; o sanitizador descarta credenciais antigas ao ler/exportar registros válidos. Isso não apaga backups antigos no disco ou mensagens já enviadas.
-- Links técnicos compactados são autocontidos no fragmento, sem senha ou desbloqueio automático. Compressão não é criptografia; quem recebe o link consegue ler seus dados. Links legados continuam compatíveis.
+- Links técnicos compactados são autocontidos no fragmento, sem senha ou desbloqueio automático. A expansão LZ é interrompida ao ultrapassar **64.000 caracteres**, antes de montar uma saída excessiva. Compressão não é criptografia; quem recebe o link consegue ler seus dados. Links legados continuam compatíveis.
 - Backups JSON não são criptografados. Limites de importação: **50 MiB e 2.000 OS**; validação completa antes de substituir o histórico, com confirmação e cópia de recuperação do original quando existente. Não há mesclagem automática.
 - Histórico inválido não é sobrescrito silenciosamente. Erros de quota/permissão impedem alegar gravação bem-sucedida. Conflito entre abas bloqueia sobrescrita: reabra a OS pelo histórico. Web Locks e revisão otimista ajudam no mesmo navegador/origem, não são banco transacional nem colaboração multiusuário.
-- **Limpar dados locais** remove histórico, rascunho e atendimento nesse navegador. Backups, mensagens e imagens hospedadas exigem gestão/exclusão separada.
+- **Limpar dados locais** remove histórico, todas as cópias de rascunho e atendimento nesse navegador; invalida gravações atrasadas de outras abas. O contador numérico anual de OS permanece para não reutilizar números; ele não contém cadastros nem fotos. Backups, mensagens e imagens hospedadas exigem gestão/exclusão separada.
 
 A proteção visual não é autenticação. Uso em dispositivos compartilhados, base legal, termos, identificação fiscal e política de retenção precisam de avaliação organizacional/jurídica. Testes automatizados não certificam ISO/WCAG nem substituem leitores de tela, aparelhos físicos, Firefox/Safari e avaliação integral de acessibilidade.
 
 Os testes de fluxo interceptam WhatsApp/upload: aprovação deles não comprova envio de mensagens nem disponibilidade real dos provedores. A suíte Chromium também gera PDFs reais e verifica persistência, duas abas, layout e acessibilidade automatizada.
+
+## Correções priorizadas da auditoria de código
+
+Aplicadas sem novas dependências, framework ou backend, preservando IDs/names, chaves legadas, formatos de links/backups e o fluxo de aprovação dos valores (não de recebimento financeiro).
+
+| Achado / localização atual | Causa | Correção | Regressão |
+| --- | --- | --- | --- |
+| **R01 · Alta** · `index.html:149`, `script.js:3349` | Editor de PDF alterava a forma sem recalcular/aprovar os valores | Pagamento é **somente consulta** no editor, com guarda também na função de salvar. Mudanças efetivas continuam na aba 3. Edição cadastral permanece disponível | `tests/correcoes-auditoria.test.cjs` e `tests/browser/correcoes-auditoria.spec.cjs`: alteração direta recusada, pagamento/aprovação preservados |
+| **R02 · Média** · `script.js:3333–3390` | Editor não guardava revisão do registro alvo | Snapshot de revisão ao abrir e comparação dentro de Web Lock antes de salvar, inclusive sem OS em sessão ou editando outra OS; cadastro aberto é sincronizado sem limpar anexos | Mesmos arquivos: atualização/exclusão concorrente, espera na trava e alvo diferente da sessão |
+| **R03 · Média** · `script.js:1839–1879`, `3170–3328`; `rascunho-fotos.js:20–38` | Todas as abas sobrescreviam um único rascunho | Cópia por aba/documento, posse exclusiva quando há Web Locks, leitura legada, recuperação explícita e cópia independente de fotos. Limpeza global usa geração e guarda dentro da transação IndexedDB para barrar gravações tardias | Chromium: duas abas, pagehide/reload, aba duplicada duas vezes, ausência de Web Locks, recuperação e limpeza; teste IndexedDB de invalidação durante abertura |
+| **R04 · Média** · `script.js:527–553`, `2097–2128`, `2151–2174`, `2281–2311`; `utils.js:219` | Sequência dependia apenas das OS não excluídas | Maior número anual persistido separadamente antes da gravação; considera dados anteriores/importados e sobrevive a exclusões/limpeza local. OS novas também recebem `idInterno` imutável. Mensagem de aprovação usa o número realmente gravado, não uma previsão | Testes de exclusão/importação/limpeza, migração, contador inválido, identidade interna, captura concorrente e duas criações Chromium simultâneas |
+| **R05 · Média** · `utils.js:235–275`, `script.js:1733` | Limite da saída era checado só após descompactar | Decodificador URI compatível com LZString limita a expansão durante a leitura; links C/L/B continuam compatíveis | Limite exato, expansão excessiva, truncamento, Unicode/acentos e sinais de mais de links legados |
+| **R06 · Média** · `utils.js:277–324`, `script.js:2180–2218` | Original era armazenado/decodificado sem orçamento | Limites de bytes e pixels, leitura limitada de cabeçalho antes da decodificação, prévia normalizada e rejeição antes de IndexedDB/upload | Cabeçalhos excessivos/truncados e formatos indevidos; JPEG/PNG/WebP reais em Chromium |
+| **R10 · Baixa** · `script.js:1786`, `2097–2128`, `3282–3328`, `3510–3527`, `3574` | Causas diferentes viravam erro genérico; erros de parse podiam conter trechos da entrada | Distingue validação/quota/permissão/contador; valida rascunho antes de aplicar campos e bloqueia autosave de original inválido; não registra erro bruto de link/inicialização nem repete JSON malformado no alerta de importação | Mensagens específicas, preservação de original e ausência de marcador pessoal sintético em logs/alertas |
+
+### Efeito operacional
+
+- **PDF:** para alterar pagamento, use a aba 3 e aprove novamente os valores. Corrigir cadastro/observação e escolher fotos/formato continua possível no editor. Uma edição obsoleta permanece aberta para consulta, mas não pode sobrescrever a OS: feche e reabra.
+- **Rascunhos:** recarregar retoma a cópia da própria aba quando possível. Outras cópias podem ser recuperadas explicitamente na **aba 5**, sob o mesmo bloqueio visual do histórico; a recuperação preserva o atendimento atual e retorna à aba 1. Sem Web Locks, são criadas cópias por documento em vez de arriscar sobrescrita. A chave legada continua como última cópia de compatibilidade. Essas cópias locais, inclusive fotos, ocupam espaço até serem removidas; não são incluídas no backup JSON do histórico. Fechar uma aba não apaga sua cópia.
+- **Numeração:** lacunas são aceitáveis em caso de falha após reservar. Excluir uma OS ou importar histórico menor não volta o contador. A limpeza completa dos dados do site pelo navegador, outro perfil/dispositivo ou um backup antigo sem metadados não preserva esse contador; não há unicidade global entre dispositivos. Identificadores antigos não são renumerados e registros antigos sem `idInterno` continuam legíveis. A serialização entre abas depende de Web Locks; sem essa API, a revisão ainda é verificada, mas não há exclusão mútua atômica entre documentos. Evite criar/editar OS em paralelo nesses navegadores.
+- **Fotos:** exporte HEIC/HEIF ou imagens acima dos limites para JPEG menor antes de selecionar. As restrições mitigam consumo excessivo; não substituem testes em aparelhos físicos nem garantem a segurança/eficiência dos codecs do navegador.
+
+### Pendências e revisão humana
+
+- **R07 · Alta:** bloqueio de abas continua visual; não é autorização real. Restringir dispositivo e perfil. Resolver isolamento entre operadores exigiria revisão da arquitetura, fora deste patch client-side.
+- **R08 · Alta:** fotos continuam em hospedagem pública por decisão operacional anterior. Não há revogação/exclusão remota pelo app. Obter autorização e gerir cópias; não declarar confidencialidade desses links.
+- **R09 · Média:** o app prepara o compartilhamento, mas não confirma abertura, envio, entrega ou leitura no WhatsApp. O encerramento e a navegação continuam seguindo o contrato atual, sem nova confirmação extra. Uma confirmação técnica exigiria integração apropriada ou mudança explícita do fluxo.
+- Cadastros já afetados por alterações financeiras anteriores precisam ser revisados: o patch não recalcula cobranças históricas automaticamente.
+- Permanecem as limitações de localStorage, ausência de sincronização/criptografia, cópias de rascunho preservadas e necessidade de avaliar retenção. Não foi executado pentest da hospedagem pública, varredura SAST dedicada, Firefox/Safari ou testes em celulares físicos nesta rodada.
+
+### Executar a validação
+
+```sh
+npm ci
+npm run check
+npx playwright install --with-deps chromium
+npm run test:browser
+npm run vendor && git diff --exit-code -- vendor
+npm audit --audit-level=high
+npm run build
+git diff --check
+```
+
+**Resultado final em 03/12/2026:** `npm run check` **329/329**; Playwright Chromium **28/28**; build aprovado; auditoria npm **0 vulnerabilidades**; vendor reproduzível sem diferenças; `git diff --check` aprovado. O Chromium deste ambiente foi executado com `LD_LIBRARY_PATH=/tmp/al2023/lib PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium`; esses caminhos são específicos do sandbox, não requisito da aplicação.
+
+São também as etapas de qualidade do CI (o deploy só executa após integração na `main`). Testes usam dados sintéticos e interceptam serviços externos; não comprovam upload ou envio real. Código completo das correções está em `script.js`, `utils.js`, `rascunho-fotos.js` e `index.html`; testes novos nos dois arquivos de auditoria citados acima e no teste de IndexedDB.
 
 ## Auditoria de necessidade e limpeza
 

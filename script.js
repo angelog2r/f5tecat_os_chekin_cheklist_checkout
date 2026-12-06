@@ -15,7 +15,8 @@ const CFG = window.F5TEC_CONFIG;
 const {
   escapeHTML: esc, sha256, validarCPF, mascaraCPF, mascaraTelefone,
   normalizarWhatsapp, whatsappValido, normalizarTexto, parseNumeroDecimal,
-  calcularPagamento, proximoNumeroOS, sanitizarDados, validarHistorico, LIMITE_BACKUP_BYTES
+  calcularPagamento, proximoNumeroOS, sanitizarDados, validarHistorico, LIMITE_BACKUP_BYTES,
+  descomprimirLZLimitado, validarTamanhoFoto, validarCabecalhoFoto, LIMITE_FOTO_PIXELS
 } = window.F5TECUtils;
 
 const NUMERO_CLIENTE = CFG.numeroWhatsapp;
@@ -63,6 +64,7 @@ let financeiroAprovado = false, osSessaoNumero = null, filtroHistoricoAtual = "T
 let preOrcamentoEnviado = false;
 let laudoSaidaEnviado = false;
 let statusOSAtual = "Pré-Check-in Recebido";
+let revisaoEdicaoPDF = null;
 let osEmEdicaoPDF = null, debounceEnvioId = null, registrosOS = [], proximoRegistroId = 1;
 const ajustesChecklist = {};
 let moDispensada = false, registrosCancelados = [];
@@ -531,18 +533,22 @@ async function processarOrcamentoCliente(waWin) {
   if (financeiroAprovado) { alternarModo("checkout", true); return true; }
   const resposta = radioValor("statusReparo"), cancelado = resposta === "Cancelamento", aprovado = resposta === "Aprovado";
   if (aprovado) {
+    const statusAnterior = statusOSAtual;
     financeiroAprovado = true;
-    let osSalva = false;
     try {
-      const historico = getHistorico();
-      const numeroPrevisto = osSessaoNumero && historico.some(os => os.numero === osSessaoNumero) ? osSessaoNumero : gerarNumeroOS();
-      if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numeroPrevisto))}`)) { financeiroAprovado = false; return false; }
-      await salvarOS("Em Manutenção");
-      osSalva = true;
-      document.getElementById("btnModoCheckout").disabled = false;
-      salvarRascunho(); alternarModo("checkout", true);
+      // A numeração da mensagem é a efetivamente gravada sob a trava, nunca
+      // uma previsão que outra aba possa consumir durante a captura de fotos.
+      const numero = await salvarOS('Em Manutenção');
+      if (!abrirWhatsApp(`https://wa.me/${getWhatsappCliente()}?text=${encodeURIComponent(gerarMensagemAprovacao(numero))}`)) {
+        financeiroAprovado = false; await salvarOS(statusAnterior); return false;
+      }
+      document.getElementById('btnModoCheckout').disabled = false;
+      salvarRascunho(); alternarModo('checkout', true);
       return true;
-    } catch (erro) { if (!osSalva) { financeiroAprovado = false; document.getElementById("btnModoCheckout").disabled = true; } throw erro; }
+    } catch (erro) {
+      financeiroAprovado = false; document.getElementById('btnModoCheckout').disabled = true;
+      throw erro;
+    }
   }
   if (cancelado) {
     if (desistenciaAdministrativa()) {
@@ -1174,6 +1180,7 @@ async function mostrarPendenciasDiagnostico(pendencias) {
 }
 
 function atualizarEstadoEnvio() {
+  atualizarOutrosRascunhos();
   revalidarCamposCliente(); validarTroco(); atualizarControlesWorkflow(); atualizarEnvioTermos();
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); if (enviando) { btn.disabled = true; return false; }
   btn.disabled = false;
@@ -1498,6 +1505,7 @@ document.getElementById("btnBackupHistorico")?.addEventListener("click", () => e
 document.getElementById("btnImportarHistorico")?.addEventListener("click", () => document.getElementById("inputImportar")?.click());
 document.getElementById("inputImportar")?.addEventListener("change", function () { importarBackup(this.files[0]); this.value = ""; });
 document.getElementById("btnLimparHistorico")?.addEventListener("click", () => executarAcao(limparHistorico));
+document.getElementById('btnRecuperarRascunho')?.addEventListener('click', () => executarAcao(recuperarOutroRascunho));
 document.getElementById("btnNovoAtendimento")?.addEventListener("click", () => executarAcao(resetarAtendimento));
 document.querySelectorAll(".dot-btn").forEach(btn => {
   btn.addEventListener("click", function(e) { e.preventDefault(); const num = Number(this.getAttribute("data-ponto")); if (num) addPonto(num, this); });
@@ -1555,7 +1563,7 @@ document.getElementById("dialogAcessoProtegido").addEventListener("close", () =>
   ultimoFocoAntesDialog = null;
 });
 document.getElementById("dialogoEditarPDF").addEventListener("close", () => {
-  osEmEdicaoPDF = null;
+  osEmEdicaoPDF = null; revisaoEdicaoPDF = null;
   if (ultimoFocoAntesPDF?.isConnected) ultimoFocoAntesPDF.focus();
   ultimoFocoAntesPDF = null;
 });
@@ -1721,8 +1729,14 @@ const valorCurto = v => VALORES_CURTOS[v] || v, valorLongo = v => VALORES_LONGOS
 const lzParaUri = s => s.replace(/\+/g, "_").replace(/\$/g, "~"), lzDeUri = s => s.replace(/_/g, "+").replace(/~/g, "$");
 const utf8ToB64Url = str => { const b = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]); return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
 const b64UrlToUtf8 = b => { let s = b.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; const bin = atob(s), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new TextDecoder().decode(arr); };
-function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch (e) { console.warn("LZString compress falhou:", e); } } return "B" + utf8ToB64Url(texto); }
-function descomprimirPayload(enc) { if (!enc || enc.length > 24000) throw new Error("Link vazio ou muito longo"); const flag = enc[0], corpo = enc.slice(1); if (flag === "C" || flag === "L") { if (typeof LZString === "undefined") throw new Error("LZString"); const r = LZString.decompressFromEncodedURIComponent(lzDeUri(corpo)); if (!r) throw new Error("vazio"); return r; } if (flag === "B") return b64UrlToUtf8(corpo); throw new Error("formato de link desconhecido"); }
+function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch (e) { console.warn("Falha ao compactar o link; usando formato compatível alternativo."); } } return "B" + utf8ToB64Url(texto); }
+function descomprimirPayload(enc) {
+  if (!enc || enc.length > 24000) throw new Error('Link vazio ou muito longo.');
+  const flag = enc[0], corpo = enc.slice(1);
+  if (flag === 'C' || flag === 'L') return descomprimirLZLimitado(lzDeUri(corpo));
+  if (flag === 'B') return b64UrlToUtf8(corpo);
+  throw new Error('Formato de link desconhecido.');
+}
 function gerarPayloadCompacto(modo) {
   const valores = LINK_CAMPOS.map(id => { const v = id && id !== "senha" && !ACESSORIOS_LEGADOS.has(id) ? (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " ") : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
   const triagem = itensTriagem.map(i => { const v = radioValor(i.id); return v === "Não informado" ? "" : valorCurto(v); });
@@ -1793,16 +1807,29 @@ function carregarDadosDaURL() {
     campoWorkflow('aceiteTermos').checked = false;
     // Um link externo nunca concede acesso nem prova identidade.
     setTimeout(() => alternarModo(modo === "os" ? "os" : "tecnico"), 80); return true;
-  } catch (e) { console.error(e); setTimeout(() => mostrarAlerta("Link inválido.", "Erro"), 200); return false; }
+  } catch { setTimeout(() => mostrarAlerta("Link inválido.", "Erro"), 200); return false; }
 }
-function mostrarPreviaFoto(inp) {
-  const cont = inp.parentElement; let prev = cont.querySelector(".foto-preview");
-  if (!prev) { prev = document.createElement("div"); prev.className = "foto-preview"; cont.appendChild(prev); }
-  prev.replaceChildren();
-  if (inp.files?.[0]) {
-    const url = URL.createObjectURL(inp.files[0]), img = document.createElement("img");
-    img.alt = `Prévia: ${inp.labels?.[0]?.textContent.trim() || "foto selecionada"}`; img.src = url;
-    img.onload = img.onerror = () => URL.revokeObjectURL(url); prev.appendChild(img);
+async function mostrarPreviaFoto(inp) {
+  const cont = inp.parentElement;
+  let prev = cont.querySelector('.foto-preview');
+  if (!prev) { prev = document.createElement('div'); prev.className = 'foto-preview'; cont.appendChild(prev); }
+  prev.replaceChildren(); inp.setCustomValidity('');
+  const arquivo = inp.files?.[0];
+  if (!arquivo) return true;
+  try {
+    // A prévia também usa o JPEG normalizado. Não decodifica o original via
+    // blob: antes da checagem de tamanho/cabeçalho feita pelo pipeline único.
+    const base64 = await processarFotoArquivo(arquivo, inp.labels?.[0]?.textContent.trim() || 'foto');
+    if (inp.files?.[0] !== arquivo) return false;
+    const img = document.createElement('img');
+    img.alt = `Prévia: ${inp.labels?.[0]?.textContent.trim() || 'foto selecionada'}`;
+    img.src = base64; prev.appendChild(img); return true;
+  } catch (erro) {
+    if (inp.files?.[0] === arquivo) {
+      inp.setCustomValidity(erro.message);
+      avisarFotosRascunho(erro.message, true); atualizarEstadoEnvio();
+    }
+    return false;
   }
 }
 function avisarFotosRascunho(texto, erro = false) {
@@ -1810,7 +1837,7 @@ function avisarFotosRascunho(texto, erro = false) {
   aviso.textContent = texto; aviso.classList.toggle("text-danger", erro); aviso.classList.remove("hidden");
 }
 async function salvarFotoRascunho(inp) {
-  const chave = chaveFotosRascunho;
+  const chave = chaveFotosRascunho, arquivo = inp.files?.[0] || null;
   fotosRascunhoEditadas.add(inp.id);
   avisarFotosRascunho("Salvando foto neste navegador. Aguarde antes de fechar a página.");
   if (!salvarRascunho()) {
@@ -1818,7 +1845,10 @@ async function salvarFotoRascunho(inp) {
   }
   try {
     if (!window.F5TECFotosRascunho) throw new Error("Armazenamento de fotos indisponível.");
-    await window.F5TECFotosRascunho.salvar(chave, inp.id, inp.files?.[0] || null);
+    if (clonarFotosAoRestaurar) throw new Error('Recupere a cópia das fotos antes de alterar o rascunho.');
+    if (arquivo) await processarFotoArquivo(arquivo, 'foto do rascunho');
+    if (chave !== chaveFotosRascunho || (inp.files?.[0] || null) !== arquivo) return;
+    await window.F5TECFotosRascunho.salvar(chave, inp.id, arquivo, () => chave === chaveFotosRascunho && localStorage.getItem(CHAVE_GERACAO_RASCUNHO) === geracaoRascunho && (inp.files?.[0] || null) === arquivo);
     if (chave === chaveFotosRascunho) avisarFotosRascunho("Foto do rascunho salva neste navegador; nenhum upload realizado.");
   } catch {
     if (chave === chaveFotosRascunho) avisarFotosRascunho("A foto ainda não está salva. Não feche a página: verifique o espaço/permissões ou salve a OS antes de sair.", true);
@@ -1830,11 +1860,18 @@ async function restaurarFotosRascunho() {
   try {
     const fotos = await window.F5TECFotosRascunho.ler(chave);
     if (chave !== chaveFotosRascunho) return;
+    if (clonarFotosAoRestaurar) {
+      const novaChave = novaChaveFotosRascunho();
+      for (const foto of fotos) await window.F5TECFotosRascunho.salvar(novaChave, foto.id, foto.arquivo, () => chave === chaveFotosRascunho && localStorage.getItem(CHAVE_GERACAO_RASCUNHO) === geracaoRascunho);
+      if (chave !== chaveFotosRascunho) return;
+      chaveFotosRascunho = novaChave; clonarFotosAoRestaurar = false;
+      salvarRascunho(); // não reaponta para a cópia de fotos de outra aba
+    }
     for (const foto of fotos) {
       const input = document.getElementById(foto.id);
       if (!input?.matches('input[type="file"][accept*="image"]') || input.files.length || fotosRascunhoEditadas.has(foto.id)) continue;
       const transferencia = new DataTransfer(); transferencia.items.add(foto.arquivo); input.files = transferencia.files;
-      mostrarPreviaFoto(input);
+      if (!await mostrarPreviaFoto(input)) throw new Error('Foto inválida no rascunho.');
     }
     if (fotos.length) avisarFotosRascunho("Fotos do rascunho recuperadas deste navegador.");
     atualizarEstadoEnvio();
@@ -1852,7 +1889,7 @@ function descartarFotosRascunho() {
 function configurarPreviewsFotos() {
   document.querySelectorAll('input[type="file"][accept*="image"]').forEach(inp => {
     if (inp.dataset.previewReady) return; inp.dataset.previewReady = "1";
-    inp.addEventListener("change", () => { mostrarPreviaFoto(inp); salvarFotoRascunho(inp); });
+    inp.addEventListener("change", async () => { if (await mostrarPreviaFoto(inp)) await salvarFotoRascunho(inp); });
   });
 }
 // O clique em enviar inicia o upload; não há confirmação extra nem upload ao selecionar fotos.
@@ -2067,13 +2104,25 @@ const setHistorico = (h, recuperar = false) => {
       throw new Error("Esta OS mudou em outra aba. Reabra-a pelo histórico antes de salvar.");
     }
   }
+  let validado;
+  try { validado = validarHistorico(h); }
+  catch { throw new Error('Não foi possível salvar: o histórico contém dados inválidos. Revise os campos ou recupere um backup; o original foi preservado.'); }
   try {
-    const validado = validarHistorico(h);
     const raw = JSON.stringify(validado);
+    // Reserva primeiro: uma falha posterior pode deixar lacuna, nunca reutilizar
+    // um número já emitido. Inclui o histórico anterior para cobrir exclusões/migração.
+    let anterior = [];
+    try { anterior = lerCacheHistorico().parsed; } catch { if (!recuperar) throw new Error('Histórico anterior inválido.'); }
+    preservarSequenciasOS(anterior, validado);
     localStorage.setItem(STORAGE_KEY, raw); erroHistoricoAvisado = false;
     cacheHistorico = { raw, parsed: congelarHistorico(JSON.parse(raw)) }; // Atualiza somente após gravar com sucesso.
     revisaoOSSessao = assinaturaRevisaoOS(validado.find(o => o.numero === osSessaoNumero));
-  } catch { throw new Error("Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup."); }
+  } catch (erro) {
+    if (erro.name === 'QuotaExceededError' || erro.name === 'NS_ERROR_DOM_QUOTA_REACHED') throw new Error('Não foi possível salvar o histórico: espaço do navegador esgotado. Exporte um backup e libere espaço.');
+    if (erro.name === 'SecurityError' || erro.name === 'NotAllowedError') throw new Error('Não foi possível salvar o histórico: acesso ao armazenamento negado. Confira as permissões do navegador.');
+    if (erro.codigo === 'CONTADOR_OS_INVALIDO') throw new Error('Não foi possível salvar o histórico: contador de OS inválido. Preserve os dados e recupere uma cópia antes de continuar.');
+    throw new Error('Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup.');
+  }
 };
 function atualizarVisibilidadeReenvioPreOrcamento() {
   const area = document.getElementById("areaReenviarPreOrcamento");
@@ -2099,22 +2148,54 @@ function marcarPreOrcamentoEnviado(numero) {
   preOrcamentoEnviado = true;
   atualizarVisibilidadeReenvioPreOrcamento();
 }
-function gerarNumeroOS() { return proximoNumeroOS(getHistorico(), new Date().getFullYear()); }
+const CHAVE_SEQUENCIAS_OS = `${STORAGE_KEY}:sequencias`;
+function lerSequenciasOS() {
+  try {
+    const valor = JSON.parse(localStorage.getItem(CHAVE_SEQUENCIAS_OS) || '{}');
+    if (!valor || typeof valor !== 'object' || Array.isArray(valor) || Object.entries(valor).some(([ano, n]) => !/^\d{4}$/.test(ano) || !Number.isSafeInteger(n) || n < 0 || n > 9999999999)) throw new Error();
+    return valor;
+  } catch (erro) {
+    if (erro.name === 'SecurityError' || erro.name === 'NotAllowedError') throw erro;
+    const falha = new Error('Contador de OS inválido. Preserve o armazenamento e recupere uma cópia antes de continuar.');
+    falha.codigo = 'CONTADOR_OS_INVALIDO'; throw falha;
+  }
+}
+function preservarSequenciasOS(...historicos) {
+  const sequencias = lerSequenciasOS();
+  for (const h of historicos) for (const os of h) {
+    const [ano, numero] = os.numero.split('-');
+    sequencias[ano] = Math.max(sequencias[ano] || 0, Number(numero));
+  }
+  localStorage.setItem(CHAVE_SEQUENCIAS_OS, JSON.stringify(sequencias));
+}
+function gerarNumeroOS(h = getHistorico()) {
+  const ano = new Date().getFullYear();
+  return proximoNumeroOS(h, ano, lerSequenciasOS()[ano] || 0);
+}
 const cacheFotosProcessadas = new WeakMap(), cacheFotosBase64 = new WeakMap();
 async function converterFotoBase64(inputId) {
   const input = document.getElementById(inputId); if (!input || !input.files || !input.files[0]) return null;
   return processarFotoArquivo(input.files[0], input.labels?.[0]?.textContent.trim() || inputId);
 }
 async function processarFotoArquivo(file, nome = "foto") {
+  validarTamanhoFoto(file);
   if (cacheFotosProcessadas.has(file)) return cacheFotosProcessadas.get(file);
   const orientacao = `Selecione novamente "${nome}" em JPEG, PNG ou WebP (exporte HEIC/HEIF para JPEG se necessário).`;
   const processamento = new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
+      try {
+        const dados = e.target.result;
+        if (typeof dados !== 'string' || !/^data:[^,]*;base64,/i.test(dados)) throw new Error(orientacao);
+        const inicio = dados.indexOf(',') + 1;
+        const cabecalho = atob(dados.slice(inicio, inicio + 349528)); // no máximo ~256 KiB
+        validarCabecalhoFoto(Uint8Array.from(cabecalho, c => c.charCodeAt(0)));
+      } catch (erro) { reject(erro); return; }
       const img = new Image();
       img.onload = () => {
         try {
-          const canvas = document.createElement("canvas"); let w = img.width, h = img.height; const max = 800;
+          const canvas = document.createElement("canvas"); let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; const max = 800;
+          if (!Number.isInteger(w) || !Number.isInteger(h) || w <= 0 || h <= 0 || w > 16384 || h > 16384 || w * h > LIMITE_FOTO_PIXELS) throw new Error('A foto excede os limites de resolução. Reduza a imagem antes de selecionar.');
           if (w > max || h > max) { const ratio = Math.min(max / w, max / h); w *= ratio; h *= ratio; }
           canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           resolve(canvas.toDataURL("image/jpeg", 0.6));
@@ -2209,7 +2290,7 @@ async function salvarOS(status) {
   if (osSessaoNumero) {
     const idx = h.findIndex(o => o.numero === osSessaoNumero);
     if (idx >= 0) {
-      const anterior = h[idx]; dados.numero = osSessaoNumero; dados.criadoEm = anterior.criadoEm || dados.atualizadoEm;
+      const anterior = h[idx]; if (anterior.idInterno) dados.idInterno = anterior.idInterno; dados.numero = osSessaoNumero; dados.criadoEm = anterior.criadoEm || dados.atualizadoEm;
       if (anterior.diagnostico?.solucaoCustom) dados.diagnostico.solucaoCustom = anterior.diagnostico.solucaoCustom;
       if (!dados.diagnostico.solucaoRecomendada && anterior.diagnostico?.solucaoRecomendada) dados.diagnostico.solucaoRecomendada = anterior.diagnostico.solucaoRecomendada;
       if (anterior.observacaoPDF) dados.observacaoPDF = anterior.observacaoPDF;
@@ -2227,7 +2308,7 @@ async function salvarOS(status) {
       h[idx] = dados; setHistorico(h); statusOSAtual = dados.status; sincronizarStatusEtapas(statusOSAtual); return osSessaoNumero;
     }
   }
-  dados.numero = proximoNumeroOS(h, new Date().getFullYear()); dados.criadoEm = new Date().toISOString(); h.push(dados); setHistorico(h); osSessaoNumero = dados.numero; revisaoOSSessao = assinaturaRevisaoOS(getHistorico().find(o => o.numero === dados.numero)); statusOSAtual = dados.status; sincronizarStatusEtapas(statusOSAtual); return dados.numero;
+  dados.numero = gerarNumeroOS(h); dados.idInterno = novaChaveFotosRascunho(); dados.criadoEm = new Date().toISOString(); h.push(dados); setHistorico(h); osSessaoNumero = dados.numero; revisaoOSSessao = assinaturaRevisaoOS(getHistorico().find(o => o.numero === dados.numero)); statusOSAtual = dados.status; sincronizarStatusEtapas(statusOSAtual); return dados.numero;
   });
 }
 function renderizarFiltroStatus() {
@@ -3084,35 +3165,150 @@ function concluirNaAbaHistorico(numero) {
   const resumo = document.getElementById("resumoEncerramentoPDF"); resumo.dataset.numero = numero; resumo.classList.remove("hidden"); resumo.focus(); resumo.scrollIntoView({ block: "center" });
   agendarSalvamentoRascunho();
 }
+// Rascunhos duráveis independentes por aba. A chave legada continua sendo um
+// espelho de compatibilidade; nunca é a única cópia depois de um salvamento.
+const PREFIXO_RASCUNHOS = `${CFG.rascunhoKey}:aba:`;
+const CHAVE_SESSAO_RASCUNHO = `${CFG.rascunhoKey}:sessao`;
+const CHAVE_GERACAO_RASCUNHO = `${CFG.rascunhoKey}:geracao`;
+let abaRascunho = novaChaveFotosRascunho(), origemRascunho = null, geracaoRascunho = null;
+let clonarFotosAoRestaurar = false, rascunhoInvalido = false, posseRascunho = false;
+const chaveRascunhoDaAba = () => PREFIXO_RASCUNHOS + abaRascunho;
+function adquirirPosseRascunho(candidata) {
+  abaRascunho = candidata; posseRascunho = false;
+  if (!navigator.locks?.request) return;
+  return new Promise(resolve => {
+    const independente = () => { abaRascunho = novaChaveFotosRascunho(); posseRascunho = false; resolve(); };
+    function tentar(id, tentativa) {
+      try {
+        navigator.locks.request(`${PREFIXO_RASCUNHOS}posse:${id}`, { ifAvailable: true }, lock => {
+          if (!lock) {
+            if (tentativa < 2) tentar(novaChaveFotosRascunho(), tentativa + 1); else independente();
+            return;
+          }
+          abaRascunho = id; posseRascunho = true; resolve();
+          return new Promise(() => {}); // liberada ao destruir o documento
+        }).catch(independente);
+      } catch { independente(); }
+    }
+    tentar(candidata, 0);
+  });
+}
+function prepararRascunhoDaAba() {
+  let anterior, retomavel = false;
+  try {
+    anterior = sessionStorage.getItem(CHAVE_SESSAO_RASCUNHO);
+    geracaoRascunho = localStorage.getItem(CHAVE_GERACAO_RASCUNHO);
+    if (anterior && /^[a-zA-Z0-9-]{1,80}$/.test(anterior)) {
+      origemRascunho = PREFIXO_RASCUNHOS + anterior;
+      retomavel = JSON.parse(localStorage.getItem(origemRascunho))?.posseRascunho === true;
+    }
+  } catch { /* armazenamento indisponível ou cópia inválida: não reutiliza identidade */ }
+  // sessionStorage pode ser herdado por uma aba duplicada. Toda identidade
+  // reutilizável exige uma posse exclusiva; falhas criam cópia não retomável.
+  const novoLink = new URLSearchParams(location.hash.slice(1)).has('d') || new URLSearchParams(location.search).has('d');
+  return adquirirPosseRascunho(!novoLink && retomavel ? anterior : abaRascunho);
+}
+function outrosRascunhos() {
+  const itens = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const chave = localStorage.key(i);
+    if (!chave.startsWith(PREFIXO_RASCUNHOS) || chave === chaveRascunhoDaAba()) continue;
+    try {
+      const dados = JSON.parse(localStorage.getItem(chave));
+      itens.push({ chave, rotulo: `${dados.osSessaoNumero || 'Sem OS'} · ${fmtData(dados.salvoEm)}` });
+    } catch { itens.push({ chave, rotulo: 'Rascunho inválido — preserve uma cópia antes de remover' }); }
+  }
+  return itens;
+}
+function atualizarOutrosRascunhos() {
+  const area = document.getElementById('outrosRascunhos'), select = document.getElementById('rascunhoParaRecuperar');
+  if (modoAtual !== 'historico' || !abasProtegidasDesbloqueadas) { area.classList.add('hidden'); return; }
+  try {
+    const itens = outrosRascunhos(), anterior = select.value;
+    select.replaceChildren();
+    for (const item of itens) { const opcao = document.createElement('option'); opcao.value = item.chave; opcao.textContent = item.rotulo; select.appendChild(opcao); }
+    if (itens.some(item => item.chave === anterior)) select.value = anterior;
+    area.classList.toggle('hidden', !itens.length);
+  } catch { area.classList.add('hidden'); }
+}
+async function recuperarOutroRascunho() {
+  if (enviando || modoAtual !== 'historico' || !abasProtegidasDesbloqueadas) return;
+  const chave = document.getElementById('rascunhoParaRecuperar').value;
+  if (!outrosRascunhos().some(item => item.chave === chave)) return;
+  const raw = localStorage.getItem(chave);
+  if (!salvarRascunho()) throw new Error('Não foi possível preservar o atendimento atual. Libere espaço antes de recuperar outro rascunho.');
+  // Mantém a cópia atual e a fonte para recuperação; a edição passa a outra cópia.
+  const abaAnterior = abaRascunho, posseAnterior = posseRascunho;
+  const preparando = adquirirPosseRascunho(novaChaveFotosRascunho());
+  if (preparando) await preparando;
+  if (!carregarRascunho(raw, true)) { abaRascunho = abaAnterior; posseRascunho = posseAnterior; return; }
+  await restaurarFotosRascunho();
+  salvarRascunho(); alternarModo('cliente', true); atualizarEstadoEnvio(); atualizarOutrosRascunhos();
+}
+function removerRascunhoDaAba() {
+  localStorage.removeItem(chaveRascunhoDaAba());
+  const raw = localStorage.getItem(CFG.rascunhoKey);
+  if (raw) {
+    try { const dados = JSON.parse(raw); if (!dados.abaRascunho || dados.abaRascunho === abaRascunho) localStorage.removeItem(CFG.rascunhoKey); }
+    catch { /* Preserva o original inválido para recuperação manual. */ }
+  }
+}
 function salvarRascunho() {
-  if (carregandoRascunho) return;
-  const dados = { confirmacaoRecebimentoExplicita: true, fields: {}, radios: {}, checks: {}, chaveFotosRascunho, revisaoOSSessao, conflitoHistorico, registrosOS, registrosCancelados, ultimoServicoAutomatico, servicosManuais, saidaPorEscolha: [...saidaPorEscolha], proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, statusOSAtual, modoAtual, salvoEm: new Date().toISOString() };
+  if (carregandoRascunho || rascunhoInvalido) return false;
+  const dados = { abaRascunho, posseRascunho, confirmacaoRecebimentoExplicita: true, fields: {}, radios: {}, checks: {}, chaveFotosRascunho, revisaoOSSessao, conflitoHistorico, registrosOS, registrosCancelados, ultimoServicoAutomatico, servicosManuais, saidaPorEscolha: [...saidaPorEscolha], proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, statusOSAtual, modoAtual, salvoEm: new Date().toISOString() };
   document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => { if (el.id === "senha" || el.type === "file" || el.type === "radio" || el.type === "checkbox") return; dados.fields[el.id] = el.value; });
   document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
   document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { if (el.id) dados.checks[el.id] = el.checked; });
-  try { localStorage.setItem(CFG.rascunhoKey, JSON.stringify(sanitizarDados(dados))); return true; }
+  try {
+    if (localStorage.getItem(CHAVE_GERACAO_RASCUNHO) !== geracaoRascunho) { avisarFalhaRascunho('Os dados locais foram limpos em outra aba. Recarregue antes de iniciar outro atendimento.'); return false; }
+    const raw = JSON.stringify(sanitizarDados(dados));
+    localStorage.setItem(chaveRascunhoDaAba(), raw);
+    try { sessionStorage.setItem(CHAVE_SESSAO_RASCUNHO, abaRascunho); } catch { /* recuperação pela lista local */ }
+    try { localStorage.setItem(CFG.rascunhoKey, raw); } catch { /* espelho opcional; a cópia desta aba já é durável */ }
+    return true;
+  }
   catch { return false; }
+}
+function avisarFalhaRascunho(mensagem = 'Rascunho inválido ou indisponível. O original foi preservado; recupere uma cópia antes de continuar.') {
+  rascunhoInvalido = true;
+  const aviso = document.getElementById('avisoRascunho');
+  aviso.textContent = mensagem;
+  aviso.classList.add('text-danger'); aviso.classList.remove('hidden');
 }
 function agendarSalvamentoRascunho() {
   if (carregandoRascunho) return; if (salvandoRascunhoId) clearTimeout(salvandoRascunhoId);
   salvandoRascunhoId = setTimeout(() => { const salvo = salvarRascunho(); salvandoRascunhoId = null; const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = salvo ? "✓ Rascunho salvo automaticamente" : "Rascunho não salvo: verifique espaço e permissões do navegador."; aviso.classList.toggle("text-danger", !salvo); aviso.classList.remove("hidden"); if (ocultarAvisoRascunhoId) clearTimeout(ocultarAvisoRascunhoId); ocultarAvisoRascunhoId = setTimeout(() => aviso.classList.add("hidden"), 2000); } }, 1500);
 }
-function carregarRascunho() {
-  let dados; try { dados = sanitizarDados(JSON.parse(localStorage.getItem(CFG.rascunhoKey))); } catch { return false; } if (!dados) return false;
+function carregarRascunho(raw, limparFormulario = false) {
+  let dados;
+  try {
+    dados = sanitizarDados(JSON.parse(raw ?? localStorage.getItem(origemRascunho || chaveRascunhoDaAba()) ?? localStorage.getItem(CFG.rascunhoKey)));
+  } catch { avisarFalhaRascunho(); return false; }
+  if (!dados) return false;
   carregandoRascunho = true;
   try {
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) throw new Error('Rascunho inválido.');
+    for (const [grupo, tipo] of [['fields','string'],['radios','string'],['checks','boolean']]) {
+      const valores = dados[grupo] || {};
+      if (typeof valores !== 'object' || Array.isArray(valores) || Object.values(valores).some(v => typeof v !== tipo || (tipo === 'string' && v.length > 20000))) throw new Error('Campos do rascunho inválidos.');
+    }
+    const registrosValidados = validarHistorico([{ numero: '2000-0001', registros: dados.registrosOS || [] }])[0].registros;
+    const canceladosValidados = validarHistorico([{ numero: '2000-0001', registros: dados.registrosCancelados || [] }])[0].registros;
     if (dados.fields?.recebimentosJSON) {
       try { window.F5TECUtils.validarRecebimentos(JSON.parse(dados.fields.recebimentosJSON)); }
-      catch { campoWorkflow('recebimentosJSON').value = '[]'; throw new Error('Rascunho de recebimentos inválido.'); }
+      catch { throw new Error('Rascunho de recebimentos inválido.'); }
     }
+    if (limparFormulario) { document.getElementById('formOS').reset(); document.querySelectorAll('.foto-preview').forEach(el => el.remove()); }
+    rascunhoInvalido = false;
+    clonarFotosAoRestaurar = dados.abaRascunho !== abaRascunho;
     if (typeof dados.chaveFotosRascunho === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(dados.chaveFotosRascunho)) chaveFotosRascunho = dados.chaveFotosRascunho;
     Object.entries(dados.fields || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && el.closest("#formOS") && el.id !== "senha" && !["file", "checkbox", "radio"].includes(el.type) && typeof val === "string") el.value = val; });
     Object.entries(dados.radios || {}).forEach(([name, val]) => { const el = document.querySelector(`input[name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`); if (el?.closest("#formOS") && typeof val === "string") el.checked = true; });
     if (!dados.fields?.statusReparo && dados.radios?.statusReparo) document.getElementById("statusReparo").value = dados.radios.statusReparo === "Negada" ? "Reprovado" : dados.radios.statusReparo;
     Object.entries(dados.checks || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el?.closest("#formOS") && el.type === "checkbox" && typeof val === "boolean") el.checked = val; });
     if (!dados.confirmacaoRecebimentoExplicita && Object.entries(dados.radios || {}).some(([n,v]) => n.startsWith('hw_') && ['OK','Defeito','Não Testado'].includes(v))) campoWorkflow('aparelhoRecebido').checked = true;
-    registrosOS = validarHistorico([{ numero: "2000-0001", registros: dados.registrosOS || [] }])[0].registros; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
-    registrosCancelados = validarHistorico([{ numero: "2000-0001", registros: dados.registrosCancelados || [] }])[0].registros;
+    registrosOS = registrosValidados; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
+    registrosCancelados = canceladosValidados;
     restaurarSaidaPorEscolha(dados.saidaPorEscolha);
     ultimoServicoAutomatico = typeof dados.ultimoServicoAutomatico === "string" ? dados.ultimoServicoAutomatico : "";
     servicosManuais = typeof dados.servicosManuais === "boolean" ? dados.servicosManuais : Boolean(document.getElementById("servicosRealizados").value.trim());
@@ -3129,13 +3325,14 @@ function carregarRascunho() {
     if (financeiroAprovado) document.getElementById("btnModoCheckout").disabled = false;
     atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
     const aviso = document.getElementById("avisoRascunho"); if (aviso) { aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`; aviso.classList.remove("hidden"); }
-  } catch { return false; } finally { carregandoRascunho = false; } return true;
+  } catch { avisarFalhaRascunho(); return false; } finally { carregandoRascunho = false; } return true;
 }
 /* #endregion */
 
 /* #region [BLOCO 16: EDITOR DE PDF, HISTÓRICO, BACKUP, RESET E INIT] - INÍCIO */
 function abrirMenuPDF(numero) {
   const os = getHistorico().find(o => o.numero === numero); if (!os) { mostrarAlerta("OS não encontrada.", "Erro"); return; } osEmEdicaoPDF = numero;
+  revisaoEdicaoPDF = assinaturaRevisaoOS(os);
   ultimoFocoAntesPDF = document.activeElement;
   document.getElementById("editCliente").value = os.cliente?.nome || ""; document.getElementById("editCpf").value = os.cliente?.cpf || ""; document.getElementById("editTelefone").value = os.cliente?.telefone || ""; document.getElementById("editEndereco").value = os.entrega?.endereco || "";
   document.getElementById("editMarca").value = os.aparelho?.marca || ""; document.getElementById("editModelo").value = os.aparelho?.modelo || ""; document.getElementById("editCor").value = os.aparelho?.cor || ""; document.getElementById("editTipo").value = os.aparelho?.tipo || "";
@@ -3144,16 +3341,48 @@ function abrirMenuPDF(numero) {
   document.querySelectorAll('input[name="formatoPDF"]').forEach(r => { r.checked = r.value === (os.checkout?.preferenciaPDF === "58mm" ? "58mm" : "a4"); }); document.getElementById("dialogoEditarPDF").showModal();
 }
 function fecharEditorPDF() {
-  osEmEdicaoPDF = null;
+  osEmEdicaoPDF = null; revisaoEdicaoPDF = null;
   document.getElementById("dialogoEditarPDF").close();
   if (ultimoFocoAntesPDF?.focus && document.contains(ultimoFocoAntesPDF)) { try { ultimoFocoAntesPDF.focus(); } catch {} }
   ultimoFocoAntesPDF = null;
 }
 async function aplicarEdicaoPDF() {
-  if (!osEmEdicaoPDF) return; const numero = osEmEdicaoPDF; const h = getHistorico(), idx = h.findIndex(o => o.numero === numero); if (idx < 0) { await mostrarAlerta("OS não encontrada.", "Erro"); fecharEditorPDF(); return; } const os = h[idx];
-  os.cliente.nome = document.getElementById("editCliente").value.trim(); os.cliente.cpf = document.getElementById("editCpf").value.trim(); os.cliente.telefone = document.getElementById("editTelefone").value.trim(); os.entrega.endereco = document.getElementById("editEndereco").value.trim(); os.aparelho.marca = document.getElementById("editMarca").value.trim(); os.aparelho.modelo = document.getElementById("editModelo").value.trim(); os.aparelho.cor = document.getElementById("editCor").value.trim(); os.aparelho.tipo = document.getElementById("editTipo").value.trim(); os.aparelho.defeito = document.getElementById("editDefeito").value.trim();
-  const solucao = document.getElementById("editSolucao").value.trim(); if (solucao) os.diagnostico = { ...(os.diagnostico || {}), solucaoCustom: solucao }; const obsPDF = document.getElementById("editObsPDF").value.trim(); if (obsPDF) os.observacaoPDF = obsPDF; else delete os.observacaoPDF; const formaEd = document.getElementById("editFormaPagamento").value; if (formaEd) os.pagamento = { ...(os.pagamento || {}), forma: formaEd }; h[idx] = os; setHistorico(h);
-  const formato = document.querySelector('input[name="formatoPDF"]:checked')?.value || "a4"; fecharEditorPDF(); if (formato === "58mm") await gerarPDFTermico(numero, 58, os); else await gerarPDFA4(numero, os); renderizarHistorico();
+  if (!osEmEdicaoPDF) return;
+  const numero = osEmEdicaoPDF, revisao = revisaoEdicaoPDF;
+  const valor = id => document.getElementById(id).value.trim();
+  // Pagamento é somente consulta neste editor. Alterações financeiras passam
+  // exclusivamente pela aba 3, que recalcula valores e invalida a aprovação.
+  const edicao = {
+    cliente: { nome: valor('editCliente'), cpf: valor('editCpf'), telefone: valor('editTelefone') },
+    entrega: { endereco: valor('editEndereco') },
+    aparelho: { marca: valor('editMarca'), modelo: valor('editModelo'), cor: valor('editCor'), tipo: valor('editTipo'), defeito: valor('editDefeito') },
+    solucao: valor('editSolucao'), observacao: valor('editObsPDF'), forma: valor('editFormaPagamento')
+  };
+  const formato = document.querySelector('input[name="formatoPDF"]:checked')?.value || 'a4';
+  const os = await comTravaHistorico(() => {
+    if (osEmEdicaoPDF !== numero || revisaoEdicaoPDF !== revisao) throw new Error('O editor de PDF mudou. Reabra o documento antes de salvar.');
+    const h = getHistorico(), idx = h.findIndex(o => o.numero === numero);
+    if (idx < 0 || assinaturaRevisaoOS(h[idx]) !== revisao) throw new Error('Esta OS foi alterada ou excluída enquanto o editor de PDF estava aberto. Feche e reabra o editor antes de salvar.');
+    const atual = h[idx];
+    if (edicao.forma !== (atual.pagamento?.forma || '')) throw new Error('Altere a forma de pagamento na aba 3 e aprove novamente os valores antes de gerar o PDF.');
+    atual.cliente = { ...atual.cliente, ...edicao.cliente };
+    atual.entrega = { ...atual.entrega, ...edicao.entrega };
+    atual.aparelho = { ...atual.aparelho, ...edicao.aparelho };
+    if (edicao.solucao) atual.diagnostico = { ...atual.diagnostico, solucaoCustom: edicao.solucao };
+    if (edicao.observacao) atual.observacaoPDF = edicao.observacao; else delete atual.observacaoPDF;
+    atual.atualizadoEm = new Date().toISOString();
+    setHistorico(h);
+    // Não deixar o formulário aberto da mesma OS sobrescrever as correções
+    // cadastrais no próximo salvamento. Não limpa anexos nem dispara mudanças financeiras.
+    if (osSessaoNumero === numero) {
+      const campos = { cliente: edicao.cliente.nome, cpf: edicao.cliente.cpf, telefone: edicao.cliente.telefone, enderecoEntrega: edicao.entrega.endereco, marca: edicao.aparelho.marca, modelo: edicao.aparelho.modelo, cor: edicao.aparelho.cor, tipo: edicao.aparelho.tipo, defeito: edicao.aparelho.defeito };
+      for (const [id, texto] of Object.entries(campos)) document.getElementById(id).value = texto;
+    }
+    return atual;
+  });
+  fecharEditorPDF();
+  if (formato === '58mm') await gerarPDFTermico(numero, 58, os); else await gerarPDFA4(numero, os);
+  renderizarHistorico();
 }
 function executarAcao(acao) {
   const falha = e => modoAtual === "checkout"
@@ -3170,7 +3399,14 @@ async function limparHistorico() {
   if (!ok) return;
   // Interrompe salvamentos agendados para não recriar dados pessoais após apagar.
   clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId);
-  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(CFG.rascunhoKey); }
+  try {
+    preservarSequenciasOS(lerCacheHistorico().parsed);
+    geracaoRascunho = novaChaveFotosRascunho();
+    localStorage.setItem(CHAVE_GERACAO_RASCUNHO, geracaoRascunho);
+    for (const { chave } of outrosRascunhos()) localStorage.removeItem(chave);
+    localStorage.removeItem(chaveRascunhoDaAba());
+    localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(CFG.rascunhoKey);
+  }
   catch { throw new Error("Não foi possível apagar os dados locais. Verifique as permissões do navegador."); }
   erroHistoricoAvisado = false;
   cacheLinksFotos.clear();
@@ -3274,7 +3510,10 @@ async function importarBackup(file) {
   if (!file) return;
   try {
     if (file.size > LIMITE_BACKUP_BYTES) throw new Error("O backup excede o limite de 50 MiB.");
-    const texto = await file.text(); const registrosValidos = validarHistorico(JSON.parse(texto));
+    let entrada;
+    try { entrada = JSON.parse(await file.text()); }
+    catch { throw new Error('O backup não contém JSON válido ou não pôde ser lido. Nenhum dado foi importado.'); }
+    const registrosValidos = validarHistorico(entrada);
     const ok = await confirmarAcao(`Importar ${registrosValidos.length} OS? Os registros atuais serão substituídos (o backup atual será baixado antes; arquivos antigos podem conter senhas).`, "Importar Backup", "Importar", "Cancelar"); if (!ok) return;
     const atualRaw = localStorage.getItem(STORAGE_KEY);
     if (atualRaw) {
@@ -3296,7 +3535,7 @@ async function resetarAtendimento() {
 }
 function reiniciarFormulario() {
   clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId); clearTimeout(debounceEnvioId);
-  conflitoHistorico = false; revisaoOSSessao = null;
+  conflitoHistorico = false; revisaoOSSessao = null; rascunhoInvalido = false;
   descartarFotosRascunho();
   document.getElementById("formOS").reset(); restaurarWorkflow(); registrosOS = []; proximoRegistroId = 1; Object.keys(ajustesChecklist).forEach(k => delete ajustesChecklist[k]); moDispensada = false; sequenciaPadrao = [];
   document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.querySelectorAll(".foto-preview").forEach(p => p.remove());
@@ -3309,7 +3548,7 @@ function reiniciarFormulario() {
   document.getElementById("resumoEncerramentoPDF").classList.add("hidden");
   saidaPorEscolha.clear();
   registrosCancelados = []; osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; statusOSAtual = "Pré-Check-in Recebido"; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false; sincronizarStatusEtapas(statusOSAtual);
-  try { localStorage.removeItem(CFG.rascunhoKey); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
+  try { removerRascunhoDaAba(); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
   alternarModo("cliente", true); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
@@ -3318,6 +3557,8 @@ function reiniciarFormulario() {
     const ano = document.getElementById("anoAtual"); if (ano) ano.textContent = String(new Date().getFullYear());
     const versao = document.getElementById("versaoSistema"); if (versao) versao.textContent = CFG.versao || "—";
     const linkPriv = document.getElementById("linkPoliticaPrivacidade"); if (linkPriv && CFG.politicaPrivacidade) { linkPriv.href = CFG.politicaPrivacidade; linkPriv.hidden = false; }
+    const preparandoRascunho = prepararRascunhoDaAba();
+    if (preparandoRascunho) await preparandoRascunho;
     configurarPreviewsFotos(); atualizarMinimoDataCalendario(); popularParcelas(); configurarStatusWorkflow();
     window.F5TECBoot?.checkpoint(2);
     if (new URLSearchParams(window.location.search).has("d") || new URLSearchParams(window.location.hash.slice(1)).has("d")) carregarDadosDaURL();
@@ -3330,7 +3571,7 @@ function reiniciarFormulario() {
     window.F5TECBoot?.ready();
   } catch (e) {
     window.F5TECBoot?.fail();
-    console.error("Erro na inicialização:", e);
+    console.error("Erro na inicialização. Código: INICIALIZACAO_FALHOU.");
     const errEl = document.createElement("p");
     errEl.setAttribute("role", "alert");
     errEl.style.cssText = "padding:16px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;";
