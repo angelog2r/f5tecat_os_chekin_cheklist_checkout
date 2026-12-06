@@ -57,3 +57,25 @@ test('agenda aceita mantém fotos e comandos inertes até confirmar recebimento;
  await expect(page.locator('#filtroStatus')).toHaveJSProperty('tagName','SELECT');await page.locator('#filtroStatus').selectOption('Agendamento');
  await expect(page.locator('.os-card')).toHaveCount(1);await expect(page.locator('.os-card')).toContainText('2026-0001');expect(erros).toEqual([]);
 });
+
+for (const tipo of ['Retirada na loja','Tele-busca e Entrega']) test(`checkout envia e reenvia checklist antes de escolher ${tipo}; depois confirma agendamento`,async({page})=>{
+ const erros=await abrir(page);
+ await page.evaluate(()=>{
+  const f='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  setHistorico([{numero:'2026-0001',status:'Em Manutenção',cliente:{nome:'Cliente Teste',telefone:'(51) 99999-0000'},diagnostico:{statusReparo:'Aprovado'},registros:[{id:1,categoria:'Serviço',descricao:'Reparo',quantidade:1,valor:100}],pagamento:{forma:'PIX',total:100},checkout:{financeiroAprovado:true,servicosRealizados:'Reparo realizado'},workflow:{confirmacaoRecebimentoExplicita:true,aparelhoRecebido:true},checklist:{out:Object.fromEntries(Array.from({length:25},(_,i)=>['out_'+i,'OK']))},fotos:{checkout:[f,f],indices:{checkout:{fotoSaida1:0,fotoSaida2:1}}}}]);
+  carregarOSNoFormulario('2026-0001');alternarModo('checkout',true);obterLinkFotoPublica=async arquivo=>'https://example.invalid/'+arquivo.name;
+ });
+ const botao=page.locator('#btnEnviarLaudoSaida');await expect(botao).toBeEnabled();await botao.click();
+ await expect(page.locator('#retornoEnvioCheckout')).toContainText('IMEI');await expect(page.locator('#fotoSaida7')).toBeFocused();expect(await page.evaluate(()=>mensagensTeste.length)).toBe(0);
+ await page.evaluate(()=>{const h=getHistorico();h[0].fotos.checkout.push(h[0].fotos.checkout[0]);h[0].fotos.indices.checkout.fotoSaida7=2;setHistorico(h);atualizarEstadoEnvio()});
+ await botao.click();await expect(botao).toBeEnabled();await expect(botao).toContainText('Reenviar');await expect(page.locator('#tipoEntregaFinal')).toHaveValue('');await expect(page.locator('#dataHoraAgendamento')).toHaveValue('');
+ await botao.click();await expect(botao).toBeEnabled();expect(await page.evaluate(()=>mensagensTeste.length)).toBe(2);
+ for(const mensagem of await page.evaluate(()=>mensagensTeste)){expect(mensagem).toContain('COMO DESEJA RECEBER O APARELHO?');expect((mensagem.match(/https:\/\/example.invalid\//g)||[]).length).toBe(3)}
+ expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Check-out Concluído');
+ await page.locator('#tipoEntregaFinal').selectOption(tipo);
+ await page.evaluate(()=>{document.getElementById('dataHoraAgendamento').value='2026-12-09T14:00';document.getElementById('dataHoraAgendamento').dispatchEvent(new Event('change',{bubbles:true}))});
+ if(tipo==='Tele-busca e Entrega') await page.locator('#enderecoEntregaFinal').fill('Rua Teste, 1');
+ await page.locator('#respostaAgendamentoEntrega').selectOption('Sim');await page.locator('#btnEnviarConfirmacaoAgendamento').click();
+ expect(await page.evaluate(()=>mensagensTeste.length)).toBe(3);expect(await page.evaluate(()=>mensagensTeste.at(-1))).toContain('14:00');
+ expect(await page.evaluate(()=>getHistorico()[0].checkout.respostaAgendamentoEntrega)).toBe('Sim');expect(await page.evaluate(()=>getHistorico()[0].status)).not.toBe('Concluído');await expect(page.locator('#blocoCheckout')).toBeVisible();expect(erros).toEqual([]);
+});
