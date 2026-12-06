@@ -112,6 +112,8 @@ test('checkout envia primeiro o laudo e depois finaliza com agendamento e confer
   assert.match(compartilhado.mensagem, /Limpeza e troca de conector/);
   assert.doesNotMatch(compartilhado.mensagem, /TERMOS COMPLETOS|RESUMO DOS TERMOS/);
   assert.equal(w.getHistorico()[0].status, 'Concluído');
+  assert.equal(w.eval('modoAtual'), 'checkout');
+  assert.equal(doc.getElementById('areaEnviarTermosCompletos').classList.contains('hidden'), false);
   assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
 });
 

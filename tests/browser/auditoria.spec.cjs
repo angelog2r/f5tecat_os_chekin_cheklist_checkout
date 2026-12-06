@@ -103,7 +103,7 @@ test('QC-03/QC-08: importação elimina estado anterior; validação é recalcul
   expect(await page.evaluate(() => osSessaoNumero)).toBe(null); expect(await page.locator('#cliente').inputValue()).toBe('');
   expect(await page.evaluate(() => getHistorico()[0].cliente.nome)).toBe('Cliente importado');
 });
-test('PDFs jsPDF reais A4/58mm/80mm incluem 20 imagens paginadas, mesmo com checkbox desmarcado', async ({ page }) => {
+test('PDFs jsPDF reais A4/58mm/80mm incluem 20 imagens paginadas, com opções marcadas', async ({ page }) => {
   await abrir(page);
   const documentos = await page.evaluate(async () => {
     const fotos = Array.from({ length: 20 }, (_, i) => { const c = document.createElement('canvas'); c.width = 32; c.height = 48; const ctx = c.getContext('2d'); ctx.fillStyle = `hsl(${i * 17},80%,45%)`; ctx.fillRect(0, 0, 32, 48); return c.toDataURL('image/jpeg'); });
@@ -116,7 +116,7 @@ test('PDFs jsPDF reais A4/58mm/80mm incluem 20 imagens paginadas, mesmo com chec
       doc.save = nome => salvos.push({ nome, imagens, paginas: doc.getNumberOfPages(), valido: doc.output().startsWith('%PDF') }); return doc;
     };
     try {
-      document.getElementById('pdfIncluirFotosCheckin').checked = false; document.getElementById('pdfIncluirFotosCheckout').checked = false;
+      document.getElementById('pdfIncluirFotosCheckin').checked = true; document.getElementById('pdfIncluirFotosCheckout').checked = true;
       await gerarPDFA4(os.numero, os); await gerarPDFTermico(os.numero, 58, os); await gerarPDFTermico(os.numero, 80, os);
     } finally { window.jspdf.jsPDF = Original; }
     return salvos;
@@ -127,4 +127,20 @@ test('PDFs jsPDF reais A4/58mm/80mm incluem 20 imagens paginadas, mesmo com chec
     const a4 = pdf.nome.includes('A4'), largura = a4 ? 210 : pdf.nome.includes('58') ? 58 : 80;
     for (const img of pdf.imagens) { expect(img.y + img.h).toBeLessThanOrEqual(a4 ? 270 : 385); expect(img.x + img.w).toBeLessThanOrEqual(largura); }
   }
+});
+
+test('PDF real respeita entrada/saída independentes, inclusive sem fotos, sem apagar originais', async ({page}) => {
+ await abrir(page);
+ const resultados=await page.evaluate(async()=>{
+  const c=document.createElement('canvas');c.width=20;c.height=20;c.getContext('2d').fillRect(0,0,20,20);const f=c.toDataURL('image/jpeg');
+  const os={numero:'2026-0001',fotos:{checkin:[f],checkout:[f,f]}};setHistorico([os]);const antes=JSON.stringify(getHistorico());
+  await carregarJSPDF();const Original=window.jspdf.jsPDF,salvos=[];gerarQRCodeDataURL=async()=>null;
+  window.jspdf.jsPDF=function(op){const doc=new Original(op);let fotos=0;const add=doc.addImage.bind(doc);doc.addImage=(...args)=>{fotos++;return add(...args)};doc.save=()=>salvos.push({fotos,valido:doc.output().startsWith('%PDF')});return doc};
+  try{for(const formato of ['a4',58,80])for(const [entrada,saida] of [[false,false],[true,false],[false,true]]){
+   document.getElementById('pdfIncluirFotosCheckin').checked=entrada;document.getElementById('pdfIncluirFotosCheckout').checked=saida;
+   if(formato==='a4')await gerarPDFA4(os.numero);else await gerarPDFTermico(os.numero,formato);
+  }}finally{window.jspdf.jsPDF=Original}
+  return {salvos,preservado:antes===JSON.stringify(getHistorico()),habilitados:!document.getElementById('pdfIncluirFotosCheckin').disabled&&!document.getElementById('pdfIncluirFotosCheckout').disabled};
+ });
+ expect(resultados.salvos.map(p=>p.fotos)).toEqual([0,1,2,0,1,2,0,1,2]);expect(resultados.salvos.every(p=>p.valido)).toBe(true);expect(resultados.preservado).toBe(true);expect(resultados.habilitados).toBe(true);
 });
