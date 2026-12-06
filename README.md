@@ -1,141 +1,104 @@
 # F5TEC — Sistema de Gestão de OS
 
-Aplicação estática para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. **Não possui backend, autenticação real nem criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não use para isolar dados entre pessoas ou dispositivos compartilhados. Recursos novos devem funcionar no GitHub Pages estático e não podem depender de backend não implantado.
+Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. A branch principal é `main`, publicada no GitHub Pages por GitHub Actions.
 
-## Executar
+**Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-Use Node compatível com `engines` em `package.json` (Node 22.22.2+ na linha 22).
+## Executar e validar
 
-```bash
+Use uma versão do Node aceita por `engines` em `package.json`.
+
+```sh
 npm ci
-npm start
-```
-
-Abra `http://localhost:5173`. O servidor escuta em `0.0.0.0`; a porta pode ser alterada com `PORT`. Para acesso pela rede e uso de recursos que exigem contexto seguro, configure HTTPS na hospedagem. O servidor incluído é para desenvolvimento, não para operação pública.
-
-As bibliotecas do navegador estão em `vendor/`, com versões exatas e licenças. Não há dependência de CDN em execução. Após atualizar dependências, execute `npm run vendor` e revise o diff. Não altere arquivos vendorizados manualmente.
-
-## Validar e publicar
-
-```bash
-npm run check       # sintaxe, utilitários, integração DOM, IndexedDB, axe-core e servidor
+npm start                    # http://localhost:5173
+npm run check                # sintaxe + testes Node/jsdom/IndexedDB/servidor
 npx playwright install --with-deps chromium
-npm run test:browser # Chromium: fluxos, duas abas, refresh/fotos, acessibilidade e PDF real
-npm audit          # avisos conhecidos das dependências na data da execução
-npm run build      # copia somente arquivos públicos para dist/
+npm run test:browser         # fluxos Chromium, duas abas, acessibilidade e PDFs reais
+npm audit --audit-level=high
+npm run build                # gera dist/ somente com os arquivos públicos
 ```
 
-Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz inteira: ela contém código-fonte, testes e ferramentas de diagnóstico. O snapshot legado `Backup/` foi removido da árvore ativa; suas versões anteriores continuam recuperáveis pelo histórico do Git. No GitHub Pages, use a origem **GitHub Actions**. O workflow `.github/workflows/deploy.yml` testa, gera e publica apenas `dist/` em cada push na `main`; a execução manual também é limitada à `main`. Não publique diretamente a raiz da branch.
+O servidor de desenvolvimento escuta em `0.0.0.0`; `PORT` permite trocar a porta. Em ambiente publicado, use HTTPS. O servidor incluído não é destinado à operação pública.
 
-O axe-core usa jsdom, sem mecanismo de layout: contraste, reflow, foco nativo de diálogos, leitores de tela, PDF e compartilhamento precisam dos testes manuais descritos em [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Aprovação automática não comprova conformidade WCAG.
+Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfile e rode `npm run vendor`, revisando o diff. Não edite os arquivos de `vendor/` manualmente.
 
-## Correções E2E de dezembro/2026
+## O que cada pasta/arquivo faz
 
-Fluxos atualizados de encerramento, isenção, desistência sem recebimento, declaração de aceite, pagamentos parciais/estornos e reserva local por unidade: consulte o [roteiro operacional e limites](docs/CORRECOES-E2E-2026-12.md). O controle de comodato é local ao navegador, sem sincronização entre dispositivos.
-
-## Estrutura
-
-| Caminho | Função |
+| Caminho | Necessidade |
 | --- | --- |
-| `boot.js`, `boot.css` | Tela de abertura e acompanhamento da inicialização |
-| `index.html`, `style.css` | Interface em português, etapas, diálogos, foco e responsividade |
-| `config.js` | Identidade, contato, taxas e configuração pública do bloqueio visual |
-| `utils.js` | CPF, máscaras, números, escape HTML e validação/sanitização dos backups |
-| `script.js` | Fluxos da aplicação, WhatsApp, PDF, histórico e rascunho |
-| `rascunho-fotos.js` | Persistência local de arquivos do rascunho em IndexedDB, sem rede |
-| `politica-privacidade.html` | Descrição do tratamento de dados e suas limitações |
-| `vendor/`, `package-lock.json` | Bibliotecas locais, licenças e versões reproduzíveis |
-| `scripts/` | Servidor local, atualização de bibliotecas e build por lista permitida |
-| `tests/` | Testes de utilitários, segurança, interface e servidor |
-| `.github/workflows/test.yml` | CI para push e pull request |
-| `.github/workflows/deploy.yml` | Validação e publicação de `dist/` no Pages a partir da `main` |
-| `docs/AUDITORIA.md` | Achados, correções, riscos residuais e plano de validação |
+| `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo do cabeçalho usados pelo site |
+| `boot.js`, `boot.css` | Abertura e acompanhamento da inicialização; a marca da abertura é texto, não outra imagem |
+| `script.js` | Fluxos, mensagens, PDF, histórico, busca e persistência |
+| `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
+| `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
+| `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
+| `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados à interface |
+| `scripts/serve.cjs`, `build.cjs`, `public-files.cjs` | Servidor local e publicação por lista explícita de arquivos permitidos |
+| `scripts/vendor.cjs` | Atualização reproduzível das bibliotecas e suas licenças |
+| `scripts/benchmark-historico.cjs` | Benchmark local reproduzível solicitado para o histórico; fora da publicação |
+| `tests/`, `playwright.config.cjs` | Regressões automatizadas; `tests/fixtures/` contém uma imagem sintética usada nos testes de fotos |
+| `.github/workflows/test.yml` | Validação em push/pull request |
+| `.github/workflows/deploy.yml` | Validação e publicação a partir da `main` |
+| `package.json`, `package-lock.json` | Dependências e versões reproduzíveis para desenvolvimento/CI; não exigem Node no site publicado |
+| `docs/INICIALIZACAO.md` | Contrato técnico do boot |
+| `docs/DESEMPENHO-HISTORICO.md`, `docs/benchmarks/` | Decisões da otimização, método e resultados antes/depois, sem dados reais |
+| `.gitignore` | Evita versionar dependências instaladas, builds, caches, logs e arquivos de ambiente |
 
-## Tela de inicialização — versão 1.4.0
+### Pastas geradas, não versionadas
 
-A abertura integrada tem visual clean e monocromático, com a marca da assistência em texto em destaque, boas-vindas e uma barra discreta de progresso. Ela acompanha os quatro sinais reais de preparação da aplicação e permanece visível por **10 segundos** em condições normais. O painel de terminal, a grade e as listas decorativas foram removidos.
+- **`node_modules/`**: dependências de desenvolvimento/CI instaladas por `npm ci`; necessárias para executar testes/build localmente, mas não para o navegador do cliente. Podem ser recriadas e não entram no Git nem na publicação.
+- **`dist/`**: cópia gerada por `npm run build`. É a única pasta a publicar, não uma segunda fonte de código. Pode ser apagada e recriada; o deploy gera a própria cópia.
+- **`.cache/`, `coverage/`, logs**: resultados temporários de testes, inspeções ou ferramentas. Podem ser removidos depois de analisados, sem perder código do projeto.
+- **`.git/`**: histórico e metadados do repositório. Não apagar para fazer limpeza de arquivos de desenvolvimento.
 
-- **Escape** libera a página sem cancelar o carregamento ou alterar o atendimento.
-- Com `prefers-reduced-motion: reduce`, não há espera visual adicional.
-- Erros e ausência de confirmação por 12 segundos oferecem recuperação; nunca são apresentados como sucesso.
-- Diálogos de acesso/erro da aplicação têm prioridade sobre a abertura.
-- A tela não instala sistema operacional, não verifica o aparelho, não autentica o operador e não coleta dados.
+## Publicação
 
-Arquivos: `boot.js` (ciclo de vida) e `boot.css` (visual responsivo, com a marca em texto), incluídos no build e servidos localmente. Consulte [`docs/INICIALIZACAO.md`](docs/INICIALIZACAO.md) para detalhes e verificações.
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz do repositório: testes, ferramentas e documentos técnicos não são conteúdo do site.
 
-## Privacidade e comportamento atual
+A lista única está em `scripts/public-files.cjs`, usada tanto pelo servidor de desenvolvimento como pelo build. No GitHub Pages, configure a origem como **GitHub Actions**. O workflow `deploy.yml` testa, gera e publica o artefato em cada push na `main`; a execução manual também é limitada à `main`.
 
-- O clique em enviar um laudo inicia o upload das fotos por links públicos, sem confirmação extra. Selecionar fotos não faz upload. O upload prioriza OnlyFiles com `expire=0` (retenção “Forever”, best-effort e sujeita a remoção antecipada), seguido por Tmpfiles, Litterbox e Catbox. O 0x0.st desativou uploads e não recebe novas requisições. Qualquer pessoa com o link pode acessar; obtenha autorização do titular e veja a política de privacidade. Falhas de rede/CORS não são tratadas como envio completo.
-- Senha/padrão do aparelho é opcional e não entra em novos históricos, rascunhos ou links. Credenciais antigas são descartadas ao ler/exportar registros válidos; **cópias antigas no disco e em mensagens não são apagadas automaticamente**.
-- Novos links usam fragmento (`#d=`), omitem a senha e não desbloqueiam abas. Links continuam contendo dados pessoais legíveis por quem os recebe; compressão não é criptografia. Links antigos com `?d=` são aceitos, mas já podem ter sido registrados pelo servidor.
-- `Limpar dados locais` remove histórico, rascunho e atendimento em memória. Backups, mensagens, hospedagens antigas e outros dispositivos exigem exclusão separada.
-- Backups são JSON sem criptografia: proteja os arquivos. Limites: 50 MiB, 2000 OS e validação das estruturas usadas pela interface. A importação substitui o histórico inteiro após confirmação; não faz mesclagem nem importação parcial.
-- Erros de persistência impedem sucesso de gravação. Histórico corrompido não é sobrescrito silenciosamente; a importação permite recuperação com download prévio do original (que pode conter credenciais antigas).
+jsPDF e QRCode carregam somente quando usados no PDF. LZString permanece na inicialização por ser necessária para abrir links compactados recebidos. As bibliotecas são locais, sem CDN em execução.
 
-## Limites normativos
+## Fluxo atual de atendimento
 
-A revisão usa WCAG 2.2, semântica HTML/WAI-ARIA e princípios de qualidade, segurança e privacidade como referência. Não é certificação ISO nem parecer jurídico. Termos de serviço, identificação fiscal, retenção, base legal e processos organizacionais precisam de validação especializada antes de produção. Leia o relatório antes de usar dados reais.
+1. **Triagem e check-in:** dados do cliente/aparelho, triagem e aceite dos termos. Senha/padrão é obrigatório; informe **Sem senha** quando não houver bloqueio. Segue somente no check-in para o WhatsApp oficial da assistência, nunca no link técnico, histórico, rascunho, backup, PDF ou laudo ao cliente.
+2. **Vistoria e diagnóstico:** confirme a agenda da coleta quando aplicável e marque o recebimento físico do aparelho para liberar fotos, checklist e comandos de bancada. No balcão a confirmação de recebimento também é necessária. Prioridades podem ser marcadas nos defeitos; observações complementares são opcionais.
+3. **Orçamento e aprovação:** botão dedicado permite enviar/reenviar diagnóstico e pré-orçamento. A seleção de itens registra o que entra no orçamento, sem apagar o diagnóstico original; itens adiados ficam fora da cobrança. Aprovação dos valores é separada e só libera a execução após confirmação. Alterações relevantes de valores/pagamento/escolhas invalidam a aprovação. Cancelado libera a devolução sem reparo, com as taxas aplicáveis conforme registradas.
+4. **Execução e checkout:** primeiro envie ou reenvie o checklist de saída, valores e pergunta sobre retirada/tele-entrega, **sem preencher a modalidade/data da entrega**. As fotos obrigatórias e testes continuam sendo validados; uma pendência direciona ao campo correto. Após a resposta do cliente, registre a modalidade e confirme o agendamento. Confira o recolhimento e as fotos do comodato somente se houve empréstimo. Finalize depois das conferências; pagamentos/parcelamento são administrados na maquininha, banco ou caixa, sem exigir confirmação de recebimento financeiro no sistema.
+5. **Histórico e encerramento:** mensagem final com histórico, avaliação Google e links de todas as fotos por categoria. O envio não fecha/substitui a aba da OS. Após encerrar, a aba 5 oferece preparar o PDF e escolher seu formato; não há download automático. Os PDFs incluem as fotos do atendimento com paginação.
 
-A abertura exibe somente “Bem-vindo”, mantém o subtítulo e usa um indicador circular de atividade. Em falha, os botões de recarregar e consultar a página aparecem para recuperação.
+**Termos em mensagem separada:** não há resumo dos termos nos laudos/orçamentos nem texto completo junto ao histórico final. O botão **Enviar termos completos pelo WhatsApp**, abaixo do botão principal, envia o texto integral em mensagem própria e continua disponível para a OS selecionada após encerrar. Não muda o aceite, status ou valores, não pede novo aceite e não envia fotos. Identificação, referência, versão e data de aceite já existentes são preservadas; o sistema não mantém um arquivo imutável de cada redação antiga dos termos.
 
-## Fluxo unificado
+**Agendas e comodato:** proposta, autoria e aceite/recusa são registrados separadamente; mudar a proposta revoga a confirmação anterior. A assistência registra a resposta recebida — o app não lê respostas do WhatsApp. Dados/fotos do reserva ficam separados do laudo do aparelho do cliente. Não há controle por unidade única/sincronização de estoque entre dispositivos. Dados legados inativos continuam compatíveis, sem exigir seus campos antigos na interface.
 
-- Aba 2 sem o atalho laranja de ajustar valores. O botão principal sempre abre o topo da aba 3 para preencher/revisar valores, sem enviar fotos ou mensagens.
-- Aba 3 com seletor de resposta e um único botão principal contextual: enviar orçamento pendente/revisado; registrar aprovação confirmada; ou enviar cancelamento e liberar devolução. O diagnóstico com fotos fica visível em botão próprio na aba 3, desativado após o primeiro envio bem-sucedido, com o mesmo padrão verde/ícone dos demais envios.
-- O envio do orçamento não aprova automaticamente o serviço. Alterar valores ou pagamento invalida a aprovação, inclusive no histórico.
-- Agenda de coleta/entrega identifica autor da proposta e aceite/recusa/pendência da outra parte; mudanças revogam a confirmação anterior. O envio de agendamento/comodato leva somente fotos do reserva, separado do diagnóstico e das fotos do aparelho do cliente.
-- A seção de acessórios foi retirada das abas 1 e 4, das validações, dos novos links e das mensagens/PDFs; dados antigos permanecem compatíveis, mas inativos. Orçamento final exige status de agenda/comodato atualizados e situação do orçamento selecionada; aprovação confirmada abre o checkout no topo.
-- Prioridades são marcadas diretamente nos defeitos da aba 2 e entram automaticamente no laudo; observações complementares continuam opcionais. A aba 4 sugere os serviços pelos itens autorizados, preserva ajustes manuais e permite restaurar a automação.
-- Encerramento registra a preferência de PDF (A4/58 mm/não solicitado) e, após preparar o resumo no WhatsApp, abre a aba 5 com acesso ao formato escolhido, sem pop-up ou download automático. A avaliação mantém cinco estrelas com apresentação emoji na linha do título.
-- Link técnico compara C1/C2 e usa a menor codificação autocontida, sem senha e sem encurtador externo. A redução é limitada pelos dados transportados; links legados continuam compatíveis.
-- O botão dedicado de envio do checklist de saída permanece visível antes da entrega, mesmo com pendências, e informa o que falta. A mensagem leva testes, pagamento e a pergunta sobre tele-entrega/retirada na bancada; após preparar o envio, o botão mostra esse estado e uma edição permite nova preparação.
-- No checkout, defeitos constatados cujas peças foram adiadas pelo cliente vêm pré-marcados como Defeito somente nas respostas vazias, com aviso explícito do motivo e revisão individual preservada. O laudo/PDF identifica os defeitos mantidos por escolha do cliente. O laudo de saída é preparado primeiro, depois vêm entrega/recolhimento e finalização. A situação do comodato fica visível após o agendamento; fotos e confirmação são exigidas somente quando houve empréstimo. Sem comodato disponível, não há lembrete de devolução nem exigência de fotos/recolhimento do aparelho reserva.
-- Rotinas comuns concentram validação de diagnóstico, envio, trava de cliques, erros/janelas do WhatsApp e processamento de imagens. Formatos de PDF e documentos distintos não foram removidos como se fossem duplicatas.
+O histórico usa um filtro de status único, busca com debounce e **Carregar mais** em blocos de 30. Cache e cards reutilizados não dispensam cópias profundas nem a validação dos dados. [Método, benchmarks e limitações da otimização](docs/DESEMPENHO-HISTORICO.md).
 
-Detalhes e limites dos links externos: [`docs/ENCERRAMENTO.md`](docs/ENCERRAMENTO.md).
+## Dados, fotos e limites de segurança
 
-## Novo atendimento e restauração dos links
+- Histórico/rascunho usam as chaves definidas em `config.js`; fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
+- Selecionar/editar fotos não faz upload. O envio explícito do laudo/WhatsApp gera links públicos, sem confirmação adicional, por decisão operacional do responsável. OnlyFiles é tentado primeiro (`expire=0`, permanência apenas best-effort); Tmpfiles, Litterbox e Catbox são alternativas. **Qualquer pessoa com o link pode acessar**, inclusive imagens com IMEI. Obtenha autorização e consulte a política de privacidade.
+- O pipeline normaliza imagens, limita o processamento local, serializa uploads e só prepara a mensagem completa quando todas as fotos tiverem links. Links idênticos recentes podem ser reutilizados em memória. Falha/timeout/CORS permite tentar novamente; alguns arquivos podem já ter sido hospedados. Não há garantia de permanência, disponibilidade, exclusão remota ou entrega/leitura de mensagens.
+- Senhas/padrões não são persistidos nem repetidos nas mensagens ao cliente; o sanitizador descarta credenciais antigas ao ler/exportar registros válidos. Isso não apaga backups antigos no disco ou mensagens já enviadas.
+- Links técnicos compactados são autocontidos no fragmento, sem senha ou desbloqueio automático. Compressão não é criptografia; quem recebe o link consegue ler seus dados. Links legados continuam compatíveis.
+- Backups JSON não são criptografados. Limites de importação: **50 MiB e 2.000 OS**; validação completa antes de substituir o histórico, com confirmação e cópia de recuperação do original quando existente. Não há mesclagem automática.
+- Histórico inválido não é sobrescrito silenciosamente. Erros de quota/permissão impedem alegar gravação bem-sucedida. Conflito entre abas bloqueia sobrescrita: reabra a OS pelo histórico. Web Locks e revisão otimista ajudam no mesmo navegador/origem, não são banco transacional nem colaboração multiusuário.
+- **Limpar dados locais** remove histórico, rascunho e atendimento nesse navegador. Backups, mensagens e imagens hospedadas exigem gestão/exclusão separada.
 
-- “Novo Atendimento” fica no topo do conteúdo da primeira aba, dentro de seu painel. Não aparece nem pode reiniciar dados nas abas 2–5. A confirmação de reiniciar o formulário foi preservada; somente a confirmação extra de envio de fotos foi removida.
-- O histórico completo foi consultado após recuperar os commits anteriores ao checkout raso. As versões `ce12a37` e `a6101c2`, entre outras, usavam Catbox, Tmpfiles e 0x0.st, não Telegram/Telegraph.
-- O diagnóstico real encontrou a causa do “link inválido”: o Tmpfiles agora retorna IDs alfanuméricos, antes recusados pelo código. O validador aceita esses IDs e mantém a página oficial que exibe a foto; links numéricos antigos seguem compatíveis. Upload/CORS e leitura da imagem foram testados no Chrome via GitHub Actions com imagem sintética.
-- O processamento local prepara até três fotos simultâneas; a rede hospeda um arquivo por vez para evitar rajadas. Mantém a ordem e deduplica imagens iguais. Erros HTTP 5xx do Litterbox recebem uma única repetição; links Tmpfiles com nomes escapados e parâmetro de download são normalizados com validação de origem. Falhas identificam qual provedor retornou erro HTTP, timeout, rede/CORS ou link inválido, sem concluir um envio parcial como se fosse completo.
-- GitHub Pages não executa proxy/backend. Se os três serviços recusarem o navegador por CORS, é necessário um provedor compatível ou backend próprio; não se deve contornar com tokens públicos, `no-cors` ou proxies abertos.
+A proteção visual não é autenticação. Uso em dispositivos compartilhados, base legal, termos, identificação fiscal e política de retenção precisam de avaliação organizacional/jurídica. Testes automatizados não certificam ISO/WCAG nem substituem leitores de tela, aparelhos físicos, Firefox/Safari e avaliação integral de acessibilidade.
 
-A comparação dos dez primeiros commits e os limites da validação de upload estão em [docs/INVESTIGACAO-FOTOS.md](docs/INVESTIGACAO-FOTOS.md).
+Os testes de fluxo interceptam WhatsApp/upload: aprovação deles não comprova envio de mensagens nem disponibilidade real dos provedores. A suíte Chromium também gera PDFs reais e verifica persistência, duas abas, layout e acessibilidade automatizada.
 
-## Diagnóstico real de hospedagem
+## Auditoria de necessidade e limpeza
 
-O workflow manual “Diagnóstico real de fotos (imagem sintética)” testa os serviços com JPEG sem dados pessoais e verifica upload/CORS/abertura em Chrome. Os scripts `scripts/probe-photo-providers.cjs` e `scripts/probe-photo-browser.cjs` são diagnósticos opcionais, fora do build e de `npm test`. Não usar fotos de clientes como fixtures. Resultados do protocolo ficam nas anotações da execução; o build público continua limitado pela allowlist.
+A revisão separou **arquivos usados pelo site**, **suporte reproduzível de desenvolvimento** e **resíduos de etapas anteriores**.
 
-Ao enviar o diagnóstico, uma pendência real é identificada pelo nome e o sistema leva ao campo correto. Remover uma peça do orçamento não apaga o checklist técnico já realizado; rascunhos antigos afetados são recuperados quando há evidência válida do ajuste salvo.
+Removidos da árvore ativa:
 
-### Etapas operacionais e senha de desbloqueio
+- `logo-f5tec-abertura.jpg`: não era referenciado pela interface nem pela lista pública; o boot atual usa marca em texto.
+- `.github/workflows/photo-probe.yml` e os dois `scripts/probe-photo-*.cjs`: diagnósticos pontuais de upload, fora do build e da suíte, com hipóteses antigas de provedores e chamadas externas reais. A aplicação e os testes de upload simulados permanecem; a fixture sintética compartilhada foi movida para `tests/fixtures/`.
+- Sete documentos de etapas anteriores (`ALTERACOES-ETAPAS-SENHA`, `AUDITORIA`, `AUDITORIA-QA-QC-2026-12`, `CORRECOES-E2E-2026-12`, `ENCERRAMENTO`, `FLUXO-OPERACIONAL` e `INVESTIGACAO-FOTOS`): orientações vigentes e limites consolidados neste README, removendo repetições e instruções contraditórias já superadas. Os originais continuam recuperáveis no histórico Git anterior a esta limpeza.
+- Cópias locais descartáveis em `.cache/` e `dist/`, após a validação. Não eram arquivos versionados nem os dados armazenados no navegador do cliente.
 
-As cinco abas foram padronizadas e a senha de desbloqueio é obrigatória no check-in (texto ou desenho; informe **Sem senha** em aparelho sem bloqueio), sem gravá-la no histórico, rascunho ou link técnico. O histórico organiza os status em cinco grupos, preservando os valores legados. [Guia cirúrgico por arquivo, âncoras e validação](docs/ALTERACOES-ETAPAS-SENHA.md).
+Mantidos todos os testes de regressão, a imagem sintética de teste, a allowlist pública, os dois workflows necessários (qualidade e publicação), bibliotecas/licenças, lockfile e benchmark reproduzível. **Nenhum arquivo da aplicação publicada ou dado de cliente foi removido.**
 
-### Fluxo operacional revisado
-
-A senha agora segue no check-in para o WhatsApp oficial da assistência, sem persistência em histórico/rascunho/link e sem repetição nas mensagens ao cliente. Campos compatíveis têm placeholders. A aba 3 registra escolhas sem apagar itens do diagnóstico; cancelamento retira reparos/MO da cobrança e mantém as taxas aplicáveis. Agendamento pendente tem estado próprio. A saída usa **Relatório de Reparo e Testes**, sem modal ou substituição da aba da OS, e o PDF inclui todas as fotos disponíveis com paginação corrigida. [Guia do fluxo, limitações e validação](docs/FLUXO-OPERACIONAL.md).
-
-As escolhas do cliente agora são geradas diretamente das marcações **Incluir no orçamento final** e da forma de pagamento. Não é preciso digitar as escolhas nem marcar outra confirmação; apenas a aprovação dos valores finais permanece separada. Dados legados são preservados.
-
-## Pré-diagnóstico e fotos dos PDFs
-
-- Aba 3: botão dedicado permite enviar e reenviar o diagnóstico/pré-orçamento, acima do botão de orçamento final, inclusive após restaurar o atendimento. Bloqueia apenas enquanto envia; não registra aprovação financeira.
-- PDFs A4 e térmicos incluem automaticamente todas as fotos de entrada, saída, comodato e devolução. Anexos novos da OS ativa são capturados antes da geração; fotos de outras OS não são misturadas.
-
-## Integridade dos dados e limites de segurança
-
-- Alterar itens/preços/escolhas revoga a aprovação financeira. Alterar o checklist de saída, inclusive em lote, permite preparar novo laudo.
-- O reenvio do pré-orçamento usa a revisão atual; o primeiro registro permanece preservado no histórico. Observações e prioridades revisadas são salvas.
-- Fotos ainda não salvas na OS ficam no IndexedDB deste perfil de navegador. Aguarde a confirmação local antes de fechar. Bloqueio de armazenamento/quota gera aviso explícito; senha e padrão continuam fora de qualquer persistência.
-- Importar backup reinicia a sessão de edição anterior. Conflitos com outra aba bloqueiam sobrescrita da mesma OS; reabra pelo histórico para carregar a revisão mais recente. Gravações de OS usam Web Locks quando disponíveis, com verificação de revisão também no fallback. Isso não cria sincronização entre dispositivos, banco transacional ou colaboração multiusuário.
-- O bloqueio de abas **não se tornou autenticação**. Use perfil de navegador exclusivo, proteção de acesso do sistema operacional e backups controlados. O sistema permanece inadequado para segregação confidencial entre operadores em dispositivo compartilhado. Resolver isso integralmente exigiria uma arquitetura de autenticação/autorização fora deste front-end estático.
-- A identificação foi padronizada como **CPF/CNPJ**, mantendo o cadastro existente. A confirmação fiscal e a revisão jurídica dos termos continuam sendo responsabilidade do titular.
-
-Rastreabilidade das correções: [`docs/AUDITORIA-QA-QC-2026-12.md`](docs/AUDITORIA-QA-QC-2026-12.md).
-
-### Desempenho do histórico
-
-Leitura cacheada com cópias profundas, índice de busca por snapshot, cards reutilizados e paginação de 30 OS com **Carregar mais**. jsPDF/QRCode carregam apenas quando necessários ao PDF. [Implementação por tarefa, benchmarks reproduzíveis antes/depois e validações](docs/DESEMPENHO-HISTORICO.md).
+Validação da limpeza: **298 testes Node e 19 testes Chromium aprovados**, build e atualização reproduzível de `vendor/` sem diferenças, auditoria npm sem vulnerabilidades e links Markdown locais válidos. Os **17 arquivos públicos foram comparados por SHA-256 antes/depois e com o build: conteúdo idêntico**. A árvore versionada passou de **79 para 68 arquivos**; aproximadamente **116 MiB** de caches/build locais foram descartados. Essa redução é de manutenção/disco, não um ganho de download do site, pois os itens removidos já não eram publicados.
