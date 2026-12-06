@@ -108,6 +108,7 @@ test('PDFs jsPDF reais A4/58mm/80mm incluem 20 imagens paginadas, mesmo com chec
   const documentos = await page.evaluate(async () => {
     const fotos = Array.from({ length: 20 }, (_, i) => { const c = document.createElement('canvas'); c.width = 32; c.height = 48; const ctx = c.getContext('2d'); ctx.fillStyle = `hsl(${i * 17},80%,45%)`; ctx.fillRect(0, 0, 32, 48); return c.toDataURL('image/jpeg'); });
     const os = { numero: '2026-0001', fotos: { checkin: fotos.slice(0, 10), checkout: fotos.slice(10) } };
+    await carregarJSPDF(); // A biblioteca agora é carregada no primeiro uso.
     const salvos = [], Original = window.jspdf.jsPDF; gerarQRCodeDataURL = async () => null;
     window.jspdf.jsPDF = function (op) {
       const doc = new Original(op), imagens = [], add = doc.addImage.bind(doc);

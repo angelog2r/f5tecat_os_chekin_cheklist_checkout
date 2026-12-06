@@ -153,8 +153,10 @@
   // Normaliza para busca: NFD + remove diacríticos + colapsa espaços.
   // "João  da Silva" → "Joao da Silva"
   function normalizarTexto(texto) {
-    return String(texto == null ? "" : texto)
-      .normalize("NFD")
+    const str = String(texto == null ? "" : texto);
+    // ASCII já está em NFD e não contém marcas diacríticas; mantenha espaços idênticos.
+    if (!/[^\x00-\x7f]/.test(str)) return str.replace(/\s+/g, " ").trim();
+    return str.normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/\s+/g, " ")
       .trim();
