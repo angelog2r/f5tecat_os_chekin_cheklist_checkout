@@ -25,7 +25,7 @@ test('aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com dia
 
 test('todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo de 24px', t => {
   const { doc } = abrir(t);
-  const ids = ['btnEnviarConfirmacaoColeta', 'btnReenviarPreOrcamento', 'btnEnviarLaudoSaida', 'btnEnviarConfirmacaoAgendamento'];
+  const ids = ['btnEnviarConfirmacaoColeta', 'btnReenviarPreOrcamento', 'btnEnviarLaudoSaida', 'btnEnviarConfirmacaoAgendamento', 'btnEnviarTermosCompletos'];
   const principal = doc.querySelector('.btn-submit');
   for (const btn of [principal, ...ids.map(id => doc.getElementById(id))]) {
     assert.ok(btn.classList.contains('btn-whatsapp'));

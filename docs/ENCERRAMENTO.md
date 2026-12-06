@@ -120,3 +120,17 @@ O botão dedicado da aba 4 permanece ativo (exceto enquanto há envio em andamen
 A aprovação do orçamento, o telefone válido, os serviços, as fotos obrigatórias e os testes continuam sendo validados. Se faltar uma foto (como IMEI), o botão informa a pendência junto à ação e direciona ao campo correspondente, sem pedir para preencher a etapa da entrega. Um reenvio preserva agendamento já registrado e não libera cliques concorrentes. Upload e WhatsApp são simulados nos testes de fluxo; não comprovam entrega real.
 
 Validação desta revisão: `npm run check` **281/281**; Chromium **16/16**, incluindo envio/reenvio com modalidade/data vazias, pendência de IMEI e confirmação posterior de retirada e tele-entrega; build e `git diff --check` aprovados; `npm audit --audit-level=high` sem vulnerabilidades.
+
+
+## Termos completos em mensagem exclusiva
+
+- Diagnóstico/pré-orçamento e orçamento final não anexam mais o resumo dos termos. O histórico final de atendimento não inclui o texto dos termos completos nem a seção de aceite que o acompanhava. Dados operacionais (garantia calculada, itens, valores, checklist, avaliação e fotos categorizadas) permanecem.
+- **Enviar termos completos pelo WhatsApp** fica logo abaixo do botão principal, na aba 4, e permanece disponível na aba 5 para a OS selecionada após concluir o atendimento. A indicação de OS/cliente junto ao botão identifica o destinatário. Para outra OS, abra-a pelo histórico primeiro.
+- O botão prepara somente o texto integral exibido no check-in, com identificação da OS e evidência do aceite armazenada nela. Não modifica as cláusulas, não exige novo aceite, não cria declaração de aceite inexistente, não grava nem altera status/OS e não envia fotos ou outros laudos. Checkbox, referência, versão e data de aceite existentes são preservados.
+- A extração preserva as quebras de parágrafo mesmo com a caixa dos termos oculta nas abas técnicas. Nenhuma cláusula é resumida, recortada ou limitada pelo código. O texto atual gera uma mensagem de aproximadamente 4,6 mil caracteres, separada do histórico e dos links de fotos. Isso reduz o tamanho de cada envio; não é garantia sobre limites, disponibilidade ou entrega no WhatsApp externo.
+- Envio independente e reenviável, protegido pela trava comum contra cliques simultâneos. Sem OS selecionada, telefone válido ou texto dos termos, não abre mensagem incompleta. Falhas permitem tentar novamente. Enviar o histórico não dispara os termos automaticamente, e enviar os termos não dispara o histórico.
+- No histórico o telefone e a evidência são lidos da OS selecionada, não de dados de outro formulário. O sistema preserva metadados de aceite; não mantém um arquivo imutável de cada redação antiga dos termos. Nesta revisão o texto jurídico do check-in não foi alterado. PDFs e aceite inicial não foram removidos.
+
+Testes específicos: `tests/termos-whatsapp.test.cjs` compara todas as palavras do texto original com a mensagem codificada para WhatsApp, verifica ausência nas mensagens de atendimento, destinatário/evidência corretos, persistência inalterada, falhas e posição do botão. Chromium verifica envio pelo botão na aba 4 e após encerramento na aba 5, sem upload. Todos os envios nesses testes são simulados.
+
+Validação da separação de termos: `npm run check` **287/287**; Chromium **17/17**, incluindo acessibilidade/layout e envio dedicado antes/depois do encerramento; build e diff check aprovados; `npm audit --audit-level=high` zero vulnerabilidades. WhatsApp e upload interceptados nos testes, sem envio externo real.
