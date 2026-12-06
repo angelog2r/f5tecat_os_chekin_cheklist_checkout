@@ -53,11 +53,11 @@ test('T7: aparelho testado é confirmado por escrito',t=>{
  const{w}=atendimento(t);const m=w.gerarMensagemCheckout('2026-0001');
  assert.match(m,/- Aparelho testado e funcionando plenamente: \*Sim\*/);
 });
-test('T8: evidência do aceite dos termos aparece no histórico',t=>{
+test('T8: aceite continua registrado, sem anexar termos ao histórico final',t=>{
  const a=atendimento(t),{w,doc}=a;doc.getElementById('aceiteTermos').checked=true;w.registrarAceiteLocal();
  const evidencia=w.textoEvidenciaAceite();assert.ok(evidencia.length>0);
- const m=w.gerarMensagemCheckout('2026-0001');assert.ok(m.includes(evidencia));
- assert.ok(m.indexOf('*TERMOS COMPLETOS')<m.indexOf(evidencia));
+ const m=w.gerarMensagemCheckout('2026-0001');assert.ok(!m.includes(evidencia));
+ assert.doesNotMatch(m,/TERMOS COMPLETOS|RESUMO DOS TERMOS/);assert.equal(doc.getElementById('aceiteTermos').checked,true);
 });
 test('T9: cancelamento lista itens retirados e não mostra garantia nem aparelho testado',t=>{
  const a=atendimento(t),{w,doc}=a;doc.getElementById('statusReparo').value='Cancelamento';
@@ -89,7 +89,7 @@ test('T12: PDF usa a mesma garantia do histórico (encerramento + 90 dias)',asyn
 });
 test('T13: ordem das seções do histórico',t=>{
  const{w}=atendimento(t);const m=w.gerarMensagemCheckout('2026-0001');
- const ordem=['*HISTÓRICO DE ATENDIMENTO','*RESPOSTA AO ORÇAMENTO','*ITENS NÃO INCLUÍDOS','*TAXAS*','*GARANTIA*','*TERMOS COMPLETOS'];
+ const ordem=['*HISTÓRICO DE ATENDIMENTO','*RESPOSTA AO ORÇAMENTO','*ITENS NÃO INCLUÍDOS','*TAXAS*','*GARANTIA*'];
  let pos=-1;for(const trecho of ordem){const i=m.indexOf(trecho);assert.ok(i>pos,trecho);pos=i;}
 });
 test('botão de envio do pré-orçamento fica na aba 3, acima do botão de orçamento final',t=>{

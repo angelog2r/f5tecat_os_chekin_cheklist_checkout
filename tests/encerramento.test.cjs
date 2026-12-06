@@ -110,7 +110,7 @@ test('checkout envia primeiro o laudo e depois finaliza com agendamento e confer
   assert.equal(compartilhado.arquivos.length, 4);
   assert.match(compartilhado.mensagem, /RELATÓRIO DE REPARO E TESTES/);
   assert.match(compartilhado.mensagem, /Limpeza e troca de conector/);
-  assert.match(compartilhado.mensagem, /TERMOS COMPLETOS/);
+  assert.doesNotMatch(compartilhado.mensagem, /TERMOS COMPLETOS|RESUMO DOS TERMOS/);
   assert.equal(w.getHistorico()[0].status, 'Concluído');
   assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
 });

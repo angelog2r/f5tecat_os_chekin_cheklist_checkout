@@ -79,3 +79,20 @@ for (const tipo of ['Retirada na loja','Tele-busca e Entrega']) test(`checkout e
  expect(await page.evaluate(()=>mensagensTeste.length)).toBe(3);expect(await page.evaluate(()=>mensagensTeste.at(-1))).toContain('14:00');
  expect(await page.evaluate(()=>getHistorico()[0].checkout.respostaAgendamentoEntrega)).toBe('Sim');expect(await page.evaluate(()=>getHistorico()[0].status)).not.toBe('Concluído');await expect(page.locator('#blocoCheckout')).toBeVisible();expect(erros).toEqual([]);
 });
+
+test('termos completos em botão separado abaixo do histórico: checkout e pós-encerramento sem fotos nem alterações na OS',async({page})=>{
+ const erros=await abrir(page);await expect(page.locator('#areaEnviarTermosCompletos')).toBeHidden();
+ await page.evaluate(()=>{
+  setHistorico([{numero:'2026-0001',status:'Concluído',termosAceitos:true,cliente:{nome:'Cliente Termos',telefone:'(51) 99999-0000'}}]);carregarOSNoFormulario('2026-0001');alternarModo('checkout',true);
+  window.historicoAntesTermos=JSON.stringify(getHistorico());window.textoIntegralTermos=document.querySelector('.terms-box').textContent.replace(/\s+/g,' ').trim();
+  enviarMensagemComFotos=async()=>{throw Error('termos não podem enviar fotos')};uploadFotoPublica=async()=>{throw Error('termos não podem fazer upload')};
+ });
+ const botao=page.locator('#btnEnviarTermosCompletos');await expect(botao).toBeVisible();
+ expect(await page.evaluate(()=>document.querySelector('.btn-submit').nextElementSibling.id)).toBe('areaEnviarTermosCompletos');
+ await botao.click();await expect(page.locator('#retornoEnvioTermos')).toContainText('Termos completos preparados');
+ const primeira=await page.evaluate(()=>mensagensTeste[0]);expect(primeira.replace(/\s+/g,' ')).toContain(await page.evaluate(()=>textoIntegralTermos));
+ expect(primeira).toContain('total validade legal.');expect(primeira).not.toContain('FOTOS DO ATENDIMENTO');
+ await page.evaluate(()=>concluirNaAbaHistorico('2026-0001'));await expect(botao).toBeVisible();await botao.click();await expect(botao).toBeEnabled();
+ expect(await page.evaluate(()=>mensagensTeste.length)).toBe(2);expect(await page.evaluate(()=>mensagensTeste[1])).toBe(primeira);
+ expect(await page.evaluate(()=>JSON.stringify(getHistorico())===historicoAntesTermos)).toBe(true);await expect(page.locator('#blocoHistorico')).toBeVisible();expect(erros).toEqual([]);
+});
