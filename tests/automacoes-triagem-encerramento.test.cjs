@@ -58,8 +58,8 @@ test('avaliação coloca cinco estrelas emoji na linha do título sem corromper 
  const url=new URL('https://wa.me/1?text='+encodeURIComponent(msg));assert.equal(url.searchParams.get('text'),msg);assert.doesNotMatch(msg,/[\uFFFD\uD800-\uDFFF]/);assert.match(msg,/Avalie de 1 a 5 estrelas/);
 });
 
-test('finalização abre aba 5 sem modal nem download; mensagem não pergunta mais por PDF e botão tem texto fixo',async t=>{
- const{w,doc}=finalizar(t);w.enviarMensagemComFotos=async()=>true;let pdfs=0;w.gerarPDFA4=async()=>{pdfs++};w.gerarPDFTermico=async()=>{pdfs++};await w.enviarWhatsApp();assert.equal(w.getHistorico()[0].status,'Concluído');assert.equal(w.eval('modoAtual'),'historico');assert.equal(doc.getElementById('resumoEncerramentoPDF').classList.contains('hidden'),false);assert.equal(doc.querySelectorAll('dialog[open]').length,0);assert.equal(pdfs,0);
+test('histórico mantém aba 4 e termos abrem aba 5 sem modal nem download; botão PDF tem texto fixo',async t=>{
+ const{w,doc}=finalizar(t);w.enviarMensagemComFotos=async()=>true;let pdfs=0;w.gerarPDFA4=async()=>{pdfs++};w.gerarPDFTermico=async()=>{pdfs++};await w.enviarWhatsApp();assert.equal(w.getHistorico()[0].status,'Concluído');assert.equal(w.eval('modoAtual'),'checkout');assert.equal(doc.getElementById('resumoEncerramentoPDF').classList.contains('hidden'),true);w.abrirWhatsApp=()=>true;await w.enviarTermosCompletosWhatsApp();assert.equal(w.eval('modoAtual'),'historico');assert.equal(doc.getElementById('resumoEncerramentoPDF').classList.contains('hidden'),false);assert.equal(doc.querySelectorAll('dialog[open]').length,0);assert.equal(pdfs,0);
  const mensagem=w.gerarMensagemCheckout('2026-0001');assert.doesNotMatch(mensagem,/VERSÃO PARA IMPRESSÃO|Formato solicitado|Você deseja uma cópia em PDF/);
  assert.equal(doc.getElementById('btnPDFEncerramento').textContent,'Preparar PDF / escolher formato');
  doc.getElementById('btnPDFEncerramento').click();assert.equal(doc.getElementById('dialogoEditarPDF').open,true);assert.equal(doc.querySelector('input[name="formatoPDF"]:checked').value,'a4');w.fecharEditorPDF();

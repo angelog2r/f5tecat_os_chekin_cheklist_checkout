@@ -88,7 +88,7 @@ test('mensagem contém todas as fotos por link e nenhum aviso ou confirmação e
   w.mostrarOpcoesDialogo = async () => { throw Error('Não deve pedir confirmação'); };
   w.abrirWhatsApp = url => { texto = new URL(url).searchParams.get('text'); return true; };
   await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['a'], 'frente.jpg'), new w.File(['b'], 'verso.jpg'), new w.File(['c'], 'imei.jpg')]);
-  assert.equal(texto, 'Laudo\n\n*FOTOS DO ATENDIMENTO*\nFoto 1: https://litter.catbox.moe/foto1.jpg\nFoto 2: https://litter.catbox.moe/foto2.jpg\nFoto 3: https://litter.catbox.moe/foto3.jpg');
+  assert.equal(texto, 'Laudo\n\n*FOTOS DO ATENDIMENTO*\nFoto 1:\nhttps://litter.catbox.moe/foto1.jpg\n\nFoto 2:\nhttps://litter.catbox.moe/foto2.jpg\n\nFoto 3:\nhttps://litter.catbox.moe/foto3.jpg\n');
   assert.equal(uploads, 3);
 });
 
@@ -108,4 +108,13 @@ test('falha de todos os provedores mantém tentativa posterior disponível e nã
   disponivel = true;
   assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [f]), true);
   assert.equal(aberturas, 1);
+});
+
+test('links OnlyFiles de todas as categorias ficam íntegros e isolados em linhas sem formatação', async t => {
+ const {w}=abrir(t);const urls=['https://onlyfiles.com/wExemplo1/foto.jpg','https://onlyfiles.com/wExemplo2/foto.jpg','https://onlyfiles.com/wExemplo3/foto.jpg','https://onlyfiles.com/wExemplo4/foto.jpg'];
+ let texto;w.obterLinkFotoPublica=async i=>urls[i];w.abrirWhatsApp=url=>{texto=new URL(url).searchParams.get('text');return true};
+ const categorias=['APARELHO DO CLIENTE — ENTRADA','COMODATO — ENTREGA AO CLIENTE','APARELHO DO CLIENTE — SAÍDA','COMODATO — DEVOLUÇÃO À ASSISTÊNCIA'];
+ assert.equal(await w.enviarMensagemComFotos('5551999990000','Histórico',[0,1,2,3],null,categorias),true);
+ assert.deepEqual(texto.split('\n').filter(l=>l.startsWith('https://')),urls);
+ for(const [i,url] of urls.entries()){assert.ok(texto.includes(`*${categorias[i]}*\nFoto 1:\n${url}\n`));assert.equal(new URL(url).protocol,'https:')}
 });

@@ -192,8 +192,8 @@ test('links completos vão no texto do WhatsApp; compartilhamento nativo/manual 
   w.navigator.share = () => { throw Error('Não deve compartilhar arquivos'); };
   w.abrirWhatsApp = url => { mensagem = decodeURIComponent(url); return true; };
   assert.equal(await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['1'], '1.jpg'), new w.File(['2'], '2.jpg')]), true);
-  assert.match(mensagem, /Foto 1: https:\/\/files.catbox.moe\/f1.jpg/);
-  assert.match(mensagem, /Foto 2: https:\/\/files.catbox.moe\/f2.jpg/);
+  assert.match(mensagem, /Foto 1:\nhttps:\/\/files.catbox.moe\/f1.jpg/);
+  assert.match(mensagem, /Foto 2:\nhttps:\/\/files.catbox.moe\/f2.jpg/);
   assert.equal(uploads, 2);
 });
 

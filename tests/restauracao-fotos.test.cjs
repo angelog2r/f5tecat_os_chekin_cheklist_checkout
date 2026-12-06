@@ -92,7 +92,7 @@ test('links em paralelo preservam a ordem das fotos e limitam uploads concorrent
   await tick(); assert.equal(ativos, 3);
   liberar[2](); await tick(); liberar[3](); await tick(); liberar[4](); liberar[1](); liberar[0]();
   assert.equal(await envio, true); assert.equal(maximo, 3);
-  for (let i = 0; i < 5; i++) assert.ok(mensagem.includes(`Foto ${i + 1}: https://0x0.st/foto${i}.jpg`));
+  for (let i = 0; i < 5; i++) assert.ok(mensagem.includes(`Foto ${i + 1}:\nhttps://0x0.st/foto${i}.jpg`));
 });
 
 test('falha interrompe nova fila e aguarda uploads em andamento antes de encerrar', async t => {

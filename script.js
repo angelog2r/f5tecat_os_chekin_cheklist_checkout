@@ -2000,7 +2000,7 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
     const linhasFotos = [];
     urls.forEach((url, i) => {
       if (categorias && categorias[i] !== ultimaCategoria) { ultimaCategoria = categorias[i]; fotoCategoria = 0; linhasFotos.push(`\n*${ultimaCategoria}*`); }
-      linhasFotos.push(`Foto ${categorias ? ++fotoCategoria : i + 1}: ${url}`);
+      linhasFotos.push(`Foto ${categorias ? ++fotoCategoria : i + 1}:\n${url}\n`);
     });
     const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${linhasFotos.join("\n")}`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
@@ -2723,7 +2723,7 @@ function gerarMensagemCheckout(numeroOS) {
 function atualizarEnvioTermos() {
   const area = document.getElementById('areaEnviarTermosCompletos');
   const os = osSessaoNumero ? getHistorico().find(item => item.numero === osSessaoNumero) : null;
-  const mostrar = modoAtual === 'checkout' || modoAtual === 'historico' && Boolean(os);
+  const mostrar = modoAtual === 'checkout';
   area.classList.toggle('hidden', !mostrar);
   document.getElementById('btnEnviarTermosCompletos').disabled = enviando;
   document.getElementById('destinatarioTermosCompletos').textContent = os
@@ -2733,18 +2733,17 @@ function atualizarEnvioTermos() {
 function gerarMensagemTermosCompletos(os) {
   const termos = obterTermosCompletos();
   if (!termos) throw new Error('O texto completo dos termos não está disponível. Recarregue a página.');
-  return `*TERMOS COMPLETOS DE SERVIÇO E GARANTIA — OS ${os.numero}*\n\n${termos}\n\n${textoEvidenciaAceite(os)}`;
+  return `*TERMOS COMPLETOS DE SERVIÇO E GARANTIA — OS ${os.numero}*\n\n${termos}`;
 }
 async function enviarTermosCompletosWhatsApp() {
-  if (enviando || !['checkout','historico'].includes(modoAtual)) return false;
+  if (enviando || modoAtual !== 'checkout') return false;
   const retorno = document.getElementById('retornoEnvioTermos');
   const informar = texto => { retorno.textContent = texto; retorno.classList.remove('hidden'); };
   const os = osSessaoNumero ? getHistorico().find(item => item.numero === osSessaoNumero) : null;
   if (!os) { informar('Abra a OS do cliente antes de enviar os termos.'); return false; }
-  // No histórico, o destinatário é o da OS selecionada, nunca um campo de outro atendimento.
-  const telefone = modoAtual === 'historico' ? os.cliente?.telefone : document.getElementById('telefone').value;
+  const telefone = document.getElementById('telefone').value;
   if (!whatsappValido(telefone)) { informar('Telefone do cliente inválido. Corrija o cadastro da OS antes de enviar os termos.'); return false; }
-  return executarEnvioWhatsApp(async () => {
+  const enviado = await executarEnvioWhatsApp(async () => {
     try {
       const texto = gerarMensagemTermosCompletos(os);
       const aberto = abrirWhatsApp(`https://wa.me/${normalizarWhatsapp(telefone)}?text=${encodeURIComponent(texto)}`);
@@ -2752,6 +2751,8 @@ async function enviarTermosCompletosWhatsApp() {
       return Boolean(aberto);
     } catch (erro) { informar(`Não foi possível preparar os termos: ${erro.message}`); return false; }
   }, false);
+  if (enviado) concluirNaAbaHistorico(os.numero);
+  return enviado;
 }
 async function enviarDiagnosticoCliente(numeroDestino, waWin, reenvio = false) {
   const statusAnterior = statusOSAtual;
@@ -2864,18 +2865,18 @@ async function gerarQRCodeDataURL(texto) {
 /* #endregion */
 
 /* #region [BLOCO 14: GERAÇÃO DE PDF (A4 E TÉRMICO)] - INÍCIO */
-async function prepararFotosAtendimentoPDF(os) {
+async function prepararFotosAtendimentoPDF(os, incluirEntrada = true, incluirSaida = true) {
   // Nunca misturar os anexos abertos de outra OS com o documento do histórico.
   if (os.numero !== osSessaoNumero) return os;
-  const entradaIds = [...fotosEntradaIds, ...fotosComodatoEntradaIds];
-  const saidaIds = [...fotosSaidaCapturaIds, ...fotosComodatoSaidaIds];
+  const entradaIds = incluirEntrada ? [...fotosEntradaIds, ...fotosComodatoEntradaIds] : [];
+  const saidaIds = incluirSaida ? [...fotosSaidaCapturaIds, ...fotosComodatoSaidaIds] : [];
   if (![...entradaIds, ...saidaIds].some(id => document.getElementById(id)?.files.length)) return os;
   // Captura inclusive anexos novos ainda não salvos e fotos do reserva que
   // continuem anexadas, independentemente da disponibilidade atual do comodato.
   // Uma falha de leitura impede o PDF; não gera documento faltando uma foto.
   const anterior = os.fotos || {};
-  const entrada = await capturarFotosEtapa(entradaIds, anterior.checkin || [], anterior.indices?.checkin || {});
-  const saida = await capturarFotosEtapa(saidaIds, anterior.checkout || [], anterior.indices?.checkout || {});
+  const entrada = incluirEntrada ? await capturarFotosEtapa(entradaIds, anterior.checkin || [], anterior.indices?.checkin || {}) : { fotos: anterior.checkin || [], indices: anterior.indices?.checkin || {} };
+  const saida = incluirSaida ? await capturarFotosEtapa(saidaIds, anterior.checkout || [], anterior.indices?.checkout || {}) : { fotos: anterior.checkout || [], indices: anterior.indices?.checkout || {} };
   const fotos = { ...anterior, checkin: entrada.fotos, checkout: saida.fotos, indices: { ...anterior.indices, checkin: entrada.indices, checkout: saida.indices } };
   await comTravaHistorico(() => {
     const historico = getHistorico(), salva = historico.find(item => item.numero === os.numero);
@@ -2886,7 +2887,7 @@ async function prepararFotosAtendimentoPDF(os) {
   });
   return { ...os, fotos };
 }
-function obterFotosBase64(os) { return { checkin: os.fotos?.checkin || [], checkout: os.fotos?.checkout || [] }; }
+function obterFotosBase64(os) { return { checkin: document.getElementById("pdfIncluirFotosCheckin").checked ? os.fotos?.checkin || [] : [], checkout: document.getElementById("pdfIncluirFotosCheckout").checked ? os.fotos?.checkout || [] : [] }; }
 function adicionarChecklistPDF(doc, y, maxY, pageW, titulo, checklistObj) {
   const margin = 14, maxW = pageW - 28; if (y > maxY - 20) { doc.addPage(); y = 15; }
   doc.setFillColor(235,235,235); doc.rect(margin, y - 4, maxW, 7, "F"); doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text(titulo, margin + 2, y + 1); y += 8; doc.setFontSize(9); doc.setFont("helvetica","normal");
@@ -2915,7 +2916,7 @@ function adicionarFotosPDF(doc, y, maxY, pageW, titulo, fotos, maxW) {
 }
 async function gerarPDFA4(numero, dadosCustom) {
   let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
-  os = await prepararFotosAtendimentoPDF(os);
+  os = await prepararFotosAtendimentoPDF(os, document.getElementById("pdfIncluirFotosCheckin").checked, document.getElementById("pdfIncluirFotosCheckout").checked);
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
@@ -2958,7 +2959,7 @@ async function gerarPDFA4(numero, dadosCustom) {
 }
 async function gerarPDFTermico(numero, largura, dadosCustom) {
   let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
-  os = await prepararFotosAtendimentoPDF(os);
+  os = await prepararFotosAtendimentoPDF(os, document.getElementById("pdfIncluirFotosCheckin").checked, document.getElementById("pdfIncluirFotosCheckout").checked);
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {}; if (!jsPDF) { await mostrarAlerta("PDF não carregado.", "Erro"); return; }
   const cli = os.cliente || {}, ap = os.aparelho || {}, ent = os.entrega || {}, pag = os.pagamento || {};
@@ -3069,7 +3070,8 @@ async function enviarWhatsApp(event) {
       laudoSaidaEnviado = true;
       await salvarOS(desistenciaAdministrativa() ? "Cancelado" : "Concluído");
       notificarCheckout("Histórico do atendimento preparado no WhatsApp. Atendimento encerrado no sistema.");
-      concluirNaAbaHistorico(numero);
+      atualizarEnvioTermos();
+      agendarSalvamentoRascunho();
     }
   }, modoAtual !== "checkout" && !(modoAtual === "os" && (financeiroAprovado || radioValor("statusReparo") === "Aprovado")));
 }

@@ -15,7 +15,7 @@ test('mensagens de diagnóstico, orçamento e histórico não contêm resumo nem
  assert.equal(doc.getElementById('aceiteTermos').checked,true);
 });
 
-test('botão exclusivo está abaixo do histórico final e só aparece no checkout/OS selecionada no histórico',t=>{
+test('botão exclusivo está abaixo do histórico final e só aparece na aba 4',t=>{
  const {w,doc}=abrir(t),area=doc.getElementById('areaEnviarTermosCompletos');
  assert.equal(doc.querySelector('.btn-submit').nextElementSibling,area);
  assert.equal(doc.getElementById('btnEnviarTermosCompletos').type,'button');
@@ -23,24 +23,26 @@ test('botão exclusivo está abaixo do histórico final e só aparece no checkou
  w.alternarModo('checkout',true);assert.equal(area.classList.contains('hidden'),false);
 });
 
-test('mensagem dedicada contém cada palavra de todas as cláusulas e a evidência correta, mesmo com termos ocultos',async t=>{
+test('mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé de evidência, mesmo com termos ocultos',async t=>{
  const {w,doc}=preparar(t);let url;w.abrirWhatsApp=destino=>{url=destino;return true};
  w.enviarMensagemComFotos=()=>{throw Error('termos não enviam fotos')};w.uploadFotoPublica=()=>{throw Error('termos não fazem upload')};
  const antes=JSON.stringify(w.getHistorico());assert.equal(await w.enviarTermosCompletosWhatsApp(),true);
  const mensagem=new URL(url).searchParams.get('text');
  const original=doc.querySelector('.terms-box').textContent.replace(/\s+/g,' ').trim();
  assert.ok(mensagem.replace(/\s+/g,' ').includes(original),'nenhuma cláusula pode ser truncada ou resumida');
- assert.match(mensagem,/4\.1[\s\S]*total validade legal\./);assert.match(mensagem,/aceite-um/);
+ assert.match(mensagem,/4\.1[\s\S]*total validade legal\./);assert.doesNotMatch(mensagem,/aceite-um|Termos: declaração|Termos: aceite|Não é assinatura autenticada/);
  assert.doesNotMatch(mensagem,/NUNCA-ENVIAR|FOTOS DO ATENDIMENTO|RELATÓRIO DE REPARO|ORÇAMENTO FINAL|Avalie nosso atendimento/);
  assert.equal(new URL(url).pathname,'/5551999990000');assert.equal(JSON.stringify(w.getHistorico()),antes);
  assert.equal(doc.getElementById('aceiteTermos').checked,true);assert.equal(doc.getElementById('btnEnviarTermosCompletos').disabled,false);
 });
 
-test('termos continuam disponíveis após ir à aba 5, usando destinatário e aceite da OS, não de outro formulário',async t=>{
- const {w,doc}=preparar(t);w.concluirNaAbaHistorico('2026-0001');doc.getElementById('telefone').value='(11) 98888-1111';doc.getElementById('aceiteTermos').checked=false;doc.getElementById('referenciaAceite').value='';
- let url;w.abrirWhatsApp=destino=>{url=destino;return true};
- assert.equal(doc.getElementById('areaEnviarTermosCompletos').classList.contains('hidden'),false);assert.match(doc.getElementById('destinatarioTermosCompletos').textContent,/2026-0001.*Cliente Termos/);
- assert.equal(await w.enviarTermosCompletosWhatsApp(),true);assert.equal(new URL(url).pathname,'/5551999990000');assert.match(new URL(url).searchParams.get('text'),/aceite-um/);assert.equal(w.eval('modoAtual'),'historico');
+test('abrir termos avança à aba 5 e oculta o botão, bloqueando novo envio nessa aba',async t=>{
+ const {w,doc}=preparar(t);let abertos=0;w.abrirWhatsApp=()=>{abertos++;return true};
+ assert.equal(await w.enviarTermosCompletosWhatsApp(),true);
+ assert.equal(w.eval('modoAtual'),'historico');
+ assert.equal(doc.getElementById('areaEnviarTermosCompletos').classList.contains('hidden'),true);
+ assert.equal(doc.getElementById('resumoEncerramentoPDF').classList.contains('hidden'),false);
+ assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.equal(abertos,1);
 });
 
 test('sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem declara envio',async t=>{
@@ -51,7 +53,7 @@ test('sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem decla
 
 test('falha ao abrir termos não altera status/aceite e permite tentar novamente sem popup',async t=>{
  const {w,doc}=preparar(t);const antes=JSON.stringify(w.getHistorico());w.abrirWhatsApp=()=>false;
- assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.match(doc.getElementById('retornoEnvioTermos').textContent,/Não foi possível abrir/);assert.equal(JSON.stringify(w.getHistorico()),antes);
+ assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.match(doc.getElementById('retornoEnvioTermos').textContent,/Não foi possível abrir/);assert.equal(JSON.stringify(w.getHistorico()),antes);assert.equal(w.eval('modoAtual'),'checkout');
  w.abrirWhatsApp=()=>true;assert.equal(await w.enviarTermosCompletosWhatsApp(),true);assert.equal(doc.querySelectorAll('dialog[open]').length,0);assert.equal(JSON.stringify(w.getHistorico()),antes);
  w.eval('enviando=true');assert.equal(await w.enviarTermosCompletosWhatsApp(),false);w.eval('enviando=false');
 });

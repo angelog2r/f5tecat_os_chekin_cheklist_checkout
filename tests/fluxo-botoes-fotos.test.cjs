@@ -115,5 +115,5 @@ test('arquivos distintos são hospedados um por vez, preservando a ordem sem blo
   w.abrirWhatsApp = url => { texto = new URL(url).searchParams.get('text'); return true; };
   await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['a'], 'a.jpg'), new w.File(['b'], 'b.jpg'), new w.File(['c'], 'c.jpg')]);
   assert.equal(maximo, 1); assert.equal(n, 3);
-  assert.match(texto, /Foto 1: .*foto1.jpg\nFoto 2: .*foto2.jpg\nFoto 3: .*foto3.jpg/);
+  assert.match(texto, /Foto 1:\nhttps:\/\/.*foto1.jpg\n\nFoto 2:\nhttps:\/\/.*foto2.jpg\n\nFoto 3:\nhttps:\/\/.*foto3.jpg/);
 });
