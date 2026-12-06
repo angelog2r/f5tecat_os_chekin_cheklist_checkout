@@ -1044,8 +1044,8 @@ function atualizarVisibilidadeEnviarLaudo() {
   // por faltar uma foto, resposta de teste, pagamento ou dados da próxima etapa.
   bloco.classList.remove("hidden");
   const btn = document.getElementById("btnEnviarLaudoSaida");
-  btn.disabled = enviando || laudoSaidaEnviado;
-  btn.querySelector("span").textContent = laudoSaidaEnviado ? "Checklist de saída já preparado no WhatsApp" : radioValor("statusReparo") === "Cancelamento" ? "Enviar checklist de saída sem reparo e taxas" : "Enviar checklist de saída, pagamento e combinar entrega";
+  btn.disabled = enviando;
+  btn.querySelector("span").textContent = laudoSaidaEnviado ? "Reenviar checklist de saída e combinar entrega" : radioValor("statusReparo") === "Cancelamento" ? "Enviar checklist de saída sem reparo e taxas" : "Enviar checklist de saída, pagamento e combinar entrega";
   const pendencias = [];
   if (!financeiroAprovado) pendencias.push("aprovação financeira na aba 3");
   [["fotoSaida1", "foto de frente"], ["fotoSaida2", "foto de verso"], ["fotoSaida7", "foto do IMEI"]].forEach(([id, nome]) => {
@@ -1056,7 +1056,7 @@ function atualizarVisibilidadeEnviarLaudo() {
   if (!obterServicosRealizados()) pendencias.push("serviços realizados");
   if (!getWhatsappCliente()) pendencias.push("telefone do cliente");
   document.getElementById("pendenciasEnvioLaudoSaida").textContent = laudoSaidaEnviado
-    ? "Confira o envio na conversa e registre abaixo se o cliente prefere tele-entrega ou retirada na bancada. Alterar os testes, fotos ou serviços permite preparar um novo checklist."
+    ? "Mensagem já preparada. Você pode reenviá-la aqui sem escolher entrega ou retirada. Após a resposta do cliente, registre a opção abaixo e confirme o agendamento."
     : pendencias.length ? `Antes de enviar, confira: ${pendencias.join("; ")}. O agendamento da entrega será combinado depois deste envio.`
     : "Checklist pronto. Envie o laudo, os valores combinados e pergunte como o cliente prefere receber o aparelho. Não é necessário preencher a entrega antes deste envio.";
 }
@@ -2655,9 +2655,19 @@ function notificarCheckout(mensagem) {
   retorno.textContent = mensagem; retorno.classList.remove("hidden");
 }
 async function enviarLaudoSaidaAntecipado() {
-  if (laudoSaidaEnviado) { notificarCheckout("O Relatório de Reparo e Testes já foi enviado ao cliente.", "Já enviado"); return; }
+  if (enviando) return false;
   if (!financeiroAprovado) { notificarCheckout("Confirme a aprovação financeira na aba 3 antes de enviar o laudo de saída.", "Aprovação pendente"); return; }
-  if (!checklistSaidaCompleto()) { notificarCheckout("Preencha todas as fotos de saída e o checklist do aparelho antes de enviar.", "Checklist incompleto"); return; }
+  if (!checklistSaidaCompleto()) {
+    const fotosFaltantes = [["fotoSaida1", "frente"], ["fotoSaida2", "verso"], ["fotoSaida7", "IMEI"]].filter(([id]) => !document.getElementById(id).files.length && !obterFotoSalva("checkout", id));
+    const testeFaltante = itensHardware.findIndex((_, i) => !document.querySelector(`input[name="out_${i}"]:checked`));
+    const pendencias = [];
+    if (fotosFaltantes.length) pendencias.push(`foto(s) de ${fotosFaltantes.map(([, nome]) => nome).join(", ")}`);
+    if (testeFaltante >= 0) pendencias.push("resultados do checklist");
+    notificarCheckout(`Antes de enviar, preencha: ${pendencias.join(" e ")}. Não é necessário escolher entrega ou retirada nesta etapa.`);
+    const campo = fotosFaltantes.length ? document.getElementById(fotosFaltantes[0][0]) : document.querySelector(`input[name="out_${testeFaltante}"]`);
+    campo?.focus({ preventScroll: true }); campo?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   if (!obterServicosRealizados()) { notificarCheckout("Registre os serviços realmente realizados pela assistência antes de enviar o Laudo.", "Serviços realizados"); document.getElementById("servicosRealizados").focus(); return; }
   const wpp = getWhatsappCliente(); if (!wpp) { notificarCheckout("Telefone do cliente inválido. Corrija na aba 1.", "Sem WhatsApp"); return; }
   return executarEnvioWhatsApp(async waWin => {

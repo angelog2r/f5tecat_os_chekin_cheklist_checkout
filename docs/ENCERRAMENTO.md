@@ -111,3 +111,12 @@ Validação desta rodada: 117 testes; Chromium móvel com clique real na aba 2 j
 - Lembrete correto de devolução do comodato; estrelas Unicode com fallback textual.
 - A4 e térmicos corrigidos para não cortar fotos; PDFs reais inspecionados com duas fotos de cada etapa.
 - 174 testes, build e auditoria de produção; testes de WhatsApp/upload simulados nesta rodada, sem dados reais. Detalhes e limites em `docs/FLUXO-OPERACIONAL.md`.
+
+
+## Envio antes da escolha de recebimento
+
+O botão dedicado da aba 4 permanece ativo (exceto enquanto há envio em andamento), inclusive depois de preparar a primeira mensagem, quando passa a oferecer **Reenviar checklist de saída e combinar entrega**. Envio e reenvio não exigem modalidade, endereço, data/horário, aceite da entrega ou recolhimento do comodato. Depois da resposta na conversa, o operador escolhe retirada/tele-entrega e usa a confirmação do agendamento. O primeiro envio não encerra a OS, não define modalidade e não comprova a resposta do cliente.
+
+A aprovação do orçamento, o telefone válido, os serviços, as fotos obrigatórias e os testes continuam sendo validados. Se faltar uma foto (como IMEI), o botão informa a pendência junto à ação e direciona ao campo correspondente, sem pedir para preencher a etapa da entrega. Um reenvio preserva agendamento já registrado e não libera cliques concorrentes. Upload e WhatsApp são simulados nos testes de fluxo; não comprovam entrega real.
+
+Validação desta revisão: `npm run check` **281/281**; Chromium **16/16**, incluindo envio/reenvio com modalidade/data vazias, pendência de IMEI e confirmação posterior de retirada e tele-entrega; build e `git diff --check` aprovados; `npm audit --audit-level=high` sem vulnerabilidades.

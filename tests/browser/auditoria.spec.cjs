@@ -40,7 +40,7 @@ test('QC-01/QC-06: aprovação e laudo revogados pelas edições individuais e e
   await page.locator('input[name=hw_3][value=OK]').check();
   expect(await page.evaluate(() => financeiroAprovado)).toBe(false); await expect(page.locator('#btnModoCheckout')).toBeDisabled();
   await page.evaluate(() => { financeiroAprovado = true; alternarModo('checkout', true); marcarTodosOK('out'); document.querySelector('input[name=out_3][value=Defeito]').checked = true; laudoSaidaEnviado = true; atualizarVisibilidadeEnviarLaudo(); });
-  await expect(page.locator('#btnEnviarLaudoSaida')).toBeDisabled(); await page.locator('#btnMarcarTodosOKOut').click();
+  await expect(page.locator('#btnEnviarLaudoSaida')).toBeEnabled(); await expect(page.locator('#btnEnviarLaudoSaida')).toContainText('Reenviar'); await page.locator('#btnMarcarTodosOKOut').click();
   await expect(page.locator('#btnEnviarLaudoSaida')).toBeEnabled(); expect(await page.evaluate(() => laudoSaidaEnviado)).toBe(false);
 });
 test('QC-04: reenvio na aba 3 usa valores revisados e preserva original', async ({ page }) => {
