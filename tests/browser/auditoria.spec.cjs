@@ -63,7 +63,7 @@ test('QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
   await abrir(page);
   await page.locator('#cliente').fill('Cliente do rascunho'); await page.locator('#senha').fill('SEGREDO-NAO-PERSISTIR');
   await page.evaluate(() => alternarModo('tecnico', true));
-  await page.locator('#fotoEntrada1').setInputFiles(path.resolve('scripts/fixtures/photo-probe.jpg'));
+  await page.locator('#fotoEntrada1').setInputFiles(path.resolve('tests/fixtures/photo-probe.jpg'));
   await expect(page.locator('#avisoFotosRascunho')).toContainText('salva neste navegador');
   expect(await page.evaluate(() => localStorage.getItem(CFG.rascunhoKey))).not.toContain('SEGREDO-NAO-PERSISTIR');
   await abrir(page);
@@ -76,7 +76,7 @@ test('QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
 });
 test('QC-05: falha de armazenamento avisa sem alegar que a foto foi salva', async ({ page }) => {
   await abrir(page); await page.evaluate(() => { window.F5TECFotosRascunho = { salvar: async () => { throw Error('Quota'); } }; alternarModo('tecnico', true); });
-  await page.locator('#fotoEntrada1').setInputFiles(path.resolve('scripts/fixtures/photo-probe.jpg'));
+  await page.locator('#fotoEntrada1').setInputFiles(path.resolve('tests/fixtures/photo-probe.jpg'));
   await expect(page.locator('#avisoFotosRascunho')).toContainText('ainda não está salva');
 });
 test('QC-02: duas abas preservam OS distintas e bloqueiam edição obsoleta da mesma OS', async ({ page, context }) => {
