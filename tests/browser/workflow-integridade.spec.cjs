@@ -54,7 +54,7 @@ test('agenda aceita mantém fotos e comandos inertes até confirmar recebimento;
  await expect(page.locator('.btn-submit')).toHaveAttribute('aria-disabled','true');await page.evaluate(()=>enviarWhatsApp());await expect(page.locator('#blocoTecnico')).toBeVisible();
  await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(false);await page.locator('#btnMarcarTodosOKHw').click();
  expect(await page.locator('input[name="hw_0"][value="OK"]').isChecked()).toBe(true);
- await page.locator('#aparelhoRecebido').uncheck();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(true);
+ await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Não"]').check();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(true);
  await page.evaluate(()=>{setHistorico([{numero:'2026-0001',status:'Agendamento'},{numero:'2026-0002',status:'Em Diagnóstico'}]);alternarModo('historico',true)});
  await expect(page.locator('#filtroStatus')).toHaveJSProperty('tagName','SELECT');await page.locator('#filtroStatus').selectOption('Agendamento');
  await expect(page.locator('.os-card')).toHaveCount(1);await expect(page.locator('.os-card')).toContainText('2026-0001');expect(erros).toEqual([]);
