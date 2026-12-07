@@ -42,10 +42,10 @@ test('Guiado: condicionais, preservação ao voltar, calendário e neon por opç
   expect(green).not.toBe('none');expect(red).not.toBe(green);
 });
 
-test('Guiado: revisão não ignora campos escondidos, revela pendência e reinicia sem resposta herdada', async ({page}) => {
+test('Guiado: check-in sem revisão extra valida campos escondidos, revela pendência e reinicia', async ({page}) => {
   await abrir(page);
   await revelar(page,'aceiteTermos');await page.locator('#aceiteTermos').check();await page.locator('#flowNext').click();
-  await expect(page.locator('.flow-review')).toBeVisible();await expect(page.locator('.btn-submit')).toBeVisible();
+  await expect(page.locator('.flow-review')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
   expect(await page.evaluate(()=>formularioValidoVisivel())).toBe(false);
   await page.evaluate(()=>{validacaoIniciada=true;atualizarEstadoEnvio();irParaPrimeiraPendencia()});
   await expect(page.locator('#cliente')).toBeVisible();
@@ -61,8 +61,8 @@ test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico for
   await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeHidden();
   await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
   await page.evaluate(()=>alternarModo('os',true));await revelar(page,'formaPagamento');
-  await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await page.locator('#flowNext').click();await expect(page.locator('#parcelasCartao')).toBeVisible();
-  await revelar(page,'formaPagamento');await page.locator('#formaPagamento').selectOption('PIX');await page.locator('#flowNext').click();
+  await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await expect(page.locator('#parcelasCartao')).toBeVisible();
+  await revelar(page,'formaPagamento');await page.locator('#formaPagamento').selectOption('PIX');
   await expect(page.locator('#parcelasCartao')).toBeHidden();await expect(page.locator('#totalComPagamento')).toBeVisible();
   await page.evaluate(()=>alternarModo('historico',true));await expect(page.locator('#flowHeader')).toBeHidden();await expect(page.locator('#buscaHistorico')).toBeVisible();
 });
@@ -81,7 +81,7 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   await page.evaluate(()=>{window.__envios=[];abrirWhatsApp=url=>{window.__envios.push(url);return true};reservarJanelaWhatsApp=()=>null});
   const values={cliente:'Cliente sintético',cpf:'52998224725',telefone:'51999990000',marca:'Teste',modelo:'Modelo teste',cor:'Preto',senha:'Sem senha',defeito:'Teste de defeito'};
   for (let i=0;i<35;i++) {
-    if (await page.locator('.flow-review').isVisible()) break;
+    if (await page.locator('.btn-submit').isVisible()) break;
     const current=page.locator('[data-flow-current]');
     for(const input of await current.locator('input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea').all()) {
       const id=await input.getAttribute('id');if(values[id])await input.fill(values[id]);
@@ -93,7 +93,8 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
     if(await current.locator('#aceiteTermos').count())await current.locator('#aceiteTermos').check();
     await page.locator('#flowNext').click();
   }
-  await expect(page.locator('.flow-review')).toBeVisible();
+  await expect(page.locator('.flow-review')).toHaveCount(0);
+  await expect(page.locator('.btn-submit')).toBeVisible();
   expect(await page.evaluate(()=>window.__envios.length)).toBe(0);
   await page.locator('.btn-submit').click();
   await expect.poll(()=>page.evaluate(()=>window.__envios.length)).toBe(1);
@@ -102,18 +103,39 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   expect(await page.evaluate(()=>localStorage.getItem(F5TEC_CONFIG.storageKey))).not.toContain('Sem senha');
 });
 
-test('Guiado: escolha tardia de cancelamento percorre as taxas recém-reveladas antes da revisão', async ({page}) => {
-  await abrir(page);await page.evaluate(()=>alternarModo('os',true));await revelar(page,'statusReparo');
-  await page.locator('#statusReparo').selectOption('Cancelamento');await page.locator('#flowNext').click();
-  await expect(page.locator('#chkTaxaDeslocamento')).toBeVisible();
-  await page.locator('#chkTaxaDeslocamento').check();await page.locator('#flowNext').click();
-  await expect(page.locator('#localidadeDeslocamento')).toBeVisible();
-  await page.locator('#localidadeDeslocamento').selectOption('km');await page.locator('#flowNext').click();
-  await expect(page.locator('#inputDistancia')).toBeVisible();await page.locator('#inputDistancia').fill('12');await page.locator('#flowNext').click();
-  await expect(page.locator('#chkTaxaDiagnostico')).toBeVisible();await page.locator('#flowNext').click();
-  await expect(page.locator('#areaComprovanteReprovado')).toBeVisible();await page.locator('#flowNext').click();
-  // Depois das novas dependências, retorna à pergunta que motivou a mudança.
+test('Orçamento em página única: taxas, pagamento e resposta aparecem juntos; recusa volta à edição', async ({page}) => {
+  await abrir(page);await page.evaluate(()=>{
+    window.__envios=0; abrirWhatsApp=()=>{window.__envios++;return true};
+    alternarModo('os',true);
+  });
+  await expect(page.locator('#flowNavigation')).toBeHidden();
+  for (const id of ['descricaoRegistro','formaPagamento','statusReparo']) await expect(page.locator('#'+id)).toBeVisible();
+  await page.locator('#statusReparo').selectOption('Cancelamento');
+  for (const id of ['chkTaxaDeslocamento','chkTaxaDiagnostico','areaComprovanteReprovado']) await expect(page.locator('#'+id)).toBeVisible();
+  await page.locator('#chkTaxaDeslocamento').check();
+  await page.locator('#localidadeDeslocamento').selectOption('km');
+  await page.locator('#inputDistancia').fill('12');
   await expect(page.locator('#statusReparo')).toBeVisible();
+  await page.locator('#statusReparo').selectOption('Reprovado');
+  await expect(page.locator('#descricaoRegistro')).toBeFocused();
+  await expect(page.locator('#avisoReprovadoModo')).toContainText('Vamos ajustar');
+  await page.locator('.btn-submit').click();
+  expect(await page.evaluate(()=>window.__envios)).toBe(0);
+  await expect(page.locator('#menuEtapas')).toHaveValue('os');
+  await expect(page.locator('#menuEtapas option[value="checkout"]')).toBeDisabled();
+});
+
+test('Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário', async ({page}) => {
+  await abrir(page);
+  await expect(page.locator('.mode-btn').first()).toBeHidden();
+  await page.locator('#menuEtapas').selectOption('tecnico');
+  await expect(page.locator('#dialogAcessoProtegido')).toBeVisible();
+  await expect(page.locator('#menuEtapas')).toHaveValue('cliente');
+  await page.locator('#cancelarSenha').click();
+  await expect(page.locator('#menuEtapas')).toBeFocused();
+  await page.locator('#cliente').fill('Cliente sintético');
+  await expect(page.locator('#avisoRascunho')).toContainText('Rascunho salvo');
+  expect(await page.evaluate(()=>Boolean(document.getElementById('formOS').compareDocumentPosition(document.getElementById('avisoRascunho')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
 
 test('Guiado: falha de carregamento do guia mantém o formulário funcional completo', async ({page}) => {

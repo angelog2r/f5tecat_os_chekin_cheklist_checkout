@@ -510,6 +510,7 @@ function invalidarAprovacaoFinanceira() {
 function rotuloAcaoOrcamento() {
   if (financeiroAprovado) return "Continuar para o checkout";
   const resposta = radioValor("statusReparo");
+  if (resposta === "Reprovado") return "Voltar para editar o pré-orçamento";
   if (resposta === "Aprovado") return "Confirmar aprovação do cliente e liberar checkout";
   if (resposta === "Cancelamento") return "Enviar cancelamento e liberar devolução";
   return "Enviar orçamento final ao cliente";
@@ -524,7 +525,19 @@ function orcamentoProntoParaEnvio() {
   return Boolean(statusTecnicoAtualizado() && document.getElementById("statusReparo").value && distanciaValida && d.forma && (d.total > 0 || (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
     (d.forma !== "Cartão de Crédito" || d.taxaValida) && validarTroco(d.totalFinal) && Number.isFinite(d.totalFinal));
 }
+function voltarEdicaoOrcamento() {
+  invalidarAprovacaoFinanceira();
+  if (modoAtual !== 'os') alternarModo('os', true);
+  window.F5TECFluxo?.atualizar();
+  const campo = document.querySelector('#listaPecas .registro-valor-input, #listaServicos .registro-valor-input') || document.getElementById('descricaoRegistro');
+  window.F5TECFluxo?.revelar(campo);
+  campo?.scrollIntoView({ block: 'center', behavior: 'auto' }); campo?.focus({ preventScroll: true });
+}
 async function processarOrcamentoCliente(waWin) {
+  if (radioValor('statusReparo') === 'Reprovado') {
+    if (waWin && !waWin.closed) waWin.close();
+    voltarEdicaoOrcamento(); return false;
+  }
   if (!statusTecnicoAtualizado() || !document.getElementById("statusReparo").value) {
     if (waWin && !waWin.closed) waWin.close();
     await mostrarAlerta("Confirme o agendamento, o recebimento físico do aparelho e a disponibilidade do comodato na aba 2. Selecione também a resposta do cliente ao orçamento na aba 3 antes de enviar/liberar a manutenção.", "Status pendente");
@@ -1181,6 +1194,7 @@ async function mostrarPendenciasDiagnostico(pendencias) {
 }
 
 function atualizarEstadoEnvio() {
+  sincronizarMenuEtapas();
   atualizarOutrosRascunhos();
   revalidarCamposCliente(); validarTroco(); atualizarControlesWorkflow(); atualizarEnvioTermos();
   const btn = document.querySelector(".btn-submit"), txt = document.getElementById("textoBotaoEnvio"); if (enviando) { btn.disabled = true; return false; }
@@ -1199,6 +1213,9 @@ function atualizarEstadoEnvio() {
     return liberada; // Ação principal navega; o botão dedicado da aba 2 envia o diagnóstico.
   }
   if (modoAtual === "os") {
+    if (radioValor('statusReparo') === 'Reprovado') {
+      btn.classList.remove('awaiting-completion'); btn.setAttribute('aria-disabled', 'false'); txt.textContent = rotuloAcaoOrcamento(); return true;
+    }
     if (!getWhatsappCliente()) { btn.classList.add("awaiting-completion"); btn.setAttribute("aria-disabled", "true"); txt.textContent = "Corrija o telefone do cliente (aba 1)"; return false; }
     const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = pend.length === 0 && (financeiroAprovado || orcamentoProntoParaEnvio());
     btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
@@ -1531,7 +1548,10 @@ if (cpfInput) {
   campo.addEventListener("blur", revalidarCamposCliente);
 });
 document.querySelectorAll('[name="statusReparo"]').forEach(r => {
-  r.addEventListener("change", atualizarStatusReparo);
+  r.addEventListener("change", () => {
+    atualizarStatusReparo();
+    if (r.value === 'Reprovado' && modoAtual === 'os') queueMicrotask(voltarEdicaoOrcamento);
+  });
 });
 document.querySelectorAll('input[name="clienteConfirmouAgendamento"][value="Propor"]').forEach(el => { el.addEventListener("click", () => { if (radioValor("confirmacaoAgendamento") === "Não") abrirCalendario("coleta"); }); });
 /* #endregion */
@@ -1568,11 +1588,24 @@ document.getElementById("dialogoEditarPDF").addEventListener("close", () => {
   if (ultimoFocoAntesPDF?.isConnected) ultimoFocoAntesPDF.focus();
   ultimoFocoAntesPDF = null;
 });
+function sincronizarMenuEtapas() {
+  const menu = document.getElementById('menuEtapas'); if (!menu) return;
+  menu.value = modoAtual;
+  for (const option of menu.options) option.disabled = Boolean(document.querySelector(`.mode-btn[data-modo="${option.value}"]`)?.disabled);
+}
+document.getElementById('menuEtapas')?.addEventListener('change', event => {
+  // Seleção por teclado, toque ou tecnologia assistiva tem o mesmo retorno de foco.
+  event.target.focus({ preventScroll: true });
+  const destino = event.target.value;
+  const botao = document.querySelector(`.mode-btn[data-modo="${destino}"]`);
+  if (botao && !botao.disabled) alternarModo(destino);
+  sincronizarMenuEtapas();
+});
 function alternarModo(modo, senhaOk) {
   if (["tecnico","os","checkout","historico"].includes(modo) && !abasProtegidasDesbloqueadas && !senhaOk) {
     ultimoFocoAntesDialog = document.activeElement; modoProtegidoPendente = modo;
     document.getElementById("senhaAbas").value = ""; document.getElementById("erroSenhaAbas").classList.add("hidden");
-    document.getElementById("dialogAcessoProtegido").showModal(); document.getElementById("senhaAbas").focus(); return;
+    document.getElementById("dialogAcessoProtegido").showModal(); document.getElementById("senhaAbas").focus(); sincronizarMenuEtapas(); return;
   }
   if (senhaOk) abasProtegidasDesbloqueadas = true; if (modo === "cliente") abasProtegidasDesbloqueadas = false;
   if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo)) return;
@@ -1604,6 +1637,7 @@ function alternarModo(modo, senhaOk) {
     if (modo === "checkout") window.scrollTo({ top: 0, behavior: "instant" });
     else painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
+  sincronizarMenuEtapas();
   document.dispatchEvent(new Event('darktech:modo'));
   // As demais abas mantêm ativação manual; Orçamento posiciona o início da edição.
 }
@@ -2041,7 +2075,10 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
       if (categorias && categorias[i] !== ultimaCategoria) { ultimaCategoria = categorias[i]; fotoCategoria = 0; linhasFotos.push(`\n*${ultimaCategoria}*`); }
       linhasFotos.push(`Foto ${categorias ? ++fotoCategoria : i + 1}:\n${url}\n`);
     });
-    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${linhasFotos.join("\n")}`;
+    // URLs primeiro, fora de negrito/listas/HTML: evita deixá-las depois de um
+    // relatório longo que o cliente de mensagens possa recolher/truncar.
+    // A detecção e a cor final pertencem ao WhatsApp; texto puro não as força.
+    const texto = `*FOTOS DO ATENDIMENTO*\n${linhasFotos.join("\n")}\n\n${textoBase}`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
   } catch (erro) { fecharJanela(); throw erro; }
 }
@@ -3104,12 +3141,13 @@ async function executarEnvioWhatsApp(acao, reservar = true) {
       document.getElementById("blocoCheckout").focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     } else if (!document.querySelector("dialog[open]") && document.activeElement === document.body) {
-      (modoInicial === modoAtual ? document.querySelector(".btn-submit") : document.querySelector('.mode-btn[aria-selected="true"]'))?.focus();
+      (modoInicial === modoAtual ? document.querySelector(".btn-submit") : document.getElementById('menuEtapas') || document.querySelector('.mode-btn[aria-selected="true"]'))?.focus();
     }
   }
 }
 async function enviarWhatsApp(event) {
   if (event) event.preventDefault(); if (enviando) return;
+  if (modoAtual === 'os' && radioValor('statusReparo') === 'Reprovado') { voltarEdicaoOrcamento(); return; }
   if (modoAtual === "tecnico") {
     if (!isBancadaLiberada()) { atualizarBloqueioBancada(); document.getElementById("aparelhoRecebido").focus(); return; }
     alternarModo("os");

@@ -271,3 +271,14 @@ body[data-guided] .terms-box { max-height: 45vh; }
 .flow-privacy[open] { border-bottom: 1px solid #2a4337; padding-bottom: 12px; }
 .flow-privacy p { margin-block: 8px; }
 body[data-guided] #btnNovoAtendimento { width: auto; margin: 0 0 14px auto; min-height: 38px; padding: 8px 12px; border-style: solid; font-size: 11px; }
+
+/* Navegação compacta: os botões legados continuam como âncoras internas de
+   permissões/IDs, mas só o seletor nativo é apresentado ao operador. */
+.mode-switch, body[data-guided] .mode-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border: 1px solid #39564a; background: #0d151a; }
+.mode-switch > [hidden] { display: none !important; }
+.mode-switch > label { font-size: 13px; color: #c2d9cd; }
+#menuEtapas { width: 100%; min-width: 0; min-height: 50px; font-size: 14px; }
+#ajudaMenuEtapas { margin: 0; }
+#flowHelp { margin-top: 14px; line-height: 1.7; }
+.draft-status { margin: 8px 0 20px; font-size: 12px; }
+@media print { .draft-status, .mode-switch, body[data-guided] .mode-switch { display: none; } }

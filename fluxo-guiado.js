@@ -47,6 +47,13 @@
   nav.id = 'flowNavigation'; nav.className = 'flow-navigation'; nav.setAttribute('aria-label', 'Navegação entre perguntas'); nav.dataset.flowUi = '';
   nav.innerHTML = '<p id="flowFeedback" role="status" aria-live="polite"></p><div class="flow-controls"><button type="button" id="flowBack">← Voltar</button><span id="flowHint">Suas respostas são mantidas ao voltar.</span><button type="button" id="flowNext">Continuar <span aria-hidden="true">→</span></button></div>';
   form.after(nav);
+  const help = document.createElement('p'); help.id = 'flowHelp'; help.className = 'field-note'; help.dataset.flowUi = '';
+  header.appendChild(help);
+  const guidance = {
+    cliente: 'Vamos começar com calma. Conte um pouco sobre você e o aparelho. Use Continuar para avançar e Voltar para corrigir; nada é enviado sem tocar no botão de envio.',
+    tecnico: 'Vamos registrar a chegada do aparelho e conferir seu estado. Depois do recebimento, adicione as fotos e os testes. Você pode voltar para corrigir suas respostas.',
+    checkout: 'Estamos na reta final. Confira os testes, a devolução e os dados da entrega. As mensagens só são preparadas quando você escolhe enviar.'
+  };
 
   const atomic = '#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado';
   function questions(panel) {
@@ -126,7 +133,7 @@
     const key = mode(), panel = $(panelIds[key]);
     if (isBusy()) { $('flowBack').disabled = true; $('flowNext').disabled = true; return; }
     clearProjection();
-    if (!panel) {
+    if (!panel || key === 'os') {
       header.hidden = true; nav.hidden = true; document.body.removeAttribute('data-guided');
       form.querySelectorAll('[data-flow-action-off]').forEach(el => el.removeAttribute('data-flow-action-off'));
       lastMode = key; return;
@@ -145,20 +152,22 @@
     if (state.current && !list.includes(state.current)) state.current = list[Math.min(state.index, Math.max(0, list.length - 1))] || null;
     if (!state.current) state.current = list[0] || null;
     state.index = Math.max(0, list.indexOf(state.current));
-    const review = reviewFor(panel, list), active = state.review || !list.length ? review : state.current;
+    const review = key === 'cliente' ? null : reviewFor(panel, list), active = state.review && review || state.current;
+    if (!active) return;
     project(panel, active);
     // Cliente é um painel composto de cards; os outros já são um único card.
     for (const id of ['blocoDadosOS', 'blocoTriagem', 'blocoTermos']) {
       if (key === 'cliente' && $(id).contains(active)) $(id).dataset.flowCard = '';
       else $(id).removeAttribute('data-flow-card');
     }
+    $('flowHelp').textContent = guidance[key];
     $('flowStage').textContent = names[key];
-    $('flowCount').textContent = state.review ? 'Revisão da etapa' : `Pergunta ${state.index + 1} de ${list.length}`;
-    $('flowTitle').textContent = state.review ? 'Tudo no seu ritmo.' : title(active);
+    $('flowCount').textContent = state.review ? (key === 'cliente' ? 'Pronto para enviar' : 'Revisão da etapa') : `Pergunta ${state.index + 1} de ${list.length}`;
+    $('flowTitle').textContent = state.review ? (key === 'cliente' ? 'Quando quiser, envie seu check-in.' : 'Tudo no seu ritmo.') : title(active);
     $('flowProgress').max = list.length + 1; $('flowProgress').value = state.review ? list.length + 1 : state.index + 1;
     $('flowBack').disabled = isBusy() || (!state.review && state.index === 0);
     $('flowNext').hidden = state.review; $('flowNext').disabled = isBusy();
-    $('flowNext').firstChild.textContent = state.index === list.length - 1 ? 'Revisar etapa ' : 'Continuar ';
+    $('flowNext').firstChild.textContent = state.index === list.length - 1 ? (key === 'cliente' ? 'Concluir preenchimento ' : 'Revisar etapa ') : 'Continuar ';
     const controls = [...active.querySelectorAll('input,select,textarea')];
     const optional = controls.length && !controls.some(el => el.required || el.type === 'radio') && !active.querySelector('.date-picker-trigger');
     $('flowHint').textContent = state.review ? 'O envio continua no botão do atendimento.' : optional ? 'Opcional · você pode continuar sem preencher.' : 'Volte quando quiser, sem perder suas respostas.';
