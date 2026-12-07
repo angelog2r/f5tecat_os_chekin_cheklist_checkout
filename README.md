@@ -206,3 +206,9 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Checkpoints reais, recuperação de falha e prioridade de diálogos de senha/aviso preservados: inicialização incompleta não simula sucesso nem libera a apresentação artificialmente. O tempo pode aumentar se o carregamento real estiver atrasado.
 - Movimento reduzido mantém os tempos, mas desativa a animação da apresentação. Layout testado em retrato/paisagem e desktop, com rolagem disponível em telas baixas.
 - Limite dos jobs de validação ampliado para 15 minutos para acomodar os testes da nova sequência, sem cortar testes ou verificações.
+
+
+### Tempo do Sobre — 1.4.7
+
+- Apresentação “Sobre a F5TEC” ampliada de 6 para 10 segundos; boot mantido em 5 segundos (sequência normal total de 15 segundos). Layout, conteúdo, logo e dados do atendimento não foram alterados.
+- Indicador visual sincronizado com os 10 segundos. Testes atualizados para verificar a nova duração, inclusive movimento reduzido; limites de execução ajustados para acomodar a espera real maior nos cenários existentes, sem remover verificações.

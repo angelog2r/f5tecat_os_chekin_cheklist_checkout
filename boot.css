@@ -215,7 +215,7 @@ dialog.boot-screen {
 .boot-screen[data-state="error"] .boot-spinner { animation: none; border-color: #a3a3a3; }
 @media (forced-colors: active) { .boot-spinner { border-color: GrayText; border-top-color: Highlight; } }
 
-/* Apresentação de seis segundos: mesma paleta Dark Tech, marca só nesta tela. */
+/* Apresentação de dez segundos: mesma paleta Dark Tech, marca só nesta tela. */
 .boot-screen [hidden] { display: none !important; }
 .boot-screen[data-phase="presentation"] {
   background: radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%), #080d11;
@@ -229,7 +229,7 @@ dialog.boot-screen {
 .presentation-tagline strong { color: #89f6bd; font-weight: 600; }
 .presentation-about { max-width: 510px; margin: 20px auto; color: #c0d1cd; font-size: clamp(15px, 2vw, 18px); line-height: 1.7; }
 .presentation-next { color: #a5bcb2; font-size: 12px; margin: 24px 0 14px; }
-.presentation-timer { display: block; width: min(70%, 220px); height: 2px; margin: auto; background: #89f6bd; transform-origin: left; animation: presentation-time 6s linear forwards; }
+.presentation-timer { display: block; width: min(70%, 220px); height: 2px; margin: auto; background: #89f6bd; transform-origin: left; animation: presentation-time 10s linear forwards; }
 @keyframes presentation-time { to { transform: scaleX(0); } }
 @media (max-height: 600px) {
   .presentation-logo { max-height: 20dvh; margin-bottom: 12px; }
