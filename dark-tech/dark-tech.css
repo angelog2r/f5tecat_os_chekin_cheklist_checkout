@@ -177,3 +177,97 @@ dialog.boot-screen { background: radial-gradient(ellipse at 50% 35%, #12332a, tr
   body { background: #fff; color: #000; }
   .experiment-bar, .tech-header, .tech-isolation, .mode-switch { display: none; }
 }
+
+/* Dark Tech / 02 — uma pergunta por vez. Regras .hidden do negócio prevalecem. */
+[data-flow-off], [data-flow-action-off] { display: none !important; }
+body[data-guided] .tech-hero { padding-top: 20px; }
+body[data-guided] .tech-hero h1 { font-size: clamp(24px, 3vw, 36px); margin: 12px 0; }
+body[data-guided] .tech-hero > p, body[data-guided] .tech-hero-bottom,
+body[data-guided] .tech-isolation, body[data-guided] .tech-header-note { display: none; }
+body[data-guided] .tech-hero { padding-bottom: 24px; }
+body[data-guided] .tech-header-inner { padding-block: 15px; }
+body[data-guided] .container { max-width: 880px; }
+body[data-guided] .mode-switch { background: transparent; border: 0; padding: 0; gap: 5px; }
+body[data-guided] .mode-btn { font-size: 10px; border-radius: 6px; }
+body[data-guided] .mode-btn.active { background: #122b21; box-shadow: none; }
+body[data-guided] #avisoPrivacidadeCliente { font-size: 11px; opacity: .85; margin-bottom: 18px; }
+body[data-guided] #avisoPrivacidadeCliente p { font-size: 11px; }
+.flow-header { padding: 12px 4px 20px; scroll-margin-top: 18px; }
+.flow-header[hidden], .flow-navigation[hidden] { display: none; }
+.flow-meta { display: flex; justify-content: space-between; gap: 14px; font: 10px/1.5 var(--tech-mono); letter-spacing: .05em; color: #adbfbb; }
+#flowStage { color: #a0eaca; }
+#flowProgress { display: block; width: 100%; height: 3px; appearance: none; border: 0; border-radius: 10px; background: #20312c; color: #89f6bd; margin: 15px 0 26px; }
+#flowProgress::-webkit-progress-bar { background: #20312c; border-radius: 10px; }
+#flowProgress::-webkit-progress-value { background: linear-gradient(90deg, #69dce7, #89f6bd); border-radius: 10px; }
+#flowProgress::-moz-progress-bar { background: #89f6bd; }
+.flow-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.flow-kicker { color: #a8bdb6; font: 9px var(--tech-mono); letter-spacing: .17em; margin-bottom: 12px; }
+#flowTitle { font-size: clamp(23px, 3.5vw, 34px); line-height: 1.25; letter-spacing: -.035em; font-weight: 500; color: #e0f2e9; max-width: 660px; }
+#flowTitle:focus { outline: none; }
+#flowTitle:focus-visible { outline: 2px solid #89f6bd; outline-offset: 6px; border-radius: 4px; }
+.flow-orbit { color: #89f6bd; font: 42px var(--tech-mono); text-shadow: 0 0 25px #89f6bd45; }
+body[data-guided] #formOS { min-height: 210px; outline: none; }
+body[data-guided] #formOS > [role="tabpanel"],
+body[data-guided] #painelCliente > [data-flow-card] {
+  border: 1px solid #2f4840; border-radius: 14px; background: linear-gradient(140deg, #11201b80, #0f181b);
+  padding: clamp(20px, 4vw, 34px); box-shadow: 0 8px 40px #00000015;
+}
+body[data-guided] #painelCliente { padding: 0 !important; border: 0 !important; background: none !important; }
+body[data-guided] #blocoDadosOS { display: block; }
+body[data-guided] .grid-2, body[data-guided] .registro-grid { display: block; }
+body[data-guided] [data-flow-current] { margin: 0 !important; }
+body[data-guided] [data-flow-current].field { padding: 0; }
+body[data-guided] fieldset[data-flow-current] { border: 0; }
+body[data-guided] [data-flow-current] > label:not(.radio-pill):not(.checkbox-row),
+body[data-guided] [data-flow-current] > legend { font-size: 13px; color: #adc3b9; margin-bottom: 14px; }
+body[data-guided] input:focus, body[data-guided] select:focus, body[data-guided] textarea:focus {
+  border-color: #89f6bd; box-shadow: 0 0 0 3px #89f6bd12, 0 0 25px #89f6bd0f;
+}
+body[data-guided] input, body[data-guided] select, body[data-guided] textarea { min-height: 52px; font-size: 16px; }
+body[data-guided] input[type="radio"], body[data-guided] input[type="checkbox"] { min-height: 0; }
+body[data-guided] .radio-group { gap: 12px; }
+body[data-guided] .radio-pill { min-height: 70px; border-radius: 10px; border-color: #39564a; background: #0b1516; padding: 16px; font-size: 15px; }
+body[data-guided] .radio-pill:hover { border-color: #7db59b; background: #142820; }
+body[data-guided] .radio-pill:has(input:checked) { box-shadow: 0 0 0 1px #89f6bd, 0 0 25px #89f6bd1a; background: #173a2a; color: #d1ffe2; }
+body[data-guided] .option-positive:has(input:checked) { border-color: #89f6bd; box-shadow: 0 0 0 1px #89f6bd, 0 0 25px #89f6bd1a; }
+body[data-guided] .option-negative:has(input:checked) { background: #3a2229; border-color: #ff979f; color: #ffd7da; box-shadow: 0 0 0 1px #ff979f, 0 0 25px #ff979f16; }
+body[data-guided] .option-indecisive:has(input:checked) { background: #362e1d; border-color: #efcf86; color: #fce3ad; box-shadow: 0 0 0 1px #efcf86, 0 0 25px #efcf8616; }
+body[data-guided] .checkbox-row:has(input:checked) { color: #b1f6ce; text-shadow: 0 0 16px #89f6bd22; }
+.flow-navigation { padding: 14px 0 30px; }
+.flow-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.flow-controls button { min-height: 48px; padding: 12px 22px; border-radius: 8px; border: 1px solid #39564a; background: transparent; color: #c5dace; cursor: pointer; font-family: inherit; font-size: 13px; line-height: 1.4; }
+.flow-controls button:disabled { opacity: .5; cursor: not-allowed; }
+.flow-controls #flowNext { background: #89f6bd; border-color: #a4ffd0; color: #082b1b; font-weight: 700; box-shadow: 0 0 22px #89f6bd12; }
+.flow-controls #flowNext:hover { background: #adffd4; }
+#flowHint { font-size: 11px; color: #a1b9ae; text-align: center; max-width: 240px; }
+#flowFeedback { color: #ffc2c7; font-size: 13px; margin-bottom: 12px; }
+#flowFeedback:empty { display: none; }
+.flow-review h3 { font-weight: 500; color: #d1ffe2; font-size: 20px; }
+.flow-review > p { color: #adbfbb; font-size: 13px; margin: 10px 0 20px; }
+.flow-review ul { list-style: none; display: grid; gap: 7px; }
+.flow-review button { width: 100%; text-align: left; min-height: 44px; color: #c2d9cd; font-size: 12px; background: #0b1516; border: 1px solid #324c40; border-radius: 7px; padding: 10px 14px; cursor: pointer; }
+.flow-review button:hover { border-color: #89f6bd; color: #c1ffe0; }
+body[data-guided] .terms-box { max-height: 45vh; }
+@media (max-width: 600px) {
+  body[data-guided] .tech-brand .header-logo { width: 90px; height: 34px; }
+  body[data-guided] .tech-edition { font-size: 8px; }
+  body[data-guided] .tech-hero { padding: 18px 18px 20px; }
+  body[data-guided] .tech-hero h1 { font-size: 25px; }
+  body[data-guided] .tech-eyebrow { font-size: 8px; }
+  .flow-meta { font-size: 9px; }
+  .flow-header { padding-top: 2px; }
+  .flow-orbit { font-size: 28px; }
+  #flowHint { display: none; }
+  .flow-controls button { min-width: 110px; }
+  body[data-guided] .radio-pill { min-width: 76px; font-size: 14px; padding: 13px 9px; }
+}
+@media (forced-colors: active) {
+  #flowTitle:focus-visible { outline-color: Highlight; }
+  body[data-guided] .radio-pill:has(input:checked) { border: 3px solid Highlight; box-shadow: none; }
+  .flow-controls #flowNext { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}
+.flow-privacy { padding-block: 4px; }
+.flow-privacy summary { cursor: pointer; min-height: 36px; font-size: 11px; color: #a5c2b4; padding-block: 8px; }
+.flow-privacy[open] { border-bottom: 1px solid #2a4337; padding-bottom: 12px; }
+.flow-privacy p { margin-block: 8px; }
+body[data-guided] #btnNovoAtendimento { width: auto; margin: 0 0 14px auto; min-height: 38px; padding: 8px 12px; border-style: solid; font-size: 11px; }

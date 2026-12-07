@@ -1,0 +1,125 @@
+const {test, expect} = require('@playwright/test');
+const axe = require('axe-core');
+async function abrir(page) {
+  await page.route('https://**/*', r => r.abort());
+  await page.goto('./dark-tech/');
+  await page.waitForFunction(() => window.F5TECFluxo && window.F5TECBoot && !document.getElementById('bootScreen').open);
+}
+async function revelar(page, id) { await page.evaluate(id => F5TECFluxo.revelar(document.getElementById(id)), id); }
+
+test('Guiado: uma pergunta, obrigatoriedade, CPF, Enter e voltar sem perder dados', async ({page}) => {
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));await abrir(page);
+  await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeHidden();
+  await expect(page.locator('.btn-submit')).toBeHidden();
+  await page.locator('#flowNext').click();await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
+  await page.locator('#cliente').fill('Cliente sintético');await page.locator('#cliente').press('Enter');
+  await expect(page.locator('#cpf')).toBeVisible();await expect(page.locator('#cliente')).toBeHidden();
+  await page.locator('#cpf').fill('11111111111');await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).toContainText('CPF inválido');
+  await page.locator('#cpf').fill('52998224725');await page.locator('#flowNext').click();await expect(page.locator('#telefone')).toBeVisible();
+  await page.locator('#flowBack').click();await expect(page.locator('#cpf')).toHaveValue('529.982.247-25');
+  await page.locator('#flowBack').click();await expect(page.locator('#cliente')).toHaveValue('Cliente sintético');
+  await expect(page.locator('#flowBack')).toBeDisabled();
+  // Submit implícito também navega; nunca dispara WhatsApp fora da revisão.
+  expect(await page.evaluate(()=>{window.__envios=0;abrirWhatsApp=()=>{window.__envios++;return true};document.getElementById('formOS').requestSubmit();return window.__envios})).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Guiado: condicionais, preservação ao voltar, calendário e neon por opção', async ({page}) => {
+  await abrir(page);await revelar(page,'servicoEntrega');
+  await page.locator('#servicoEntrega').selectOption('Sim');await page.locator('#flowNext').click();
+  await expect(page.locator('#enderecoEntrega')).toBeVisible();await expect(page.locator('#pontoReferencia')).toBeHidden();
+  await page.locator('#enderecoEntrega').fill('Rua de teste 123');await page.locator('#flowNext').click();await expect(page.locator('#pontoReferencia')).toBeVisible();
+  await page.locator('#flowNext').click();await expect(page.locator('#abrirCalendarioRetirada')).toBeVisible();
+  await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).toContainText('data e um horário');
+  await revelar(page,'servicoEntrega');expect(await page.locator('#enderecoEntrega').inputValue()).toBe('Rua de teste 123');await page.locator('#servicoEntrega').selectOption('Não');await page.locator('#flowNext').click();
+  await expect(page.locator('#senha')).toBeVisible();
+  const name = await page.evaluate(()=>document.querySelector('#perguntasTriagem input[type=radio]').name);
+  await page.evaluate(name=>F5TECFluxo.revelar(document.querySelector(`input[name="${name}"]`)), name);
+  const positive=page.locator(`input[name="${name}"][value="Sim"]`);await positive.check();
+  const green=await positive.evaluate(el=>getComputedStyle(el.closest('label')).boxShadow);
+  const negative=page.locator(`input[name="${name}"][value="Não"]`);await negative.check();
+  const red=await negative.evaluate(el=>getComputedStyle(el.closest('label')).boxShadow);
+  expect(green).not.toBe('none');expect(red).not.toBe(green);
+});
+
+test('Guiado: revisão não ignora campos escondidos, revela pendência e reinicia sem resposta herdada', async ({page}) => {
+  await abrir(page);
+  await revelar(page,'aceiteTermos');await page.locator('#aceiteTermos').check();await page.locator('#flowNext').click();
+  await expect(page.locator('.flow-review')).toBeVisible();await expect(page.locator('.btn-submit')).toBeVisible();
+  expect(await page.evaluate(()=>formularioValidoVisivel())).toBe(false);
+  await page.evaluate(()=>{validacaoIniciada=true;atualizarEstadoEnvio();irParaPrimeiraPendencia()});
+  await expect(page.locator('#cliente')).toBeVisible();
+  await page.locator('#cliente').fill('Não perder');await page.locator('#flowNext').click();
+  await page.locator('#btnNovoAtendimento').click();await page.locator('#dialogoBotoes button').filter({hasText:'Sim, reiniciar'}).click();await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cliente')).toHaveValue('');
+  await expect(page.locator('#flowCount')).toContainText('Pergunta 1');
+});
+
+test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico fora do questionário', async ({page}) => {
+  await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
+  await expect(page.locator('#aparelhoRecebido')).toBeVisible();await expect(page.locator('#fotoEntrada1')).toBeHidden();
+  await page.locator('#aparelhoRecebido').check();await page.locator('#flowNext').click();
+  await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeHidden();
+  await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
+  await page.evaluate(()=>alternarModo('os',true));await revelar(page,'formaPagamento');
+  await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await page.locator('#flowNext').click();await expect(page.locator('#parcelasCartao')).toBeVisible();
+  await revelar(page,'formaPagamento');await page.locator('#formaPagamento').selectOption('PIX');await page.locator('#flowNext').click();
+  await expect(page.locator('#parcelasCartao')).toBeHidden();await expect(page.locator('#totalComPagamento')).toBeVisible();
+  await page.evaluate(()=>alternarModo('historico',true));await expect(page.locator('#flowHeader')).toBeHidden();await expect(page.locator('#buscaHistorico')).toBeVisible();
+});
+
+test('Guiado: acessível, sem overflow e sem animação obrigatória em celular', async ({page}) => {
+  await abrir(page);await page.evaluate(axe.source);
+  for (const modo of ['cliente','tecnico','os','checkout','historico']) {
+    await page.evaluate(m=>alternarModo(m,true),modo);
+    for (const width of [320,390,768,1440]) { await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true); }
+    expect(await page.evaluate(async()=>(await axe.run(document)).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})))).toEqual([]);
+  }
+});
+
+test('Guiado: check-in completo percorre perguntas e só compartilha no envio explícito', async ({page}) => {
+  await abrir(page);
+  await page.evaluate(()=>{window.__envios=[];abrirWhatsApp=url=>{window.__envios.push(url);return true};reservarJanelaWhatsApp=()=>null});
+  const values={cliente:'Cliente sintético',cpf:'52998224725',telefone:'51999990000',marca:'Teste',modelo:'Modelo teste',cor:'Preto',senha:'Sem senha',defeito:'Teste de defeito'};
+  for (let i=0;i<35;i++) {
+    if (await page.locator('.flow-review').isVisible()) break;
+    const current=page.locator('[data-flow-current]');
+    for(const input of await current.locator('input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea').all()) {
+      const id=await input.getAttribute('id');if(values[id])await input.fill(values[id]);
+    }
+    for(const select of await current.locator('select').all()) {
+      const id=await select.getAttribute('id');await select.selectOption(id==='tipo'?'Smartphone':'Não');
+    }
+    const radios=current.locator('input[type=radio]');if(await radios.count())await radios.first().check();
+    if(await current.locator('#aceiteTermos').count())await current.locator('#aceiteTermos').check();
+    await page.locator('#flowNext').click();
+  }
+  await expect(page.locator('.flow-review')).toBeVisible();
+  expect(await page.evaluate(()=>window.__envios.length)).toBe(0);
+  await page.locator('.btn-submit').click();
+  await expect.poll(()=>page.evaluate(()=>window.__envios.length)).toBe(1);
+  expect(await page.evaluate(()=>getHistorico().length)).toBe(1);
+  // Nem o navegador nem a revisão criam uma segunda cópia do desbloqueio.
+  expect(await page.evaluate(()=>localStorage.getItem(F5TEC_CONFIG.storageKey))).not.toContain('Sem senha');
+});
+
+test('Guiado: escolha tardia de cancelamento percorre as taxas recém-reveladas antes da revisão', async ({page}) => {
+  await abrir(page);await page.evaluate(()=>alternarModo('os',true));await revelar(page,'statusReparo');
+  await page.locator('#statusReparo').selectOption('Cancelamento');await page.locator('#flowNext').click();
+  await expect(page.locator('#chkTaxaDeslocamento')).toBeVisible();
+  await page.locator('#chkTaxaDeslocamento').check();await page.locator('#flowNext').click();
+  await expect(page.locator('#localidadeDeslocamento')).toBeVisible();
+  await page.locator('#localidadeDeslocamento').selectOption('km');await page.locator('#flowNext').click();
+  await expect(page.locator('#inputDistancia')).toBeVisible();await page.locator('#inputDistancia').fill('12');await page.locator('#flowNext').click();
+  await expect(page.locator('#chkTaxaDiagnostico')).toBeVisible();await page.locator('#flowNext').click();
+  await expect(page.locator('#areaComprovanteReprovado')).toBeVisible();await page.locator('#flowNext').click();
+  // Depois das novas dependências, retorna à pergunta que motivou a mudança.
+  await expect(page.locator('#statusReparo')).toBeVisible();
+});
+
+test('Guiado: falha de carregamento do guia mantém o formulário funcional completo', async ({page}) => {
+  await page.route('**/fluxo-guiado.js*',route=>route.abort());
+  await page.goto('./dark-tech/');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+  await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeVisible();
+  await expect(page.locator('#flowHeader')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
+  expect(await page.evaluate(()=>typeof F5TECFluxo)).toBe('undefined');
+});

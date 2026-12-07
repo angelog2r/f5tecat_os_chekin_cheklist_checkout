@@ -7,4 +7,4 @@ const originais = [
 ];
 
 // Cópia independente: a raiz continua sendo a versão original.
-module.exports = [...originais, ...originais.map(file => `dark-tech/${file}`), 'dark-tech/dark-tech.css'];
+module.exports = [...originais, ...originais.map(file => `dark-tech/${file}`), 'dark-tech/dark-tech.css', 'dark-tech/fluxo-guiado.js'];
