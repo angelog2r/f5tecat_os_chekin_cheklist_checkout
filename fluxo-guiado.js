@@ -49,10 +49,11 @@
   form.after(nav);
   const help = document.createElement('p'); help.id = 'flowHelp'; help.className = 'field-note'; help.dataset.flowUi = '';
   header.appendChild(help);
+  // Uma orientação curta só onde ajuda; os detalhes ficam junto aos campos.
   const guidance = {
-    cliente: 'Vamos começar com calma. Conte um pouco sobre você e o aparelho. Use Continuar para avançar e Voltar para corrigir; nada é enviado sem tocar no botão de envio.',
-    tecnico: 'Vamos registrar a chegada do aparelho e conferir seu estado. Depois do recebimento, adicione as fotos e os testes. Você pode voltar para corrigir suas respostas.',
-    checkout: 'Estamos na reta final. Confira os testes, a devolução e os dados da entrega. As mensagens só são preparadas quando você escolhe enviar.'
+    cliente: 'Vamos começar pelos seus dados. Você pode voltar para corrigir.',
+    tecnico: 'Registre a chegada do aparelho para iniciar a conferência.',
+    checkout: 'Confira os testes e combine a devolução com o cliente.'
   };
 
   const atomic = '#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado';
@@ -106,27 +107,8 @@
     }
   }
   function stateFor(key) {
-    if (!states.has(key)) states.set(key, { current: null, index: 0, review: false, previous: null, pending: new Set(), detour: null });
+    if (!states.has(key)) states.set(key, { current: null, index: 0, ready: false, previous: null, pending: new Set(), detour: null });
     return states.get(key);
-  }
-  function reviewFor(panel, list) {
-    let review = panel.querySelector(':scope > .flow-review');
-    if (!review) {
-      review = document.createElement('section'); review.className = 'flow-review'; review.dataset.flowUi = ''; panel.appendChild(review);
-    }
-    review.replaceChildren();
-    const heading = document.createElement('h3'); heading.textContent = 'Revise antes de continuar';
-    const intro = document.createElement('p'); intro.textContent = 'Toque em uma pergunta para corrigir. Avançar pelas perguntas não envia mensagens nem aprova valores.';
-    review.append(heading, intro);
-    const ul = document.createElement('ul');
-    list.forEach((unit, index) => {
-      const li = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
-      // Só rótulos — nunca copia senha, dados pessoais ou conteúdo de fotos.
-      button.textContent = `${String(index + 1).padStart(2, '0')}  ${title(unit)}`;
-      button.addEventListener('click', () => { const state = stateFor(mode()); state.review = false; state.current = unit; state.detour = null; render(true); });
-      li.appendChild(button); ul.appendChild(li);
-    });
-    review.appendChild(ul); return review;
   }
   function render(focus = false) {
     scheduled = false;
@@ -141,37 +123,36 @@
     header.hidden = false; nav.hidden = false; document.body.dataset.guided = '';
     const state = stateFor(key), list = questions(panel);
     // Algumas dependências aparecem ANTES da escolha no DOM (ex.: taxas de
-    // cancelamento). Enfileira-as em vez de ir direto à revisão e omiti-las.
+    // cancelamento). Enfileira-as antes de liberar a ação final.
     const boundary = list.indexOf(state.detour || state.current);
     if (state.previous && boundary >= 0) {
       for (const unit of list.slice(0, boundary)) if (!state.previous.includes(unit)) state.pending.add(unit);
     }
     state.previous = list;
     for (const unit of state.pending) if (!list.includes(unit)) state.pending.delete(unit);
-    if (!list.length) state.review = true;
     if (state.current && !list.includes(state.current)) state.current = list[Math.min(state.index, Math.max(0, list.length - 1))] || null;
     if (!state.current) state.current = list[0] || null;
     state.index = Math.max(0, list.indexOf(state.current));
-    const review = key === 'cliente' ? null : reviewFor(panel, list), active = state.review && review || state.current;
-    if (!active) return;
-    project(panel, active);
+    const active = state.current;
+    state.ready = !list.length || state.index === list.length - 1 && !state.pending.size && !state.detour;
+    if (active) project(panel, active);
     // Cliente é um painel composto de cards; os outros já são um único card.
     for (const id of ['blocoDadosOS', 'blocoTriagem', 'blocoTermos']) {
       if (key === 'cliente' && $(id).contains(active)) $(id).dataset.flowCard = '';
       else $(id).removeAttribute('data-flow-card');
     }
-    $('flowHelp').textContent = guidance[key];
+    $('flowHelp').textContent = state.index === 0 ? guidance[key] : '';
+    $('flowHelp').hidden = !$('flowHelp').textContent;
     $('flowStage').textContent = names[key];
-    $('flowCount').textContent = state.review ? (key === 'cliente' ? 'Pronto para enviar' : 'Revisão da etapa') : `Pergunta ${state.index + 1} de ${list.length}`;
-    $('flowTitle').textContent = state.review ? (key === 'cliente' ? 'Quando quiser, envie seu check-in.' : 'Tudo no seu ritmo.') : title(active);
-    $('flowProgress').max = list.length + 1; $('flowProgress').value = state.review ? list.length + 1 : state.index + 1;
-    $('flowBack').disabled = isBusy() || (!state.review && state.index === 0);
-    $('flowNext').hidden = state.review; $('flowNext').disabled = isBusy();
-    $('flowNext').firstChild.textContent = state.index === list.length - 1 ? (key === 'cliente' ? 'Concluir preenchimento ' : 'Revisar etapa ') : 'Continuar ';
-    const controls = [...active.querySelectorAll('input,select,textarea')];
+    $('flowCount').textContent = list.length ? `Pergunta ${state.index + 1} de ${list.length}` : '';
+    $('flowTitle').textContent = active ? title(active) : names[key];
+    $('flowProgress').max = Math.max(1, list.length); $('flowProgress').value = list.length ? state.index + 1 : 1;
+    $('flowBack').disabled = isBusy() || state.index === 0;
+    $('flowNext').hidden = state.ready; $('flowNext').disabled = isBusy();
+    const controls = active ? [...active.querySelectorAll('input,select,textarea')] : [];
     const optional = controls.length && !controls.some(el => el.required || el.type === 'radio') && !active.querySelector('.date-picker-trigger');
-    $('flowHint').textContent = state.review ? 'O envio continua no botão do atendimento.' : optional ? 'Opcional · você pode continuar sem preencher.' : 'Volte quando quiser, sem perder suas respostas.';
-    for (const el of form.querySelectorAll('.btn-submit, #areaEnviarTermosCompletos')) el.toggleAttribute('data-flow-action-off', !state.review);
+    $('flowHint').textContent = state.ready ? 'Continue no botão do atendimento.' : optional ? 'Opcional · preencha se precisar.' : 'Suas respostas são mantidas ao voltar.';
+    for (const el of form.querySelectorAll('.btn-submit, #areaEnviarTermosCompletos')) el.toggleAttribute('data-flow-action-off', !state.ready);
     $('flowFeedback').textContent = '';
     if (focus || lastMode !== key) {
       // Foco no título não abre teclado virtual sem intenção do operador.
@@ -183,6 +164,7 @@
     if (!scheduled) { scheduled = true; queueMicrotask(() => render()); }
   }
   function validQuestion(unit) {
+    if (!unit) return null;
     const radios = [...unit.querySelectorAll('input[type="radio"]')].filter(visivelNoNegocio);
     if (radios.length && !radios.some(r => r.checked)) return { el: radios[0], message: 'Selecione uma opção para continuar.' };
     for (const el of unit.querySelectorAll('input,select,textarea')) {
@@ -209,10 +191,8 @@
         state.detour ||= state.current; state.current = pending;
       } else if (state.detour) {
         state.current = list.includes(state.detour) ? state.detour : list[Math.min(state.index + 1, list.length - 1)]; state.detour = null;
-      } else if (state.index >= list.length - 1) state.review = true;
-      else { state.current = list[state.index + 1]; state.index++; }
-    } else if (state.review) { state.review = false; state.current = list.at(-1); }
-    else { state.current = list[Math.max(0, state.index - 1)]; state.detour = null; }
+      } else if (state.index < list.length - 1) { state.current = list[state.index + 1]; state.index++; }
+    } else { state.current = list[Math.max(0, state.index - 1)]; state.detour = null; }
     render(true);
     header.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
@@ -220,17 +200,17 @@
     const panel = $(panelIds[mode()]); if (!panel || !el || !panel.contains(el)) return false;
     const unit = questions(panel).find(item => item === el || item.contains(el));
     if (!unit) return false;
-    const state = stateFor(mode()); state.current = unit; state.review = false; state.detour = null; render(); return true;
+    const state = stateFor(mode()); state.current = unit; state.detour = null; render(); return true;
   }
   $('flowBack').addEventListener('click', () => move(-1));
   $('flowNext').addEventListener('click', () => move(1));
   form.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (!event.target.matches('input:not([type="file"]):not([type="checkbox"]):not([type="radio"])')) return;
-    if (!header.hidden && !stateFor(mode()).review) { event.preventDefault(); move(1); }
+    if (!header.hidden) { event.preventDefault(); if (!stateFor(mode()).ready) move(1); }
   });
   form.addEventListener('submit', event => {
-    if (!header.hidden && !stateFor(mode()).review) { event.preventDefault(); event.stopImmediatePropagation(); move(1); }
+    if (!header.hidden && !stateFor(mode()).ready) { event.preventDefault(); event.stopImmediatePropagation(); move(1); }
   }, true);
   form.addEventListener('input', schedule); form.addEventListener('change', schedule);
   document.addEventListener('darktech:modo', () => render());

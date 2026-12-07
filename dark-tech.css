@@ -242,11 +242,6 @@ body[data-guided] .checkbox-row:has(input:checked) { color: #b1f6ce; text-shadow
 #flowHint { font-size: 11px; color: #a1b9ae; text-align: center; max-width: 240px; }
 #flowFeedback { color: #ffc2c7; font-size: 13px; margin-bottom: 12px; }
 #flowFeedback:empty { display: none; }
-.flow-review h3 { font-weight: 500; color: #d1ffe2; font-size: 20px; }
-.flow-review > p { color: #adbfbb; font-size: 13px; margin: 10px 0 20px; }
-.flow-review ul { list-style: none; display: grid; gap: 7px; }
-.flow-review button { width: 100%; text-align: left; min-height: 44px; color: #c2d9cd; font-size: 12px; background: #0b1516; border: 1px solid #324c40; border-radius: 7px; padding: 10px 14px; cursor: pointer; }
-.flow-review button:hover { border-color: #89f6bd; color: #c1ffe0; }
 body[data-guided] .terms-box { max-height: 45vh; }
 @media (max-width: 600px) {
   body[data-guided] .tech-brand .header-logo { width: 90px; height: 34px; }
@@ -282,3 +277,10 @@ body[data-guided] #btnNovoAtendimento { width: auto; margin: 0 0 14px auto; min-
 #flowHelp { margin-top: 14px; line-height: 1.7; }
 .draft-status { margin: 8px 0 20px; font-size: 12px; }
 @media print { .draft-status, .mode-switch, body[data-guided] .mode-switch { display: none; } }
+
+/* Acesso do operador fora do caminho de preenchimento do cliente. */
+.technical-access { max-width: 440px; margin: 16px auto 8px; text-align: left; }
+.technical-access > summary { width: fit-content; min-height: 44px; display: list-item; align-content: center; margin-inline: auto; color: #a1b9ae; font-size: 12px; cursor: pointer; padding: 10px 8px; }
+.technical-access > summary:focus-visible { outline: 2px solid #89f6bd; outline-offset: 3px; border-radius: 4px; }
+.technical-access .mode-switch, body[data-guided] .technical-access .mode-switch { padding: 12px; border: 1px solid #2f4840; background: transparent; margin: 0; }
+@media print { .technical-access { display: none; } }

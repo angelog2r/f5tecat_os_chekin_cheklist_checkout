@@ -1610,6 +1610,8 @@ function alternarModo(modo, senhaOk) {
   if (senhaOk) abasProtegidasDesbloqueadas = true; if (modo === "cliente") abasProtegidasDesbloqueadas = false;
   if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo)) return;
   modoAtual = modo;
+  const acessoTecnico = document.getElementById('acessoTecnico');
+  if (acessoTecnico) acessoTecnico.open = modo !== 'cliente';
   validacaoIniciada = false;
   const botoes = { cliente:document.getElementById("btnModoCliente"), tecnico:document.getElementById("btnModoTecnico"), os:document.getElementById("btnModoOS"), checkout:document.getElementById("btnModoCheckout"), historico:document.getElementById("btnModoHistorico") };
   Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.tabIndex = -1; });
@@ -2075,10 +2077,9 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
       if (categorias && categorias[i] !== ultimaCategoria) { ultimaCategoria = categorias[i]; fotoCategoria = 0; linhasFotos.push(`\n*${ultimaCategoria}*`); }
       linhasFotos.push(`Foto ${categorias ? ++fotoCategoria : i + 1}:\n${url}\n`);
     });
-    // URLs primeiro, fora de negrito/listas/HTML: evita deixá-las depois de um
-    // relatório longo que o cliente de mensagens possa recolher/truncar.
+    // Fotos sempre no fim: URLs completas em linhas próprias, sem markup.
     // A detecção e a cor final pertencem ao WhatsApp; texto puro não as força.
-    const texto = `*FOTOS DO ATENDIMENTO*\n${linhasFotos.join("\n")}\n\n${textoBase}`;
+    const texto = `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${linhasFotos.join("\n")}`;
     return abrirWhatsApp(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, janelaWhatsApp, true);
   } catch (erro) { fecharJanela(); throw erro; }
 }
