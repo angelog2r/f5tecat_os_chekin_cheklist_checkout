@@ -1,5 +1,5 @@
 'use strict';
-// Prévia abre a cópia; /index.html continua permitindo comparar a versão original.
+// Prévia abre a cópia; /index.html continua permitindo comparar a versão principal.
 const http = require('node:http');
 const app = require('./serve.cjs');
 http.createServer((req, res) => {

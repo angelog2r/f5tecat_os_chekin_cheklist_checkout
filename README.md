@@ -149,6 +149,16 @@ Mantidos todos os testes de regressão, a imagem sintética de teste, a allowlis
 
 Validação da limpeza: **298 testes Node e 19 testes Chromium aprovados**, build e atualização reproduzível de `vendor/` sem diferenças, auditoria npm sem vulnerabilidades e links Markdown locais válidos. Os **17 arquivos públicos foram comparados por SHA-256 antes/depois e com o build: conteúdo idêntico**. A árvore versionada passou de **79 para 68 arquivos**; aproximadamente **116 MiB** de caches/build locais foram descartados. Essa redução é de manutenção/disco, não um ganho de download do site, pois os itens removidos já não eram publicados.
 
-## Experimento visual Dark Tech (separado da original)
+## Visual principal — Dark Tech com fluxo guiado
 
-A cópia em [`dark-tech/`](dark-tech/README.md) preserva o sistema original na raiz e usa namespaces próprios para histórico, rascunhos, contador e fotos locais. Execute `npm run preview:dark-tech` para comparar o tema futurista com a original. Não há migração automática nem substituição do visual principal. Na cópia, envios e uploads continuam reais; avalie com dados de teste. Veja os limites de isolamento e manutenção no README da experiência.
+A Dark Tech foi promovida para a **raiz do site**, substituindo apenas a apresentação anterior por decisão do usuário. Agora a principal oferece uma pergunta por vez, progresso, Voltar/Continuar, revisão e neon contextual. Os resumos financeiros e o histórico mantêm contexto de conferência.
+
+**Dados de produção preservados:** as chaves `f5tec_os_history_v1`, `f5tec_os_rascunho_v1` e derivados (incluindo sequência anual, sessão e cópias por aba), o banco IndexedDB `f5tec_fotos_rascunho_v1` e a URL principal dos links técnicos continuam os mesmos. Não há limpeza, renumeração nem importação automática da cópia de testes. Faça backups periódicos como antes; os dados continuam vinculados ao navegador/origem.
+
+O laboratório [`dark-tech/`](dark-tech/README.md) permanece acessível e isolado operacionalmente em seus próprios namespaces. O link do topo retorna à **versão principal**, que agora também usa Dark Tech. Não opere as duas como produção nem suponha sincronização entre elas.
+
+`dark-tech.css` e `fluxo-guiado.js` da raiz são cópias homologadas dos arquivos do laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. `config.js` e `rascunho-fotos.js` de produção **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
+
+### Testes após a promoção
+
+As oito regressões de fluxo guiado agora executam na **principal com o guia ativo**. As suítes históricas de domínio também verificam o fallback de formulário completo (bloqueando apenas o carregamento do guia nos testes); não substituem a validação do novo fluxo. Um cenário Chromium dedicado preenche localStorage e IndexedDB com dados legados antes do primeiro carregamento e verifica histórico, contador, rascunho, fotos e destino dos links, sem mesclar laboratório. Testes Node fixam os namespaces e conferem os assets homologados/allowlist.

@@ -2,7 +2,7 @@ const {test, expect} = require('@playwright/test');
 const axe = require('axe-core');
 async function abrir(page) {
   await page.route('https://**/*', r => r.abort());
-  await page.goto('./dark-tech/');
+  await page.goto('./');
   await page.waitForFunction(() => window.F5TECFluxo && window.F5TECBoot && !document.getElementById('bootScreen').open);
 }
 async function revelar(page, id) { await page.evaluate(id => F5TECFluxo.revelar(document.getElementById(id)), id); }
@@ -118,7 +118,7 @@ test('Guiado: escolha tardia de cancelamento percorre as taxas recém-reveladas 
 
 test('Guiado: falha de carregamento do guia mantém o formulário funcional completo', async ({page}) => {
   await page.route('**/fluxo-guiado.js*',route=>route.abort());
-  await page.goto('./dark-tech/');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+  await page.goto('./');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
   await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeVisible();
   await expect(page.locator('#flowHeader')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
   expect(await page.evaluate(()=>typeof F5TECFluxo)).toBe('undefined');

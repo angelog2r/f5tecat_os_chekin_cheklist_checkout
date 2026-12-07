@@ -2,6 +2,8 @@ const {test,expect}=require('@playwright/test');
 const path=require('node:path');
 async function abrir(page){
  await page.route('https://**/*',route=>route.abort());
+ // Regressões do domínio no formulário completo (fallback sem guia).
+ await page.route('**/f5tec-pages/fluxo-guiado.js*', route => route.abort());
  await page.goto('./');
  await page.waitForFunction(()=>document.getElementById('parcelasCartao').options.length===18);
  // Esta suíte verifica integridade, não a duração do boot (coberta separadamente).

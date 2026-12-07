@@ -5,20 +5,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#080d11">
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5TEC Assistência Técnica">
   <meta name="color-scheme" content="dark">
-  
+
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5TEC | Sistema de Gestão de OS</title>
 
   <script src="./vendor/lz-string.min.js" defer></script>
 
-  <script src="./config.js?v=41" defer></script>
+  <script src="./config.js?v=42" defer></script>
   <script src="./utils.js?v=21" defer></script>
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
   <link rel="stylesheet" href="./boot.css?v=7">
+  <link rel="stylesheet" href="./dark-tech.css?v=2">
 </head>
 <body>
 
@@ -52,13 +53,16 @@
 <a href="#formOS" class="skip-link">Pular para o formulário</a>
 <noscript><div style="padding:24px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;">Este sistema precisa de JavaScript habilitado para funcionar.</div></noscript>
 
-<header>
-  <img class="header-logo" src="./logo-f5tec.png" alt="Logo F5TEC">
-  <h1>F5TEC Assistência Técnica</h1>
-  <p>Sistema de Gestão de Ordens de Serviço</p>
-  <div class="header-sobre">
-    <strong>Sobre:</strong> Somos a F5TEC, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo — buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção.<br>
-    <strong>F5TEC: conforto, agilidade e tecnologia ao seu alcance.</strong>
+<header class="tech-header">
+  <div class="tech-header-inner">
+    <div class="tech-brand"><img class="header-logo" src="./logo-f5tec.png" alt="Logo F5TEC"><span class="brand-divider" aria-hidden="true"></span><span class="tech-edition">SERVICE SYSTEM<br><strong>DARK TECH / 02</strong></span></div>
+    <div class="tech-header-note"><span class="tech-dot" aria-hidden="true"></span> GESTÃO DE ATENDIMENTOS</div>
+  </div>
+  <div class="tech-hero">
+    <div class="tech-eyebrow"><span aria-hidden="true">//</span> ASSISTÊNCIA TÉCNICA · F5TEC</div>
+    <h1>Tecnologia em foco.<br><span>Cuidado em cada etapa.</span></h1>
+    <p>Da primeira análise à entrega. Seu atendimento conectado, organizado e sob controle.</p>
+    <div class="tech-hero-bottom"><span>GESTÃO DE ORDENS DE SERVIÇO</span><span class="tech-coordinate" aria-hidden="true">[ CHECK-IN → CHECK-OUT ]</span></div>
   </div>
 </header>
 
@@ -179,8 +183,10 @@
   <!-- Ícone WhatsApp: Bootstrap Icons (MIT), licença em vendor/bootstrap-icons.LICENSE. -->
   <form id="formOS" novalidate tabindex="-1">
     <div id="avisoPrivacidadeCliente">
+    <details class="flow-privacy"><summary>Privacidade e armazenamento dos dados</summary>
     <p class="field-note">Campos marcados com * são obrigatórios. Seus dados ficam salvos apenas neste dispositivo até o envio seguro da solicitação para o WhatsApp oficial da F5TEC. Evite dispositivos compartilhados. <a href="./politica-privacidade.html">Leia a política de privacidade</a>.</p>
     <p class="field-note">O histórico do atendimento permanece neste navegador após o envio, até sua exclusão. O envio só ocorre ao abrir e confirmar a mensagem no WhatsApp.</p>
+    </details>
     </div>
     <div id="validationSummary" class="validation-summary hidden" role="alert">
       <span id="validationMessage"></span>
@@ -198,7 +204,7 @@
 
     <!-- ABA 1: CLIENTE -->
     <div id="painelCliente" role="tabpanel" aria-labelledby="btnModoCliente" tabindex="0">
-    <button type="button" id="btnNovoAtendimento" class="btn-novo">🔄 Novo Atendimento</button>
+    <button type="button" id="btnNovoAtendimento" class="btn-novo">＋ Novo Atendimento</button>
     <section class="card" id="blocoDadosOS">
       <h2>1. Triagem e Check-in</h2>
       <div class="field">
@@ -831,7 +837,8 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=62" defer></script>
+<script src="./script.js?v=64" defer></script>
+<script src="./fluxo-guiado.js?v=1" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
