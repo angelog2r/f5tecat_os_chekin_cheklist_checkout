@@ -121,3 +121,19 @@ test('recuperação legada não inventa resultado sem evidência válida nem sob
  assert.equal(doc.querySelector('input[name="hw_3"]:checked'),null);
  assert.equal(w.eval("radioValor('hw_4')"),'OK');
 });
+
+test('primeiro envio principal é estimativa pendente; seguinte confirma escolhas e valores finais',async t=>{
+ const {w,doc}=preparar(t);defeitoComValores(w,doc);
+ assert.equal(doc.getElementById('statusReparo').value,'Pendente');
+ let estimativa;w.enviarMensagemComFotos=async(n,txt)=>{estimativa=txt;return true};
+ await w.enviarWhatsApp();
+ assert.match(estimativa,/PRÉ-ORÇAMENTO/);assert.doesNotMatch(estimativa,/CONFIRMAÇÃO DAS ESCOLHAS/);
+ assert.equal(w.eval('preOrcamentoEnviado'),true);assert.equal(w.eval('financeiroAprovado'),false);
+ const numero=w.eval('osSessaoNumero');assert.equal(w.eval('getHistorico()')[0].diagnostico.statusReparo,'Pendente');
+ doc.getElementById('formaPagamento').value='PIX';let final;
+ w.abrirWhatsApp=url=>{final=new URL(url).searchParams.get('text');return true};
+ await w.enviarWhatsApp();
+ assert.match(final,/CONFIRMAÇÃO DAS ESCOLHAS/);assert.match(final,/REGISTRO DAS ESCOLHAS DO CLIENTE/);
+ assert.equal(w.eval('getHistorico()').length,1);assert.equal(w.eval('osSessaoNumero'),numero);
+ assert.equal(w.eval('financeiroAprovado'),false);
+});

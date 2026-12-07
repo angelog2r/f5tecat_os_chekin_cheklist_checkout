@@ -127,9 +127,10 @@ test('falha ao abrir orçamento final preserva status anterior e não libera che
   doc.getElementById('aparelhoRecebido').checked = true;
   doc.getElementById('telefone').value = '(51) 99999-0000'; doc.getElementById('formaPagamento').value = 'PIX';
   doc.getElementById('statusReparo').value='Pendente';
-  w.alternarModo('os', true); w.abrirWhatsApp = () => false;
+  w.eval('preOrcamentoEnviado=true');
+  w.alternarModo('os', true); const statusAnterior=w.eval('statusOSAtual'); w.abrirWhatsApp = () => false;
   assert.equal(await w.processarOrcamentoCliente(), false);
-  assert.equal(w.getHistorico()[0].status, 'Pré-Check-in Recebido');
+  assert.equal(w.getHistorico()[0].status, statusAnterior);
   assert.equal(w.eval('financeiroAprovado'), false); assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 

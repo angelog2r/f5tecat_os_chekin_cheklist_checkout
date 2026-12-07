@@ -284,3 +284,8 @@ body[data-guided] #btnNovoAtendimento { width: auto; margin: 0 0 14px auto; min-
 .technical-access > summary:focus-visible { outline: 2px solid #89f6bd; outline-offset: 3px; border-radius: 4px; }
 .technical-access .mode-switch, body[data-guided] .technical-access .mode-switch { padding: 12px; border: 1px solid #2f4840; background: transparent; margin: 0; }
 @media print { .technical-access { display: none; } }
+
+body[data-guided] #avisoEnviarLaudoSaida { width: 100%; }
+body[data-guided] #btnEnviarLaudoSaida, body[data-guided] #btnEnviarConfirmacaoAgendamento { width: 100%; margin-top: 12px; justify-content: center; }
+body[data-guided] #areaChecklistTecnico, body[data-guided] #areaChecklistSaida { margin-top: 20px; }
+body[data-guided] #fotosEntrada, body[data-guided] #fotosSaida { margin-top: 20px; }
