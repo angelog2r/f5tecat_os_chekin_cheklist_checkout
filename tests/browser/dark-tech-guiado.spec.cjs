@@ -202,7 +202,7 @@ test('Blocos: check-in, checklist completo, pré-orçamento e observações sem 
 });
 
 test('Blocos: saída, calendário/respostas e confirmações Sim/Não',async({page})=>{
- await abrir(page);await page.evaluate(()=>{financeiroAprovado=true;alternarModo('checkout',true)});
+ await abrir(page);await page.evaluate(()=>{document.getElementById('telefone').value='(51) 99999-0000';financeiroAprovado=true;alternarModo('checkout',true)});
  await revelar(page,'fotoSaida1');
  await expect(page.locator('#fotoSaida2')).toBeVisible();await expect(page.locator('#fotoSaida7')).toBeVisible();
  await expect(page.locator('input[name="out_24"][value="OK"]')).toBeVisible();
