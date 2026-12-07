@@ -148,3 +148,7 @@ Removidos da árvore ativa:
 Mantidos todos os testes de regressão, a imagem sintética de teste, a allowlist pública, os dois workflows necessários (qualidade e publicação), bibliotecas/licenças, lockfile e benchmark reproduzível. **Nenhum arquivo da aplicação publicada ou dado de cliente foi removido.**
 
 Validação da limpeza: **298 testes Node e 19 testes Chromium aprovados**, build e atualização reproduzível de `vendor/` sem diferenças, auditoria npm sem vulnerabilidades e links Markdown locais válidos. Os **17 arquivos públicos foram comparados por SHA-256 antes/depois e com o build: conteúdo idêntico**. A árvore versionada passou de **79 para 68 arquivos**; aproximadamente **116 MiB** de caches/build locais foram descartados. Essa redução é de manutenção/disco, não um ganho de download do site, pois os itens removidos já não eram publicados.
+
+## Experimento visual Dark Tech (separado da original)
+
+A cópia em [`dark-tech/`](dark-tech/README.md) preserva o sistema original na raiz e usa namespaces próprios para histórico, rascunhos, contador e fotos locais. Execute `npm run preview:dark-tech` para comparar o tema futurista com a original. Não há migração automática nem substituição do visual principal. Na cópia, envios e uploads continuam reais; avalie com dados de teste. Veja os limites de isolamento e manutenção no README da experiência.

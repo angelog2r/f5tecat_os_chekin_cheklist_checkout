@@ -1,0 +1,2 @@
+# Preserve snapshots of third-party files byte-for-byte, including license formatting.
+dark-tech/vendor/* -whitespace

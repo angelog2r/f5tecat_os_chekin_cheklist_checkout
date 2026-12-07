@@ -16,6 +16,11 @@ const server = http.createServer(async (req, res) => {
   let file;
   try { file = decodeURIComponent(new URL(req.url, 'http://dev.invalid').pathname).slice(1) || 'index.html'; }
   catch { res.writeHead(400); return res.end(); }
+  if (file === 'dark-tech') {
+    const query = new URL(req.url, 'http://dev.invalid').search;
+    res.writeHead(308, { Location: './dark-tech/' + query }); return res.end();
+  }
+  if (file === 'dark-tech/') file = 'dark-tech/index.html';
   if (!publicFiles.has(file)) { res.writeHead(404); return res.end('Não encontrado'); }
   try {
     const data = await fs.readFile(path.join(root, file));
