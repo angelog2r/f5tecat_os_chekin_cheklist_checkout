@@ -25,7 +25,7 @@ test('aba 3 é selecionável antes de preencher preços/enviar diagnóstico, man
 test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, enviar mensagens ou aprovar serviço', async t => {
   const { w, doc } = abrir(t); const rolagens = [];
   doc.getElementById('aparelhoRecebido').checked=true;
-  w.HTMLElement.prototype.scrollIntoView = function (options) { rolagens.push({ id: this.id, options }); };
+  w.scrollTo = options => rolagens.push(options);
   w.alternarModo('tecnico', true); itemSemPreco(w);
   w.reservarJanelaWhatsApp = () => { throw Error('Não deve abrir WhatsApp'); };
   w.enviarMensagemComFotos = async () => { throw Error('Não deve fazer upload'); };
@@ -36,7 +36,7 @@ test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, en
   await w.enviarWhatsApp();
   assert.equal(w.eval('modoAtual'), 'os');
   assert.equal(doc.activeElement.id, 'blocoOS');
-  assert.equal(rolagens.at(-1).id, 'blocoOS'); assert.equal(rolagens.at(-1).options.block, 'start');
+  assert.equal(rolagens.at(-1).top, 0); assert.equal(rolagens.at(-1).left, 0); assert.equal(rolagens.at(-1).behavior, 'instant');
   assert.equal(w.eval('financeiroAprovado'), false);
   assert.equal(w.eval('preOrcamentoEnviado'), false);
   assert.equal(w.eval('getHistorico().length'), 0);
@@ -111,4 +111,17 @@ test('avisos extras de links públicos foram retirados da tela, sem modificar a 
     assert.doesNotMatch(doc.getElementById('formOS').textContent, /links públicos|Qualquer pessoa com o link/);
   }
   assert.equal(typeof w.uploadFotoPublica, 'function');
+});
+
+
+test('todas as abas retornam ao topo sem depender do guia; acesso negado não navega', t => {
+ const {w,doc}=abrir(t);const rolagens=[];w.scrollTo=options=>rolagens.push(options);
+ w.alternarModo('tecnico');assert.equal(doc.getElementById('dialogAcessoProtegido').open,true);
+ assert.equal(rolagens.length,0);assert.equal(w.eval('modoAtual'),'cliente');
+ doc.getElementById('dialogAcessoProtegido').close();
+ for(const modo of ['tecnico','os','checkout','historico','cliente']){
+  w.alternarModo(modo,true);assert.equal(w.eval('modoAtual'),modo);
+  assert.equal(rolagens.at(-1).top,0);assert.equal(rolagens.at(-1).left,0);assert.equal(rolagens.at(-1).behavior,'instant');
+ }
+ assert.equal(rolagens.length,5);
 });

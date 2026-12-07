@@ -6,7 +6,7 @@
   const panelIds = { cliente: 'painelCliente', tecnico: 'blocoTecnico', os: 'blocoOS', checkout: 'blocoCheckout' };
   const names = { cliente: 'Triagem e check-in', tecnico: 'Vistoria e diagnóstico', os: 'Orçamento e aprovação', checkout: 'Execução e check-out' };
   const states = new Map();
-  let scheduled = false, lastMode = null;
+  let scheduled = false, lastMode = null, lastUnit = null;
   const $ = id => document.getElementById(id);
   const mode = () => typeof modoAtual === 'string' ? modoAtual : 'cliente';
   const isBusy = () => typeof enviando !== 'undefined' && enviando;
@@ -60,9 +60,14 @@
   const groups = new WeakMap();
   const field = id => $(id)?.closest('.field');
   const definitions = [
-    { title: 'Check-in de bancada · fotos e checklist', nodes: () => [$('confirmacaoRecebimentoBancada'), $('tituloAparelhoCliente'), $('fotosEntrada'), $('areaChecklistTecnico')] },
+    { title: 'Comodato · disponibilidade e identificação', nodes: () => [document.querySelector('input[name="disponibilidadeComodato"]')?.closest('fieldset'), field('comodatoMarca'), field('comodatoModelo'), field('comodatoCor'), field('comodatoObservacao')] },
+    { title: 'Comodato · fotos, envio e resposta', nodes: () => [$('comodatoFotoFrente')?.closest('fieldset'), $('areaBotaoPropostaAgendamento')] },
+    { title: 'Recebimento do aparelho na bancada', nodes: () => [$('confirmacaoRecebimentoBancada'), $('tituloAparelhoCliente')] },
+    { title: 'Fotos de entrada', nodes: () => [$('fotosEntrada')] },
+    { title: 'Checklist de entrada', nodes: () => [$('areaChecklistTecnico')] },
     { title: 'Pré-orçamento e observações', nodes: () => [$('areaPreOrcamento'), field('preOrcamentoObs')] },
-    { title: 'Fotos e checklist de saída', nodes: () => [$('fotosSaida'), $('areaChecklistSaida')] },
+    { title: 'Fotos de saída', nodes: () => [$('fotosSaida')] },
+    { title: 'Checklist de saída', nodes: () => [$('areaChecklistSaida')] },
     { title: 'Agendamento da entrega · proposta e resposta', nodes: () => [field('dataHoraAgendamento'), field('origemAgendamentoEntrega'), field('respostaAgendamentoEntrega'), $('btnEnviarConfirmacaoAgendamento')] },
     { title: 'Ocorrência e resolução do comodato', nodes: () => [field('resolucaoAvaria'), field('motivoResolucaoAvaria')] },
     { title: 'Recolhimento do comodato e observação', nodes: () => [field('confirmacaoComodatoRecolhido'), field('comodatoObsDevolucao')] },
@@ -148,7 +153,7 @@
     if (!panel || key === 'os') {
       header.hidden = true; nav.hidden = true; document.body.removeAttribute('data-guided');
       form.querySelectorAll('[data-flow-action-off]').forEach(el => el.removeAttribute('data-flow-action-off'));
-      lastMode = key; return;
+      lastMode = key; lastUnit = null; return;
     }
     header.hidden = false; nav.hidden = false; document.body.dataset.guided = '';
     const state = stateFor(key), list = questions(panel);
@@ -184,11 +189,14 @@
     $('flowHint').textContent = state.ready ? 'Continue no botão do atendimento.' : optional ? 'Opcional · preencha se precisar.' : 'Suas respostas são mantidas ao voltar.';
     for (const el of form.querySelectorAll('.btn-submit, #areaEnviarTermosCompletos')) el.toggleAttribute('data-flow-action-off', !state.ready);
     $('flowFeedback').textContent = '';
-    if (focus || lastMode !== key) {
+    if (focus || lastMode !== key || lastUnit !== active) {
       // Foco no título não abre teclado virtual sem intenção do operador.
-      if (!document.querySelector('dialog[open]')) $('flowTitle').focus({ preventScroll: true });
+      if (!document.querySelector('dialog[open]')) {
+        $('flowTitle').focus({ preventScroll: true });
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
     }
-    lastMode = key;
+    lastMode = key; lastUnit = active;
   }
   function schedule() {
     if (!scheduled) { scheduled = true; queueMicrotask(() => render()); }
@@ -228,14 +236,13 @@
       } else if (state.index < list.length - 1) { state.current = list[state.index + 1]; state.index++; }
     } else { state.current = list[Math.max(0, state.index - 1)]; state.detour = null; }
     render(true);
-    header.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
   function revelar(el) {
     if (el?.id) el = form.querySelector(`[data-confirmacao="${el.id}"] input`) || el;
     const panel = $(panelIds[mode()]); if (!panel || !el || !panel.contains(el)) return false;
     const unit = questions(panel).find(item => members(item).some(node => node === el || node.contains(el)));
     if (!unit) return false;
-    const state = stateFor(mode()); state.current = unit; state.detour = null; render(); return true;
+    const state = stateFor(mode()); state.current = unit; state.detour = null; render(true); return true;
   }
   $('flowBack').addEventListener('click', () => move(-1));
   $('flowNext').addEventListener('click', () => move(1));
