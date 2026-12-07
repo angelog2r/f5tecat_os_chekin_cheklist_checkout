@@ -20,7 +20,7 @@
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
   <link rel="stylesheet" href="./boot.css?v=7">
-  <link rel="stylesheet" href="./dark-tech.css?v=2">
+  <link rel="stylesheet" href="./dark-tech.css?v=3">
 </head>
 <body>
 
@@ -73,12 +73,23 @@
 
 <main class="container" id="main">
   <aside class="tech-isolation"><span class="tech-isolation-icon" aria-hidden="true">◇</span><p><strong>Um novo visual. Um espaço separado.</strong> Histórico, rascunhos e fotos locais desta versão não se misturam com os da original. Use dados de teste: envios e uploads continuam reais.</p></aside>
-  <nav class="mode-switch" role="tablist" aria-label="Etapas do Atendimento">
+  <nav class="mode-switch" aria-label="Etapas do Atendimento">
+    <label for="menuEtapas">Em qual etapa vamos trabalhar?</label>
+    <select id="menuEtapas" aria-describedby="ajudaMenuEtapas">
+      <option value="cliente">1. Triagem e Check-in</option>
+      <option value="tecnico">2. Vistoria e Diagnóstico</option>
+      <option value="os">3. Orçamento e Aprovação</option>
+      <option value="checkout" disabled>4. Execução e Check-out</option>
+      <option value="historico">5. Histórico e Encerramento</option>
+    </select>
+    <small id="ajudaMenuEtapas" class="field-note">Escolha a etapa que deseja abrir. Suas respostas continuam aqui ao mudar de etapa.</small>
+    <div role="tablist" aria-label="Etapas do Atendimento" hidden>
     <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
     <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
     <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
     <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
     <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
+    </div>
   </nav>
 
   <!-- MODAIS -->
@@ -198,7 +209,6 @@
       <span id="validationMessage"></span>
       <button type="button" id="irParaPendencia">Ir para o campo</button>
     </div>
-    <div id="avisoRascunho" class="field-note text-success hidden" role="status" aria-live="polite"></div>
     <aside id="outrosRascunhos" class="card hidden" aria-label="Recuperar outro rascunho local">
       <p>Existem outras cópias locais de rascunhos. Recuperar mantém uma cópia do atendimento atual.</p>
       <label for="rascunhoParaRecuperar">Rascunho local</label>
@@ -397,7 +407,8 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div id="areaComodato" class="comodato-area hidden">
           <h3>Aparelho Reserva (Comodato)</h3>
           <fieldset class="field">
-            <legend>Há disponibilidade? *</legend>
+            <legend>A assistência tem um aparelho reserva disponível para emprestar a este cliente? *</legend>
+            <p class="field-note">O cliente pediu um celular emprestado durante o reparo. Marque Sim se a assistência puder disponibilizar um; caso contrário, o atendimento pode seguir sem comodato.</p>
             <div class="radio-group">
               <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim"> Sim</label>
               <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não"> Não</label>
@@ -490,6 +501,7 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 3: ORÇAMENTO -->
     <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS" tabindex="0">
       <h2>3. Orçamento e Condições Financeiras</h2>
+      <p class="field-note">Vamos montar a proposta juntos. Todos os campos desta etapa estão nesta página: confira os itens, ajuste os valores e escolha a forma de pagamento. Só confirme a aprovação quando o cliente concordar; se ele recusar, você pode voltar aos itens e negociar uma nova proposta.</p>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
         <span id="statusOSOrcamento" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
@@ -505,7 +517,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="avisoReprovadoModo" class="aviso-info hidden">
-        <strong>Pré-orçamento não aprovado integralmente:</strong> ajuste na aba 3 os itens escolhidos pelo cliente e a forma de pagamento antes de enviar o orçamento final.
+        <strong>Vamos ajustar o pré-orçamento.</strong> Revise os itens e valores com o cliente. Depois, selecione Pendente para reenviar a proposta, ou Cancelado se ele preferir a devolução sem reparo.
       </div>
 
       <div class="registro-grid">
@@ -823,6 +835,9 @@ Termos completos: *Lidos e aceitos digitalmente*
     </div>
   </form>
 
+  <section class="draft-status" aria-label="Salvamento neste navegador">
+    <div id="avisoRascunho" class="field-note text-success hidden" role="status" aria-live="polite"></div>
+  </section>
 </main>
 
 <footer class="site-footer" role="contentinfo">
@@ -843,8 +858,8 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=63" defer></script>
-<script src="./fluxo-guiado.js?v=1" defer></script>
+<script src="./script.js?v=65" defer></script>
+<script src="./fluxo-guiado.js?v=2" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

@@ -18,20 +18,21 @@ test('inicializa sem erros, IDs duplicados, referências ARIA quebradas ou event
   assert.equal(doc.querySelectorAll('[role=tab][tabindex="0"]').length, 1);
 });
 
-test('abas usam ativação manual e fechamento do diálogo restaura estado sem desbloquear', t => {
+test('menu suspenso mantém proteção, seleção e foco ao cancelar acesso', t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
-  const cadastro = doc.getElementById('btnModoCliente'); cadastro.focus();
-  cadastro.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-  assert.equal(doc.activeElement.id, 'btnModoTecnico');
-  assert.equal(doc.querySelector('[aria-selected=true]').id, cadastro.id);
-  assert.equal(doc.getElementById('dialogAcessoProtegido').open, false);
-  doc.activeElement.click();
+  const menu = doc.getElementById('menuEtapas'); menu.focus();
+  assert.equal(menu.options.length, 5);
+  assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
+  menu.value = 'tecnico'; menu.dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.equal(doc.getElementById('dialogAcessoProtegido').open, true);
+  assert.equal(menu.value, 'cliente');
   doc.getElementById('senhaAbas').value = 'teste';
   doc.getElementById('dialogAcessoProtegido').close();
   assert.equal(doc.getElementById('senhaAbas').value, '');
-  assert.equal(doc.activeElement.id, 'btnModoTecnico');
-  assert.equal(doc.querySelector('[aria-selected=true]').id, cadastro.id);
+  assert.equal(doc.activeElement.id, 'menuEtapas');
+  assert.equal(menu.value, 'cliente');
+  w.alternarModo('os', true); assert.equal(menu.value, 'os');
+  assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
 });
 
 test('adicionar item executa uma única vez por clique', t => {

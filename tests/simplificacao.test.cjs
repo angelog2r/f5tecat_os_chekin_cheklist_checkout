@@ -252,3 +252,26 @@ test('ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstic
   await w.reenviarPreOrcamento(); assert.equal(envios, 2);
   assert.equal(w.getHistorico()[0].preOrcamento.enviado, true);
 });
+
+
+test('pré-orçamento recusado retorna à edição sem exigir pagamento nem enviar mensagem', async t => {
+  const {w,doc} = prepararOrcamento(t); const antes = w.eval('JSON.stringify(registrosOS)');
+  let envios=0; w.abrirWhatsApp=()=>{envios++;return true};
+  doc.getElementById('formaPagamento').value='';
+  doc.getElementById('statusReparo').value='Reprovado';
+  doc.getElementById('statusReparo').dispatchEvent(new w.Event('change',{bubbles:true}));
+  await Promise.resolve();
+  assert.equal(w.eval('modoAtual'),'os'); assert.equal(w.eval('financeiroAprovado'),false);
+  assert.equal(doc.getElementById('btnModoCheckout').disabled,true);
+  assert.ok(doc.activeElement.matches('#descricaoRegistro, .registro-valor-input'));
+  assert.equal(w.atualizarEstadoEnvio(),true);
+  assert.match(doc.getElementById('textoBotaoEnvio').textContent,/Voltar para editar/);
+  await w.enviarWhatsApp();
+  assert.equal(envios,0); assert.equal(w.eval('JSON.stringify(registrosOS)'),antes);
+  assert.equal(w.eval('modoAtual'),'os');
+  doc.getElementById('statusReparo').value='Pendente';
+  doc.getElementById('formaPagamento').value='PIX';
+  assert.equal(w.atualizarEstadoEnvio(),true);
+  await w.enviarWhatsApp(); assert.equal(envios,1);
+  assert.equal(doc.getElementById('btnModoCheckout').disabled,true);
+});
