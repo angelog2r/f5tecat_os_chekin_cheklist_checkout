@@ -24,12 +24,18 @@
       let resultado;
       tx.oncomplete = () => resolve(resultado);
       tx.onerror = tx.onabort = () => reject(tx.error || new Error("Não foi possível gravar as fotos localmente."));
-      executar(store, valor => { resultado = valor; });
+      try { executar(store, valor => { resultado = valor; }); }
+      catch (erro) { tx.abort(); reject(erro); }
     });
   }
   root.F5TECFotosRascunho = Object.freeze({
-    salvar(chave, id, arquivo) {
-      return transacao("readwrite", store => arquivo ? store.put({ chave, id, arquivo }) : store.delete([chave, id]));
+    salvar(chave, id, arquivo, aindaValido = () => true) {
+      return transacao("readwrite", store => {
+        // Abertura do banco é assíncrona. Revalida a geração dentro da transação,
+        // impedindo gravações atrasadas após limpar dados ou trocar atendimento.
+        if (!aindaValido()) throw new Error('O rascunho mudou durante a gravação da foto.');
+        if (arquivo) store.put({ chave, id, arquivo }); else store.delete([chave, id]);
+      });
     },
     ler(chave) {
       return transacao("readonly", (store, resultado) => {

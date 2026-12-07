@@ -216,15 +216,110 @@
   // ================= NÚMERO DE OS =================
   // Gera o próximo número no formato AAAA-NNNN, reiniciando a contagem por ano.
   // `historico` pode vir de `localStorage` — por isso o `Array.isArray` defensivo.
-  function proximoNumeroOS(historico, ano) {
+  function proximoNumeroOS(historico, ano, ultimoReservado = 0) {
     const anoRef = ano || new Date().getFullYear();
     const lista = Array.isArray(historico) ? historico : [];
     const numeros = lista
       .map(os => String((os && os.numero) || ""))
       .filter(n => new RegExp("^" + anoRef + "-\\d{4,}$").test(n))
       .map(n => parseInt(n.split("-")[1], 10) || 0);
-    const proximo = numeros.reduce((max, n) => (n > max ? n : max), 0) + 1;
+    if (!Number.isSafeInteger(ultimoReservado) || ultimoReservado < 0 || ultimoReservado >= 9999999999) throw new Error('Sequência de OS inválida ou esgotada.');
+    const proximo = numeros.reduce((max, n) => (n > max ? n : max), ultimoReservado) + 1;
+    if (proximo > 9999999999) throw new Error('Sequência de OS esgotada.');
     return `${anoRef}-${String(proximo).padStart(4, "0")}`;
+  }
+
+  // Decodificador compatível com o formato URI do LZString 1.5, com orçamento
+  // DURANTE a expansão (não depois de alocar o resultado). A biblioteca e sua
+  // licença MIT permanecem em vendor/; compressão e links antigos não mudam.
+  function descomprimirLZLimitado(entrada, limite = 64000) {
+    if (typeof entrada !== 'string' || entrada.length > 24000 || !Number.isInteger(limite) || limite < 1 || limite > 64000) throw new Error('Link inválido.');
+    entrada = entrada.replace(/ /g, '+'); // compatibilidade com query/hash legados
+    const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$';
+    let indice = 0, posicao = 0, valor = 0;
+    function bits(n) {
+      let resultado = 0;
+      for (let i = 0; i < n; i++) {
+        if (!posicao) {
+          if (indice >= entrada.length) throw new Error('Link compactado incompleto.');
+          valor = alfabeto.indexOf(entrada[indice++]);
+          if (valor < 0) throw new Error('Link compactado inválido.');
+          posicao = 32;
+        }
+        if (valor & posicao) resultado += 2 ** i;
+        posicao >>= 1;
+      }
+      return resultado;
+    }
+    const primeiro = bits(2);
+    if (primeiro === 2) return '';
+    if (primeiro > 1) throw new Error('Link compactado inválido.');
+    let w = String.fromCharCode(bits(primeiro === 0 ? 8 : 16));
+    const dicionario = [0, 1, 2, w], partes = [w];
+    let tamanho = w.length, quantidade = 4, ampliar = 4, largura = 3;
+    for (;;) {
+      let codigo = bits(largura);
+      if (codigo === 2) return partes.join('');
+      if (codigo === 0 || codigo === 1) {
+        dicionario[quantidade++] = String.fromCharCode(bits(codigo === 0 ? 8 : 16));
+        codigo = quantidade - 1; ampliar--;
+      }
+      if (!ampliar) { ampliar = 2 ** largura; largura++; }
+      const trecho = typeof dicionario[codigo] === 'string' ? dicionario[codigo] : codigo === quantidade ? w + w[0] : null;
+      if (trecho === null) throw new Error('Link compactado inválido.');
+      if (trecho.length > limite - tamanho) throw new Error('O conteúdo do link excede o limite de 64000 caracteres.');
+      tamanho += trecho.length; partes.push(trecho);
+      dicionario[quantidade++] = w + trecho[0]; ampliar--; w = trecho;
+      if (!ampliar) { ampliar = 2 ** largura; largura++; }
+    }
+  }
+
+  const LIMITE_FOTO_BYTES = 20 * 1024 * 1024, LIMITE_FOTO_PIXELS = 32000000;
+  function validarTamanhoFoto(arquivo) {
+    if (!arquivo || !Number.isSafeInteger(arquivo.size) || arquivo.size <= 0 || arquivo.size > LIMITE_FOTO_BYTES) throw new Error('Selecione uma foto de até 20 MiB.');
+    if (arquivo.type && !['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type.toLowerCase())) throw new Error('Use foto JPEG, PNG ou WebP. Exporte HEIC/HEIF para JPEG antes de selecionar.');
+  }
+  // Lê somente o cabeçalho, antes de entregar a imagem ao decodificador do
+  // navegador. Cabeçalhos enormes/truncados e formatos não suportados falham fechados.
+  function validarCabecalhoFoto(bytes) {
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const tem = (i, n) => i >= 0 && i + n <= bytes.length;
+    const texto = (i, n) => String.fromCharCode(...bytes.subarray(i, i + n));
+    let largura = 0, altura = 0;
+    if (tem(0, 24) && texto(0, 8) === '\x89PNG\r\n\x1a\n' && texto(12, 4) === 'IHDR' && v.getUint32(8) === 13) {
+      largura = v.getUint32(16); altura = v.getUint32(20);
+    } else if (tem(0, 12) && texto(0, 4) === 'RIFF' && texto(8, 4) === 'WEBP') {
+      const tipo = texto(12, 4);
+      if (tipo === 'VP8X' && tem(20, 10)) {
+        // Animação pode ter muitos frames apesar de um canvas pequeno.
+        if (bytes[20] & 2) throw new Error('Use uma foto estática, sem animação.');
+        largura = 1 + bytes[24] + bytes[25] * 256 + bytes[26] * 65536;
+        altura = 1 + bytes[27] + bytes[28] * 256 + bytes[29] * 65536;
+      } else if (tipo === 'VP8L' && tem(20, 5) && bytes[20] === 0x2f) {
+        largura = 1 + ((bytes[21] | bytes[22] << 8) & 0x3fff);
+        altura = 1 + ((bytes[22] >> 6 | bytes[23] << 2 | bytes[24] << 10) & 0x3fff);
+      } else if (tipo === 'VP8 ' && tem(23, 7) && texto(23, 3) === '\x9d\x01\x2a') {
+        largura = v.getUint16(26, true) & 0x3fff; altura = v.getUint16(28, true) & 0x3fff;
+      }
+    } else if (tem(0, 2) && bytes[0] === 0xff && bytes[1] === 0xd8) {
+      let i = 2;
+      while (tem(i, 4)) {
+        if (bytes[i++] !== 0xff) break;
+        while (tem(i, 1) && bytes[i] === 0xff) i++;
+        if (!tem(i, 3)) break;
+        const marcador = bytes[i++];
+        if (marcador === 0xda || marcador === 0xd9) break;
+        const n = v.getUint16(i);
+        if (n < 2 || !tem(i, n)) break;
+        if ([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marcador) && n >= 7) {
+          altura = v.getUint16(i + 3); largura = v.getUint16(i + 5); break;
+        }
+        i += n;
+      }
+    }
+    if (!largura || !altura) throw new Error('Cabeçalho de foto inválido ou não suportado. Use JPEG, PNG ou WebP.');
+    if (largura > 16384 || altura > 16384 || largura * altura > LIMITE_FOTO_PIXELS) throw new Error('A foto excede o limite de 32 megapixels. Reduza a resolução antes de selecionar.');
+    return { largura, altura };
   }
 
   const LIMITE_BACKUP_BYTES = 50 * 1024 * 1024;
@@ -351,7 +446,8 @@
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
     normalizarWhatsapp, whatsappValido, horarioComercialValido,
     normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS,
-    sanitizarDados, validarHistorico, validarRecebimentos, LIMITE_BACKUP_BYTES
+    sanitizarDados, validarHistorico, validarRecebimentos, LIMITE_BACKUP_BYTES,
+    descomprimirLZLimitado, validarTamanhoFoto, validarCabecalhoFoto, LIMITE_FOTO_BYTES, LIMITE_FOTO_PIXELS
   };
 });
 /* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */

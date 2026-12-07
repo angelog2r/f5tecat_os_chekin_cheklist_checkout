@@ -15,8 +15,8 @@
   <script src="./vendor/lz-string.min.js" defer></script>
 
   <script src="./config.js?v=41" defer></script>
-  <script src="./utils.js?v=20" defer></script>
-  <script src="./rascunho-fotos.js?v=1" defer></script>
+  <script src="./utils.js?v=21" defer></script>
+  <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
   <link rel="stylesheet" href="./boot.css?v=7">
 </head>
@@ -146,12 +146,13 @@
         <h4>Pagamento</h4>
         <div class="field">
           <label for="editFormaPagamento">Forma de Pagamento</label>
-          <select id="editFormaPagamento">
+          <select id="editFormaPagamento" disabled aria-describedby="ajudaPagamentoPDF">
             <option value="">Não informada</option>
             <option value="Dinheiro">Dinheiro</option>
             <option value="PIX">PIX</option>
             <option value="Cartão de Crédito">Cartão de Crédito</option>
           </select>
+          <p id="ajudaPagamentoPDF" class="field-note">Somente consulta. Para mudar a forma de pagamento, revise e aprove novamente os valores na aba 3.</p>
         </div>
         <h4>Opções de Conteúdo do PDF</h4>
         <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirCheckin" checked><span>Incluir Checklist de Entrada (Cliente)</span></label>
@@ -186,6 +187,12 @@
       <button type="button" id="irParaPendencia">Ir para o campo</button>
     </div>
     <div id="avisoRascunho" class="field-note text-success hidden" role="status" aria-live="polite"></div>
+    <aside id="outrosRascunhos" class="card hidden" aria-label="Recuperar outro rascunho local">
+      <p>Existem outras cópias locais de rascunhos. Recuperar mantém uma cópia do atendimento atual.</p>
+      <label for="rascunhoParaRecuperar">Rascunho local</label>
+      <select id="rascunhoParaRecuperar"></select>
+      <button type="button" id="btnRecuperarRascunho" class="btn-secondary">Recuperar rascunho selecionado</button>
+    </aside>
     <div id="avisoFotosRascunho" class="field-note hidden" role="status" aria-live="polite"></div>
     <div id="avisoConflitoHistorico" class="aviso-danger hidden" role="alert"></div>
 
@@ -824,7 +831,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=61" defer></script>
+<script src="./script.js?v=62" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
