@@ -12,7 +12,8 @@
     "vendor": "node scripts/vendor.cjs",
     "check": "node --check rascunho-fotos.js && node --check boot.js && node --check script.js && node --check utils.js && node --check config.js && npm test",
     "build": "node scripts/build.cjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "preview:dark-tech": "node scripts/preview-dark-tech.cjs"
   },
   "dependencies": {
     "jspdf": "4.2.1",
