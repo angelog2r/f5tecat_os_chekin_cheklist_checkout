@@ -189,3 +189,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Fotos das mensagens anteriores e finais usam a mesma função de formatação, com URLs HTTPS isoladas no fim. O resumo final não repete todas as linhas de testes OK dos laudos anteriores; detalhes permanecem nos registros/PDFs. Testes validam payloads e abertura do WhatsApp com mocks, não envio real nem renderização no aplicativo destinatário.
 - Resumo final preparado bloqueia outro disparo, inclusive ao reabrir/restaurar. O sistema não consegue confirmar que o usuário efetivamente enviou a mensagem dentro do WhatsApp.
 - Link técnico com a mesma referência de aceite retoma a OS local após acesso protegido. Não identifica por nome/telefone e não mescla registros. Referências ambíguas exigem abertura pelo histórico; OS ausente não é recriada silenciosamente. Outros navegadores continuam tendo históricos locais independentes, sem sincronização por servidor.
+
+
+### Confirmações por botões e retomada do aceite — 1.4.5
+
+- Recebimento físico, recolhimento do comodato, teste final e aceite da entrega agora usam radios Sim/Não no estilo do checklist. Campos legados ficam ocultos e sincronizados para preservar histórico, rascunhos e regras existentes. Sem resposta não significa aceite; alterações na modalidade, data ou proponente revogam a confirmação anterior.
+- A ação “Registre o aceite da entrega / retirada” fica habilitada como navegação e revela/foca os botões da resposta, mesmo quando o operador está no fim das fotos. Aceite pendente/recusado não envia o resumo. Após aceitar e concluir as conferências, o resumo usa a mesma OS e o bloqueio contra duplicação permanece.
+- O aviso da bancada diferencia agendamento pendente de aparelho ainda não recebido. Nenhuma confirmação automática e nenhum apagamento/mesclagem de OS.
+- Regressão guiada cobre fotos → ação de aceite → Não → Sim → conferência final → resumo único com compartilhamento simulado; não confirma envio efetivo no aplicativo WhatsApp.
