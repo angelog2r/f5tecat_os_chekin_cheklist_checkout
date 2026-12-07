@@ -48,3 +48,21 @@ npm run build
 A allowlist inclui explicitamente os arquivos públicos da cópia; este README, testes e arquivos internos continuam fora da publicação. O build não substitui arquivos raiz pelos da experiência.
 
 Validação desta implementação: **331/331 testes Node** e **31/31 testes Chromium** aprovados, incluindo as regressões da versão original. Build aprovado; comparação confirmou que HTML/CSS/JS/configuração, política, logo e bibliotecas da raiz não foram alterados. A prévia não implica publicação nem merge.
+
+## Dark Tech / 02 — fluxo guiado
+
+A cópia agora abre **uma pergunta por vez** no cadastro, na vistoria, no orçamento e no checkout. `fluxo-guiado.js` é uma camada de apresentação local; não substitui as regras de negócio de `script.js`.
+
+- Voltar/Continuar e Enter em campos simples; textarea mantém Enter para nova linha. Não há avanço automático ao escolher uma resposta, evitando toques acidentais e mantendo a revisão da escolha.
+- A lista de perguntas se adapta às condições reais (Tele-Busca, comodato, cartão/troco, recebimento físico e entrega). Rótulos de fotos indicam a etapa. Calendário e padrão de desbloqueio continuam como widgets próprios.
+- Resumos, itens editáveis, ferramentas e envios são tarefas/telas de conferência, não fragmentados em campos que perderiam seu contexto. O histórico permanece como lista pesquisável, não como questionário.
+- Neon em foco/seleção: verde para respostas positivas, vermelho para negativas e âmbar para indefinidas. Cor não é o único indicador: resposta, seleção nativa e borda continuam presentes. Sem efeitos piscantes ou animação obrigatória; respeita movimento reduzido e cores forçadas.
+- Ao final, revisão por rótulos com atalhos de edição. Não duplica senha, fotos ou valores pessoais em resumos. Envios/aprovações continuam **explícitos**, nos botões originais; navegar não envia nem aprova.
+- A ocultação do guia **não dispensa validação**: a cópia diferencia visibilidade de negócio da apresentação, valida campos que estão em outras perguntas e revela a primeira pendência quando necessário. Campos ocultos por regra de negócio continuam fora da validação como antes.
+- Voltar não limpa respostas. Trocar uma condição mantém o comportamento de negócio existente (por exemplo, desativar Tele-Busca limpa os dados de coleta, como já fazia). Novo Atendimento continua com confirmação. Avisos de bloqueio/cancelamento e o comando de reiniciar não são omitidos pelo guia.
+- A posição atual é temporária por aba; recarregar volta à primeira pergunta com os dados válidos do rascunho, sem persistir a senha nem criar outro armazenamento. Carregar outra OS/Novo Atendimento reinicia a posição do guia.
+- Todo o HTML funcional continua disponível se o script do guia não carregar. O guia não contorna senha de abas, bloqueio físico da bancada, aprovação financeira ou exigências do encerramento.
+
+Regressões em `tests/browser/dark-tech-guiado.spec.cjs`: cadastro completo com navegação, validação de CPF e campos ainda não exibidos, Enter sem envio implícito, condicionais/calendário, neon, reinício confirmado, bloqueios, cartão/PIX e acessibilidade/reflow nas cinco abas. A versão original da raiz não recebe alterações.
+
+Validação da rodada / 02: **331/331 testes Node e 39/39 testes Chromium** aprovados, incluindo oito cenários específicos do guia e as regressões da original. Build e auditoria npm aprovados, sem novas dependências. Não foram realizados uploads ou mensagens externos reais nos testes.
