@@ -115,6 +115,10 @@ test('checkout envia primeiro o laudo e depois finaliza com agendamento e confer
   assert.equal(w.eval('modoAtual'), 'checkout');
   assert.equal(doc.getElementById('areaEnviarTermosCompletos').classList.contains('hidden'), false);
   assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, true);
+  assert.equal(w.getHistorico()[0].checkout.resumoFinalEnviado, true);
+  assert.equal(doc.querySelector('.btn-submit').disabled, true);
+  let repetidos=0;w.enviarMensagemComFotos=async()=>{repetidos++;return true};
+  await w.enviarWhatsApp();assert.equal(repetidos,0);assert.equal(w.getHistorico().length,1);
 });
 
 test('cancelar compartilhamento final mantém status e encerramento pendente', async t => {

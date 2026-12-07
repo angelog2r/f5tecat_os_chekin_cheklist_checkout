@@ -179,3 +179,13 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - A seleção de etapas está no rodapé, em **Área técnica**, fechada inicialmente para não competir com o preenchimento do cliente. Ao entrar em etapa técnica, fica expandida; ao voltar ao check-in, recolhe novamente. Usa details/summary e select nativos, com foco visível e senha de acesso preservada.
 - Os links de todas as categorias de fotos voltaram ao fim das mensagens WhatsApp. Permanecem completos, em linhas próprias, sem negrito nos URLs e sem encurtador; cor e detecção de links dependem do aplicativo destinatário.
 - Textos reduzidos e distribuídos entre cadastro, diagnóstico, orçamento, devolução, histórico e introdução da política. A orientação do cabeçalho aparece só no começo de cada etapa guiada; obrigações, avisos de segurança, termos e regras operacionais não foram removidos.
+
+
+### Blocos de trabalho e integridade — 1.4.4
+
+- Smartphone pré-selecionado no novo check-in. Proposta de coleta antes da resposta. Fotos/checklist de bancada juntos; pré-orçamento e observações juntos.
+- Saída com fotos/checklist no mesmo bloco, calendário/origem/resposta juntos, condição do comodato antes da resolução da ocorrência, recolhimento/observação juntos e fotos de devolução juntas. Confirmações de recolhimento e aparelho testado em Sim/Não, mantendo os IDs legados de persistência.
+- Primeiro envio principal da aba 3 é estimativa pendente; o seguinte confirma escolhas para orçamento final. Aprovação continua separada. O reenvio dedicado de diagnóstico continua disponível e não aprova valores.
+- Fotos das mensagens anteriores e finais usam a mesma função de formatação, com URLs HTTPS isoladas no fim. O resumo final não repete todas as linhas de testes OK dos laudos anteriores; detalhes permanecem nos registros/PDFs. Testes validam payloads e abertura do WhatsApp com mocks, não envio real nem renderização no aplicativo destinatário.
+- Resumo final preparado bloqueia outro disparo, inclusive ao reabrir/restaurar. O sistema não consegue confirmar que o usuário efetivamente enviou a mensagem dentro do WhatsApp.
+- Link técnico com a mesma referência de aceite retoma a OS local após acesso protegido. Não identifica por nome/telefone e não mescla registros. Referências ambíguas exigem abertura pelo histórico; OS ausente não é recriada silenciosamente. Outros navegadores continuam tendo históricos locais independentes, sem sincronização por servidor.

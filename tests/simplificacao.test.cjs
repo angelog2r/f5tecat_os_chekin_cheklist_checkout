@@ -18,6 +18,7 @@ function prepararOrcamento(t) {
   doc.getElementById('formaPagamento').value = 'PIX';
   doc.getElementById('aparelhoRecebido').checked = true;
   doc.getElementById('statusReparo').value = 'Pendente';
+  w.eval('preOrcamentoEnviado=true');
   w.alternarModo('os', true);
   return a;
 }
@@ -26,7 +27,7 @@ test('um botão contextual envia orçamento pendente sem aprovar ou liberar chec
   const { w, doc } = prepararOrcamento(t); const abertos = [];
   w.abrirWhatsApp = url => { abertos.push(decodeURIComponent(url)); return true; };
   assert.equal(w.atualizarEstadoEnvio(), true);
-  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Enviar orçamento final/);
+  assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Confirmar escolhas e enviar orçamento final/);
   await w.enviarWhatsApp();
   assert.equal(abertos.length, 1); assert.match(abertos[0], /ORÇAMENTO FINAL/);
   assert.equal(w.eval('financeiroAprovado'), false);

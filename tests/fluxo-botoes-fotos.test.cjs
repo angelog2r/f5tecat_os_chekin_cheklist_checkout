@@ -37,12 +37,12 @@ test('todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo
   }
 });
 
-test('confirmação da nova data fica agrupada com o botão de confirmação da coleta', t => {
+test('proposta de coleta vem antes da resposta e mantém o mesmo container', t => {
   const { doc } = abrir(t);
   const area = doc.getElementById('areaBotaoPropostaAgendamento');
   const confirmacao = doc.getElementById('campoConfirmacaoCliente');
   assert.equal(confirmacao.parentElement, area);
-  assert.equal(confirmacao.nextElementSibling, doc.getElementById('btnEnviarConfirmacaoColeta'));
+  assert.equal(confirmacao.previousElementSibling, doc.getElementById('btnEnviarConfirmacaoColeta'));
 });
 
 test('diagnóstico na aba 3 permite reenvio após o primeiro envio', t => {

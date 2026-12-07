@@ -56,6 +56,20 @@
     checkout: 'Confira os testes e combine a devolução com o cliente.'
   };
 
+  // Blocos por tarefa, sem mover controles para fora dos containers de negócio.
+  const groups = new WeakMap();
+  const field = id => $(id)?.closest('.field');
+  const definitions = [
+    { title: 'Check-in de bancada · fotos e checklist', nodes: () => [$('confirmacaoRecebimentoBancada'), $('tituloAparelhoCliente'), $('fotosEntrada'), $('areaChecklistTecnico')] },
+    { title: 'Pré-orçamento e observações', nodes: () => [$('areaPreOrcamento'), field('preOrcamentoObs')] },
+    { title: 'Fotos e checklist de saída', nodes: () => [$('fotosSaida'), $('areaChecklistSaida')] },
+    { title: 'Agendamento da entrega · proposta e resposta', nodes: () => [field('dataHoraAgendamento'), field('origemAgendamentoEntrega'), field('respostaAgendamentoEntrega'), $('btnEnviarConfirmacaoAgendamento')] },
+    { title: 'Ocorrência e resolução do comodato', nodes: () => [field('resolucaoAvaria'), field('motivoResolucaoAvaria')] },
+    { title: 'Recolhimento do comodato e observação', nodes: () => [field('confirmacaoComodatoRecolhido'), field('comodatoObsDevolucao')] },
+    { title: 'Fotos do comodato devolvido', nodes: () => [$('comodatoDevFrente')?.closest('fieldset')] }
+  ];
+  const members = unit => groups.get(unit)?.nodes || [unit];
+  const controlsOf = unit => [...new Set(members(unit).flatMap(el => el ? [ ...(el.matches('input,select,textarea,button') ? [el] : []), ...el.querySelectorAll('input,select,textarea,button') ] : []))];
   const atomic = '#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado';
   function questions(panel) {
     const items = new Set();
@@ -79,9 +93,25 @@
       if (unit && panel.contains(unit)) items.add(unit);
     }
     const all = [...items].filter(el => ![...items].some(other => other !== el && other.contains(el)));
-    return all.filter(el => visivelNoNegocio(el)).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    let result = all.filter(el => visivelNoNegocio(el));
+    for (const definition of definitions) {
+      const nodes = definition.nodes().filter(el => el && panel.contains(el) && visivelNoNegocio(el));
+      const contained = result.filter(el => nodes.some(node => node === el || node.contains(el)));
+      if (!contained.length) continue;
+      const anchor = nodes[0]; groups.set(anchor, { nodes, title: definition.title });
+      result = result.filter(el => !contained.includes(el)); result.push(anchor);
+    }
+    result.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    // Conferir o estado antes de registrar eventual ocorrência/resolução.
+    const estado = result.indexOf($('grupoEstadoComodatoDevolucao'));
+    const ocorrencia = result.findIndex(el => controlsOf(el).some(c => c.id === 'resolucaoAvaria'));
+    if (estado >= 0 && ocorrencia >= 0 && estado > ocorrencia) result.splice(ocorrencia, 0, result.splice(estado, 1)[0]);
+    return result;
   }
+
   function title(el) {
+    if (groups.has(el)) return groups.get(el).title;
+    if (el.id === 'avisoEnviarLaudoSaida') return 'Enviar laudo de saída e combinar a devolução';
     if (el.id === 'blocoTermos') return 'Leia e aceite os termos';
     const photo = el.querySelector('input[type="file"]');
     if (photo) {
@@ -97,12 +127,12 @@
     form.querySelectorAll('[data-flow-off], [data-flow-current]').forEach(el => { el.removeAttribute('data-flow-off'); el.removeAttribute('data-flow-current'); });
   }
   const context = '#avisoAgendamentoPendente, #avisoDefeitosPorEscolha, #avisoCheckoutReprovado, #avisoComodatoIndisponivel, #avisoReprovado, #avisoReprovadoModo';
-  function project(parent, unit) {
+  function project(parent, unit, nodes = members(unit)) {
     for (const child of parent.children) {
       // Avisos críticos e o reinício confirmado nunca desaparecem no recorte.
       if (child.id === 'btnNovoAtendimento' || child.matches(context)) continue;
-      if (child === unit) { child.dataset.flowCurrent = ''; continue; }
-      if (child.contains(unit) || [...child.querySelectorAll(context)].some(visivelNoNegocio)) project(child, unit);
+      if (nodes.includes(child)) { if (child === unit) child.dataset.flowCurrent = ''; continue; }
+      if (nodes.some(node => child.contains(node)) || [...child.querySelectorAll(context)].some(visivelNoNegocio)) project(child, unit, nodes);
       else child.dataset.flowOff = '';
     }
   }
@@ -149,7 +179,7 @@
     $('flowProgress').max = Math.max(1, list.length); $('flowProgress').value = list.length ? state.index + 1 : 1;
     $('flowBack').disabled = isBusy() || state.index === 0;
     $('flowNext').hidden = state.ready; $('flowNext').disabled = isBusy();
-    const controls = active ? [...active.querySelectorAll('input,select,textarea')] : [];
+    const controls = active ? controlsOf(active).filter(el => el.matches('input,select,textarea')) : [];
     const optional = controls.length && !controls.some(el => el.required || el.type === 'radio') && !active.querySelector('.date-picker-trigger');
     $('flowHint').textContent = state.ready ? 'Continue no botão do atendimento.' : optional ? 'Opcional · preencha se precisar.' : 'Suas respostas são mantidas ao voltar.';
     for (const el of form.querySelectorAll('.btn-submit, #areaEnviarTermosCompletos')) el.toggleAttribute('data-flow-action-off', !state.ready);
@@ -165,9 +195,13 @@
   }
   function validQuestion(unit) {
     if (!unit) return null;
-    const radios = [...unit.querySelectorAll('input[type="radio"]')].filter(visivelNoNegocio);
-    if (radios.length && !radios.some(r => r.checked)) return { el: radios[0], message: 'Selecione uma opção para continuar.' };
-    for (const el of unit.querySelectorAll('input,select,textarea')) {
+    const controls = controlsOf(unit).filter(visivelNoNegocio);
+    const radios = controls.filter(el => el.matches('input[type="radio"]') && !el.disabled);
+    for (const name of new Set(radios.map(el => el.name))) {
+      const options = radios.filter(el => el.name === name);
+      if (!options.some(el => el.checked)) return { el: options[0], message: 'Selecione uma opção para cada item do checklist.' };
+    }
+    for (const el of controls.filter(el => el.matches('input,select,textarea'))) {
       if (el.disabled || !visivelNoNegocio(el)) continue;
       if (el.type === 'file' && typeof obterFotoSalva === 'function' && obterFotoSalva(mode() === 'checkout' ? 'checkout' : 'checkin', el.id)) continue;
       if (el.willValidate && !el.checkValidity()) return { el, message: el.validationMessage || 'Confira este campo antes de continuar.' };
@@ -198,7 +232,7 @@
   }
   function revelar(el) {
     const panel = $(panelIds[mode()]); if (!panel || !el || !panel.contains(el)) return false;
-    const unit = questions(panel).find(item => item === el || item.contains(el));
+    const unit = questions(panel).find(item => members(item).some(node => node === el || node.contains(el)));
     if (!unit) return false;
     const state = stateFor(mode()); state.current = unit; state.detour = null; render(); return true;
   }

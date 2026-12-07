@@ -57,8 +57,9 @@ test('Guiado: check-in sem revisão extra valida campos escondidos, revela pend�
 test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico fora do questionário', async ({page}) => {
   await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
   await expect(page.locator('#aparelhoRecebido')).toBeVisible();await expect(page.locator('#fotoEntrada1')).toBeHidden();
-  await page.locator('#aparelhoRecebido').check();await page.locator('#flowNext').click();
-  await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeHidden();
+  await page.locator('#aparelhoRecebido').check();
+  await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeVisible();
+  await expect(page.locator('#listaHardware')).toBeVisible();
   await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
   await page.evaluate(()=>alternarModo('os',true));await revelar(page,'formaPagamento');
   await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await expect(page.locator('#parcelasCartao')).toBeVisible();
@@ -181,4 +182,36 @@ test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
   await page.evaluate(()=>alternarModo('historico',true));
   await expect(page.locator('.flow-review')).toHaveCount(0);
   await expect(page.locator('#buscaHistorico')).toBeVisible();
+});
+
+test('Blocos: check-in, checklist completo, pré-orçamento e observações sem perder campos', async ({page})=>{
+ await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
+ await page.locator('#aparelhoRecebido').check();
+ await expect(page.locator('#fotosEntrada')).toBeVisible();await expect(page.locator('#listaHardware')).toBeVisible();
+ await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeVisible();
+ await page.locator('#btnMarcarTodosOKHw').click();
+ await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeChecked();
+ await revelar(page,'preOrcamentoObs');
+ await expect(page.locator('#areaPreOrcamento')).toBeVisible();await expect(page.locator('#preOrcamentoObs')).toBeVisible();
+ await page.locator('#preOrcamentoObs').fill('Observação preservada');
+ await revelar(page,'fotoEntrada2');
+ await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#listaHardware')).toBeVisible();
+ await revelar(page,'preOrcamentoObs');await expect(page.locator('#preOrcamentoObs')).toHaveValue('Observação preservada');
+});
+
+test('Blocos: saída, calendário/respostas e confirmações Sim/Não',async({page})=>{
+ await abrir(page);await page.evaluate(()=>{financeiroAprovado=true;alternarModo('checkout',true)});
+ await revelar(page,'fotoSaida1');
+ await expect(page.locator('#fotoSaida2')).toBeVisible();await expect(page.locator('#fotoSaida7')).toBeVisible();
+ await expect(page.locator('input[name="out_24"][value="OK"]')).toBeVisible();
+ await page.locator('#btnMarcarTodosOKOut').click();
+ await page.evaluate(()=>{laudoSaidaEnviado=true;document.getElementById('tipoEntregaFinal').value='Retirada na loja';atualizarCamposEntregaFinal();atualizarEstadoEnvio()});
+ await revelar(page,'dataHoraAgendamento');
+ await expect(page.locator('#abrirCalendarioAgendamento')).toBeVisible();await expect(page.locator('#origemAgendamentoEntrega')).toBeVisible();
+ await expect(page.locator('#respostaAgendamentoEntrega')).toBeVisible();await expect(page.locator('#btnEnviarConfirmacaoAgendamento')).toBeVisible();
+ await page.evaluate(()=>{document.getElementById('dataHoraAgendamento').value='2027-01-15T10:00';document.getElementById('respostaAgendamentoEntrega').value='Sim';atualizarEstadoEnvio()});
+ await revelar(page,'confirmacaoAparelhoTestado');await page.locator('#confirmacaoAparelhoTestado').selectOption('Não');
+ expect(await page.evaluate(()=>document.getElementById('chkAparelhoTestado').checked)).toBe(false);
+ await page.locator('#confirmacaoAparelhoTestado').selectOption('Sim');
+ expect(await page.evaluate(()=>document.getElementById('chkAparelhoTestado').checked)).toBe(true);
 });
