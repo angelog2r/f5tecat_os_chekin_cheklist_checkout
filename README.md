@@ -212,3 +212,9 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 
 - Apresentação “Sobre a F5TEC” ampliada de 6 para 10 segundos; boot mantido em 5 segundos (sequência normal total de 15 segundos). Layout, conteúdo, logo e dados do atendimento não foram alterados.
 - Indicador visual sincronizado com os 10 segundos. Testes atualizados para verificar a nova duração, inclusive movimento reduzido; limites de execução ajustados para acomodar a espera real maior nos cenários existentes, sem remover verificações.
+
+
+### Texto institucional do Sobre — 1.4.8
+
+- Texto fornecido pela F5TEC incluído integralmente na apresentação, em dois parágrafos e com o slogan final destacado em verde menta. Substitui a descrição e o slogan anteriores sem duplicar mensagens.
+- Tipografia e espaçamento adaptados para leitura no celular; logo exclusivo da apresentação e identidade Dark Tech preservados. Boot de 5s e apresentação de 10s mantidos; nenhum dado ou fluxo de atendimento alterado.
