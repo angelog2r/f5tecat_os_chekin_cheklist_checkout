@@ -206,6 +206,7 @@ test('Blocos: saída, calendário/respostas e confirmações Sim/Não',async({pa
  await revelar(page,'fotoSaida1');
  await expect(page.locator('#fotoSaida2')).toBeVisible();await expect(page.locator('#fotoSaida7')).toBeVisible();
  await expect(page.locator('input[name="out_24"][value="OK"]')).toBeVisible();
+ for (const id of ['fotoSaida1','fotoSaida2','fotoSaida7']) await page.locator('#'+id).setInputFiles('tests/fixtures/photo-probe.jpg');
  await page.locator('#btnMarcarTodosOKOut').click();
  await page.evaluate(()=>{laudoSaidaEnviado=true;document.getElementById('tipoEntregaFinal').value='Retirada na loja';atualizarCamposEntregaFinal();atualizarEstadoEnvio()});
  await revelar(page,'dataHoraAgendamento');
