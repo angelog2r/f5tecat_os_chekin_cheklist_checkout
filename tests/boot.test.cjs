@@ -25,7 +25,7 @@ test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', as
 test('sem confirmação de conclusão o boot não inventa progresso', async t => {
   const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
-  advance(2375);
+  advance(1125);
   w.F5TECBoot.checkpoint(0); w.F5TECBoot.checkpoint(99); w.F5TECBoot.checkpoint(1.5);
   assert.equal(doc.getElementById('bootProgress').value, 1);
   assert.equal(doc.getElementById('bootScreen').open, true);
@@ -40,12 +40,11 @@ test('abertura tem loading, boas-vindas simples e nenhum botão de pular', t => 
   assert.equal(doc.getElementById('bootDismiss').hidden, true);
 });
 
-test('boot adapta a marca à altura disponível e não exibe rolagem', t => {
-  const { w, doc } = boot(t, { initialize: false });
-  const screen = doc.getElementById('bootScreen');
-  assert.equal(w.getComputedStyle(screen).overflowY, 'hidden');
-  const maxBrandHeight = parseFloat(w.getComputedStyle(screen.querySelector('.boot-brand')).maxHeight);
-  assert.ok(Math.abs(maxBrandHeight - w.innerHeight * 0.35) < 1);
+test('boot mantém rolagem bloqueada e logo fica reservado à apresentação', t => {
+  const {w,doc}=boot(t,{initialize:false});
+  assert.equal(w.getComputedStyle(doc.getElementById('bootScreen')).overflowY,'hidden');
+  assert.equal(doc.querySelector('#bootLoadingPanel img, #bootLoadingPanel .boot-brand'),null);
+  assert.ok(doc.querySelector('#presentationPanel .presentation-logo'));
 });
 
 test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
@@ -56,28 +55,22 @@ test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   assert.ok(doc.querySelector('#perguntasTriagem input'));
 });
 
-test('boot anima a progressão e fica aberto por dez segundos mesmo com movimento reduzido', t => {
-  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
-  w.F5TECBoot.ready();
-  advance(2375);
-  assert.equal(doc.getElementById('bootProgress').value, 1);
-  advance(2375);
-  assert.equal(doc.getElementById('bootProgress').value, 2);
-  advance(2375);
-  assert.equal(doc.getElementById('bootProgress').value, 3);
-  advance(2375);
-  assert.equal(doc.getElementById('bootProgress').value, 4);
-  assert.equal(doc.getElementById('bootScreen').open, true);
-  advance(499);
-  assert.equal(doc.getElementById('bootScreen').open, true);
-  advance(1);
-  assert.equal(doc.getElementById('bootScreen').open, false);
+for (const reducedMotion of [false,true]) test(`boot 5s e apresentação 6s (movimento reduzido: ${reducedMotion})`, t => {
+ const {w,doc,advance}=timedBoot(t,{reducedMotion});w.F5TECBoot.ready();
+ for(let i=1;i<=4;i++){advance(1125);assert.equal(doc.getElementById('bootProgress').value,i);}
+ advance(499);assert.equal(doc.getElementById('presentationPanel').hidden,true);
+ advance(1);assert.equal(doc.getElementById('bootScreen').dataset.phase,'presentation');
+ assert.equal(doc.getElementById('bootLoadingPanel').hidden,true);
+ assert.equal(doc.getElementById('presentationPanel').hidden,false);
+ advance(5999);assert.equal(doc.getElementById('bootScreen').open,true);
+ advance(1);assert.equal(doc.getElementById('bootScreen').open,false);
+ assert.equal(doc.body.classList.contains('boot-active'),false);
 });
 
 test('falha mostra recuperação, não marca pronto e permite sair', t => {
   const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
   w.F5TECBoot.checkpoint(1);
-  advance(2375);
+  advance(1125);
   w.F5TECBoot.fail('Falha de teste');
   w.F5TECBoot.ready();
   assert.equal(doc.getElementById('bootProgress').value, 1);
@@ -148,40 +141,33 @@ function timedBoot(t, { reducedMotion = false } = {}) {
   } };
 }
 
-test('animação normal fica aberta até completar dez segundos no total', t => {
+test('passar de cinco segundos não dispensa a confirmação real do sistema', t => {
   const { w, doc, advance } = timedBoot(t);
-  w.F5TECBoot.ready();
-  advance(9500);
-  assert.equal(doc.getElementById('bootProgress').value, 4);
-  assert.equal(doc.getElementById('bootScreen').open, true);
-  advance(499);
-  assert.equal(doc.getElementById('bootScreen').open, true);
-  advance(1);
-  assert.equal(doc.getElementById('bootScreen').open, false);
-});
-
-test('passar de dez segundos não dispensa a confirmação real do sistema', t => {
-  const { w, doc, advance } = timedBoot(t);
-  advance(10100);
+  advance(5100);
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
   w.F5TECBoot.ready();
-  advance(10000);
+  advance(11000);
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 
 
-test('abertura clean destaca a marca em texto sem painel de terminal', t => {
-  const { doc } = boot(t, { initialize: false });
-  const screen = doc.getElementById('bootScreen');
-  assert.equal(screen.querySelectorAll('img').length, 0);
-  const brand = screen.querySelector('.boot-brand');
-  assert.ok(brand);
-  assert.equal(brand.getAttribute('aria-label'), 'F5TEC Assistência Técnica');
-  assert.equal(brand.querySelector('.boot-brand-name').textContent, 'F5 Tec');
-  assert.equal(brand.querySelector('.boot-brand-sub').textContent, 'Assistência Técnica');
-  assert.equal(brand.querySelector('.boot-brand-tag'), null);
-  assert.doesNotMatch(screen.textContent, /Atualização Tecnológica/);
-  assert.equal(screen.querySelectorAll('.boot-terminal, .boot-step, .boot-services').length, 0);
-  assert.equal(doc.getElementById('bootProgress').max, 4);
+test('logo existe apenas na apresentação; demais páginas ficam sem a imagem', t => {
+  const {doc}=boot(t,{initialize:false});
+  assert.equal(doc.querySelectorAll('img[src="./logo-f5tec.png"]').length,1);
+  assert.ok(doc.querySelector('#presentationPanel img[alt="F5TEC Assistência Técnica"]'));
+  assert.match(doc.getElementById('presentationTitle').textContent,/Sobre a F5TEC/);
+  assert.equal(doc.querySelector('.tech-header .header-logo'),null);
+  assert.equal(doc.getElementById('bootProgress').max,4);
+  const fs=require('node:fs');
+  for(const path of ['politica-privacidade.html','dark-tech/politica-privacidade.html'])assert.doesNotMatch(fs.readFileSync(path,'utf8'),/<img[^>]+logo-f5tec/);
+});
+
+test('diálogo de acesso também tem prioridade durante a apresentação',async t=>{
+ const {w,doc,advance}=timedBoot(t);w.F5TECBoot.ready();advance(5000);
+ assert.equal(doc.getElementById('bootScreen').dataset.phase,'presentation');
+ doc.getElementById('dialogAcessoProtegido').showModal();doc.getElementById('senhaAbas').focus();
+ await Promise.resolve();advance(6000);
+ assert.equal(doc.getElementById('bootScreen').open,false);
+ assert.equal(doc.activeElement.id,'senhaAbas');
 });

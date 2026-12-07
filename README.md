@@ -197,3 +197,12 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - A ação “Registre o aceite da entrega / retirada” fica habilitada como navegação e revela/foca os botões da resposta, mesmo quando o operador está no fim das fotos. Aceite pendente/recusado não envia o resumo. Após aceitar e concluir as conferências, o resumo usa a mesma OS e o bloqueio contra duplicação permanece.
 - O aviso da bancada diferencia agendamento pendente de aparelho ainda não recebido. Nenhuma confirmação automática e nenhum apagamento/mesclagem de OS.
 - Regressão guiada cobre fotos → ação de aceite → Não → Sim → conferência final → resumo único com compartilhamento simulado; não confirma envio efetivo no aplicativo WhatsApp.
+
+
+### Abertura e apresentação — 1.4.6
+
+- Boot visual de 5 segundos, seguido de apresentação de 6 segundos com o logo local e “Sobre a F5TEC” em destaque, na paleta Dark Tech. O formulário aparece depois dessa sequência de 11 segundos, sem recarregar/navegar a página nem alterar OS ou rascunhos.
+- Logo removido do cabeçalho das etapas e das páginas de privacidade (principal e laboratório); imagem aparece apenas na apresentação. Boas-vindas e frase da abertura mantidas.
+- Checkpoints reais, recuperação de falha e prioridade de diálogos de senha/aviso preservados: inicialização incompleta não simula sucesso nem libera a apresentação artificialmente. O tempo pode aumentar se o carregamento real estiver atrasado.
+- Movimento reduzido mantém os tempos, mas desativa a animação da apresentação. Layout testado em retrato/paisagem e desktop, com rolagem disponível em telas baixas.
+- Limite dos jobs de validação ampliado para 15 minutos para acomodar os testes da nova sequência, sem cortar testes ou verificações.

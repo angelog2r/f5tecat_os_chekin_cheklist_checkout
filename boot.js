@@ -7,10 +7,11 @@
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
   const dismissButton = document.getElementById("bootDismiss");
-  const MIN_VISIBLE_MS = 10000, STEP_INTERVAL_MS = 2375, READY_HOLD_MS = 500;
+  const MIN_VISIBLE_MS = 5000, STEP_INTERVAL_MS = 1125, READY_HOLD_MS = 500, PRESENTATION_MS = 6000;
   let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
-  let tick = null, exitTimer = null, watchdog = null;
+  let tick = null, exitTimer = null, watchdog = null, presentationTimer = null;
+  let presenting = false;
   const messages = [
     "Interface e configuração carregadas.",
     "Calendário e módulos preparados.",
@@ -19,7 +20,7 @@
   ];
 
   function cleanup() {
-    clearTimeout(tick); clearTimeout(exitTimer); clearTimeout(watchdog);
+    clearTimeout(tick); clearTimeout(exitTimer); clearTimeout(watchdog); clearTimeout(presentationTimer);
     observer.disconnect();
     window.removeEventListener("error", onResourceError, true);
     document.body.classList.remove("boot-active");
@@ -37,6 +38,18 @@
     }
   }
 
+  function present() {
+    if (finished || failed || presenting) return;
+    presenting = true;
+    dialog.dataset.phase = 'presentation';
+    document.getElementById('bootLoadingPanel').hidden = true;
+    document.getElementById('presentationPanel').hidden = false;
+    dialog.setAttribute('aria-labelledby', 'presentationTitle');
+    dialog.setAttribute('aria-describedby', 'presentationDescription');
+    document.getElementById('presentationTitle').focus({preventScroll:true});
+    presentationTimer = setTimeout(dismiss, PRESENTATION_MS);
+  }
+
   function render() {
     progress.value = displayed;
     if (displayed) status.textContent = messages[displayed - 1];
@@ -49,22 +62,30 @@
     render();
     if (displayed === messages.length) {
       clearTimeout(watchdog);
-      exitTimer = setTimeout(dismiss, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
+      exitTimer = setTimeout(present, Math.max(READY_HOLD_MS, MIN_VISIBLE_MS - (performance.now() - shownAt)));
     } else if (displayed < completed) tick = setTimeout(advance, STEP_INTERVAL_MS);
   }
 
   function checkpoint(value) {
-    if (finished || failed || !Number.isInteger(value) || value < 1 || value > messages.length) return;
+    if (finished || failed || presenting || !Number.isInteger(value) || value < 1 || value > messages.length) return;
     completed = Math.max(completed, value);
     if (completed === messages.length) clearTimeout(watchdog);
     const version = window.F5TEC_CONFIG?.versao;
     if (version) document.getElementById("bootVersion").textContent = `v${version}`;
-    if (!tick) tick = setTimeout(advance, STEP_INTERVAL_MS);
+    if (!tick && displayed < messages.length) tick = setTimeout(advance, Math.max(0, (displayed + 1) * STEP_INTERVAL_MS - (performance.now() - shownAt)));
   }
 
   function fail(message = "Não foi possível concluir a inicialização. Recarregue a página para tentar novamente.") {
     if (finished || failed) return;
     failed = true;
+    clearTimeout(presentationTimer);
+    if (presenting) {
+      presenting = false; delete dialog.dataset.phase;
+      document.getElementById('bootLoadingPanel').hidden = false;
+      document.getElementById('presentationPanel').hidden = true;
+      dialog.setAttribute('aria-labelledby', 'bootTitle');
+      dialog.setAttribute('aria-describedby', 'bootDescription');
+    }
     clearTimeout(tick); clearTimeout(exitTimer); clearTimeout(watchdog);
     if (displayed === messages.length) { displayed--; render(); }
     dialog.dataset.state = "error";
