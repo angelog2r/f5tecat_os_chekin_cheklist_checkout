@@ -14,7 +14,7 @@ test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', as
   const { w, doc, errors } = boot(t);
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
-  const deadline = Date.now() + 15000;
+  const deadline = Date.now() + 20000;
   while (doc.getElementById("bootScreen").open && Date.now() < deadline) await pause(50);
   assert.equal(doc.getElementById('bootProgress').value, 4);
   assert.equal(doc.getElementById('bootScreen').open, false);
@@ -55,14 +55,14 @@ test('Escape fecha boot e não cancela a inicialização da aplicação', t => {
   assert.ok(doc.querySelector('#perguntasTriagem input'));
 });
 
-for (const reducedMotion of [false,true]) test(`boot 5s e apresentação 6s (movimento reduzido: ${reducedMotion})`, t => {
+for (const reducedMotion of [false,true]) test(`boot 5s e apresentação 10s (movimento reduzido: ${reducedMotion})`, t => {
  const {w,doc,advance}=timedBoot(t,{reducedMotion});w.F5TECBoot.ready();
  for(let i=1;i<=4;i++){advance(1125);assert.equal(doc.getElementById('bootProgress').value,i);}
  advance(499);assert.equal(doc.getElementById('presentationPanel').hidden,true);
  advance(1);assert.equal(doc.getElementById('bootScreen').dataset.phase,'presentation');
  assert.equal(doc.getElementById('bootLoadingPanel').hidden,true);
  assert.equal(doc.getElementById('presentationPanel').hidden,false);
- advance(5999);assert.equal(doc.getElementById('bootScreen').open,true);
+ advance(9999);assert.equal(doc.getElementById('bootScreen').open,true);
  advance(1);assert.equal(doc.getElementById('bootScreen').open,false);
  assert.equal(doc.body.classList.contains('boot-active'),false);
 });
@@ -147,7 +147,7 @@ test('passar de cinco segundos não dispensa a confirmação real do sistema', t
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
   w.F5TECBoot.ready();
-  advance(11000);
+  advance(15000);
   assert.equal(doc.getElementById('bootScreen').open, false);
 });
 
@@ -167,7 +167,7 @@ test('diálogo de acesso também tem prioridade durante a apresentação',async 
  const {w,doc,advance}=timedBoot(t);w.F5TECBoot.ready();advance(5000);
  assert.equal(doc.getElementById('bootScreen').dataset.phase,'presentation');
  doc.getElementById('dialogAcessoProtegido').showModal();doc.getElementById('senhaAbas').focus();
- await Promise.resolve();advance(6000);
+ await Promise.resolve();advance(10000);
  assert.equal(doc.getElementById('bootScreen').open,false);
  assert.equal(doc.activeElement.id,'senhaAbas');
 });

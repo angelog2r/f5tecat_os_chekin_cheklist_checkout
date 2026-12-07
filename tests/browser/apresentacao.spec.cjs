@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const axe=require('axe-core');
-test('Boot de 5s, apresentação de 6s e logo exclusivo, acessíveis em celular e desktop',async({page})=>{
+test('Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular e desktop',async({page})=>{
  await page.route('https://**/*',r=>r.abort());
  await page.clock.install();
  await page.goto('./');
@@ -24,8 +24,10 @@ test('Boot de 5s, apresentação de 6s e logo exclusivo, acessíveis em celular 
  await page.clock.runFor(1500);
  const a11y=await page.evaluate(()=>window.__introA11y);
  expect(a11y.violations).toEqual([]);
- // Relógio parado: testes de layout não consomem os seis segundos da apresentação.
+ // Relógio parado: testes de layout não consomem os dez segundos da apresentação.
  await page.clock.runFor(5000);
+ await expect(page.locator('#presentationPanel')).toBeVisible();
+ await page.clock.runFor(4000);
  await expect(page.locator('#bootScreen')).not.toHaveAttribute('open','');
  await expect(page.locator('#cliente')).toBeVisible();
  await expect(page.locator('.tech-header img')).toHaveCount(0);

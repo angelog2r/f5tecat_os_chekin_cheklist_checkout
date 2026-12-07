@@ -7,7 +7,7 @@
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
   const dismissButton = document.getElementById("bootDismiss");
-  const MIN_VISIBLE_MS = 5000, STEP_INTERVAL_MS = 1125, READY_HOLD_MS = 500, PRESENTATION_MS = 6000;
+  const MIN_VISIBLE_MS = 5000, STEP_INTERVAL_MS = 1125, READY_HOLD_MS = 500, PRESENTATION_MS = 10000;
   let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
   let tick = null, exitTimer = null, watchdog = null, presentationTimer = null;
