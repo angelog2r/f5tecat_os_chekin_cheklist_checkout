@@ -191,6 +191,8 @@ test('Blocos: check-in, checklist completo, pré-orçamento e observações sem 
  await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeVisible();
  await page.locator('#btnMarcarTodosOKHw').click();
  await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeChecked();
+ // Um defeito gera a proposta; bancada totalmente OK pode não ter itens de reparo.
+ await page.locator('input[name="hw_3"][value="Defeito"]').check();
  await revelar(page,'preOrcamentoObs');
  await expect(page.locator('#areaPreOrcamento')).toBeVisible();await expect(page.locator('#preOrcamentoObs')).toBeVisible();
  await page.locator('#preOrcamentoObs').fill('Observação preservada');
