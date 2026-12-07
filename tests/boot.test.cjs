@@ -171,3 +171,16 @@ test('diálogo de acesso também tem prioridade durante a apresentação',async 
  assert.equal(doc.getElementById('bootScreen').open,false);
  assert.equal(doc.activeElement.id,'senhaAbas');
 });
+
+
+test('Sobre preserva o texto completo solicitado na produção e no laboratório', () => {
+ const fs=require('node:fs');
+ const {JSDOM}=require('jsdom');
+ const expected='Somos a F5TEC, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5TEC: conforto, agilidade e tecnologia ao seu alcance!';
+ for(const path of ['index.html','dark-tech/index.html']){
+  const dom=new JSDOM(fs.readFileSync(path,'utf8'));
+  assert.equal(dom.window.document.getElementById('presentationDescription').textContent.replace(/\s+/g,' ').trim(),expected);
+  assert.equal(dom.window.document.querySelector('#presentationDescription .presentation-tagline strong').textContent,'F5TEC: conforto, agilidade e tecnologia ao seu alcance!');
+  dom.window.close();
+ }
+});

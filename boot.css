@@ -225,22 +225,30 @@ dialog.boot-screen {
 .presentation-logo { display: block; width: clamp(220px, 70vw, 380px); height: auto; max-height: 25dvh; object-fit: contain; margin: 0 auto 24px; }
 .presentation-eyebrow { color: #b7d5c6; font: 10px/1.6 monospace; letter-spacing: .18em; }
 .boot-screen .presentation-content h2 { margin: 12px 0; color: #e6f5ec; font-size: clamp(24px, 4vw, 36px); letter-spacing: -.035em; line-height: 1.2; }
-.presentation-tagline { margin: 16px 0; color: #edf8f1; font-size: clamp(27px, 5vw, 44px); line-height: 1.15; letter-spacing: -.035em; }
+.presentation-tagline { margin: 16px 0; color: #edf8f1; font-size: clamp(20px, 3.5vw, 28px); line-height: 1.3; letter-spacing: -.035em; }
 .presentation-tagline strong { color: #89f6bd; font-weight: 600; }
-.presentation-about { max-width: 510px; margin: 20px auto; color: #c0d1cd; font-size: clamp(15px, 2vw, 18px); line-height: 1.7; }
+.presentation-about { max-width: 590px; margin: 20px auto; color: #c0d1cd; font-size: clamp(15px, 2vw, 18px); line-height: 1.7; }
+.presentation-about > p { margin: 0 0 14px; }
+.presentation-about > .presentation-tagline { margin: 20px 0 0; }
 .presentation-next { color: #a5bcb2; font-size: 12px; margin: 24px 0 14px; }
 .presentation-timer { display: block; width: min(70%, 220px); height: 2px; margin: auto; background: #89f6bd; transform-origin: left; animation: presentation-time 10s linear forwards; }
 @keyframes presentation-time { to { transform: scaleX(0); } }
 @media (max-height: 600px) {
   .presentation-logo { max-height: 20dvh; margin-bottom: 12px; }
-  .presentation-content { padding: 0; }
+  .presentation-content { padding: 0; flex-shrink: 0; }
+  .presentation-eyebrow { margin: 6px 0; }
+  .boot-screen .presentation-content h2 { margin: 8px 0; }
+  .presentation-about > p { margin-bottom: 10px; }
+  .presentation-about > .presentation-tagline { margin-top: 12px; font-size: 20px; }
   .presentation-about { margin: 12px auto; font-size: 14px; line-height: 1.5; }
   .presentation-next { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .presentation-timer { animation: none; } }
 @media (forced-colors: active) {
   .boot-screen[data-phase="presentation"] { background: Canvas; }
-  .presentation-eyebrow, .boot-screen .presentation-content h2, .presentation-tagline, .presentation-tagline strong, .presentation-about, .presentation-next { color: CanvasText; }
+  .presentation-eyebrow, .boot-screen .presentation-content h2, .presentation-tagline, .presentation-tagline strong, .presentation-about, .presentation-about > p { margin: 0 0 14px; }
+.presentation-about > .presentation-tagline { margin: 20px 0 0; }
+.presentation-next { color: CanvasText; }
   .presentation-timer { background: Highlight; }
 }
 

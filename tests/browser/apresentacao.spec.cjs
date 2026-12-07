@@ -13,10 +13,16 @@ test('Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
  await expect(page.locator('#bootLoadingPanel')).toBeHidden();
  await expect(page.locator('#presentationTitle')).toBeFocused();
  await expect(page.locator('img[src="./logo-f5tec.png"]')).toHaveCount(1);
+ await expect(page.locator('#presentationDescription')).toContainText('emprestamos um celular enquanto o seu está em manutenção.');
+ await expect(page.locator('.presentation-tagline')).toHaveText('F5TEC: conforto, agilidade e tecnologia ao seu alcance!');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]){
   await page.setViewportSize({width,height});
   expect(await page.evaluate(()=>document.getElementById('bootScreen').scrollWidth<=innerWidth)).toBe(true);
   await expect(page.locator('.presentation-logo')).toBeVisible();
+  // Em retrato, todo o texto e slogan cabem sem rolagem; em paisagem, continuam acessíveis por rolagem.
+  if(height>width) expect(await page.locator('.presentation-tagline').evaluate(el=>{
+   const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;
+  })).toBe(true);
  }
  await page.setViewportSize({width:390,height:844});
  await page.evaluate(axe.source);
