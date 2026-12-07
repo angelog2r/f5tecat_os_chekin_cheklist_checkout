@@ -387,8 +387,9 @@ function atualizarBloqueioBancada() {
   const agendado = isAgendamentoColetaConfirmado();
   const recebido = document.getElementById('aparelhoRecebido');
   recebido.disabled = !agendado;
-  document.getElementById('ajudaRecebimentoBancada').textContent = !agendado ? 'Confirme primeiro o agendamento da coleta.' : 'Marque somente após receber o aparelho para liberar fotos, checklist e diagnóstico.';
+  document.getElementById('ajudaRecebimentoBancada').textContent = !agendado ? 'Confirme primeiro o agendamento da coleta.' : 'Escolha Sim somente após receber o aparelho para liberar fotos, checklist e diagnóstico.';
   const liberada = isBancadaLiberada();
+  aviso.querySelector("strong").textContent = agendado ? "Aguardando recebimento do aparelho" : "Aguardando confirmação do agendamento";
   aviso.classList.toggle("hidden", liberada);
   bloco.classList.toggle("bloqueado", !liberada);
   bloco.inert = !liberada;
@@ -462,7 +463,7 @@ function resumoRespostaEntrega() {
   return `Proposta ${origem === "Cliente" ? "do cliente" : "da assistência"}. Resposta ${origem === "Cliente" ? "da assistência" : "do cliente"}: *${resposta === "Sim" ? "Aceita — horário confirmado" : resposta === "Não" ? "Recusada — combinar outra data" : "Aguardando resposta — não confirmado"}*.`;
 }
 function atualizarRotuloRespostaEntrega() {
-  document.getElementById("rotuloRespostaEntrega").textContent = document.getElementById("origemAgendamentoEntrega").value === "Cliente" ? "Resposta da assistência à proposta do cliente" : "Resposta do cliente à proposta da assistência";
+  document.getElementById("rotuloRespostaEntrega").textContent = document.getElementById("origemAgendamentoEntrega").value === "Cliente" ? "A assistência aceitou o horário proposto pelo cliente? *" : "O cliente aceitou o horário de entrega / retirada? *";
 }
 function rotuloModalidadeEntrega(tipo) { return String(tipo || "").replace(/tele-busca/gi, "Tele-Busca"); }
 
@@ -1125,7 +1126,7 @@ function atualizarIndicadoresPendencia(mostrar) {
       else { alvoGrupo.classList.remove("controle-pendente"); radios.forEach(r => limpar(r, r.closest(".radio-pill") || r)); }
     }
     c.querySelectorAll('input:not([type="radio"]), select, textarea').forEach(ctrl => {
-      if (!direto(ctrl) || !ctrl.willValidate) return;
+      if (!direto(ctrl) || !ctrl.willValidate || ctrl.closest("[hidden]")) return;
       if (ctrl.id === "dataHoraRetirada" || ctrl.id === "dataHoraColetaTecnico" || ctrl.id === "dataHoraAgendamento") return;
       if (ctrl.type === "file" && obterFotoSalva(modoAtual === "checkout" ? "checkout" : "checkin", ctrl.id)) { limpar(ctrl, rotuloDe(c, ctrl, ctrl)); return; }
       const alvo = rotuloDe(c, ctrl, ctrl); if (!ctrl.checkValidity()) marcar(ctrl, alvo); else limpar(ctrl, alvo);
@@ -1136,6 +1137,13 @@ function atualizarIndicadoresPendencia(mostrar) {
       if (obrigatorio) marcar(botao, alvo); else limpar(botao, alvo);
     });
   });
+  if (modoAtual === 'checkout' && laudoSaidaEnviado && !desistenciaAdministrativa() && document.getElementById('respostaAgendamentoEntrega').value !== 'Sim') {
+    const grupo = document.querySelector('[data-confirmacao="respostaAgendamentoEntrega"]');
+    const alvo = document.getElementById('rotuloRespostaEntrega');
+    alvo.classList.toggle('controle-pendente', mostrar);
+    grupo.querySelectorAll('input').forEach(el => { if (mostrar) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid'); });
+    if (!pend.some(p => p.campo === alvo)) pend.push({campo: alvo, nome: 'Registre o aceite da entrega / retirada.'});
+  }
   const res = document.getElementById("validationSummary"); res.classList.toggle("hidden", !mostrar || pend.length === 0);
   if (mostrar && pend.length > 0) document.getElementById("validationMessage").textContent = `⚠ Faltam ${pend.length} item(ns). Próximo: ${pend[0].nome}`;
   return pend;
@@ -1262,7 +1270,9 @@ function atualizarEstadoEnvio() {
     }
     const chkAp = document.getElementById("chkAparelhoTestado")?.checked, chkCom = document.getElementById("chkComodatoRecolhido"), precisaComodato = temComodatoDisponibilizado(), chkComOk = !precisaComodato || chkCom?.checked;
     const pend = atualizarIndicadoresPendencia(validacaoIniciada), pronto = Boolean(document.getElementById("tipoEntregaFinal").value && document.getElementById("dataHoraAgendamento").value) && document.getElementById("respostaAgendamentoEntrega").value === "Sim" && checklistSaidaCompleto() && chkAp && avariaResolvida(dadosWorkflow(), radioValor("comodatoEstadoDevolucao")) && chkComOk && pend.length === 0 && financeiroAprovado && Boolean(obterServicosRealizados());
-    btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
+    btn.classList.toggle("awaiting-completion", !pronto);
+    // A pendência é uma ação de navegação utilizável, não um botão desativado.
+    btn.setAttribute("aria-disabled", document.getElementById('respostaAgendamentoEntrega').value !== 'Sim' ? 'false' : String(!pronto));
     txt.textContent = !avariaResolvida(dadosWorkflow(), radioValor("comodatoEstadoDevolucao")) ? "Resolva a ocorrência do comodato antes de encerrar" : document.getElementById("respostaAgendamentoEntrega").value !== "Sim" ? "Registre o aceite da entrega / retirada" : pronto ? "Finalizar OS e enviar resumo final" : "Verificar Checklist de Saída"; return pronto;
   }
   if (modoAtual === "historico") { btn.classList.add("awaiting-completion"); btn.disabled = true; btn.setAttribute("aria-disabled", "true"); txt.textContent = "Histórico de Ordens"; return false; }
@@ -1282,6 +1292,7 @@ function restaurarWorkflow(dados = {}) {
   for (const id of ['decisaoTaxaDiagnostico','referenciaAceite','localidadeDeslocamento','resolucaoAvaria','motivoResolucaoAvaria']) {
     const el = campoWorkflow(id); if (el) el.value = dados[id] || '';
   }
+  document.querySelectorAll('[data-confirmacao="aparelhoRecebido"] input').forEach(el => el.checked = false);
   for (const id of ['aparelhoRecebido']) { const el = campoWorkflow(id); if (el) el.checked = dados[id] === true; }
   campoWorkflow('recebimentosJSON').value = JSON.stringify(dados.recebimentos || []);
 }
@@ -1610,10 +1621,17 @@ document.getElementById("dialogoEditarPDF").addEventListener("close", () => {
 function sincronizarConfirmacoesSimNao() {
   for (const [seletor, legado] of [['confirmacaoComodatoRecolhido','chkComodatoRecolhido'],['confirmacaoAparelhoTestado','chkAparelhoTestado']]) {
     const select = document.getElementById(seletor), check = document.getElementById(legado);
-    if (!select || !check) continue;
     if (check.checked) select.value = 'Sim';
     else if (select.value === 'Sim') select.value = '';
   }
+  document.querySelectorAll('[data-confirmacao]').forEach(group => {
+    const alvo = document.getElementById(group.dataset.confirmacao);
+    const valor = alvo.type === 'checkbox' ? (alvo.checked ? 'Sim' : group.querySelector('input:checked')?.value === 'Não' ? 'Não' : '') : alvo.value;
+    group.querySelectorAll('input').forEach(radio => {
+      radio.checked = radio.value === valor;
+      if (radio.disabled !== alvo.disabled) radio.disabled = alvo.disabled;
+    });
+  });
 }
 for (const [seletor, legado] of [['confirmacaoComodatoRecolhido','chkComodatoRecolhido'],['confirmacaoAparelhoTestado','chkAparelhoTestado']]) {
   document.getElementById(seletor)?.addEventListener('change', event => {
@@ -1621,6 +1639,16 @@ for (const [seletor, legado] of [['confirmacaoComodatoRecolhido','chkComodatoRec
     check.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
+document.querySelectorAll('[data-confirmacao]').forEach(group => {
+  group.addEventListener('change', event => {
+    if (!event.target.matches('input[type="radio"]')) return;
+    const alvo = document.getElementById(group.dataset.confirmacao);
+    if (alvo.disabled) return;
+    if (alvo.type === 'checkbox') alvo.checked = event.target.value === 'Sim';
+    else alvo.value = event.target.value;
+    alvo.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+});
 function resumoFinalJaEnviado() {
   return resumoFinalEnviado || Boolean(osSessaoNumero && getHistorico().find(o => o.numero === osSessaoNumero)?.checkout?.resumoFinalEnviado);
 }
@@ -3227,13 +3255,21 @@ async function enviarWhatsApp(event) {
   if (event) event.preventDefault(); if (enviando || modoAtual === 'checkout' && resumoFinalJaEnviado()) return false;
   if (modoAtual === 'os' && radioValor('statusReparo') === 'Reprovado') { voltarEdicaoOrcamento(); return; }
   if (modoAtual === "tecnico") {
-    if (!isBancadaLiberada()) { atualizarBloqueioBancada(); document.getElementById("aparelhoRecebido").focus(); return; }
+    if (!isBancadaLiberada()) { atualizarBloqueioBancada(); document.querySelector('[data-confirmacao="aparelhoRecebido"] input:not(:disabled)')?.focus(); return; }
     alternarModo("os");
     return;
   }
   if (modoAtual === "checkout" && !desistenciaAdministrativa() && !laudoSaidaEnviado) return enviarLaudoSaidaAntecipado();
 
   const pronto = atualizarEstadoEnvio();
+  if (!pronto && modoAtual === 'checkout' && laudoSaidaEnviado && document.getElementById('respostaAgendamentoEntrega').value !== 'Sim') {
+    validacaoIniciada = true; atualizarEstadoEnvio();
+    const campo = document.querySelector('[data-confirmacao="respostaAgendamentoEntrega"] input');
+    window.F5TECFluxo?.revelar(campo);
+    campo.scrollIntoView({block:'center', behavior:'auto'}); campo.focus({preventScroll:true});
+    notificarCheckout('Registre a resposta real do cliente ao horário de entrega / retirada. O resumo será liberado após o aceite e as conferências finais.');
+    return false;
+  }
   if (!pronto) { validacaoIniciada = true; atualizarEstadoEnvio(); irParaPrimeiraPendencia(); return; }
 
   if (modoAtual === "cliente") {

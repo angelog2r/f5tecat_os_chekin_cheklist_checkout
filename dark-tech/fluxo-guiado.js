@@ -231,6 +231,7 @@
     header.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
   function revelar(el) {
+    if (el?.id) el = form.querySelector(`[data-confirmacao="${el.id}"] input`) || el;
     const panel = $(panelIds[mode()]); if (!panel || !el || !panel.contains(el)) return false;
     const unit = questions(panel).find(item => members(item).some(node => node === el || node.contains(el)));
     if (!unit) return false;

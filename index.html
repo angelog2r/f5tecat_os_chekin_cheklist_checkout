@@ -14,7 +14,7 @@
 
   <script src="./vendor/lz-string.min.js" defer></script>
 
-  <script src="./config.js?v=45" defer></script>
+  <script src="./config.js?v=46" defer></script>
   <script src="./utils.js?v=22" defer></script>
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
@@ -425,10 +425,15 @@ Termos completos: *Lidos e aceitos digitalmente*
           </div>
         </div>
       </div>
-      <div class="field" id="confirmacaoRecebimentoBancada">
-        <label class="checkbox-row"><input type="checkbox" id="aparelhoRecebido"><span>Aparelho do cliente recebido fisicamente na bancada.</span></label>
-        <small class="field-note" id="ajudaRecebimentoBancada">Após confirmar o agendamento e receber o aparelho, marque para liberar fotos, checklist e diagnóstico.</small>
-      </div>
+      <fieldset class="field" id="confirmacaoRecebimentoBancada">
+          <legend>O aparelho do cliente foi recebido fisicamente na bancada? *</legend>
+          <span hidden><input type="checkbox" id="aparelhoRecebido" aria-label="Recebimento físico (compatibilidade)"></span>
+          <div class="radio-group confirmacao-botoes" data-confirmacao="aparelhoRecebido">
+            <label class="radio-pill option-positive"><input type="radio" name="ui_aparelhoRecebido" value="Sim" required> Sim</label>
+            <label class="radio-pill option-negative"><input type="radio" name="ui_aparelhoRecebido" value="Não" required> Não</label>
+          </div>
+        <small class="field-note" id="ajudaRecebimentoBancada">Confirme somente após receber o aparelho para liberar a bancada.</small>
+      </fieldset>
       <div id="avisoAgendamentoPendente" class="aviso-warn hidden" role="status">
         <strong>⏳ Aguardando confirmação do agendamento</strong>
         <p id="avisoAgendamentoPendenteTexto">Confirme o horário com o cliente antes de iniciar o check-in de bancada.</p>
@@ -710,9 +715,15 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="field">
           <label for="origemAgendamentoEntrega">Quem propôs o horário de entrega / retirada?</label>
           <select id="origemAgendamentoEntrega"><option>Assistência</option><option>Cliente</option></select>
-          <label for="respostaAgendamentoEntrega" id="rotuloRespostaEntrega">Resposta do cliente à proposta da assistência</label>
-          <select id="respostaAgendamentoEntrega"><option value="Aguardando">Aguardando resposta</option><option value="Sim">Aceito</option><option value="Não">Recusado</option></select>
         </div>
+        <fieldset class="field" id="campoAceiteEntrega">
+          <legend id="rotuloRespostaEntrega">O cliente aceitou o horário de entrega / retirada? *</legend>
+          <select id="respostaAgendamentoEntrega" hidden aria-label="Resposta à entrega (compatibilidade)"><option value="Aguardando">Aguardando resposta</option><option value="Sim">Aceito</option><option value="Não">Recusado</option></select>
+          <div class="radio-group confirmacao-botoes" data-confirmacao="respostaAgendamentoEntrega">
+            <label class="radio-pill option-positive"><input type="radio" name="ui_respostaAgendamentoEntrega" value="Sim" required> Sim</label>
+            <label class="radio-pill option-negative"><input type="radio" name="ui_respostaAgendamentoEntrega" value="Não" required> Não</label>
+          </div>
+        </fieldset>
         <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar agendamento de entrega</span></button>
       </div>
 
@@ -736,8 +747,14 @@ Termos completos: *Lidos e aceitos digitalmente*
           </div>
         </fieldset>
         <div class="field" id="linhaChkComodato">
-          <label for="confirmacaoComodatoRecolhido">O aparelho em comodato foi recolhido pela assistência? *</label>
-          <select id="confirmacaoComodatoRecolhido" required><option value="">Selecione</option><option>Sim</option><option>Não</option></select>
+          <fieldset class="field">
+          <legend>O aparelho em comodato foi recolhido pela assistência? *</legend>
+          <select id="confirmacaoComodatoRecolhido" hidden aria-label="Confirmação (compatibilidade)"><option value="">Selecione</option><option>Sim</option><option>Não</option></select>
+          <div class="radio-group confirmacao-botoes" data-confirmacao="confirmacaoComodatoRecolhido">
+            <label class="radio-pill option-positive"><input type="radio" name="ui_confirmacaoComodatoRecolhido" value="Sim" required> Sim</label>
+            <label class="radio-pill option-negative"><input type="radio" name="ui_confirmacaoComodatoRecolhido" value="Não" required> Não</label>
+          </div>
+        </fieldset>
           <span hidden><input type="checkbox" id="chkComodatoRecolhido" aria-label="Recolhimento do comodato (compatibilidade)"></span>
         </div>
         <div class="field">
@@ -770,8 +787,14 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
       <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
-        <label for="confirmacaoAparelhoTestado">O aparelho do cliente foi testado e está funcionando plenamente? *</label>
-        <select id="confirmacaoAparelhoTestado" required><option value="">Selecione</option><option>Sim</option><option>Não</option></select>
+        <fieldset class="field">
+          <legend>O aparelho do cliente foi testado e está funcionando plenamente? *</legend>
+          <select id="confirmacaoAparelhoTestado" hidden aria-label="Confirmação (compatibilidade)"><option value="">Selecione</option><option>Sim</option><option>Não</option></select>
+          <div class="radio-group confirmacao-botoes" data-confirmacao="confirmacaoAparelhoTestado">
+            <label class="radio-pill option-positive"><input type="radio" name="ui_confirmacaoAparelhoTestado" value="Sim" required> Sim</label>
+            <label class="radio-pill option-negative"><input type="radio" name="ui_confirmacaoAparelhoTestado" value="Não" required> Não</label>
+          </div>
+        </fieldset>
         <span hidden><input type="checkbox" id="chkAparelhoTestado" aria-label="Aparelho testado (compatibilidade)"></span>
         <label class="checkbox-row hidden" hidden inert><input type="checkbox" id="chkPagamentoRecebido" disabled><span>Conferi os recebimentos: pagamento integral recebido.</span></label>
       </fieldset>
@@ -861,8 +884,8 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script src="./script.js?v=67" defer></script>
-<script src="./fluxo-guiado.js?v=4" defer></script>
+<script src="./script.js?v=68" defer></script>
+<script src="./fluxo-guiado.js?v=5" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

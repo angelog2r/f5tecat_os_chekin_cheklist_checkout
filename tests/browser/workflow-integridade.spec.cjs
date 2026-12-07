@@ -52,7 +52,7 @@ test('agenda aceita mantém fotos e comandos inertes até confirmar recebimento;
  await expect(page.locator('#aparelhoRecebido')).toBeDisabled();await page.locator('input[name="confirmacaoAgendamento"][value="Sim"]').check();
  await expect(page.locator('#aparelhoRecebido')).toBeEnabled();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(true);
  await expect(page.locator('.btn-submit')).toHaveAttribute('aria-disabled','true');await page.evaluate(()=>enviarWhatsApp());await expect(page.locator('#blocoTecnico')).toBeVisible();
- await page.locator('#aparelhoRecebido').check();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(false);await page.locator('#btnMarcarTodosOKHw').click();
+ await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(false);await page.locator('#btnMarcarTodosOKHw').click();
  expect(await page.locator('input[name="hw_0"][value="OK"]').isChecked()).toBe(true);
  await page.locator('#aparelhoRecebido').uncheck();expect(await page.locator('#blocoBancada').evaluate(el=>el.inert)).toBe(true);
  await page.evaluate(()=>{setHistorico([{numero:'2026-0001',status:'Agendamento'},{numero:'2026-0002',status:'Em Diagnóstico'}]);alternarModo('historico',true)});
@@ -77,7 +77,7 @@ for (const tipo of ['Retirada na loja','Tele-busca e Entrega']) test(`checkout e
  await page.locator('#tipoEntregaFinal').selectOption(tipo);
  await page.evaluate(()=>{document.getElementById('dataHoraAgendamento').value='2026-12-09T14:00';document.getElementById('dataHoraAgendamento').dispatchEvent(new Event('change',{bubbles:true}))});
  if(tipo==='Tele-busca e Entrega') await page.locator('#enderecoEntregaFinal').fill('Rua Teste, 1');
- await page.locator('#respostaAgendamentoEntrega').selectOption('Sim');await page.locator('#btnEnviarConfirmacaoAgendamento').click();
+ await page.locator('[data-confirmacao="respostaAgendamentoEntrega"] input[value="Sim"]').check();await page.locator('#btnEnviarConfirmacaoAgendamento').click();
  expect(await page.evaluate(()=>mensagensTeste.length)).toBe(3);expect(await page.evaluate(()=>mensagensTeste.at(-1))).toContain('14:00');
  expect(await page.evaluate(()=>getHistorico()[0].checkout.respostaAgendamentoEntrega)).toBe('Sim');expect(await page.evaluate(()=>getHistorico()[0].status)).not.toBe('Concluído');await expect(page.locator('#blocoCheckout')).toBeVisible();expect(erros).toEqual([]);
 });

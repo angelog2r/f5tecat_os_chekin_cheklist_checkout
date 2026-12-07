@@ -3,7 +3,7 @@
   "use strict";
 
   const CONFIG = Object.freeze({
-    versao: "1.4.4",
+    versao: "1.4.5",
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",

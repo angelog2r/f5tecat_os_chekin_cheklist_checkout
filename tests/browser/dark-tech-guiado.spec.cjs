@@ -56,8 +56,8 @@ test('Guiado: check-in sem revisão extra valida campos escondidos, revela pend�
 
 test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico fora do questionário', async ({page}) => {
   await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
-  await expect(page.locator('#aparelhoRecebido')).toBeVisible();await expect(page.locator('#fotoEntrada1')).toBeHidden();
-  await page.locator('#aparelhoRecebido').check();
+  await expect(page.locator('[data-confirmacao="aparelhoRecebido"]')).toBeVisible();await expect(page.locator('#fotoEntrada1')).toBeHidden();
+  await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
   await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeVisible();
   await expect(page.locator('#listaHardware')).toBeVisible();
   await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
@@ -159,7 +159,7 @@ test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
   await page.evaluate(()=>{window.__envios=0;abrirWhatsApp=()=>{window.__envios++;return true};reservarJanelaWhatsApp=()=>null});
   for (const [modo,painel] of [['cliente','painelCliente'],['tecnico','blocoTecnico'],['checkout','blocoCheckout']]) {
     await page.evaluate(m=>alternarModo(m,true),modo);
-    if (modo === 'tecnico') await page.locator('#aparelhoRecebido').check();
+    if (modo === 'tecnico') await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
     const ultima = await page.evaluate(id=>{
       const controls=[...document.getElementById(id).querySelectorAll('input,select,textarea,button')].filter(F5TECFluxo.visivelNoNegocio);
       for (const control of controls.reverse()) {
@@ -186,7 +186,7 @@ test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
 
 test('Blocos: check-in, checklist completo, pré-orçamento e observações sem perder campos', async ({page})=>{
  await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
- await page.locator('#aparelhoRecebido').check();
+ await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
  await expect(page.locator('#fotosEntrada')).toBeVisible();await expect(page.locator('#listaHardware')).toBeVisible();
  await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeVisible();
  await page.locator('#btnMarcarTodosOKHw').click();
@@ -211,10 +211,40 @@ test('Blocos: saída, calendário/respostas e confirmações Sim/Não',async({pa
  await page.evaluate(()=>{laudoSaidaEnviado=true;document.getElementById('tipoEntregaFinal').value='Retirada na loja';atualizarCamposEntregaFinal();atualizarEstadoEnvio()});
  await revelar(page,'dataHoraAgendamento');
  await expect(page.locator('#abrirCalendarioAgendamento')).toBeVisible();await expect(page.locator('#origemAgendamentoEntrega')).toBeVisible();
- await expect(page.locator('#respostaAgendamentoEntrega')).toBeVisible();await expect(page.locator('#btnEnviarConfirmacaoAgendamento')).toBeVisible();
+ await expect(page.locator('[data-confirmacao="respostaAgendamentoEntrega"]')).toBeVisible();await expect(page.locator('#btnEnviarConfirmacaoAgendamento')).toBeVisible();
  await page.evaluate(()=>{document.getElementById('dataHoraAgendamento').value='2027-01-15T10:00';document.getElementById('respostaAgendamentoEntrega').value='Sim';atualizarEstadoEnvio()});
- await revelar(page,'confirmacaoAparelhoTestado');await page.locator('#confirmacaoAparelhoTestado').selectOption('Não');
+ await revelar(page,'confirmacaoAparelhoTestado');await page.locator('[data-confirmacao="confirmacaoAparelhoTestado"] input[value="Não"]').check();
  expect(await page.evaluate(()=>document.getElementById('chkAparelhoTestado').checked)).toBe(false);
- await page.locator('#confirmacaoAparelhoTestado').selectOption('Sim');
+ await page.locator('[data-confirmacao="confirmacaoAparelhoTestado"] input[value="Sim"]').check();
  expect(await page.evaluate(()=>document.getElementById('chkAparelhoTestado').checked)).toBe(true);
+});
+
+test('Aceite pendente no fim das fotos leva aos botões, aceita e envia o resumo uma única vez',async({page})=>{
+ await abrir(page);
+ await page.evaluate(()=>{
+  const f='data:image/jpeg;base64,YWJj';
+  setHistorico([{numero:'2026-0001',status:'Check-out Concluído',cliente:{nome:'Cliente de teste',telefone:'(51) 99999-0000'},diagnostico:{statusReparo:'Aprovado'},registros:[{id:1,categoria:'Serviço',descricao:'Reparo',quantidade:1,valor:100}],pagamento:{forma:'PIX',total:100},preOrcamento:{enviado:true},checkout:{financeiroAprovado:true,laudoSaidaEnviado:true,aparelhoTestado:false,servicosRealizados:'Reparo realizado',tipoEntregaFinal:'Retirada na loja',dataHoraAgendamento:'2027-01-15T10:00',respostaAgendamentoEntrega:'Aguardando'},checklist:{out:Object.fromEntries(Array.from({length:25},(_,i)=>['out_'+i,'OK']))},comodato:{solicitado:true,disponivel:true,disponibilidade:'Sim',marca:'Samsung',modelo:'A10',cor:'Azul',recolhido:true,devolucao:{estado:'OK'}},workflow:{confirmacaoRecebimentoExplicita:true,aparelhoRecebido:true,recebimentos:[]},fotos:{checkin:[f,f,f,f,f],checkout:[f,f,f,f,f,f],indices:{checkin:{fotoEntrada1:0,fotoEntrada2:1,comodatoFotoFrente:2,comodatoFotoVerso:3,comodatoFotoIMEI:4},checkout:{fotoSaida1:0,fotoSaida2:1,fotoSaida7:2,comodatoDevFrente:3,comodatoDevVerso:4,comodatoDevIMEI:5}}}}]);
+  carregarOSNoFormulario('2026-0001');alternarModo('checkout',true);
+  window.__envios=0;reservarJanelaWhatsApp=()=>null;enviarMensagemComFotos=async()=>{window.__envios++;return true};
+ });
+ await revelar(page,'comodatoDevIMEI');
+ await expect(page.locator('.btn-submit')).toContainText('Registre o aceite');
+ await page.locator('.btn-submit').click();
+ const aceite=page.locator('[data-confirmacao="respostaAgendamentoEntrega"]');
+ await expect(aceite).toBeVisible();
+ await aceite.locator('input[value="Não"]').check();
+ expect(await page.evaluate(()=>document.getElementById('respostaAgendamentoEntrega').value)).toBe('Não');
+ expect(await page.evaluate(()=>atualizarEstadoEnvio())).toBe(false);
+ await aceite.locator('input[value="Sim"]').check();
+ expect(await page.evaluate(()=>document.getElementById('respostaAgendamentoEntrega').value)).toBe('Sim');
+ await revelar(page,'confirmacaoAparelhoTestado');
+ await page.locator('[data-confirmacao="confirmacaoAparelhoTestado"] input[value="Sim"]').check();
+ await expect(page.locator('.btn-submit')).toContainText('Finalizar OS e enviar resumo final');
+ await page.locator('.btn-submit').click();
+ expect(await page.evaluate(()=>window.__envios)).toBe(1);
+ expect(await page.evaluate(()=>getHistorico().length)).toBe(1);
+ expect(await page.evaluate(()=>getHistorico()[0].checkout.respostaAgendamentoEntrega)).toBe('Sim');
+ expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Concluído');
+ await expect(page.locator('.btn-submit')).toBeDisabled();
+ await page.evaluate(()=>enviarWhatsApp());expect(await page.evaluate(()=>window.__envios)).toBe(1);
 });
