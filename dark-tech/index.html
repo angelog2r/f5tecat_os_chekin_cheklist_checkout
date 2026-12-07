@@ -20,7 +20,7 @@
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
   <link rel="stylesheet" href="./boot.css?v=7">
-  <link rel="stylesheet" href="./dark-tech.css?v=3">
+  <link rel="stylesheet" href="./dark-tech.css?v=4">
 </head>
 <body>
 
@@ -73,24 +73,7 @@
 
 <main class="container" id="main">
   <aside class="tech-isolation"><span class="tech-isolation-icon" aria-hidden="true">◇</span><p><strong>Um novo visual. Um espaço separado.</strong> Histórico, rascunhos e fotos locais desta versão não se misturam com os da original. Use dados de teste: envios e uploads continuam reais.</p></aside>
-  <nav class="mode-switch" aria-label="Etapas do Atendimento">
-    <label for="menuEtapas">Em qual etapa vamos trabalhar?</label>
-    <select id="menuEtapas" aria-describedby="ajudaMenuEtapas">
-      <option value="cliente">1. Triagem e Check-in</option>
-      <option value="tecnico">2. Vistoria e Diagnóstico</option>
-      <option value="os">3. Orçamento e Aprovação</option>
-      <option value="checkout" disabled>4. Execução e Check-out</option>
-      <option value="historico">5. Histórico e Encerramento</option>
-    </select>
-    <small id="ajudaMenuEtapas" class="field-note">Escolha a etapa que deseja abrir. Suas respostas continuam aqui ao mudar de etapa.</small>
-    <div role="tablist" aria-label="Etapas do Atendimento" hidden>
-    <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
-    <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
-    <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
-    <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
-    <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
-    </div>
-  </nav>
+
 
   <!-- MODAIS -->
   <dialog id="dialogAcessoProtegido" role="dialog" aria-modal="true" aria-labelledby="tituloAcessoProtegido">
@@ -210,7 +193,7 @@
       <button type="button" id="irParaPendencia">Ir para o campo</button>
     </div>
     <aside id="outrosRascunhos" class="card hidden" aria-label="Recuperar outro rascunho local">
-      <p>Existem outras cópias locais de rascunhos. Recuperar mantém uma cópia do atendimento atual.</p>
+      <p>Quer retomar outro atendimento? Escolha um rascunho. Uma cópia do atual será mantida.</p>
       <label for="rascunhoParaRecuperar">Rascunho local</label>
       <select id="rascunhoParaRecuperar"></select>
       <button type="button" id="btnRecuperarRascunho" class="btn-secondary">Recuperar rascunho selecionado</button>
@@ -327,7 +310,7 @@
       <h2 id="tituloTermos">Termos de Serviço e Garantia</h2>
       <div class="terms-box" tabindex="0" role="region" aria-label="Texto completo dos termos">
         <p style="text-align:center;font-weight:bold;color:#fff;">TERMOS DE SERVIÇO E GARANTIA - F5TEC Assistência Técnica &amp; Atualização Tecnológica</p>
-        <p>Pedimos que leia com atenção nossas políticas de atendimento:</p>
+        <p>Leia os termos antes de enviar seu check-in.</p>
         <strong>2 CONDIÇÕES GERAIS DE SERVIÇO</strong><br><br>
         <strong>2.1 Pré-Orçamento e Avaliação Técnica:</strong> Qualquer valor informado antes da análise física do aparelho é considerado pré-orçamento estimado, podendo variar conforme o diagnóstico técnico real. O orçamento oficial somente será emitido após a abertura e análise completa do dispositivo pelo técnico responsável. Caso o cliente não aprove o orçamento após essa avaliação, será cobrada a taxa de diagnóstico, referente ao tempo e mão de obra utilizados no processo.<br><br>
         <strong>2.2 Prazos, Retirada e Abandono:</strong> Após a comunicação oficial (via WhatsApp, telefone, SMS ou e-mail informados nesta Ordem de Serviço) sobre a conclusão do reparo ou a recusa/impossibilidade de orçamento, o CLIENTE terá o prazo máximo de 90 (noventa) dias corridos para retirar o aparelho na loja. Decorrido esse prazo sem a retirada do equipamento ou manifestação expressa do CLIENTE, e após o envio de pelo menos 2 (duas) notificações formais pela CONTRATADA com aviso sobre esta consequência, presumir-se-á a intenção expressa de abandonar o bem, nos termos do Art. 1.263, inciso III, do Código Civil Brasileiro. Uma vez configurado o abandono e a consequente perda da propriedade pelo CLIENTE, a assistência técnica ficará autorizada a dar o destino que julgar conveniente ao aparelho (como descarte ecológico, reciclagem de componentes ou venda para ressarcimento de custos operacionais, peças e armazenamento), sem que caiba ao CLIENTE qualquer direito a indenização ou restituição. O prazo sugerido para retirada após a conclusão é de 5 (cinco) dias úteis. A partir de 30 (trinta) dias, poderá ser cobrada taxa de armazenamento previamente informada, conforme o caso.<br><br>
@@ -374,8 +357,8 @@ Termos completos: *Lidos e aceitos digitalmente*
         <span id="statusOSDiagnostico" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
       </div>
       <div class="aviso-info">
-        <strong>Etapa 1 — Diagnóstico e pré-orçamento</strong>
-        <p>Conclua o checklist técnico e envie o laudo com a estimativa. O orçamento final só deve ser enviado na aba 3, depois de registrar os itens escolhidos pelo cliente.</p>
+        <strong>Diagnóstico e pré-orçamento</strong>
+        <p>Registre os testes para preparar a estimativa. Na etapa 3, escolha os itens com o cliente antes do orçamento final.</p>
       </div>
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
         <div id="informacoesAgendamentoColeta">
@@ -408,7 +391,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <h3>Aparelho Reserva (Comodato)</h3>
           <fieldset class="field">
             <legend>A assistência tem um aparelho reserva disponível para emprestar a este cliente? *</legend>
-            <p class="field-note">O cliente pediu um celular emprestado durante o reparo. Marque Sim se a assistência puder disponibilizar um; caso contrário, o atendimento pode seguir sem comodato.</p>
+            <p class="field-note">Marque Sim se puder emprestar um aparelho durante o reparo. Se não houver, o atendimento segue sem comodato.</p>
             <div class="radio-group">
               <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim"> Sim</label>
               <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não"> Não</label>
@@ -501,7 +484,7 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 3: ORÇAMENTO -->
     <section class="card hidden" id="blocoOS" role="tabpanel" aria-labelledby="btnModoOS" tabindex="0">
       <h2>3. Orçamento e Condições Financeiras</h2>
-      <p class="field-note">Vamos montar a proposta juntos. Todos os campos desta etapa estão nesta página: confira os itens, ajuste os valores e escolha a forma de pagamento. Só confirme a aprovação quando o cliente concordar; se ele recusar, você pode voltar aos itens e negociar uma nova proposta.</p>
+      <p class="field-note">Ajuste os itens, valores e pagamento nesta página. Confirme a aprovação só após a resposta do cliente.</p>
       <div class="field status-os-field">
         <strong>Andamento automático da OS:</strong>
         <span id="statusOSOrcamento" class="status-workflow-value" aria-live="polite">Pré-Check-in Recebido (Aguardando Confirmação)</span>
@@ -517,7 +500,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="avisoReprovadoModo" class="aviso-info hidden">
-        <strong>Vamos ajustar o pré-orçamento.</strong> Revise os itens e valores com o cliente. Depois, selecione Pendente para reenviar a proposta, ou Cancelado se ele preferir a devolução sem reparo.
+        <strong>Vamos ajustar o pré-orçamento.</strong> Ajuste os itens com o cliente. Selecione Pendente para reenviar ou Cancelado para devolver sem reparo.
       </div>
 
       <div class="registro-grid">
@@ -631,7 +614,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <section id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
         <h3>Diagnóstico e pré-orçamento</h3>
-        <p>Envie ou reenvie o pré-diagnóstico com as fotos do aparelho do cliente. Revise os valores acima antes de enviar. O orçamento final e a aprovação continuam nesta aba, abaixo.</p>
+        <p>Envie a estimativa com as fotos do aparelho. Este envio não é o orçamento final; a aprovação fica abaixo.</p>
         <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar diagnóstico e pré-orçamento</span></button>
         <small class="field-note">Este envio não aprova valores nem libera o checkout.</small>
       </section>
@@ -648,7 +631,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <option value="Reprovado">Reprovado — ajustar os itens e reenviar</option>
           <option value="Cancelamento">Cancelado — devolver sem reparo</option>
         </select>
-        <small class="field-note">Use o botão principal abaixo para o orçamento final e a aprovação. Enviar o orçamento não registra aprovação. Após a resposta do cliente, selecione Aprovado e confirme no mesmo botão para liberar o checkout.</small>
+        <small class="field-note">Envie o orçamento no botão abaixo. Quando o cliente concordar, selecione Aprovado e confirme no mesmo botão para liberar a execução.</small>
       </div>
     </section>
 <!-- #endregion [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - FIM -->
@@ -699,7 +682,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <div id="avisoEnviarLaudoSaida" class="surface-box field" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
-        <small class="field-note" style="color:var(--alert-success-text);">1. Envie ou reenvie o checklist de saída, os valores e a pergunta sobre tele-entrega ou retirada, sem preencher a opção abaixo. 2. Após a resposta do cliente, selecione como ele vai receber e confirme o agendamento. 3. Confira o comodato, se houver, e finalize a OS.</small>
+        <small class="field-note" style="color:var(--alert-success-text);">Primeiro envie os testes e valores para combinar a devolução. Após a resposta, registre a modalidade e o agendamento; confira o comodato, se houver, antes de finalizar.</small>
         <p id="pendenciasEnvioLaudoSaida" class="field-note" aria-live="polite"></p>
         <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar relatório de reparo e testes e pagamento</span></button>
       <p id="retornoEnvioCheckout" class="field-note hidden" role="status" aria-live="polite"></p>
@@ -712,7 +695,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <option>Retirada na loja</option>
           <option value="Tele-busca e Entrega">Tele-Busca e Entrega</option>
         </select>
-        <small class="field-note warn" style="margin-top:6px;">⚠ Atenção: confirme o agendamento da ENTREGA (ou retirada) com o cliente antes de finalizar.</small>
+        <small class="field-note warn" style="margin-top:6px;">Combine a entrega ou retirada com o cliente antes de finalizar.</small>
       </div>
       <div id="camposEntregaFinal" class="hidden">
         <label class="checkbox-row" style="margin-bottom:12px;">
@@ -802,6 +785,7 @@ Termos completos: *Lidos e aceitos digitalmente*
     <!-- ABA 5: HISTÓRICO -->
     <section class="card hidden" id="blocoHistorico" role="tabpanel" aria-labelledby="btnModoHistorico" tabindex="0">
       <h2>5. Histórico e Encerramento</h2>
+      <p class="field-note">Encontre um atendimento pela busca ou pelo status. Abra a OS para consultar os detalhes e preparar o PDF.</p>
       <div id="resumoEncerramentoPDF" class="hidden" role="status" tabindex="-1">
         <button type="button" id="btnPDFEncerramento" class="btn-primary">Preparar PDF / escolher formato</button>
       </div>
@@ -854,12 +838,33 @@ Termos completos: *Lidos e aceitos digitalmente*
       <a id="linkPoliticaPrivacidade" href="#" rel="noopener noreferrer" hidden>Política de Privacidade</a>
       <span class="site-footer-ano">© <span id="anoAtual"></span> F5TEC. Todos os direitos reservados.</span>
     </p>
+    <details id="acessoTecnico" class="technical-access">
+      <summary>Área técnica</summary>
+      <nav class="mode-switch" aria-label="Etapas do Atendimento">
+        <label for="menuEtapas">Etapa do atendimento</label>
+        <select id="menuEtapas" aria-describedby="ajudaMenuEtapas">
+          <option value="cliente">1. Triagem e Check-in</option>
+          <option value="tecnico">2. Vistoria e Diagnóstico</option>
+          <option value="os">3. Orçamento e Aprovação</option>
+          <option value="checkout" disabled>4. Execução e Check-out</option>
+          <option value="historico">5. Histórico e Encerramento</option>
+        </select>
+        <small id="ajudaMenuEtapas" class="field-note">Uso da assistência. As etapas técnicas pedem senha de acesso.</small>
+        <div role="tablist" aria-label="Etapas do Atendimento" hidden>
+        <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
+        <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
+        <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
+        <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
+        <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
+        </div>
+      </nav>
+    </details>
     <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span></small></p>
   </div>
 </footer>
 
-<script src="./script.js?v=65" defer></script>
-<script src="./fluxo-guiado.js?v=2" defer></script>
+<script src="./script.js?v=66" defer></script>
+<script src="./fluxo-guiado.js?v=3" defer></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

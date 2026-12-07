@@ -19,7 +19,7 @@ test('Guiado: uma pergunta, obrigatoriedade, CPF, Enter e voltar sem perder dado
   await page.locator('#flowBack').click();await expect(page.locator('#cpf')).toHaveValue('529.982.247-25');
   await page.locator('#flowBack').click();await expect(page.locator('#cliente')).toHaveValue('Cliente sintético');
   await expect(page.locator('#flowBack')).toBeDisabled();
-  // Submit implícito também navega; nunca dispara WhatsApp fora da revisão.
+  // Submit implícito também navega; nunca dispara WhatsApp durante a navegação.
   expect(await page.evaluate(()=>{window.__envios=0;abrirWhatsApp=()=>{window.__envios++;return true};document.getElementById('formOS').requestSubmit();return window.__envios})).toBe(0);
   expect(errors).toEqual([]);
 });
@@ -44,7 +44,7 @@ test('Guiado: condicionais, preservação ao voltar, calendário e neon por opç
 
 test('Guiado: check-in sem revisão extra valida campos escondidos, revela pendência e reinicia', async ({page}) => {
   await abrir(page);
-  await revelar(page,'aceiteTermos');await page.locator('#aceiteTermos').check();await page.locator('#flowNext').click();
+  await revelar(page,'aceiteTermos');await page.locator('#aceiteTermos').check();await expect(page.locator('#flowNext')).toBeHidden();
   await expect(page.locator('.flow-review')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
   expect(await page.evaluate(()=>formularioValidoVisivel())).toBe(false);
   await page.evaluate(()=>{validacaoIniciada=true;atualizarEstadoEnvio();irParaPrimeiraPendencia()});
@@ -81,7 +81,6 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   await page.evaluate(()=>{window.__envios=[];abrirWhatsApp=url=>{window.__envios.push(url);return true};reservarJanelaWhatsApp=()=>null});
   const values={cliente:'Cliente sintético',cpf:'52998224725',telefone:'51999990000',marca:'Teste',modelo:'Modelo teste',cor:'Preto',senha:'Sem senha',defeito:'Teste de defeito'};
   for (let i=0;i<35;i++) {
-    if (await page.locator('.btn-submit').isVisible()) break;
     const current=page.locator('[data-flow-current]');
     for(const input of await current.locator('input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea').all()) {
       const id=await input.getAttribute('id');if(values[id])await input.fill(values[id]);
@@ -91,6 +90,7 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
     }
     const radios=current.locator('input[type=radio]');if(await radios.count())await radios.first().check();
     if(await current.locator('#aceiteTermos').count())await current.locator('#aceiteTermos').check();
+    if (await page.locator('#flowNext').isHidden()) break;
     await page.locator('#flowNext').click();
   }
   await expect(page.locator('.flow-review')).toHaveCount(0);
@@ -99,7 +99,7 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   await page.locator('.btn-submit').click();
   await expect.poll(()=>page.evaluate(()=>window.__envios.length)).toBe(1);
   expect(await page.evaluate(()=>getHistorico().length)).toBe(1);
-  // Nem o navegador nem a revisão criam uma segunda cópia do desbloqueio.
+  // Nem o navegador nem o guia criam uma segunda cópia do desbloqueio.
   expect(await page.evaluate(()=>localStorage.getItem(F5TEC_CONFIG.storageKey))).not.toContain('Sem senha');
 });
 
@@ -128,6 +128,12 @@ test('Orçamento em página única: taxas, pagamento e resposta aparecem juntos;
 test('Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário', async ({page}) => {
   await abrir(page);
   await expect(page.locator('.mode-btn').first()).toBeHidden();
+  await expect(page.locator('#menuEtapas')).toBeHidden();
+  await expect(page.locator('#acessoTecnico')).not.toHaveAttribute('open', '');
+  await expect(page.locator('footer #acessoTecnico')).toHaveCount(1);
+  await page.locator('#acessoTecnico summary').focus();
+  await page.locator('#acessoTecnico summary').press('Enter');
+  await expect(page.locator('#menuEtapas')).toBeVisible();
   await page.locator('#menuEtapas').selectOption('tecnico');
   await expect(page.locator('#dialogAcessoProtegido')).toBeVisible();
   await expect(page.locator('#menuEtapas')).toHaveValue('cliente');
@@ -144,4 +150,35 @@ test('Guiado: falha de carregamento do guia mantém o formulário funcional comp
   await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeVisible();
   await expect(page.locator('#flowHeader')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
   expect(await page.evaluate(()=>typeof F5TECFluxo)).toBe('undefined');
+});
+
+
+test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar sem envio', async ({page}) => {
+  await abrir(page);
+  await page.evaluate(()=>{window.__envios=0;abrirWhatsApp=()=>{window.__envios++;return true};reservarJanelaWhatsApp=()=>null});
+  for (const [modo,painel] of [['cliente','painelCliente'],['tecnico','blocoTecnico'],['checkout','blocoCheckout']]) {
+    await page.evaluate(m=>alternarModo(m,true),modo);
+    if (modo === 'tecnico') await page.locator('#aparelhoRecebido').check();
+    const ultima = await page.evaluate(id=>{
+      const controls=[...document.getElementById(id).querySelectorAll('input,select,textarea,button')].filter(F5TECFluxo.visivelNoNegocio);
+      for (const control of controls.reverse()) {
+        if(F5TECFluxo.revelar(control) && !document.querySelector('.btn-submit').hasAttribute('data-flow-action-off')) return true;
+      }
+      return false;
+    },painel);
+    expect(ultima).toBe(true);
+    await expect(page.locator('.flow-review')).toHaveCount(0);
+    await expect(page.locator('#flowNext')).toBeHidden();
+    await expect(page.locator('.btn-submit')).toBeVisible();
+    await expect(page.locator('[data-flow-current]')).toHaveCount(1);
+    await page.locator('#flowBack').click();
+    await expect(page.locator('.btn-submit')).toBeHidden();
+    expect(await page.evaluate(()=>window.__envios)).toBe(0);
+  }
+  await page.evaluate(()=>alternarModo('os',true));
+  await expect(page.locator('.flow-review')).toHaveCount(0);
+  await expect(page.locator('#flowHeader')).toBeHidden();
+  await page.evaluate(()=>alternarModo('historico',true));
+  await expect(page.locator('.flow-review')).toHaveCount(0);
+  await expect(page.locator('#buscaHistorico')).toBeVisible();
 });

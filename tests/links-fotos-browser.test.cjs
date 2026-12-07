@@ -88,7 +88,7 @@ test('mensagem contém todas as fotos por link e nenhum aviso ou confirmação e
   w.mostrarOpcoesDialogo = async () => { throw Error('Não deve pedir confirmação'); };
   w.abrirWhatsApp = url => { texto = new URL(url).searchParams.get('text'); return true; };
   await w.enviarMensagemComFotos('5551999990000', 'Laudo', [new w.File(['a'], 'frente.jpg'), new w.File(['b'], 'verso.jpg'), new w.File(['c'], 'imei.jpg')]);
-  assert.equal(texto, '*FOTOS DO ATENDIMENTO*\nFoto 1:\nhttps://litter.catbox.moe/foto1.jpg\n\nFoto 2:\nhttps://litter.catbox.moe/foto2.jpg\n\nFoto 3:\nhttps://litter.catbox.moe/foto3.jpg\n\n\nLaudo');
+  assert.equal(texto, 'Laudo\n\n*FOTOS DO ATENDIMENTO*\nFoto 1:\nhttps://litter.catbox.moe/foto1.jpg\n\nFoto 2:\nhttps://litter.catbox.moe/foto2.jpg\n\nFoto 3:\nhttps://litter.catbox.moe/foto3.jpg\n');
   assert.equal(uploads, 3);
 });
 
@@ -120,14 +120,15 @@ test('links OnlyFiles de todas as categorias ficam íntegros e isolados em linha
 });
 
 
-test('links precedem relatório longo, preservando texto e URLs sem markup', async t => {
+test('links encerram relatório longo, preservando texto, categorias e URLs sem markup', async t => {
   const {w} = abrir(t); let mensagem;
   const relatorio = 'Resumo do atendimento. '.repeat(800);
   const link = 'https://onlyfiles.com/exemplo/foto.jpg';
   w.obterLinkFotoPublica = async () => link;
   w.abrirWhatsApp = url => { mensagem = new URL(url).searchParams.get('text'); return true; };
-  await w.enviarMensagemComFotos('5551999990000', relatorio, [0]);
-  assert.ok(mensagem.indexOf(link) < mensagem.indexOf(relatorio));
+  await w.enviarMensagemComFotos('5551999990000', relatorio, [0], null, ['APARELHO DO CLIENTE — ENTRADA']);
+  assert.ok(mensagem.startsWith(relatorio + '\n\n*FOTOS DO ATENDIMENTO*'));
+  assert.match(mensagem, /\*APARELHO DO CLIENTE — ENTRADA\*/);
   assert.equal(mensagem.split('\n').find(l => l.startsWith('https://')), link);
-  assert.ok(mensagem.endsWith(relatorio));
+  assert.ok(mensagem.endsWith(link + '\n'));
 });

@@ -20,6 +20,9 @@ test('inicializa sem erros, IDs duplicados, referências ARIA quebradas ou event
 
 test('menu suspenso mantém proteção, seleção e foco ao cancelar acesso', t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
+  const acesso = doc.getElementById('acessoTecnico');
+  assert.equal(acesso.open, false); assert.ok(acesso.closest('footer'));
+  acesso.open = true;
   const menu = doc.getElementById('menuEtapas'); menu.focus();
   assert.equal(menu.options.length, 5);
   assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
@@ -33,6 +36,7 @@ test('menu suspenso mantém proteção, seleção e foco ao cancelar acesso', t 
   assert.equal(menu.value, 'cliente');
   w.alternarModo('os', true); assert.equal(menu.value, 'os');
   assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
+  w.alternarModo('cliente', true); assert.equal(acesso.open, false);
 });
 
 test('adicionar item executa uma única vez por clique', t => {

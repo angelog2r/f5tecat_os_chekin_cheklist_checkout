@@ -1,6 +1,6 @@
 # F5TEC — laboratório Dark Tech
 
-> **Ajustes atuais:** cinco etapas em menu suspenso; check-in sem revisão extra; orçamento inteiro em uma página; recusa retorna à edição sem envio; aviso de rascunho no fim e links das fotos antes do relatório. Estas melhorias também estão na principal, mas os dados de cada uma continuam separados.
+> **Ajustes atuais:** menu de etapas na Área técnica recolhida no rodapé; nenhuma etapa com revisão extra; orçamento inteiro em uma página; recusa retorna à edição sem envio; aviso de rascunho no fim e links das fotos no fim da mensagem. Estas melhorias também estão na principal, mas os dados de cada uma continuam separados.
 
 > **Após a promoção:** a principal na raiz agora também usa Dark Tech e o guia. Seus dados reais mantêm os namespaces originais; os deste laboratório continuam separados. As notas abaixo registram a criação e evolução da cópia, não a manutenção do visual antigo em produção.
 
@@ -55,13 +55,13 @@ Validação desta implementação: **331/331 testes Node** e **31/31 testes Chro
 
 ## Dark Tech / 02 — fluxo guiado
 
-A cópia agora abre **uma pergunta por vez** no cadastro, na vistoria, no orçamento e no checkout. `fluxo-guiado.js` é uma camada de apresentação local; não substitui as regras de negócio de `script.js`.
+A cópia agora abre **uma pergunta por vez** no cadastro, na vistoria e no checkout; o orçamento fica inteiro em uma página. `fluxo-guiado.js` é uma camada de apresentação local; não substitui as regras de negócio de `script.js`.
 
 - Voltar/Continuar e Enter em campos simples; textarea mantém Enter para nova linha. Não há avanço automático ao escolher uma resposta, evitando toques acidentais e mantendo a revisão da escolha.
 - A lista de perguntas se adapta às condições reais (Tele-Busca, comodato, cartão/troco, recebimento físico e entrega). Rótulos de fotos indicam a etapa. Calendário e padrão de desbloqueio continuam como widgets próprios.
 - Resumos, itens editáveis, ferramentas e envios são tarefas/telas de conferência, não fragmentados em campos que perderiam seu contexto. O histórico permanece como lista pesquisável, não como questionário.
 - Neon em foco/seleção: verde para respostas positivas, vermelho para negativas e âmbar para indefinidas. Cor não é o único indicador: resposta, seleção nativa e borda continuam presentes. Sem efeitos piscantes ou animação obrigatória; respeita movimento reduzido e cores forçadas.
-- Ao final, revisão por rótulos com atalhos de edição. Não duplica senha, fotos ou valores pessoais em resumos. Envios/aprovações continuam **explícitos**, nos botões originais; navegar não envia nem aprova.
+- Não há mais tela de revisão: o botão original fica disponível na última pergunta, sem passo de conclusão adicional. Não duplica senha, fotos ou valores pessoais em resumos. Envios/aprovações continuam **explícitos**, nos botões originais; navegar não envia nem aprova.
 - A ocultação do guia **não dispensa validação**: a cópia diferencia visibilidade de negócio da apresentação, valida campos que estão em outras perguntas e revela a primeira pendência quando necessário. Campos ocultos por regra de negócio continuam fora da validação como antes.
 - Voltar não limpa respostas. Trocar uma condição mantém o comportamento de negócio existente (por exemplo, desativar Tele-Busca limpa os dados de coleta, como já fazia). Novo Atendimento continua com confirmação. Avisos de bloqueio/cancelamento e o comando de reiniciar não são omitidos pelo guia.
 - A posição atual é temporária por aba; recarregar volta à primeira pergunta com os dados válidos do rascunho, sem persistir a senha nem criar outro armazenamento. Carregar outra OS/Novo Atendimento reinicia a posição do guia.
