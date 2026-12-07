@@ -1,4 +1,6 @@
-# F5TEC — Dark Tech / 01
+# F5TEC — laboratório Dark Tech
+
+> **Após a promoção:** a principal na raiz agora também usa Dark Tech e o guia. Seus dados reais mantêm os namespaces originais; os deste laboratório continuam separados. As notas abaixo registram a criação e evolução da cópia, não a manutenção do visual antigo em produção.
 
 Cópia experimental independente da versão original, tomada do commit `d67f6fb1d7f2271ad46458be85f6bab2ebf87785` (PR #31). A raiz continua sendo o sistema original; não há redirecionamento, importação nem migração automática dele para a cópia.
 

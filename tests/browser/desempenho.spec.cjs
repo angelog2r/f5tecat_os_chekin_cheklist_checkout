@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 async function abrir(page) {
   const erros=[];page.on('pageerror',erro=>erros.push(erro.message));
   await page.route('https://**/*',route=>route.abort());
+  // Regressões do domínio no formulário completo (fallback sem guia).
+  await page.route('**/f5tec-pages/fluxo-guiado.js*', route => route.abort());
   await page.goto('./');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
   return erros;
 }

@@ -1090,7 +1090,7 @@ function atualizarIndicadoresPendencia(mostrar) {
   const limpar = (ctrl, alvo) => { ctrl.removeAttribute("aria-invalid"); alvo?.classList.remove("controle-pendente"); };
   const calendarios = [["dataHoraRetirada", "abrirCalendarioRetirada"], ["dataHoraColetaTecnico", "abrirCalendarioColetaTecnico"], ["dataHoraAgendamento", "abrirCalendarioAgendamento"]];
   document.querySelectorAll(sel).forEach(c => {
-    const visivel = c.getClientRects().length > 0, direto = el => el.closest(".field, .checkbox-row") === c;
+    const visivel = window.F5TECFluxo ? window.F5TECFluxo.visivelNoNegocio(c) : c.getClientRects().length > 0, direto = el => el.closest(".field, .checkbox-row") === c;
     const limparFilhos = () => {
       c.querySelector("legend, .radio-group")?.classList.remove("controle-pendente");
       c.querySelectorAll("input, select, textarea, button").forEach(el => { if (!direto(el)) return; const alvo = el.type === "radio" ? (el.closest(".radio-pill") || el) : rotuloDe(c, el, el); el.removeAttribute("aria-invalid"); alvo?.classList.remove("controle-pendente"); });
@@ -1121,10 +1121,11 @@ function atualizarIndicadoresPendencia(mostrar) {
 const formularioValidoVisivel = () => Array.from(document.getElementById("formOS").elements).every(c => {
   if (c.id === "dataHoraRetirada" || c.id === "dataHoraColetaTecnico" || c.id === "dataHoraAgendamento") return true;
   if (c.type === "file" && obterFotoSalva(modoAtual === "checkout" ? "checkout" : "checkin", c.id)) return true;
-  return !c.willValidate || c.getClientRects().length === 0 || c.checkValidity();
+  return !c.willValidate || !(window.F5TECFluxo ? window.F5TECFluxo.visivelNoNegocio(c) : c.getClientRects().length > 0) || c.checkValidity();
 }) && (document.getElementById("servicoEntrega").value !== "Sim" || Boolean(document.getElementById("dataHoraRetirada").value)) && (!document.getElementById("dataHoraColetaTecnico").required || Boolean(document.getElementById("dataHoraColetaTecnico").value));
 function irParaPrimeiraPendencia() {
-  const p = Array.from(document.querySelectorAll('#formOS [aria-invalid="true"], #formOS .controle-pendente')).find(c => c.getClientRects().length > 0); if (!p) return;
+  const p = Array.from(document.querySelectorAll('#formOS [aria-invalid="true"], #formOS .controle-pendente')).find(c => window.F5TECFluxo ? window.F5TECFluxo.visivelNoNegocio(c) : c.getClientRects().length > 0); if (!p) return;
+  window.F5TECFluxo?.revelar(p);
   p.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); let foco = null;
   if (p.matches("input, select, textarea, button")) foco = p; else if (p.htmlFor) foco = document.getElementById(p.htmlFor);
   if (!foco && p.tagName === "LEGEND") { const fs = p.closest("fieldset"); foco = fs?.querySelector('input:not([type="hidden"]):not(:disabled), select, textarea, button'); }
@@ -1603,6 +1604,7 @@ function alternarModo(modo, senhaOk) {
     if (modo === "checkout") window.scrollTo({ top: 0, behavior: "instant" });
     else painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
+  document.dispatchEvent(new Event('darktech:modo'));
   // As demais abas mantêm ativação manual; Orçamento posiciona o início da edição.
 }
 function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPadrao.push(num); btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); document.getElementById("senha").value = "Padrão: " + sequenciaPadrao.join(" -> "); document.getElementById("senha").dispatchEvent(new Event("input", { bubbles: true })); } }
@@ -3115,7 +3117,7 @@ async function enviarWhatsApp(event) {
   }
   if (modoAtual === "checkout" && !desistenciaAdministrativa() && !laudoSaidaEnviado) return enviarLaudoSaidaAntecipado();
 
-  const pronto = atualizarEstadoEnvio(); 
+  const pronto = atualizarEstadoEnvio();
   if (!pronto) { validacaoIniciada = true; atualizarEstadoEnvio(); irParaPrimeiraPendencia(); return; }
 
   if (modoAtual === "cliente") {
@@ -3127,22 +3129,22 @@ async function enviarWhatsApp(event) {
   if (modosCliente.includes(modoAtual) && !numeroDestino) { await mostrarAlerta("Telefone do cliente inválido. Corrija na aba 1 (Triagem e Check-in).", "WhatsApp do cliente"); return; }
 
   return executarEnvioWhatsApp(async waWin => {
-    if (modoAtual === "cliente") { 
+    if (modoAtual === "cliente") {
       const statusInicial = "Pré-Check-in Recebido";
       registrarAceiteLocal();
       await salvarOS(statusInicial);
-      const link = gerarLinkCheckin("tecnico"); 
-      const msg = gerarMensagemCheckin(link); 
+      const link = gerarLinkCheckin("tecnico");
+      const msg = gerarMensagemCheckin(link);
       const url = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`;
       abrirWhatsApp(url, waWin, true);
-    } 
+    }
     else if (modoAtual === "os") {
       await processarOrcamentoCliente(waWin);
     }
-    else if (modoAtual === "checkout") { 
+    else if (modoAtual === "checkout") {
       const statusAnterior = statusOSAtual;
       const numero = await salvarOS(statusAnterior);
-      const msg = gerarMensagemCheckout(numero); 
+      const msg = gerarMensagemCheckout(numero);
       const gruposFotos = desistenciaAdministrativa() ? [] : obterFotosAtendimentoPorCategoria();
       const fotos = gruposFotos.flatMap(grupo => grupo.arquivos);
       const categorias = gruposFotos.flatMap(grupo => grupo.arquivos.map(() => grupo.titulo));
@@ -3501,6 +3503,7 @@ function carregarOSNoFormulario(numero) {
   document.getElementById("btnModoCheckout").disabled = !financeiroAprovado;
   renderizarRegistrosOS();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
+  document.dispatchEvent(new Event("darktech:reiniciar"));
   alternarModo("tecnico", true); salvarRascunho(); setTimeout(() => window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 100);
 }
 function baixarJSON(obj, nome) { baixarTextoJSON(JSON.stringify(obj, null, 2), nome); }
@@ -3550,7 +3553,7 @@ function reiniciarFormulario() {
   registrosCancelados = []; osSessaoNumero = null; financeiroAprovado = false; preOrcamentoEnviado = false; laudoSaidaEnviado = false; statusOSAtual = "Pré-Check-in Recebido"; validacaoIniciada = false; abasProtegidasDesbloqueadas = false; enviando = false; sincronizarStatusEtapas(statusOSAtual);
   try { removerRascunhoDaAba(); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
-  alternarModo("cliente", true); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  alternarModo("cliente", true); document.dispatchEvent(new Event("darktech:reiniciar")); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 (async function init() {
   try {
