@@ -218,3 +218,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 
 - Texto fornecido pela F5TEC incluído integralmente na apresentação, em dois parágrafos e com o slogan final destacado em verde menta. Substitui a descrição e o slogan anteriores sem duplicar mensagens.
 - Tipografia e espaçamento adaptados para leitura no celular; logo exclusivo da apresentação e identidade Dark Tech preservados. Boot de 5s e apresentação de 10s mantidos; nenhum dado ou fluxo de atendimento alterado.
+
+
+### Páginas agrupadas e navegação no topo — 1.4.9
+
+- Toda troca de página guiada (Continuar, Voltar ou revelação de uma pendência) e de aba retorna imediatamente ao topo; uma atualização dos campos da mesma página não altera a rolagem. As cinco abas também retornam ao topo se o guia não carregar. Acesso protegido mantém a senha obrigatória.
+- Aba 2: disponibilidade, marca, modelo, cor e estado/observação do comodato reunidos em uma página. Fotos em página própria, junto do envio e da resposta da proposta; se não houver reserva, fotos e identificação não são exigidas. Os números se ajustam às condições do atendimento.
+- Recebimento de bancada, fotos de entrada (juntas) e checklist de entrada (completo) em páginas separadas. Aba 4: fotos de saída juntas em uma página, checklist de saída completo em outra. Comandos em lote preservados.
+- IDs, nomes, dados, fotos, rascunhos, autenticação e pipeline de WhatsApp mantidos; laboratório sincronizado sem compartilhar armazenamento.

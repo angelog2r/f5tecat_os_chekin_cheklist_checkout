@@ -1699,15 +1699,12 @@ function alternarModo(modo, senhaOk) {
   atualizarRotuloRespostaEntrega();
   atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
   if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
-  if (["os", "checkout"].includes(modo)) {
-    const painel = document.getElementById(modo === "checkout" ? "blocoCheckout" : "blocoOS");
-    painel.focus({ preventScroll: true });
-    if (modo === "checkout") window.scrollTo({ top: 0, behavior: "instant" });
-    else painel.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }
+  const painelAtivo = document.getElementById({ cliente: 'painelCliente', tecnico: 'blocoTecnico', os: 'blocoOS', checkout: 'blocoCheckout', historico: 'blocoHistorico' }[modo]);
+  painelAtivo?.focus({ preventScroll: true });
   sincronizarMenuEtapas();
   document.dispatchEvent(new Event('darktech:modo'));
-  // As demais abas mantêm ativação manual; Orçamento posiciona o início da edição.
+  // Toda troca de aba começa no topo, inclusive sem o guia e no histórico.
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
 function addPonto(num, btn) { if (!sequenciaPadrao.includes(num)) { sequenciaPadrao.push(num); btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); document.getElementById("senha").value = "Padrão: " + sequenciaPadrao.join(" -> "); document.getElementById("senha").dispatchEvent(new Event("input", { bubbles: true })); } }
 function limparPadrao() { sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.getElementById("senha").value = ""; document.getElementById("senha").dispatchEvent(new Event("input", { bubbles: true })); }

@@ -58,8 +58,10 @@ test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico for
   await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
   await expect(page.locator('[data-confirmacao="aparelhoRecebido"]')).toBeVisible();await expect(page.locator('#fotoEntrada1')).toBeHidden();
   await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
+  await expect(page.locator('#fotoEntrada1')).toBeHidden();
+  await page.locator('#flowNext').click();
   await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada2')).toBeVisible();
-  await expect(page.locator('#listaHardware')).toBeVisible();
+  await expect(page.locator('#listaHardware')).toBeHidden();
   await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
   await page.evaluate(()=>alternarModo('os',true));await revelar(page,'formaPagamento');
   await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await expect(page.locator('#parcelasCartao')).toBeVisible();
@@ -184,10 +186,15 @@ test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
   await expect(page.locator('#buscaHistorico')).toBeVisible();
 });
 
-test('Blocos: check-in, checklist completo, pré-orçamento e observações sem perder campos', async ({page})=>{
+test('Blocos: recebimento, fotos e checklist de entrada separados, sem perder campos', async ({page})=>{
  await abrir(page);await page.evaluate(()=>alternarModo('tecnico',true));
  await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
- await expect(page.locator('#fotosEntrada')).toBeVisible();await expect(page.locator('#listaHardware')).toBeVisible();
+ await expect(page.locator('#fotosEntrada')).toBeHidden();await expect(page.locator('#listaHardware')).toBeHidden();
+ await page.locator('#flowNext').click();
+ await expect(page.locator('#fotosEntrada')).toBeVisible();await expect(page.locator('#listaHardware')).toBeHidden();
+ for(const id of ['fotoEntrada1','fotoEntrada2']) await page.locator('#'+id).setInputFiles('tests/fixtures/photo-probe.jpg');
+ await page.locator('#flowNext').click();
+ await expect(page.locator('#fotosEntrada')).toBeHidden();await expect(page.locator('#listaHardware')).toBeVisible();
  await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeVisible();
  await page.locator('#btnMarcarTodosOKHw').click();
  await expect(page.locator('input[name="hw_24"][value="OK"]')).toBeChecked();
@@ -197,7 +204,9 @@ test('Blocos: check-in, checklist completo, pré-orçamento e observações sem 
  await expect(page.locator('#areaPreOrcamento')).toBeVisible();await expect(page.locator('#preOrcamentoObs')).toBeVisible();
  await page.locator('#preOrcamentoObs').fill('Observação preservada');
  await revelar(page,'fotoEntrada2');
- await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#listaHardware')).toBeVisible();
+ await expect(page.locator('#fotoEntrada1')).toBeVisible();await expect(page.locator('#fotoEntrada6')).toBeVisible();await expect(page.locator('#listaHardware')).toBeHidden();
+ await expect(page.locator('#confirmacaoRecebimentoBancada')).toBeHidden();
+ expect(await page.locator('#fotoEntrada2').evaluate(el=>el.files.length)).toBe(1);
  await revelar(page,'preOrcamentoObs');await expect(page.locator('#preOrcamentoObs')).toHaveValue('Observação preservada');
 });
 
@@ -205,8 +214,11 @@ test('Blocos: saída, calendário/respostas e confirmações Sim/Não',async({pa
  await abrir(page);await page.evaluate(()=>{document.getElementById('telefone').value='(51) 99999-0000';financeiroAprovado=true;alternarModo('checkout',true)});
  await revelar(page,'fotoSaida1');
  await expect(page.locator('#fotoSaida2')).toBeVisible();await expect(page.locator('#fotoSaida7')).toBeVisible();
- await expect(page.locator('input[name="out_24"][value="OK"]')).toBeVisible();
+ await expect(page.locator('input[name="out_24"][value="OK"]')).toBeHidden();
  for (const id of ['fotoSaida1','fotoSaida2','fotoSaida7']) await page.locator('#'+id).setInputFiles('tests/fixtures/photo-probe.jpg');
+ await revelar(page,'btnMarcarTodosOKOut');
+ await expect(page.locator('#fotosSaida')).toBeHidden();
+ await expect(page.locator('input[name="out_24"][value="OK"]')).toBeVisible();
  await page.locator('#btnMarcarTodosOKOut').click();
  await page.evaluate(()=>{laudoSaidaEnviado=true;document.getElementById('tipoEntregaFinal').value='Retirada na loja';atualizarCamposEntregaFinal();atualizarEstadoEnvio()});
  await revelar(page,'dataHoraAgendamento');
@@ -247,4 +259,59 @@ test('Aceite pendente no fim das fotos leva aos botões, aceita e envia o resumo
  expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Concluído');
  await expect(page.locator('.btn-submit')).toBeDisabled();
  await page.evaluate(()=>enviarWhatsApp());expect(await page.evaluate(()=>window.__envios)).toBe(1);
+});
+
+
+test('Comodato: identificação agrupada, fotos e envio separados, disponibilidade sem perder dados',async({page})=>{
+ await abrir(page);
+ await page.evaluate(()=>{
+  document.querySelector('input[name="comodato"][value="Sim (Sujeito a disponibilidade)"]').checked=true;
+  alternarModo('tecnico',true);
+ });
+ await revelar(page,'comodatoMarca');
+ // Sem disponibilidade, revelar um campo oculto não avança: o grupo começa pela pergunta.
+ await expect(page.locator('input[name="disponibilidadeComodato"][value="Sim"]')).toBeVisible();
+ await page.locator('input[name="disponibilidadeComodato"][value="Sim"]').check();
+ for(const [id,value] of [['comodatoMarca','Motorola'],['comodatoModelo','Moto G'],['comodatoCor','Preto'],['comodatoObservacao','Marcas de uso']]){
+  await expect(page.locator('#'+id)).toBeVisible();await page.locator('#'+id).fill(value);
+ }
+ await expect(page.locator('#comodatoFotoFrente')).toBeHidden();
+ await expect(page.locator('#btnEnviarConfirmacaoColeta')).toBeHidden();
+ await page.locator('#flowNext').click();
+ for(const id of ['comodatoFotoFrente','comodatoFotoVerso','comodatoFotoIMEI']) await expect(page.locator('#'+id)).toBeVisible();
+ await expect(page.locator('#comodatoMarca')).toBeHidden();
+ await expect(page.locator('#btnEnviarConfirmacaoColeta')).toBeVisible();
+ await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
+ await page.locator('#flowBack').click();await expect(page.locator('#comodatoModelo')).toHaveValue('Moto G');
+ await page.locator('input[name="disponibilidadeComodato"][value="Não"]').check();
+ await expect(page.locator('#comodatoMarca')).toBeHidden();await expect(page.locator('#avisoComodatoIndisponivel')).toBeVisible();
+ await page.locator('#flowNext').click();await expect(page.locator('#comodatoFotoFrente')).toBeHidden();
+ await expect(page.locator('#btnEnviarConfirmacaoColeta')).toBeVisible();
+ await page.locator('#flowBack').click();
+ await page.locator('input[name="disponibilidadeComodato"][value="Sim"]').check();
+ await expect(page.locator('#comodatoModelo')).toHaveValue('Moto G');
+});
+
+test('Navegação começa no topo ao continuar, voltar, revelar e trocar qualquer aba',async({page})=>{
+ await abrir(page);
+ await page.setViewportSize({width:390,height:420});
+ await page.locator('#cliente').fill('Cliente preservado');
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+ await page.locator('#flowNext').click();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+ await page.locator('#flowBack').click();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ await expect(page.locator('#cliente')).toHaveValue('Cliente preservado');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ for(const modo of ['tecnico','os','checkout','historico','cliente']){
+  await page.evaluate(m=>{window.scrollTo(0,document.body.scrollHeight);alternarModo(m,true)},modo);
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ }
+ await page.evaluate(()=>{window.scrollTo(0,document.body.scrollHeight);F5TECFluxo.revelar(document.getElementById('aceiteTermos'))});
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ await expect(page.locator('#aceiteTermos')).toBeVisible();
+ // Atualizar a mesma página por digitação não pode jogar o operador para o topo.
+ await page.evaluate(()=>{window.scrollTo(0,document.body.scrollHeight);document.getElementById('aceiteTermos').dispatchEvent(new Event('change',{bubbles:true}))});
+ expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
 });
