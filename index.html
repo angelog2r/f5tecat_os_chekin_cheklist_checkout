@@ -14,23 +14,18 @@
 
   <script src="./vendor/lz-string.min.js" defer></script>
 
-  <script src="./config.js?v=46" defer></script>
+  <script src="./config.js?v=47" defer></script>
   <script src="./utils.js?v=22" defer></script>
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
-  <link rel="stylesheet" href="./boot.css?v=7">
+  <link rel="stylesheet" href="./boot.css?v=8">
   <link rel="stylesheet" href="./dark-tech.css?v=5">
 </head>
 <body>
 
 <!-- Abertura progressiva: sem JavaScript o diálogo permanece fechado. -->
 <dialog id="bootScreen" class="boot-screen" aria-labelledby="bootTitle" aria-describedby="bootDescription">
-  <div class="boot-content">
-    <div class="boot-brand" role="img" aria-label="F5TEC Assistência Técnica">
-      <span class="boot-brand-name">F5 Tec</span>
-      <span class="boot-brand-rule" aria-hidden="true"></span>
-      <span class="boot-brand-sub">Assistência Técnica</span>
-    </div>
+  <div id="bootLoadingPanel" class="boot-content">
     <h2 id="bootTitle" class="boot-title">Bem-vindo</h2>
     <p id="bootDescription" class="boot-description">Cuidado em cada etapa do seu atendimento.</p>
     <div class="boot-loading">
@@ -44,9 +39,18 @@
       <button id="bootDismiss" class="boot-dismiss" type="button" hidden>Ver página do sistema</button>
     </div>
   </div>
+  <section id="presentationPanel" class="presentation-content" hidden aria-labelledby="presentationTitle">
+    <img class="presentation-logo" src="./logo-f5tec.png" alt="F5TEC Assistência Técnica" width="1524" height="704" decoding="async">
+    <p class="presentation-eyebrow">ASSISTÊNCIA TÉCNICA · F5TEC</p>
+    <h2 id="presentationTitle" tabindex="-1">Sobre a F5TEC</h2>
+    <p class="presentation-tagline">Tecnologia em foco.<br><strong>Cuidado em cada etapa.</strong></p>
+    <p id="presentationDescription" class="presentation-about">Atendimento próximo, diagnóstico cuidadoso e informações claras — da primeira análise à entrega do seu aparelho.</p>
+    <p class="presentation-next">Seu atendimento começa em instantes.</p>
+    <span class="presentation-timer" aria-hidden="true"></span>
+  </section>
   <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5TEC OS</span></p>
 </dialog>
-<script src="./boot.js?v=5"></script>
+<script src="./boot.js?v=6"></script>
 
 
 
@@ -55,7 +59,7 @@
 
 <header class="tech-header">
   <div class="tech-header-inner">
-    <div class="tech-brand"><img class="header-logo" src="./logo-f5tec.png" alt="Logo F5TEC"><span class="brand-divider" aria-hidden="true"></span><span class="tech-edition">SERVICE SYSTEM<br><strong>DARK TECH / 02</strong></span></div>
+    <div class="tech-brand"><span class="tech-edition">SERVICE SYSTEM<br><strong>DARK TECH / 02</strong></span></div>
     <div class="tech-header-note"><span class="tech-dot" aria-hidden="true"></span> GESTÃO DE ATENDIMENTOS</div>
   </div>
   <div class="tech-hero">

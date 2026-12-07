@@ -1,4 +1,4 @@
-/* Abertura minimalista: marca em texto no mesmo padrão do logotipo, sem fontes ou serviços externos. */
+/* Abertura e apresentação: identidade local, sem fontes ou serviços externos. */
 body.boot-active { overflow: hidden; }
 dialog.boot-screen {
   position: fixed;
@@ -214,3 +214,34 @@ dialog.boot-screen {
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 .boot-screen[data-state="error"] .boot-spinner { animation: none; border-color: #a3a3a3; }
 @media (forced-colors: active) { .boot-spinner { border-color: GrayText; border-top-color: Highlight; } }
+
+/* Apresentação de seis segundos: mesma paleta Dark Tech, marca só nesta tela. */
+.boot-screen [hidden] { display: none !important; }
+.boot-screen[data-phase="presentation"] {
+  background: radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%), #080d11;
+  overflow-y: auto;
+}
+.presentation-content { width: min(100%, 700px); margin: auto; padding: 12px 0; }
+.presentation-logo { display: block; width: clamp(220px, 70vw, 380px); height: auto; max-height: 25dvh; object-fit: contain; margin: 0 auto 24px; }
+.presentation-eyebrow { color: #b7d5c6; font: 10px/1.6 monospace; letter-spacing: .18em; }
+.boot-screen .presentation-content h2 { margin: 12px 0; color: #e6f5ec; font-size: clamp(24px, 4vw, 36px); letter-spacing: -.035em; line-height: 1.2; }
+.presentation-tagline { margin: 16px 0; color: #edf8f1; font-size: clamp(27px, 5vw, 44px); line-height: 1.15; letter-spacing: -.035em; }
+.presentation-tagline strong { color: #89f6bd; font-weight: 600; }
+.presentation-about { max-width: 510px; margin: 20px auto; color: #c0d1cd; font-size: clamp(15px, 2vw, 18px); line-height: 1.7; }
+.presentation-next { color: #a5bcb2; font-size: 12px; margin: 24px 0 14px; }
+.presentation-timer { display: block; width: min(70%, 220px); height: 2px; margin: auto; background: #89f6bd; transform-origin: left; animation: presentation-time 6s linear forwards; }
+@keyframes presentation-time { to { transform: scaleX(0); } }
+@media (max-height: 600px) {
+  .presentation-logo { max-height: 20dvh; margin-bottom: 12px; }
+  .presentation-content { padding: 0; }
+  .presentation-about { margin: 12px auto; font-size: 14px; line-height: 1.5; }
+  .presentation-next { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .presentation-timer { animation: none; } }
+@media (forced-colors: active) {
+  .boot-screen[data-phase="presentation"] { background: Canvas; }
+  .presentation-eyebrow, .boot-screen .presentation-content h2, .presentation-tagline, .presentation-tagline strong, .presentation-about, .presentation-next { color: CanvasText; }
+  .presentation-timer { background: Highlight; }
+}
+
+.boot-screen[data-phase="presentation"] :focus-visible { outline-color: #89f6bd; }
