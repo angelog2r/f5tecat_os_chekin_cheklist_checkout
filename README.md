@@ -1,4 +1,4 @@
-# F5TEC — Sistema de Gestão de OS
+# F5Tec — Sistema de Gestão de OS
 
 Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. A branch principal é `main`, publicada no GitHub Pages por GitHub Actions.
 
@@ -6,7 +6,7 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 ## Executar e validar
 
-Use uma versão do Node aceita por `engines` em `package.json`.
+Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois workflows leem a mesma `.nvmrc`. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
 
 ```sh
 npm ci
@@ -76,7 +76,7 @@ O histórico usa um filtro de status único, busca com debounce e **Carregar mai
 ## Dados, fotos e limites de segurança
 
 - Histórico/rascunho preservam as chaves definidas em `config.js`. Cada aba também mantém sua cópia durável em uma chave derivada `:aba:`, com referência em sessionStorage; a chave legada é um espelho de compatibilidade, não a única cópia. Fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
-- Selecionar/editar fotos não faz upload. O envio explícito do laudo/WhatsApp gera links públicos, sem confirmação adicional, por decisão operacional do responsável. OnlyFiles é tentado primeiro (`expire=0`, permanência apenas best-effort); Tmpfiles, Litterbox e Catbox são alternativas. **Qualquer pessoa com o link pode acessar**, inclusive imagens com IMEI. Obtenha autorização e consulte a política de privacidade.
+- Selecionar/editar fotos não faz upload. O envio explícito do laudo/WhatsApp gera links públicos, sem confirmação adicional, por decisão operacional do responsável. Litterbox é tentado primeiro (retenção solicitada de 72h); Tmpfiles é a única alternativa (aproximadamente 1h, conforme o serviço). Não há novos envios ao OnlyFiles ou Catbox. Esses prazos não garantem exclusão, disponibilidade ou permanência; links antigos não são revogados. **Qualquer pessoa com o link pode acessar**, inclusive imagens com IMEI. Obtenha autorização e consulte a política de privacidade.
 - Fotos novas devem ser JPEG, PNG ou WebP, com até **20 MiB**, **32 megapixels** e **16.384 px por lado**. O cabeçalho (até cerca de 256 KiB) é verificado antes de criar o decodificador; cabeçalhos não suportados, arquivos truncados e WebP animado são recusados. A prévia usa o JPEG normalizado, não o original sem validação. O pipeline normaliza imagens, limita o processamento local, serializa uploads e só prepara a mensagem completa quando todas as fotos tiverem links. Links idênticos recentes podem ser reutilizados em memória. Falha/timeout/CORS permite tentar novamente; alguns arquivos podem já ter sido hospedados. Não há garantia de permanência, disponibilidade, exclusão remota ou entrega/leitura de mensagens.
 - Senhas/padrões não são persistidos nem repetidos nas mensagens ao cliente; o sanitizador descarta credenciais antigas ao ler/exportar registros válidos. Isso não apaga backups antigos no disco ou mensagens já enviadas.
 - Links técnicos compactados são autocontidos no fragmento, sem senha ou desbloqueio automático. A expansão LZ é interrompida ao ultrapassar **64.000 caracteres**, antes de montar uma saída excessiva. Compressão não é criptografia; quem recebe o link consegue ler seus dados. Links legados continuam compatíveis.
@@ -242,3 +242,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 
 - Nome da assistência padronizado como **F5Tec** nos textos da interface, apresentação, termos, política de privacidade, mensagens de WhatsApp e PDFs, na produção e laboratório.
 - URLs, canal YouTube, e-mail, identificadores JavaScript, chaves de armazenamento e registros históricos preservados. Arte do logo original mantida; nenhuma migração de dados.
+
+
+### Manutenção por etapas — 1.5.0
+
+- Etapa 1: uploads somente temporários, CSP restrita aos dois destinos, privacidade revisada, Node fixado e versões alinhadas. Consulte [CHANGELOG.md](CHANGELOG.md) e [plano das próximas etapas](docs/PLANO-MANUTENCAO.md).
+- `npm run check:project` bloqueia divergências entre versão SemVer do pacote, lockfile, configuração principal/laboratório, changelog e Node dos workflows. É executado em `npm run check` (CI) e no build.
+- Para uma nova versão, atualize `package.json`, os dois números de versão do lockfile, `config.js`, o prefixo da versão do laboratório e a seção correspondente do changelog. Revise os parâmetros de cache dos assets modificados. Não altere versões de dependências ou namespaces de dados por causa do número da release.
+- SemVer a partir de 1.5.0: patch para correções compatíveis, minor para funcionalidades/mudanças compatíveis de política, major para mudanças incompatíveis de contratos. A versão 1.4.12 documenta a última publicação anterior; não foram inventadas datas nem reconstruído um histórico não verificado.
