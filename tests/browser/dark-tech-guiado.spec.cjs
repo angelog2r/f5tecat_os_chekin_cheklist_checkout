@@ -324,3 +324,31 @@ test('Navegação começa no topo ao continuar, voltar, revelar e trocar qualque
  await page.evaluate(()=>{window.scrollTo(0,document.body.scrollHeight);document.getElementById('aceiteTermos').dispatchEvent(new Event('change',{bubbles:true}))});
  expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
 });
+
+
+test('Aba 4: fotos de saída, serviços realizados e checklist em sequência, mantendo dados e topo',async({page})=>{
+ await abrir(page);
+ await page.evaluate(()=>alternarModo('checkout',true));
+ await expect(page.locator('#flowTitle')).toHaveText('Fotos de saída');
+ await expect(page.locator('#servicosRealizados')).toBeHidden();
+ await expect(page.locator('#listaHardwareSaida')).toBeHidden();
+ await page.locator('#flowNext').click();await expect(page.locator('#flowFeedback')).not.toBeEmpty();
+ for(const id of ['fotoSaida1','fotoSaida2','fotoSaida7'])await page.locator('#'+id).setInputFiles('tests/fixtures/photo-probe.jpg');
+ await page.locator('#flowNext').click();
+ await expect(page.locator('#servicosRealizados')).toBeVisible();
+ await expect(page.locator('#fotosSaida')).toBeHidden();
+ await expect(page.locator('#listaHardwareSaida')).toBeHidden();
+ await page.locator('#servicosRealizados').fill('Serviço executado conforme autorização');
+ await page.locator('#flowNext').click();
+ await expect(page.locator('#flowTitle')).toHaveText('Checklist de saída');
+ await expect(page.locator('#listaHardwareSaida')).toBeVisible();
+ await expect(page.locator('#servicosRealizados')).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ await page.locator('#btnMarcarTodosOKOut').click();
+ await expect(page.locator('input[name="out_24"][value="OK"]')).toBeChecked();
+ await page.locator('#flowBack').click();
+ await expect(page.locator('#servicosRealizados')).toHaveValue('Serviço executado conforme autorização');
+ await page.locator('#flowBack').click();
+ await expect(page.locator('#flowTitle')).toHaveText('Fotos de saída');
+ expect(await page.locator('#fotoSaida7').evaluate(el=>el.files.length)).toBe(1);
+});
