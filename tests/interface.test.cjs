@@ -162,3 +162,16 @@ test('YouTube no rodapé segue os links sociais, com ícone local e abertura seg
  }
  for(const path of ['../config.js','../dark-tech/config.js'])assert.equal(require(path).redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
 });
+
+
+test('aba 4 mantém fotos, serviços realizados e checklist nesta ordem, na produção e no laboratório', () => {
+ const {JSDOM}=require('jsdom');
+ for(const path of ['index.html','dark-tech/index.html']){
+  const dom=new JSDOM(fs.readFileSync(path,'utf8'));const doc=dom.window.document;
+  const fotos=doc.getElementById('fotosSaida'),servicos=doc.getElementById('campoServicosRealizados'),checklist=doc.getElementById('areaChecklistSaida');
+  assert.equal(fotos.nextElementSibling,servicos);assert.equal(servicos.nextElementSibling,checklist);
+  assert.equal(servicos.querySelector('#servicosRealizados').required,true);
+  assert.equal(fotos.closest('#blocoCheckout'),checklist.closest('#blocoCheckout'));
+  dom.window.close();
+ }
+});

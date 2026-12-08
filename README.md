@@ -231,3 +231,8 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 ### YouTube no rodapé — 1.4.10
 
 - Canal `https://www.youtube.com/@F5Tecat` adicionado junto das redes sociais, com o mesmo estilo, ícone SVG local e abertura em nova aba com `noopener noreferrer`. Produção e laboratório atualizados, sem embed, rastreamento ou dependência externa adicional.
+
+
+### Ordem inicial da aba 4 — 1.4.11
+
+- Sequência confirmada: Fotos de saída → Serviços realizados → Checklist do check-out. Cada bloco continua em sua própria página, com os mesmos campos, obrigatoriedades e dados preservados ao voltar. Ordem também aplicada ao laboratório e ao formulário sem o guia.

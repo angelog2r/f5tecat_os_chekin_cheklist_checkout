@@ -14,7 +14,7 @@
 
   <script src="./vendor/lz-string.min.js" defer></script>
 
-  <script src="./config.js?v=51" defer></script>
+  <script src="./config.js?v=52" defer></script>
   <script src="./utils.js?v=22" defer></script>
   <script src="./rascunho-fotos.js?v=2" defer></script>
   <link rel="stylesheet" href="./style.css?v=39">
@@ -660,13 +660,6 @@ Termos completos: *Lidos e aceitos digitalmente*
         <strong>Relatório de Reparo e Testes:</strong> Aparelho testado e pronto. Confira o checklist de finalização abaixo antes de fechar a OS.
       </div>
 
-      <div class="field" id="campoServicosRealizados">
-        <label for="servicosRealizados">Serviços realizados pela assistência *</label>
-        <textarea id="servicosRealizados" rows="3" required placeholder="Preenchido pelos itens autorizados. Confira e ajuste ao que foi realmente executado."></textarea>
-        <small class="field-note">Sugestão automática pelos itens autorizados; confira os serviços realmente executados antes de enviar o laudo.</small>
-        <button type="button" id="btnUsarServicosAutorizados" class="btn-quick">Usar itens autorizados</button>
-      </div>
-
       <fieldset class="field" id="fotosSaida">
         <legend>Fotos de Saída * (Frente, Verso e IMEI obrigatórias)</legend>
         <div class="grid-2">
@@ -679,6 +672,13 @@ Termos completos: *Lidos e aceitos digitalmente*
           <div><label for="fotoSaida6" class="field-sub-label">Foto 6</label><input type="file" id="fotoSaida6" accept="image/*"></div>
         </div>
       </fieldset>
+      <div class="field" id="campoServicosRealizados">
+        <label for="servicosRealizados">Serviços realizados pela assistência *</label>
+        <textarea id="servicosRealizados" rows="3" required placeholder="Preenchido pelos itens autorizados. Confira e ajuste ao que foi realmente executado."></textarea>
+        <small class="field-note">Sugestão automática pelos itens autorizados; confira os serviços realmente executados antes de enviar o laudo.</small>
+        <button type="button" id="btnUsarServicosAutorizados" class="btn-quick">Usar itens autorizados</button>
+      </div>
+
       <div id="areaChecklistSaida">
         <p id="avisoDefeitosPorEscolha" class="aviso-warn hidden" role="status" aria-live="polite"></p>
         <button type="button" id="btnMarcarTodosOKOut" class="btn-quick ok">Marcar Todos "OK"</button>
