@@ -450,7 +450,7 @@ async function enviarConfirmacaoColeta() {
     const statusColeta = coleta ? statusAtualDaColeta() : statusOSAtual;
     const status = coleta && ["Pré-Check-in Recebido", "Agendamento Pendente", "Em Diagnóstico", "Agendamento"].includes(statusOSAtual) ? statusColeta : statusOSAtual;
     await salvarOS(status);
-    const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização ${coleta ? "da coleta e do comodato" : "do comodato"} do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(status)}${coleta ? `\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}` : ""}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}${temComodatoDisponibilizado() ? "\nFotos do aparelho em comodato nos links ao final (frente, verso e IMEI, quando anexado)." : ""}${coleta ? "\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real." : ""}\n\nEquipe F5TEC`;
+    const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização ${coleta ? "da coleta e do comodato" : "do comodato"} do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(status)}${coleta ? `\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}` : ""}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}${temComodatoDisponibilizado() ? "\nFotos do aparelho em comodato nos links ao final (frente, verso e IMEI, quando anexado)." : ""}${coleta ? "\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real." : ""}\n\nEquipe F5Tec`;
     const enviado = await enviarMensagemComFotos(wpp, formatarMensagemWhatsApp(msg), obterFotosComodatoEntrada(), waWin);
     if (enviado) salvarRascunho();
     return enviado;
@@ -1172,7 +1172,7 @@ function renderizarDiagnostico() {
   const d = gerarRelatorioDiagnostico("hw_");
   if (!d.defeitos.length && !d.naoTestados.length && !d.ok.length) { cont.innerHTML = `<div style="background:#1f2937;border:1px dashed #374151;border-radius:6px;padding:16px;font-size:0.85rem;color:#9ca3af;text-align:center;">Marque os itens do checklist acima para visualizar o Laudo Técnico.</div>`; return; }
   const marca = esc(document.getElementById("marca").value.trim() || "—"), modelo = esc(document.getElementById("modelo").value.trim() || "—"), cor = esc(document.getElementById("cor").value.trim()), defeito = esc(document.getElementById("defeito").value.trim() || "—"), numOS = esc(osSessaoNumero || "(gerado no envio)"), total = d.ok.length + d.defeitos.length + d.naoTestados.length, arrumar = esc(obterSolucaoRecomendada());
-  let html = `<div style="background:#1f2937;border-left:4px solid #3b82f6;border-radius:4px;padding:14px;margin-bottom:10px;"><div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:10px;">Laudo Técnico de Diagnóstico — F5TEC</div><div style="font-size:0.85rem;color:#d1d5db;line-height:1.7;"><div><strong style="color:#93c5fd;">Aparelho:</strong> ${marca} ${modelo}${cor ? ` (${cor})` : ""}</div><div><strong style="color:#93c5fd;">OS / Protocolo:</strong> ${numOS}</div><div><strong style="color:#93c5fd;">Reclamação:</strong> ${defeito}</div></div><div style="font-size:0.82rem;color:#9ca3af;margin-top:10px;padding-top:10px;border-top:1px solid #374151;font-style:italic;">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div>`;
+  let html = `<div style="background:#1f2937;border-left:4px solid #3b82f6;border-radius:4px;padding:14px;margin-bottom:10px;"><div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:10px;">Laudo Técnico de Diagnóstico — F5Tec</div><div style="font-size:0.85rem;color:#d1d5db;line-height:1.7;"><div><strong style="color:#93c5fd;">Aparelho:</strong> ${marca} ${modelo}${cor ? ` (${cor})` : ""}</div><div><strong style="color:#93c5fd;">OS / Protocolo:</strong> ${numOS}</div><div><strong style="color:#93c5fd;">Reclamação:</strong> ${defeito}</div></div><div style="font-size:0.82rem;color:#9ca3af;margin-top:10px;padding-top:10px;border-top:1px solid #374151;font-style:italic;">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div>`;
   html += `<div style="background:#450a0a;border:1px solid #7f1d1d;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#fca5a5;font-size:0.9rem;">DIAGNÓSTICO CONSTATADO:</strong><ul style="margin:6px 0 0;padding-left:20px;color:#f87171;font-size:0.85rem;line-height:1.6;">${d.defeitos.length ? d.defeitos.map(x => `<li>${esc(x)}</li>`).join("") : '<li>Nenhum defeito funcional identificado nos itens testados.</li>'}</ul></div>`;
   if (d.naoTestados.length) html += `<div style="background:#451a03;border:1px solid #78350f;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#fcd34d;font-size:0.9rem;">ITENS NÃO TESTADOS:</strong><ul style="margin:6px 0 0;padding-left:20px;color:#fbbf24;font-size:0.85rem;line-height:1.6;">${d.naoTestados.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   html += `<div style="background:#064e3b;border:1px solid #047857;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#6ee7b7;font-size:0.9rem;">SOLUÇÃO RECOMENDADA:</strong><div style="margin-top:6px;color:#a7f3d0;font-size:0.85rem;line-height:1.6;">${arrumar || "A definir conforme aprovação do orçamento."}</div></div>`;
@@ -1220,7 +1220,7 @@ function atualizarEstadoEnvio() {
   if (modoAtual === "cliente") {
     const triagemOk = itensTriagem.every(i => document.querySelector(`input[name="${i.id}"]:checked`)), pronto = Boolean(document.getElementById("senha").value.trim()) && formularioValidoVisivel() && triagemOk;
     atualizarIndicadoresPendencia(validacaoIniciada); btn.classList.toggle("awaiting-completion", !pronto); btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = pronto ? "Enviar para F5TEC Assistência Técnica" : "Verificar Preenchimento"; return pronto;
+    txt.textContent = pronto ? "Enviar para F5Tec Assistência Técnica" : "Verificar Preenchimento"; return pronto;
   }
   if (modoAtual === "tecnico") {
     atualizarIndicadoresPendencia(false); renderizarDiagnostico();
@@ -2600,7 +2600,7 @@ function criarCardOS(os) {
   card.appendChild(actions); return card;
 }
 function obterCpfCliente() { const formCpf = document.getElementById("cpf").value.trim(); if (formCpf) return formCpf; if (osSessaoNumero) { const os = getHistorico().find(o => o.numero === osSessaoNumero); if (os?.cliente?.cpf) return os.cliente.cpf; } return "—"; }
-function saudacaoTecnico() { return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\nAqui é da F5TEC. Seu *${modeloAparelho()}* chegou à nossa bancada. Já concluímos o checklist completo de entrada e já temos o Laudo de Diagnóstico Técnico do seu aparelho.\nVeja o que encontramos:`; }
+function saudacaoTecnico() { return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\nAqui é da F5Tec. Seu *${modeloAparelho()}* chegou à nossa bancada. Já concluímos o checklist completo de entrada e já temos o Laudo de Diagnóstico Técnico do seu aparelho.\nVeja o que encontramos:`; }
 function saudacaoOrcamento() { return `Oi, ${primeiroNomeCliente()}! 👋\n\nO orçamento final do seu *${modeloAparelho()}* está pronto! ✅\nEle foi preparado com base nos itens escolhidos por você e na forma de pagamento combinada.\nConfira os detalhes abaixo:`; }
 function saudacaoLaudoSaida() {
   if (radioValor("statusReparo") === "Cancelamento") return `Oi, ${primeiroNomeCliente()}!\n\nO atendimento do seu *${modeloAparelho()}* foi cancelado. O aparelho será devolvido sem reparo.\n\nFinalizamos o checklist de saída. Segue o Relatório de Saída sem Reparo abaixo:`;
@@ -2609,7 +2609,7 @@ function saudacaoLaudoSaida() {
 function saudacaoCheckoutFinal() {
   return radioValor("statusReparo") === "Cancelamento"
     ? `Oi, ${primeiroNomeCliente()}!\n\nO atendimento do seu *${modeloAparelho()}* foi encerrado sem reparo. Abaixo está o histórico do atendimento.`
-    : `Oi, ${primeiroNomeCliente()}!\n\nSeu atendimento na F5TEC foi concluído com sucesso.\nAbaixo está o histórico completo do atendimento.`;
+    : `Oi, ${primeiroNomeCliente()}!\n\nSeu atendimento na F5Tec foi concluído com sucesso.\nAbaixo está o histórico completo do atendimento.`;
 }
 /* #endregion */
 
@@ -2726,7 +2726,7 @@ function secaoComodatoDevolucao() {
   r += "\n- Fotos do aparelho devolvido nos links ao final.";
   return r;
 }
-function secaoAvaliacaoAtendimento() { return `*Avalie nosso atendimento* ${"\u2B50\uFE0F".repeat(5)}\nSua opinião sincera ajuda a F5TEC a melhorar. Escolha a nota que representa sua experiência. Avalie de 1 a 5 estrelas.\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
+function secaoAvaliacaoAtendimento() { return `*Avalie nosso atendimento* ${"\u2B50\uFE0F".repeat(5)}\nSua opinião sincera ajuda a F5Tec a melhorar. Escolha a nota que representa sua experiência. Avalie de 1 a 5 estrelas.\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`; }
 function atualizarResumoEscolhasCliente() {
   const selecionados = registrosSelecionados().filter(r => !String(r.id).startsWith("taxa_"));
   const adiados = registrosOS.filter(r => r.selecionado === false);
@@ -2766,7 +2766,7 @@ function secaoSolucaoEscolhida() {
 }
 function gerarMensagemCheckin(link) {
   const statusInicial = "Pré-Check-in Recebido";
-  const partes = ["*F5TEC - CHECK-IN* 📋", secaoStatusAtendimento(statusInicial), secaoCliente(), secaoAparelho(), `*DESBLOQUEIO PARA USO TÉCNICO*\n- Senha / padrão: ${document.getElementById("senha").value.trim() || "Não informado"}`, secaoTriagem(), secaoColetaCliente()];
+  const partes = ["*F5Tec - CHECK-IN* 📋", secaoStatusAtendimento(statusInicial), secaoCliente(), secaoAparelho(), `*DESBLOQUEIO PARA USO TÉCNICO*\n- Senha / padrão: ${document.getElementById("senha").value.trim() || "Não informado"}`, secaoTriagem(), secaoColetaCliente()];
   if (document.getElementById("aceiteTermos").checked) partes.push("Termos de serviço: *Aceitos digitalmente*");
   if (link) partes.push(`*LINK PARA O TÉCNICO CONTINUAR:*\n${link}\n\nEste link contém dados do cliente. Compartilhe apenas com a equipe técnica.`); return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
@@ -2940,7 +2940,7 @@ function gerarMensagemCheckout(numeroOS) {
   const tipo = document.getElementById("tipoEntregaFinal").value;
   if (tipo) { let e = `*AGENDAMENTO DE ENTREGA*\n- Modalidade: *${rotuloModalidadeEntrega(tipo)}*`; if (tipo === "Tele-busca e Entrega") { e += `\n- Endereço: ${respostaEmNegritoWhatsApp(document.getElementById("enderecoEntregaFinal").value)}`; } e += `\n- Data/hora: *${formatarDataHoraLocal(document.getElementById("dataHoraAgendamento").value.trim()) || "—"}*\n${resumoRespostaEntrega()}`; partes.push(e); }
   const comDev = secaoComodatoDevolucao(); if (comDev) partes.push(comDev);
-  partes.push("Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5TEC");
+  partes.push("Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5Tec");
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }
 function atualizarEnvioTermos() {
@@ -3146,7 +3146,7 @@ async function gerarPDFA4(numero, dadosCustom) {
   const dataCriacao = os.criadoEm ? new Date(os.criadoEm) : new Date();
   const dataValida = !Number.isNaN(dataCriacao.getTime()) ? dataCriacao : new Date();
   const qrUrl = await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle); const doc = new jsPDF({ unit:"mm", format:"a4" }); const pageW = doc.internal.pageSize.getWidth(), maxY = 270, maxW = pageW - 28; let y = 15;
-  doc.setFontSize(14); doc.setFont("helvetica","bold"); doc.text("F5TEC Assistência Técnica", pageW / 2, y, { align: "center" }); y += 6;
+  doc.setFontSize(14); doc.setFont("helvetica","bold"); doc.text("F5Tec Assistência Técnica", pageW / 2, y, { align: "center" }); y += 6;
   doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.text(`CPF/CNPJ: ${CFG.cnpj} · Contato: ${CFG.telefoneContato}`, pageW / 2, y, { align: "center" }); y += 4; doc.text(CFG.enderecoEmpresa, pageW / 2, y, { align: "center" }); y += 6;
   doc.setDrawColor(0,0,0); doc.line(14, y, pageW - 14, y); y += 6;
   doc.setFontSize(16); doc.setFont("helvetica","bold"); doc.text("Ordem de Serviço", pageW / 2, y, { align: "center" }); y += 8;
@@ -3175,10 +3175,10 @@ async function gerarPDFA4(numero, dadosCustom) {
   const fotos = obterFotosBase64(os); if (fotos.checkin.length) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-IN (ENTRADA)", fotos.checkin, maxW); if (fotos.checkout.length) y = adicionarFotosPDF(doc, y, maxY, pageW, "FOTOS DE CHECK-OUT (SAÍDA)", fotos.checkout, maxW);
   if (os.observacaoPDF) { if (y > maxY - 15) { doc.addPage(); y = 15; } doc.setFont("helvetica","italic"); const lines = doc.splitTextToSize("Obs: " + os.observacaoPDF, maxW); doc.text(lines, 16, y); y += Math.max(1, lines.length) * 5; }
   y += 6;
-  if (qrUrl) { if (y > maxY - 40) { doc.addPage(); y = 15; } doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6; doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Avalie nosso atendimento no Google:", 14, y); y += 6; doc.addImage(qrUrl, "PNG", 14, y, 35, 35); doc.setFontSize(8); doc.setFont("helvetica","normal"); const reviewLines = doc.splitTextToSize("Escaneie o QR code com a câmera do celular para avaliar a F5TEC.\n" + CFG.linkAvaliacaoGoogle, maxW - 45); doc.text(reviewLines, 52, y + 4); y += 40; }
+  if (qrUrl) { if (y > maxY - 40) { doc.addPage(); y = 15; } doc.setDrawColor(200,200,200); doc.line(14, y, pageW - 14, y); y += 6; doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Avalie nosso atendimento no Google:", 14, y); y += 6; doc.addImage(qrUrl, "PNG", 14, y, 35, 35); doc.setFontSize(8); doc.setFont("helvetica","normal"); const reviewLines = doc.splitTextToSize("Escaneie o QR code com a câmera do celular para avaliar a F5Tec.\n" + CFG.linkAvaliacaoGoogle, maxW - 45); doc.text(reviewLines, 52, y + 4); y += 40; }
   if (y > maxY - 12) { doc.addPage(); y = 15; }
   y += 3; doc.setFontSize(9); doc.setFont("helvetica","italic"); const notaAceite = textoEvidenciaAceite(os); const lines = doc.splitTextToSize(notaAceite, maxW); doc.text(lines, 14, y);
-  doc.save(`F5TEC_OS_${os.numero}_A4.pdf`);
+  doc.save(`F5Tec_OS_${os.numero}_A4.pdf`);
 }
 async function gerarPDFTermico(numero, largura, dadosCustom) {
   let os = dadosCustom || getHistorico().find(o => o.numero === numero); if (!os) { await mostrarAlerta("OS não encontrada.", "Erro"); return; }
@@ -3191,7 +3191,7 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   const qrUrl = await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle); const doc = new jsPDF({ unit:"mm", format:[largura, 400] }); const pageW = doc.internal.pageSize.getWidth(), margin = 3, maxW = pageW - margin * 2, maxY = 385; let y = 8;
   const txt = (text, size = 8, style = "normal", align) => { doc.setFontSize(size); doc.setFont("helvetica", style); doc.splitTextToSize(String(text || "—"), maxW).forEach(line => { if (y > maxY) { doc.addPage(); y = 8; } doc.text(line, align === "center" ? pageW / 2 : margin, y, { align: align === "center" ? "center" : "left" }); y += 4; }); };
   const linha = () => { if (y > maxY) { doc.addPage(); y = 8; } y += 1; doc.line(margin, y, pageW - margin, y); y += 3; };
-  txt("F5TEC Assistência Técnica", 10, "bold", "center"); txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center"); txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center"); linha();
+  txt("F5Tec Assistência Técnica", 10, "bold", "center"); txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center"); txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center"); linha();
   txt(`O.S. Nº: ${os.numero}`, 9, "bold"); txt(`Data: ${dataValida.toLocaleDateString("pt-BR")}`, 7); const prev = calcularDataGarantia(os); txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7); linha();
   txt("DADOS DO CLIENTE", 9, "bold"); txt(`Nome: ${cli.nome || "—"}`, 7); txt(`CPF: ${cli.cpf || "—"}`, 7); txt(`Tel: ${cli.telefone || "—"}`, 7); if (ent.endereco) txt(`End: ${ent.endereco}`, 7); linha();
   txt("INFORMAÇÕES DO PRODUTO", 9, "bold"); txt(`Marca: ${ap.marca || "—"}`, 7); txt(`Modelo: ${ap.modelo || "—"}`, 7); txt(`Cor: ${ap.cor || "—"}`, 7); linha();
@@ -3212,7 +3212,7 @@ async function gerarPDFTermico(numero, largura, dadosCustom) {
   if (os.observacaoPDF) { txt(`Obs: ${os.observacaoPDF}`, 6, "italic"); linha(); }
   if (qrUrl) { if (y > 330) { doc.addPage(); y = 8; } txt("AVALIE NO GOOGLE", 9, "bold", "center"); const qrSize = largura === 58 ? 35 : 40; doc.addImage(qrUrl, "PNG", (pageW - qrSize) / 2, y, qrSize, qrSize); y += qrSize + 2; txt("Escaneie o QR code acima", 6, "italic", "center"); }
   y += 4; doc.line(margin, y, pageW - margin, y); y += 3; txt(textoEvidenciaAceite(os), 6, "italic", "center");
-  doc.save(`F5TEC_OS_${os.numero}_${largura}mm.pdf`);
+  doc.save(`F5Tec_OS_${os.numero}_${largura}mm.pdf`);
 }
 /* #endregion */
 

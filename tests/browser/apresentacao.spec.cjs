@@ -14,7 +14,7 @@ test('Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
  await expect(page.locator('#presentationTitle')).toBeFocused();
  await expect(page.locator('img[src="./logo-f5tec.png"]')).toHaveCount(1);
  await expect(page.locator('#presentationDescription')).toContainText('emprestamos um celular enquanto o seu está em manutenção.');
- await expect(page.locator('.presentation-tagline')).toHaveText('F5TEC: conforto, agilidade e tecnologia ao seu alcance!');
+ await expect(page.locator('.presentation-tagline')).toHaveText('F5Tec: conforto, agilidade e tecnologia ao seu alcance!');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]){
   await page.setViewportSize({width,height});
   expect(await page.evaluate(()=>document.getElementById('bootScreen').scrollWidth<=innerWidth)).toBe(true);
