@@ -2049,14 +2049,12 @@ function validarLinkFotoPublica(valor, provedor) {
   return null;
 }
 async function uploadFotoPublica(arquivo) {
-  // OnlyFiles solicita retenção "Forever" (best-effort); os demais provedores são alternativas.
-  // POST multipart simples, sem headers customizados, para evitar preflight desnecessário.
-  // 0x0.st desativou uploads; links legados ainda são reconhecidos, mas não há novos envios.
+  // Novos envios somente a serviços temporários. O prazo depende do provedor;
+  // não há garantia de exclusão nem fallback para hospedagem sem expiração.
+  // POST multipart simples sem credenciais; links antigos seguem reconhecidos.
   const provedores = [
-    { id: "onlyfiles", nome: "OnlyFiles", endpoint: "https://api.onlyfiles.com/v1/upload", campo: "file", origem: "https://api.onlyfiles.com", timeout: 45000 },
-    { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org", timeout: 45000 },
     { id: "litterbox", nome: "Litterbox", endpoint: "https://litterbox.catbox.moe/resources/internals/api.php", campo: "fileToUpload", origem: "https://litterbox.catbox.moe", timeout: 45000 },
-    { id: "catbox", nome: "Catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload", origem: "https://catbox.moe" }
+    { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org", timeout: 45000 }
   ];
   const falhas = [];
   for (const provedor of provedores) {
@@ -2065,9 +2063,8 @@ async function uploadFotoPublica(arquivo) {
       const timeout = setTimeout(() => controller.abort(), provedor.timeout || 15000);
       try {
         const dados = new FormData();
-        if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
+        if (provedor.id === "litterbox") dados.append("reqtype", "fileupload");
         if (provedor.id === "litterbox") dados.append("time", "72h");
-        if (provedor.id === "onlyfiles") dados.append("expire", "0");
         dados.append(provedor.campo, arquivo, "foto.jpg");
         // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
         // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
@@ -2084,14 +2081,7 @@ async function uploadFotoPublica(arquivo) {
         }
         if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); break; }
         let valor;
-        if (provedor.id === "onlyfiles") {
-          const dadosResposta = await resposta.json();
-          if (dadosResposta?.status !== true) {
-            const detalhe = String(dadosResposta?.error?.message || "resposta sem confirmação de sucesso").replace(/[\r\n<>]/g, " ").slice(0, 160);
-            falhas.push(`${provedor.nome}: ${detalhe}`); break;
-          }
-          valor = dadosResposta?.data?.file?.url?.full;
-        } else if (provedor.id === "tmpfiles") {
+        if (provedor.id === "tmpfiles") {
           const dadosResposta = await resposta.json();
           valor = dadosResposta?.data?.url;
           if (!valor && (dadosResposta?.message || dadosResposta?.error)) {

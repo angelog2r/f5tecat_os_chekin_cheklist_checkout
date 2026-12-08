@@ -89,11 +89,11 @@ test('alterar checklist ou fotos de saída invalida laudo preparado; agendar ent
   assert.equal(w.eval('laudoSaidaEnviado'),false);
 });
 
-test('Tmpfiles alfanumérico continua como alternativa quando OnlyFiles está indisponível', async t => {
+test('Tmpfiles alfanumérico continua como alternativa quando Litterbox está indisponível', async t => {
   const {w}=abrir(t);const chamadas=[];
-  w.fetch=async(url,opcoes)=>{chamadas.push(url);if(url.includes('onlyfiles'))return{ok:false,status:503};assert.equal(opcoes.body.get('file').name,'foto.jpg');return{ok:true,url,json:async()=>({status:'success',data:{url:'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg'}})};};
+  w.fetch=async(url,opcoes)=>{chamadas.push(url);if(url.includes('litterbox'))return{ok:false,status:403};assert.equal(opcoes.body.get('file').name,'foto.jpg');return{ok:true,url,json:async()=>({status:'success',data:{url:'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg'}})};};
   assert.equal(await w.uploadFotoPublica(new w.File(['f'],'foto.jpg')),'https://tmpfiles.org/wxAn9fnHfgkk/foto.jpg');
-  assert.deepEqual(chamadas,['https://api.onlyfiles.com/v1/upload','https://tmpfiles.org/api/v1/upload']);
+  assert.deepEqual(chamadas,['https://litterbox.catbox.moe/resources/internals/api.php','https://tmpfiles.org/api/v1/upload']);
   assert.equal(w.validarLinkFotoPublica('https://tmpfiles.org/dl/12345/foto.jpg','tmpfiles'),'https://tmpfiles.org/dl/12345/foto.jpg');
 });
 

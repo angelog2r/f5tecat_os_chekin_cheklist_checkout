@@ -1,19 +1,20 @@
 {
   "name": "f5tec-os",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "Sistema de gestão de ordens de serviço da F5TEC",
+  "description": "Sistema de gestão de ordens de serviço da F5Tec",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": "22.22.3"
   },
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "start": "node scripts/serve.cjs",
     "vendor": "node scripts/vendor.cjs",
-    "check": "node --check rascunho-fotos.js && node --check boot.js && node --check script.js && node --check utils.js && node --check config.js && npm test",
+    "check": "npm run check:project && node --check rascunho-fotos.js && node --check boot.js && node --check script.js && node --check utils.js && node --check config.js && npm test",
     "build": "node scripts/build.cjs",
     "test:browser": "playwright test",
-    "preview:dark-tech": "node scripts/preview-dark-tech.cjs"
+    "preview:dark-tech": "node scripts/preview-dark-tech.cjs",
+    "check:project": "node scripts/check-project.cjs"
   },
   "dependencies": {
     "jspdf": "4.2.1",

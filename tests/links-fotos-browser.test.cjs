@@ -3,22 +3,20 @@ const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
 function abrir(t) { const a = app(); t.after(() => a.dom.window.close()); return a; }
 
-test('OnlyFiles é o provedor principal e solicita retenção sem expiração', async t => {
-  const { w } = abrir(t); const chamadas = [];
-  w.fetch = async (url, options) => {
-    chamadas.push({ url, options });
-    return {
-      ok: true, url,
-      json: async () => ({ status: true, data: { file: { url: { full: 'https://onlyfiles.com/wswdwDwVA4DT/foto.jpg' } } } })
-    };
+test('novos uploads usam Litterbox 72h sem solicitar permanência', async t => {
+  const {w}=abrir(t);const chamadas=[];
+  w.fetch=async(url,options)=>{
+    chamadas.push({url,options});
+    return {ok:true,url,text:async()=> 'https://litter.catbox.moe/foto.jpg'};
   };
-  assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'nome-original.jpg')), 'https://onlyfiles.com/wswdwDwVA4DT/foto.jpg');
-  assert.equal(chamadas.length, 1);
-  assert.equal(chamadas[0].url, 'https://api.onlyfiles.com/v1/upload');
-  assert.equal(chamadas[0].options.body.get('file').name, 'foto.jpg');
-  assert.equal(chamadas[0].options.body.get('expire'), '0');
-  assert.equal(chamadas[0].options.credentials, 'omit');
-  assert.equal(chamadas[0].options.headers, undefined);
+  assert.equal(await w.uploadFotoPublica(new w.File(['foto'],'nome-original.jpg')),'https://litter.catbox.moe/foto.jpg');
+  assert.equal(chamadas.length,1);
+  assert.equal(chamadas[0].url,'https://litterbox.catbox.moe/resources/internals/api.php');
+  assert.equal(chamadas[0].options.body.get('time'),'72h');
+  assert.equal(chamadas[0].options.body.get('expire'),null);
+  assert.equal(chamadas[0].options.body.get('fileToUpload').name,'foto.jpg');
+  assert.equal(chamadas[0].options.credentials,'omit');
+  assert.equal(chamadas[0].options.headers,undefined);
 });
 
 test('links OnlyFiles aceitam URL curta ou completa e rejeitam outros destinos', t => {
@@ -55,7 +53,7 @@ test('Litterbox valida domínio de arquivos distinto do domínio da API, sem ace
   }
 });
 
-test('resposta inválida ou redirecionamento não autorizado do Litterbox tenta Catbox em vez de perder a foto', async t => {
+test('resposta inválida ou redirecionamento não autorizado do Litterbox tenta somente Tmpfiles', async t => {
   const { w } = abrir(t);
   for (const resposta of [
     { ok: true, text: async () => '<html>Erro</html>' },
@@ -63,9 +61,9 @@ test('resposta inválida ou redirecionamento não autorizado do Litterbox tenta 
     { ok: true, url: 'https://evil.test/', text: async () => 'https://litter.catbox.moe/foto.jpg' },
   ]) {
     const chamadas = [];
-    w.fetch = async url => { chamadas.push(url); if (url.includes('onlyfiles') || url.includes('tmpfiles')) throw Error('Indisponível'); return url.includes('litterbox') ? resposta : { ok: true, text: async () => 'https://files.catbox.moe/foto.jpg' }; };
-    assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'f.jpg')), 'https://files.catbox.moe/foto.jpg');
-    assert.equal(chamadas.length, 4);
+    w.fetch = async url => { chamadas.push(url); return url.includes('litterbox') ? resposta : {ok:true, json:async()=>({data:{url:'https://tmpfiles.org/123/foto.jpg'}})}; };
+    assert.equal(await w.uploadFotoPublica(new w.File(['f'], 'f.jpg')), 'https://tmpfiles.org/dl/123/foto.jpg');
+    assert.equal(chamadas.length, 2);
   }
 });
 
@@ -74,9 +72,7 @@ test('conexão móvel tem 45 segundos na nova alternativa, e o temporizador é l
   const set = w.setTimeout.bind(w), clear = w.clearTimeout.bind(w);
   w.setTimeout = (fn, ms) => { tempos.push(ms); return set(fn, ms); };
   w.clearTimeout = id => { removidos.push(id); clear(id); };
-  w.fetch = async (url) => url.includes('onlyfiles')
-    ? { ok: true, url, json: async () => ({ status: true, data: { file: { url: { full: 'https://onlyfiles.com/wswdwDwVA4DT/foto.jpg' } } } }) }
-    : { ok: false, status: 503 };
+  w.fetch = async url => ({ok:true,url,text:async()=> 'https://litter.catbox.moe/foto.jpg'});
   await w.uploadFotoPublica(new w.File(['f'], 'f.jpg'));
   assert.deepEqual(tempos, [45000]); assert.equal(removidos.length, 1);
 });
@@ -97,9 +93,7 @@ test('falha de todos os provedores mantém tentativa posterior disponível e nã
   w.processarFotoArquivo = async () => 'data:image/jpeg;base64,Zm90bw==';
   w.fetch = async url => {
     if (!disponivel) throw Error('Rede');
-    return url.includes('onlyfiles')
-      ? { ok: true, url, json: async () => ({ status: true, data: { file: { url: { full: 'https://onlyfiles.com/wswdwDwVA4DT/foto.jpg' } } } }) }
-      : { ok: false, status: 503 };
+    return {ok:true,url,text:async()=> 'https://litter.catbox.moe/foto.jpg'};
   };
   w.abrirWhatsApp = () => { aberturas++; return true; };
   const f = new w.File(['f'], 'f.jpg');
