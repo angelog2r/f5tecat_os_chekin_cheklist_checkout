@@ -226,3 +226,8 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Aba 2: disponibilidade, marca, modelo, cor e estado/observação do comodato reunidos em uma página. Fotos em página própria, junto do envio e da resposta da proposta; se não houver reserva, fotos e identificação não são exigidas. Os números se ajustam às condições do atendimento.
 - Recebimento de bancada, fotos de entrada (juntas) e checklist de entrada (completo) em páginas separadas. Aba 4: fotos de saída juntas em uma página, checklist de saída completo em outra. Comandos em lote preservados.
 - IDs, nomes, dados, fotos, rascunhos, autenticação e pipeline de WhatsApp mantidos; laboratório sincronizado sem compartilhar armazenamento.
+
+
+### YouTube no rodapé — 1.4.10
+
+- Canal `https://www.youtube.com/@F5Tecat` adicionado junto das redes sociais, com o mesmo estilo, ícone SVG local e abertura em nova aba com `noopener noreferrer`. Produção e laboratório atualizados, sem embed, rastreamento ou dependência externa adicional.

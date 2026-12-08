@@ -146,3 +146,19 @@ test('envio de fotos não pede confirmação extra nem exibe aviso adicional na 
   assert.equal(doc.getElementById('avisoLinksFotos'), null);
   assert.equal(doc.getElementById('dialogoModal').open, false);
 });
+
+
+test('YouTube no rodapé segue os links sociais, com ícone local e abertura segura', () => {
+ const {JSDOM}=require('jsdom');
+ for(const path of ['index.html','dark-tech/index.html']){
+  const dom=new JSDOM(fs.readFileSync(path,'utf8'));const doc=dom.window.document;
+  const links=doc.querySelectorAll('.site-footer-links a[href="https://www.youtube.com/@F5Tecat"]');
+  assert.equal(links.length,1);const link=links[0];
+  assert.equal(link.textContent,'YouTube');assert.equal(link.target,'_blank');
+  assert.ok(link.relList.contains('noopener'));assert.ok(link.relList.contains('noreferrer'));
+  assert.ok(link.querySelector('svg.footer-icon[aria-hidden="true"][focusable="false"]'));
+  assert.equal(link.querySelector('img,script,iframe'),null);
+  dom.window.close();
+ }
+ for(const path of ['../config.js','../dark-tech/config.js'])assert.equal(require(path).redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
+});
