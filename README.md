@@ -236,3 +236,9 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 ### Ordem inicial da aba 4 — 1.4.11
 
 - Sequência confirmada: Fotos de saída → Serviços realizados → Checklist do check-out. Cada bloco continua em sua própria página, com os mesmos campos, obrigatoriedades e dados preservados ao voltar. Ordem também aplicada ao laboratório e ao formulário sem o guia.
+
+
+### Grafia da marca — 1.4.12
+
+- Nome da assistência padronizado como **F5Tec** nos textos da interface, apresentação, termos, política de privacidade, mensagens de WhatsApp e PDFs, na produção e laboratório.
+- URLs, canal YouTube, e-mail, identificadores JavaScript, chaves de armazenamento e registros históricos preservados. Arte do logo original mantida; nenhuma migração de dados.

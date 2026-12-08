@@ -155,8 +155,8 @@ test('passar de cinco segundos não dispensa a confirmação real do sistema', t
 test('logo existe apenas na apresentação; demais páginas ficam sem a imagem', t => {
   const {doc}=boot(t,{initialize:false});
   assert.equal(doc.querySelectorAll('img[src="./logo-f5tec.png"]').length,1);
-  assert.ok(doc.querySelector('#presentationPanel img[alt="F5TEC Assistência Técnica"]'));
-  assert.match(doc.getElementById('presentationTitle').textContent,/Sobre a F5TEC/);
+  assert.ok(doc.querySelector('#presentationPanel img[alt="F5Tec Assistência Técnica"]'));
+  assert.match(doc.getElementById('presentationTitle').textContent,/Sobre a F5Tec/);
   assert.equal(doc.querySelector('.tech-header .header-logo'),null);
   assert.equal(doc.getElementById('bootProgress').max,4);
   const fs=require('node:fs');
@@ -176,11 +176,11 @@ test('diálogo de acesso também tem prioridade durante a apresentação',async 
 test('Sobre preserva o texto completo solicitado na produção e no laboratório', () => {
  const fs=require('node:fs');
  const {JSDOM}=require('jsdom');
- const expected='Somos a F5TEC, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5TEC: conforto, agilidade e tecnologia ao seu alcance!';
+ const expected='Somos a F5Tec, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5Tec: conforto, agilidade e tecnologia ao seu alcance!';
  for(const path of ['index.html','dark-tech/index.html']){
   const dom=new JSDOM(fs.readFileSync(path,'utf8'));
   assert.equal(dom.window.document.getElementById('presentationDescription').textContent.replace(/\s+/g,' ').trim(),expected);
-  assert.equal(dom.window.document.querySelector('#presentationDescription .presentation-tagline strong').textContent,'F5TEC: conforto, agilidade e tecnologia ao seu alcance!');
+  assert.equal(dom.window.document.querySelector('#presentationDescription .presentation-tagline strong').textContent,'F5Tec: conforto, agilidade e tecnologia ao seu alcance!');
   dom.window.close();
  }
 });

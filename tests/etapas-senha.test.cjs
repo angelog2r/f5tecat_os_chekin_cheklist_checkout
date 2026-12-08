@@ -59,7 +59,7 @@ test('senha obrigatória continua fora de rascunho, histórico e link técnico',
 
 test('aviso de privacidade mantém link e esclarece retenção do histórico após envio', t => {
   const { doc } = abrir(t);
-  assert.match(doc.getElementById('formOS').textContent, /envio seguro da solicitação para o WhatsApp oficial da F5TEC/);
+  assert.match(doc.getElementById('formOS').textContent, /envio seguro da solicitação para o WhatsApp oficial da F5Tec/);
   assert.match(doc.getElementById('formOS').textContent, /histórico do atendimento permanece neste navegador após o envio/);
   assert.ok(doc.querySelector('#formOS a[href="./politica-privacidade.html"]'));
 });
