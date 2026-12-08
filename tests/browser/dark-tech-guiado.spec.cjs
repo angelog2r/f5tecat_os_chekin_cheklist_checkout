@@ -72,6 +72,15 @@ test('Guiado: bloqueios da bancada, modo, pagamento condicional e histórico for
 
 test('Guiado: acessível, sem overflow e sem animação obrigatória em celular', async ({page}) => {
   await abrir(page);await page.evaluate(axe.source);
+  const youtube=page.getByRole('contentinfo').getByRole('link',{name:'YouTube',exact:true});
+  await expect(youtube).toHaveAttribute('href','https://www.youtube.com/@F5Tecat');
+  await expect(youtube).toHaveAttribute('target','_blank');
+  await youtube.focus();await expect(youtube).toBeFocused();
+  expect(await youtube.evaluate(el=>{
+    const original=document.querySelector('.site-footer-links a[href="https://instagram.com/f5tecat"]');
+    return ['display','color','fontSize','gap','minHeight','padding'].every(prop=>getComputedStyle(el)[prop]===getComputedStyle(original)[prop]);
+  })).toBe(true);
+  expect(await youtube.locator('svg').evaluate(el=>el.getBoundingClientRect().width)).toBe(16);
   for (const modo of ['cliente','tecnico','os','checkout','historico']) {
     await page.evaluate(m=>alternarModo(m,true),modo);
     for (const width of [320,390,768,1440]) { await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true); }

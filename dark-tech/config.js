@@ -28,6 +28,7 @@
     redesSociais: Object.freeze({
       instagram: "https://instagram.com/f5tecat",
       tiktok: "https://tiktok.com/@f5tecat",
+      youtube: "https://www.youtube.com/@F5Tecat",
       whatsapp: "https://wa.me/5551997371944",
       cadastro: "https://forms.gle/ER2tGvcLwse9np1w7",
       google: "https://g.page/r/CSPCqTNIEUqoEAE/review"
