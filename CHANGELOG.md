@@ -2,6 +2,13 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.5.1]
+
+### Alterado
+- Por solicitação do responsável, restaurado o pipeline anterior: OnlyFiles primeiro (`expire=0`, retenção sem expiração solicitada, best-effort), seguido de Tmpfiles, Litterbox (72h solicitadas) e Catbox.
+- CSP, política e testes restaurados para refletir os provedores reais. Não há garantia de permanência, privacidade dos links nem exclusão automática.
+- Mantidos Node fixado, versionamento e verificações da etapa 1.
+
 ## [1.5.0]
 
 ### Segurança e privacidade
