@@ -1,6 +1,6 @@
 {
   "name": "f5tec-os",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "description": "Sistema de gestão de ordens de serviço da F5Tec",
   "engines": {
@@ -10,7 +10,7 @@
     "test": "node --test tests/*.test.cjs",
     "start": "node scripts/serve.cjs",
     "vendor": "node scripts/vendor.cjs",
-    "check": "npm run check:project && node --check modules/rascunho-formulario.mjs && node --check modules/rascunhos.mjs && node --check modules/rascunho-fotos.mjs && node --check boot.js && node --check app-entry.mjs && node --check modules/compatibilidade.mjs && node --check modules/atendimento-dados.mjs && node --check modules/fotos-links.mjs && node --check modules/contador-os.mjs && node --check modules/historico.mjs && node --check modules/sessao.mjs && node --check modules/fluxo-guiado.mjs && node --check modules/fotos-upload.mjs && node --check script.js && node --check utils.js && node --check config.js && npm test",
+    "check": "npm run check:project && node --check modules/rascunho-posse.mjs && node --check modules/rascunho-formulario.mjs && node --check modules/rascunhos.mjs && node --check modules/rascunho-fotos.mjs && node --check boot.js && node --check app-entry.mjs && node --check modules/compatibilidade.mjs && node --check modules/atendimento-dados.mjs && node --check modules/fotos-links.mjs && node --check modules/contador-os.mjs && node --check modules/historico.mjs && node --check modules/sessao.mjs && node --check modules/fluxo-guiado.mjs && node --check modules/fotos-upload.mjs && node --check script.js && node --check utils.js && node --check config.js && npm test",
     "build": "node scripts/build.cjs",
     "test:browser": "playwright test",
     "preview:dark-tech": "node scripts/preview-dark-tech.cjs",

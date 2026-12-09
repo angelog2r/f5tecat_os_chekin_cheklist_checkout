@@ -1953,7 +1953,7 @@ async function salvarFotoRascunho(inp) {
     if (clonarFotosAoRestaurar) throw new Error('Recupere a cópia das fotos antes de alterar o rascunho.');
     if (arquivo) await processarFotoArquivo(arquivo, 'foto do rascunho');
     if (chave !== chaveFotosRascunho || (inp.files?.[0] || null) !== arquivo) return;
-    await window.F5TECFotosRascunho.salvar(chave, inp.id, arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === geracaoRascunho && (inp.files?.[0] || null) === arquivo);
+    await window.F5TECFotosRascunho.salvar(chave, inp.id, arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === coordenadorRascunho.obterEstado().geracaoRascunho && (inp.files?.[0] || null) === arquivo);
     if (chave === chaveFotosRascunho) avisarFotosRascunho("Foto do rascunho salva neste navegador; nenhum upload realizado.");
   } catch {
     if (chave === chaveFotosRascunho) avisarFotosRascunho("A foto ainda não está salva. Não feche a página: verifique o espaço/permissões ou salve a OS antes de sair.", true);
@@ -1967,7 +1967,7 @@ async function restaurarFotosRascunho() {
     if (chave !== chaveFotosRascunho) return;
     if (clonarFotosAoRestaurar) {
       const novaChave = novaChaveFotosRascunho();
-      for (const foto of fotos) await window.F5TECFotosRascunho.salvar(novaChave, foto.id, foto.arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === geracaoRascunho);
+      for (const foto of fotos) await window.F5TECFotosRascunho.salvar(novaChave, foto.id, foto.arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === coordenadorRascunho.obterEstado().geracaoRascunho);
       if (chave !== chaveFotosRascunho) return;
       chaveFotosRascunho = novaChave; clonarFotosAoRestaurar = false;
       salvarRascunho(); // não reaponta para a cópia de fotos de outra aba
@@ -3171,46 +3171,20 @@ const repositorioRascunhos = window.F5TECModulos.rascunhos.criarRepositorioRascu
 const PREFIXO_RASCUNHOS = repositorioRascunhos.chaves.prefixo;
 const CHAVE_SESSAO_RASCUNHO = repositorioRascunhos.chaves.sessao;
 const CHAVE_GERACAO_RASCUNHO = repositorioRascunhos.chaves.geracao;
-let abaRascunho = novaChaveFotosRascunho(), origemRascunho = null, geracaoRascunho = null;
-let clonarFotosAoRestaurar = false, rascunhoInvalido = false, posseRascunho = false;
-const chaveRascunhoDaAba = () => repositorioRascunhos.chaveDaAba(abaRascunho);
-function adquirirPosseRascunho(candidata) {
-  abaRascunho = candidata; posseRascunho = false;
-  if (!navigator.locks?.request) return;
-  return new Promise(resolve => {
-    const independente = () => { abaRascunho = novaChaveFotosRascunho(); posseRascunho = false; resolve(); };
-    function tentar(id, tentativa) {
-      try {
-        navigator.locks.request(`${PREFIXO_RASCUNHOS}posse:${id}`, { ifAvailable: true }, lock => {
-          if (!lock) {
-            if (tentativa < 2) tentar(novaChaveFotosRascunho(), tentativa + 1); else independente();
-            return;
-          }
-          abaRascunho = id; posseRascunho = true; resolve();
-          return new Promise(() => {}); // liberada ao destruir o documento
-        }).catch(independente);
-      } catch { independente(); }
-    }
-    tentar(candidata, 0);
+const coordenadorRascunho = window.F5TECModulos.rascunhos.criarCoordenadorRascunho({
+  prefixo: PREFIXO_RASCUNHOS, novaChave: novaChaveFotosRascunho, obterLocks: () => navigator.locks
+});
+let clonarFotosAoRestaurar = false, rascunhoInvalido = false;
+const chaveRascunhoDaAba = () => repositorioRascunhos.chaveDaAba(coordenadorRascunho.obterEstado().abaRascunho);
+function adquirirPosseRascunho(candidata) { return coordenadorRascunho.adquirir(candidata); }
+function prepararRascunhoDaAba() {
+  return coordenadorRascunho.preparar({
+    repositorio: repositorioRascunhos, parse: raw => JSON.parse(raw),
+    temNovoLink: () => new URLSearchParams(location.hash.slice(1)).has('d') || new URLSearchParams(location.search).has('d')
   });
 }
-function prepararRascunhoDaAba() {
-  let anterior, retomavel = false;
-  try {
-    anterior = repositorioRascunhos.lerIdentidade();
-    geracaoRascunho = repositorioRascunhos.lerGeracao();
-    if (anterior && /^[a-zA-Z0-9-]{1,80}$/.test(anterior)) {
-      origemRascunho = PREFIXO_RASCUNHOS + anterior;
-      retomavel = JSON.parse(repositorioRascunhos.lerRaw(origemRascunho))?.posseRascunho === true;
-    }
-  } catch { /* armazenamento indisponível ou cópia inválida: não reutiliza identidade */ }
-  // sessionStorage pode ser herdado por uma aba duplicada. Toda identidade
-  // reutilizável exige uma posse exclusiva; falhas criam cópia não retomável.
-  const novoLink = new URLSearchParams(location.hash.slice(1)).has('d') || new URLSearchParams(location.search).has('d');
-  return adquirirPosseRascunho(!novoLink && retomavel ? anterior : abaRascunho);
-}
 function outrosRascunhos() {
-  return repositorioRascunhos.listarOutros(abaRascunho, dados => `${dados.osSessaoNumero || 'Sem OS'} · ${fmtData(dados.salvoEm)}`);
+  return repositorioRascunhos.listarOutros(coordenadorRascunho.obterEstado().abaRascunho, dados => `${dados.osSessaoNumero || 'Sem OS'} · ${fmtData(dados.salvoEm)}`);
 }
 function atualizarOutrosRascunhos() {
   const area = document.getElementById('outrosRascunhos'), select = document.getElementById('rascunhoParaRecuperar');
@@ -3230,22 +3204,22 @@ async function recuperarOutroRascunho() {
   const raw = repositorioRascunhos.lerRaw(chave);
   if (!salvarRascunho()) throw new Error('Não foi possível preservar o atendimento atual. Libere espaço antes de recuperar outro rascunho.');
   // Mantém a cópia atual e a fonte para recuperação; a edição passa a outra cópia.
-  const abaAnterior = abaRascunho, posseAnterior = posseRascunho;
+  const posseAnterior = coordenadorRascunho.obterEstado();
   const preparando = adquirirPosseRascunho(novaChaveFotosRascunho());
   if (preparando) await preparando;
-  if (!carregarRascunho(raw, true)) { abaRascunho = abaAnterior; posseRascunho = posseAnterior; return; }
+  if (!carregarRascunho(raw, true)) { coordenadorRascunho.restaurarPosse(posseAnterior); return; }
   await restaurarFotosRascunho();
   salvarRascunho(); alternarModo('cliente', true); atualizarEstadoEnvio(); atualizarOutrosRascunhos();
 }
 function removerRascunhoDaAba() {
-  repositorioRascunhos.removerDaAba(abaRascunho);
+  repositorioRascunhos.removerDaAba(coordenadorRascunho.obterEstado().abaRascunho);
 }
 function salvarRascunho() {
   if (carregandoRascunho || rascunhoInvalido) return false;
-  const dados = { abaRascunho, posseRascunho, confirmacaoRecebimentoExplicita: true, fields: {}, radios: {}, checks: {}, chaveFotosRascunho, revisaoOSSessao, conflitoHistorico, registrosOS, registrosCancelados, ultimoServicoAutomatico, servicosManuais, saidaPorEscolha: [...saidaPorEscolha], proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, resumoFinalEnviado, statusOSAtual, modoAtual: sessao.obterEstado().modoAtual, salvoEm: new Date().toISOString() };
+  const dados = { abaRascunho: coordenadorRascunho.obterEstado().abaRascunho, posseRascunho: coordenadorRascunho.obterEstado().posseRascunho, confirmacaoRecebimentoExplicita: true, fields: {}, radios: {}, checks: {}, chaveFotosRascunho, revisaoOSSessao, conflitoHistorico, registrosOS, registrosCancelados, ultimoServicoAutomatico, servicosManuais, saidaPorEscolha: [...saidaPorEscolha], proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, resumoFinalEnviado, statusOSAtual, modoAtual: sessao.obterEstado().modoAtual, salvoEm: new Date().toISOString() };
   Object.assign(dados, window.F5TECModulos.formularioRascunho.coletarCamposRascunho(document));
   try {
-    repositorioRascunhos.gravar(dados, abaRascunho, geracaoRascunho);
+    repositorioRascunhos.gravar(dados, coordenadorRascunho.obterEstado().abaRascunho, coordenadorRascunho.obterEstado().geracaoRascunho);
     return true;
   }
   catch (erro) {
@@ -3266,7 +3240,7 @@ function agendarSalvamentoRascunho() {
 function carregarRascunho(raw, limparFormulario = false) {
   let dados;
   try {
-    dados = sanitizarDados(JSON.parse(raw ?? repositorioRascunhos.lerParaRestaurar(origemRascunho, abaRascunho)));
+    dados = sanitizarDados(JSON.parse(raw ?? repositorioRascunhos.lerParaRestaurar(coordenadorRascunho.obterEstado().origemRascunho, coordenadorRascunho.obterEstado().abaRascunho)));
   } catch { avisarFalhaRascunho(); return false; }
   if (!dados) return false;
   carregandoRascunho = true;
@@ -3278,7 +3252,7 @@ function carregarRascunho(raw, limparFormulario = false) {
     });
     if (limparFormulario) { document.getElementById('formOS').reset(); document.querySelectorAll('.foto-preview').forEach(el => el.remove()); }
     rascunhoInvalido = false;
-    clonarFotosAoRestaurar = dados.abaRascunho !== abaRascunho;
+    clonarFotosAoRestaurar = dados.abaRascunho !== coordenadorRascunho.obterEstado().abaRascunho;
     if (typeof dados.chaveFotosRascunho === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(dados.chaveFotosRascunho)) chaveFotosRascunho = dados.chaveFotosRascunho;
     window.F5TECModulos.formularioRascunho.restaurarCamposRascunho(document, dados, valor => CSS.escape(valor));
     if (!dados.confirmacaoRecebimentoExplicita && Object.entries(dados.radios || {}).some(([n,v]) => n.startsWith('hw_') && ['OK','Defeito','Não Testado'].includes(v))) campoWorkflow('aparelhoRecebido').checked = true;
@@ -3376,8 +3350,8 @@ async function limparHistorico() {
   clearTimeout(salvandoRascunhoId); clearTimeout(ocultarAvisoRascunhoId);
   try {
     preservarSequenciasOS(lerCacheHistorico().parsed);
-    geracaoRascunho = novaChaveFotosRascunho();
-    localStorage.setItem(CHAVE_GERACAO_RASCUNHO, geracaoRascunho);
+    coordenadorRascunho.definirGeracao(novaChaveFotosRascunho());
+    localStorage.setItem(CHAVE_GERACAO_RASCUNHO, coordenadorRascunho.obterEstado().geracaoRascunho);
     for (const { chave } of outrosRascunhos()) localStorage.removeItem(chave);
     localStorage.removeItem(chaveRascunhoDaAba());
     localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(CFG.rascunhoKey);
