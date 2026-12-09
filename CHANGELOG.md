@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.13.0]
+
+### Refatoração incremental — etapa 3G
+- Posse/preparação do rascunho extraídas para coordenador ES por documento, com snapshots imutáveis e dependências explícitas de IDs, Web Locks, repositório, JSON e detecção de link novo.
+- Identidade, origem, geração e marca de posse deixam de ser variáveis lexicais soltas; núcleo consulta/atualiza o contrato, sem aliases antigos.
+- Preservados nomes de locks, tentativa não bloqueante, até três candidatos, retenção até destruir o documento e cópia independente em falha/ausência de Locks. Sem prometer exclusividade no fallback.
+- Identidade herdada só é retomada com marca legada e aquisição exclusiva; recuperação inválida restaura identidade/posse anteriores como antes. Chaves/dados, clonagem e guardas de geração preservados.
+- Testes diretos cobrem estado isolado, falhas, tentativas e retenção; Chromium cobre abas duplicadas/reload nos dois ambientes e executor rejeitado. Boot/cache/allowlist/documentação atualizados.
+- Clonagem de fotos, limpeza global, restauração de domínio, restante do estado, mensagens/PDFs e eventos continuam pendentes; etapa 3 ainda parcial.
+
 ## [1.12.0]
 
 ### Refatoração incremental — etapa 3F

@@ -310,3 +310,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Senha e arquivos continuam fora da cópia textual. Controles externos ao formulário não são restaurados; o módulo não altera permissões ou estado de envio.
 - Tipos, limite de texto, registros, recebimentos e compatibilidade de status legados preservados. Validação vem antes do reset: dados inválidos não apagam campos/previews e bloqueiam sobrescrita do original.
 - Ainda faltam partes do estado e da restauração de domínio, posse/clonagem/limpeza coordenadas, mensagens/PDFs, eventos e remoção das pontes; etapa 3 não concluída.
+
+
+### Coordenação de rascunhos ES — 1.13.0 (etapa 3G)
+
+- `modules/rascunho-posse.mjs` encapsula identidade, posse, origem e geração por documento, com snapshots imutáveis. Recebe gerador de IDs/Locks e adaptadores de preparação; não acessa DOM/storage no import.
+- Preserva lock `:aba:posse:`, até três candidatos e retenção da posse até o documento ser destruído. Aba duplicada obtém outra cópia; reload retoma a própria quando pode adquirir posse.
+- Ausência/falha de Locks mantém fallback sem exclusividade e recuperação das cópias. Não há migração, remoção de dados ou concessão de acesso técnico.
+- Clonagem de fotos, limpeza global coordenada e restauração de domínio continuam no núcleo, assim como o restante do estado, mensagens/PDFs e eventos. A etapa 3 segue em andamento.

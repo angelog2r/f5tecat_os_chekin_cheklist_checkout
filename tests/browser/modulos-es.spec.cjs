@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-for(const blocked of ['app-entry.mjs','modules/fotos-upload.mjs','modules/sessao.mjs','modules/historico.mjs','modules/contador-os.mjs','modules/rascunhos.mjs','modules/rascunho-fotos.mjs','modules/rascunho-formulario.mjs','script.js'])test(`Falha de ${blocked} impede inicialização parcial e mantém recuperação/dados`,async({page})=>{
+for(const blocked of ['app-entry.mjs','modules/fotos-upload.mjs','modules/sessao.mjs','modules/historico.mjs','modules/contador-os.mjs','modules/rascunhos.mjs','modules/rascunho-fotos.mjs','modules/rascunho-formulario.mjs','modules/rascunho-posse.mjs','script.js'])test(`Falha de ${blocked} impede inicialização parcial e mantém recuperação/dados`,async({page})=>{
  await page.route('https://**/*',r=>r.abort());
  await page.addInitScript(()=>localStorage.setItem('f5tec_os_history_v1',JSON.stringify([{numero:'2026-0042',cliente:{nome:'Legado sintético'}}])));
  await page.route(`**/${blocked}*`,r=>r.abort());
@@ -17,9 +17,9 @@ test('Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar es
  await page.route('https://**/*',r=>r.abort());
  await page.goto('./dark-tech/');
  await page.waitForFunction(()=>window.F5TECFluxo&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
- expect(loaded).toHaveLength(12);
+ expect(loaded).toHaveLength(13);
  for(const resource of loaded){expect(resource.type).toContain('text/javascript');expect(resource.path).not.toContain('/dark-tech/');}
- expect(new Set(loaded.map(r=>r.path)).size).toBe(12);
+ expect(new Set(loaded.map(r=>r.path)).size).toBe(13);
  expect(await page.evaluate(()=>({hardware:F5TECModulos.dados.itensHardware.length,key:F5TEC_CONFIG.storageKey}))).toEqual({hardware:25,key:'f5tec_darktech_os_history_v1'});
  await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeHidden();
  expect(errors).toEqual([]);

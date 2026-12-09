@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapas 3A–3F, versão 1.12.0)
+# Módulos ES — F5Tec (etapas 3A–3G, versão 1.13.0)
 
-A migração continua incremental, **não converte todo o monólito**. Sessão, guia e repositórios de histórico/contador/rascunhos/fotos já são ES. O contrato dos campos do rascunho também é ES. Restante do estado, restauração de domínio, posse/clonagem/limpeza, eventos do núcleo, mensagens e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. Sessão, guia e repositórios de histórico/contador/rascunhos/fotos já são ES. O contrato dos campos e a coordenação de posse do rascunho também são ES. Restante do estado, restauração de domínio, clonagem/limpeza, eventos do núcleo, mensagens e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -11,6 +11,7 @@ index.html (ou HTML gerado do laboratório)
  ├─ utils.js [defer]            contratos legados de validação/cálculo
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ rascunho-posse.mjs
          ├─ rascunho-formulario.mjs
          ├─ rascunhos.mjs
          ├─ rascunho-fotos.mjs
@@ -37,6 +38,7 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
+| `rascunho-posse.mjs` | Identidade, posse, origem e geração do rascunho | Factory por documento com gerador de IDs e getter Locks; preparação recebe repositório/JSON/detector de link |
 | `rascunho-formulario.mjs` | Coleta, validação e aplicação de campos do rascunho | Documento/escape CSS e validadores/JSON explícitos; sem storage ou efeitos no import |
 | `rascunhos.mjs` | Persistência textual por aba, espelho, geração e remoção seletiva | Factory com storage local/de sessão, JSON e sanitização; sem DOM/posse |
 | `rascunho-fotos.mjs` | Transações locais de fotos | Factory com getters IndexedDB/configuração; mesma estrutura/versão; sem upload |
@@ -69,7 +71,7 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 ## Continuação da etapa 3 (pendente)
 
 1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
-2. Continuar extraindo coordenação/estado. **Concluído em 3F:** contrato de campos do rascunho com coleta/validação/aplicação injetadas; estado e regras de restauração de domínio ainda no núcleo. **Concluído em 3E:** repositório textual e factory ES IndexedDB; posse, clonagem, limpeza global e validação/restauração ainda no núcleo. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
+2. Continuar extraindo coordenação/estado. **Concluído em 3G:** posse/preparação e estado de identidade/origem/geração em coordenador ES. Clonagem, limpeza e restauração de domínio ainda no núcleo. **Concluído em 3F:** contrato de campos do rascunho com coleta/validação/aplicação injetadas; estado e regras de restauração de domínio ainda no núcleo. **Concluído em 3E:** repositório textual e factory ES IndexedDB; posse, clonagem, limpeza global e validação/restauração ainda no núcleo. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
@@ -136,3 +138,16 @@ Nomes permitidos, versão 1, store `fotos` e chave composta `[chave,id]` permane
 `restaurarCamposRascunho(document, dados, escapeCSS)` aplica os campos **já validados**, respeitando o formulário e tipos dos controles. Mantém escape dos seletores de radio e compatibilidade `Negada` → `Reprovado`. Não aplica senha/arquivo nem muda acesso técnico. O núcleo chama a validação antes de qualquer reset/remoção de preview e só depois aplica os campos; sanitização e tratamento de falhas continuam na mesma ordem.
 
 O módulo não restaura sozinho uma sessão completa: inferência legada de recebimento, registros/serviços, status, assinatura/conflito, financeiro e projeções continuam coordenados pelo núcleo. Também continuam pendentes posse/clonagem/limpeza e restante da migração. Testes diretos usam documento sintético e adaptadores reais/injetados; Chromium valida ambos ambientes, sem restaurar senha/permissões e preservando formulário/previews diante de conteúdo inválido.
+
+
+## Posse e identidade do rascunho — etapa 3G
+
+`criarCoordenadorRascunho()` recebe prefixo legado, gerador de IDs e getter de Web Locks. A construção gera apenas a identidade inicial por dependência explícita, sem consultar locks/storage; importar não cria instância. `obterEstado()` fornece snapshot congelado dos quatro campos primitivos: identidade da aba, marca de posse, origem de recuperação e geração. Cada mudança troca o snapshot.
+
+`preparar()` lê identidade/geração/cópia pelos adaptadores, mantém validação legada do ID e da marca `posseRascunho` e considera a presença de link novo antes de escolher a candidata. As mesmas falhas de leitura/parse evitam retomada. `adquirir()` mantém nomes `${prefixo}posse:${id}`, `ifAvailable`, até três candidatos e callback pendente até destruir o documento.
+
+Sem Web Locks a candidata fica sem marca de posse, com retorno síncrono como antes. Erro síncrono/rejeição ou candidatos ocupados geram identidade independente sem alegar exclusividade. O fallback não substitui uma transação/lock real; o mecanismo tampouco autentica usuários ou libera abas técnicas.
+
+`definirGeracao()` permite ao fluxo de limpeza atualizar a geração na mesma ordem anterior. `restaurarPosse()` recebe snapshot anterior do núcleo ao falhar uma recuperação: volta apenas identidade/posse, preservando origem/geração atuais. Como antes, locks adquiridos ficam retidos durante a vida do documento, inclusive ao trocar de cópia; não foi introduzida liberação antecipada.
+
+Não há migração, renomeação de chaves, importação cruzada ou reset de dados. Serialização mantém os campos legados explícitos, nunca o coordenador inteiro. O núcleo ainda decide quando preparar/recuperar/limpar e controla clonagem das fotos, validação de domínio e UI. Testes diretos cobrem snapshots, retenção e falhas; Chromium verifica duplicação/reload em ambos ambientes e fallback após rejeição.
