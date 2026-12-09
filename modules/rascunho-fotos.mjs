@@ -1,13 +1,12 @@
-/* #region [BLOCO 01: RASCUNHO LOCAL DE FOTOS — INDEXEDDB, SEM REDE] */
-(function (root) {
-  "use strict";
+// Persistência local de fotos: dependências tardias; nenhum acesso no import/construção.
+export function criarRepositorioFotos({ obterIndexedDB, obterBanco }) {
   let abertura;
   function abrir() {
-    if (!root.indexedDB) return Promise.reject(new Error("Este navegador não permite salvar fotos do rascunho."));
-    const banco = root.F5TEC_CONFIG?.fotosRascunhoDB;
+    if (!obterIndexedDB()) return Promise.reject(new Error("Este navegador não permite salvar fotos do rascunho."));
+    const banco = obterBanco();
     if (!["f5tec_fotos_rascunho_v1", "f5tec_darktech_fotos_rascunho_v1"].includes(banco)) return Promise.reject(new Error("Configuração do banco de fotos indisponível; nenhum banco foi aberto."));
     if (!abertura) abertura = new Promise((resolve, reject) => {
-      const pedido = root.indexedDB.open(banco, 1);
+      const pedido = obterIndexedDB().open(banco, 1);
       pedido.onupgradeneeded = () => pedido.result.createObjectStore("fotos", { keyPath: ["chave", "id"] });
       pedido.onsuccess = () => {
         const db = pedido.result;
@@ -30,7 +29,7 @@
       catch (erro) { tx.abort(); reject(erro); }
     });
   }
-  root.F5TECFotosRascunho = Object.freeze({
+  return Object.freeze({
     salvar(chave, id, arquivo, aindaValido = () => true) {
       return transacao("readwrite", store => {
         // Abertura do banco é assíncrona. Revalida a geração dentro da transação,
@@ -56,5 +55,4 @@
       });
     }
   });
-})(globalThis);
-/* #endregion */
+}

@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.11.0]
+
+### Refatoração incremental — etapa 3E
+- Repositório ES dos rascunhos textuais: chaves, leitura/fallback, listagem, cópia durável por aba, espelho opcional, geração e remoção seletiva com storage/JSON/sanitização explícitos.
+- Fotos locais convertidas de script clássico para factory ES com IndexedDB/configuração injetados, mantendo bancos, versão, store, keyPath e API legados; sem abrir banco no import/construção.
+- Entrada instala API de fotos antes do núcleo, sem duplicação clássica; allowlist/cache/boot e testes atualizados.
+- Mantidos isolamento por aba/ambiente, guarda de geração dentro da transação, cópias inválidas e senha fora do rascunho; restauração sem upload.
+- Testes diretos ampliados para cópia/espelho/sessão, quota, permissão, conteúdo inválido, geração alterada e repetição após erro de abertura.
+- Coleta/validação/restauração, posse por Web Locks, clonagem de fotos, limpeza global e estado restante continuam no núcleo; etapa 3 ainda parcial.
+
 ## [1.10.0]
 
 ### Refatoração incremental — etapa 3D

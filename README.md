@@ -31,7 +31,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, histórico, contador de OS, dados fixos, fotos e ponte transitória |
 | `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
-| `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
+| `modules/rascunhos.mjs`, `modules/rascunho-fotos.mjs` | Rascunhos textuais por aba e fotos locais em IndexedDB |
 | `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
 | `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados à interface |
 | `scripts/serve.cjs`, `build.cjs`, `public-files.cjs` | Servidor local e publicação por lista explícita de arquivos permitidos |
@@ -158,7 +158,7 @@ A Dark Tech foi promovida para a **raiz do site**, substituindo apenas a apresen
 
 O laboratório [`dark-tech/`](dark-tech/README.md) permanece acessível e isolado operacionalmente em seus próprios namespaces. O link do topo retorna à **versão principal**, que agora também usa Dark Tech. Não opere as duas como produção nem suponha sincronização entre elas.
 
-`dark-tech.css` e o guia (hoje `modules/fluxo-guiado.mjs`) são as implementações homologadas, compartilhadas com o laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. `config.js` e `rascunho-fotos.js` de produção **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
+`dark-tech.css` e o guia (hoje `modules/fluxo-guiado.mjs`) são as implementações homologadas, compartilhadas com o laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. Os namespaces de produção da configuração e do armazenamento de fotos **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
 
 ### Testes após a promoção
 
@@ -294,3 +294,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Sequências legadas mantidas, sem reset/migração. Excluir/limpar/importar histórico menor não reduz o máximo reservado; falha após reserva pode deixar lacuna, mas não libera o número.
 - Consulta de próximo número não é reserva. O núcleo mantém Web Locks e guardas de revisão na criação; contador inválido bloqueia gravação em vez de zerar silenciosamente.
 - Rascunhos, IndexedDB e o restante do estado/eventos/mensagens/PDFs ainda não foram migrados; a etapa 3 continua em andamento.
+
+
+### Armazenamento de rascunhos e fotos ES — 1.11.0 (etapa 3E)
+
+- `modules/rascunhos.mjs` recebe storage local/de sessão, chave, JSON e sanitização. Mantém cópia durável por aba, espelho opcional e geração de limpeza.
+- `modules/rascunho-fotos.mjs` substitui o script clássico sem duplicação. A entrada instala a API legada antes do núcleo; banco só abre quando usado, com os mesmos nomes/versão/estrutura.
+- Nenhuma migração, limpeza automática ou upload ao restaurar. Falhas não confirmam salvamento; cópia inválida não é silenciosamente trocada pelo espelho.
+- Posse das abas, coleta/validação/restauração, clonagem das fotos e limpeza global continuam no núcleo. A etapa 3 continua em andamento.

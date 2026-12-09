@@ -1953,7 +1953,7 @@ async function salvarFotoRascunho(inp) {
     if (clonarFotosAoRestaurar) throw new Error('Recupere a cópia das fotos antes de alterar o rascunho.');
     if (arquivo) await processarFotoArquivo(arquivo, 'foto do rascunho');
     if (chave !== chaveFotosRascunho || (inp.files?.[0] || null) !== arquivo) return;
-    await window.F5TECFotosRascunho.salvar(chave, inp.id, arquivo, () => chave === chaveFotosRascunho && localStorage.getItem(CHAVE_GERACAO_RASCUNHO) === geracaoRascunho && (inp.files?.[0] || null) === arquivo);
+    await window.F5TECFotosRascunho.salvar(chave, inp.id, arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === geracaoRascunho && (inp.files?.[0] || null) === arquivo);
     if (chave === chaveFotosRascunho) avisarFotosRascunho("Foto do rascunho salva neste navegador; nenhum upload realizado.");
   } catch {
     if (chave === chaveFotosRascunho) avisarFotosRascunho("A foto ainda não está salva. Não feche a página: verifique o espaço/permissões ou salve a OS antes de sair.", true);
@@ -1967,7 +1967,7 @@ async function restaurarFotosRascunho() {
     if (chave !== chaveFotosRascunho) return;
     if (clonarFotosAoRestaurar) {
       const novaChave = novaChaveFotosRascunho();
-      for (const foto of fotos) await window.F5TECFotosRascunho.salvar(novaChave, foto.id, foto.arquivo, () => chave === chaveFotosRascunho && localStorage.getItem(CHAVE_GERACAO_RASCUNHO) === geracaoRascunho);
+      for (const foto of fotos) await window.F5TECFotosRascunho.salvar(novaChave, foto.id, foto.arquivo, () => chave === chaveFotosRascunho && repositorioRascunhos.lerGeracao() === geracaoRascunho);
       if (chave !== chaveFotosRascunho) return;
       chaveFotosRascunho = novaChave; clonarFotosAoRestaurar = false;
       salvarRascunho(); // não reaponta para a cópia de fotos de outra aba
@@ -3159,12 +3159,21 @@ function concluirNaAbaHistorico(numero) {
 }
 // Rascunhos duráveis independentes por aba. A chave legada continua sendo um
 // espelho de compatibilidade; nunca é a única cópia depois de um salvamento.
-const PREFIXO_RASCUNHOS = `${CFG.rascunhoKey}:aba:`;
-const CHAVE_SESSAO_RASCUNHO = `${CFG.rascunhoKey}:sessao`;
-const CHAVE_GERACAO_RASCUNHO = `${CFG.rascunhoKey}:geracao`;
+const repositorioRascunhos = window.F5TECModulos.rascunhos.criarRepositorioRascunhos({
+  chave: CFG.rascunhoKey,
+  armazenamento: {
+    getItem: chave => localStorage.getItem(chave), setItem: (chave, raw) => localStorage.setItem(chave, raw),
+    removeItem: chave => localStorage.removeItem(chave), key: i => localStorage.key(i), get length() { return localStorage.length; }
+  },
+  sessao: { getItem: chave => sessionStorage.getItem(chave), setItem: (chave, valor) => sessionStorage.setItem(chave, valor) },
+  parse: raw => JSON.parse(raw), stringify: dados => JSON.stringify(dados), sanitizar: dados => sanitizarDados(dados)
+});
+const PREFIXO_RASCUNHOS = repositorioRascunhos.chaves.prefixo;
+const CHAVE_SESSAO_RASCUNHO = repositorioRascunhos.chaves.sessao;
+const CHAVE_GERACAO_RASCUNHO = repositorioRascunhos.chaves.geracao;
 let abaRascunho = novaChaveFotosRascunho(), origemRascunho = null, geracaoRascunho = null;
 let clonarFotosAoRestaurar = false, rascunhoInvalido = false, posseRascunho = false;
-const chaveRascunhoDaAba = () => PREFIXO_RASCUNHOS + abaRascunho;
+const chaveRascunhoDaAba = () => repositorioRascunhos.chaveDaAba(abaRascunho);
 function adquirirPosseRascunho(candidata) {
   abaRascunho = candidata; posseRascunho = false;
   if (!navigator.locks?.request) return;
@@ -3188,11 +3197,11 @@ function adquirirPosseRascunho(candidata) {
 function prepararRascunhoDaAba() {
   let anterior, retomavel = false;
   try {
-    anterior = sessionStorage.getItem(CHAVE_SESSAO_RASCUNHO);
-    geracaoRascunho = localStorage.getItem(CHAVE_GERACAO_RASCUNHO);
+    anterior = repositorioRascunhos.lerIdentidade();
+    geracaoRascunho = repositorioRascunhos.lerGeracao();
     if (anterior && /^[a-zA-Z0-9-]{1,80}$/.test(anterior)) {
       origemRascunho = PREFIXO_RASCUNHOS + anterior;
-      retomavel = JSON.parse(localStorage.getItem(origemRascunho))?.posseRascunho === true;
+      retomavel = JSON.parse(repositorioRascunhos.lerRaw(origemRascunho))?.posseRascunho === true;
     }
   } catch { /* armazenamento indisponível ou cópia inválida: não reutiliza identidade */ }
   // sessionStorage pode ser herdado por uma aba duplicada. Toda identidade
@@ -3201,16 +3210,7 @@ function prepararRascunhoDaAba() {
   return adquirirPosseRascunho(!novoLink && retomavel ? anterior : abaRascunho);
 }
 function outrosRascunhos() {
-  const itens = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const chave = localStorage.key(i);
-    if (!chave.startsWith(PREFIXO_RASCUNHOS) || chave === chaveRascunhoDaAba()) continue;
-    try {
-      const dados = JSON.parse(localStorage.getItem(chave));
-      itens.push({ chave, rotulo: `${dados.osSessaoNumero || 'Sem OS'} · ${fmtData(dados.salvoEm)}` });
-    } catch { itens.push({ chave, rotulo: 'Rascunho inválido — preserve uma cópia antes de remover' }); }
-  }
-  return itens;
+  return repositorioRascunhos.listarOutros(abaRascunho, dados => `${dados.osSessaoNumero || 'Sem OS'} · ${fmtData(dados.salvoEm)}`);
 }
 function atualizarOutrosRascunhos() {
   const area = document.getElementById('outrosRascunhos'), select = document.getElementById('rascunhoParaRecuperar');
@@ -3227,7 +3227,7 @@ async function recuperarOutroRascunho() {
   if (sessao.obterEstado().enviando || sessao.obterEstado().modoAtual !== 'historico' || !sessao.obterEstado().abasProtegidasDesbloqueadas) return;
   const chave = document.getElementById('rascunhoParaRecuperar').value;
   if (!outrosRascunhos().some(item => item.chave === chave)) return;
-  const raw = localStorage.getItem(chave);
+  const raw = repositorioRascunhos.lerRaw(chave);
   if (!salvarRascunho()) throw new Error('Não foi possível preservar o atendimento atual. Libere espaço antes de recuperar outro rascunho.');
   // Mantém a cópia atual e a fonte para recuperação; a edição passa a outra cópia.
   const abaAnterior = abaRascunho, posseAnterior = posseRascunho;
@@ -3238,12 +3238,7 @@ async function recuperarOutroRascunho() {
   salvarRascunho(); alternarModo('cliente', true); atualizarEstadoEnvio(); atualizarOutrosRascunhos();
 }
 function removerRascunhoDaAba() {
-  localStorage.removeItem(chaveRascunhoDaAba());
-  const raw = localStorage.getItem(CFG.rascunhoKey);
-  if (raw) {
-    try { const dados = JSON.parse(raw); if (!dados.abaRascunho || dados.abaRascunho === abaRascunho) localStorage.removeItem(CFG.rascunhoKey); }
-    catch { /* Preserva o original inválido para recuperação manual. */ }
-  }
+  repositorioRascunhos.removerDaAba(abaRascunho);
 }
 function salvarRascunho() {
   if (carregandoRascunho || rascunhoInvalido) return false;
@@ -3252,14 +3247,13 @@ function salvarRascunho() {
   document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
   document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { if (el.id) dados.checks[el.id] = el.checked; });
   try {
-    if (localStorage.getItem(CHAVE_GERACAO_RASCUNHO) !== geracaoRascunho) { avisarFalhaRascunho('Os dados locais foram limpos em outra aba. Recarregue antes de iniciar outro atendimento.'); return false; }
-    const raw = JSON.stringify(sanitizarDados(dados));
-    localStorage.setItem(chaveRascunhoDaAba(), raw);
-    try { sessionStorage.setItem(CHAVE_SESSAO_RASCUNHO, abaRascunho); } catch { /* recuperação pela lista local */ }
-    try { localStorage.setItem(CFG.rascunhoKey, raw); } catch { /* espelho opcional; a cópia desta aba já é durável */ }
+    repositorioRascunhos.gravar(dados, abaRascunho, geracaoRascunho);
     return true;
   }
-  catch { return false; }
+  catch (erro) {
+    if (erro.codigo === 'RASCUNHO_GERACAO_ALTERADA') avisarFalhaRascunho(erro.message);
+    return false;
+  }
 }
 function avisarFalhaRascunho(mensagem = 'Rascunho inválido ou indisponível. O original foi preservado; recupere uma cópia antes de continuar.') {
   rascunhoInvalido = true;
@@ -3274,7 +3268,7 @@ function agendarSalvamentoRascunho() {
 function carregarRascunho(raw, limparFormulario = false) {
   let dados;
   try {
-    dados = sanitizarDados(JSON.parse(raw ?? localStorage.getItem(origemRascunho || chaveRascunhoDaAba()) ?? localStorage.getItem(CFG.rascunhoKey)));
+    dados = sanitizarDados(JSON.parse(raw ?? repositorioRascunhos.lerParaRestaurar(origemRascunho, abaRascunho)));
   } catch { avisarFalhaRascunho(); return false; }
   if (!dados) return false;
   carregandoRascunho = true;
