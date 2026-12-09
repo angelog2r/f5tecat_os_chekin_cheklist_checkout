@@ -13,7 +13,7 @@ test('versões SemVer, changelog, laboratório e Node do CI são consistentes',(
 test('guard rejeita divergências de lockfile, changelog e Node dos workflows',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'f5tec-config-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
- const files=['package.json','package-lock.json','config.js','.nvmrc','CHANGELOG.md','.github/workflows/test.yml','.github/workflows/deploy.yml'];
+ const files=['package.json','package-lock.json','config.mjs','.nvmrc','CHANGELOG.md','.github/workflows/test.yml','.github/workflows/deploy.yml'];
  for(const file of files){fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});fs.copyFileSync(file,path.join(dir,file));}
  assert.doesNotThrow(()=>validateProject(dir));
  for(const [file,replacement,error] of [

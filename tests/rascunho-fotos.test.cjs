@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { criarRepositorioFotos } = require('../modules/rascunho-fotos.mjs');
 const { IDBFactory } = require('fake-indexeddb');
 function modulo(indexedDB = new IDBFactory()) {
-  return criarRepositorioFotos({ obterIndexedDB: () => indexedDB, obterBanco: () => require('../config.js').fotosRascunhoDB });
+  return criarRepositorioFotos({ obterIndexedDB: () => indexedDB, obterBanco: () => require('../config.mjs').default.fotosRascunhoDB });
 }
 test('QC-05: rascunho guarda arquivo local, restaura por chave e não mistura atendimentos', async () => {
   const fotos = modulo(); const arquivo = new Blob(['imagem sintética'], { type: 'image/jpeg' });
@@ -35,7 +35,7 @@ test('configuração ausente não abre banco de fotos de nenhum ambiente',async(
 test('módulo compartilhado mantém os dois bancos legados separados na mesma origem',async()=>{
  const indexedDB=new IDBFactory();
  const criar=cfg=>criarRepositorioFotos({obterIndexedDB:()=>indexedDB, obterBanco:()=>cfg.fotosRascunhoDB});
- const prod=criar(require('../config.js')),lab=criar(require('../scripts/project-config.cjs').readLabConfig());
+ const prod=criar(require('../config.mjs').default),lab=criar(require('../scripts/project-config.cjs').readLabConfig());
  await prod.salvar('mesma-chave','fotoEntrada1',new Blob(['produção']));
  await lab.salvar('mesma-chave','fotoEntrada1',new Blob(['laboratório']));
  assert.equal(await (await prod.ler('mesma-chave'))[0].arquivo.text(),'produção');

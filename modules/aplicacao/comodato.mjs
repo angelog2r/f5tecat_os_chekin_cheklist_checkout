@@ -1,0 +1,78 @@
+// comodato: contratos ES explícitos, sem efeitos na importação.
+import { estado } from './estado.mjs?v=1';
+import { esc, sessao } from './contexto.mjs?v=1';
+import { radioValor } from './dialogos.mjs?v=1';
+import { temComodatoDisponibilizado } from './agendamento-entrega.mjs?v=1';
+import { obterFotoSalva } from './acesso-navegacao.mjs?v=1';
+
+export function atualizarCamposComodato() {
+  const simCliente = radioValor("comodato").startsWith("Sim");
+  const temDisp = radioValor("disponibilidadeComodato") === "Sim";
+  const requerDadosComodato = simCliente && sessao.obterEstado().modoAtual === "tecnico" && temDisp;
+  document.querySelectorAll('input[name="disponibilidadeComodato"]').forEach(el => { el.required = simCliente && sessao.obterEstado().modoAtual === "tecnico"; });
+  document.getElementById("areaComodato").classList.toggle("hidden", !simCliente || sessao.obterEstado().modoAtual !== "tecnico");
+  document.getElementById("avisoComodatoIndisponivel").classList.toggle("hidden", !simCliente || sessao.obterEstado().modoAtual !== "tecnico" || radioValor("disponibilidadeComodato") !== "Não");
+  atualizarVisibilidadeAgendamentoColeta();
+  document.getElementById("avisoComodatoCliente").classList.toggle("hidden", !simCliente || sessao.obterEstado().modoAtual === "tecnico");
+  ["comodatoMarca","comodatoModelo","comodatoCor","comodatoObservacao","comodatoFotoFrente","comodatoFotoVerso"].forEach(id => { const el = document.getElementById(id); if (el) el.required = requerDadosComodato; });
+  if (simCliente && sessao.obterEstado().modoAtual === "tecnico") {
+    document.getElementById("camposComodato").classList.toggle("hidden", !temDisp);
+  } else {
+    document.getElementById("camposComodato").classList.add("hidden");
+  }
+}
+
+export function atualizarVisibilidadeAgendamentoColeta() {
+  const coleta = document.getElementById("servicoEntrega").value === "Sim";
+  const comodatoSolicitado = radioValor("comodato").startsWith("Sim");
+  document.getElementById("areaAgendamentoColeta").classList.toggle("hidden", sessao.obterEstado().modoAtual !== "tecnico" || (!coleta && !comodatoSolicitado));
+  document.getElementById("informacoesAgendamentoColeta").classList.toggle("hidden", !coleta);
+  document.getElementById("areaBotaoPropostaAgendamento").classList.toggle("hidden", sessao.obterEstado().modoAtual !== "tecnico" || (!coleta && !comodatoSolicitado));
+}
+
+export function pendenciasComodatoTecnico() {
+  const pendencias = [];
+  if (!radioValor("comodato").startsWith("Sim")) return pendencias;
+  const disponibilidade = radioValor("disponibilidadeComodato");
+  if (disponibilidade === "Não") return pendencias;
+  if (disponibilidade !== "Sim") return [{ texto: "Confirme se há aparelho em comodato disponível (aba 2).", modo: "tecnico", seletor: 'input[name="disponibilidadeComodato"]' }];
+  const campos = { comodatoMarca: "marca", comodatoModelo: "modelo", comodatoCor: "cor", comodatoObservacao: "estado / observação" };
+  Object.entries(campos).forEach(([id, nome]) => {
+    if (!document.getElementById(id).value.trim()) pendencias.push({ texto: `Comodato: preencha ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
+  });
+  [["comodatoFotoFrente", "frente"], ["comodatoFotoVerso", "verso"]].forEach(([id, nome]) => {
+    if (!document.getElementById(id).files.length && !obterFotoSalva("checkin", id)) pendencias.push({ texto: `Comodato: anexe a foto de ${nome} (aba 2).`, modo: "tecnico", seletor: `#${id}` });
+  });
+  return pendencias;
+}
+
+export function atualizarAreaComodatoDevolucao() {
+  const area = document.getElementById("areaComodatoDevolucao");
+  if (!area) return;
+  const mostrar = temComodatoDisponibilizado() && sessao.obterEstado().modoAtual === "checkout";
+  document.getElementById("controleOcorrenciaComodato").classList.toggle("hidden", !mostrar);
+  area.classList.toggle("hidden", sessao.obterEstado().modoAtual !== "checkout");
+  document.getElementById("camposRecolhimentoComodato").classList.toggle("hidden", !mostrar);
+  const recolhido = document.getElementById("chkComodatoRecolhido").checked;
+  const solicitado = radioValor("comodato").startsWith("Sim");
+  document.getElementById("statusRecolhimentoComodato").textContent = mostrar
+    ? (recolhido ? "Recolhimento registrado. Confira o estado e as fotos abaixo." : "Recolhimento pendente. Registre o estado e as fotos quando receber o aparelho.")
+    : (solicitado && radioValor("disponibilidadeComodato") !== "Não" ? "Disponibilidade do comodato ainda não confirmada na aba 2." : "Nenhum aparelho em comodato disponibilizado neste atendimento.");
+  const linhaRecolhimento = document.getElementById("linhaChkComodato");
+  const checkboxRecolhimento = document.getElementById("chkComodatoRecolhido");
+  if (linhaRecolhimento) linhaRecolhimento.classList.toggle("hidden", !mostrar);
+  if (checkboxRecolhimento) checkboxRecolhimento.required = mostrar;
+  document.querySelectorAll('input[name="comodatoEstadoDevolucao"]').forEach((el, idx) => { el.required = mostrar && idx === 0; });
+  const observacao = document.getElementById("comodatoObsDevolucao");
+  if (observacao) observacao.required = false;
+  ["comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.required = mostrar;
+  });
+  if (!mostrar) return;
+  const info = document.getElementById("infoComodatoDevolucao");
+  const marca = document.getElementById("comodatoMarca").value.trim() || "—";
+  const modelo = document.getElementById("comodatoModelo").value.trim() || "—";
+  const cor = document.getElementById("comodatoCor").value.trim();
+  const obs = document.getElementById("comodatoObservacao").value.trim();
+  info.innerHTML = `<div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div><div><strong>Estado na entrega do comodato:</strong> ${esc(obs || "—")}</div>`;
+}

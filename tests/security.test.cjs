@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const utils = require('../utils.js');
+const utils = require('../utils.mjs');
 
 test('backup valida estrutura, duplicações, quantidades e números finitos', () => {
   const registro = { categoria: 'Serviço', descricao: 'Teste', quantidade: 1, valor: 10 };
@@ -40,7 +40,7 @@ test('CSP sem execução inline/CDNs e upload limitado aos provedores autorizado
   assert.match(html, /script-src 'self';/);
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
-  const js = fs.readFileSync('script.js', 'utf8');
+  const js = require('./helpers/fontes-aplicacao.cjs')();
   assert.match(html, /connect-src 'self' https:\/\/api\.onlyfiles\.com https:\/\/litterbox\.catbox\.moe https:\/\/catbox\.moe https:\/\/tmpfiles\.org;/);
   assert.doesNotMatch(js, /uploadFotoTemporaria/);
   assert.match(js, /uploadFotoPublica/);

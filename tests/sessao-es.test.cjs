@@ -39,7 +39,8 @@ test('guia ES recebe só leitura do estado e adaptadores, sem bindings lexicais 
   const a = app(); t.after(() => a.dom.window.close());
   const s = criarSessao();
   const guia = iniciarFluxoGuiado({ root: a.w, obterEstado: s.obterEstado, obterFotoSalva: () => null, validarCPF: () => true });
-  assert.equal(guia, a.w.F5TECFluxo);
+  assert.equal(a.w.__f5guia, undefined, 'apresentação retorna API sem instalar globais');
+  assert.equal(typeof guia.atualizar, 'function');
   assert.equal(a.w.eval('typeof modoAtual'), 'undefined');
   assert.equal(a.w.eval('typeof enviando'), 'undefined');
   assert.ok(a.doc.getElementById('flowHeader'));
@@ -47,20 +48,20 @@ test('guia ES recebe só leitura do estado e adaptadores, sem bindings lexicais 
   s.definirModo('cliente'); guia.atualizar(); assert.equal(a.doc.getElementById('flowHeader').hidden, false);
   s.iniciarEnvio(); guia.atualizar(); assert.equal(a.doc.getElementById('flowNext').disabled, true);
   s.finalizarEnvio(); guia.atualizar(); assert.equal(a.doc.getElementById('flowNext').disabled, false);
-  assert.equal(a.w.F5TECModulos.sessao.obterEstado().modoAtual, 'cliente', 'guia não altera sessão do núcleo');
+  assert.equal(a.w.sessao.obterEstado().modoAtual, 'cliente', 'guia não altera sessão do núcleo');
 });
 
-test('ponte cria sessão nova por janela e rascunho não inclui permissões, pendência ou trava', t => {
+test('composição cria sessão nova por janela e rascunho não inclui permissões, pendência ou trava', t => {
   const a = app(), b = app(); t.after(() => { a.dom.window.close(); b.dom.window.close(); });
-  const s = a.w.F5TECModulos.sessao;
+  const s = a.w.sessao;
   s.definirAcessoDesbloqueado(true); s.solicitarModoProtegido('historico'); s.iniciarEnvio();
-  assert.equal(b.w.F5TECModulos.sessao.obterEstado().enviando, false);
-  assert.equal(b.w.F5TECModulos.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
+  assert.equal(b.w.sessao.obterEstado().enviando, false);
+  assert.equal(b.w.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
   a.w.salvarRascunho();
-  const raw = a.w.localStorage.getItem(a.w.F5TEC_CONFIG.rascunhoKey);
+  const raw = a.w.localStorage.getItem(a.w.CFG.rascunhoKey);
   assert.equal(JSON.parse(raw).modoAtual, 'cliente');
   assert.doesNotMatch(raw, /abasProtegidasDesbloqueadas|modoProtegidoPendente|enviando|obterEstado/);
-  const c = app({ storage: { [a.w.F5TEC_CONFIG.rascunhoKey]: raw } }); t.after(() => c.dom.window.close());
-  assert.equal(c.w.F5TECModulos.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
-  assert.equal(c.w.F5TECModulos.sessao.obterEstado().enviando, false);
+  const c = app({ storage: { [a.w.CFG.rascunhoKey]: raw } }); t.after(() => c.dom.window.close());
+  assert.equal(c.w.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
+  assert.equal(c.w.sessao.obterEstado().enviando, false);
 });

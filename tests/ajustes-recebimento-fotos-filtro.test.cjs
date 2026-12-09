@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const foto = n => `data:image/jpeg;base64,${Buffer.from('foto-' + n).toString('base64')}`;
 function abrir(t) { const a = app(); t.after(() => a.dom.window.close()); a.w.setHistorico=a.w.eval('setHistorico'); a.w.getHistorico=a.w.eval('getHistorico'); return a; }
 function radio(a, nome, valor) { a.doc.querySelector(`input[name="${nome}"][value="${valor}"]`).checked = true; a.w.atualizarConfirmacaoCliente(); }

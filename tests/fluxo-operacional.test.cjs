@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const { app } = require('./helpers/app.cjs');
 const foto = n => `data:image/jpeg;base64,${Buffer.from(`foto-${n}`).toString('base64')}`;
 function abrir(t, options) {
@@ -160,7 +160,7 @@ test('WhatsApp nunca navega a aba atual e oferece link de recuperação no check
   const antes=w.location.href;const url='https://wa.me/5551999990000?text=teste';
   assert.equal(w.abrirWhatsApp(url,null,true),true);assert.equal(w.location.href,antes);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);
   assert.equal(doc.getElementById('linkWhatsAppCheckout').href,url);assert.equal(doc.getElementById('linkWhatsAppCheckout').classList.contains('hidden'),false);
-  assert.ok(!fs.readFileSync('script.js','utf8').includes('window.location.assign(url)'));
+  assert.ok(!require('./helpers/fontes-aplicacao.cjs')().includes('window.location.assign(url)'));
 });
 
 test('agendamento de entrega lembra devolução, sem dizer que comodato está disponível',async t=>{

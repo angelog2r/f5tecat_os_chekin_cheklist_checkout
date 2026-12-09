@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 function abrir(t, options) {
   const a = app(options); t.after(() => a.w.close());
   a.w.getHistorico = a.w.eval('getHistorico'); a.w.setHistorico = a.w.eval('setHistorico');
@@ -84,7 +84,7 @@ test('QC-09: troco rejeita texto, negativos, infinito e valor abaixo do total', 
 test('QA-04/QC-10: resíduos removidos, identificação neutra e legado preservado', t => {
   const { doc } = abrir(t); assert.match(doc.querySelector('.site-footer-contato').textContent, /CPF\/CNPJ/); assert.ok(doc.getElementById('acessorios').disabled);
   assert.doesNotMatch(fs.readFileSync('style.css', 'utf8'), /\.pre-linha input/);
-  assert.doesNotMatch(fs.readFileSync('script.js', 'utf8'), /function (comodatoTecnicoCompleto|diagnosticoProntoParaEnvio|secaoServicosRealizados)\(/);
+  assert.doesNotMatch(require('./helpers/fontes-aplicacao.cjs')(), /function (comodatoTecnicoCompleto|diagnosticoProntoParaEnvio|secaoServicosRealizados)\(/);
 });
 
 test('QC-02: refresh não permite que rascunho antigo restaure aprovação contra uma OS atualizada', async t => {
@@ -96,7 +96,7 @@ test('QC-02: refresh não permite que rascunho antigo restaure aprovação contr
   await assert.rejects(outro.w.salvarOS('Em Manutenção'), /outra aba/); assert.equal(outro.w.getHistorico()[0].cliente.nome, 'Revisão nova');
 });
 test('QC-05: restauração atrasada não mistura fotos depois de reiniciar atendimento', async t => {
-  const { w, doc } = abrir(t); let liberar; w.F5TECFotosRascunho = { ler: () => new Promise(r => { liberar = r; }), excluir: async () => {} };
+  const { w, doc } = abrir(t); let liberar; w.fotosRascunho = { ler: () => new Promise(r => { liberar = r; }), excluir: async () => {} };
   const restaurando = w.restaurarFotosRascunho(); w.reiniciarFormulario(); liberar([{ id: 'fotoEntrada1', arquivo: {} }]); await restaurando;
   assert.equal(doc.getElementById('fotoEntrada1').files.length, 0); assert.equal(doc.getElementById('avisoFotosRascunho').classList.contains('hidden'), true);
 });

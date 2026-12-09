@@ -34,8 +34,8 @@ test('Dark Tech: salvar e limpar não altera histórico, rascunhos ou fotos da o
     document.getElementById('cliente').value = 'Original sintético';
     setHistorico([{ numero: '2026-0001', status: 'Em Diagnóstico', cliente: { nome: 'Original sintético' } }]);
     salvarRascunho();
-    await F5TECFotosRascunho.salvar('original-foto', 'fotoEntrada1', new File(['teste'], 'sintetica.jpg', { type: 'image/jpeg' }));
-    return { historico: localStorage.getItem(F5TEC_CONFIG.storageKey), rascunho: localStorage.getItem(F5TEC_CONFIG.rascunhoKey), key: F5TEC_CONFIG.storageKey };
+    await fotosRascunho.salvar('original-foto', 'fotoEntrada1', new File(['teste'], 'sintetica.jpg', { type: 'image/jpeg' }));
+    return { historico: localStorage.getItem(CFG.storageKey), rascunho: localStorage.getItem(CFG.rascunhoKey), key: CFG.storageKey };
   });
   const dark = await context.newPage(); await abrir(dark);
   expect(await dark.evaluate(() => getHistorico())).toEqual([]);
@@ -44,14 +44,14 @@ test('Dark Tech: salvar e limpar não altera histórico, rascunhos ou fotos da o
     document.getElementById('cliente').value = 'Dark sintético';
     setHistorico([{ numero: '2026-0001', status: 'Em Diagnóstico', cliente: { nome: 'Dark sintético' } }]);
     salvarRascunho();
-    await F5TECFotosRascunho.salvar('dark-foto', 'fotoEntrada1', new File(['teste'], 'sintetica.jpg', { type: 'image/jpeg' }));
+    await fotosRascunho.salvar('dark-foto', 'fotoEntrada1', new File(['teste'], 'sintetica.jpg', { type: 'image/jpeg' }));
   });
   expect(await page.evaluate(() => getHistorico()[0].cliente.nome)).toBe('Original sintético');
   await dark.evaluate(async () => { mostrarOpcoesDialogo = async () => 'ok'; await limparHistorico(); });
   expect(await page.evaluate(k => localStorage.getItem(k), original.key)).toBe(original.historico);
-  expect(await page.evaluate(() => localStorage.getItem(F5TEC_CONFIG.rascunhoKey))).toBe(original.rascunho);
-  expect(await page.evaluate(async () => (await F5TECFotosRascunho.ler('original-foto')).length)).toBe(1);
-  expect(await dark.evaluate(async () => (await F5TECFotosRascunho.ler('dark-foto')).length)).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem(CFG.rascunhoKey))).toBe(original.rascunho);
+  expect(await page.evaluate(async () => (await fotosRascunho.ler('original-foto')).length)).toBe(1);
+  expect(await dark.evaluate(async () => (await fotosRascunho.ler('dark-foto')).length)).toBe(0);
   // A limpeza da original também não apaga os dados da cópia.
   await dark.evaluate(() => { setHistorico([{ numero: '2026-0002', status: 'Em Diagnóstico', cliente: { nome: 'Preservado' } }]); salvarRascunho(); });
   await page.evaluate(async () => { mostrarOpcoesDialogo = async () => 'ok'; await limparHistorico(); });

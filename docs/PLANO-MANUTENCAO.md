@@ -17,29 +17,18 @@ Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilid
 - Testes Node cobrem geração e build sem cópias; Chromium cobre dois ambientes com histórico, contador, rascunho e IndexedDB legados, limpeza cruzada, carregamento de PDF/QRCode e acessibilidade. Nenhuma migração/apagamento de dados.
 - A recuperação de versões anteriores deve ser feita por commit completo e build; não restaurar apenas um script compartilhado sem revisar a configuração de armazenamento.
 
-## Etapa 3 — módulos ES (em andamento; entregas 3A em 1.7.0, 3B em 1.8.0, 3C em 1.9.0, 3D em 1.10.0, 3E em 1.11.0, 3F em 1.12.0 e 3G em 1.13.0)
+## Etapa 3 — módulos ES (concluída em 1.14.0)
 
-**Concluído na etapa 3A:** entrada `type="module"`, módulos ES de dados fixos/links/upload, adaptadores de rede/tempo explícitos e ponte única de compatibilidade. Servidor, build, caminhos do laboratório e recuperação de falha de módulos testados. Ver `docs/ARQUITETURA-MODULOS.md`.
+As entregas 3A–3G (1.7.0–1.13.0) extraíram contratos, sessão, guia e repositórios. A entrega final 1.14.0 migrou o restante em conjunto, sem novas publicações parciais:
 
-**Concluído na etapa 3B:** sessão efêmera por documento (modo/acesso/destino pendente/trava), snapshots imutáveis e ações explícitas; guia ES com leitura de estado e dependências injetadas, sem bindings lexicais do núcleo.
+- Estado efêmero explícito por documento e módulos de domínio/interface, com imports diretos.
+- Rascunho/restauração, clonagem de fotos e limpeza coordenada; geração, posse e guardas preservadas.
+- Orçamento/pagamento/registros, agenda/comodato/checklists, histórico/revisão, mensagens/envios, PDF/editor e backup separados.
+- Eventos e inicialização explícitos; configuração/utilitários ES. Removidos núcleo clássico e ponte, sem namespace global equivalente.
+- Testes migrados para o mesmo grafo, com instrumentação confinada ao harness. Chromium cobre também o caminho publicado sem instrumentação e falhas essenciais.
+- Build/allowlist, MIME, prefixo Pages/laboratório, boot/erro e bibliotecas locais preservados.
 
-**Concluído na etapa 3C:** repositório ES do histórico com storage/JSON/validação/locks injetados, cache por instância e falhas/recuperação explícitas. Regras de domínio e guardas da sessão mantidas no núcleo.
-
-**Concluído na etapa 3D:** contador durável de OS em ES com storage, chave, JSON, ano e cálculo explícitos; máximos/erros/coordenação do núcleo preservados, sem reset dos contadores.
-
-**Concluído na etapa 3E:** repositório textual com storage local/de sessão explícitos e factory de fotos IndexedDB em ES. Chaves, bancos, estruturas, geração e cópias inválidas preservados.
-
-**Concluído na etapa 3F:** coleta, validação e aplicação dos campos do rascunho em ES, com documento/escape/validadores explícitos. Dados validados antes de resetar o formulário; senha/arquivo e permissões não restaurados.
-
-**Concluído na etapa 3G:** coordenador ES de posse/preparação, identidade/origem/geração por documento com snapshots e adaptadores; locks/fallback/recuperação preservados.
-
-**Ainda pendente:** restante do estado, orquestração de limpeza/clonagem e restauração de domínio dos rascunhos, eventos DOM do núcleo, mensagens/PDFs e remoção do núcleo/ponte clássicos. A sequência abaixo continua sendo a direção da migração, não uma lista toda concluída nesta release.
-
-1. Mapear dependências e efeitos globais; começar por funções puras e contratos de fotos/validação, não converter o arquivo todo mecanicamente.
-2. Definir uma camada de estado explícita e dependências injetadas para DOM, persistência e rede. Centralizar seletores progressivamente.
-3. Migrar inicialização para `type=module`, preservando checkpoints reais, recuperação de erro, ordenação do boot, senha e restauração do rascunho. Revisar CSP, caminhos e MIME no Pages/servidor.
-4. Migrar testes que hoje executam scripts em contexto jsdom e substituem funções globais. Remover pontes globais só quando os consumidores e os testes tiverem sido atualizados.
-5. Validar mensagens, PDFs, concorrência de abas, upload e falhas com fixtures antigas; usar commits pequenos com rollback possível.
+Ver contratos, decisões e limites em `ARQUITETURA-MODULOS.md`. Não houve redesenho dos fluxos, mudança dos formatos/chaves ou promessa de autenticação real/retenção de fotos. O histórico das releases parciais permanece no changelog.
 
 ## Etapa 4 — ferramentas e estilos (pendente)
 

@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const cfg=require('../config.js');const{app}=require('./helpers/app.cjs');
+const test=require('node:test');const assert=require('node:assert/strict');const cfg=require('../config.mjs').default;const{app}=require('./helpers/app.cjs');
 function abrir(t,options){const a=app(options);t.after(()=>a.dom.window.close());a.w.getHistorico=a.w.eval('getHistorico');a.w.setHistorico=a.w.eval('setHistorico');return a;}
 function preparar(t){const a=abrir(t),{w,doc}=a;doc.getElementById('telefone').value='(51) 99999-0000';doc.getElementById('formaPagamento').value='PIX';
  doc.querySelector('input[name="hw_3"][value="Defeito"]').checked=true;doc.querySelector('input[name="hw_4"][value="Defeito"]').checked=true;

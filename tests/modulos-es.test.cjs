@@ -35,10 +35,11 @@ test('upload ES recebe rede, multipart e temporizadores explicitamente e mantém
 test('HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou implementações',()=>{
  for(const file of ['index.html','dark-tech/index.html']){
   const html=readPublicFile(file).toString();
-  assert.match(html,/<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=7"><\/script>/);
+  assert.match(html,/<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=8"><\/script>/);
   assert.doesNotMatch(html,/<script[^>]+src="[^\"]*\/(?:script|fluxo-guiado)\.js/);
  }
- const js=fs.readFileSync('script.js','utf8');
+ const js=require('./helpers/fontes-aplicacao.cjs')();
  assert.doesNotMatch(js,/const provedores =|OnlyFiles solicita retenção/);
- assert.match(js,/F5TECModulos\.fotos\.uploadFotoPublica/);
+ assert.match(js,/enviarFotoPublica\(arquivo/);
+ assert.doesNotMatch(js,/F5TECModulos/);
 });

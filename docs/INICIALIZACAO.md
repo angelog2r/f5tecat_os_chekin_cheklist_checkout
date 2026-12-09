@@ -6,7 +6,7 @@ A abertura é um diálogo de `index.html`, não uma rota nem um sistema operacio
 
 `boot.js` é executado após a marcação do diálogo e antes das dependências. O diálogo permanece fechado sem JavaScript. Falha/ausência do componente não impede o núcleo de funcionar: chamadas a `F5TECBoot` são opcionais.
 
-Configuração e utilitários são deferidos. Desde 1.7.0, `app-entry.mjs` é a entrada ES: importa contratos de dados/links/upload, instala a ponte, cria a sessão por documento e a API ES de fotos (sem abrir banco) e carrega o núcleo clássico antes do import/inicialização do guia ES opcional. A arquitetura e os limites da migração estão em `ARQUITETURA-MODULOS.md`.
+Desde 1.14.0, configuração/utilitários e a aplicação são ES nativos. `app-entry.mjs` importa a composição, que prepara ambiente, estado, eventos e repositórios e inicia a restauração assíncrona. O guia é importado e conectado explicitamente, sem ponte ou núcleo clássico. A configuração escreve a versão no boot, sem criar um global de configuração. Ver `ARQUITETURA-MODULOS.md`.
 
 A API `window.F5TECBoot` recebe sinais reais:
 
@@ -21,7 +21,7 @@ Outro diálogo da aplicação tem prioridade e dispensa a abertura sem roubar fo
 
 ## Falhas e recuperação
 
-Erro de recurso essencial clássico ou ES, falha capturada na inicialização ou ausência de confirmação após 12s mostram erro e opções de recarregar/consultar a página. Falha de import ES impede o núcleo de iniciar sem seus contratos; falha do guia mantém o formulário completo funcional. `ready()` cancela o watchdog; a apresentação de 10s é independente dele.
+Erro de módulo essencial, falha capturada na inicialização ou ausência de confirmação após 12s mostram erro e opções de recarregar/consultar a página. Falha de import ES impede o núcleo de iniciar sem seus contratos; falha do guia mantém o formulário completo funcional. `ready()` cancela o watchdog; a apresentação de 10s é independente dele.
 
 Erros não aparecem como progresso de 100%. Timers, observadores e listeners temporários são limpos ao sair. O boot não grava estado em localStorage/cookies, não acessa hardware nem inicia uploads; repete-se ao recarregar.
 
@@ -30,7 +30,7 @@ Erros não aparecem como progresso de 100%. Timers, observadores e listeners tem
 - Diálogo nativo com título/descrição atualizados entre boot e Sobre, foco sem teclado virtual não solicitado, progresso rotulado e erro anunciado.
 - Sem sons, flashes, fontes ou vídeos externos; suporte a movimento reduzido, alto contraste e rolagem em telas baixas/zoom.
 - `tests/boot.test.cjs` cobre sinais, duração, Escape, falhas, timeout e prioridade de outro diálogo.
-- Chromium cobre apresentação/layout/axe, ordem ES, módulo/entrada/núcleo ausentes e fallback sem guia.
+- Chromium cobre apresentação/layout/axe, ordem ES, módulo/entrada essenciais ausentes e fallback sem guia.
 - jsdom não comprova layout/contraste. Verificações automatizadas não substituem avaliação WCAG integral, leitores de tela, dispositivos físicos, Firefox ou Safari.
 
 Para validar: `npm start` e recarregar. Para publicar: `npm run build`, somente `dist/`. Boot, entrada e módulos estão na allowlist; Node é usado só no desenvolvimento/CI. Produção e laboratório compartilham a implementação, sem compartilhar os namespaces de dados.

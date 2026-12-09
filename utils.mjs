@@ -1,23 +1,4 @@
-/* #region [BLOCO 01: UMD, ESCAPE HTML E SHA-256] - INÍCIO */
-/**
- * Utilitários puros sem dependência de DOM.
- * Reutilizados pelo app (window.F5TECUtils) e pelos testes Node.
- *
- * Referências de desenvolvimento: qualidade e testabilidade (ISO/IEC 25010).
- * Escape HTML só protege o contexto HTML, não valida URLs nem autentica usuários.
- * SHA-256 no cliente é apenas uma conveniência de interface, não controle de acesso.
- * Nenhuma certificação ou conformidade normativa é declarada por este arquivo.
- *
- * Wrapper UMD: expõe `F5TECUtils` no browser e `module.exports` no Node.
- */
-(function (root, factory) {
-  "use strict";
-  const api = factory();
-  root.F5TECUtils = api;
-  if (typeof module === "object" && module.exports) module.exports = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  "use strict";
-
+// Utilitários puros: nenhuma instalação global ou efeito de DOM.
   // ================= ESCAPE HTML =================
   // Não escapamos "/" porque:
   //   - em innerHTML, "/" é inofensivo;
@@ -442,12 +423,10 @@
     return lista;
   }
 
-  return {
+  export {
     escapeHTML, sha256, validarCPF, mascaraCPF, mascaraTelefone,
     normalizarWhatsapp, whatsappValido, horarioComercialValido,
     normalizarTexto, parseNumeroDecimal, calcularPagamento, proximoNumeroOS,
     sanitizarDados, validarHistorico, validarRecebimentos, LIMITE_BACKUP_BYTES,
     descomprimirLZLimitado, validarTamanhoFoto, validarCabecalhoFoto, LIMITE_FOTO_BYTES, LIMITE_FOTO_PIXELS
   };
-});
-/* #endregion [BLOCO 04: PAGAMENTO, NÚMERO DE OS E EXPORTAÇÃO] - FIM */

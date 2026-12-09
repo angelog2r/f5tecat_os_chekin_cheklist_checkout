@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const cfg=require('../config.js');const{app}=require('./helpers/app.cjs');
+const test=require('node:test');const assert=require('node:assert/strict');const cfg=require('../config.mjs').default;const{app}=require('./helpers/app.cjs');
 function abrir(t,options){const a=app(options);t.after(()=>a.dom.window.close());a.w.getHistorico=a.w.eval('getHistorico');a.w.setHistorico=a.w.eval('setHistorico');return a;}
 function radio(a,n,v){const e=a.doc.querySelector(`input[name="${n}"][value="${v}"]`);e.checked=true;e.dispatchEvent(new a.w.Event('change',{bubbles:true}));}
 function editar(a,id,texto){const e=a.doc.getElementById(id);e.value=texto;e.dispatchEvent(new a.w.Event('input',{bubbles:true}));}

@@ -2,6 +2,19 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.14.0]
+
+### Conclusão da etapa 3 — módulos ES
+- Removidos o núcleo clássico `script.js` e a ponte de compatibilidade. Entrada passa a compor módulos com imports diretos, sem publicar estado/funções operacionais na janela.
+- Separados estado efêmero, orçamento, registros/pagamento, agenda/comodato, diagnósticos/checklists, rascunho/restauração, fotos, histórico, mensagens/envios, PDFs/editor, backup e eventos de formulário.
+- Configuração e utilitários passam a ES puros; ambiente do laboratório é declarado no HTML gerado, sem conceder acesso ou mudar chaves/dados. Guia retorna API à composição em vez de instalar global.
+- Preservados locks/geração, cópias e clonagem de fotos por aba, ordem da limpeza, sequência de OS e revisão concorrente, links legados, senha fora da persistência e pipeline OnlyFiles → alternativas.
+- Boot e vendor locais mantidos; erros de módulos essenciais mostram recuperação. Bibliotecas de PDF continuam resolvidas no diretório comum, inclusive sob prefixo Pages/laboratório.
+- Testes existentes adaptados ao grafo novo. Instrumentação e substituições de dependências ficam exclusivamente nos testes; jsdom usa bundle em memória, navegador usa ES nativo. Acorn/esbuild são ferramentas de teste, não fazem parte do site/build publicado.
+- Incluídas verificações de import sem DOM/efeitos, ausência de pontes/instrumentação na publicação e fluxos de navegador sem instrumentação nos dois ambientes.
+- Validação local: 412 testes Node/jsdom e 81 Chromium aprovados, vendor sem diff, audit sem vulnerabilidades e build estático válido.
+- Etapa 4 (ESLint, Prettier e organização dos estilos) permanece separada.
+
 ## [1.13.0]
 
 ### Refatoração incremental — etapa 3G

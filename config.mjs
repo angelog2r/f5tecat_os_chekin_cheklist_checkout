@@ -1,11 +1,7 @@
-/* #region [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - INÍCIO */
-(function (root) {
-  "use strict";
-
-  // Ambiente é uma escolha do HTML gerado, nunca concede acesso técnico.
-  const laboratorio = root.document?.currentScript?.dataset?.ambiente === "laboratorio";
+// Configuração explícita por ambiente. Não consulta DOM nem instala globais.
+export function criarConfiguracao(laboratorio = false, baseRecursos = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/") {
   const CONFIG = Object.freeze({
-    versao: "1.13.0" + (laboratorio ? " · Dark Tech" : ""),
+    versao: "1.14.0" + (laboratorio ? " · Dark Tech" : ""),
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",
@@ -25,7 +21,7 @@
     fotosRascunhoDB: laboratorio ? "f5tec_darktech_fotos_rascunho_v1" : "f5tec_fotos_rascunho_v1",
 
     // ================= URLS E REDES SOCIAIS =================
-    urlBaseOficial: laboratorio ? new URL("./dark-tech/", root.document.currentScript.src).href : "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
+    urlBaseOficial: laboratorio ? new URL("./dark-tech/", baseRecursos).href : "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
     linkAvaliacaoGoogle: "https://g.page/r/CSPCqTNIEUqoEAE/review",
     politicaPrivacidade: "./politica-privacidade.html",
     redesSociais: Object.freeze({
@@ -74,10 +70,7 @@
       Object.freeze({"key": "Cancelado", "label": "Atendimento Cancelado", "grupo": "5. Histórico e Encerramento", "badge": "Reprovado"})
     ])
   });
-/* #endregion [BLOCO 01: CONFIGURAÇÃO CENTRAL, CONTATO, SEGURANÇA E REGRAS] - FIM */
 
-/* #region [BLOCO 02: EXPOSIÇÃO GLOBAL E EXPORTAÇÃO NODE] - INÍCIO */
-  root.F5TEC_CONFIG = CONFIG;
-  if (typeof module === "object" && module.exports) module.exports = CONFIG;
-})(typeof globalThis !== "undefined" ? globalThis : this);
-/* #endregion [BLOCO 02: EXPOSIÇÃO GLOBAL E EXPORTAÇÃO NODE] - FIM */
+return CONFIG;
+}
+export default criarConfiguracao();

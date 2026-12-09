@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const { coletarCamposRascunho, validarConteudoRascunho, restaurarCamposRascunho } = require('../modules/rascunho-formulario.mjs');
-const utils = require('../utils.js');
+const utils = require('../utils.mjs');
 const { app } = require('./helpers/app.cjs');
 const deps = {validarHistorico: utils.validarHistorico, validarRecebimentos: utils.validarRecebimentos, parse: JSON.parse};
 const escapeCSS = texto => String(texto).replace(/[^a-zA-Z0-9_-]/g, c => `\\${c}`);

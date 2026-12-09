@@ -14,8 +14,8 @@ test('laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibli
  for(const file of generated)assert.equal(fs.existsSync(file),false);
  const lab=new JSDOM(readPublicFile('dark-tech/index.html'));
  try{
-  const config=lab.window.document.querySelector('script[data-ambiente="laboratorio"]');
-  assert.match(config.src,/\.\.\/config\.js\?/);
+  assert.equal(lab.window.document.documentElement.dataset.ambiente, "laboratorio");
+  assert.equal(lab.window.document.querySelector('script[src*="config.js"]'), null);
   assert.equal(lab.window.document.querySelector('base'),null);
   for(const el of lab.window.document.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')){
    const url=el.getAttribute('src')||el.getAttribute('href');

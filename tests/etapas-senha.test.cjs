@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const { app } = require('./helpers/app.cjs');
 const etapas = ['1. Triagem e Check-in', '2. Vistoria e Diagnóstico', '3. Orçamento e Aprovação', '4. Execução e Check-out', '5. Histórico e Encerramento'];
 function abrir(t, options) {

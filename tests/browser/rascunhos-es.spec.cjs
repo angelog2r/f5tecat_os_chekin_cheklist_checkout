@@ -50,7 +50,7 @@ for (const laboratorio of [false, true]) test(`Campos ES validam antes do reset 
     }), true);
     const antes = {cliente: document.getElementById('cliente').value, senha: document.getElementById('senha').value, fotos: document.getElementById('fotoEntrada1').files.length,
       caiu: document.querySelector('input[name="caiu"]:checked')?.value, termos: document.getElementById('aceiteTermos').checked,
-      sessao: F5TECModulos.sessao.obterEstado()};
+      sessao: sessao.obterEstado()};
     const preview = document.createElement('img'); preview.className = 'foto-preview'; document.getElementById('formOS').appendChild(preview);
     const raw = JSON.stringify({fields: {cliente: 'Não aplicar', recebimentosJSON: '{inválido'}});
     localStorage.setItem(chaveRascunhoDaAba(), raw);

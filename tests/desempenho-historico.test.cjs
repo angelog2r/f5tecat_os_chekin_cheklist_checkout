@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
-const utils = require('../utils.js');
+const cfg = require('../config.mjs').default;
+const utils = require('../utils.mjs');
 const pausa = ms => new Promise(resolve => setTimeout(resolve, ms));
 function abrir(t) { const a=app();t.after(()=>a.dom.window.close());a.w.getHistorico=a.w.eval('getHistorico');a.w.setHistorico=a.w.eval('setHistorico');return a; }
 function dados(n=65) { return Array.from({length:n},(_,i)=>({numero:`2026-${String(i+1).padStart(4,'0')}`,status:i%2?'Em Diagnóstico':'Agendamento',criadoEm:new Date(Date.UTC(2026,0,1,0,i)).toISOString(),cliente:{nome:`João Cliente ${i}`,telefone:'(51) 99999-0000'},aparelho:{marca:'Samsung',modelo:'Galaxy',defeito:'Não liga'},registros:[{id:1,categoria:'Serviço',descricao:'Teste',quantidade:1,valor:100}]})); }

@@ -1,10 +1,10 @@
 const {test,expect}=require('@playwright/test');
 
-for(const blocked of ['app-entry.mjs','modules/fotos-upload.mjs','modules/sessao.mjs','modules/historico.mjs','modules/contador-os.mjs','modules/rascunhos.mjs','modules/rascunho-fotos.mjs','modules/rascunho-formulario.mjs','modules/rascunho-posse.mjs','script.js'])test(`Falha de ${blocked} impede inicialização parcial e mantém recuperação/dados`,async({page})=>{
+for(const blocked of ['app-entry.mjs','modules/fotos-upload.mjs','modules/sessao.mjs','modules/historico.mjs','modules/contador-os.mjs','modules/rascunhos.mjs','modules/rascunho-fotos.mjs','modules/rascunho-formulario.mjs','modules/rascunho-posse.mjs','modules/aplicacao/rascunho.mjs'])test(`Falha de ${blocked} impede inicialização parcial e mantém recuperação/dados`,async({page})=>{
  await page.route('https://**/*',r=>r.abort());
  await page.addInitScript(()=>localStorage.setItem('f5tec_os_history_v1',JSON.stringify([{numero:'2026-0042',cliente:{nome:'Legado sintético'}}])));
  await page.route(`**/${blocked}*`,r=>r.abort());
- await page.goto('./');
+ await page.goto('./?sem-instrumentacao=1');
  await expect(page.locator('#bootScreen')).toHaveAttribute('data-state','error',{timeout:5000});
  await expect(page.locator('#bootRetry')).toBeVisible();await expect(page.locator('#bootError')).not.toBeEmpty();
  expect(await page.evaluate(()=>typeof alternarModo)).toBe('undefined');
@@ -16,11 +16,12 @@ test('Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar es
  page.on('response',r=>{if(new URL(r.url()).pathname.endsWith('.mjs'))loaded.push({path:new URL(r.url()).pathname,type:r.headers()['content-type']});});
  await page.route('https://**/*',r=>r.abort());
  await page.goto('./dark-tech/');
- await page.waitForFunction(()=>window.F5TECFluxo&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
- expect(loaded).toHaveLength(13);
+ await page.waitForFunction(()=>window.__f5guia&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
+ const total = require('../../scripts/public-files.cjs').filter(f => f.endsWith('.mjs')).length; // entrada de teste substitui app-entry
+ expect(loaded).toHaveLength(total);
  for(const resource of loaded){expect(resource.type).toContain('text/javascript');expect(resource.path).not.toContain('/dark-tech/');}
- expect(new Set(loaded.map(r=>r.path)).size).toBe(13);
- expect(await page.evaluate(()=>({hardware:F5TECModulos.dados.itensHardware.length,key:F5TEC_CONFIG.storageKey}))).toEqual({hardware:25,key:'f5tec_darktech_os_history_v1'});
+ expect(new Set(loaded.map(r=>r.path)).size).toBe(total);
+ expect(await page.evaluate(()=>({hardware:__f5dados.itensHardware.length,key:CFG.storageKey}))).toEqual({hardware:25,key:'f5tec_darktech_os_history_v1'});
  await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeHidden();
  expect(errors).toEqual([]);
 });
@@ -28,7 +29,7 @@ test('Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar es
 for (const ambiente of ['./', './dark-tech/']) test(`Sessão e guia ES compartilham leitura, bloqueiam envio duplicado e liberam após falha em ${ambiente}`, async ({page}) => {
  await page.route('https://**/*', r => r.abort());
  await page.goto(ambiente);
- await page.waitForFunction(() => window.F5TECFluxo && !document.getElementById('bootScreen').open);
+ await page.waitForFunction(() => window.__f5guia && !document.getElementById('bootScreen').open);
  expect(await page.evaluate(() => [typeof modoAtual, typeof enviando])).toEqual(['undefined', 'undefined']);
  await page.locator('#cliente').fill('Cliente sintético');
  await page.evaluate(() => {
@@ -38,22 +39,22 @@ for (const ambiente of ['./', './dark-tech/']) test(`Sessão e guia ES compartil
    await new Promise(resolve => { window.liberarEnvioSintetico = resolve; });
    throw new Error('falha sintética');
   }, false);
-  F5TECFluxo.atualizar();
+  __f5guia.atualizar();
  });
  await expect(page.locator('#flowNext')).toBeDisabled();
  expect(await page.evaluate(() => executarEnvioWhatsApp(async () => { window.chamadasSinteticas++; return true; }, false))).toBe(false);
  expect(await page.evaluate(() => window.chamadasSinteticas)).toBe(1);
  await page.evaluate(() => { window.liberarEnvioSintetico(); });
  await expect(page.locator('#dialogoModal')).toBeVisible();
- expect(await page.evaluate(() => F5TECModulos.sessao.obterEstado().enviando)).toBe(true);
+ expect(await page.evaluate(() => sessao.obterEstado().enviando)).toBe(true);
  await page.locator('#dialogoModal').getByRole('button', {name: 'OK', exact: true}).click();
- await page.evaluate(async () => { await window.envioSintetico; F5TECFluxo.atualizar(); });
+ await page.evaluate(async () => { await window.envioSintetico; __f5guia.atualizar(); });
  await expect(page.locator('#flowNext')).toBeEnabled();
  await expect(page.locator('#cliente')).toHaveValue('Cliente sintético');
- expect(await page.evaluate(() => F5TECModulos.sessao.obterEstado().enviando)).toBe(false);
+ expect(await page.evaluate(() => sessao.obterEstado().enviando)).toBe(false);
  await page.evaluate(() => alternarModo('tecnico'));
  await expect(page.locator('#dialogAcessoProtegido')).toBeVisible();
- expect(await page.evaluate(() => F5TECModulos.sessao.obterEstado().modoAtual)).toBe('cliente');
+ expect(await page.evaluate(() => sessao.obterEstado().modoAtual)).toBe('cliente');
  await page.locator('#cancelarSenha').click();
- expect(await page.evaluate(() => F5TECModulos.sessao.obterEstado().modoProtegidoPendente)).toBe(null);
+ expect(await page.evaluate(() => sessao.obterEstado().modoProtegidoPendente)).toBe(null);
 });

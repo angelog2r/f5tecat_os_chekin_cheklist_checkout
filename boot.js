@@ -70,8 +70,6 @@
     if (finished || failed || presenting || !Number.isInteger(value) || value < 1 || value > messages.length) return;
     completed = Math.max(completed, value);
     if (completed === messages.length) clearTimeout(watchdog);
-    const version = window.F5TEC_CONFIG?.versao;
-    if (version) document.getElementById("bootVersion").textContent = `v${version}`;
     if (!tick && displayed < messages.length) tick = setTimeout(advance, Math.max(0, (displayed + 1) * STEP_INTERVAL_MS - (performance.now() - shownAt)));
   }
 
@@ -100,7 +98,7 @@
 
   function onResourceError(event) {
     const source = event.target?.src || event.filename || "";
-    if (/(?:config|utils|script)\.js(?:[?#]|$)|(?:app-entry|compatibilidade|atendimento-dados|fotos-links|fotos-upload|sessao|historico|contador-os|rascunhos|rascunho-fotos|rascunho-formulario|rascunho-posse)\.mjs(?:[?#]|$)/.test(source)) fail();
+    if (/\.mjs(?:[?#]|$)/.test(source) && !/fluxo-guiado\.mjs(?:[?#]|$)/.test(source)) fail();
   }
   // Links recebidos e alertas de recuperação podem abrir outro diálogo durante o boot.
   const observer = new MutationObserver(records => {
