@@ -19,7 +19,7 @@ export function respostaEmNegritoWhatsApp(valor) {
   return `*${texto || "—"}*`;
 }
 
-export const formatarMensagemWhatsApp = texto => String(texto).replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu, (c, i, original) => c === "⭐" || (c === "\uFE0F" && original[i - 1] === "⭐") ? c : "").replace(/[ \t]+\n/g, "\n");
+export const formatarMensagemWhatsApp = texto => String(texto).replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\uFE0E|\uFE0F|\u200D|\u20E3|[\u{E0020}-\u{E007F}])/gu, (c, i, original) => c === "⭐" || (c === "\uFE0F" && original[i - 1] === "⭐") ? c : "").replace(/[ \t]+\n/g, "\n");
 
 export function obterDiaSemanaLocal(valor) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}$/.exec(valor);
@@ -65,7 +65,7 @@ export function mostrarOpcoesDialogo(mensagem, titulo, opcoes) {
     const h = () => {
       dlg.removeEventListener("close", h);
       if (focoAnterior?.focus && document.contains(focoAnterior)) {
-        try { focoAnterior.focus(); } catch {}
+        try { focoAnterior.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ }
       }
       resolve(dlg.returnValue);
     };

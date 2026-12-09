@@ -50,14 +50,14 @@ test('QC-04: reenvio na aba 3 usa valores revisados e preserva original', async 
   await page.evaluate(() => {
     document.getElementById('telefone').value = '(51) 99999-0000'; registrosOS = [{ id: 1, categoria: 'Peça', descricao: 'Tela', quantidade: 1, valor: 100 }];
     document.getElementById('aparelhoRecebido').checked = true; renderizarRegistrosOS(); alternarModo('tecnico', true); obterPendenciasDiagnostico = () => []; reservarJanelaWhatsApp = () => null;
-    window.mensagensTeste = []; enviarMensagemComFotos = async (n, msg) => { mensagensTeste.push(msg); return true; };
+    window.mensagensTeste = []; enviarMensagemComFotos = async (n, msg) => { window.mensagensTeste.push(msg); return true; };
   });
   await page.evaluate(() => alternarModo('os', true));
   const botao = page.locator('#btnReenviarPreOrcamento'); await botao.click(); await expect(botao).toBeEnabled();
   const valor = page.locator('.registro-valor-input').first(); await valor.fill('200,00'); await valor.press('Tab');
   await botao.click(); await expect(botao).toBeEnabled();
-  expect(await page.evaluate(() => mensagensTeste.length)).toBe(2);
-  expect(await page.evaluate(() => mensagensTeste[1])).toContain('200,00');
+  expect(await page.evaluate(() => window.mensagensTeste.length)).toBe(2);
+  expect(await page.evaluate(() => window.mensagensTeste[1])).toContain('200,00');
   expect(await page.evaluate(() => getHistorico()[0].preOrcamento.registrosOriginais[0].valor)).toBe(100);
   expect(await page.evaluate(() => financeiroAprovado)).toBe(false);
 });
@@ -88,7 +88,7 @@ test('QC-02: duas abas preservam OS distintas e bloqueiam edição obsoleta da m
     window.salvamentoTeste = salvarOS('Em Manutenção').then(() => 'salvo', e => e.message);
   });
   await outra.evaluate(() => setHistorico([...getHistorico(), { numero: '2026-0002', cliente: { nome: 'Outro cliente' } }]));
-  await page.evaluate(() => liberarCaptura()); expect(await page.evaluate(() => salvamentoTeste)).toBe('salvo');
+  await page.evaluate(() => window.liberarCaptura()); expect(await page.evaluate(() => window.salvamentoTeste)).toBe('salvo');
   expect(await page.evaluate(() => getHistorico().length)).toBe(2);
   await outra.evaluate(() => { carregarOSNoFormulario('2026-0001'); const h = getHistorico(); h[0].cliente.nome = 'Alterado em outra aba'; setHistorico(h); });
   await expect.poll(() => page.evaluate(() => conflitoHistorico)).toBe(true);

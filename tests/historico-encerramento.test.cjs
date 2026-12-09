@@ -15,7 +15,7 @@ function atendimento(t,extraOS){
  doc.getElementById('chkAparelhoTestado').checked=true;doc.getElementById('respostaAgendamentoEntrega').value='Sim';w.eval('laudoSaidaEnviado=true');
  return a;
 }
-function mockPDFTexto(w,largura){const textos=[];let pagina=1;w.gerarQRCodeDataURL=async()=>null;w.jspdf={jsPDF:function(){return{internal:{pageSize:{getWidth:()=>largura}},setFontSize(){},setFont(){},setDrawColor(){},setFillColor(){},line(){},rect(){},text(t){textos.push(String(t))},splitTextToSize:t=>[String(t)],addPage(){pagina++},addImage(){},save(){}}}};return textos;}
+function mockPDFTexto(w,largura){const textos=[];w.gerarQRCodeDataURL=async()=>null;w.jspdf={jsPDF:function(){return{internal:{pageSize:{getWidth:()=>largura}},setFontSize(){},setFont(){},setDrawColor(){},setFillColor(){},line(){},rect(){},text(t){textos.push(String(t))},splitTextToSize:t=>[String(t)],addPage(){},addImage(){},save(){}}}};return textos;}
 
 test('T1: cabeçalho do histórico traz nº da OS e datas de abertura e encerramento',t=>{
  const{w}=atendimento(t);const m=w.gerarMensagemCheckout('2026-0001');
@@ -93,7 +93,7 @@ test('T13: ordem das seções do histórico',t=>{
  let pos=-1;for(const trecho of ordem){const i=m.indexOf(trecho);assert.ok(i>pos,trecho);pos=i;}
 });
 test('botão de envio do pré-orçamento fica na aba 3, acima do botão de orçamento final',t=>{
- const{w,doc}=abrir(t);const botao=doc.getElementById('btnReenviarPreOrcamento');
+ const{doc}=abrir(t);const botao=doc.getElementById('btnReenviarPreOrcamento');
  assert.equal(botao.closest('section[role=tabpanel]').id,'blocoOS');
  assert.ok(botao.compareDocumentPosition(doc.getElementById('statusReparoField'))&4);
 });

@@ -20,7 +20,11 @@ const fs = require('node:fs');
     const datasets = [];
     for (const quantidade of [500, 1000, 2000]) {
       // Cada tamanho em uma avaliação separada; permite GC entre datasets.
-      datasets.push(await page.evaluate(n => {
+      datasets.push(await page.evaluate(async n => {
+        const base = new URL('./', document.querySelector('script[type="module"]').src);
+        const { CFG } = await import(new URL('modules/aplicacao/contexto.mjs?v=1', base).href);
+        const { getHistorico } = await import(new URL('modules/aplicacao/historico-repositorio.mjs?v=1', base).href);
+        const { renderizarHistorico } = await import(new URL('modules/aplicacao/historico-interface.mjs?v=1', base).href);
         const dataset = Array.from({ length: n }, (_, i) => ({
           numero: `2026-${String(i + 1).padStart(4, '0')}`,
           criadoEm: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
@@ -32,7 +36,7 @@ const fs = require('node:fs');
           pagamento: { forma: 'PIX', total: 100 },
           checklist: { hw: { hw_0: 'OK', hw_3: 'Defeito' }, out: { out_0: 'Não Testado' } }
         }));
-        localStorage.setItem(F5TEC_CONFIG.storageKey, JSON.stringify(dataset));
+        localStorage.setItem(CFG.storageKey, JSON.stringify(dataset));
         const inicioFrio = performance.now(); getHistorico(); const leituraFriaMs = performance.now() - inicioFrio;
         const inicioLeituras = performance.now(); for (let i = 0; i < 100; i++) getHistorico();
         const leitura100Ms = performance.now() - inicioLeituras;

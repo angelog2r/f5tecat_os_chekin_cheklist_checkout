@@ -41,7 +41,7 @@ export function reiniciarFormulario() {
   document.getElementById("resumoEncerramentoPDF").classList.add("hidden");
   saidaPorEscolha.clear();
   estado.registrosCancelados = []; estado.osSessaoNumero = null; estado.financeiroAprovado = false; estado.preOrcamentoEnviado = false; estado.laudoSaidaEnviado = false; estado.resumoFinalEnviado = false; estado.referenciaLinkPendente = null; estado.statusOSAtual = "Pré-Check-in Recebido"; estado.validacaoIniciada = false; sessao.definirAcessoDesbloqueado(false); sessao.finalizarEnvio(); sincronizarStatusEtapas(estado.statusOSAtual);
-  try { removerRascunhoDaAba(); } catch {} const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
+  try { removerRascunhoDaAba(); } catch { /* Reinício visual continua se o storage estiver indisponível. */ } const aviso = document.getElementById("avisoRascunho"); if (aviso) aviso.classList.add("hidden");
   atualizarCampoAcessorios(); atualizarCamposEntrega(); atualizarCamposEntregaFinal(); atualizarCamposPagamento(); renderizarRegistrosOS(); atualizarBloqueioBancada(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); atualizarVisibilidadeReenvioPreOrcamento();
   alternarModo("cliente", true); document.dispatchEvent(new Event("darktech:reiniciar")); atualizarEstadoEnvio(); window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
@@ -63,7 +63,7 @@ export async function inicializarAtendimento() {
     window.addEventListener("beforeunload", e => { if (estado.osSessaoNumero || estado.registrosOS.length) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvarRascunho(); }); window.addEventListener("pagehide", salvarRascunho);
     window.F5TECBoot?.ready();
-  } catch (e) {
+  } catch {
     window.F5TECBoot?.fail();
     console.error("Erro na inicialização. Código: INICIALIZACAO_FALHOU.");
     const errEl = document.createElement("p");

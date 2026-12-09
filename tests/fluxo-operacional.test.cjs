@@ -1,6 +1,5 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const cfg = require('../config.mjs').default;
 const { app } = require('./helpers/app.cjs');
 const foto = n => `data:image/jpeg;base64,${Buffer.from(`foto-${n}`).toString('base64')}`;

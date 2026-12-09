@@ -1,5 +1,4 @@
 // pagamento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
 import { CFG, TAXAS_PARCELAMENTO, calcularPagamento, parseNumeroDecimal, sessao, validarCPF, whatsappValido } from './contexto.mjs?v=1';
 import { fmtMoeda, fmtPct, respostaEmNegritoWhatsApp, totalCat } from './dialogos.mjs?v=1';
 import { atualizarResumoEscolhasCliente } from './escolhas-servicos.mjs?v=1';

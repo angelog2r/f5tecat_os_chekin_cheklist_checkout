@@ -1,5 +1,4 @@
 // comodato: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
 import { esc, sessao } from './contexto.mjs?v=1';
 import { radioValor } from './dialogos.mjs?v=1';
 import { temComodatoDisponibilizado } from './agendamento-entrega.mjs?v=1';

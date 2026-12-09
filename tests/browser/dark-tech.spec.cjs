@@ -73,10 +73,10 @@ test('Dark Tech: fotos e PDF reais locais, link técnico permanece na cópia e p
     await carregarJSPDF();
   });
   const pdfs = await page.evaluate(async () => {
-    const salvos = [], Original = jspdf.jsPDF;
-    jspdf.jsPDF = function (options) { const doc = new Original(options); doc.save = nome => salvos.push({ nome, valido: doc.output().startsWith('%PDF-') }); return doc; };
+    const salvos = [], Original = window.jspdf.jsPDF;
+    window.jspdf.jsPDF = function (options) { const doc = new Original(options); doc.save = nome => salvos.push({ nome, valido: doc.output().startsWith('%PDF-') }); return doc; };
     try { await gerarPDFA4('2026-0001'); await gerarPDFTermico('2026-0001', 58); }
-    finally { jspdf.jsPDF = Original; }
+    finally { window.jspdf.jsPDF = Original; }
     return salvos;
   });
   expect(pdfs).toHaveLength(2); expect(pdfs.every(pdf => pdf.valido)).toBe(true);

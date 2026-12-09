@@ -51,10 +51,12 @@ export function criarRepositorioHistorico({ armazenamento, chave, validar, parse
         cache = Object.freeze({ raw, parsed: congelarHistorico(parse(raw)) });
         return validado;
       } catch (erro) {
+        /* eslint-disable preserve-caught-error -- Causas brutas de parse/storage podem conter dados pessoais; o contrato devolve só mensagens públicas. */
         if (erro.name === 'QuotaExceededError' || erro.name === 'NS_ERROR_DOM_QUOTA_REACHED') throw new Error('Não foi possível salvar o histórico: espaço do navegador esgotado. Exporte um backup e libere espaço.');
         if (erro.name === 'SecurityError' || erro.name === 'NotAllowedError') throw new Error('Não foi possível salvar o histórico: acesso ao armazenamento negado. Confira as permissões do navegador.');
         if (erro.codigo === 'CONTADOR_OS_INVALIDO') throw new Error('Não foi possível salvar o histórico: contador de OS inválido. Preserve os dados e recupere uma cópia antes de continuar.');
         throw new Error('Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup.');
+        /* eslint-enable preserve-caught-error */
       }
     }
   });

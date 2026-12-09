@@ -1,10 +1,10 @@
-import { coletarEscolhasCliente, obterSolucaoRecomendada, obterServicosRealizados } from './escolhas-servicos.mjs?v=1';
+import { coletarPrioridadesChecklist, coletarEscolhasCliente, obterSolucaoRecomendada, obterServicosRealizados } from './escolhas-servicos.mjs?v=1';
 // mensagens: contratos ES explícitos, sem efeitos na importação.
 import { estado } from './estado.mjs?v=1';
 import { CFG, STATUS_OS, itensHardware, itensTriagem, modeloAparelho, nomeCompletoCliente, primeiroNomeCliente } from './contexto.mjs?v=1';
 import { fmtMoeda, formatarDataHoraLocal, formatarMensagemWhatsApp, radioValor, registrosSelecionados, respostaEmNegritoWhatsApp } from './dialogos.mjs?v=1';
 import { resumoAgendamentoColeta, resumoRespostaEntrega, rotuloModalidadeEntrega, temComodatoDisponibilizado } from './agendamento-entrega.mjs?v=1';
-import { gerarResumoPagamento, obterDadosPagamento } from './pagamento.mjs?v=1';
+import { gerarResumoPagamento } from './pagamento.mjs?v=1';
 import { fmtItemValor, gerarResumoRegistrosOS } from './registros.mjs?v=1';
 import { defeitosMantidosPorEscolha, gerarRelatorioDiagnostico } from './diagnostico.mjs?v=1';
 import { campoWorkflow, desistenciaAdministrativa, mensagemDesistencia } from './workflow.mjs?v=1';

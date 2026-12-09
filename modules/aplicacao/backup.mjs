@@ -1,5 +1,4 @@
 // backup: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
 import { LIMITE_BACKUP_BYTES, STORAGE_KEY, validarHistorico } from './contexto.mjs?v=1';
 import { confirmarAcao, mostrarAlerta } from './dialogos.mjs?v=1';
 import { alternarModo } from './acesso-navegacao.mjs?v=1';

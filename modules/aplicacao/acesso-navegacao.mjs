@@ -118,7 +118,7 @@ export function marcarTodosNaoTestados(prefixo) {
 
 export function reservarJanelaWhatsApp() { const janela = window.open("about:blank", "_blank"); if (janela) janela.opener = null; return janela; }
 
-export function abrirWhatsApp(url, janela = null, navegarNaJanelaAtual = false) {
+export function abrirWhatsApp(url, janela = null, _navegarNaJanelaAtual = false) {
   const destino = new URL(url);
   if (destino.protocol !== "https:" || destino.hostname !== "wa.me") throw new Error("Destino de compartilhamento inválido.");
   if (sessao.obterEstado().modoAtual === "checkout") {
@@ -217,20 +217,20 @@ export function prepararAcessoNavegacao() {
   formAcesso = document.getElementById("formAcessoProtegido");
   if (formAcesso) formAcesso.addEventListener("submit", async e => {
   e.preventDefault();
-  const senha = document.getElementById("senhaAbas"), erro = document.getElementById("erroSenhaAbas"); let hash = "";
+  const senha = document.getElementById("senhaAbas"), erro = document.getElementById("erroSenhaAbas"); let hash;
   try { hash = await sha256(senha.value); } catch (_) { await mostrarAlerta("Este navegador não suporta validação segura. Use HTTPS.", "Erro"); return; }
   if (!hash || hash !== CFG.senhaAbasHash) { erro.classList.remove("hidden"); senha.setAttribute("aria-invalid", "true"); senha.select(); return; }
   const m = sessao.consumirModoProtegido(); formAcesso.reset();
   document.getElementById("dialogAcessoProtegido").close(); erro.classList.add("hidden");
   if (m) alternarModo(m, true);
-  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch {}
+  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ }
   estado.ultimoFocoAntesDialog = null;
 });
   cancelarSenha = document.getElementById("cancelarSenha");
   if (cancelarSenha) cancelarSenha.addEventListener("click", () => {
   sessao.cancelarModoProtegido(); document.getElementById("formAcessoProtegido").reset();
   document.getElementById("dialogAcessoProtegido").close(); document.getElementById("erroSenhaAbas").classList.add("hidden");
-  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch {}
+  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ }
   estado.ultimoFocoAntesDialog = null;
 });
   document.getElementById("dialogAcessoProtegido").addEventListener("close", () => {

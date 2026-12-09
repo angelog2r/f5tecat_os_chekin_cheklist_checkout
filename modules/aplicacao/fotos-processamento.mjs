@@ -1,5 +1,4 @@
 // fotos-processamento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
 import { LIMITE_FOTO_PIXELS, validarCabecalhoFoto, validarTamanhoFoto } from './contexto.mjs?v=1';
 
 export const cacheFotosProcessadas = new WeakMap();

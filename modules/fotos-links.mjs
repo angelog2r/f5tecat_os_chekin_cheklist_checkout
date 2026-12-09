@@ -29,7 +29,7 @@ export function validarLinkFotoPublica(valor, provedor) {
     if (provedor === "litterbox" && url.hostname === "litter.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
     if (provedor === "0x0" && url.hostname === "0x0.st" && /^\/[a-zA-Z0-9_-]+(?:\.(jpg|jpeg|png|webp))?$/.test(url.pathname)) return url.href;
     if (provedor === "catbox" && url.hostname === "files.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
-  } catch {}
+  } catch { /* URL inválida é recusada pelo retorno null, sem expor o erro bruto. */ }
   return null;
 }
 

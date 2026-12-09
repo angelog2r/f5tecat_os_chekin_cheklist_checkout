@@ -28,7 +28,7 @@
       return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
     if (typeof require === "function") {
-      try { return require("crypto").createHash("sha256").update(String(texto)).digest("hex"); } catch (_) {}
+      try { return require("crypto").createHash("sha256").update(String(texto)).digest("hex"); } catch (_) { /* Sem crypto Node: a falha explícita abaixo continua sendo o fallback. */ }
     }
     throw new Error("SHA-256 não disponível neste ambiente");
   }
@@ -136,7 +136,7 @@
   function normalizarTexto(texto) {
     const str = String(texto == null ? "" : texto);
     // ASCII já está em NFD e não contém marcas diacríticas; mantenha espaços idênticos.
-    if (!/[^\x00-\x7f]/.test(str)) return str.replace(/\s+/g, " ").trim();
+    if (!/[^\p{ASCII}]/u.test(str)) return str.replace(/\s+/g, " ").trim();
     return str.normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/\s+/g, " ")

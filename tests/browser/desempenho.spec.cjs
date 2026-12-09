@@ -15,9 +15,9 @@ test('histórico paginado reutiliza cards, debounce pesquisa com acentos e stora
   });
   await expect(page.locator('.os-card')).toHaveCount(30);await page.locator('.btn-detalhes').first().click();
   await page.locator('#btnCarregarMaisHistorico').click();await expect(page.locator('.os-card')).toHaveCount(60);
-  expect(await page.evaluate(()=>document.querySelector('.os-card')===primeiroCardTeste)).toBe(true);
+  expect(await page.evaluate(()=>document.querySelector('.os-card')===window.primeiroCardTeste)).toBe(true);
   await page.locator('#buscaHistorico').fill('joao cliente');await expect(page.locator('.os-card')).toHaveCount(30);
-  expect(await page.evaluate(()=>document.querySelector('.os-card')===primeiroCardTeste)).toBe(true);await expect(page.locator('.btn-detalhes').first()).toHaveAttribute('aria-expanded','true');
+  expect(await page.evaluate(()=>document.querySelector('.os-card')===window.primeiroCardTeste)).toBe(true);await expect(page.locator('.btn-detalhes').first()).toHaveAttribute('aria-expanded','true');
   await page.locator('#buscaHistorico').fill('cliente 94');await expect(page.locator('.os-card')).toHaveCount(1);await expect(page.locator('#btnCarregarMaisHistorico')).toBeHidden();
   await page.locator('#buscaHistorico').fill('inexistente');await expect(page.locator('#listaHistorico')).toHaveText('Nenhuma OS encontrada.');
   await page.locator('#buscaHistorico').fill('');await expect(page.locator('.os-card')).toHaveCount(30);

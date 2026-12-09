@@ -140,7 +140,7 @@ export function conectarEventosFormulario() {
   dialogCalendario = document.getElementById("dialogoDataHoraRetirada");
   if (dialogCalendario) dialogCalendario.addEventListener("close", () => {
   Object.values(CALENDARIOS).forEach(c => document.getElementById(c.botao)?.setAttribute("aria-expanded", "false"));
-  if (estado.ultimoFocoAntesCalendario?.focus && document.contains(estado.ultimoFocoAntesCalendario)) { try { estado.ultimoFocoAntesCalendario.focus(); } catch {} }
+  if (estado.ultimoFocoAntesCalendario?.focus && document.contains(estado.ultimoFocoAntesCalendario)) { try { estado.ultimoFocoAntesCalendario.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ } }
   estado.ultimoFocoAntesCalendario = null;
 });
   limparData = document.getElementById("limparDataHoraRetirada");
@@ -164,7 +164,7 @@ export function conectarEventosFormulario() {
   if (modeSwitch) modeSwitch.addEventListener("keydown", e => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
   const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(b => !b.disabled), atual = botoes.indexOf(document.activeElement); if (atual < 0) return;
-  e.preventDefault(); let proximo = atual;
+  e.preventDefault(); let proximo;
   if (e.key === "ArrowRight") proximo = (atual + 1) % botoes.length; else if (e.key === "ArrowLeft") proximo = (atual - 1 + botoes.length) % botoes.length; else if (e.key === "Home") proximo = 0; else proximo = botoes.length - 1;
   botoes.forEach(b => { b.tabIndex = -1; }); botoes[proximo].tabIndex = 0; botoes[proximo].focus();
 });

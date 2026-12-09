@@ -1,6 +1,5 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {readPublicFile}=require('../scripts/public-content.cjs');
 const nativeImport=file=>import(pathToFileURL(require('node:path').resolve(file)).href);
@@ -36,7 +35,7 @@ test('HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou imp
  for(const file of ['index.html','dark-tech/index.html']){
   const html=readPublicFile(file).toString();
   assert.match(html,/<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=8"><\/script>/);
-  assert.doesNotMatch(html,/<script[^>]+src="[^\"]*\/(?:script|fluxo-guiado)\.js/);
+  assert.doesNotMatch(html,/<script[^>]+src="[^"]*\/(?:script|fluxo-guiado)\.js/);
  }
  const js=require('./helpers/fontes-aplicacao.cjs')();
  assert.doesNotMatch(js,/const provedores =|OnlyFiles solicita retenção/);

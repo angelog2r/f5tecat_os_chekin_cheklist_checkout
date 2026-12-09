@@ -31,7 +31,7 @@ test('sem confirmação de pagamento: somente avaria pendente bloqueia encerrame
  await expect(page.locator('#controleRecebimentos')).toBeHidden();await expect(page.locator('#chkPagamentoRecebido')).toBeHidden();expect(await page.evaluate(()=>atualizarEstadoEnvio())).toBe(false);
  await page.locator('#resolucaoAvaria').selectOption('resolvida');await page.locator('#motivoResolucaoAvaria').fill('Avaria avaliada e resolvida com o cliente; kit conferido.');expect(await page.evaluate(()=>atualizarEstadoEnvio())).toBe(true);
  await page.evaluate(()=>{obterLinkFotoPublica=async arquivo=>'https://example.invalid/'+arquivo.name});await page.locator('.btn-submit').click();expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Concluído');expect(await page.evaluate(()=>comodatoLiberado(getHistorico()[0]))).toBe(true);
- const mensagem=await page.evaluate(()=>mensagensTeste.at(-1));expect(mensagem).toContain('Avalie nosso atendimento');expect(mensagem).toContain('https://g.page/');
+ const mensagem=await page.evaluate(()=>window.mensagensTeste.at(-1));expect(mensagem).toContain('Avalie nosso atendimento');expect(mensagem).toContain('https://g.page/');
  for(const categoria of ['APARELHO DO CLIENTE — ENTRADA','COMODATO — ENTREGA AO CLIENTE','APARELHO DO CLIENTE — SAÍDA','COMODATO — DEVOLUÇÃO À ASSISTÊNCIA'])expect(mensagem).toContain('*'+categoria+'*');
  expect((mensagem.match(/https:\/\/example.invalid\//g)||[]).length).toBe(11);expect(mensagem).not.toContain('Saldo:');expect(erros).toEqual([]);
 });
@@ -68,17 +68,17 @@ for (const tipo of ['Retirada na loja','Tele-busca e Entrega']) test(`checkout e
   carregarOSNoFormulario('2026-0001');alternarModo('checkout',true);obterLinkFotoPublica=async arquivo=>'https://example.invalid/'+arquivo.name;
  });
  const botao=page.locator('#btnEnviarLaudoSaida');await expect(botao).toBeEnabled();await botao.click();
- await expect(page.locator('#retornoEnvioCheckout')).toContainText('IMEI');await expect(page.locator('#fotoSaida7')).toBeFocused();expect(await page.evaluate(()=>mensagensTeste.length)).toBe(0);
+ await expect(page.locator('#retornoEnvioCheckout')).toContainText('IMEI');await expect(page.locator('#fotoSaida7')).toBeFocused();expect(await page.evaluate(()=>window.mensagensTeste.length)).toBe(0);
  await page.evaluate(()=>{const h=getHistorico();h[0].fotos.checkout.push(h[0].fotos.checkout[0]);h[0].fotos.indices.checkout.fotoSaida7=2;setHistorico(h);atualizarEstadoEnvio()});
  await botao.click();await expect(botao).toBeEnabled();await expect(botao).toContainText('Reenviar');await expect(page.locator('#tipoEntregaFinal')).toHaveValue('');await expect(page.locator('#dataHoraAgendamento')).toHaveValue('');
- await botao.click();await expect(botao).toBeEnabled();expect(await page.evaluate(()=>mensagensTeste.length)).toBe(2);
- for(const mensagem of await page.evaluate(()=>mensagensTeste)){expect(mensagem).toContain('COMO DESEJA RECEBER O APARELHO?');expect((mensagem.match(/https:\/\/example.invalid\//g)||[]).length).toBe(3)}
+ await botao.click();await expect(botao).toBeEnabled();expect(await page.evaluate(()=>window.mensagensTeste.length)).toBe(2);
+ for(const mensagem of await page.evaluate(()=>window.mensagensTeste)){expect(mensagem).toContain('COMO DESEJA RECEBER O APARELHO?');expect((mensagem.match(/https:\/\/example.invalid\//g)||[]).length).toBe(3)}
  expect(await page.evaluate(()=>getHistorico()[0].status)).toBe('Check-out Concluído');
  await page.locator('#tipoEntregaFinal').selectOption(tipo);
  await page.evaluate(()=>{document.getElementById('dataHoraAgendamento').value='2026-12-09T14:00';document.getElementById('dataHoraAgendamento').dispatchEvent(new Event('change',{bubbles:true}))});
  if(tipo==='Tele-busca e Entrega') await page.locator('#enderecoEntregaFinal').fill('Rua Teste, 1');
  await page.locator('[data-confirmacao="respostaAgendamentoEntrega"] input[value="Sim"]').check();await page.locator('#btnEnviarConfirmacaoAgendamento').click();
- expect(await page.evaluate(()=>mensagensTeste.length)).toBe(3);expect(await page.evaluate(()=>mensagensTeste.at(-1))).toContain('14:00');
+ expect(await page.evaluate(()=>window.mensagensTeste.length)).toBe(3);expect(await page.evaluate(()=>window.mensagensTeste.at(-1))).toContain('14:00');
  expect(await page.evaluate(()=>getHistorico()[0].checkout.respostaAgendamentoEntrega)).toBe('Sim');expect(await page.evaluate(()=>getHistorico()[0].status)).not.toBe('Concluído');await expect(page.locator('#blocoCheckout')).toBeVisible();expect(erros).toEqual([]);
 });
 
@@ -92,9 +92,9 @@ test('termos completos em botão separado abaixo do histórico: somente checkout
  const botao=page.locator('#btnEnviarTermosCompletos');await expect(botao).toBeVisible();
  expect(await page.evaluate(()=>document.querySelector('.btn-submit').nextElementSibling.id)).toBe('areaEnviarTermosCompletos');
  await botao.click();await expect(page.locator('#blocoHistorico')).toBeVisible();await expect(botao).toBeHidden();
- const primeira=await page.evaluate(()=>mensagensTeste[0]);expect(primeira.replace(/\s+/g,' ')).toContain(await page.evaluate(()=>textoIntegralTermos));
+ const primeira=await page.evaluate(()=>window.mensagensTeste[0]);expect(primeira.replace(/\s+/g,' ')).toContain(await page.evaluate(()=>window.textoIntegralTermos));
  expect(primeira).toContain('total validade legal.');expect(primeira).not.toContain('FOTOS DO ATENDIMENTO');
  expect(primeira).not.toContain('Não é assinatura autenticada');
- expect(await page.evaluate(()=>mensagensTeste.length)).toBe(1);
- expect(await page.evaluate(()=>JSON.stringify(getHistorico())===historicoAntesTermos)).toBe(true);await expect(page.locator('#blocoHistorico')).toBeVisible();expect(erros).toEqual([]);
+ expect(await page.evaluate(()=>window.mensagensTeste.length)).toBe(1);
+ expect(await page.evaluate(()=>JSON.stringify(getHistorico())===window.historicoAntesTermos)).toBe(true);await expect(page.locator('#blocoHistorico')).toBeVisible();expect(erros).toEqual([]);
 });

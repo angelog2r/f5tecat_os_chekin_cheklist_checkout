@@ -39,7 +39,7 @@ export const utf8ToB64Url = str => { const b = new TextEncoder().encode(str); le
 
 export const b64UrlToUtf8 = b => { let s = b.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; const bin = atob(s), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new TextDecoder().decode(arr); };
 
-export function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch (e) { console.warn("Falha ao compactar o link; usando formato compatível alternativo."); } } return "B" + utf8ToB64Url(texto); }
+export function comprimirPayload(texto) { if (typeof LZString !== "undefined" && LZString.compressToEncodedURIComponent) { try { return "C" + lzParaUri(LZString.compressToEncodedURIComponent(texto)); } catch { console.warn("Falha ao compactar o link; usando formato compatível alternativo."); } } return "B" + utf8ToB64Url(texto); }
 
 export function descomprimirPayload(enc) {
   if (!enc || enc.length > 24000) throw new Error('Link vazio ou muito longo.');
@@ -50,7 +50,7 @@ export function descomprimirPayload(enc) {
 }
 
 export function gerarPayloadCompacto(modo) {
-  const valores = LINK_CAMPOS.map(id => { const v = id && id !== "senha" && !ACESSORIOS_LEGADOS.has(id) ? (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " ") : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
+  const valores = LINK_CAMPOS.map(id => { const v = id && id !== "senha" && !ACESSORIOS_LEGADOS.has(id) ? (document.getElementById(id)?.value || "").replaceAll(SEP_CAMPO, " ").replaceAll(SEP_TRIAGEM, " ") : ""; return id === "possuiAcessorios" || id === "servicoEntrega" ? valorCurto(v) : v; });
   const triagem = itensTriagem.map(i => { const v = radioValor(i.id); return v === "Não informado" ? "" : valorCurto(v); });
   return ["C1", modoCurto(modo), ...valores, triagem.join(SEP_TRIAGEM)].join(SEP_CAMPO);
 }
@@ -60,7 +60,7 @@ export let CAMPOS_ACESSORIOS_LINK;
 export let LINK_CAMPOS_C2;
 
 export function gerarPayloadCompactoV2(modo) {
-  const valores = LINK_CAMPOS_C2.map(id => ACESSORIOS_LEGADOS.has(id) ? "" : (document.getElementById(id)?.value || "").replace(/[\u001e\u001f]/g, " "));
+  const valores = LINK_CAMPOS_C2.map(id => ACESSORIOS_LEGADOS.has(id) ? "" : (document.getElementById(id)?.value || "").replaceAll(SEP_CAMPO, " ").replaceAll(SEP_TRIAGEM, " "));
   const triagem = itensTriagem.map(item => {
     const indice = item.opcoes.indexOf(radioValor(item.id)); return indice < 0 ? "-" : String(indice);
   }).join("").replace(/-+$/, "");

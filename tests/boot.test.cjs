@@ -11,7 +11,7 @@ function boot(t, options = {}) {
 }
 
 test('boot inicia aberto, acompanha checkpoints reais e sai automaticamente', async t => {
-  const { w, doc, errors } = boot(t);
+  const { doc, errors } = boot(t);
   assert.equal(doc.getElementById('bootScreen').open, true);
   assert.equal(doc.getElementById('bootProgress').value, 0);
   const deadline = Date.now() + 20000;

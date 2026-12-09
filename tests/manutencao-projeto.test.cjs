@@ -4,7 +4,6 @@ const fs=require('./helpers/public.cjs');
 const os=require('node:os');
 const path=require('node:path');
 const {validateProject}=require('../scripts/check-project.cjs');
-const {app}=require('./helpers/app.cjs');
 
 test('versões SemVer, changelog, laboratório e Node do CI são consistentes',()=>{
  assert.deepEqual(validateProject(),{version:require('../package.json').version,node:fs.readFileSync('.nvmrc','utf8').trim()});

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+vendor/
+.cache/
+package-lock.json
+*.html
+*.md
+docs/

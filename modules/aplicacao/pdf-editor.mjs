@@ -20,7 +20,7 @@ export function abrirMenuPDF(numero) {
 export function fecharEditorPDF() {
   estado.osEmEdicaoPDF = null; estado.revisaoEdicaoPDF = null;
   document.getElementById("dialogoEditarPDF").close();
-  if (estado.ultimoFocoAntesPDF?.focus && document.contains(estado.ultimoFocoAntesPDF)) { try { estado.ultimoFocoAntesPDF.focus(); } catch {} }
+  if (estado.ultimoFocoAntesPDF?.focus && document.contains(estado.ultimoFocoAntesPDF)) { try { estado.ultimoFocoAntesPDF.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ } }
   estado.ultimoFocoAntesPDF = null;
 }
 

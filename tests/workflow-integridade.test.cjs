@@ -10,7 +10,7 @@ function dinheiro(a, total = 500) { a.w.eval(`registrosOS = [{id:1,categoria:'Se
 function receber(a, valorRecebido) { valor(a, 'valorRecebimento', String(valorRecebido)); a.w.registrarRecebimento(); }
 function recibo(id, centavos, extra) { return { id, centavos, data: '2026-12-03T12:00:00Z', forma: 'PIX', ...extra }; }
 function administrativa(a) { valor(a, 'telefone', '(51) 99999-0000'); valor(a, 'formaPagamento', 'PIX'); evento(a, 'statusReparo', 'Cancelamento'); }
-function finalValida(a) {
+function finalValida(_a) {
  const f = 'data:image/jpeg;base64,YWJj';
  return { numero:'2026-0001',status:'Agendamento de Entrega',checkout:{financeiroAprovado:true, pagamentoRecebido:true,laudoSaidaEnviado:true,aparelhoTestado:true,servicosRealizados:'Troca de tela',tipoEntregaFinal:'Retirada na loja',dataHoraAgendamento:'2026-12-07T14:00',respostaAgendamentoEntrega:'Sim'}, checklist:{out:Object.fromEntries(Array.from({length:25},(_,i)=>['out_'+i,'OK']))},pagamento:{total:500},workflow:{recebimentos:[recibo('r1',50000)]},fotos:{checkout:[f,f,f],indices:{checkout:{fotoSaida1:0,fotoSaida2:1,fotoSaida7:2}}} };
 }
