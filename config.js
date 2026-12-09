@@ -5,7 +5,7 @@
   // Ambiente é uma escolha do HTML gerado, nunca concede acesso técnico.
   const laboratorio = root.document?.currentScript?.dataset?.ambiente === "laboratorio";
   const CONFIG = Object.freeze({
-    versao: "1.9.0" + (laboratorio ? " · Dark Tech" : ""),
+    versao: "1.10.0" + (laboratorio ? " · Dark Tech" : ""),
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",

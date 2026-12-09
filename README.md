@@ -28,7 +28,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | --- | --- |
 | `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo exclusivo da apresentação |
 | `boot.js`, `boot.css` | Boot de 5s, apresentação de 10s e recuperação de erro |
-| `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, repositório do histórico, dados fixos, fotos e ponte transitória |
+| `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, histórico, contador de OS, dados fixos, fotos e ponte transitória |
 | `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
 | `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
@@ -286,3 +286,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Histórico extraído para `modules/historico.mjs`: instância por documento, storage/chave/JSON/validação/lock explícitos, snapshot congelado e leitura com cópia profunda.
 - Formato/chaves antigos, reserva de números antes da gravação, recuperação explícita e tratamento de quota/permissão preservados. Sem migração ou limpeza automática.
 - Guardas de conflito, aviso visual, contador, rascunhos/IndexedDB e estado restante do atendimento ainda ficam no núcleo. Esta entrega não conclui toda a persistência nem a migração ES.
+
+
+### Contador de OS ES — 1.10.0 (etapa 3D)
+
+- `modules/contador-os.mjs` separa leitura/preservação dos máximos por ano e consulta do próximo número, com storage/chave/JSON/ano/cálculo injetados.
+- Sequências legadas mantidas, sem reset/migração. Excluir/limpar/importar histórico menor não reduz o máximo reservado; falha após reserva pode deixar lacuna, mas não libera o número.
+- Consulta de próximo número não é reserva. O núcleo mantém Web Locks e guardas de revisão na criação; contador inválido bloqueia gravação em vez de zerar silenciosamente.
+- Rascunhos, IndexedDB e o restante do estado/eventos/mensagens/PDFs ainda não foram migrados; a etapa 3 continua em andamento.
