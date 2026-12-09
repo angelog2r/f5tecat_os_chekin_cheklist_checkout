@@ -31,7 +31,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, histórico, contador de OS, dados fixos, fotos e ponte transitória |
 | `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
-| `modules/rascunhos.mjs`, `modules/rascunho-fotos.mjs` | Rascunhos textuais por aba e fotos locais em IndexedDB |
+| `modules/rascunhos.mjs`, `modules/rascunho-fotos.mjs`, `modules/rascunho-formulario.mjs` | Armazenamento textual, fotos locais e contratos dos campos do rascunho |
 | `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
 | `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados à interface |
 | `scripts/serve.cjs`, `build.cjs`, `public-files.cjs` | Servidor local e publicação por lista explícita de arquivos permitidos |
@@ -302,3 +302,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - `modules/rascunho-fotos.mjs` substitui o script clássico sem duplicação. A entrada instala a API legada antes do núcleo; banco só abre quando usado, com os mesmos nomes/versão/estrutura.
 - Nenhuma migração, limpeza automática ou upload ao restaurar. Falhas não confirmam salvamento; cópia inválida não é silenciosamente trocada pelo espelho.
 - Posse das abas, coleta/validação/restauração, clonagem das fotos e limpeza global continuam no núcleo. A etapa 3 continua em andamento.
+
+
+### Campos do rascunho ES — 1.12.0 (etapa 3F)
+
+- `modules/rascunho-formulario.mjs` separa coleta dos grupos `fields/radios/checks`, validação do conteúdo e aplicação dos campos, recebendo documento/escape/validadores explicitamente.
+- Senha e arquivos continuam fora da cópia textual. Controles externos ao formulário não são restaurados; o módulo não altera permissões ou estado de envio.
+- Tipos, limite de texto, registros, recebimentos e compatibilidade de status legados preservados. Validação vem antes do reset: dados inválidos não apagam campos/previews e bloqueiam sobrescrita do original.
+- Ainda faltam partes do estado e da restauração de domínio, posse/clonagem/limpeza coordenadas, mensagens/PDFs, eventos e remoção das pontes; etapa 3 não concluída.

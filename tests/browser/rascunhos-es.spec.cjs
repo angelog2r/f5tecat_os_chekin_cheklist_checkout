@@ -37,3 +37,29 @@ for (const laboratorio of [false, true]) test(`Rascunho ES mantém cópia duráv
   expect(resultado.original).toBe('{inválido');
   await expect(page.locator('#avisoRascunho')).toContainText('original foi preservado');
 });
+
+for (const laboratorio of [false, true]) test(`Campos ES validam antes do reset e não restauram senha nem acesso técnico ${laboratorio ? 'no laboratório' : 'na produção'}`, async ({ page }) => {
+  await page.route('https://**/*', r => r.abort());
+  await page.goto(laboratorio ? './dark-tech/' : './');
+  await page.waitForFunction(() => typeof carregarRascunho === 'function' && document.getElementById('parcelasCartao').options.length === 18);
+  const resultado = await page.evaluate(() => {
+    const valido = carregarRascunho(JSON.stringify({
+      fields: {cliente: 'Restaurado sintético', senha: 'não-restaurar', fotoEntrada1: 'não-atribuir'},
+      radios: {caiu: 'Sim'}, checks: {aceiteTermos: true},
+      modoAtual: 'historico', abasProtegidasDesbloqueadas: true, enviando: true
+    }), true);
+    const antes = {cliente: document.getElementById('cliente').value, senha: document.getElementById('senha').value, fotos: document.getElementById('fotoEntrada1').files.length,
+      caiu: document.querySelector('input[name="caiu"]:checked')?.value, termos: document.getElementById('aceiteTermos').checked,
+      sessao: F5TECModulos.sessao.obterEstado()};
+    const preview = document.createElement('img'); preview.className = 'foto-preview'; document.getElementById('formOS').appendChild(preview);
+    const raw = JSON.stringify({fields: {cliente: 'Não aplicar', recebimentosJSON: '{inválido'}});
+    localStorage.setItem(chaveRascunhoDaAba(), raw);
+    const invalido = carregarRascunho(raw, true);
+    return {valido, antes, invalido, cliente: document.getElementById('cliente').value, preview: preview.isConnected, rawPreservado: localStorage.getItem(chaveRascunhoDaAba()) === raw, bloqueado: salvarRascunho() === false};
+  });
+  expect(resultado.valido).toBe(true); expect(resultado.antes.cliente).toBe('Restaurado sintético');
+  expect(resultado.antes.senha).toBe(''); expect(resultado.antes.fotos).toBe(0); expect(resultado.antes.caiu).toBe('Sim'); expect(resultado.antes.termos).toBe(true);
+  expect(resultado.antes.sessao.modoAtual).toBe('cliente'); expect(resultado.antes.sessao.abasProtegidasDesbloqueadas).toBe(false); expect(resultado.antes.sessao.enviando).toBe(false);
+  expect(resultado.invalido).toBe(false); expect(resultado.cliente).toBe('Restaurado sintético');
+  expect(resultado.preview).toBe(true); expect(resultado.rawPreservado).toBe(true); expect(resultado.bloqueado).toBe(true);
+});

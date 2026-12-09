@@ -100,7 +100,7 @@
 
   function onResourceError(event) {
     const source = event.target?.src || event.filename || "";
-    if (/(?:config|utils|script)\.js(?:[?#]|$)|(?:app-entry|compatibilidade|atendimento-dados|fotos-links|fotos-upload|sessao|historico|contador-os|rascunhos|rascunho-fotos)\.mjs(?:[?#]|$)/.test(source)) fail();
+    if (/(?:config|utils|script)\.js(?:[?#]|$)|(?:app-entry|compatibilidade|atendimento-dados|fotos-links|fotos-upload|sessao|historico|contador-os|rascunhos|rascunho-fotos|rascunho-formulario)\.mjs(?:[?#]|$)/.test(source)) fail();
   }
   // Links recebidos e alertas de recuperação podem abrir outro diálogo durante o boot.
   const observer = new MutationObserver(records => {
