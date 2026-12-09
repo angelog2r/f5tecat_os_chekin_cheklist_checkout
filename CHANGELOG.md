@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.10.0]
+
+### Refatoração incremental — etapa 3D
+- Contador durável de OS extraído para módulo ES com storage, chave legada, JSON, ano e cálculo do próximo número recebidos explicitamente. Sem leitura/escrita no import ou construção.
+- Preservados máximos por ano e ambiente, leitura sem cache, reserva antes da gravação do histórico e bloqueio do contador corrompido; nenhum reset/migração das sequências.
+- Gerar o próximo número continua sendo consulta, não reserva. Criação/gravação continuam sob Web Locks e verificação de revisão do núcleo, sem prometer atomicidade no fallback.
+- Testes diretos cobrem virada do ano, isolamento, conteúdo inválido, limites e erros de acesso/gravação. Chromium cobre falha após reserva, concorrência, exclusão e reload nos dois ambientes.
+- Boot, cache, allowlist/build e documentação incluem o módulo. Rascunhos, IndexedDB e estado restante permanecem para próximas entregas; etapa 3 ainda não concluída.
+
 ## [1.9.0]
 
 ### Refatoração incremental — etapa 3C

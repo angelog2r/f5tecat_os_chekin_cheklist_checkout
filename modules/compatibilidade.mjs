@@ -1,3 +1,4 @@
+import { criarContadorOS } from './contador-os.mjs?v=1';
 import { criarRepositorioHistorico, assinaturaRevisaoOS } from './historico.mjs?v=1';
 import { criarSessao } from './sessao.mjs?v=1';
 import * as dados from './atendimento-dados.mjs?v=1';
@@ -8,6 +9,7 @@ import { uploadFotoPublica } from './fotos-upload.mjs?v=1';
 export function instalarCompatibilidade(root) {
   root.F5TECModulos = Object.freeze({
     dados,
+    sequencias: Object.freeze({ criarContadorOS }),
     historico: Object.freeze({ criarRepositorioHistorico, assinaturaRevisaoOS }),
     sessao: criarSessao(),
     fotos: Object.freeze({ validarLinkFotoPublica, montarMensagemComLinksFotos, uploadFotoPublica })

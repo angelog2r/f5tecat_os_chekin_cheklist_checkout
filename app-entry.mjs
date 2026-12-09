@@ -1,4 +1,4 @@
-import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=3';
+import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=4';
 
 // Entrada ES compartilhada pelos dois ambientes. Não concede acesso nem faz upload.
 function carregarScript(relativo) {
@@ -14,7 +14,7 @@ function carregarScript(relativo) {
 try {
   instalarCompatibilidade(window);
   // O núcleo prepara eventos e adaptadores antes da inicialização explícita do guia.
-  await carregarScript('./script.js?v=76');
+  await carregarScript('./script.js?v=77');
   try {
     const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=1');
     iniciarFluxoGuiado({

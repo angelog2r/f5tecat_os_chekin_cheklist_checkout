@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapas 3A–3C, versão 1.9.0)
+# Módulos ES — F5Tec (etapas 3A–3D, versão 1.10.0)
 
-A migração continua incremental, **não converte todo o monólito**. A sessão efêmera, o guia e o repositório do histórico já são ES; o restante do estado do atendimento, persistência de rascunhos/contador, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. A sessão efêmera, o guia, o repositório do histórico e o contador de OS já são ES; o restante do estado do atendimento, persistência de rascunhos, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -12,6 +12,7 @@ index.html (ou HTML gerado do laboratório)
  ├─ rascunho-fotos.js [defer]   banco local configurado, sem rede
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ contador-os.mjs
          ├─ historico.mjs
          ├─ sessao.mjs
          ├─ atendimento-dados.mjs
@@ -34,6 +35,7 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
+| `contador-os.mjs` | Leitura e preservação de máximos por ano; consulta de próximo número | Factory com storage, chave, JSON, ano e cálculo injetados; sem cache ou acesso no import |
 | `historico.mjs` | Repositório, snapshots/cópias, gravação e assinatura de revisão | Factory com storage, chave, JSON, validador e executor de lock injetados; sem acesso no import |
 | `sessao.mjs` | Factory da sessão efêmera (modo, acesso, destino pendente e envio) | Nenhum efeito no import; nova instância por instalação da ponte/documento |
 | `fluxo-guiado.mjs` | Apresentação progressiva e navegação entre perguntas | Inicialização explícita com janela/DOM, getter de estado, fotos salvas e validação CPF; sem ler bindings lexicais do núcleo |
@@ -62,7 +64,7 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 ## Continuação da etapa 3 (pendente)
 
 1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
-2. Continuar extraindo persistência/rascunhos/contador. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
+2. Continuar extraindo persistência/rascunhos. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
@@ -94,3 +96,14 @@ Testes adicionais cobrem snapshots, instâncias isoladas, destino consumido/canc
 - Aviso visual único, bloqueio após erro, atualização da revisão da sessão e regras de domínio continuam no núcleo. O repositório não confirma envio nem renderiza UI. A assinatura de revisão conserva exatamente o algoritmo legado e não é criptográfica.
 
 Limite desta entrega: **não** extrai rascunhos, IndexedDB, sequências numéricas ou todo o estado do atendimento. Não altera formato/chaves nem faz migração/descarte. Além dos testes diretos com armazenamento sintético, continuam as regressões do histórico, contador, conflito, limpeza/importação, PDFs e ambientes isolados.
+
+
+## Contador de OS — etapa 3D
+
+`criarContadorOS()` recebe armazenamento, chave `${storageKey}:sequencias`, parse/stringify, função de ano e o utilitário legado `proximoNumeroOS`. Não há efeitos no import/construção. `ler()` reconsulta storage a cada chamada, valida exatamente o formato legado e não corrige silenciosamente conteúdo corrompido. Acesso negado mantém o erro original; demais falhas de leitura recebem `CONTADOR_OS_INVALIDO` como antes.
+
+`preservar(...historicos)` conserva os máximos já persistidos e combina os históricos anteriores/novos, inclusive de vários anos. O núcleo continua chamando essa reserva antes da escrita do histórico e antes de limpar dados. Uma falha posterior pode deixar lacuna; não deve liberar o número reservado. Falha no próprio contador bloqueia a gravação do histórico.
+
+`proximo(historico)` obtém o ano em cada chamada e consulta o máximo persistido sem escrever/reservar. Não é uma API de alocação concorrente: `salvarOS()` continua coordenando geração e gravação dentro de `comTravaHistorico()`. Web Locks e guardas do núcleo não foram alterados; o fallback continua sem garantia de transação entre abas.
+
+As chaves e formatos por produção/laboratório são preservados. As funções clássicas restantes são delegações, não uma segunda implementação. O cálculo numérico continua no utilitário legado injetado para preservar seus consumidores. Os testes cobrem virada do ano/limites, erros, reserva sem reutilização após falha/exclusão/reload e criação simultânea nos dois ambientes. Rascunhos e IndexedDB continuam pendentes da migração ES.

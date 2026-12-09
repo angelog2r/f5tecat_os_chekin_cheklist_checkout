@@ -2131,29 +2131,15 @@ function marcarPreOrcamentoEnviado(numero) {
   salvarRascunho(); atualizarVisibilidadeReenvioPreOrcamento();
 }
 const CHAVE_SEQUENCIAS_OS = `${STORAGE_KEY}:sequencias`;
-function lerSequenciasOS() {
-  try {
-    const valor = JSON.parse(localStorage.getItem(CHAVE_SEQUENCIAS_OS) || '{}');
-    if (!valor || typeof valor !== 'object' || Array.isArray(valor) || Object.entries(valor).some(([ano, n]) => !/^\d{4}$/.test(ano) || !Number.isSafeInteger(n) || n < 0 || n > 9999999999)) throw new Error();
-    return valor;
-  } catch (erro) {
-    if (erro.name === 'SecurityError' || erro.name === 'NotAllowedError') throw erro;
-    const falha = new Error('Contador de OS inválido. Preserve o armazenamento e recupere uma cópia antes de continuar.');
-    falha.codigo = 'CONTADOR_OS_INVALIDO'; throw falha;
-  }
-}
-function preservarSequenciasOS(...historicos) {
-  const sequencias = lerSequenciasOS();
-  for (const h of historicos) for (const os of h) {
-    const [ano, numero] = os.numero.split('-');
-    sequencias[ano] = Math.max(sequencias[ano] || 0, Number(numero));
-  }
-  localStorage.setItem(CHAVE_SEQUENCIAS_OS, JSON.stringify(sequencias));
-}
-function gerarNumeroOS(h = getHistorico()) {
-  const ano = new Date().getFullYear();
-  return proximoNumeroOS(h, ano, lerSequenciasOS()[ano] || 0);
-}
+const contadorOS = window.F5TECModulos.sequencias.criarContadorOS({
+  chave: CHAVE_SEQUENCIAS_OS,
+  armazenamento: { getItem: chave => localStorage.getItem(chave), setItem: (chave, raw) => localStorage.setItem(chave, raw) },
+  parse: raw => JSON.parse(raw), stringify: dados => JSON.stringify(dados),
+  obterAno: () => new Date().getFullYear(), proximoNumeroOS
+});
+function lerSequenciasOS() { return contadorOS.ler(); }
+function preservarSequenciasOS(...historicos) { return contadorOS.preservar(...historicos); }
+function gerarNumeroOS(h = getHistorico()) { return contadorOS.proximo(h); }
 const cacheFotosProcessadas = new WeakMap(), cacheFotosBase64 = new WeakMap();
 async function converterFotoBase64(inputId) {
   const input = document.getElementById(inputId); if (!input || !input.files || !input.files[0]) return null;
