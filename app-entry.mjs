@@ -1,4 +1,4 @@
-import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=4';
+import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=5';
 
 // Entrada ES compartilhada pelos dois ambientes. Não concede acesso nem faz upload.
 function carregarScript(relativo) {
@@ -13,8 +13,12 @@ function carregarScript(relativo) {
 
 try {
   instalarCompatibilidade(window);
+  window.F5TECFotosRascunho = window.F5TECModulos.rascunhos.criarRepositorioFotos({
+    obterIndexedDB: () => window.indexedDB,
+    obterBanco: () => window.F5TEC_CONFIG?.fotosRascunhoDB
+  });
   // O núcleo prepara eventos e adaptadores antes da inicialização explícita do guia.
-  await carregarScript('./script.js?v=77');
+  await carregarScript('./script.js?v=78');
   try {
     const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=1');
     iniciarFluxoGuiado({

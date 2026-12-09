@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapas 3A–3D, versão 1.10.0)
+# Módulos ES — F5Tec (etapas 3A–3E, versão 1.11.0)
 
-A migração continua incremental, **não converte todo o monólito**. A sessão efêmera, o guia, o repositório do histórico e o contador de OS já são ES; o restante do estado do atendimento, persistência de rascunhos, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. Sessão, guia e repositórios de histórico/contador/rascunhos/fotos já são ES. Restante do estado, coleta/validação/restauração, posse/limpeza, eventos do núcleo, mensagens e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -9,16 +9,17 @@ index.html (ou HTML gerado do laboratório)
  ├─ boot.js                    abertura/erro, sem simular conclusão
  ├─ config.js [defer]           ambiente explícito e namespaces legados
  ├─ utils.js [defer]            contratos legados de validação/cálculo
- ├─ rascunho-fotos.js [defer]   banco local configurado, sem rede
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ rascunhos.mjs
+         ├─ rascunho-fotos.mjs
          ├─ contador-os.mjs
          ├─ historico.mjs
          ├─ sessao.mjs
          ├─ atendimento-dados.mjs
          ├─ fotos-links.mjs
          └─ fotos-upload.mjs → fotos-links.mjs
-     → instala ponte de contratos
+     → instala ponte e API legada de fotos (sem abrir banco)
      → carrega script.js (núcleo clássico compartilhado)
      → import dinâmico de modules/fluxo-guiado.mjs (apresentação opcional)
        → inicialização com leitura de estado e adaptadores explícitos
@@ -35,6 +36,8 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
+| `rascunhos.mjs` | Persistência textual por aba, espelho, geração e remoção seletiva | Factory com storage local/de sessão, JSON e sanitização; sem DOM/posse |
+| `rascunho-fotos.mjs` | Transações locais de fotos | Factory com getters IndexedDB/configuração; mesma estrutura/versão; sem upload |
 | `contador-os.mjs` | Leitura e preservação de máximos por ano; consulta de próximo número | Factory com storage, chave, JSON, ano e cálculo injetados; sem cache ou acesso no import |
 | `historico.mjs` | Repositório, snapshots/cópias, gravação e assinatura de revisão | Factory com storage, chave, JSON, validador e executor de lock injetados; sem acesso no import |
 | `sessao.mjs` | Factory da sessão efêmera (modo, acesso, destino pendente e envio) | Nenhum efeito no import; nova instância por instalação da ponte/documento |
@@ -64,7 +67,7 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 ## Continuação da etapa 3 (pendente)
 
 1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
-2. Continuar extraindo persistência/rascunhos. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
+2. Continuar extraindo coordenação/estado. **Concluído em 3E:** repositório textual e factory ES IndexedDB; posse, clonagem, limpeza global e validação/restauração ainda no núcleo. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
@@ -107,3 +110,16 @@ Limite desta entrega: **não** extrai rascunhos, IndexedDB, sequências numéric
 `proximo(historico)` obtém o ano em cada chamada e consulta o máximo persistido sem escrever/reservar. Não é uma API de alocação concorrente: `salvarOS()` continua coordenando geração e gravação dentro de `comTravaHistorico()`. Web Locks e guardas do núcleo não foram alterados; o fallback continua sem garantia de transação entre abas.
 
 As chaves e formatos por produção/laboratório são preservados. As funções clássicas restantes são delegações, não uma segunda implementação. O cálculo numérico continua no utilitário legado injetado para preservar seus consumidores. Os testes cobrem virada do ano/limites, erros, reserva sem reutilização após falha/exclusão/reload e criação simultânea nos dois ambientes. Rascunhos e IndexedDB continuam pendentes da migração ES.
+
+
+## Rascunhos textuais e fotos — etapa 3E
+
+`criarRepositorioRascunhos()` recebe storage local/de sessão, chave, JSON e sanitização. Calcula as mesmas chaves sem acessar armazenamento. A cópia da aba é escrita antes da identidade de sessão e do espelho: falha da cópia bloqueia sucesso; falha apenas dos auxiliares mantém a cópia durável recuperável pela lista.
+
+Geração é conferida antes de salvar; mudança provoca erro tipado que o núcleo transforma no mesmo aviso/bloqueio. Fallback só usa espelho se a cópia estiver ausente, não inválida. Remoção de uma aba preserva espelhos de outra aba e conteúdo inválido. Listagem fica no prefixo do ambiente; rótulos são fornecidos pelo núcleo.
+
+`criarRepositorioFotos()` recebe getters IndexedDB/banco. A entrada instala o retorno em `F5TECFotosRascunho` antes do núcleo, mantendo consumidores/adaptadores. Script clássico removido. Importar/construir não consulta getters nem abre banco.
+
+Nomes permitidos, versão 1, store `fotos` e chave composta `[chave,id]` permanecem iguais. A guarda de geração/identidade é executada **dentro** da transação após abertura assíncrona. Sem migração, upload ou fallback para banco de produção quando falta configuração. Falha de abertura permite nova tentativa; `versionchange` fecha a conexão.
+
+**Limite:** posse por Web Locks, coleta/validação/restauração, evidências legadas, clonagem ao duplicar aba e limpeza global coordenada continuam no núcleo. Foi separado o mecanismo de armazenamento, não toda a orquestração. O helper jsdom usa a ponte real sem abrir IndexedDB automaticamente; testes diretos e Chromium usam a factory de fotos real.
