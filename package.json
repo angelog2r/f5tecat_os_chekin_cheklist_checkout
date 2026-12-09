@@ -1,6 +1,6 @@
 {
   "name": "f5tec-os",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Sistema de gestão de ordens de serviço da F5Tec",
   "engines": {
@@ -10,7 +10,7 @@
     "test": "node --test tests/*.test.cjs",
     "start": "node scripts/serve.cjs",
     "vendor": "node scripts/vendor.cjs",
-    "check": "npm run check:project && node --check rascunho-fotos.js && node --check boot.js && node --check script.js && node --check utils.js && node --check config.js && npm test",
+    "check": "npm run check:project && node --check rascunho-fotos.js && node --check boot.js && node --check app-entry.mjs && node --check modules/compatibilidade.mjs && node --check modules/atendimento-dados.mjs && node --check modules/fotos-links.mjs && node --check modules/fotos-upload.mjs && node --check script.js && node --check utils.js && node --check config.js && npm test",
     "build": "node scripts/build.cjs",
     "test:browser": "playwright test",
     "preview:dark-tech": "node scripts/preview-dark-tech.cjs",

@@ -7,7 +7,7 @@ function replaceOnce(source, from, to) {
 function renderLaboratorio(file, source) {
   if (!['dark-tech/index.html', 'dark-tech/politica-privacidade.html'].includes(file)) throw new Error('Página experimental desconhecida.');
   // Não usa <base>: links de atendimento/privacidade continuam relativos ao laboratório.
-  let html = source.replace(/\b(src|href)="\.\/([^"?#]+\.(?:js|css|png)(?:\?[^"#]*)?)"/g, '$1="../$2"');
+  let html = source.replace(/\b(src|href)="\.\/([^"?#]+\.(?:mjs|js|css|png)(?:\?[^"#]*)?)"/g, '$1="../$2"');
   html = replaceOnce(html, '<meta name="color-scheme" content="dark">', '<meta name="color-scheme" content="dark">\n  <meta name="robots" content="noindex, nofollow">');
   if (file === 'dark-tech/index.html') {
     html = replaceOnce(html, '<title>F5Tec | Sistema de Gestão de OS</title>', '<title>F5Tec | Dark Tech — Versão experimental</title>');

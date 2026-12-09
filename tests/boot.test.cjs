@@ -184,3 +184,13 @@ test('Sobre preserva o texto completo solicitado na produção e no laboratório
   dom.window.close();
  }
 });
+
+
+test('falha de recurso ES durante a abertura mostra erro sem inventar conclusão',t=>{
+ const {w,doc}=boot(t,{initialize:false});
+ const module=doc.createElement('script');module.type='module';module.src='./app-entry.mjs?v=1';doc.head.appendChild(module);
+ module.dispatchEvent(new w.Event('error'));
+ assert.equal(doc.getElementById('bootScreen').dataset.state,'error');
+ assert.equal(doc.getElementById('bootProgress').value,0);
+ assert.equal(doc.getElementById('bootRetry').hidden,false);
+});

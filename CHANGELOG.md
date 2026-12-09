@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.7.0]
+
+### Refatoração incremental — etapa 3A
+- Entrada ES nativa (`app-entry.mjs`) carrega os módulos antes do núcleo e, depois, o guia opcional.
+- Definições fixas de triagem, hardware, fotos e calendários extraídas para `atendimento-dados.mjs`.
+- Validação/formatação de links e transporte de fotos extraídos para módulos ES sem DOM; rede, multipart, temporizadores e cancelamento recebidos por dependências explícitas.
+- Ponte transitória preserva consumidores, estados e testes do núcleo clássico, sem duplicar a implementação dos módulos.
+- OnlyFiles e alternativas anteriores, prazos, cache, filas, mensagens, dados e isolamento mantidos. Servidor/allowlist/build suportam `.mjs`; falha no carregamento ES mantém recuperação de erro no boot.
+- A migração integral de estado, persistência, eventos e PDFs ainda está pendente; esta é a primeira entrega da etapa 3, não a conversão completa do monólito.
+
 ## [1.6.0]
 
 ### Manutenção — etapa 2

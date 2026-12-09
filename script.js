@@ -1,12 +1,12 @@
 /* #region [BLOCO 01: GUARD DE CARREGAMENTO, ESTADO GLOBAL E CONSTANTES] - INÍCIO */
 "use strict";
-if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
+if (!window.F5TEC_CONFIG || !window.F5TECUtils || !window.F5TECModulos) {
   const errEl = document.createElement("p");
   errEl.setAttribute("role", "alert");
   errEl.style.cssText = "padding:24px;color:#fca5a5;font-family:sans-serif;";
-  errEl.textContent = "Erro de carregamento: config.js ou utils.js não foram encontrados. Recarregue a página.";
+  errEl.textContent = "Erro de carregamento: Configuração, utilitários ou módulos não foram carregados. Recarregue a página.";
   document.body.replaceChildren(errEl);
-  throw new Error("Config/utils não carregados");
+  throw new Error("Dependências da aplicação não carregadas");
 }
 
 window.F5TECBoot?.checkpoint(1);
@@ -82,25 +82,10 @@ const fotosRascunhoEditadas = new Set();
 let salvandoRascunhoId = null, ocultarAvisoRascunhoId = null, carregandoRascunho = false, debounceBuscaId = null;
 
 const TAXAS_PARCELAMENTO = CFG.taxasParcelamento;
-const itensTriagem = [
-  { id:"caiu", label:"Caiu?", opcoes:["Sim","Não","Não sei"] },
-  { id:"molhou", label:"Molhou?", opcoes:["Sim","Não","Não sei"] },
-  { id:"liga", label:"Liga?", opcoes:["Sim","Não","Reiniciando"] },
-  { id:"travado", label:"Travado?", opcoes:["Sim","Não"] },
-  { id:"carrega", label:"Carrega?", opcoes:["Sim","Não"] },
-  { id:"assistencia", label:"Já foi à assistência?", opcoes:["Sim","Não"] },
-  { id:"comodato", label:"Precisa de Aparelho Reserva?", opcoes:["Sim (Sujeito a disponibilidade)","Não"] }
-];
-const itensHardware = ["Aro","Tampa","Lentes da câmera","Tela","Bateria","Carregamento","Auricular","Campainha Viva-voz","Microfone 1","Microfone 2","Conector Fone","Conector USB","Câmera frontal","Câmera traseira","Flash","Wi-Fi, Bluetooth e GPS","Rede móvel","Chip e cartão de memória","Botão +","Botão -","Botão Power","Botão Biometria","Botão Assistente","Vibracall","Aproximação"];
-const fotosEntradaIds = ["fotoEntrada1","fotoEntrada2","fotoEntrada3","fotoEntrada4","fotoEntrada5","fotoEntrada6"];
-const fotosSaidaCapturaIds = ["fotoSaida1","fotoSaida2","fotoSaida7","fotoSaida3","fotoSaida4","fotoSaida5","fotoSaida6"];
-const fotosComodatoEntradaIds = ["comodatoFotoFrente","comodatoFotoVerso","comodatoFotoIMEI"];
-const fotosComodatoSaidaIds = ["comodatoDevFrente","comodatoDevVerso","comodatoDevIMEI"];
-const CALENDARIOS = {
-  retirada:    { titulo:"Selecionar data e horário de coleta do aparelho",   input:"dataHoraRetirada",       botao:"abrirCalendarioRetirada",       valor:"valorDataHoraRetirada",       confirmacao:"confirmacaoDataHoraRetirada" },
-  coleta:      { titulo:"Selecionar nova data e horário de coleta",          input:"dataHoraColetaTecnico",  botao:"abrirCalendarioColetaTecnico",  valor:"valorDataHoraColetaTecnico",  confirmacao:"confirmacaoDataHoraColetaTecnico" },
-  agendamento: { titulo:"Selecionar data e horário de entrega/retirada",     input:"dataHoraAgendamento",    botao:"abrirCalendarioAgendamento",    valor:"valorDataHoraAgendamento",    confirmacao:"confirmacaoDataHoraAgendamento" }
-};
+const {
+  itensTriagem, itensHardware, fotosEntradaIds, fotosSaidaCapturaIds,
+  fotosComodatoEntradaIds, fotosComodatoSaidaIds, CALENDARIOS
+} = window.F5TECModulos.dados;
 let calendarioAtual = "retirada";
 let mesExibidoCalendario = new Date(), dataRascunhoCalendario = "";
 const cfgCalendario = chave => CALENDARIOS[chave] || CALENDARIOS.retirada;
@@ -2017,100 +2002,15 @@ function configurarPreviewsFotos() {
 // Não há upload para o GitHub e não há promessa de privacidade/expiração dos links.
 const cacheLinksFotos = new Map(), linksFotosEmAndamento = new Map();
 let filaUploadsFotos = Promise.resolve();
-function validarLinkFotoPublica(valor, provedor) {
-  try {
-    const url = new URL(String(valor).trim());
-    if (url.username || url.password || url.port || url.hash) return null;
-    if (provedor === "onlyfiles") {
-      if (url.hostname !== "onlyfiles.com" || url.protocol !== "https:" || url.search) return null;
-      const caminho = /^\/([a-zA-Z0-9_-]{8,64})(?:\/([^/]+))?$/.exec(url.pathname);
-      if (!caminho) return null;
-      const nome = caminho[2] ? decodeURIComponent(caminho[2]) : "";
-      if (nome && !/^[\p{L}\p{N}_. ()-]+$/u.test(nome)) return null;
-      return `https://onlyfiles.com/${caminho[1]}${nome ? `/${encodeURIComponent(nome)}` : ""}`;
-    }
-    if (provedor === "tmpfiles") {
-      if (!["tmpfiles.org", "www.tmpfiles.org"].includes(url.hostname) || !["http:", "https:"].includes(url.protocol)) return null;
-      // Aceita www, nomes escapados e o parâmetro de download conhecido.
-      // Mantém a validação de host/caminho; nunca aceita URLs arbitrárias.
-      if (url.search && url.search !== "?download=1" && url.search !== "?download") return null;
-      const caminho = /^\/(?:dl\/)?([a-zA-Z0-9_-]+)\/([^/]+)$/.exec(url.pathname);
-      if (!caminho) return null;
-      const nome = decodeURIComponent(caminho[2]);
-      if (!/^[\p{L}\p{N}_. ()-]+$/u.test(nome) || nome === "." || nome === "..") return null;
-      // IDs novos alfanuméricos apontam para a página que exibe a foto.
-      // O download direto atual exige token do servidor; não invente /dl/id.
-      const prefixo = /^\d+$/.test(caminho[1]) ? "dl/" : "";
-      return `https://tmpfiles.org/${prefixo}${caminho[1]}/${encodeURIComponent(nome)}`;
-    }
-    if (url.search || url.protocol !== "https:") return null;
-    if (provedor === "litterbox" && url.hostname === "litter.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
-    if (provedor === "0x0" && url.hostname === "0x0.st" && /^\/[a-zA-Z0-9_-]+(?:\.(jpg|jpeg|png|webp))?$/.test(url.pathname)) return url.href;
-    if (provedor === "catbox" && url.hostname === "files.catbox.moe" && /^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(url.pathname)) return url.href;
-  } catch {}
-  return null;
+// Ponte transitória: mantém os consumidores antigos, sem duplicar os contratos ES.
+function validarLinkFotoPublica(...args) {
+  return window.F5TECModulos.fotos.validarLinkFotoPublica(...args);
 }
 async function uploadFotoPublica(arquivo) {
-  // OnlyFiles solicita retenção "Forever" (best-effort); os demais provedores são alternativas.
-  // POST multipart simples, sem headers customizados, para evitar preflight desnecessário.
-  // 0x0.st desativou uploads; links legados ainda são reconhecidos, mas não há novos envios.
-  const provedores = [
-    { id: "onlyfiles", nome: "OnlyFiles", endpoint: "https://api.onlyfiles.com/v1/upload", campo: "file", origem: "https://api.onlyfiles.com", timeout: 45000 },
-    { id: "tmpfiles", nome: "Tmpfiles", endpoint: "https://tmpfiles.org/api/v1/upload", campo: "file", origem: "https://tmpfiles.org", timeout: 45000 },
-    { id: "litterbox", nome: "Litterbox", endpoint: "https://litterbox.catbox.moe/resources/internals/api.php", campo: "fileToUpload", origem: "https://litterbox.catbox.moe", timeout: 45000 },
-    { id: "catbox", nome: "Catbox", endpoint: "https://catbox.moe/user/api.php", campo: "fileToUpload", origem: "https://catbox.moe" }
-  ];
-  const falhas = [];
-  for (const provedor of provedores) {
-    for (let tentativa = 0; tentativa < (provedor.id === "litterbox" ? 2 : 1); tentativa++) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), provedor.timeout || 15000);
-      try {
-        const dados = new FormData();
-        if (["litterbox", "catbox"].includes(provedor.id)) dados.append("reqtype", "fileupload");
-        if (provedor.id === "litterbox") dados.append("time", "72h");
-        if (provedor.id === "onlyfiles") dados.append("expire", "0");
-        dados.append(provedor.campo, arquivo, "foto.jpg");
-        // Restaura redirecionamentos normais do fetch antigo. A CSP limita os
-        // destinos de rede; a resposta final ainda precisa ser do mesmo provedor.
-        const resposta = await fetch(provedor.endpoint, {
-          method: "POST", body: dados, signal: controller.signal,
-          mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", redirect: "follow"
-        });
-        if (!resposta.ok) {
-          if (provedor.id === "litterbox" && resposta.status >= 500 && tentativa === 0) {
-            await new Promise(resolve => setTimeout(resolve, 600));
-            continue; // Falha transitória: uma repetição, com novo FormData/AbortController.
-          }
-          falhas.push(`${provedor.nome}: HTTP ${resposta.status}`); break;
-        }
-        if (resposta.url && new URL(resposta.url).origin !== provedor.origem) { falhas.push(`${provedor.nome}: redirecionamento inesperado`); break; }
-        let valor;
-        if (provedor.id === "onlyfiles") {
-          const dadosResposta = await resposta.json();
-          if (dadosResposta?.status !== true) {
-            const detalhe = String(dadosResposta?.error?.message || "resposta sem confirmação de sucesso").replace(/[\r\n<>]/g, " ").slice(0, 160);
-            falhas.push(`${provedor.nome}: ${detalhe}`); break;
-          }
-          valor = dadosResposta?.data?.file?.url?.full;
-        } else if (provedor.id === "tmpfiles") {
-          const dadosResposta = await resposta.json();
-          valor = dadosResposta?.data?.url;
-          if (!valor && (dadosResposta?.message || dadosResposta?.error)) {
-            const detalhe = String(dadosResposta.message || dadosResposta.error).replace(/[\r\n<>]/g, " ").slice(0, 160);
-            falhas.push(`${provedor.nome}: ${detalhe}`); break;
-          }
-        } else valor = await resposta.text();
-        const url = validarLinkFotoPublica(valor, provedor.id);
-        if (url) return url;
-        falhas.push(`${provedor.nome}: resposta sem link válido`);
-      } catch {
-        falhas.push(`${provedor.nome}: ${controller.signal.aborted ? "tempo limite" : "rede/CORS ou resposta inválida"}`);
-      } finally { clearTimeout(timeout); }
-      break;
-    }
-  }
-  throw new Error(`Não foi possível gerar o link da foto. ${falhas.join("; ")}. Nenhum laudo foi marcado como enviado. Alguns arquivos podem já ter sido hospedados. Confira sua conexão e tente enviar novamente. As fotos continuam selecionadas para uma nova tentativa.`);
+  return window.F5TECModulos.fotos.uploadFotoPublica(arquivo, {
+    fetch: (...args) => fetch(...args), FormData, AbortController,
+    setTimeout: (...args) => setTimeout(...args), clearTimeout: (...args) => clearTimeout(...args)
+  });
 }
 async function obterLinkFotoPublica(arquivo) {
   // Reutiliza o mesmo pipeline de normalização do salvamento, sem EXIF do original.
@@ -2132,16 +2032,8 @@ async function obterLinkFotoPublica(arquivo) {
   linksFotosEmAndamento.set(base64, pendente);
   return pendente;
 }
-function montarMensagemComLinksFotos(textoBase, urls, categorias = null) {
-  let ultimaCategoria = null, fotoCategoria = 0;
-  const linhas = [];
-  urls.forEach((valor, i) => {
-    const destino = new URL(String(valor).trim());
-    if (destino.protocol !== 'https:') throw new Error('Link de foto inválido. Nenhuma mensagem incompleta foi preparada.');
-    if (categorias && categorias[i] !== ultimaCategoria) { ultimaCategoria = categorias[i]; fotoCategoria = 0; linhas.push(`\n*${ultimaCategoria}*`); }
-    linhas.push(`Foto ${categorias ? ++fotoCategoria : i + 1}:\n${destino.href}\n`);
-  });
-  return `${textoBase}\n\n*FOTOS DO ATENDIMENTO*\n${linhas.join('\n')}`;
+function montarMensagemComLinksFotos(...args) {
+  return window.F5TECModulos.fotos.montarMensagemComLinksFotos(...args);
 }
 async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsApp = null, categorias = null) {
   const fecharJanela = () => { if (janelaWhatsApp && !janelaWhatsApp.closed) janelaWhatsApp.close(); };
