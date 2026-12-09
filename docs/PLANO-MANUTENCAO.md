@@ -13,7 +13,7 @@ Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilid
 - Páginas do laboratório derivadas do HTML principal por `scripts/laboratorio.cjs`, com marcadores verificados: falha explícita se o contrato mudar. Nenhum `<base>` que altere links de atendimento.
 - Scripts, CSS, logo, bibliotecas e configuração compartilhados por URLs relativas. Só documentação permanece em `dark-tech/`; build gera as duas páginas estáticas na pasta `dist/dark-tech/`.
 - `scripts/public-content.cjs` é a única resolução de conteúdo público para servidor/build. A allowlist continua restrita, sem publicar ferramentas, testes ou documentação.
-- Ambiente determinado explicitamente no script de configuração do HTML gerado; não concede permissão técnica. Namespaces legados de histórico/rascunho/contadores/IndexedDB preservados; falta de configuração bloqueia a abertura do banco, sem fallback para produção.
+- Ambiente determinado explicitamente no HTML gerado (desde 1.14.0, atributo `data-ambiente` no elemento `html`); não concede permissão técnica. Namespaces legados de histórico/rascunho/contadores/IndexedDB preservados; falta de configuração bloqueia a abertura do banco, sem fallback para produção.
 - Testes Node cobrem geração e build sem cópias; Chromium cobre dois ambientes com histórico, contador, rascunho e IndexedDB legados, limpeza cruzada, carregamento de PDF/QRCode e acessibilidade. Nenhuma migração/apagamento de dados.
 - A recuperação de versões anteriores deve ser feita por commit completo e build; não restaurar apenas um script compartilhado sem revisar a configuração de armazenamento.
 
@@ -41,11 +41,21 @@ Ver contratos, decisões e limites em `ARQUITETURA-MODULOS.md`. Não houve redes
 
 Ver escopo, comandos e manutenção em `QUALIDADE-ESTILOS.md`.
 
-## Continuidade separada
+## Infraestrutura complementar — concluída; documentação revisada
 
-As actions de CI/deploy foram atualizadas para runtime interno Node 24, com SHA fixado e Node do projeto 22.22.3 preservado; confirmação de execução deve constar no PR de infraestrutura. Ver `PUBLICACAO.md`.
+As actions de CI/deploy foram atualizadas para runtime interno Node 24, com SHA fixado e Node do projeto 22.22.3 preservado (PR #57). CI do PR/push/main e build/upload/deploy confirmados; jobs finais sem annotations de runtime antigo. Ver `PUBLICACAO.md`.
 
-A configuração externa do GitHub Pages continua em modo legado/main/raiz. A tentativa de alterar para workflow foi negada pela integração (403); uma nova tentativa autorizada também retornou 403, e a seleção manual de GitHub Actions pelo responsável continua necessária. Isso não altera o escopo da etapa 4 nem prova, por si só, qual deploy está publicado. Não houve tentativa de contornar a permissão.
+A configuração externa do Pages foi regularizada pelo responsável e verificada pela API como **`build_type: workflow`**, `status: built`. O objeto `source` legado pode continuar na resposta sem estar ativo. As tentativas 403 anteriores permanecem históricas; não há mais ajuste manual de origem pendente. Deploy anterior à mudança: workflow 48373172968/deployment 8419680796, `success`, commit a04496d1f206866f5ae9b4f074c31fd1d48c0e09. A revisão deve verificar uma publicação posterior à mudança e registrar o resultado no PR correspondente.
+
+Não existe etapa 5 definida neste plano. As etapas 1–4 e a configuração complementar estão concluídas; isso não elimina manutenção contínua nem os limites de validação abaixo.
+
+## Limites da revisão e da publicação
+
+- CI/Chromium/jsdom não substituem todos os dispositivos reais, Firefox/Safari ou avaliação integral de acessibilidade.
+- Uploads interceptados não comprovam disponibilidade/CORS/retenção reais dos provedores. OnlyFiles primeiro foi mantido por solicitação explícita, sem prometer permanência ou exclusão.
+- O bloqueio técnico é visual, não autenticação de servidor; a aplicação continua estática e com dados locais não criptografados.
+- API do Pages, status de deployment e artefato permitem rastrear a entrega. A leitura HTTP direta do domínio público e comparação do CDN dependem de acesso de rede a esse host; não afirmar que foram feitas se o ambiente não permite.
+- Falhas intermitentes anteriores de Chromium no deploy permanecem no histórico; reexecuções aprovadas não demonstram a causa. Investigar os logs completos quando houver acesso, sem silenciar testes.
 
 ## Critérios de aceite por entrega
 
