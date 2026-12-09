@@ -28,7 +28,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | --- | --- |
 | `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo exclusivo da apresentação |
 | `boot.js`, `boot.css` | Boot de 5s, apresentação de 10s e recuperação de erro |
-| `app-entry.mjs`, `modules/` | Entrada ES, sessão efêmera, guia, dados fixos, links/upload e ponte transitória |
+| `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, repositório do histórico, dados fixos, fotos e ponte transitória |
 | `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
 | `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
@@ -279,3 +279,10 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - `modules/sessao.mjs` cria uma sessão por documento: modo, acesso técnico, destino pendente e trava de envio. Leituras fornecem snapshots imutáveis; escritas passam por ações explícitas. Importar o módulo não cria uma sessão compartilhada.
 - Senha e transições continuam validadas pelo núcleo. A sessão não é um mecanismo de autenticação seguro de servidor, não lê links nem persiste permissões. Rascunhos mantêm seus contratos antigos.
 - Persistência, estado restante do atendimento, mensagens/PDFs e eventos do núcleo ainda não foram migrados. Consulte [arquitetura](docs/ARQUITETURA-MODULOS.md).
+
+
+### Repositório do histórico ES — 1.9.0 (etapa 3C)
+
+- Histórico extraído para `modules/historico.mjs`: instância por documento, storage/chave/JSON/validação/lock explícitos, snapshot congelado e leitura com cópia profunda.
+- Formato/chaves antigos, reserva de números antes da gravação, recuperação explícita e tratamento de quota/permissão preservados. Sem migração ou limpeza automática.
+- Guardas de conflito, aviso visual, contador, rascunhos/IndexedDB e estado restante do atendimento ainda ficam no núcleo. Esta entrega não conclui toda a persistência nem a migração ES.

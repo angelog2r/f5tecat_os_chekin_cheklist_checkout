@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.9.0]
+
+### Refatoração incremental — etapa 3C
+- Repositório ES do histórico com armazenamento, chave, validação, JSON e coordenação de locks injetados explicitamente; sem efeitos de DOM, rede ou storage no import.
+- Cache por instância, comparação do conteúdo bruto, snapshots congelados e cópias profundas mutáveis preservados; nenhuma migração das chaves ou dos registros existentes.
+- Validação, reserva prévia dos números e gravação mantêm a ordem anterior. Falhas de quota/permissão/contador não atualizam cache nem confirmam sucesso; recuperação continua explícita.
+- Assinatura de revisão extraída sem alterar o algoritmo. Núcleo mantém conflitos da sessão, aviso único de falha, revisão otimista, contador e regras de domínio; Web Locks/fallback continuam com a mesma chave e sem prometer transação no fallback.
+- Testes diretos cobrem isolamento, invalidação externa, cópias/snapshots, falhas, recuperação e locks. Entrada, cache, boot e publicação incluem o novo módulo.
+- Extração parcial da persistência: rascunhos, IndexedDB, contador e estado restante do atendimento permanecem no núcleo para próximas entregas.
+
 ## [1.8.0]
 
 ### Refatoração incremental — etapa 3B
