@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('./helpers/public.cjs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const copy = require('../scripts/project-config.cjs').readLabConfig();
 
 test('promoção mantém namespaces, banco e destino dos links reais na principal', () => {
@@ -19,7 +19,7 @@ test('promoção mantém namespaces, banco e destino dos links reais na principa
 
 test('tema e guia homologados são os mesmos na principal e no laboratório', () => {
   const lab=fs.readFileSync('dark-tech/index.html','utf8');
-  for(const file of ['app-entry.mjs','dark-tech.css','config.js']) assert.ok(lab.includes('../'+file+'?'),file);
+  for(const file of ['app-entry.mjs','dark-tech.css']) assert.ok(lab.includes('../'+file+'?'),file);
   const files=require('../scripts/public-files.cjs');
   assert.equal(new Set(files).size,files.length);
   for(const file of files)assert.ok(require('../scripts/public-content.cjs').readPublicFile(file).length>0,file);

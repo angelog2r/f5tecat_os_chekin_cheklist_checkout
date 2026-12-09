@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('./helpers/public.cjs');
 const {app}=require('./helpers/app.cjs');
 
-test('grafia F5Tec nos textos publicados e PDFs, preservando APIs, links e namespaces',()=>{
+test('grafia F5Tec nos textos publicados e PDFs, preservando links e namespaces, sem pontes globais',()=>{
  for(const prefix of ['', 'dark-tech/']){
   for(const file of ['index.html','politica-privacidade.html']){
    const source=fs.readFileSync(prefix+file,'utf8');
@@ -14,12 +14,12 @@ test('grafia F5Tec nos textos publicados e PDFs, preservando APIs, links e names
   assert.match(html,/Sobre a F5Tec/);
   assert.match(html,/https:\/\/www\.youtube\.com\/@F5Tecat/);
   assert.match(html,/mailto:f5tecat@gmail\.com/);
-  const script=fs.readFileSync('script.js','utf8');
-  assert.match(script,/window\.F5TEC_CONFIG/);assert.match(script,/window\.F5TECFluxo/);
+  const script=require('./helpers/fontes-aplicacao.cjs')();
+  assert.doesNotMatch(script, /window\.F5TEC(?:Modulos|Fluxo|_CONFIG|Utils)/);
   assert.match(script,/F5Tec_OS_\$\{os.numero\}/);
  }
- assert.equal(require('../config.js').storageKey,'f5tec_os_history_v1');
- assert.equal(require('../config.js').rascunhoKey,'f5tec_os_rascunho_v1');
+ assert.equal(require('../config.mjs').default.storageKey,'f5tec_os_history_v1');
+ assert.equal(require('../config.mjs').default.rascunhoKey,'f5tec_os_rascunho_v1');
 });
 
 test('mensagens novas usam F5Tec sem alterar os dados do histórico',t=>{

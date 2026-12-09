@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { criarContadorOS } = require('../modules/contador-os.mjs');
-const { proximoNumeroOS } = require('../utils.js');
+const { proximoNumeroOS } = require('../utils.mjs');
 
 function preparar({ chave = 'historico:sequencias', store = new Map(), ano = 2026 } = {}) {
   const chamadas = [];

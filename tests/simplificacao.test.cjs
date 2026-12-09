@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const { app } = require('./helpers/app.cjs');
 const b64 = n => `data:image/jpeg;base64,${Buffer.from(`foto-${n}`).toString('base64')}`;
 function abrir(t, options) {
@@ -224,9 +224,9 @@ test('trava única impede cliques concorrentes no envio principal, reenvio e lau
 });
 
 test('código não mantém rotinas redundantes de aprovação, comprovante, compressor ou download manual', () => {
-  const js = fs.readFileSync('script.js', 'utf8');
+  const js = require('./helpers/fontes-aplicacao.cjs')();
   for (const nome of ['aprovarFinanceiro', 'enviarComprovanteReprovadoWhatsApp', 'comprimirImagem', 'mostrarFotosParaDownload']) assert.doesNotMatch(js, new RegExp(`function ${nome}\\(`));
-  const nomes = [...js.matchAll(/^(?:async )?function (\w+)\(/gm)].map(m => m[1]);
+  const nomes = [...js.matchAll(/^(?:export )?(?:async )?function (\w+)\(/gm)].map(m => m[1]);
   assert.equal(new Set(nomes).size, nomes.length);
 });
 

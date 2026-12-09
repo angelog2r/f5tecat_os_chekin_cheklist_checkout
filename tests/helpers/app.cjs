@@ -28,8 +28,11 @@ function app({ page = 'index.html', url = 'https://app.example/', storage = {}, 
   const run = file => require('node:vm').runInContext(fs.readFileSync(path.join(root, file), 'utf8'), dom.getInternalVMContext(), { filename: file });
   if (boot && page === 'index.html') run('boot.js');
   for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
-  if (initialize && page === 'index.html') require('../../modules/compatibilidade.mjs').instalarCompatibilidade(w);
-  if (initialize && page === 'index.html') for (const file of ['vendor/lz-string.min.js', 'config.js', 'utils.js', 'script.js']) run(file);
+  if (initialize && page === 'index.html') {
+    run('vendor/lz-string.min.js');
+    if (url.includes('/dark-tech/')) w.document.documentElement.dataset.ambiente = 'laboratorio';
+    require('node:vm').runInContext(require('./instrumentacao.cjs').bundle(), dom.getInternalVMContext(), { filename: 'aplicacao-testes.js' });
+  }
   return { dom, w, doc: w.document, errors };
 }
 module.exports = { app };

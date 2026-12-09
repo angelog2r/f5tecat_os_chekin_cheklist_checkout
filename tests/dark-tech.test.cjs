@@ -4,7 +4,7 @@ const fs = require('./helpers/public.cjs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const orig = require('../config.js');
+const orig = require('../config.mjs').default;
 const dark = require('../scripts/project-config.cjs').readLabConfig();
 const files = require('../scripts/public-files.cjs');
 

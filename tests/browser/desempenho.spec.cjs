@@ -39,7 +39,7 @@ test('boot não requisita jsPDF/QRCode; lazy-load único no subdiretório gera Q
   expect(await page.evaluate(()=>Boolean(window.jspdf))).toBe(false);
   const resultado=await page.evaluate(async()=>{
     const carregadas=await Promise.all([carregarJSPDF(),carregarJSPDF(),carregarJSPDF()]);
-    const qr=await gerarQRCodeDataURL(F5TEC_CONFIG.linkAvaliacaoGoogle);
+    const qr=await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle);
     const Original=window.jspdf.jsPDF,documentos=[];
     window.jspdf.jsPDF=function(op){const doc=new Original(op);doc.save=nome=>documentos.push({nome,valido:doc.output().startsWith('%PDF')});return doc};
     try{const os={numero:'2026-0001',fotos:{checkin:[],checkout:[]}};await gerarPDFA4(os.numero,os);await gerarPDFTermico(os.numero,58,os)}finally{window.jspdf.jsPDF=Original}

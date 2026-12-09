@@ -48,7 +48,7 @@ test('R03: aba aberta com sessionStorage herdado separa identidade e fotos antes
  expect(await salvar(b,'Cópia separada')).toBe(true);
  const popupC=context.waitForEvent('page');await b.evaluate(()=>window.open(location.href,'_blank'));const c=await popupC;await c.waitForFunction(()=>document.getElementById('fotoEntrada1').files.length===1);expect(await id(c)).not.toBe(await id(b));await c.close();
  expect(await page.evaluate(chave=>JSON.parse(localStorage.getItem(chave)).fields.cliente,chaveOrigem)).toBe('Origem');
- await b.evaluate(()=>reiniciarFormulario());expect(await page.evaluate(async chave=>(await F5TECFotosRascunho.ler(chave)).length,fotosOrigem)).toBe(1);
+ await b.evaluate(()=>reiniciarFormulario());expect(await page.evaluate(async chave=>(await fotosRascunho.ler(chave)).length,fotosOrigem)).toBe(1);
  await b.close();
 });
 
@@ -76,7 +76,7 @@ test('R06: imagem com cabeçalho excessivo não chega à prévia, IndexedDB ou u
  const bytes=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes);bytes.writeUInt32BE(13,8);bytes.write('IHDR',12);bytes.writeUInt32BE(8000,16);bytes.writeUInt32BE(8000,20);
  await page.locator('#fotoEntrada1').setInputFiles({name:'resolucao-invalida.png',mimeType:'image/png',buffer:bytes});
  await expect(page.locator('#avisoFotosRascunho')).toContainText('32 megapixels');await expect(page.locator('.foto-preview img')).toHaveCount(0);
- expect(await page.evaluate(async()=>(await F5TECFotosRascunho.ler(chaveFotosRascunho)).length)).toBe(0);
+ expect(await page.evaluate(async()=>(await fotosRascunho.ler(chaveFotosRascunho)).length)).toBe(0);
 });
 
 test('R04: criação simultânea reserva números distintos e exclusão não libera o maior',async({page,context})=>{

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 const {app} = require('./helpers/app.cjs');
 function abrir(t, opts) { const a = app(opts); t.after(() => a.dom.window.close()); a.w.getHistorico = a.w.eval('getHistorico'); a.w.setHistorico = a.w.eval('setHistorico'); return a; }
 function mudar(a, id, valor) { const el = a.doc.getElementById(id); el.value = valor; el.dispatchEvent(new a.w.Event('change', {bubbles:true})); }

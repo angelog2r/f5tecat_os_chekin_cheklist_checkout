@@ -4,6 +4,12 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
+## Estado atual — 1.14.0
+
+**Etapa 3 concluída:** aplicação em módulos ES nativos, por responsabilidade, sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md). A etapa 4 (lint, formatação e estilos) é separada.
+
+O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
+
 ## Executar e validar
 
 Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois workflows leem a mesma `.nvmrc`. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
@@ -28,9 +34,9 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | --- | --- |
 | `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo exclusivo da apresentação |
 | `boot.js`, `boot.css` | Boot de 5s, apresentação de 10s e recuperação de erro |
-| `app-entry.mjs`, `modules/` | Entrada ES, sessão, guia, histórico, contador de OS, dados fixos, fotos e ponte transitória |
-| `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
-| `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
+| `app-entry.mjs`, `modules/aplicacao.mjs` | Entrada e composição ES, sem núcleo clássico/ponte global |
+| `modules/aplicacao/` | Domínios e interface: estado, orçamento, fotos, rascunho/restauração, histórico, mensagens/envio, PDFs/editor, backup e eventos |
+| `utils.mjs`, `config.mjs` | Validação/cálculos puros e factory explícita da configuração pública |
 | `modules/rascunhos.mjs`, `modules/rascunho-fotos.mjs`, `modules/rascunho-formulario.mjs` | Armazenamento textual, fotos locais e contratos dos campos do rascunho |
 | `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
 | `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados à interface |
@@ -76,7 +82,7 @@ O histórico usa um filtro de status único, busca com debounce e **Carregar mai
 
 ## Dados, fotos e limites de segurança
 
-- Histórico/rascunho preservam as chaves definidas em `config.js`. Cada aba também mantém sua cópia durável em uma chave derivada `:aba:`, com referência em sessionStorage; a chave legada é um espelho de compatibilidade, não a única cópia. Fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
+- Histórico/rascunho preservam as chaves definidas em `config.mjs`. Cada aba também mantém sua cópia durável em uma chave derivada `:aba:`, com referência em sessionStorage; a chave legada é um espelho de compatibilidade, não a única cópia. Fotos temporárias usam IndexedDB. Aguarde a confirmação local de salvamento antes de sair. Limpar dados do navegador pode apagar o atendimento.
 - Selecionar/editar fotos não faz upload. O envio explícito do laudo/WhatsApp gera links públicos, sem confirmação adicional, por decisão operacional do responsável. OnlyFiles é tentado primeiro (`expire=0`, retenção sem expiração solicitada, apenas best-effort); Tmpfiles, Litterbox (72h solicitadas) e Catbox são as alternativas. Esse pipeline foi restaurado em 1.5.1 a pedido do responsável. Não há garantia de exclusão, disponibilidade ou permanência; links antigos não são revogados. **Qualquer pessoa com o link pode acessar**, inclusive imagens com IMEI. Obtenha autorização e consulte a política de privacidade.
 - Fotos novas devem ser JPEG, PNG ou WebP, com até **20 MiB**, **32 megapixels** e **16.384 px por lado**. O cabeçalho (até cerca de 256 KiB) é verificado antes de criar o decodificador; cabeçalhos não suportados, arquivos truncados e WebP animado são recusados. A prévia usa o JPEG normalizado, não o original sem validação. O pipeline normaliza imagens, limita o processamento local, serializa uploads e só prepara a mensagem completa quando todas as fotos tiverem links. Links idênticos recentes podem ser reutilizados em memória. Falha/timeout/CORS permite tentar novamente; alguns arquivos podem já ter sido hospedados. Não há garantia de permanência, disponibilidade, exclusão remota ou entrega/leitura de mensagens.
 - Senhas/padrões não são persistidos nem repetidos nas mensagens ao cliente; o sanitizador descarta credenciais antigas ao ler/exportar registros válidos. Isso não apaga backups antigos no disco ou mensagens já enviadas.
@@ -133,7 +139,7 @@ git diff --check
 
 **Resultado final em 03/12/2026:** `npm run check` **329/329**; Playwright Chromium **28/28**; build aprovado; auditoria npm **0 vulnerabilidades**; vendor reproduzível sem diferenças; `git diff --check` aprovado. O Chromium deste ambiente foi executado com `LD_LIBRARY_PATH=/tmp/al2023/lib PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/tmp/chromium`; esses caminhos são específicos do sandbox, não requisito da aplicação.
 
-São também as etapas de qualidade do CI (o deploy só executa após integração na `main`). Testes usam dados sintéticos e interceptam serviços externos; não comprovam upload ou envio real. Código completo das correções está em `script.js`, `utils.js`, `rascunho-fotos.js` e `index.html`; testes novos nos dois arquivos de auditoria citados acima e no teste de IndexedDB.
+São também as etapas de qualidade do CI (o deploy só executa após integração na `main`). Testes usam dados sintéticos e interceptam serviços externos; não comprovam upload ou envio real. As referências de linhas acima são da versão auditada, anterior à migração. A implementação atual está em `modules/aplicacao/`, `utils.mjs`, `modules/rascunho-fotos.mjs` e `index.html`; testes novos nos dois arquivos de auditoria citados acima e no teste de IndexedDB.
 
 ## Auditoria de necessidade e limpeza
 
@@ -249,7 +255,7 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 
 - Etapa 1: uploads somente temporários, CSP restrita aos dois destinos, privacidade revisada, Node fixado e versões alinhadas. Consulte [CHANGELOG.md](CHANGELOG.md) e [plano das próximas etapas](docs/PLANO-MANUTENCAO.md).
 - `npm run check:project` bloqueia divergências entre versão SemVer do pacote, lockfile, configuração principal e laboratório derivado, changelog e Node dos workflows. É executado em `npm run check` (CI) e no build.
-- Para uma nova versão, atualize `package.json`, os dois números de versão do lockfile, `config.js`, a versão derivada do laboratório (automática desde 1.6.0) e a seção correspondente do changelog. Revise os parâmetros de cache dos assets modificados. Não altere versões de dependências ou namespaces de dados por causa do número da release.
+- Para uma nova versão, atualize `package.json`, os dois números de versão do lockfile, `config.mjs`, a versão derivada do laboratório (automática desde 1.6.0) e a seção correspondente do changelog. Revise os parâmetros de cache dos assets modificados. Não altere versões de dependências ou namespaces de dados por causa do número da release.
 - SemVer a partir de 1.5.0: patch para correções compatíveis, minor para funcionalidades/mudanças compatíveis de política, major para mudanças incompatíveis de contratos. A versão 1.4.12 documenta a última publicação anterior; não foram inventadas datas nem reconstruído um histórico não verificado.
 
 
@@ -258,11 +264,13 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - **Pipeline de fotos atual:** OnlyFiles primeiro, solicitando retenção sem expiração (`expire=0`, best-effort), depois Tmpfiles, Litterbox e Catbox, conforme pedido do responsável. Política e CSP correspondem ao comportamento restaurado. Testes de contrato simulados não comprovam disponibilidade real ou exclusão externa.
 - **Fonte única:** scripts, estilos, logo e bibliotecas existem só na raiz. `dark-tech/` mantém apenas documentação. As páginas `/dark-tech/index.html` e `/dark-tech/politica-privacidade.html` são geradas a partir dos HTML principais por `scripts/laboratorio.cjs`; não são cópias editadas ou versionadas.
 - `scripts/public-content.cjs` fornece o mesmo conteúdo ao servidor e ao build. `npm start` e `npm run preview:dark-tech` continuam funcionando sem gerar cópias no workspace. Para hospedagem estática, publique **apenas `dist/`**, nunca a raiz nem o diretório de documentação `dark-tech/`.
-- Configuração comum seleciona o ambiente pelo atributo `data-ambiente="laboratorio"` do script no HTML gerado. Isso não libera acesso técnico. URLs técnicas do laboratório continuam no subdiretório, sem usar `<base>` nem parâmetros públicos para conceder acesso.
+- Configuração comum seleciona o ambiente pelo atributo `data-ambiente="laboratorio"` no HTML gerado (desde 1.14.0, no elemento `html`, não mais no script). Isso não libera acesso técnico. URLs técnicas do laboratório continuam no subdiretório, sem usar `<base>` nem parâmetros públicos para conceder acesso.
 - Histórico `f5tec_os_history_v1` / `f5tec_darktech_os_history_v1`, rascunhos e bancos de fotos anteriores permanecem intactos e separados. Falta de configuração de IndexedDB rejeita a operação sem abrir o banco de produção.
 - Bibliotecas de PDF/QRCode são resolvidas pela localização do script compartilhado; nenhuma cópia em `/dark-tech/vendor/` é necessária. A atualização de `vendor/` passa a ser feita uma única vez.
 - O próximo passo é a migração gradual para módulos ES; não foi feita nesta etapa.
 
+
+## Histórico da migração (as pendências abaixo descrevem cada release passada)
 
 ### Primeira migração ES — 1.7.0 (etapa 3A)
 
@@ -318,3 +326,12 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Preserva lock `:aba:posse:`, até três candidatos e retenção da posse até o documento ser destruído. Aba duplicada obtém outra cópia; reload retoma a própria quando pode adquirir posse.
 - Ausência/falha de Locks mantém fallback sem exclusividade e recuperação das cópias. Não há migração, remoção de dados ou concessão de acesso técnico.
 - Clonagem de fotos, limpeza global coordenada e restauração de domínio continuam no núcleo, assim como o restante do estado, mensagens/PDFs e eventos. A etapa 3 segue em andamento.
+
+
+### Conclusão dos módulos ES — 1.14.0
+
+- Todo o restante do núcleo foi distribuído por áreas em `modules/aplicacao/`, com dependências ES explícitas, estado por documento e composição/inicialização ordenadas.
+- Rascunhos, restauração e fotos mantêm posse/geração, cópias locais e comportamento de falhas. Limpeza e clonagem não foram substituídas por migração de dados.
+- Configuração/utilitários ES e ambiente explícito no elemento HTML; guia retorna API à composição. Não há namespace substituto com centenas de ações na janela.
+- Mensagens, envios, PDF/editor e eventos são módulos, não uma renomeação do monólito. Apenas boot antecipado e bibliotecas vendor permanecem scripts clássicos independentes.
+- Chaves, IDs/names, WhatsApp, fluxos e marca F5Tec preservados. Instrumentação de teste não entra no servidor/build público.

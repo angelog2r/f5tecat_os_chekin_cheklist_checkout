@@ -67,9 +67,9 @@ test('rascunho não guarda senha nem padrão e restauração não libera abas', 
   doc.getElementById('senha').value = 'segredo';
   w.addPonto(1, doc.querySelector('.dot-btn'));
   w.alternarModo('historico', true); assert.equal(w.salvarRascunho(), true);
-  const raw = w.localStorage.getItem(w.F5TEC_CONFIG.rascunhoKey);
+  const raw = w.localStorage.getItem(w.CFG.rascunhoKey);
   assert.ok(!raw.includes('segredo')); assert.ok(!raw.includes('sequenciaPadrao')); assert.ok(!Object.hasOwn(JSON.parse(raw).fields, 'senha'));
-  const nova = app({ storage: { [w.F5TEC_CONFIG.rascunhoKey]: raw } }); t.after(() => nova.dom.window.close());
+  const nova = app({ storage: { [w.CFG.rascunhoKey]: raw } }); t.after(() => nova.dom.window.close());
   assert.equal(nova.doc.querySelector('[aria-selected=true]').id, 'btnModoCliente');
 });
 
@@ -92,7 +92,7 @@ for (const page of ['index.html', 'politica-privacidade.html']) {
 
 test('backup inválido ou grande é rejeitado antes de substituir dados', async t => {
   const { dom, w } = app(); t.after(() => dom.window.close());
-  const key = w.F5TEC_CONFIG.storageKey, original = '[{"numero":"2026-0001"}]';
+  const key = w.CFG.storageKey, original = '[{"numero":"2026-0001"}]';
   w.localStorage.setItem(key, original);
   const avisos = []; w.mostrarOpcoesDialogo = async texto => { avisos.push(texto); return "ok"; };
   w.confirmarAcao = async () => { throw new Error('Não deveria confirmar'); };
@@ -104,7 +104,7 @@ test('backup inválido ou grande é rejeitado antes de substituir dados', async 
 
 test('importação válida permite recuperar histórico corrompido preservando original', async t => {
   const { dom, w } = app(); t.after(() => dom.window.close());
-  const key = w.F5TEC_CONFIG.storageKey;
+  const key = w.CFG.storageKey;
   w.localStorage.setItem(key, '{corrompido');
   w.mostrarOpcoesDialogo = async () => "ok"; w.confirmarAcao = async () => true;
   w.eval("getHistorico()");
@@ -115,7 +115,7 @@ test('importação válida permite recuperar histórico corrompido preservando o
 
 test('limpeza remove histórico, rascunho, formulário e salvamento pendente', async t => {
   const { dom, w, doc } = app(); t.after(() => dom.window.close());
-  const cfg = w.F5TEC_CONFIG;
+  const cfg = w.CFG;
   w.localStorage.setItem(cfg.storageKey, '[{"numero":"2026-0001"}]');
   doc.getElementById('cliente').value = 'Dado pessoal'; w.salvarRascunho(); w.agendarSalvamentoRascunho();
   w.confirmarAcao = async () => true; w.mostrarOpcoesDialogo = async () => "ok";
@@ -160,7 +160,7 @@ test('YouTube no rodapé segue os links sociais, com ícone local e abertura seg
   assert.equal(link.querySelector('img,script,iframe'),null);
   dom.window.close();
  }
- for(const cfg of [require('../config.js'),require('../scripts/project-config.cjs').readLabConfig()])assert.equal(cfg.redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
+ for(const cfg of [require('../config.mjs').default,require('../scripts/project-config.cjs').readLabConfig()])assert.equal(cfg.redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
 });
 
 

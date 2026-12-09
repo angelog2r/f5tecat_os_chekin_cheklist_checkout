@@ -11,7 +11,7 @@ function renderLaboratorio(file, source) {
   html = replaceOnce(html, '<meta name="color-scheme" content="dark">', '<meta name="color-scheme" content="dark">\n  <meta name="robots" content="noindex, nofollow">');
   if (file === 'dark-tech/index.html') {
     html = replaceOnce(html, '<title>F5Tec | Sistema de Gestão de OS</title>', '<title>F5Tec | Dark Tech — Versão experimental</title>');
-    html = replaceOnce(html, '<script src="../config.js?', '<script data-ambiente="laboratorio" src="../config.js?');
+    html = replaceOnce(html, '<html lang="pt-BR">', '<html lang="pt-BR" data-ambiente="laboratorio">');
     html = replaceOnce(html, '<header class="tech-header">', `<aside class="experiment-bar" aria-label="Versão experimental">
   <div><span class="experiment-mark" aria-hidden="true">◈</span> DARK TECH <span class="experiment-label">/ VERSÃO EXPERIMENTAL</span></div>
   <a href="../index.html">Versão principal <span aria-hidden="true">↗</span></a>

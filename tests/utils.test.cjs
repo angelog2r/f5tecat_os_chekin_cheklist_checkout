@@ -1,8 +1,8 @@
 /* #region [BLOCO 01: TESTES DE UTILITÁRIOS PUROS] - INÍCIO */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const utils = require("../utils.js");
-const config = require("../config.js");
+const utils = require("../utils.mjs");
+const config = require("../config.mjs").default;
 
 test("escapeHTML bloqueia injeção", () => {
   assert.equal(utils.escapeHTML('<img src=x onerror="alert(1)">'), "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");

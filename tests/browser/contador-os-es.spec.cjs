@@ -12,13 +12,13 @@ for (const laboratorio of [false, true]) test(`Contador ES preserva reserva apó
     const original = Storage.prototype.setItem;
     let erro;
     Storage.prototype.setItem = function (key, raw) {
-      if (key === F5TEC_CONFIG.storageKey) throw new DOMException('quota sintética', 'QuotaExceededError');
+      if (key === CFG.storageKey) throw new DOMException('quota sintética', 'QuotaExceededError');
       return original.call(this, key, raw);
     };
     try { setHistorico([{ numero: `${ano}-0042`, status: 'Em Diagnóstico', cliente: {nome: 'Sintético'} }]); }
     catch (e) { erro = e.message; }
     finally { Storage.prototype.setItem = original; }
-    return { ano, erro, historico: localStorage.getItem(F5TEC_CONFIG.storageKey), contador: JSON.parse(localStorage.getItem(F5TEC_CONFIG.storageKey + ':sequencias')), proximo: gerarNumeroOS() };
+    return { ano, erro, historico: localStorage.getItem(CFG.storageKey), contador: JSON.parse(localStorage.getItem(CFG.storageKey + ':sequencias')), proximo: gerarNumeroOS() };
   });
   expect(reserva.erro).toContain('espaço do navegador esgotado');
   expect(reserva.historico).toBe(null);

@@ -3,9 +3,9 @@ const axe = require('axe-core');
 async function abrir(page) {
   await page.route('https://**/*', r => r.abort());
   await page.goto('./');
-  await page.waitForFunction(() => window.F5TECFluxo && window.F5TECBoot && !document.getElementById('bootScreen').open);
+  await page.waitForFunction(() => window.__f5guia && window.F5TECBoot && !document.getElementById('bootScreen').open);
 }
-async function revelar(page, id) { await page.evaluate(id => F5TECFluxo.revelar(document.getElementById(id)), id); }
+async function revelar(page, id) { await page.evaluate(id => __f5guia.revelar(document.getElementById(id)), id); }
 
 test('Guiado: uma pergunta, obrigatoriedade, CPF, Enter e voltar sem perder dados', async ({page}) => {
   const errors=[];page.on('pageerror',e=>errors.push(e.message));await abrir(page);
@@ -34,7 +34,7 @@ test('Guiado: condicionais, preservação ao voltar, calendário e neon por opç
   await revelar(page,'servicoEntrega');expect(await page.locator('#enderecoEntrega').inputValue()).toBe('Rua de teste 123');await page.locator('#servicoEntrega').selectOption('Não');await page.locator('#flowNext').click();
   await expect(page.locator('#senha')).toBeVisible();
   const name = await page.evaluate(()=>document.querySelector('#perguntasTriagem input[type=radio]').name);
-  await page.evaluate(name=>F5TECFluxo.revelar(document.querySelector(`input[name="${name}"]`)), name);
+  await page.evaluate(name=>__f5guia.revelar(document.querySelector(`input[name="${name}"]`)), name);
   const positive=page.locator(`input[name="${name}"][value="Sim"]`);await positive.check();
   const green=await positive.evaluate(el=>getComputedStyle(el.closest('label')).boxShadow);
   const negative=page.locator(`input[name="${name}"][value="Não"]`);await negative.check();
@@ -112,7 +112,7 @@ test('Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   await expect.poll(()=>page.evaluate(()=>window.__envios.length)).toBe(1);
   expect(await page.evaluate(()=>getHistorico().length)).toBe(1);
   // Nem o navegador nem o guia criam uma segunda cópia do desbloqueio.
-  expect(await page.evaluate(()=>localStorage.getItem(F5TEC_CONFIG.storageKey))).not.toContain('Sem senha');
+  expect(await page.evaluate(()=>localStorage.getItem(CFG.storageKey))).not.toContain('Sem senha');
 });
 
 test('Orçamento em página única: taxas, pagamento e resposta aparecem juntos; recusa volta à edição', async ({page}) => {
@@ -161,7 +161,7 @@ test('Guiado: falha de carregamento do guia mantém o formulário funcional comp
   await page.goto('./');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
   await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeVisible();
   await expect(page.locator('#flowHeader')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();
-  expect(await page.evaluate(()=>typeof F5TECFluxo)).toBe('undefined');
+  expect(await page.evaluate(()=>typeof __f5guia)).toBe('undefined');
 });
 
 
@@ -172,9 +172,9 @@ test('Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
     await page.evaluate(m=>alternarModo(m,true),modo);
     if (modo === 'tecnico') await page.locator('[data-confirmacao="aparelhoRecebido"] input[value="Sim"]').check();
     const ultima = await page.evaluate(id=>{
-      const controls=[...document.getElementById(id).querySelectorAll('input,select,textarea,button')].filter(F5TECFluxo.visivelNoNegocio);
+      const controls=[...document.getElementById(id).querySelectorAll('input,select,textarea,button')].filter(__f5guia.visivelNoNegocio);
       for (const control of controls.reverse()) {
-        if(F5TECFluxo.revelar(control) && !document.querySelector('.btn-submit').hasAttribute('data-flow-action-off')) return true;
+        if(__f5guia.revelar(control) && !document.querySelector('.btn-submit').hasAttribute('data-flow-action-off')) return true;
       }
       return false;
     },painel);
@@ -317,7 +317,7 @@ test('Navegação começa no topo ao continuar, voltar, revelar e trocar qualque
   await page.evaluate(m=>{window.scrollTo(0,document.body.scrollHeight);alternarModo(m,true)},modo);
   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  }
- await page.evaluate(()=>{window.scrollTo(0,document.body.scrollHeight);F5TECFluxo.revelar(document.getElementById('aceiteTermos'))});
+ await page.evaluate(()=>{window.scrollTo(0,document.body.scrollHeight);__f5guia.revelar(document.getElementById('aceiteTermos'))});
  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  await expect(page.locator('#aceiteTermos')).toBeVisible();
  // Atualizar a mesma página por digitação não pode jogar o operador para o topo.

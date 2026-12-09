@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
-const utils = require('../utils.js');
+const cfg = require('../config.mjs').default;
+const utils = require('../utils.mjs');
 function abrir(t, op) { const a = app(op); t.after(() => a.dom.window.close()); a.w.mostrarOpcoesDialogo = async () => 'ok'; return a; }
 function valor(a, id, v) { a.doc.getElementById(id).value = v; }
 function evento(a, id, v) { valor(a, id, v); a.doc.getElementById(id).dispatchEvent(new a.w.Event('change', { bubbles: true })); }

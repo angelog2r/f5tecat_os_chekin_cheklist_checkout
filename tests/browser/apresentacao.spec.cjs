@@ -4,7 +4,7 @@ test('Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
  await page.route('https://**/*',r=>r.abort());
  await page.clock.install();
  await page.goto('./');
- await page.waitForFunction(()=>window.F5TECFluxo&&document.getElementById('bootProgress'));
+ await page.waitForFunction(()=>window.__f5guia&&document.getElementById('bootProgress'));
  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+100));
  await expect(page.locator('#bootLoadingPanel')).toBeVisible();
  await expect(page.locator('#presentationPanel')).toBeHidden();

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 function abrir(t, options) { const a=app(options); t.after(()=>a.dom.window.close()); a.w.getHistorico=a.w.eval('getHistorico'); a.w.setHistorico=a.w.eval('setHistorico'); return a; }
 function os(numero='2026-0001') { return { numero, status:'Concluído', cliente:{nome:'Original',telefone:'(51) 99999-0000'}, registros:[{id:1,categoria:'Serviço',descricao:'Reparo',valor:100,quantidade:1}], pagamento:{forma:'Cartão de Crédito',total:110,taxa:10,acrescimo:10,parcelas:2},checkout:{financeiroAprovado:true} }; }
 test('R01: editor de PDF não permite mudar pagamento nem manter PIX com acréscimo de cartão', async t=>{
@@ -47,7 +47,7 @@ test('R05: descompressor limitado preserva links compatíveis com acentos, Unico
  }
 });
 test('R05: interrompe expansão antes de ultrapassar orçamento, aceita limite exato e rejeita truncados',t=>{
- const {w}=abrir(t),u=w.F5TECUtils,enc=w.LZString.compressToEncodedURIComponent('A'.repeat(64001));
+ const {w}=abrir(t),u=w.__f5utils,enc=w.LZString.compressToEncodedURIComponent('A'.repeat(64001));
  assert.throws(()=>u.descomprimirLZLimitado(enc),/limite/);
  assert.equal(u.descomprimirLZLimitado(w.LZString.compressToEncodedURIComponent('B'.repeat(64000))).length,64000);
  assert.throws(()=>u.descomprimirLZLimitado(w.LZString.compressToEncodedURIComponent('C'.repeat(2000)),20),/limite/);
@@ -57,7 +57,7 @@ test('R05: interrompe expansão antes de ultrapassar orçamento, aceita limite e
 function png(largura,altura){const b=new Uint8Array(24),v=new DataView(b.buffer);b.set([137,80,78,71,13,10,26,10]);v.setUint32(8,13);b.set([73,72,68,82],12);v.setUint32(16,largura);v.setUint32(20,altura);return b;}
 function jpeg(largura,altura){return new Uint8Array([255,216,255,192,0,11,8,altura>>8,altura&255,largura>>8,largura&255,1,1,17,0]);}
 test('R06: valida bytes e dimensões JPEG/PNG/WebP sem criar Image ou iniciar upload',t=>{
- const {w}=abrir(t),u=w.F5TECUtils;
+ const {w}=abrir(t),u=w.__f5utils;
  assert.throws(()=>u.validarTamanhoFoto({size:20*1024*1024+1,type:'image/jpeg'}),/20 MiB/);
  assert.throws(()=>u.validarTamanhoFoto({size:100,type:'image/svg+xml'}),/JPEG/);
  assert.throws(()=>u.validarTamanhoFoto({size:0,type:'image/jpeg'}),/20 MiB/);
@@ -68,7 +68,7 @@ test('R06: valida bytes e dimensões JPEG/PNG/WebP sem criar Image ou iniciar up
  for(const b of [new Uint8Array(),new Uint8Array([255,216]),Buffer.from('<svg/>')])assert.throws(()=>u.validarCabecalhoFoto(b),/Cabeçalho/);
 });
 test('R06: foto acima do limite é recusada antes de FileReader, IndexedDB ou rede',async t=>{
- const {w,doc}=abrir(t);w.FileReader=class{constructor(){throw Error('não deve ler')}};w.F5TECFotosRascunho={salvar:async()=>{throw Error('não deve salvar')}};
+ const {w,doc}=abrir(t);w.FileReader=class{constructor(){throw Error('não deve ler')}};w.fotosRascunho={salvar:async()=>{throw Error('não deve salvar')}};
  const file={size:20*1024*1024+1,type:'image/jpeg'};await assert.rejects(w.processarFotoArquivo(file),/20 MiB/);
  Object.defineProperty(doc.getElementById('fotoEntrada1'),'files',{value:[file]});assert.equal(await w.mostrarPreviaFoto(doc.getElementById('fotoEntrada1')),false);
  assert.equal(doc.querySelectorAll('.foto-preview img').length,0);assert.match(doc.getElementById('avisoFotosRascunho').textContent,/20 MiB/);
@@ -96,7 +96,7 @@ test('R10: rascunho inválido é sinalizado antes de aplicar campos e não é so
 
 test('R05: compatibilidade URI com sinais de mais convertidos em espaços por links legados',t=>{
  const {w}=abrir(t);const texto='Acentos áéíóú e 🚀 '+Array.from({length:500},(_,i)=>String.fromCharCode(33+(i*31)%1000)).join('');
- const enc=w.LZString.compressToEncodedURIComponent(texto);assert.equal(w.F5TECUtils.descomprimirLZLimitado(enc.replace(/\+/g,' ')),texto);
+ const enc=w.LZString.compressToEncodedURIComponent(texto);assert.equal(w.__f5utils.descomprimirLZLimitado(enc.replace(/\+/g,' ')),texto);
 });
 test('R04: nova OS recebe identidade interna e mantém a identidade ao editar',async t=>{
  const {w}=abrir(t);const numero=await w.salvarOS('Em Diagnóstico'),id=w.getHistorico()[0].idInterno;

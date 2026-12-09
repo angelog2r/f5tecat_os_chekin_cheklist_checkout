@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { app } = require('./helpers/app.cjs');
-const cfg = require('../config.js');
+const cfg = require('../config.mjs').default;
 function abrir(t, options) {
   const a = app(options); t.after(() => a.dom.window.close());
   a.w.getHistorico = a.w.eval('getHistorico'); a.w.setHistorico = a.w.eval('setHistorico');

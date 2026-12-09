@@ -27,10 +27,10 @@ for(const lab of [false,true])test(`assets compartilhados preservam dados legado
     });
     return{ano,historico,sequencia,outroHistorico,outro};
   },lab);
-  await page.goto(lab?'./dark-tech/':'./');await page.waitForFunction(()=>window.F5TECFluxo&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
+  await page.goto(lab?'./dark-tech/':'./');await page.waitForFunction(()=>window.__f5guia&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
   await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cliente')).toHaveValue('Rascunho anterior sintético');
   await expect(page.locator('#cpf')).toBeHidden();await expect(page.locator('.experiment-bar')).toHaveCount(lab?1:0);
-  const atual=await page.evaluate(async outro=>({historico:localStorage.getItem(F5TEC_CONFIG.storageKey),sequencia:localStorage.getItem(F5TEC_CONFIG.storageKey+':sequencias'),outro:localStorage.getItem(outro+'os_history_v1'),proximo:gerarNumeroOS(),fotos:(await F5TECFotosRascunho.ler(chaveFotosRascunho)).length,arquivo:document.getElementById('fotoEntrada1').files.length,link:gerarLinkCheckin('tecnico')}),saved.outro);
+  const atual=await page.evaluate(async outro=>({historico:localStorage.getItem(CFG.storageKey),sequencia:localStorage.getItem(CFG.storageKey+':sequencias'),outro:localStorage.getItem(outro+'os_history_v1'),proximo:gerarNumeroOS(),fotos:(await fotosRascunho.ler(chaveFotosRascunho)).length,arquivo:document.getElementById('fotoEntrada1').files.length,link:gerarLinkCheckin('tecnico')}),saved.outro);
   expect(atual.historico).toBe(saved.historico);expect(atual.sequencia).toBe(saved.sequencia);expect(atual.outro).toBe(saved.outroHistorico);
   expect(atual.proximo).toBe(`${saved.ano}-0086`);expect(atual.fotos).toBe(1);expect(atual.arquivo).toBe(1);
   expect(new URL(atual.link).pathname).toBe(lab?'/f5tec-pages/dark-tech/':'/f5tecat_os_chekin_cheklist_checkout/');expect(errors).toEqual([]);

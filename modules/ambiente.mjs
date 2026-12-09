@@ -1,0 +1,20 @@
+import { criarConfiguracao } from '../config.mjs?v=1';
+import { criarSessao } from './sessao.mjs?v=1';
+import { criarRepositorioFotos } from './rascunho-fotos.mjs?v=1';
+
+// Dependências com ciclo de vida por documento. Nenhum acesso ao DOM/storage
+// na importação. Configuração e sessão nunca são restauradas de um link público.
+export let configuracao, sessaoDocumento, fotosRascunho;
+let guia;
+export function prepararAmbiente(root) {
+  configuracao = criarConfiguracao(root.document.documentElement.dataset.ambiente === 'laboratorio', new URL('../', import.meta.url).href);
+  const versaoBoot = root.document.getElementById("bootVersion");
+  if (versaoBoot) versaoBoot.textContent = `v${configuracao.versao}`;
+  sessaoDocumento = criarSessao();
+  fotosRascunho = criarRepositorioFotos({
+    obterIndexedDB: () => root.indexedDB,
+    obterBanco: () => configuracao.fotosRascunhoDB
+  });
+}
+export function guiaAtual() { return guia; }
+export function conectarGuia(apresentacao) { guia = apresentacao; }

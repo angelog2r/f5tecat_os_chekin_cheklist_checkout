@@ -7,7 +7,7 @@ function validateProject(projectRoot = root) {
   const json = file => JSON.parse(read(file));
   const pkg = json('package.json');
   const lock = json('package-lock.json');
-  const cfg = require(path.join(projectRoot, 'config.js'));
+  const cfg = require(path.join(projectRoot, 'config.mjs')).default;
   const lab = require('./project-config.cjs').readLabConfig(projectRoot);
   const node = read('.nvmrc').trim();
   const errors = [];

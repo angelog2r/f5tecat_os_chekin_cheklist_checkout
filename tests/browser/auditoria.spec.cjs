@@ -77,7 +77,7 @@ test('QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
   await abrir(page); expect(await page.evaluate(() => document.getElementById('fotoEntrada1').files.length)).toBe(0);
 });
 test('QC-05: falha de armazenamento avisa sem alegar que a foto foi salva', async ({ page }) => {
-  await abrir(page); await page.evaluate(() => { window.F5TECFotosRascunho = { salvar: async () => { throw Error('Quota'); } }; alternarModo('tecnico', true); });
+  await abrir(page); await page.evaluate(() => { window.fotosRascunho = { salvar: async () => { throw Error('Quota'); } }; alternarModo('tecnico', true); });
   await page.locator('#fotoEntrada1').setInputFiles(path.resolve('tests/fixtures/photo-probe.jpg'));
   await expect(page.locator('#avisoFotosRascunho')).toContainText('ainda não está salva');
 });

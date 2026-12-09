@@ -264,7 +264,7 @@ export function iniciarFluxoGuiado({ root, obterEstado, obterFotoSalva, validarC
     if (records.some(record => !record.target.closest?.('[data-flow-ui]'))) schedule();
   });
   observer.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'inert', 'style', 'required'] });
-  root.F5TECFluxo = Object.freeze({ atualizar: render, revelar, visivelNoNegocio });
+  const api = Object.freeze({ atualizar: render, revelar, visivelNoNegocio });
   render();
-  return root.F5TECFluxo;
+  return api;
 }
