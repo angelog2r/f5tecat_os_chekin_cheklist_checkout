@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.8.0]
+
+### Refatoração incremental — etapa 3B
+- Sessão ES por documento com snapshots imutáveis e ações explícitas para modo atual, acesso técnico, destino pendente e trava de envio; sem DOM, rede ou persistência no módulo.
+- Fluxo guiado convertido para ES, inicializado explicitamente com leitura de estado e adaptadores de fotos/CPF. Removida a dependência dos bindings lexicais `modoAtual` e `enviando` do núcleo.
+- Trava de envio adquirida de forma síncrona e liberada no `finally` existente. Validação da senha, regras de negócio, cancelamento do diálogo e ordem das transições preservados no núcleo.
+- Rascunhos mantêm a chave legada de modo, sem serializar permissões, pendência ou trava. Sessões novas começam bloqueadas e independentes entre documentos.
+- Guia continua opcional: falha no import mantém formulário completo; sessão ausente aciona erro essencial do boot. Build, cache e allowlist atualizados, sem duplicar o guia clássico.
+- Estado do atendimento, persistência, mensagens/PDFs e eventos do núcleo seguem para próximas fatias; migração ES ainda parcial.
+
 ## [1.7.0]
 
 ### Refatoração incremental — etapa 3A

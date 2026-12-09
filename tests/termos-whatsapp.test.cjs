@@ -39,7 +39,7 @@ test('mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé 
 test('abrir termos avança à aba 5 e oculta o botão, bloqueando novo envio nessa aba',async t=>{
  const {w,doc}=preparar(t);let abertos=0;w.abrirWhatsApp=()=>{abertos++;return true};
  assert.equal(await w.enviarTermosCompletosWhatsApp(),true);
- assert.equal(w.eval('modoAtual'),'historico');
+ assert.equal(w.eval('sessao.obterEstado().modoAtual'),'historico');
  assert.equal(doc.getElementById('areaEnviarTermosCompletos').classList.contains('hidden'),true);
  assert.equal(doc.getElementById('resumoEncerramentoPDF').classList.contains('hidden'),false);
  assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.equal(abertos,1);
@@ -53,7 +53,7 @@ test('sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem decla
 
 test('falha ao abrir termos não altera status/aceite e permite tentar novamente sem popup',async t=>{
  const {w,doc}=preparar(t);const antes=JSON.stringify(w.getHistorico());w.abrirWhatsApp=()=>false;
- assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.match(doc.getElementById('retornoEnvioTermos').textContent,/Não foi possível abrir/);assert.equal(JSON.stringify(w.getHistorico()),antes);assert.equal(w.eval('modoAtual'),'checkout');
+ assert.equal(await w.enviarTermosCompletosWhatsApp(),false);assert.match(doc.getElementById('retornoEnvioTermos').textContent,/Não foi possível abrir/);assert.equal(JSON.stringify(w.getHistorico()),antes);assert.equal(w.eval('sessao.obterEstado().modoAtual'),'checkout');
  w.abrirWhatsApp=()=>true;assert.equal(await w.enviarTermosCompletosWhatsApp(),true);assert.equal(doc.querySelectorAll('dialog[open]').length,0);assert.equal(JSON.stringify(w.getHistorico()),antes);
- w.eval('enviando=true');assert.equal(await w.enviarTermosCompletosWhatsApp(),false);w.eval('enviando=false');
+ w.eval('sessao.iniciarEnvio()');assert.equal(await w.enviarTermosCompletosWhatsApp(),false);w.eval('sessao.finalizarEnvio()');
 });

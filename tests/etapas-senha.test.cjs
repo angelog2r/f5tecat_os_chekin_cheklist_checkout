@@ -21,7 +21,7 @@ test('cinco abas e títulos padronizados mantêm IDs, painéis e proteção téc
   paineis.forEach((id, i) => assert.equal(doc.querySelector(`#${id} h2`).textContent, titulos[i]));
   doc.getElementById('btnModoTecnico').click();
   assert.equal(doc.getElementById('dialogAcessoProtegido').open, true);
-  assert.equal(w.eval('modoAtual'), 'cliente');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'cliente');
   assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
 });
 

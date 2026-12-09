@@ -15,7 +15,7 @@ test('aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com dia
     assert.equal(w.atualizarEstadoEnvio(), true);
     assert.equal(doc.getElementById('textoBotaoEnvio').textContent, 'Preencher ou revisar valores do pré-orçamento');
     await w.enviarWhatsApp();
-    assert.equal(w.eval('modoAtual'), 'os');
+    assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'os');
     assert.equal(doc.activeElement.id, 'blocoOS');
     assert.equal(w.eval('financeiroAprovado'), false);
     assert.equal(w.eval('preOrcamentoEnviado'), false);

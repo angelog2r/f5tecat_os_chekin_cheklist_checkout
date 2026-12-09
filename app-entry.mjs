@@ -1,4 +1,4 @@
-import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=1';
+import { instalarCompatibilidade } from './modules/compatibilidade.mjs?v=2';
 
 // Entrada ES compartilhada pelos dois ambientes. Não concede acesso nem faz upload.
 function carregarScript(relativo) {
@@ -13,10 +13,16 @@ function carregarScript(relativo) {
 
 try {
   instalarCompatibilidade(window);
-  // A ordem explícita mantém os bindings globais usados pelo guia e pelos eventos.
-  await carregarScript('./script.js?v=74');
+  // O núcleo prepara eventos e adaptadores antes da inicialização explícita do guia.
+  await carregarScript('./script.js?v=75');
   try {
-    await carregarScript('./fluxo-guiado.js?v=6');
+    const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=1');
+    iniciarFluxoGuiado({
+      root: window,
+      obterEstado: window.F5TECModulos.sessao.obterEstado,
+      obterFotoSalva: (...args) => window.obterFotoSalva(...args),
+      validarCPF: (...args) => window.F5TECUtils.validarCPF(...args)
+    });
   } catch {
     // O guia é apresentação opcional: mantém o formulário completo funcional.
     console.warn('Guia indisponível; formulário completo mantido.');

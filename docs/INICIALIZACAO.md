@@ -6,7 +6,7 @@ A abertura é um diálogo de `index.html`, não uma rota nem um sistema operacio
 
 `boot.js` é executado após a marcação do diálogo e antes das dependências. O diálogo permanece fechado sem JavaScript. Falha/ausência do componente não impede o núcleo de funcionar: chamadas a `F5TECBoot` são opcionais.
 
-Configuração, utilitários e módulo clássico de IndexedDB são deferidos. Desde 1.7.0, `app-entry.mjs` é a entrada ES: importa contratos de dados/links/upload, instala a ponte de compatibilidade e carrega o núcleo clássico antes do guia opcional. A arquitetura e os limites da migração estão em `ARQUITETURA-MODULOS.md`.
+Configuração, utilitários e módulo clássico de IndexedDB são deferidos. Desde 1.7.0, `app-entry.mjs` é a entrada ES: importa contratos de dados/links/upload, instala a ponte de compatibilidade e cria a sessão por documento e carrega o núcleo clássico antes do import/inicialização do guia ES opcional. A arquitetura e os limites da migração estão em `ARQUITETURA-MODULOS.md`.
 
 A API `window.F5TECBoot` recebe sinais reais:
 

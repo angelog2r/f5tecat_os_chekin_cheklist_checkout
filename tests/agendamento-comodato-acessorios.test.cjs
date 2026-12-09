@@ -31,7 +31,7 @@ test('links do comodato são de fato incluídos na mensagem WhatsApp pelo pipeli
 
 test('comodato indisponível não envia fotos antigas e upload com falha permite tentar novamente sem enviar mensagem parcial',async t=>{
  const a=comodato(t),{w}=a;radio(a,'disponibilidadeComodato','Não');assert.equal(w.obterFotosComodatoEntrada().length,0);let quantidade;w.enviarMensagemComFotos=async(n,msg,f)=>{quantidade=f.length;return true};await w.enviarConfirmacaoColeta();assert.equal(quantidade,0);
- radio(a,'disponibilidadeComodato','Sim');w.enviarMensagemComFotos=async()=>{throw Error('upload falhou')};let erro;w.mostrarOpcoesDialogo=async texto=>{erro=texto;return "ok"};assert.equal(await w.enviarConfirmacaoColeta(),false);assert.match(erro,/upload falhou/);assert.equal(w.eval('enviando'),false);w.enviarMensagemComFotos=async()=>true;assert.equal(await w.enviarConfirmacaoColeta(),true);
+ radio(a,'disponibilidadeComodato','Sim');w.enviarMensagemComFotos=async()=>{throw Error('upload falhou')};let erro;w.mostrarOpcoesDialogo=async texto=>{erro=texto;return "ok"};assert.equal(await w.enviarConfirmacaoColeta(),false);assert.match(erro,/upload falhou/);assert.equal(w.eval('sessao.obterEstado().enviando'),false);w.enviarMensagemComFotos=async()=>true;assert.equal(await w.enviarConfirmacaoColeta(),true);
 });
 
 test('acessórios legados ficam ocultos/inativos e preservados na OS, sem mensagens ou novos links',async t=>{
@@ -54,7 +54,7 @@ test('orçamento só pode enviar/liberar manutenção com aceite da agenda e sit
 });
 
 test('aprovação confirmada navega automaticamente ao checkout e força topo, sem scroll no botão do rodapé',async t=>{
- const{w,doc}=abrir(t),rolagens=[];doc.getElementById('aparelhoRecebido').checked=true;doc.getElementById('telefone').value='(51) 99999-0000';doc.getElementById('statusReparo').value='Aprovado';w.alternarModo('os',true);w.scrollTo=op=>rolagens.push(op);w.abrirWhatsApp=()=>true;await w.processarOrcamentoCliente();assert.equal(w.eval('modoAtual'),'checkout');assert.equal(doc.activeElement.id,'blocoCheckout');assert.equal(rolagens.at(-1).top,0);assert.equal(w.getHistorico()[0].status,'Em Manutenção');
+ const{w,doc}=abrir(t),rolagens=[];doc.getElementById('aparelhoRecebido').checked=true;doc.getElementById('telefone').value='(51) 99999-0000';doc.getElementById('statusReparo').value='Aprovado';w.alternarModo('os',true);w.scrollTo=op=>rolagens.push(op);w.abrirWhatsApp=()=>true;await w.processarOrcamentoCliente();assert.equal(w.eval('sessao.obterEstado().modoAtual'),'checkout');assert.equal(doc.activeElement.id,'blocoCheckout');assert.equal(rolagens.at(-1).top,0);assert.equal(w.getHistorico()[0].status,'Em Manutenção');
 });
 
 test('entrega identifica autor e recusa/aceite; só aceite libera encerramento e nova proposta revoga confirmação',async t=>{

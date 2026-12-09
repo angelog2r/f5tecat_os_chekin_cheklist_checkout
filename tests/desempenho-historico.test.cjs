@@ -51,7 +51,7 @@ test('mudança de uma OS recria só seu card; exclusão remove cache de card e m
 });
 
 test('rajada storage rende uma vez; valores iguais/sem sessão não renderizam; clear atualiza lista',async t=>{
- const {w,doc}=abrir(t);w.eval("modoAtual='historico'");const render=w.renderizarHistorico;let renders=0;w.renderizarHistorico=()=>{renders++;render()};
+ const {w,doc}=abrir(t);w.eval("sessao.definirModo('historico')");const render=w.renderizarHistorico;let renders=0;w.renderizarHistorico=()=>{renders++;render()};
  const antigo=JSON.stringify(dados(1)),novo=JSON.stringify(dados(2));w.localStorage.setItem(cfg.storageKey,novo);
  for(let i=0;i<5;i++)w.dispatchEvent(new w.StorageEvent('storage',{key:cfg.storageKey,oldValue:antigo,newValue:novo}));
  assert.equal(renders,0);await pausa(170);assert.equal(renders,1);assert.equal(doc.querySelectorAll('.os-card').length,2);

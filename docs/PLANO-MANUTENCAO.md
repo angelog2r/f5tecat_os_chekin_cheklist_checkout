@@ -17,11 +17,13 @@ Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilid
 - Testes Node cobrem geração e build sem cópias; Chromium cobre dois ambientes com histórico, contador, rascunho e IndexedDB legados, limpeza cruzada, carregamento de PDF/QRCode e acessibilidade. Nenhuma migração/apagamento de dados.
 - A recuperação de versões anteriores deve ser feita por commit completo e build; não restaurar apenas um script compartilhado sem revisar a configuração de armazenamento.
 
-## Etapa 3 — módulos ES (em andamento; primeira entrega em 1.7.0)
+## Etapa 3 — módulos ES (em andamento; entregas 3A em 1.7.0 e 3B em 1.8.0)
 
 **Concluído na etapa 3A:** entrada `type="module"`, módulos ES de dados fixos/links/upload, adaptadores de rede/tempo explícitos e ponte única de compatibilidade. Servidor, build, caminhos do laboratório e recuperação de falha de módulos testados. Ver `docs/ARQUITETURA-MODULOS.md`.
 
-**Ainda pendente:** camada de estado, persistência, eventos DOM, mensagens/PDFs e remoção do núcleo/ponte clássicos. A sequência abaixo continua sendo a direção da migração, não uma lista toda concluída nesta release.
+**Concluído na etapa 3B:** sessão efêmera por documento (modo/acesso/destino pendente/trava), snapshots imutáveis e ações explícitas; guia ES com leitura de estado e dependências injetadas, sem bindings lexicais do núcleo.
+
+**Ainda pendente:** restante do estado do atendimento, persistência, eventos DOM do núcleo, mensagens/PDFs e remoção do núcleo/ponte clássicos. A sequência abaixo continua sendo a direção da migração, não uma lista toda concluída nesta release.
 
 1. Mapear dependências e efeitos globais; começar por funções puras e contratos de fotos/validação, não converter o arquivo todo mecanicamente.
 2. Definir uma camada de estado explícita e dependências injetadas para DOM, persistência e rede. Centralizar seletores progressivamente.

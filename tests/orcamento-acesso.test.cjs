@@ -13,11 +13,11 @@ test('aba 3 é selecionável antes de preencher preços/enviar diagnóstico, man
   assert.equal(doc.getElementById('btnModoOS').disabled, false);
   doc.getElementById('btnModoOS').click();
   assert.equal(doc.getElementById('dialogAcessoProtegido').open, true);
-  assert.equal(w.eval('modoAtual'), 'cliente');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'cliente');
   doc.getElementById('dialogAcessoProtegido').close();
   w.alternarModo('tecnico', true); itemSemPreco(w);
   doc.getElementById('btnModoOS').click();
-  assert.equal(w.eval('modoAtual'), 'os');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'os');
   assert.equal(doc.getElementById('btnModoOS').disabled, false);
   assert.equal(w.eval('preOrcamentoEnviado'), false);
 });
@@ -34,7 +34,7 @@ test('botão Preencher valores navega ao topo da aba 3, sem validar telefone, en
   assert.equal(doc.querySelector('.btn-submit').getAttribute('aria-disabled'), 'false');
   assert.match(doc.getElementById('textoBotaoEnvio').textContent, /Preencher ou revisar valores/);
   await w.enviarWhatsApp();
-  assert.equal(w.eval('modoAtual'), 'os');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'os');
   assert.equal(doc.activeElement.id, 'blocoOS');
   assert.equal(rolagens.at(-1).top, 0); assert.equal(rolagens.at(-1).left, 0); assert.equal(rolagens.at(-1).behavior, 'instant');
   assert.equal(w.eval('financeiroAprovado'), false);
@@ -117,10 +117,10 @@ test('avisos extras de links públicos foram retirados da tela, sem modificar a 
 test('todas as abas retornam ao topo sem depender do guia; acesso negado não navega', t => {
  const {w,doc}=abrir(t);const rolagens=[];w.scrollTo=options=>rolagens.push(options);
  w.alternarModo('tecnico');assert.equal(doc.getElementById('dialogAcessoProtegido').open,true);
- assert.equal(rolagens.length,0);assert.equal(w.eval('modoAtual'),'cliente');
+ assert.equal(rolagens.length,0);assert.equal(w.eval('sessao.obterEstado().modoAtual'),'cliente');
  doc.getElementById('dialogAcessoProtegido').close();
  for(const modo of ['tecnico','os','checkout','historico','cliente']){
-  w.alternarModo(modo,true);assert.equal(w.eval('modoAtual'),modo);
+  w.alternarModo(modo,true);assert.equal(w.eval('sessao.obterEstado().modoAtual'),modo);
   assert.equal(rolagens.at(-1).top,0);assert.equal(rolagens.at(-1).left,0);assert.equal(rolagens.at(-1).behavior,'instant');
  }
  assert.equal(rolagens.length,5);

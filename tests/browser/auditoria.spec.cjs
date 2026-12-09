@@ -12,7 +12,7 @@ const test = base.extend({
 });
 async function abrir(page) {
   // Regressões do domínio no formulário completo (fallback sem guia).
-  await page.route('**/f5tec-pages/fluxo-guiado.js*', route => route.abort());
+  await page.route('**/f5tec-pages/modules/fluxo-guiado.mjs*', route => route.abort());
   await page.goto('./'); await page.waitForFunction(() => window.F5TECBoot && !document.getElementById('bootScreen').open);
 }
 async function carregarAprovada(page) {
