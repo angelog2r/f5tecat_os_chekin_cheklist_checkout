@@ -1,26 +1,26 @@
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   esc,
   fotosEntradaIds,
   itensHardware,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=2";
-import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=2";
+} from "./contexto.mjs?v=3";
+import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=3";
 import {
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=2";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=2";
-import { desistenciaAdministrativa } from "./workflow.mjs?v=2";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=2";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=2";
+} from "./agendamento-entrega.mjs?v=3";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=3";
+import { desistenciaAdministrativa } from "./workflow.mjs?v=3";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=2";
-import { guiaAtual } from "../ambiente.mjs?v=2";
+} from "./escolhas-servicos.mjs?v=3";
+import { guiaAtual } from "../ambiente.mjs?v=3";
 
 export function indicesNaoReparadosPorEscolha(os = null) {
   const registros = os ? os.registros || [] : estado.registrosOS;
@@ -237,7 +237,7 @@ export function atualizarIndicadoresPendencia(mostrar) {
   const pend = [];
   const sel =
     sessao.obterEstado().modoAtual === "os"
-      ? "#blocoDadosOS .field, #blocoOS .field"
+      ? "#blocoDadosOS .field, #blocoOS .field, #statusReparoField"
       : sessao.obterEstado().modoAtual === "checkout"
         ? "#blocoCheckout .field, #blocoCheckout .checkbox-row"
         : "#formOS .field, #formOS .checkbox-row";

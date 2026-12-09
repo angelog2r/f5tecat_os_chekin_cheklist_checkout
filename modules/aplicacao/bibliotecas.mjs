@@ -1,5 +1,5 @@
 // bibliotecas: contratos ES explícitos, sem efeitos na importação.
-import { BASE_RECURSOS } from "./contexto.mjs?v=2";
+import { BASE_RECURSOS } from "./contexto.mjs?v=3";
 
 export const bibliotecasLocais = new Map();
 

@@ -4,7 +4,7 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.15.0
+## Estado atual — 1.16.0
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
@@ -341,3 +341,7 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Configuração/utilitários ES e ambiente explícito no elemento HTML; guia retorna API à composição. Não há namespace substituto com centenas de ações na janela.
 - Mensagens, envios, PDF/editor e eventos são módulos, não uma renomeação do monólito. Apenas boot antecipado e bibliotecas vendor permanecem scripts clássicos independentes.
 - Chaves, IDs/names, WhatsApp, fluxos e marca F5Tec preservados. Instrumentação de teste não entra no servidor/build público.
+
+### Orçamento e fotos de recolhimento — 1.16.0
+
+A resposta ao orçamento fica ao fim da aba 3, após o botão principal; pendente/aprovação continuam separados e editar a resposta revoga aprovação anterior. No recolhimento do reserva, **OK — sem novas avarias** permite selecionar por frente/verso/IMEI a foto já registrada na entrega, sem upload antecipado. Sem foto original, é necessário registrar a posição faltante. Qualquer estado não confirmado/defeito ou ocorrência exige fotos novas; a referência de reutilização é preservada no histórico/rascunho e identificada na mensagem, sem alegar captura recente.

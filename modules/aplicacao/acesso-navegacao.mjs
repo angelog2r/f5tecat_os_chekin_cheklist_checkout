@@ -1,5 +1,5 @@
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -9,27 +9,29 @@ import {
   itensHardware,
   sessao,
   sha256,
-} from "./contexto.mjs?v=2";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=2";
+} from "./contexto.mjs?v=3";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=3";
 import {
   atualizarAreaComodatoDevolucao,
+  obterFotoReutilizadaComodato,
+  podeReutilizarFotosComodato,
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=2";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
+} from "./comodato.mjs?v=3";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=3";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
   atualizarRotuloRespostaEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=2";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=2";
-import { atualizarCamposPagamento } from "./pagamento.mjs?v=2";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=2";
+} from "./agendamento-entrega.mjs?v=3";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=3";
+import { atualizarCamposPagamento } from "./pagamento.mjs?v=3";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=3";
 import {
   atualizarCamposAgendamento,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=2";
+} from "./calendario.mjs?v=3";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
@@ -37,13 +39,13 @@ import {
   indicesNaoReparadosPorEscolha,
   prepararCheckoutPorEscolha,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=2";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
-import { retomarOSDoLink } from "./links-atendimento.mjs?v=2";
-import { getHistorico } from "./historico-repositorio.mjs?v=2";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=2";
-import { renderizarHistorico } from "./historico-interface.mjs?v=2";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=2";
+} from "./diagnostico.mjs?v=3";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
+import { retomarOSDoLink } from "./links-atendimento.mjs?v=3";
+import { getHistorico } from "./historico-repositorio.mjs?v=3";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=3";
+import { renderizarHistorico } from "./historico-interface.mjs?v=3";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=3";
 
 export let formAcesso;
 
@@ -162,6 +164,9 @@ export function alternarModo(modo, senhaOk) {
     .getElementById("blocoTecnico")
     .classList.toggle("hidden", modo !== "tecnico");
   document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os");
+  document
+    .getElementById("statusReparoField")
+    .classList.toggle("hidden", modo !== "os");
   document
     .getElementById("blocoCheckout")
     .classList.toggle("hidden", modo !== "checkout");
@@ -334,10 +339,22 @@ export function idsFotosOS(etapa, incluirComodato = true) {
 }
 
 export function obterFotoSalva(etapa, inputId) {
+  if (
+    etapa === "checkout" &&
+    document.getElementById(`reutilizar_${inputId}`)?.checked
+  )
+    return obterFotoReutilizadaComodato(inputId);
   if (!estado.osSessaoNumero) return null;
   const os = getHistorico().find(
     (item) => item.numero === estado.osSessaoNumero,
   );
+  if (
+    etapa === "checkout" &&
+    os?.comodato?.devolucao?.fotosReutilizadas?.includes(inputId) &&
+    (!podeReutilizarFotosComodato() ||
+      !document.getElementById(`reutilizar_${inputId}`)?.checked)
+  )
+    return null;
   const fotos = os?.fotos?.[etapa] || [],
     indiceSalvo = os?.fotos?.indices?.[etapa]?.[inputId];
   if (Number.isInteger(indiceSalvo)) return fotos[indiceSalvo] || null;
@@ -423,7 +440,7 @@ export function obterFotosAtendimentoPorCategoria() {
       const atual = document.getElementById(id)?.files?.[0];
       const arquivo = atual
         ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual
-        : arquivoDeFotoSalva(salvo, id);
+        : arquivoDeFotoSalva(obterFotoSalva(etapa, id), id);
       if (salvo && !arquivo)
         throw new Error(
           "Uma foto salva não pôde ser preparada. Revise as fotos antes de encerrar.",

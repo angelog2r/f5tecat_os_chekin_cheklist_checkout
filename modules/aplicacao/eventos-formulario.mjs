@@ -1,15 +1,16 @@
 // eventos-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   CALENDARIOS,
   mascaraCPF,
   mascaraTelefone,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=2";
-import { radioValor } from "./dialogos.mjs?v=2";
-import { atualizarCamposComodato } from "./comodato.mjs?v=2";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
+} from "./contexto.mjs?v=3";
+import { radioValor } from "./dialogos.mjs?v=3";
+import { salvarFotoRascunho } from "./fotos-interface.mjs?v=3";
+import { atualizarCamposComodato } from "./comodato.mjs?v=3";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=3";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
@@ -19,29 +20,29 @@ import {
   enviarConfirmacaoAgendamento,
   enviarConfirmacaoColeta,
   isBancadaLiberada,
-} from "./agendamento-entrega.mjs?v=2";
+} from "./agendamento-entrega.mjs?v=3";
 import {
   invalidarAprovacaoFinanceira,
   invalidarLaudoSaida,
   voltarEdicaoOrcamento,
-} from "./orcamento.mjs?v=2";
+} from "./orcamento.mjs?v=3";
 import {
   atualizarCamposPagamento,
   atualizarTaxaCartao,
   renderizarPagamento,
   revalidarCamposCliente,
   toggleTroco,
-} from "./pagamento.mjs?v=2";
+} from "./pagamento.mjs?v=3";
 import {
   adicionarRegistroOS,
   adicionarTaxaDiagnostico,
   atualizarTaxaDeslocamento,
   toggleTaxaDeslocamento,
-} from "./registros.mjs?v=2";
+} from "./registros.mjs?v=3";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=2";
+} from "./checklists.mjs?v=3";
 import {
   abrirCalendario,
   abrirCalendarioRetirada,
@@ -54,53 +55,53 @@ import {
   confirmarDataHoraRetirada,
   limparDataHoraRetirada,
   renderizarCalendario,
-} from "./calendario.mjs?v=2";
+} from "./calendario.mjs?v=3";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
   irParaPrimeiraPendencia,
-} from "./diagnostico.mjs?v=2";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
+} from "./diagnostico.mjs?v=3";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
 import {
   campoWorkflow,
   registrarAceiteLocal,
   registrarRecebimento,
-} from "./workflow.mjs?v=2";
+} from "./workflow.mjs?v=3";
 import {
   addPonto,
   alternarModo,
   limparPadrao,
   marcarTodosNaoTestados,
   marcarTodosOK,
-} from "./acesso-navegacao.mjs?v=2";
-import { getHistorico } from "./historico-repositorio.mjs?v=2";
+} from "./acesso-navegacao.mjs?v=3";
+import { getHistorico } from "./historico-repositorio.mjs?v=3";
 import {
   atualizarStatusOS,
   carregarMaisHistorico,
   renderizarHistorico,
-} from "./historico-interface.mjs?v=2";
+} from "./historico-interface.mjs?v=3";
 import {
   atualizarPrioridadesChecklist,
   atualizarServicosAutomaticos,
-} from "./escolhas-servicos.mjs?v=2";
+} from "./escolhas-servicos.mjs?v=3";
 import {
   enviarLaudoSaidaAntecipado,
   enviarTermosCompletosWhatsApp,
   reenviarPreOrcamento,
-} from "./envio-mensagens.mjs?v=2";
-import { enviarWhatsApp } from "./envio-formulario.mjs?v=2";
+} from "./envio-mensagens.mjs?v=3";
+import { enviarWhatsApp } from "./envio-formulario.mjs?v=3";
 import {
   agendarSalvamentoRascunho,
   recuperarOutroRascunho,
-} from "./rascunho.mjs?v=2";
+} from "./rascunho.mjs?v=3";
 import {
   abrirMenuPDF,
   aplicarEdicaoPDF,
   fecharEditorPDF,
-} from "./pdf-editor.mjs?v=2";
-import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=2";
-import { exportarBackup, importarBackup } from "./backup.mjs?v=2";
-import { resetarAtendimento } from "./atendimento.mjs?v=2";
+} from "./pdf-editor.mjs?v=3";
+import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=3";
+import { exportarBackup, importarBackup } from "./backup.mjs?v=3";
+import { resetarAtendimento } from "./atendimento.mjs?v=3";
 
 export let formularioOS;
 
@@ -152,6 +153,21 @@ export function conectarEventosFormulario() {
   formularioOS = document.getElementById("formOS");
   if (formularioOS) {
     const aoEditarFormulario = (event) => {
+      const destino = event.target.dataset.reutilizarComodato;
+      if (destino && event.target.checked) {
+        const input = document.getElementById(destino);
+        input.value = "";
+        input.parentElement
+          .querySelector(":scope > .foto-preview:not([id])")
+          ?.replaceChildren();
+        void salvarFotoRascunho(input);
+      }
+      if (event.target.type === "file") {
+        const escolha = document.getElementById(
+          `reutilizar_${event.target.id}`,
+        );
+        if (escolha) escolha.checked = false;
+      }
       if (event.target.id === "aparelhoRecebido") {
         atualizarBloqueioBancada();
         if (
@@ -230,7 +246,7 @@ export function conectarEventosFormulario() {
       if (event.target.name?.startsWith("hw_")) atualizarPrioridadesChecklist();
       if (event.target.name?.startsWith("out_"))
         saidaPorEscolha.delete(event.target.name);
-      if (event.target.closest("#blocoOS")) {
+      if (event.target.closest("#blocoOS, #statusReparoField")) {
         invalidarAprovacaoFinanceira();
         if (estado.statusOSAtual === "Orçamento Final Enviado")
           atualizarStatusOS("Em Orçamento");
