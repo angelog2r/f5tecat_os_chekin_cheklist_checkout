@@ -244,9 +244,20 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - URLs, canal YouTube, e-mail, identificadores JavaScript, chaves de armazenamento e registros históricos preservados. Arte do logo original mantida; nenhuma migração de dados.
 
 
-### Manutenção por etapas — 1.5.0
+### Manutenção por etapas — 1.5.0 (histórico)
 
 - Etapa 1: uploads somente temporários, CSP restrita aos dois destinos, privacidade revisada, Node fixado e versões alinhadas. Consulte [CHANGELOG.md](CHANGELOG.md) e [plano das próximas etapas](docs/PLANO-MANUTENCAO.md).
-- `npm run check:project` bloqueia divergências entre versão SemVer do pacote, lockfile, configuração principal/laboratório, changelog e Node dos workflows. É executado em `npm run check` (CI) e no build.
-- Para uma nova versão, atualize `package.json`, os dois números de versão do lockfile, `config.js`, o prefixo da versão do laboratório e a seção correspondente do changelog. Revise os parâmetros de cache dos assets modificados. Não altere versões de dependências ou namespaces de dados por causa do número da release.
+- `npm run check:project` bloqueia divergências entre versão SemVer do pacote, lockfile, configuração principal e laboratório derivado, changelog e Node dos workflows. É executado em `npm run check` (CI) e no build.
+- Para uma nova versão, atualize `package.json`, os dois números de versão do lockfile, `config.js`, a versão derivada do laboratório (automática desde 1.6.0) e a seção correspondente do changelog. Revise os parâmetros de cache dos assets modificados. Não altere versões de dependências ou namespaces de dados por causa do número da release.
 - SemVer a partir de 1.5.0: patch para correções compatíveis, minor para funcionalidades/mudanças compatíveis de política, major para mudanças incompatíveis de contratos. A versão 1.4.12 documenta a última publicação anterior; não foram inventadas datas nem reconstruído um histórico não verificado.
+
+
+### Etapa 2 concluída e fotos restauradas — 1.6.0
+
+- **Pipeline de fotos atual:** OnlyFiles primeiro, solicitando retenção sem expiração (`expire=0`, best-effort), depois Tmpfiles, Litterbox e Catbox, conforme pedido do responsável. Política e CSP correspondem ao comportamento restaurado. Testes de contrato simulados não comprovam disponibilidade real ou exclusão externa.
+- **Fonte única:** scripts, estilos, logo e bibliotecas existem só na raiz. `dark-tech/` mantém apenas documentação. As páginas `/dark-tech/index.html` e `/dark-tech/politica-privacidade.html` são geradas a partir dos HTML principais por `scripts/laboratorio.cjs`; não são cópias editadas ou versionadas.
+- `scripts/public-content.cjs` fornece o mesmo conteúdo ao servidor e ao build. `npm start` e `npm run preview:dark-tech` continuam funcionando sem gerar cópias no workspace. Para hospedagem estática, publique **apenas `dist/`**, nunca a raiz nem o diretório de documentação `dark-tech/`.
+- Configuração comum seleciona o ambiente pelo atributo `data-ambiente="laboratorio"` do script no HTML gerado. Isso não libera acesso técnico. URLs técnicas do laboratório continuam no subdiretório, sem usar `<base>` nem parâmetros públicos para conceder acesso.
+- Histórico `f5tec_os_history_v1` / `f5tec_darktech_os_history_v1`, rascunhos e bancos de fotos anteriores permanecem intactos e separados. Falta de configuração de IndexedDB rejeita a operação sem abrir o banco de produção.
+- Bibliotecas de PDF/QRCode são resolvidas pela localização do script compartilhado; nenhuma cópia em `/dark-tech/vendor/` é necessária. A atualização de `vendor/` passa a ser feita uma única vez.
+- O próximo passo é a migração gradual para módulos ES; não foi feita nesta etapa.

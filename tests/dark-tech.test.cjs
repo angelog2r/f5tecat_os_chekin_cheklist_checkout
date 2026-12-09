@@ -1,20 +1,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const fs = require('./helpers/public.cjs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const orig = require('../config.js');
-const dark = require('../dark-tech/config.js');
+const dark = require('../scripts/project-config.cjs').readLabConfig();
 const files = require('../scripts/public-files.cjs');
 
 test('Dark Tech: nomes de armazenamento e destino dos links separados da original', () => {
   assert.notEqual(dark.storageKey, orig.storageKey);
   assert.notEqual(dark.rascunhoKey, orig.rascunhoKey);
   assert.ok(dark.urlBaseOficial.endsWith('/dark-tech/'));
-  const db = fs.readFileSync('dark-tech/rascunho-fotos.js', 'utf8');
-  assert.ok(db.includes('f5tec_darktech_fotos_rascunho_v1'));
-  assert.ok(!db.includes('"f5tec_fotos_rascunho_v1"'));
+  assert.equal(dark.fotosRascunhoDB,'f5tec_darktech_fotos_rascunho_v1');
+  assert.notEqual(dark.fotosRascunhoDB,orig.fotosRascunhoDB);
   for (const key of ['numeroWhatsapp', 'pix', 'senhaAbasHash', 'taxaDiagnostico']) assert.equal(dark[key], orig[key]);
 });
 
@@ -29,12 +28,12 @@ test('Dark Tech: arquivos locais permitidos, scripts válidos e IDs/names funcio
       assert.deepEqual(b, a);
     }
     for (const file of files.filter(f => f.startsWith('dark-tech/'))) {
-      assert.ok(fs.existsSync(file), file);
+      assert.ok(require('../scripts/public-content.cjs').readPublicFile(file).length>0,file);
       if (file.endsWith('.js')) new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });
     }
     for (const el of copy.window.document.querySelectorAll('script[src], link[rel="stylesheet"], img[src]')) {
       const rel = el.getAttribute('src') || el.getAttribute('href');
-      assert.ok(rel.startsWith('./'));
+      assert.ok(rel.startsWith('../'));
       const file = path.posix.normalize('dark-tech/' + rel.split('?')[0]);
       assert.ok(files.includes(file), file);
     }

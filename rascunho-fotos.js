@@ -4,8 +4,10 @@
   let abertura;
   function abrir() {
     if (!root.indexedDB) return Promise.reject(new Error("Este navegador não permite salvar fotos do rascunho."));
+    const banco = root.F5TEC_CONFIG?.fotosRascunhoDB;
+    if (!["f5tec_fotos_rascunho_v1", "f5tec_darktech_fotos_rascunho_v1"].includes(banco)) return Promise.reject(new Error("Configuração do banco de fotos indisponível; nenhum banco foi aberto."));
     if (!abertura) abertura = new Promise((resolve, reject) => {
-      const pedido = root.indexedDB.open("f5tec_fotos_rascunho_v1", 1);
+      const pedido = root.indexedDB.open(banco, 1);
       pedido.onupgradeneeded = () => pedido.result.createObjectStore("fotos", { keyPath: ["chave", "id"] });
       pedido.onsuccess = () => {
         const db = pedido.result;

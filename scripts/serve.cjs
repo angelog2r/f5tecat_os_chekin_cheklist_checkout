@@ -1,9 +1,8 @@
 'use strict';
 // Servidor de desenvolvimento: nunca publica .git, Backup, testes ou node_modules.
 const http = require('node:http');
-const fs = require('node:fs/promises');
+const { readPublicFile } = require('./public-content.cjs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '..');
 const publicFiles = new Set(require('./public-files.cjs'));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.LICENSE': 'text/plain' };
 const server = http.createServer(async (req, res) => {
@@ -23,7 +22,7 @@ const server = http.createServer(async (req, res) => {
   if (file === 'dark-tech/') file = 'dark-tech/index.html';
   if (!publicFiles.has(file)) { res.writeHead(404); return res.end('Não encontrado'); }
   try {
-    const data = await fs.readFile(path.join(root, file));
+    const data = readPublicFile(file);
     res.writeHead(200, { 'Content-Type': `${types[path.extname(file)]}; charset=utf-8` });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { res.writeHead(500); res.end('Erro ao ler arquivo'); }

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const fs = require('./helpers/public.cjs');
 const axe = require('axe-core');
 const { app } = require('./helpers/app.cjs');
 
@@ -160,7 +160,7 @@ test('YouTube no rodapé segue os links sociais, com ícone local e abertura seg
   assert.equal(link.querySelector('img,script,iframe'),null);
   dom.window.close();
  }
- for(const path of ['../config.js','../dark-tech/config.js'])assert.equal(require(path).redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
+ for(const cfg of [require('../config.js'),require('../scripts/project-config.cjs').readLabConfig()])assert.equal(cfg.redesSociais.youtube,'https://www.youtube.com/@F5Tecat');
 });
 
 

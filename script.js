@@ -12,6 +12,8 @@ if (!window.F5TEC_CONFIG || !window.F5TECUtils) {
 window.F5TECBoot?.checkpoint(1);
 
 const CFG = window.F5TEC_CONFIG;
+// Resolve bibliotecas pela localização deste script compartilhado, não pela página.
+const BASE_RECURSOS = new URL("./", document.currentScript?.src || document.baseURI);
 const {
   escapeHTML: esc, sha256, validarCPF, mascaraCPF, mascaraTelefone,
   normalizarWhatsapp, whatsappValido, normalizarTexto, parseNumeroDecimal,
@@ -3036,7 +3038,7 @@ function carregarBibliotecaLocal(caminho, disponivel) {
   if (!bibliotecasLocais.has(caminho)) {
     // Promise compartilhada: chamadas simultâneas não duplicam script nem download.
     const promessa = new Promise(resolve => {
-      const script = document.createElement('script'); script.src = new URL(caminho, document.baseURI).href; script.async = true;
+      const script = document.createElement('script'); script.src = new URL(caminho, BASE_RECURSOS).href; script.async = true;
       let timer;
       const terminar = sucesso => {
         clearTimeout(timer); script.onload = script.onerror = null;

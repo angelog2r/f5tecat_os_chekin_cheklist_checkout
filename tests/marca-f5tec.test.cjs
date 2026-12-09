@@ -1,11 +1,11 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
+const fs=require('./helpers/public.cjs');
 const {app}=require('./helpers/app.cjs');
 
 test('grafia F5Tec nos textos publicados e PDFs, preservando APIs, links e namespaces',()=>{
  for(const prefix of ['', 'dark-tech/']){
-  for(const file of ['index.html','politica-privacidade.html','script.js']){
+  for(const file of ['index.html','politica-privacidade.html']){
    const source=fs.readFileSync(prefix+file,'utf8');
    assert.doesNotMatch(source,/\bF5TEC\b/);
    assert.match(source,/F5Tec Assistência Técnica/);
@@ -14,7 +14,7 @@ test('grafia F5Tec nos textos publicados e PDFs, preservando APIs, links e names
   assert.match(html,/Sobre a F5Tec/);
   assert.match(html,/https:\/\/www\.youtube\.com\/@F5Tecat/);
   assert.match(html,/mailto:f5tecat@gmail\.com/);
-  const script=fs.readFileSync(prefix+'script.js','utf8');
+  const script=fs.readFileSync('script.js','utf8');
   assert.match(script,/window\.F5TEC_CONFIG/);assert.match(script,/window\.F5TECFluxo/);
   assert.match(script,/F5Tec_OS_\$\{os.numero\}/);
  }

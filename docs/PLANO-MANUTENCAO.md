@@ -1,22 +1,21 @@
 # Manutenção incremental — F5Tec
 
-## Etapa 1 — uploads, Node e release
+## Etapa 1 — Node e release concluídos; política de fotos revertida a pedido
 
-Escopo desta entrega: uploads exclusivamente temporários, política/CSP/testes correspondentes, Node exato compartilhado no CI, versões alinhadas e changelog. Não exige backend nem Node no site publicado.
+Node 22.22.3 continua fixado em `.nvmrc`, engines e lockfile; ambos workflows usam a mesma fonte. Versões e changelog permanecem verificados automaticamente. A fixação exige atualização deliberada para receber correções de segurança.
 
-- Litterbox é o principal, com `time=72h`; uma repetição em HTTP 5xx. Tmpfiles é a única alternativa, com prazo informado pelo serviço de aproximadamente uma hora.
-- Não há fallback para serviços sem expiração. Falha bloqueia a mensagem incompleta e permite nova tentativa, sem descartar fotos locais. Upload parcial pode deixar cópias externas.
-- Links são públicos; prazos dependem de terceiros e não comprovam exclusão. Remover um provedor não apaga uploads anteriores. Histórico, rascunho, IndexedDB e arquivos de backup têm retenção separada.
-- Os validadores dos links antigos permanecem por compatibilidade, não como permissão de upload. CSP de conexões não inclui OnlyFiles nem Catbox.
-- Testes interceptados verificam o contrato HTTP e o fluxo, **não** demonstram disponibilidade, CORS ou remoção real nos provedores. O ambiente de desenvolvimento desta entrega não tem acesso de rede a esses hosts; validar a disponibilidade real em ambiente autorizado antes do uso operacional, com foto sintética e sem dados pessoais.
-- A versão de Node permanece fixada até atualização deliberada com audit e testes. Node 22.22.3 é a versão usada na validação local desta etapa. A fixação não garante atualizações automáticas de segurança.
+A restrição temporária da versão 1.5.0 foi revertida explicitamente pelo responsável antes da etapa 2: o pipeline atual usa **OnlyFiles primeiro** (`expire=0`, retenção sem expiração solicitada, best-effort), depois Tmpfiles, Litterbox (72h solicitadas) e Catbox. Política, CSP e testes refletem os destinos reais. Não prometer exclusão, privacidade ou permanência.
 
-## Etapa 2 — eliminar duplicação do laboratório (pendente)
+Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilidade/CORS ou exclusão reais. O sandbox não acessa esses hosts de upload; validar disponibilidade em ambiente autorizado com imagem sintética e sem dados pessoais. Upload parcial pode deixar cópias externas. Histórico, rascunhos, backups e arquivos externos têm retenção separada.
 
-1. Inventariar as diferenças de HTML, configuração e IndexedDB; registrar os namespaces de produção e laboratório em testes.
-2. Compartilhar assets idênticos por caminhos relativos compatíveis com GitHub Pages, mantendo os arquivos específicos de apresentação/configuração por ambiente.
-3. Parametrizar o nome do banco de fotos e o destino dos links de maneira explícita; nunca inferir permissão técnica da URL nem misturar dados.
-4. Adaptar allowlist de publicação, servidor, CSP e testes de laboratório. Validar produção e laboratório com armazenamento legado preenchido antes do merge.
+## Etapa 2 — eliminar duplicação do laboratório (concluída em 1.6.0)
+
+- Páginas do laboratório derivadas do HTML principal por `scripts/laboratorio.cjs`, com marcadores verificados: falha explícita se o contrato mudar. Nenhum `<base>` que altere links de atendimento.
+- Scripts, CSS, logo, bibliotecas e configuração compartilhados por URLs relativas. Só documentação permanece em `dark-tech/`; build gera as duas páginas estáticas na pasta `dist/dark-tech/`.
+- `scripts/public-content.cjs` é a única resolução de conteúdo público para servidor/build. A allowlist continua restrita, sem publicar ferramentas, testes ou documentação.
+- Ambiente determinado explicitamente no script de configuração do HTML gerado; não concede permissão técnica. Namespaces legados de histórico/rascunho/contadores/IndexedDB preservados; falta de configuração bloqueia a abertura do banco, sem fallback para produção.
+- Testes Node cobrem geração e build sem cópias; Chromium cobre dois ambientes com histórico, contador, rascunho e IndexedDB legados, limpeza cruzada, carregamento de PDF/QRCode e acessibilidade. Nenhuma migração/apagamento de dados.
+- A recuperação de versões anteriores deve ser feita por commit completo e build; não restaurar apenas um script compartilhado sem revisar a configuração de armazenamento.
 
 ## Etapa 3 — módulos ES (pendente)
 
