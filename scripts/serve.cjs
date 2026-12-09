@@ -4,7 +4,7 @@ const http = require('node:http');
 const { readPublicFile } = require('./public-content.cjs');
 const path = require('node:path');
 const publicFiles = new Set(require('./public-files.cjs'));
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.LICENSE': 'text/plain' };
+const types = { '.mjs': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.LICENSE': 'text/plain' };
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');

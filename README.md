@@ -26,9 +26,10 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 
 | Caminho | Necessidade |
 | --- | --- |
-| `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo do cabeçalho usados pelo site |
-| `boot.js`, `boot.css` | Abertura e acompanhamento da inicialização; a marca da abertura é texto, não outra imagem |
-| `script.js` | Fluxos, mensagens, PDF, histórico, busca e persistência |
+| `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo exclusivo da apresentação |
+| `boot.js`, `boot.css` | Boot de 5s, apresentação de 10s e recuperação de erro |
+| `app-entry.mjs`, `modules/` | Entrada ES, dados fixos, contratos de links/upload e ponte transitória |
+| `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
 | `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
 | `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
@@ -261,3 +262,12 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - Histórico `f5tec_os_history_v1` / `f5tec_darktech_os_history_v1`, rascunhos e bancos de fotos anteriores permanecem intactos e separados. Falta de configuração de IndexedDB rejeita a operação sem abrir o banco de produção.
 - Bibliotecas de PDF/QRCode são resolvidas pela localização do script compartilhado; nenhuma cópia em `/dark-tech/vendor/` é necessária. A atualização de `vendor/` passa a ser feita uma única vez.
 - O próximo passo é a migração gradual para módulos ES; não foi feita nesta etapa.
+
+
+### Primeira migração ES — 1.7.0 (etapa 3A)
+
+- `app-entry.mjs` é a entrada nativa `type="module"`; importa os contratos ES, carrega o núcleo clássico e depois o guia opcional. `script.js` não é mais incluído diretamente no HTML.
+- Triagem/hardware/seletores fixos, validação/formatação de links e transporte de fotos saíram do monólito para módulos ES reais. O upload recebe rede, multipart e temporizadores por parâmetros; importar o módulo não lê dados nem inicia envios.
+- OnlyFiles e alternativas anteriores preservados. Boot, restauração local, namespaces e autenticação visual não foram redesenhados. Módulo ausente leva à recuperação do boot; guia ausente mantém o fallback do formulário.
+- **Migração ainda parcial:** uma ponte mantém consumidores clássicos até migrar estado, persistência, mensagens/PDFs e eventos. Consulte [arquitetura e próximos passos](docs/ARQUITETURA-MODULOS.md); não foi apenas renomeado o monólito nem concluída a migração integral.
+- Não há nova dependência ou backend; use HTTP(S) com MIME JavaScript para `.mjs` e navegador com ES modules. Não abra o HTML por `file://`.

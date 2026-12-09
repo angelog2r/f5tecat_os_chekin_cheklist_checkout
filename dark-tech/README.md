@@ -41,4 +41,4 @@ Use dados sintéticos: os envios e uploads da interface são reais quando o oper
 
 ## Validação
 
-Ver `tests/dark-tech.test.cjs`, `tests/laboratorio-compartilhado.test.cjs`, `tests/rascunho-fotos.test.cjs` e cenários Chromium de laboratório/legados. Próximas etapas estão em `docs/PLANO-MANUTENCAO.md`; módulos ES e lint/format não fazem parte desta remoção de duplicações.
+Ver `tests/dark-tech.test.cjs`, `tests/laboratorio-compartilhado.test.cjs`, `tests/rascunho-fotos.test.cjs` e cenários Chromium de laboratório/legados. Próximas etapas estão em `docs/PLANO-MANUTENCAO.md`; a primeira fatia ES foi introduzida em 1.7.0 e é compartilhada com a raiz. Estado/persistência/eventos clássicos e lint/format seguem pendentes. Ver `docs/ARQUITETURA-MODULOS.md`.

@@ -1,0 +1,11 @@
+import * as dados from './atendimento-dados.mjs?v=1';
+import { validarLinkFotoPublica, montarMensagemComLinksFotos } from './fotos-links.mjs?v=1';
+import { uploadFotoPublica } from './fotos-upload.mjs?v=1';
+
+// Única ponte com o legado nesta etapa; retirar quando os consumidores forem módulos.
+export function instalarCompatibilidade(root) {
+  root.F5TECModulos = Object.freeze({
+    dados,
+    fotos: Object.freeze({ validarLinkFotoPublica, montarMensagemComLinksFotos, uploadFotoPublica })
+  });
+}
