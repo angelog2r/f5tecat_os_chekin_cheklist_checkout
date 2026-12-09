@@ -1,25 +1,45 @@
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
-import { STATUS_OS, STORAGE_KEY, normalizarTexto, sessao } from './contexto.mjs?v=1';
-import { fmtData, fmtMoeda } from './dialogos.mjs?v=1';
-import { assinaturaRevisaoOS, fonteHistorico, getHistorico, setHistorico } from './historico-repositorio.mjs?v=1';
-import { mostrarConflitoHistorico, renderizarFiltroStatus, sincronizarStatusEtapas } from './historico-atendimento.mjs?v=1';
-import { rotuloStatusOS } from './mensagens.mjs?v=1';
+import { estado } from "./estado.mjs?v=2";
+import {
+  STATUS_OS,
+  STORAGE_KEY,
+  normalizarTexto,
+  sessao,
+} from "./contexto.mjs?v=2";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=2";
+import {
+  assinaturaRevisaoOS,
+  fonteHistorico,
+  getHistorico,
+  setHistorico,
+} from "./historico-repositorio.mjs?v=2";
+import {
+  mostrarConflitoHistorico,
+  renderizarFiltroStatus,
+  sincronizarStatusEtapas,
+} from "./historico-atendimento.mjs?v=2";
+import { rotuloStatusOS } from "./mensagens.mjs?v=2";
 
-import { abrirMenuPDF } from './pdf-editor.mjs?v=1';
-import { alterarStatusOS, excluirOS, executarAcao } from './historico-acoes.mjs?v=1';
-import { carregarOSNoFormulario } from './restauracao-atendimento.mjs?v=1';
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=2";
+import {
+  alterarStatusOS,
+  excluirOS,
+  executarAcao,
+} from "./historico-acoes.mjs?v=2";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=2";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
 }
 
 export function atualizarStatusOS(status) {
-  if (!STATUS_OS.some(item => item.key === status)) throw new Error(`Status de OS inválido: ${status}`);
+  if (!STATUS_OS.some((item) => item.key === status))
+    throw new Error(`Status de OS inválido: ${status}`);
   estado.statusOSAtual = status;
   sincronizarStatusEtapas(status);
   if (!estado.osSessaoNumero || estado.conflitoHistorico) return;
-  const historico = getHistorico(), indice = historico.findIndex(os => os.numero === estado.osSessaoNumero);
+  const historico = getHistorico(),
+    indice = historico.findIndex((os) => os.numero === estado.osSessaoNumero);
   if (indice < 0 || historico[indice].status === status) return;
   historico[indice].status = status;
   historico[indice].atualizadoEm = new Date().toISOString();
@@ -35,16 +55,32 @@ export function indiceHistorico() {
   const fonte = fonteHistorico();
   if (fonte !== visaoHistorico.fonte) {
     // Índice, ordem e assinaturas somente quando o snapshot validado mudar.
-    const ordenados = [...fonte.parsed].sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || "")).map(os => ({
-      os, assinatura: assinaturaRevisaoOS(os),
-      buscaKey: normalizarTexto([os.numero, os.cliente?.nome, os.cliente?.telefone, os.aparelho?.marca, os.aparelho?.modelo, os.aparelho?.defeito].join(' ')).toLocaleLowerCase('pt-BR')
-    }));
-    const porStatus = new Map(), atuais = new Map();
-    ordenados.forEach(item => {
+    const ordenados = [...fonte.parsed]
+      .sort((a, b) => (b.criadoEm || "").localeCompare(a.criadoEm || ""))
+      .map((os) => ({
+        os,
+        assinatura: assinaturaRevisaoOS(os),
+        buscaKey: normalizarTexto(
+          [
+            os.numero,
+            os.cliente?.nome,
+            os.cliente?.telefone,
+            os.aparelho?.marca,
+            os.aparelho?.modelo,
+            os.aparelho?.defeito,
+          ].join(" "),
+        ).toLocaleLowerCase("pt-BR"),
+      }));
+    const porStatus = new Map(),
+      atuais = new Map();
+    ordenados.forEach((item) => {
       if (!porStatus.has(item.os.status)) porStatus.set(item.os.status, []);
-      porStatus.get(item.os.status).push(item); atuais.set(item.os.numero, item.assinatura);
+      porStatus.get(item.os.status).push(item);
+      atuais.set(item.os.numero, item.assinatura);
     });
-    for (const [numero, salvo] of visaoHistorico.cards) if (atuais.get(numero) !== salvo.assinatura) visaoHistorico.cards.delete(numero);
+    for (const [numero, salvo] of visaoHistorico.cards)
+      if (atuais.get(numero) !== salvo.assinatura)
+        visaoHistorico.cards.delete(numero);
     Object.assign(visaoHistorico, { fonte, ordenados, porStatus });
   }
   return visaoHistorico;
@@ -57,101 +93,237 @@ export function carregarMaisHistorico() {
 
 export function renderizarHistorico() {
   renderizarFiltroStatus();
-  const cont = document.getElementById("listaHistorico"), mais = document.getElementById('btnCarregarMaisHistorico');
+  const cont = document.getElementById("listaHistorico"),
+    mais = document.getElementById("btnCarregarMaisHistorico");
   const indice = indiceHistorico();
-  const termo = normalizarTexto(document.getElementById("buscaHistorico")?.value || "").toLocaleLowerCase("pt-BR");
-  if (indice.filtro !== estado.filtroHistoricoAtual || indice.termo !== termo) indice.limite = TAMANHO_PAGINA_HISTORICO;
-  indice.filtro = estado.filtroHistoricoAtual; indice.termo = termo;
-  let fs = estado.filtroHistoricoAtual === "Todos" ? indice.ordenados : indice.porStatus.get(estado.filtroHistoricoAtual) || [];
-  if (termo) fs = fs.filter(item => item.buscaKey.includes(termo));
-  mais.classList.toggle('hidden', fs.length <= indice.limite);
+  const termo = normalizarTexto(
+    document.getElementById("buscaHistorico")?.value || "",
+  ).toLocaleLowerCase("pt-BR");
+  if (indice.filtro !== estado.filtroHistoricoAtual || indice.termo !== termo)
+    indice.limite = TAMANHO_PAGINA_HISTORICO;
+  indice.filtro = estado.filtroHistoricoAtual;
+  indice.termo = termo;
+  let fs =
+    estado.filtroHistoricoAtual === "Todos"
+      ? indice.ordenados
+      : indice.porStatus.get(estado.filtroHistoricoAtual) || [];
+  if (termo) fs = fs.filter((item) => item.buscaKey.includes(termo));
+  mais.classList.toggle("hidden", fs.length <= indice.limite);
   if (!fs.length) {
     const texto = termo ? "Nenhuma OS encontrada." : "Nenhuma OS neste filtro.";
-    if (cont.children.length !== 1 || !cont.firstElementChild.classList.contains('historico-vazio') || cont.firstElementChild.textContent !== texto) {
-      const d = document.createElement("div"); d.className = "historico-vazio"; d.textContent = texto; cont.replaceChildren(d);
+    if (
+      cont.children.length !== 1 ||
+      !cont.firstElementChild.classList.contains("historico-vazio") ||
+      cont.firstElementChild.textContent !== texto
+    ) {
+      const d = document.createElement("div");
+      d.className = "historico-vazio";
+      d.textContent = texto;
+      cont.replaceChildren(d);
     }
     return;
   }
-  const nos = fs.slice(0, indice.limite).map(item => {
+  const nos = fs.slice(0, indice.limite).map((item) => {
     let salvo = indice.cards.get(item.os.numero);
     if (!salvo || salvo.assinatura !== item.assinatura) {
-      salvo = { assinatura: item.assinatura, card: criarCardOS(item.os) }; indice.cards.set(item.os.numero, salvo);
+      salvo = { assinatura: item.assinatura, card: criarCardOS(item.os) };
+      indice.cards.set(item.os.numero, salvo);
     }
     return salvo.card;
   });
   // Reutiliza nós inalterados (incluindo foco/detalhes); carregar mais só acrescenta o bloco.
   const desejados = new Set(nos);
-  for (const filho of [...cont.children]) if (!desejados.has(filho)) filho.remove();
-  nos.forEach((no, i) => { if (cont.children[i] !== no) cont.insertBefore(no, cont.children[i] || null); });
+  for (const filho of [...cont.children])
+    if (!desejados.has(filho)) filho.remove();
+  nos.forEach((no, i) => {
+    if (cont.children[i] !== no)
+      cont.insertBefore(no, cont.children[i] || null);
+  });
 }
 
 export function popularStatusAgrupados(select, status) {
   select.replaceChildren();
   const grupos = new Map();
-  STATUS_OS.forEach(item => {
+  STATUS_OS.forEach((item) => {
     if (!grupos.has(item.grupo)) {
-      const grupo = document.createElement("optgroup"); grupo.label = item.grupo;
-      grupos.set(item.grupo, grupo); select.appendChild(grupo);
+      const grupo = document.createElement("optgroup");
+      grupo.label = item.grupo;
+      grupos.set(item.grupo, grupo);
+      select.appendChild(grupo);
     }
     const option = document.createElement("option");
-    option.value = item.key; option.textContent = rotuloStatusOS(item.key);
+    option.value = item.key;
+    option.textContent = rotuloStatusOS(item.key);
     option.selected = item.key === status;
     grupos.get(item.grupo).appendChild(option);
   });
 }
 
 export function criarCardOS(os) {
-  const c = os.cliente || {}, a = os.aparelho || {}, p = os.pagamento || {}, d = os.diagnostico || {}, co = os.comodato || {}, regs = (os.registros || []).filter(r => r.selecionado !== false);
-  const card = document.createElement("div"); card.className = "os-card";
-  const header = document.createElement("div"); header.className = "os-card-header";
+  const c = os.cliente || {},
+    a = os.aparelho || {},
+    p = os.pagamento || {},
+    d = os.diagnostico || {},
+    co = os.comodato || {},
+    regs = (os.registros || []).filter((r) => r.selecionado !== false);
+  const card = document.createElement("div");
+  card.className = "os-card";
+  const header = document.createElement("div");
+  header.className = "os-card-header";
   const nb = document.createElement("div");
-  const numEl = document.createElement("div"); numEl.className = "os-card-numero"; numEl.textContent = `OS ${os.numero || "—"}`;
-  const dataEl = document.createElement("div"); dataEl.className = "os-card-data"; dataEl.textContent = `Criada em ${fmtData(os.criadoEm)}`; nb.append(numEl, dataEl);
-  const st = STATUS_OS.find(s => s.key === os.status) || STATUS_OS[0], badge = document.createElement("span"); badge.className = `os-status-badge status-${st.badge}`; badge.textContent = rotuloStatusOS(os.status || st.key);
-  header.append(nb, badge); card.appendChild(header);
-  const body = document.createElement("div"); body.className = "os-card-body"; const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
-  const nomeEl = document.createElement("strong"); nomeEl.textContent = c.nome || "—"; body.appendChild(nomeEl); body.appendChild(document.createElement("br")); body.appendChild(document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`)); body.appendChild(document.createElement("br"));
-  if (regs.length) { const totEl = document.createElement("span"); totEl.style.color = "#d1d5db"; totEl.textContent = `Total: ${fmtMoeda(total)}`; body.appendChild(totEl); }
+  const numEl = document.createElement("div");
+  numEl.className = "os-card-numero";
+  numEl.textContent = `OS ${os.numero || "—"}`;
+  const dataEl = document.createElement("div");
+  dataEl.className = "os-card-data";
+  dataEl.textContent = `Criada em ${fmtData(os.criadoEm)}`;
+  nb.append(numEl, dataEl);
+  const st = STATUS_OS.find((s) => s.key === os.status) || STATUS_OS[0],
+    badge = document.createElement("span");
+  badge.className = `os-status-badge status-${st.badge}`;
+  badge.textContent = rotuloStatusOS(os.status || st.key);
+  header.append(nb, badge);
+  card.appendChild(header);
+  const body = document.createElement("div");
+  body.className = "os-card-body";
+  const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
+  const nomeEl = document.createElement("strong");
+  nomeEl.textContent = c.nome || "—";
+  body.appendChild(nomeEl);
+  body.appendChild(document.createElement("br"));
+  body.appendChild(
+    document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`),
+  );
+  body.appendChild(document.createElement("br"));
+  if (regs.length) {
+    const totEl = document.createElement("span");
+    totEl.className = "historico-total";
+    totEl.textContent = `Total: ${fmtMoeda(total)}`;
+    body.appendChild(totEl);
+  }
   card.appendChild(body);
   const numeroId = String(os.numero || "");
   const detId = `detalhes_${/[^a-zA-Z0-9_-]/.test(numeroId) ? numeroId.replace(/[^a-zA-Z0-9_-]/g, "_") : numeroId}`;
-  const detBtn = document.createElement("button"); detBtn.type = "button"; detBtn.className = "btn-detalhes"; detBtn.textContent = "▼ Ver detalhes"; detBtn.setAttribute("aria-expanded", "false"); detBtn.setAttribute("aria-controls", detId);
-  const det = document.createElement("div"); det.className = "detalhes-os"; det.id = detId;
-  const addLinha = (label, valor) => { const div = document.createElement("div"), b = document.createElement("strong"); b.textContent = `${label}:`; div.appendChild(b); div.appendChild(document.createTextNode(` ${valor}`)); det.appendChild(div); };
-  addLinha("CPF", c.cpf || "—"); addLinha("Telefone", c.telefone || "—"); addLinha("Defeito", a.defeito || "—"); addLinha("Diagnóstico", `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`); addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
-  if (co.solicitado) addLinha("Comodato", `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`);
-  detBtn.onclick = () => { const aberto = det.classList.toggle("aberto"); detBtn.setAttribute("aria-expanded", String(aberto)); detBtn.textContent = aberto ? "▲ Ocultar" : "▼ Ver detalhes"; }; card.append(detBtn, det);
-  const sel = document.createElement("select"); sel.className = "status-select"; sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`); popularStatusAgrupados(sel, os.status); sel.onchange = () => executarAcao(() => alterarStatusOS(os.numero, sel.value)); card.appendChild(sel);
-  const actions = document.createElement("div"); actions.className = "os-card-actions";
-  const be = document.createElement("button"); be.type = "button"; be.className = "btn-os-edit"; be.textContent = "✏️ Editar"; be.onclick = () => carregarOSNoFormulario(os.numero); actions.appendChild(be);
-  const bp = document.createElement("button"); bp.type = "button"; bp.className = "btn-os-pdf"; bp.textContent = "📄 PDF"; bp.disabled = os.status !== "Concluído"; bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF"; bp.onclick = () => abrirMenuPDF(os.numero); actions.appendChild(bp);
-  const bd = document.createElement("button"); bd.type = "button"; bd.className = "btn-os-delete"; bd.textContent = "🗑️ Excluir"; bd.onclick = () => executarAcao(() => excluirOS(os.numero)); actions.appendChild(bd);
-  card.appendChild(actions); return card;
+  const detBtn = document.createElement("button");
+  detBtn.type = "button";
+  detBtn.className = "btn-detalhes";
+  detBtn.textContent = "▼ Ver detalhes";
+  detBtn.setAttribute("aria-expanded", "false");
+  detBtn.setAttribute("aria-controls", detId);
+  const det = document.createElement("div");
+  det.className = "detalhes-os";
+  det.id = detId;
+  const addLinha = (label, valor) => {
+    const div = document.createElement("div"),
+      b = document.createElement("strong");
+    b.textContent = `${label}:`;
+    div.appendChild(b);
+    div.appendChild(document.createTextNode(` ${valor}`));
+    det.appendChild(div);
+  };
+  addLinha("CPF", c.cpf || "—");
+  addLinha("Telefone", c.telefone || "—");
+  addLinha("Defeito", a.defeito || "—");
+  addLinha(
+    "Diagnóstico",
+    `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`,
+  );
+  addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
+  if (co.solicitado)
+    addLinha(
+      "Comodato",
+      `${co.disponivel ? "Sim" : "Sem disp."}${co.recolhido ? " (recolhido)" : ""}`,
+    );
+  detBtn.onclick = () => {
+    const aberto = det.classList.toggle("aberto");
+    detBtn.setAttribute("aria-expanded", String(aberto));
+    detBtn.textContent = aberto ? "▲ Ocultar" : "▼ Ver detalhes";
+  };
+  card.append(detBtn, det);
+  const sel = document.createElement("select");
+  sel.className = "status-select";
+  sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`);
+  popularStatusAgrupados(sel, os.status);
+  sel.onchange = () =>
+    executarAcao(() => alterarStatusOS(os.numero, sel.value));
+  card.appendChild(sel);
+  const actions = document.createElement("div");
+  actions.className = "os-card-actions";
+  const be = document.createElement("button");
+  be.type = "button";
+  be.className = "btn-os-edit";
+  be.textContent = "✏️ Editar";
+  be.onclick = () => carregarOSNoFormulario(os.numero);
+  actions.appendChild(be);
+  const bp = document.createElement("button");
+  bp.type = "button";
+  bp.className = "btn-os-pdf";
+  bp.textContent = "📄 PDF";
+  bp.disabled = os.status !== "Concluído";
+  bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF";
+  bp.onclick = () => abrirMenuPDF(os.numero);
+  actions.appendChild(bp);
+  const bd = document.createElement("button");
+  bd.type = "button";
+  bd.className = "btn-os-delete";
+  bd.textContent = "🗑️ Excluir";
+  bd.onclick = () => executarAcao(() => excluirOS(os.numero));
+  actions.appendChild(bd);
+  card.appendChild(actions);
+  return card;
 }
 
 export function prepararHistoricoInterface() {
   estado.renderHistoricoStorageId = null;
-  window.addEventListener("storage", event => {
-  if (event.key !== STORAGE_KEY && event.key !== null) return;
-  // clear() tem old/new nulos: ainda precisa limpar a lista e proteger a sessão.
-  if (event.key !== null && event.oldValue === event.newValue && !estado.osSessaoNumero) return;
-  if (estado.osSessaoNumero) {
-    try {
-      if (event.key === null) estado.conflitoHistorico = estado.conflitoHistorico || estado.revisaoOSSessao !== null;
-      else {
-        const antes = event.oldValue ? JSON.parse(event.oldValue) : [];
-        const depois = event.newValue ? JSON.parse(event.newValue) : [];
-        estado.conflitoHistorico = estado.conflitoHistorico || assinaturaRevisaoOS(antes.find(o => o.numero === estado.osSessaoNumero)) !== assinaturaRevisaoOS(depois.find(o => o.numero === estado.osSessaoNumero));
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    // clear() tem old/new nulos: ainda precisa limpar a lista e proteger a sessão.
+    if (
+      event.key !== null &&
+      event.oldValue === event.newValue &&
+      !estado.osSessaoNumero
+    )
+      return;
+    if (estado.osSessaoNumero) {
+      try {
+        if (event.key === null)
+          estado.conflitoHistorico =
+            estado.conflitoHistorico || estado.revisaoOSSessao !== null;
+        else {
+          const antes = event.oldValue ? JSON.parse(event.oldValue) : [];
+          const depois = event.newValue ? JSON.parse(event.newValue) : [];
+          estado.conflitoHistorico =
+            estado.conflitoHistorico ||
+            assinaturaRevisaoOS(
+              antes.find((o) => o.numero === estado.osSessaoNumero),
+            ) !==
+              assinaturaRevisaoOS(
+                depois.find((o) => o.numero === estado.osSessaoNumero),
+              );
+        }
+      } catch {
+        estado.conflitoHistorico = true;
       }
-    } catch { estado.conflitoHistorico = true; }
-  }
-  if (estado.conflitoHistorico) mostrarConflitoHistorico();
-  // Uma renderização por rajada; a verificação do conflito acima continua imediata.
-  if (sessao.obterEstado().modoAtual === "historico") {
-    clearTimeout(estado.renderHistoricoStorageId);
-    estado.renderHistoricoStorageId = setTimeout(() => { estado.renderHistoricoStorageId = null; if (sessao.obterEstado().modoAtual === "historico") renderizarHistorico(); }, 120);
-  }
-});
+    }
+    if (estado.conflitoHistorico) mostrarConflitoHistorico();
+    // Uma renderização por rajada; a verificação do conflito acima continua imediata.
+    if (sessao.obterEstado().modoAtual === "historico") {
+      clearTimeout(estado.renderHistoricoStorageId);
+      estado.renderHistoricoStorageId = setTimeout(() => {
+        estado.renderHistoricoStorageId = null;
+        if (sessao.obterEstado().modoAtual === "historico")
+          renderizarHistorico();
+      }, 120);
+    }
+  });
 
-  visaoHistorico = { fonte: null, ordenados: [], porStatus: new Map(), cards: new Map(), filtro: null, termo: null, limite: TAMANHO_PAGINA_HISTORICO };
+  visaoHistorico = {
+    fonte: null,
+    ordenados: [],
+    porStatus: new Map(),
+    cards: new Map(),
+    filtro: null,
+    termo: null,
+    limite: TAMANHO_PAGINA_HISTORICO,
+  };
 }

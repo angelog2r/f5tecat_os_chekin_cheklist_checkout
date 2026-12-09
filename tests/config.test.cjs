@@ -25,13 +25,15 @@ test("config.mjs expõe versão e política de privacidade (LGPD)", () => {
 });
 
 test("URL do WhatsApp em redesSociais coincide com numeroWhatsapp", () => {
-  assert.equal(cfg.redesSociais.whatsapp, `https://wa.me/${cfg.numeroWhatsapp}`);
+  assert.equal(
+    cfg.redesSociais.whatsapp,
+    `https://wa.me/${cfg.numeroWhatsapp}`,
+  );
 });
 
 test("statusOS inclui Agendamento e Agendamento de Entrega", () => {
-  const keys = cfg.statusOS.map(s => s.key);
+  const keys = cfg.statusOS.map((s) => s.key);
   assert.ok(keys.includes("Agendamento"));
   assert.ok(keys.includes("Agendamento de Entrega"));
 });
 /* #endregion [BLOCO 01: TESTES DE CONFIGURAÇÃO] - FIM */
-

@@ -1,36 +1,75 @@
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
-import { CFG, fotosComodatoEntradaIds, fotosComodatoSaidaIds, fotosEntradaIds, fotosSaidaCapturaIds, itensHardware, sessao, sha256 } from './contexto.mjs?v=1';
-import { mostrarAlerta, radioValor } from './dialogos.mjs?v=1';
-import { atualizarAreaComodatoDevolucao, atualizarCamposComodato, atualizarVisibilidadeAgendamentoColeta } from './comodato.mjs?v=1';
-import { atualizarStatusReparo } from './status-reparo.mjs?v=1';
-import { atualizarBloqueioBancada, atualizarCamposEntregaFinal, atualizarRotuloRespostaEntrega, temComodatoDisponibilizado } from './agendamento-entrega.mjs?v=1';
-import { invalidarLaudoSaida } from './orcamento.mjs?v=1';
-import { atualizarCamposPagamento } from './pagamento.mjs?v=1';
-import { sincronizarPecasChecklist } from './registros.mjs?v=1';
-import { atualizarCamposAgendamento, atualizarResumoAgendamento } from './calendario.mjs?v=1';
-import { atualizarAndamentoTecnico, atualizarVisibilidadeChecklistFinalizacao, atualizarVisibilidadeEnviarLaudo, indicesNaoReparadosPorEscolha, prepararCheckoutPorEscolha, renderizarDiagnostico } from './diagnostico.mjs?v=1';
-import { atualizarEstadoEnvio } from './envio-estado.mjs?v=1';
-import { retomarOSDoLink } from './links-atendimento.mjs?v=1';
-import { getHistorico } from './historico-repositorio.mjs?v=1';
-import { cacheFotosBase64 } from './fotos-processamento.mjs?v=1';
-import { renderizarHistorico } from './historico-interface.mjs?v=1';
-import { agendarSalvamentoRascunho } from './rascunho.mjs?v=1';
+import { estado } from "./estado.mjs?v=2";
+import {
+  CFG,
+  fotosComodatoEntradaIds,
+  fotosComodatoSaidaIds,
+  fotosEntradaIds,
+  fotosSaidaCapturaIds,
+  itensHardware,
+  sessao,
+  sha256,
+} from "./contexto.mjs?v=2";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=2";
+import {
+  atualizarAreaComodatoDevolucao,
+  atualizarCamposComodato,
+  atualizarVisibilidadeAgendamentoColeta,
+} from "./comodato.mjs?v=2";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
+import {
+  atualizarBloqueioBancada,
+  atualizarCamposEntregaFinal,
+  atualizarRotuloRespostaEntrega,
+  temComodatoDisponibilizado,
+} from "./agendamento-entrega.mjs?v=2";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=2";
+import { atualizarCamposPagamento } from "./pagamento.mjs?v=2";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=2";
+import {
+  atualizarCamposAgendamento,
+  atualizarResumoAgendamento,
+} from "./calendario.mjs?v=2";
+import {
+  atualizarAndamentoTecnico,
+  atualizarVisibilidadeChecklistFinalizacao,
+  atualizarVisibilidadeEnviarLaudo,
+  indicesNaoReparadosPorEscolha,
+  prepararCheckoutPorEscolha,
+  renderizarDiagnostico,
+} from "./diagnostico.mjs?v=2";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
+import { retomarOSDoLink } from "./links-atendimento.mjs?v=2";
+import { getHistorico } from "./historico-repositorio.mjs?v=2";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=2";
+import { renderizarHistorico } from "./historico-interface.mjs?v=2";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=2";
 
 export let formAcesso;
 
 export let cancelarSenha;
 
 export function sincronizarConfirmacoesSimNao() {
-  for (const [seletor, legado] of [['confirmacaoComodatoRecolhido','chkComodatoRecolhido'],['confirmacaoAparelhoTestado','chkAparelhoTestado']]) {
-    const select = document.getElementById(seletor), check = document.getElementById(legado);
-    if (check.checked) select.value = 'Sim';
-    else if (select.value === 'Sim') select.value = '';
+  for (const [seletor, legado] of [
+    ["confirmacaoComodatoRecolhido", "chkComodatoRecolhido"],
+    ["confirmacaoAparelhoTestado", "chkAparelhoTestado"],
+  ]) {
+    const select = document.getElementById(seletor),
+      check = document.getElementById(legado);
+    if (check.checked) select.value = "Sim";
+    else if (select.value === "Sim") select.value = "";
   }
-  document.querySelectorAll('[data-confirmacao]').forEach(group => {
+  document.querySelectorAll("[data-confirmacao]").forEach((group) => {
     const alvo = document.getElementById(group.dataset.confirmacao);
-    const valor = alvo.type === 'checkbox' ? (alvo.checked ? 'Sim' : group.querySelector('input:checked')?.value === 'Não' ? 'Não' : '') : alvo.value;
-    group.querySelectorAll('input').forEach(radio => {
+    const valor =
+      alvo.type === "checkbox"
+        ? alvo.checked
+          ? "Sim"
+          : group.querySelector("input:checked")?.value === "Não"
+            ? "Não"
+            : ""
+        : alvo.value;
+    group.querySelectorAll("input").forEach((radio) => {
       radio.checked = radio.value === valor;
       if (radio.disabled !== alvo.disabled) radio.disabled = alvo.disabled;
     });
@@ -38,111 +77,275 @@ export function sincronizarConfirmacoesSimNao() {
 }
 
 export function resumoFinalJaEnviado() {
-  return estado.resumoFinalEnviado || Boolean(estado.osSessaoNumero && getHistorico().find(o => o.numero === estado.osSessaoNumero)?.checkout?.resumoFinalEnviado);
+  return (
+    estado.resumoFinalEnviado ||
+    Boolean(
+      estado.osSessaoNumero &&
+      getHistorico().find((o) => o.numero === estado.osSessaoNumero)?.checkout
+        ?.resumoFinalEnviado,
+    )
+  );
 }
 
 export function sincronizarMenuEtapas() {
-  const menu = document.getElementById('menuEtapas'); if (!menu) return;
+  const menu = document.getElementById("menuEtapas");
+  if (!menu) return;
   menu.value = sessao.obterEstado().modoAtual;
-  for (const option of menu.options) option.disabled = Boolean(document.querySelector(`.mode-btn[data-modo="${option.value}"]`)?.disabled);
+  for (const option of menu.options)
+    option.disabled = Boolean(
+      document.querySelector(`.mode-btn[data-modo="${option.value}"]`)
+        ?.disabled,
+    );
 }
 
 export function alternarModo(modo, senhaOk) {
-  if (["tecnico","os","checkout","historico"].includes(modo) && !sessao.obterEstado().abasProtegidasDesbloqueadas && !senhaOk) {
-    estado.ultimoFocoAntesDialog = document.activeElement; sessao.solicitarModoProtegido(modo);
-    document.getElementById("senhaAbas").value = ""; document.getElementById("erroSenhaAbas").classList.add("hidden");
-    document.getElementById("dialogAcessoProtegido").showModal(); document.getElementById("senhaAbas").focus(); sincronizarMenuEtapas(); return;
+  if (
+    ["tecnico", "os", "checkout", "historico"].includes(modo) &&
+    !sessao.obterEstado().abasProtegidasDesbloqueadas &&
+    !senhaOk
+  ) {
+    estado.ultimoFocoAntesDialog = document.activeElement;
+    sessao.solicitarModoProtegido(modo);
+    document.getElementById("senhaAbas").value = "";
+    document.getElementById("erroSenhaAbas").classList.add("hidden");
+    document.getElementById("dialogAcessoProtegido").showModal();
+    document.getElementById("senhaAbas").focus();
+    sincronizarMenuEtapas();
+    return;
   }
-  if (estado.referenciaLinkPendente && modo !== 'cliente' && !retomarOSDoLink()) return;
-  if (senhaOk) sessao.definirAcessoDesbloqueado(true); if (modo === "cliente") sessao.definirAcessoDesbloqueado(false);
-  if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo)) return;
+  if (estado.referenciaLinkPendente && modo !== "cliente" && !retomarOSDoLink())
+    return;
+  if (senhaOk) sessao.definirAcessoDesbloqueado(true);
+  if (modo === "cliente") sessao.definirAcessoDesbloqueado(false);
+  if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo))
+    return;
   sessao.definirModo(modo);
-  if (modo === 'os' && !estado.preOrcamentoEnviado && !document.getElementById('statusReparo').value) document.getElementById('statusReparo').value = 'Pendente';
-  const acessoTecnico = document.getElementById('acessoTecnico');
-  if (acessoTecnico) acessoTecnico.open = modo !== 'cliente';
+  if (
+    modo === "os" &&
+    !estado.preOrcamentoEnviado &&
+    !document.getElementById("statusReparo").value
+  )
+    document.getElementById("statusReparo").value = "Pendente";
+  const acessoTecnico = document.getElementById("acessoTecnico");
+  if (acessoTecnico) acessoTecnico.open = modo !== "cliente";
   estado.validacaoIniciada = false;
-  const botoes = { cliente:document.getElementById("btnModoCliente"), tecnico:document.getElementById("btnModoTecnico"), os:document.getElementById("btnModoOS"), checkout:document.getElementById("btnModoCheckout"), historico:document.getElementById("btnModoHistorico") };
-  Object.values(botoes).forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected","false"); b.tabIndex = -1; });
-  if (botoes[modo]) { botoes[modo].classList.add("active"); botoes[modo].setAttribute("aria-selected","true"); botoes[modo].tabIndex = 0; }
-  document.getElementById("painelCliente").classList.toggle("hidden", modo !== "cliente");
-  document.getElementById("avisoPrivacidadeCliente").classList.toggle("hidden", modo !== "cliente");
-  ["blocoDadosOS","blocoTriagem","blocoTermos"].forEach(id => document.getElementById(id).classList.toggle("hidden", modo !== "cliente"));
-  document.getElementById("btnNovoAtendimento")?.classList.toggle("hidden", modo !== "cliente");
-  document.getElementById("blocoTecnico").classList.toggle("hidden", modo !== "tecnico"); document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os"); document.getElementById("blocoCheckout").classList.toggle("hidden", modo !== "checkout"); document.getElementById("blocoHistorico").classList.toggle("hidden", modo !== "historico");
+  const botoes = {
+    cliente: document.getElementById("btnModoCliente"),
+    tecnico: document.getElementById("btnModoTecnico"),
+    os: document.getElementById("btnModoOS"),
+    checkout: document.getElementById("btnModoCheckout"),
+    historico: document.getElementById("btnModoHistorico"),
+  };
+  Object.values(botoes).forEach((b) => {
+    b.classList.remove("active");
+    b.setAttribute("aria-selected", "false");
+    b.tabIndex = -1;
+  });
+  if (botoes[modo]) {
+    botoes[modo].classList.add("active");
+    botoes[modo].setAttribute("aria-selected", "true");
+    botoes[modo].tabIndex = 0;
+  }
+  document
+    .getElementById("painelCliente")
+    .classList.toggle("hidden", modo !== "cliente");
+  document
+    .getElementById("avisoPrivacidadeCliente")
+    .classList.toggle("hidden", modo !== "cliente");
+  ["blocoDadosOS", "blocoTriagem", "blocoTermos"].forEach((id) =>
+    document.getElementById(id).classList.toggle("hidden", modo !== "cliente"),
+  );
+  document
+    .getElementById("btnNovoAtendimento")
+    ?.classList.toggle("hidden", modo !== "cliente");
+  document
+    .getElementById("blocoTecnico")
+    .classList.toggle("hidden", modo !== "tecnico");
+  document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os");
+  document
+    .getElementById("blocoCheckout")
+    .classList.toggle("hidden", modo !== "checkout");
+  document
+    .getElementById("blocoHistorico")
+    .classList.toggle("hidden", modo !== "historico");
   atualizarVisibilidadeAgendamentoColeta();
-  atualizarResumoAgendamento(); atualizarCamposAgendamento();
+  atualizarResumoAgendamento();
+  atualizarCamposAgendamento();
   if (modo === "tecnico") {
-    const m = document.getElementById("marca").value.trim() || "—", mo = document.getElementById("modelo").value.trim() || "—", cor = document.getElementById("cor").value.trim(), def = document.getElementById("defeito").value.trim() || "—", cont = document.getElementById("tituloAparelhoConteudo"); cont.replaceChildren();
-    const l1 = document.createElement("div"); l1.style.cssText = "margin-top:4px;color:#fff;font-weight:700;"; l1.textContent = `${m} ${mo}${cor ? ` (${cor})` : ""}`;
-    const l2 = document.createElement("div"); l2.style.cssText = "margin-top:6px;font-size:0.82rem;color:#d1d5db;"; const s = document.createElement("strong"); s.textContent = "Defeito: "; l2.appendChild(s); l2.appendChild(document.createTextNode(def)); cont.append(l1, l2);
+    const m = document.getElementById("marca").value.trim() || "—",
+      mo = document.getElementById("modelo").value.trim() || "—",
+      cor = document.getElementById("cor").value.trim(),
+      def = document.getElementById("defeito").value.trim() || "—",
+      cont = document.getElementById("tituloAparelhoConteudo");
+    cont.replaceChildren();
+    const l1 = document.createElement("div");
+    l1.className = "aparelho-resumo-modelo";
+    l1.textContent = `${m} ${mo}${cor ? ` (${cor})` : ""}`;
+    const l2 = document.createElement("div");
+    l2.className = "aparelho-resumo-defeito";
+    const s = document.createElement("strong");
+    s.textContent = "Defeito: ";
+    l2.appendChild(s);
+    l2.appendChild(document.createTextNode(def));
+    cont.append(l1, l2);
   }
   if (modo === "checkout") prepararCheckoutPorEscolha();
   if (modo === "historico") renderizarHistorico();
   atualizarRotuloRespostaEntrega();
-  atualizarCamposPagamento(); atualizarStatusReparo(); atualizarCamposComodato(); atualizarBloqueioBancada(); atualizarEstadoEnvio();
-  if (modo === "checkout") { atualizarCamposEntregaFinal(); atualizarVisibilidadeEnviarLaudo(); atualizarVisibilidadeChecklistFinalizacao(); atualizarAreaComodatoDevolucao(); }
-  const painelAtivo = document.getElementById({ cliente: 'painelCliente', tecnico: 'blocoTecnico', os: 'blocoOS', checkout: 'blocoCheckout', historico: 'blocoHistorico' }[modo]);
+  atualizarCamposPagamento();
+  atualizarStatusReparo();
+  atualizarCamposComodato();
+  atualizarBloqueioBancada();
+  atualizarEstadoEnvio();
+  if (modo === "checkout") {
+    atualizarCamposEntregaFinal();
+    atualizarVisibilidadeEnviarLaudo();
+    atualizarVisibilidadeChecklistFinalizacao();
+    atualizarAreaComodatoDevolucao();
+  }
+  const painelAtivo = document.getElementById(
+    {
+      cliente: "painelCliente",
+      tecnico: "blocoTecnico",
+      os: "blocoOS",
+      checkout: "blocoCheckout",
+      historico: "blocoHistorico",
+    }[modo],
+  );
   painelAtivo?.focus({ preventScroll: true });
   sincronizarMenuEtapas();
-  document.dispatchEvent(new Event('darktech:modo'));
+  document.dispatchEvent(new Event("darktech:modo"));
   // Toda troca de aba começa no topo, inclusive sem o guia e no histórico.
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
 
-export function addPonto(num, btn) { if (!estado.sequenciaPadrao.includes(num)) { estado.sequenciaPadrao.push(num); btn.classList.add("selected"); btn.setAttribute("aria-pressed", "true"); document.getElementById("senha").value = "Padrão: " + estado.sequenciaPadrao.join(" -> "); document.getElementById("senha").dispatchEvent(new Event("input", { bubbles: true })); } }
+export function addPonto(num, btn) {
+  if (!estado.sequenciaPadrao.includes(num)) {
+    estado.sequenciaPadrao.push(num);
+    btn.classList.add("selected");
+    btn.setAttribute("aria-pressed", "true");
+    document.getElementById("senha").value =
+      "Padrão: " + estado.sequenciaPadrao.join(" -> ");
+    document
+      .getElementById("senha")
+      .dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
 
-export function limparPadrao() { estado.sequenciaPadrao = []; document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); }); document.getElementById("senha").value = ""; document.getElementById("senha").dispatchEvent(new Event("input", { bubbles: true })); }
+export function limparPadrao() {
+  estado.sequenciaPadrao = [];
+  document.querySelectorAll(".dot-btn").forEach((b) => {
+    b.classList.remove("selected");
+    b.setAttribute("aria-pressed", "false");
+  });
+  document.getElementById("senha").value = "";
+  document
+    .getElementById("senha")
+    .dispatchEvent(new Event("input", { bubbles: true }));
+}
 
 export function marcarChecklistEmLote(prefixo, escolherValor) {
   let alterou = false;
   itensHardware.forEach((item, i) => {
-    const nome = `${prefixo}_${i}`, valor = escolherValor(item, i, radioValor(nome));
+    const nome = `${prefixo}_${i}`,
+      valor = escolherValor(item, i, radioValor(nome));
     if (!valor) return;
-    const alvo = document.querySelector(`input[name="${nome}"][value="${valor}"]`);
-    if (alvo && !alvo.checked) { alvo.checked = true; alterou = true; }
+    const alvo = document.querySelector(
+      `input[name="${nome}"][value="${valor}"]`,
+    );
+    if (alvo && !alvo.checked) {
+      alvo.checked = true;
+      alterou = true;
+    }
   });
   if (!alterou) return;
   if (prefixo === "hw") sincronizarPecasChecklist();
   else invalidarLaudoSaida();
-  renderizarDiagnostico(); atualizarAndamentoTecnico(); atualizarEstadoEnvio(); agendarSalvamentoRascunho();
+  renderizarDiagnostico();
+  atualizarAndamentoTecnico();
+  atualizarEstadoEnvio();
+  agendarSalvamentoRascunho();
 }
 
 export function marcarTodosOK(prefixo) {
   const adiados = prefixo === "out" ? indicesNaoReparadosPorEscolha() : [];
-  marcarChecklistEmLote(prefixo, (item, i, atual) => adiados.includes(i) && atual !== "Não informado" ? atual : adiados.includes(i) ? "Defeito" : item === "Botão Assistente" ? "Não Testado" : "OK");
+  marcarChecklistEmLote(prefixo, (item, i, atual) =>
+    adiados.includes(i) && atual !== "Não informado"
+      ? atual
+      : adiados.includes(i)
+        ? "Defeito"
+        : item === "Botão Assistente"
+          ? "Não Testado"
+          : "OK",
+  );
 }
 
 export function marcarTodosNaoTestados(prefixo) {
-  marcarChecklistEmLote(prefixo, item => ["Aro", "Tampa", "Lentes da câmera"].includes(item) ? null : "Não Testado");
+  marcarChecklistEmLote(prefixo, (item) =>
+    ["Aro", "Tampa", "Lentes da câmera"].includes(item) ? null : "Não Testado",
+  );
 }
 
-export function reservarJanelaWhatsApp() { const janela = window.open("about:blank", "_blank"); if (janela) janela.opener = null; return janela; }
+export function reservarJanelaWhatsApp() {
+  const janela = window.open("about:blank", "_blank");
+  if (janela) janela.opener = null;
+  return janela;
+}
 
-export function abrirWhatsApp(url, janela = null, navegarNaJanelaAtual = false) {
+export function abrirWhatsApp(
+  url,
+  janela = null,
+  _navegarNaJanelaAtual = false,
+) {
   const destino = new URL(url);
-  if (destino.protocol !== "https:" || destino.hostname !== "wa.me") throw new Error("Destino de compartilhamento inválido.");
+  if (destino.protocol !== "https:" || destino.hostname !== "wa.me")
+    throw new Error("Destino de compartilhamento inválido.");
   if (sessao.obterEstado().modoAtual === "checkout") {
-    const link = document.getElementById("linkWhatsAppCheckout"); link.href = url; link.classList.remove("hidden");
+    const link = document.getElementById("linkWhatsAppCheckout");
+    link.href = url;
+    link.classList.remove("hidden");
   }
-  if (janela && !janela.closed) { janela.location.href = url; return true; }
-  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  if (janela && !janela.closed) {
+    janela.location.href = url;
+    return true;
+  }
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.classList.add("hidden");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
   return true;
 }
 
 export function idsFotosOS(etapa, incluirComodato = true) {
-  const ids = etapa === "checkin" ? [...fotosEntradaIds] : [...fotosSaidaCapturaIds];
+  const ids =
+    etapa === "checkin" ? [...fotosEntradaIds] : [...fotosSaidaCapturaIds];
   if (incluirComodato && temComodatoDisponibilizado()) {
-    ids.push(...(etapa === "checkin" ? fotosComodatoEntradaIds : fotosComodatoSaidaIds));
+    ids.push(
+      ...(etapa === "checkin"
+        ? fotosComodatoEntradaIds
+        : fotosComodatoSaidaIds),
+    );
   }
   return ids;
 }
 
 export function obterFotoSalva(etapa, inputId) {
   if (!estado.osSessaoNumero) return null;
-  const os = getHistorico().find(item => item.numero === estado.osSessaoNumero);
-  const fotos = os?.fotos?.[etapa] || [], indiceSalvo = os?.fotos?.indices?.[etapa]?.[inputId];
+  const os = getHistorico().find(
+    (item) => item.numero === estado.osSessaoNumero,
+  );
+  const fotos = os?.fotos?.[etapa] || [],
+    indiceSalvo = os?.fotos?.indices?.[etapa]?.[inputId];
   if (Number.isInteger(indiceSalvo)) return fotos[indiceSalvo] || null;
-  if (os?.fotos?.indices?.[etapa] && Object.keys(os.fotos.indices[etapa]).length) return null;
+  if (
+    os?.fotos?.indices?.[etapa] &&
+    Object.keys(os.fotos.indices[etapa]).length
+  )
+    return null;
   if (inputId.startsWith("comodato")) return null;
   const idsBase = etapa === "checkin" ? fotosEntradaIds : fotosSaidaCapturaIds;
   const indiceBase = idsBase.indexOf(inputId);
@@ -150,124 +353,221 @@ export function obterFotoSalva(etapa, inputId) {
 }
 
 export function arquivoDeFotoSalva(dataUrl, inputId) {
-  const partes = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/.exec(dataUrl || "");
+  const partes = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/.exec(
+    dataUrl || "",
+  );
   if (!partes) return null;
-  const binario = atob(partes[2]), bytes = new Uint8Array(binario.length);
+  const binario = atob(partes[2]),
+    bytes = new Uint8Array(binario.length);
   for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
   return new File([bytes], `${inputId}.jpg`, { type: partes[1] });
 }
 
 export function obterFotosComodatoEntrada() {
   if (!temComodatoDisponibilizado()) return [];
-  return fotosComodatoEntradaIds.map(id => {
-    const atual = document.getElementById(id)?.files?.[0];
-    return atual ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual : arquivoDeFotoSalva(obterFotoSalva("checkin", id), id);
-  }).filter(Boolean);
+  return fotosComodatoEntradaIds
+    .map((id) => {
+      const atual = document.getElementById(id)?.files?.[0];
+      return atual
+        ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual
+        : arquivoDeFotoSalva(obterFotoSalva("checkin", id), id);
+    })
+    .filter(Boolean);
 }
 
 export function obterFotosAtendimentoPorCategoria() {
-  const os = estado.osSessaoNumero ? getHistorico().find(item => item.numero === estado.osSessaoNumero) : null;
+  const os = estado.osSessaoNumero
+    ? getHistorico().find((item) => item.numero === estado.osSessaoNumero)
+    : null;
   const definicoes = [
-    { titulo: 'APARELHO DO CLIENTE — ENTRADA', etapa: 'checkin', ids: fotosEntradaIds },
-    { titulo: 'COMODATO — ENTREGA AO CLIENTE', etapa: 'checkin', ids: fotosComodatoEntradaIds },
-    { titulo: 'APARELHO DO CLIENTE — SAÍDA', etapa: 'checkout', ids: fotosSaidaCapturaIds },
-    { titulo: 'COMODATO — DEVOLUÇÃO À ASSISTÊNCIA', etapa: 'checkout', ids: fotosComodatoSaidaIds }
+    {
+      titulo: "APARELHO DO CLIENTE — ENTRADA",
+      etapa: "checkin",
+      ids: fotosEntradaIds,
+    },
+    {
+      titulo: "COMODATO — ENTREGA AO CLIENTE",
+      etapa: "checkin",
+      ids: fotosComodatoEntradaIds,
+    },
+    {
+      titulo: "APARELHO DO CLIENTE — SAÍDA",
+      etapa: "checkout",
+      ids: fotosSaidaCapturaIds,
+    },
+    {
+      titulo: "COMODATO — DEVOLUÇÃO À ASSISTÊNCIA",
+      etapa: "checkout",
+      ids: fotosComodatoSaidaIds,
+    },
   ];
   const usados = { checkin: new Set(), checkout: new Set() };
   const grupos = definicoes.map(({ titulo, etapa, ids }) => {
     const arquivos = [];
     const mapa = os?.fotos?.indices?.[etapa];
     for (const id of ids) {
-      const indice = mapa && Object.keys(mapa).length ? mapa[id] : id.startsWith('comodato') ? undefined : (etapa === 'checkin' ? fotosEntradaIds : fotosSaidaCapturaIds).indexOf(id);
-      const salvo = Number.isInteger(indice) && indice >= 0 ? os?.fotos?.[etapa]?.[indice] : null;
+      const indice =
+        mapa && Object.keys(mapa).length
+          ? mapa[id]
+          : id.startsWith("comodato")
+            ? undefined
+            : (etapa === "checkin"
+                ? fotosEntradaIds
+                : fotosSaidaCapturaIds
+              ).indexOf(id);
+      const salvo =
+        Number.isInteger(indice) && indice >= 0
+          ? os?.fotos?.[etapa]?.[indice]
+          : null;
       if (salvo) usados[etapa].add(indice);
       const atual = document.getElementById(id)?.files?.[0];
-      const arquivo = atual ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual : arquivoDeFotoSalva(salvo, id);
-      if (salvo && !arquivo) throw new Error('Uma foto salva não pôde ser preparada. Revise as fotos antes de encerrar.');
+      const arquivo = atual
+        ? arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual
+        : arquivoDeFotoSalva(salvo, id);
+      if (salvo && !arquivo)
+        throw new Error(
+          "Uma foto salva não pôde ser preparada. Revise as fotos antes de encerrar.",
+        );
       if (arquivo) arquivos.push(arquivo);
     }
     return { titulo, arquivos };
   });
   // Backups antigos podem ter fotos sem mapa de campo. Não omitir nem atribuir
   // uma categoria de aparelho/comodato que não é possível comprovar.
-  for (const etapa of ['checkin','checkout']) {
+  for (const etapa of ["checkin", "checkout"]) {
     const arquivos = [];
     (os?.fotos?.[etapa] || []).forEach((base64, indice) => {
       if (!usados[etapa].has(indice)) {
-        const arquivo = arquivoDeFotoSalva(base64, `${etapa}-adicional-${indice + 1}`);
-        if (!arquivo) throw new Error('Uma foto salva não pôde ser preparada. Revise as fotos antes de encerrar.');
+        const arquivo = arquivoDeFotoSalva(
+          base64,
+          `${etapa}-adicional-${indice + 1}`,
+        );
+        if (!arquivo)
+          throw new Error(
+            "Uma foto salva não pôde ser preparada. Revise as fotos antes de encerrar.",
+          );
         arquivos.push(arquivo);
       }
     });
-    if (arquivos.length) grupos.push({ titulo: `${etapa === 'checkin' ? 'ENTRADA' : 'SAÍDA'} — FOTOS ADICIONAIS SEM IDENTIFICAÇÃO`, arquivos });
+    if (arquivos.length)
+      grupos.push({
+        titulo: `${etapa === "checkin" ? "ENTRADA" : "SAÍDA"} — FOTOS ADICIONAIS SEM IDENTIFICAÇÃO`,
+        arquivos,
+      });
   }
-  return grupos.filter(grupo => grupo.arquivos.length);
+  return grupos.filter((grupo) => grupo.arquivos.length);
 }
 
-export function obterFotosEtapaAtual(etapa = sessao.obterEstado().modoAtual === "tecnico" ? "checkin" : "checkout", incluirComodato = true) {
+export function obterFotosEtapaAtual(
+  etapa = sessao.obterEstado().modoAtual === "tecnico" ? "checkin" : "checkout",
+  incluirComodato = true,
+) {
   // Um anexo novo substitui apenas sua posição, não todas as fotos salvas.
-  return idsFotosOS(etapa, incluirComodato).map(id => {
-    const atual = document.getElementById(id)?.files?.[0];
-    if (atual) return arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual;
-    return arquivoDeFotoSalva(obterFotoSalva(etapa, id), id);
-  }).filter(Boolean);
+  return idsFotosOS(etapa, incluirComodato)
+    .map((id) => {
+      const atual = document.getElementById(id)?.files?.[0];
+      if (atual)
+        return arquivoDeFotoSalva(cacheFotosBase64.get(atual), id) || atual;
+      return arquivoDeFotoSalva(obterFotoSalva(etapa, id), id);
+    })
+    .filter(Boolean);
 }
 
 export function prepararAcessoNavegacao() {
   formAcesso = document.getElementById("formAcessoProtegido");
-  if (formAcesso) formAcesso.addEventListener("submit", async e => {
-  e.preventDefault();
-  const senha = document.getElementById("senhaAbas"), erro = document.getElementById("erroSenhaAbas"); let hash = "";
-  try { hash = await sha256(senha.value); } catch (_) { await mostrarAlerta("Este navegador não suporta validação segura. Use HTTPS.", "Erro"); return; }
-  if (!hash || hash !== CFG.senhaAbasHash) { erro.classList.remove("hidden"); senha.setAttribute("aria-invalid", "true"); senha.select(); return; }
-  const m = sessao.consumirModoProtegido(); formAcesso.reset();
-  document.getElementById("dialogAcessoProtegido").close(); erro.classList.add("hidden");
-  if (m) alternarModo(m, true);
-  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch {}
-  estado.ultimoFocoAntesDialog = null;
-});
+  if (formAcesso)
+    formAcesso.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const senha = document.getElementById("senhaAbas"),
+        erro = document.getElementById("erroSenhaAbas");
+      let hash;
+      try {
+        hash = await sha256(senha.value);
+      } catch (_) {
+        await mostrarAlerta(
+          "Este navegador não suporta validação segura. Use HTTPS.",
+          "Erro",
+        );
+        return;
+      }
+      if (!hash || hash !== CFG.senhaAbasHash) {
+        erro.classList.remove("hidden");
+        senha.setAttribute("aria-invalid", "true");
+        senha.select();
+        return;
+      }
+      const m = sessao.consumirModoProtegido();
+      formAcesso.reset();
+      document.getElementById("dialogAcessoProtegido").close();
+      erro.classList.add("hidden");
+      if (m) alternarModo(m, true);
+      if (estado.ultimoFocoAntesDialog?.focus)
+        try {
+          estado.ultimoFocoAntesDialog.focus();
+        } catch {
+          /* Foco anterior pode ter sido removido; não interromper o fechamento. */
+        }
+      estado.ultimoFocoAntesDialog = null;
+    });
   cancelarSenha = document.getElementById("cancelarSenha");
-  if (cancelarSenha) cancelarSenha.addEventListener("click", () => {
-  sessao.cancelarModoProtegido(); document.getElementById("formAcessoProtegido").reset();
-  document.getElementById("dialogAcessoProtegido").close(); document.getElementById("erroSenhaAbas").classList.add("hidden");
-  if (estado.ultimoFocoAntesDialog?.focus) try { estado.ultimoFocoAntesDialog.focus(); } catch {}
-  estado.ultimoFocoAntesDialog = null;
-});
-  document.getElementById("dialogAcessoProtegido").addEventListener("close", () => {
-  sessao.cancelarModoProtegido();
-  formAcesso.reset();
-  document.getElementById("erroSenhaAbas").classList.add("hidden");
-  document.getElementById("senhaAbas").removeAttribute("aria-invalid");
-  if (estado.ultimoFocoAntesDialog?.isConnected) estado.ultimoFocoAntesDialog.focus();
-  estado.ultimoFocoAntesDialog = null;
-});
+  if (cancelarSenha)
+    cancelarSenha.addEventListener("click", () => {
+      sessao.cancelarModoProtegido();
+      document.getElementById("formAcessoProtegido").reset();
+      document.getElementById("dialogAcessoProtegido").close();
+      document.getElementById("erroSenhaAbas").classList.add("hidden");
+      if (estado.ultimoFocoAntesDialog?.focus)
+        try {
+          estado.ultimoFocoAntesDialog.focus();
+        } catch {
+          /* Foco anterior pode ter sido removido; não interromper o fechamento. */
+        }
+      estado.ultimoFocoAntesDialog = null;
+    });
+  document
+    .getElementById("dialogAcessoProtegido")
+    .addEventListener("close", () => {
+      sessao.cancelarModoProtegido();
+      formAcesso.reset();
+      document.getElementById("erroSenhaAbas").classList.add("hidden");
+      document.getElementById("senhaAbas").removeAttribute("aria-invalid");
+      if (estado.ultimoFocoAntesDialog?.isConnected)
+        estado.ultimoFocoAntesDialog.focus();
+      estado.ultimoFocoAntesDialog = null;
+    });
   document.getElementById("dialogoEditarPDF").addEventListener("close", () => {
-  estado.osEmEdicaoPDF = null; estado.revisaoEdicaoPDF = null;
-  if (estado.ultimoFocoAntesPDF?.isConnected) estado.ultimoFocoAntesPDF.focus();
-  estado.ultimoFocoAntesPDF = null;
-});
-  for (const [seletor, legado] of [['confirmacaoComodatoRecolhido','chkComodatoRecolhido'],['confirmacaoAparelhoTestado','chkAparelhoTestado']]) {
-  document.getElementById(seletor)?.addEventListener('change', event => {
-    const check = document.getElementById(legado); check.checked = event.target.value === 'Sim';
-    check.dispatchEvent(new Event('change', { bubbles: true }));
+    estado.osEmEdicaoPDF = null;
+    estado.revisaoEdicaoPDF = null;
+    if (estado.ultimoFocoAntesPDF?.isConnected)
+      estado.ultimoFocoAntesPDF.focus();
+    estado.ultimoFocoAntesPDF = null;
   });
-}
-  document.querySelectorAll('[data-confirmacao]').forEach(group => {
-  group.addEventListener('change', event => {
-    if (!event.target.matches('input[type="radio"]')) return;
-    const alvo = document.getElementById(group.dataset.confirmacao);
-    if (alvo.disabled) return;
-    if (alvo.type === 'checkbox') alvo.checked = event.target.value === 'Sim';
-    else alvo.value = event.target.value;
-    alvo.dispatchEvent(new Event('change', { bubbles: true }));
+  for (const [seletor, legado] of [
+    ["confirmacaoComodatoRecolhido", "chkComodatoRecolhido"],
+    ["confirmacaoAparelhoTestado", "chkAparelhoTestado"],
+  ]) {
+    document.getElementById(seletor)?.addEventListener("change", (event) => {
+      const check = document.getElementById(legado);
+      check.checked = event.target.value === "Sim";
+      check.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  document.querySelectorAll("[data-confirmacao]").forEach((group) => {
+    group.addEventListener("change", (event) => {
+      if (!event.target.matches('input[type="radio"]')) return;
+      const alvo = document.getElementById(group.dataset.confirmacao);
+      if (alvo.disabled) return;
+      if (alvo.type === "checkbox") alvo.checked = event.target.value === "Sim";
+      else alvo.value = event.target.value;
+      alvo.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
-});
-  document.getElementById('menuEtapas')?.addEventListener('change', event => {
-  // Seleção por teclado, toque ou tecnologia assistiva tem o mesmo retorno de foco.
-  event.target.focus({ preventScroll: true });
-  const destino = event.target.value;
-  const botao = document.querySelector(`.mode-btn[data-modo="${destino}"]`);
-  if (botao && !botao.disabled) alternarModo(destino);
-  sincronizarMenuEtapas();
-});
+  document.getElementById("menuEtapas")?.addEventListener("change", (event) => {
+    // Seleção por teclado, toque ou tecnologia assistiva tem o mesmo retorno de foco.
+    event.target.focus({ preventScroll: true });
+    const destino = event.target.value;
+    const botao = document.querySelector(`.mode-btn[data-modo="${destino}"]`);
+    if (botao && !botao.disabled) alternarModo(destino);
+    sincronizarMenuEtapas();
+  });
 }

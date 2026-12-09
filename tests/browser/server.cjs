@@ -1,31 +1,55 @@
 // Servidor exclusivo dos testes. ?sem-instrumentacao=1 exercita HTML/grafo de
 // produção intactos; o restante instala acesso controlado aos bindings do teste.
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const app = require('../../scripts/serve.cjs');
-const { readPublicFile } = require('../../scripts/public-content.cjs');
-const { arquivos, instrumentar, marcarImports, entrada } = require('../helpers/instrumentacao.cjs');
-http.createServer((req, res) => {
-  const prefixo = '/f5tec-pages/';
-  if (!req.url.startsWith(prefixo)) { res.writeHead(404); res.end(); return; }
-  req.url = '/' + req.url.slice(prefixo.length);
-  const url = new URL(req.url, 'http://teste.invalid');
-  let file = url.pathname.slice(1);
-  if (!file || file.endsWith('/')) file += 'index.html';
-  if (file === 'test-entry.mjs') {
-    res.writeHead(200, {'content-type': 'text/javascript'}); res.end(entrada({navegador: true})); return;
-  }
-  if (url.searchParams.has('instrumentado') && file.endsWith('.mjs') && require('../../scripts/public-files.cjs').includes(file)) {
-    res.writeHead(200, {'content-type': 'text/javascript'});
-    let source = fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
-    if (arquivos.includes(file)) source = instrumentar(source);
-    res.end(marcarImports(source)); return;
-  }
-  if (['index.html', 'dark-tech/index.html'].includes(file) && !url.searchParams.has('sem-instrumentacao')) {
-    const html = readPublicFile(file).toString().replace(/app-entry\.mjs\?v=\d+/, 'test-entry.mjs');
-    res.writeHead(200, {'content-type': 'text/html'});
-    res.end(html); return;
-  }
-  app.emit('request', req, res);
-}).listen(5174, '0.0.0.0');
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const app = require("../../scripts/serve.cjs");
+const { readPublicFile } = require("../../scripts/public-content.cjs");
+const {
+  arquivos,
+  instrumentar,
+  marcarImports,
+  entrada,
+} = require("../helpers/instrumentacao.cjs");
+http
+  .createServer((req, res) => {
+    const prefixo = "/f5tec-pages/";
+    if (!req.url.startsWith(prefixo)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    req.url = "/" + req.url.slice(prefixo.length);
+    const url = new URL(req.url, "http://teste.invalid");
+    let file = url.pathname.slice(1);
+    if (!file || file.endsWith("/")) file += "index.html";
+    if (file === "test-entry.mjs") {
+      res.writeHead(200, { "content-type": "text/javascript" });
+      res.end(entrada({ navegador: true }));
+      return;
+    }
+    if (
+      url.searchParams.has("instrumentado") &&
+      file.endsWith(".mjs") &&
+      require("../../scripts/public-files.cjs").includes(file)
+    ) {
+      res.writeHead(200, { "content-type": "text/javascript" });
+      let source = fs.readFileSync(path.join(__dirname, "../..", file), "utf8");
+      if (arquivos.includes(file)) source = instrumentar(source);
+      res.end(marcarImports(source));
+      return;
+    }
+    if (
+      ["index.html", "dark-tech/index.html"].includes(file) &&
+      !url.searchParams.has("sem-instrumentacao")
+    ) {
+      const html = readPublicFile(file)
+        .toString()
+        .replace(/app-entry\.mjs\?v=\d+/, "test-entry.mjs");
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(html);
+      return;
+    }
+    app.emit("request", req, res);
+  })
+  .listen(5174, "0.0.0.0");

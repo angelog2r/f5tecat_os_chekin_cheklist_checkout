@@ -1,0 +1,272 @@
+/* Componentes extraídos dos antigos estilos inline. Carregar após o tema.
+ * Valores e estados preservados; não adicionar regras que exponham .hidden.
+ * O prefixo body dá precedência sobre .card h2/.field label do tema sem
+ * !important, seletores de ID ou duplicação artificial da classe. */
+
+body .app-no-javascript {
+  padding: 24px;
+  background: #450a0a;
+  color: #fca5a5;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+body .pdf-option {
+  margin-bottom: 6px;
+}
+
+body .coleta-field-label {
+  margin-top: 8px;
+}
+
+body .terms-heading {
+  text-align: center;
+  font-weight: bold;
+  color: #fff;
+}
+
+body .diagnostico-area {
+  margin-top: 20px;
+}
+
+body .atendimento-subsection {
+  margin-top: 12px;
+}
+
+body .taxas-section {
+  margin-top: 10px;
+}
+
+body .taxas-option {
+  margin-bottom: 8px;
+}
+
+body .taxas-distance {
+  margin-left: 28px;
+  margin-bottom: 8px;
+}
+
+body .atendimento-section {
+  margin-top: 16px;
+}
+
+body .pagamento-heading {
+  margin-top: 18px;
+}
+
+body .cancelamento-panel {
+  margin-top: 16px;
+  border: 1px solid var(--alert-danger-border);
+}
+
+body .cancelamento-heading {
+  margin: 0 0 10px;
+  color: var(--alert-danger-text);
+}
+
+body .cancelamento-note {
+  display: block;
+  margin-bottom: 10px;
+}
+
+body .checkout-laudo-panel {
+  margin-top: 16px;
+  border: 1px solid var(--alert-success-border);
+}
+
+body .checkout-laudo-note {
+  color: var(--alert-success-text);
+}
+
+body .checkout-agendamento-note {
+  margin-top: 6px;
+}
+
+body .checkout-option {
+  margin-bottom: 12px;
+}
+
+body .comodato-devolucao-panel {
+  margin-top: 16px;
+  border: 1px solid var(--alert-warn-border);
+}
+
+body .backup-file-input {
+  display: none;
+}
+
+body .limpeza-section {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+body .limpeza-button {
+  background: #7f1d1d;
+}
+
+body .diagnostico-empty {
+  background: #1f2937;
+  border: 1px dashed #374151;
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 0.85rem;
+  color: #9ca3af;
+  text-align: center;
+}
+
+body .diagnostico-header {
+  background: #1f2937;
+  border-left: 4px solid #3b82f6;
+  border-radius: 4px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+body .diagnostico-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+body .diagnostico-aparelho {
+  font-size: 0.85rem;
+  color: #d1d5db;
+  line-height: 1.7;
+}
+
+body .diagnostico-label {
+  color: #93c5fd;
+}
+
+body .diagnostico-intro {
+  font-size: 0.82rem;
+  color: #9ca3af;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #374151;
+  font-style: italic;
+}
+
+body .diagnostico-danger {
+  background: #450a0a;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+body .diagnostico-danger-heading {
+  color: #fca5a5;
+  font-size: 0.9rem;
+}
+
+body .diagnostico-danger-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: #f87171;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+body .diagnostico-warn {
+  background: #451a03;
+  border: 1px solid #78350f;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+body .diagnostico-warn-heading {
+  color: #fcd34d;
+  font-size: 0.9rem;
+}
+
+body .diagnostico-warn-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: #fbbf24;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+body .diagnostico-success {
+  background: #064e3b;
+  border: 1px solid #047857;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+body .diagnostico-success-heading {
+  color: #6ee7b7;
+  font-size: 0.9rem;
+}
+
+body .diagnostico-success-content {
+  margin-top: 6px;
+  color: #a7f3d0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+body .diagnostico-summary {
+  background: #1f2937;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.85rem;
+  color: #d1d5db;
+  line-height: 1.7;
+}
+
+body .diagnostico-summary-heading {
+  color: #fff;
+}
+
+body .diagnostico-count-success {
+  color: #6ee7b7;
+}
+
+body .diagnostico-count-danger {
+  color: #f87171;
+}
+
+body .diagnostico-count-warn {
+  color: #fbbf24;
+}
+
+body .app-startup-error {
+  padding: 16px;
+  background: #450a0a;
+  color: #fca5a5;
+  text-align: center;
+  font-family: sans-serif;
+}
+
+body .pdf-qr-staging {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  visibility: hidden;
+}
+
+body .aparelho-resumo-modelo {
+  margin-top: 4px;
+  color: #fff;
+  font-weight: 700;
+}
+
+body .aparelho-resumo-defeito {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: #d1d5db;
+}
+
+body .historico-total {
+  color: #d1d5db;
+}
+
+body .registro-valor {
+  text-align: right;
+}

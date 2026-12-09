@@ -37,5 +37,5 @@ export const estado = Object.seal({
   erroHistoricoAvisado: undefined,
   renderHistoricoStorageId: undefined,
   clonarFotosAoRestaurar: undefined,
-  rascunhoInvalido: undefined
+  rascunhoInvalido: undefined,
 });

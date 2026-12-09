@@ -1,5 +1,7 @@
 /* Abertura e apresentação: identidade local, sem fontes ou serviços externos. */
-body.boot-active { overflow: hidden; }
+body.boot-active {
+  overflow: hidden;
+}
 dialog.boot-screen {
   position: fixed;
   inset: 0;
@@ -19,9 +21,18 @@ dialog.boot-screen {
   overscroll-behavior: contain;
   text-align: center;
 }
-.boot-screen:not([open]) { display: none; }
-.boot-screen[open] { display: flex; flex-direction: column; gap: clamp(8px, 2.5vh, 24px); }
-.boot-screen::backdrop { background: #000; backdrop-filter: none; }
+.boot-screen:not([open]) {
+  display: none;
+}
+.boot-screen[open] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2.5vh, 24px);
+}
+.boot-screen::backdrop {
+  background: #000;
+  backdrop-filter: none;
+}
 .boot-content {
   width: 100%;
   max-width: 560px;
@@ -37,7 +48,7 @@ dialog.boot-screen {
 .boot-brand-name {
   display: block;
   color: #f5f5f5;
-  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-family: Georgia, "Times New Roman", Times, serif;
   font-style: italic;
   font-weight: 400;
   font-size: clamp(56px, 12dvh, 96px);
@@ -64,7 +75,7 @@ dialog.boot-screen {
   display: block;
   margin-top: 8px;
   color: #a3a3a3;
-  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-family: Georgia, "Times New Roman", Times, serif;
   font-style: italic;
   font-size: clamp(17px, 2.8vh, 21px);
   line-height: 1.4;
@@ -84,7 +95,10 @@ dialog.boot-screen {
   line-height: 1.65;
   white-space: normal;
 }
-.boot-loading { width: min(100%, 280px); margin: clamp(18px, 4vh, 36px) auto 0; }
+.boot-loading {
+  width: min(100%, 280px);
+  margin: clamp(18px, 4vh, 36px) auto 0;
+}
 .boot-progress {
   display: block;
   width: 100%;
@@ -96,9 +110,16 @@ dialog.boot-screen {
   accent-color: #e5e5e5;
   overflow: hidden;
 }
-.boot-progress::-webkit-progress-bar { background: #292929; }
-.boot-progress::-webkit-progress-value { background: #e5e5e5; transition: width 200ms ease-out; }
-.boot-progress::-moz-progress-bar { background: #e5e5e5; }
+.boot-progress::-webkit-progress-bar {
+  background: #292929;
+}
+.boot-progress::-webkit-progress-value {
+  background: #e5e5e5;
+  transition: width 200ms ease-out;
+}
+.boot-progress::-moz-progress-bar {
+  background: #e5e5e5;
+}
 .boot-screen .boot-status {
   min-height: 40px;
   margin: 17px 0 0;
@@ -107,8 +128,15 @@ dialog.boot-screen {
   line-height: 1.65;
   white-space: normal;
 }
-.boot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(8px, 2vh, 18px); }
-.boot-screen .boot-dismiss, .boot-screen .boot-retry {
+.boot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(8px, 2vh, 18px);
+}
+.boot-screen .boot-dismiss,
+.boot-screen .boot-retry {
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid #525252;
@@ -119,12 +147,28 @@ dialog.boot-screen {
   font-size: 12px;
   line-height: 1.5;
   cursor: pointer;
-  transition: border-color 200ms ease, background-color 200ms ease;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
-.boot-screen .boot-dismiss:hover, .boot-screen .boot-retry:hover { border-color: #d4d4d4; background: #141414; }
-.boot-screen .boot-retry { background: #f5f5f5; border-color: #f5f5f5; color: #171717; }
-.boot-screen .boot-retry:hover { background: #d4d4d4; color: #171717; }
-.boot-screen :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 5px; }
+.boot-screen .boot-dismiss:hover,
+.boot-screen .boot-retry:hover {
+  border-color: #d4d4d4;
+  background: #141414;
+}
+.boot-screen .boot-retry {
+  background: #f5f5f5;
+  border-color: #f5f5f5;
+  color: #171717;
+}
+.boot-screen .boot-retry:hover {
+  background: #d4d4d4;
+  color: #171717;
+}
+.boot-screen :focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 5px;
+}
 .boot-screen .boot-error {
   max-width: 420px;
   margin: 12px auto 0;
@@ -144,35 +188,96 @@ dialog.boot-screen {
   letter-spacing: 0.025em;
   white-space: normal;
 }
-.boot-footer > span:first-child { margin-inline: 6px; }
-@keyframes boot-appear { from { opacity: 0; } to { opacity: 1; } }
+.boot-footer > span:first-child {
+  margin-inline: 6px;
+}
+@keyframes boot-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (max-width: 480px) {
-  .boot-brand { margin-bottom: clamp(10px, 3vh, 22px); }
-  .boot-brand-name { font-size: clamp(48px, 11dvh, 72px); }
-  .boot-brand-rule { margin: 12px auto 10px; }
-  .boot-screen .boot-description { font-size: 13px; }
-  .boot-loading { width: min(100%, 240px); margin-top: clamp(14px, 4vh, 24px); }
+  .boot-brand {
+    margin-bottom: clamp(10px, 3vh, 22px);
+  }
+  .boot-brand-name {
+    font-size: clamp(48px, 11dvh, 72px);
+  }
+  .boot-brand-rule {
+    margin: 12px auto 10px;
+  }
+  .boot-screen .boot-description {
+    font-size: 13px;
+  }
+  .boot-loading {
+    width: min(100%, 240px);
+    margin-top: clamp(14px, 4vh, 24px);
+  }
 }
 @media (max-height: 600px) {
-  .boot-screen[open] { gap: clamp(6px, 2.5vh, 14px); }
-  .boot-content { padding-block: 0; }
-  .boot-brand { max-height: 33dvh; margin-bottom: clamp(6px, 2vh, 16px); }
-  .boot-brand-name { font-size: clamp(48px, 11dvh, 76px); }
-  .boot-brand-rule { margin: 10px auto 8px; }
-  .boot-loading { margin-top: clamp(10px, 2.5vh, 16px); }
-  .boot-actions { margin-top: 8px; }
+  .boot-screen[open] {
+    gap: clamp(6px, 2.5vh, 14px);
+  }
+  .boot-content {
+    padding-block: 0;
+  }
+  .boot-brand {
+    max-height: 33dvh;
+    margin-bottom: clamp(6px, 2vh, 16px);
+  }
+  .boot-brand-name {
+    font-size: clamp(48px, 11dvh, 76px);
+  }
+  .boot-brand-rule {
+    margin: 10px auto 8px;
+  }
+  .boot-loading {
+    margin-top: clamp(10px, 2.5vh, 16px);
+  }
+  .boot-actions {
+    margin-top: 8px;
+  }
 }
 @media (max-height: 420px) {
-  dialog.boot-screen { padding: 8px 16px; }
-  .boot-screen[open] { gap: 6px; }
-  .boot-brand { max-height: 28dvh; margin-bottom: 8px; }
-  .boot-brand-name { font-size: clamp(40px, 10dvh, 60px); }
-  .boot-brand-rule { margin: 8px auto 6px; }
-  .boot-screen h2.boot-title { margin-bottom: 6px; font-size: clamp(20px, 4.5vh, 23px); }
-  .boot-loading { margin-top: 8px; }
-  .boot-screen .boot-spinner { width: 18px; height: 18px; margin-bottom: 8px; }
-  .boot-screen .boot-status { min-height: 32px; margin-top: 8px; line-height: 1.35; }
-  .boot-actions { margin-top: 6px; }
+  dialog.boot-screen {
+    padding: 8px 16px;
+  }
+  .boot-screen[open] {
+    gap: 6px;
+  }
+  .boot-brand {
+    max-height: 28dvh;
+    margin-bottom: 8px;
+  }
+  .boot-brand-name {
+    font-size: clamp(40px, 10dvh, 60px);
+  }
+  .boot-brand-rule {
+    margin: 8px auto 6px;
+  }
+  .boot-screen h2.boot-title {
+    margin-bottom: 6px;
+    font-size: clamp(20px, 4.5vh, 23px);
+  }
+  .boot-loading {
+    margin-top: 8px;
+  }
+  .boot-screen .boot-spinner {
+    width: 18px;
+    height: 18px;
+    margin-bottom: 8px;
+  }
+  .boot-screen .boot-status {
+    min-height: 32px;
+    margin-top: 8px;
+    line-height: 1.35;
+  }
+  .boot-actions {
+    margin-top: 6px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .boot-screen .boot-content {
@@ -186,19 +291,48 @@ dialog.boot-screen {
   .boot-screen .boot-progress::-webkit-progress-value {
     transition-duration: 200ms !important;
   }
-  .boot-screen .boot-dismiss, .boot-screen .boot-retry { transition: none; }
+  .boot-screen .boot-dismiss,
+  .boot-screen .boot-retry {
+    transition: none;
+  }
 }
 @media (forced-colors: active) {
-  dialog.boot-screen { background: Canvas; color: CanvasText; }
-  .boot-brand-name, .boot-brand-sub, .boot-brand-tag,
-  .boot-screen h2.boot-title, .boot-screen .boot-description,
-  .boot-screen .boot-status, .boot-screen .boot-footer { color: CanvasText; }
-  .boot-progress { background: Canvas; color: Highlight; }
-  .boot-screen .boot-dismiss, .boot-screen .boot-retry { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
-  .boot-screen .boot-error { border-color: CanvasText; color: CanvasText; }
-  .boot-screen :focus-visible { outline-color: Highlight; }
+  dialog.boot-screen {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .boot-brand-name,
+  .boot-brand-sub,
+  .boot-brand-tag,
+  .boot-screen h2.boot-title,
+  .boot-screen .boot-description,
+  .boot-screen .boot-status,
+  .boot-screen .boot-footer {
+    color: CanvasText;
+  }
+  .boot-progress {
+    background: Canvas;
+    color: Highlight;
+  }
+  .boot-screen .boot-dismiss,
+  .boot-screen .boot-retry {
+    border-color: ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+  }
+  .boot-screen .boot-error {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+  .boot-screen :focus-visible {
+    outline-color: Highlight;
+  }
 }
-@media print { .boot-screen { display: none !important; } }
+@media print {
+  .boot-screen {
+    display: none !important;
+  }
+}
 
 /* Indicador visual de atividade; o texto de status é a alternativa acessível. */
 .boot-spinner {
@@ -211,45 +345,158 @@ dialog.boot-screen {
   border-radius: 50%;
   animation: boot-spin 900ms linear infinite;
 }
-@keyframes boot-spin { to { transform: rotate(360deg); } }
-.boot-screen[data-state="error"] .boot-spinner { animation: none; border-color: #a3a3a3; }
-@media (forced-colors: active) { .boot-spinner { border-color: GrayText; border-top-color: Highlight; } }
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.boot-screen[data-state="error"] .boot-spinner {
+  animation: none;
+  border-color: #a3a3a3;
+}
+@media (forced-colors: active) {
+  .boot-spinner {
+    border-color: GrayText;
+    border-top-color: Highlight;
+  }
+}
 
 /* Apresentação de dez segundos: mesma paleta Dark Tech, marca só nesta tela. */
-.boot-screen [hidden] { display: none !important; }
+.boot-screen [hidden] {
+  display: none !important;
+}
 .boot-screen[data-phase="presentation"] {
-  background: radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%), #080d11;
+  background:
+    radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%), #080d11;
   overflow-y: auto;
 }
-.presentation-content { width: min(100%, 700px); margin: auto; padding: 12px 0; }
-.presentation-logo { display: block; width: clamp(220px, 70vw, 380px); height: auto; max-height: 25dvh; object-fit: contain; margin: 0 auto 24px; }
-.presentation-eyebrow { color: #b7d5c6; font: 10px/1.6 monospace; letter-spacing: .18em; }
-.boot-screen .presentation-content h2 { margin: 12px 0; color: #e6f5ec; font-size: clamp(24px, 4vw, 36px); letter-spacing: -.035em; line-height: 1.2; }
-.presentation-tagline { margin: 16px 0; color: #edf8f1; font-size: clamp(20px, 3.5vw, 28px); line-height: 1.3; letter-spacing: -.035em; }
-.presentation-tagline strong { color: #89f6bd; font-weight: 600; }
-.presentation-about { max-width: 590px; margin: 20px auto; color: #c0d1cd; font-size: clamp(15px, 2vw, 18px); line-height: 1.7; }
-.presentation-about > p { margin: 0 0 14px; }
-.presentation-about > .presentation-tagline { margin: 20px 0 0; }
-.presentation-next { color: #a5bcb2; font-size: 12px; margin: 24px 0 14px; }
-.presentation-timer { display: block; width: min(70%, 220px); height: 2px; margin: auto; background: #89f6bd; transform-origin: left; animation: presentation-time 10s linear forwards; }
-@keyframes presentation-time { to { transform: scaleX(0); } }
-@media (max-height: 600px) {
-  .presentation-logo { max-height: 20dvh; margin-bottom: 12px; }
-  .presentation-content { padding: 0; flex-shrink: 0; }
-  .presentation-eyebrow { margin: 6px 0; }
-  .boot-screen .presentation-content h2 { margin: 8px 0; }
-  .presentation-about > p { margin-bottom: 10px; }
-  .presentation-about > .presentation-tagline { margin-top: 12px; font-size: 20px; }
-  .presentation-about { margin: 12px auto; font-size: 14px; line-height: 1.5; }
-  .presentation-next { margin-top: 12px; }
+.presentation-content {
+  width: min(100%, 700px);
+  margin: auto;
+  padding: 12px 0;
 }
-@media (prefers-reduced-motion: reduce) { .presentation-timer { animation: none; } }
+.presentation-logo {
+  display: block;
+  width: clamp(220px, 70vw, 380px);
+  height: auto;
+  max-height: 25dvh;
+  object-fit: contain;
+  margin: 0 auto 24px;
+}
+.presentation-eyebrow {
+  color: #b7d5c6;
+  font: 10px/1.6 monospace;
+  letter-spacing: 0.18em;
+}
+.boot-screen .presentation-content h2 {
+  margin: 12px 0;
+  color: #e6f5ec;
+  font-size: clamp(24px, 4vw, 36px);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.presentation-tagline {
+  margin: 16px 0;
+  color: #edf8f1;
+  font-size: clamp(20px, 3.5vw, 28px);
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.presentation-tagline strong {
+  color: #89f6bd;
+  font-weight: 600;
+}
+.presentation-about {
+  max-width: 590px;
+  margin: 20px auto;
+  color: #c0d1cd;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.7;
+}
+.presentation-about > p {
+  margin: 0 0 14px;
+}
+.presentation-about > .presentation-tagline {
+  margin: 20px 0 0;
+}
+.presentation-next {
+  color: #a5bcb2;
+  font-size: 12px;
+  margin: 24px 0 14px;
+}
+.presentation-timer {
+  display: block;
+  width: min(70%, 220px);
+  height: 2px;
+  margin: auto;
+  background: #89f6bd;
+  transform-origin: left;
+  animation: presentation-time 10s linear forwards;
+}
+@keyframes presentation-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (max-height: 600px) {
+  .presentation-logo {
+    max-height: 20dvh;
+    margin-bottom: 12px;
+  }
+  .presentation-content {
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .presentation-eyebrow {
+    margin: 6px 0;
+  }
+  .boot-screen .presentation-content h2 {
+    margin: 8px 0;
+  }
+  .presentation-about > p {
+    margin-bottom: 10px;
+  }
+  .presentation-about > .presentation-tagline {
+    margin-top: 12px;
+    font-size: 20px;
+  }
+  .presentation-about {
+    margin: 12px auto;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .presentation-next {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presentation-timer {
+    animation: none;
+  }
+}
 @media (forced-colors: active) {
-  .boot-screen[data-phase="presentation"] { background: Canvas; }
-  .presentation-eyebrow, .boot-screen .presentation-content h2, .presentation-tagline, .presentation-tagline strong, .presentation-about, .presentation-about > p { margin: 0 0 14px; }
-.presentation-about > .presentation-tagline { margin: 20px 0 0; }
-.presentation-next { color: CanvasText; }
-  .presentation-timer { background: Highlight; }
+  .boot-screen[data-phase="presentation"] {
+    background: Canvas;
+  }
+  .presentation-eyebrow,
+  .boot-screen .presentation-content h2,
+  .presentation-tagline,
+  .presentation-tagline strong,
+  .presentation-about,
+  .presentation-about > p {
+    margin: 0 0 14px;
+  }
+  .presentation-about > .presentation-tagline {
+    margin: 20px 0 0;
+  }
+  .presentation-next {
+    color: CanvasText;
+  }
+  .presentation-timer {
+    background: Highlight;
+  }
 }
 
-.boot-screen[data-phase="presentation"] :focus-visible { outline-color: #89f6bd; }
+.boot-screen[data-phase="presentation"] :focus-visible {
+  outline-color: #89f6bd;
+}

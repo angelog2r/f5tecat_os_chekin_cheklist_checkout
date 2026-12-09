@@ -13,9 +13,10 @@
   <title>F5Tec | Sistema de Gestão de OS</title>
 
   <script src="./vendor/lz-string.min.js" defer></script>
-  <link rel="stylesheet" href="./style.css?v=39">
-  <link rel="stylesheet" href="./boot.css?v=10">
-  <link rel="stylesheet" href="./dark-tech.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=40">
+  <link rel="stylesheet" href="./boot.css?v=11">
+  <link rel="stylesheet" href="./dark-tech.css?v=6">
+  <link rel="stylesheet" href="./componentes.css?v=1">
 </head>
 <body>
 
@@ -49,12 +50,12 @@
   </section>
   <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5Tec OS</span></p>
 </dialog>
-<script src="./boot.js?v=15"></script>
+<script src="./boot.js?v=16"></script>
 
 
 
 <a href="#formOS" class="skip-link">Pular para o formulário</a>
-<noscript><div style="padding:24px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;">Este sistema precisa de JavaScript habilitado para funcionar.</div></noscript>
+<noscript><div class="app-no-javascript">Este sistema precisa de JavaScript habilitado para funcionar.</div></noscript>
 
 <header class="tech-header">
   <div class="tech-header-inner">
@@ -154,11 +155,11 @@
           <p id="ajudaPagamentoPDF" class="field-note">Somente consulta. Para mudar a forma de pagamento, revise e aprove novamente os valores na aba 3.</p>
         </div>
         <h4>Opções de Conteúdo do PDF</h4>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirCheckin" checked><span>Incluir Checklist de Entrada (Cliente)</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirLaudo" checked><span>Incluir Laudo do Diagnóstico</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirCheckout"><span>Incluir Checklist de Saída (Checkout)</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckin" checked><span>Incluir fotos de entrada e comodato</span></label>
-        <label class="checkbox-row" style="margin-bottom:6px;"><input type="checkbox" id="pdfIncluirFotosCheckout" checked><span>Incluir fotos de saída e devolução do comodato</span></label>
+        <label class="checkbox-row pdf-option"><input type="checkbox" id="pdfIncluirCheckin" checked><span>Incluir Checklist de Entrada (Cliente)</span></label>
+        <label class="checkbox-row pdf-option"><input type="checkbox" id="pdfIncluirLaudo" checked><span>Incluir Laudo do Diagnóstico</span></label>
+        <label class="checkbox-row pdf-option"><input type="checkbox" id="pdfIncluirCheckout"><span>Incluir Checklist de Saída (Checkout)</span></label>
+        <label class="checkbox-row pdf-option"><input type="checkbox" id="pdfIncluirFotosCheckin" checked><span>Incluir fotos de entrada e comodato</span></label>
+        <label class="checkbox-row pdf-option"><input type="checkbox" id="pdfIncluirFotosCheckout" checked><span>Incluir fotos de saída e devolução do comodato</span></label>
         <h4>Formato de Saída</h4>
         <fieldset class="radio-group" aria-label="Formato do PDF">
           <label class="radio-pill option-positive"><input type="radio" name="formatoPDF" value="a4" checked> A4</label>
@@ -247,11 +248,11 @@
         </select>
       </div>
       <div class="field hidden" id="camposEntrega">
-        <label for="enderecoEntrega" style="margin-top:8px;">Endereço Completo *</label>
+        <label for="enderecoEntrega" class="coleta-field-label">Endereço Completo *</label>
         <input type="text" id="enderecoEntrega" autocomplete="street-address" placeholder="Rua, N, Bairro, Cidade">
-        <label for="pontoReferencia" style="margin-top:8px;">Ponto de Referência</label>
+        <label for="pontoReferencia" class="coleta-field-label">Ponto de Referência</label>
         <input type="text" id="pontoReferencia" placeholder="Próximo à padaria X">
-        <label for="abrirCalendarioRetirada" style="margin-top:8px;">Dia e Horário de Coleta do Aparelho *</label>
+        <label for="abrirCalendarioRetirada" class="coleta-field-label">Dia e Horário de Coleta do Aparelho *</label>
         <button type="button" id="abrirCalendarioRetirada" class="date-picker-trigger" aria-haspopup="dialog" aria-controls="dialogoDataHoraRetirada" aria-expanded="false">
           <span id="valorDataHoraRetirada">Selecione data e horário</span><span aria-hidden="true">▦</span>
         </button>
@@ -304,7 +305,7 @@
     <section class="card" id="blocoTermos" aria-labelledby="tituloTermos">
       <h2 id="tituloTermos">Termos de Serviço e Garantia</h2>
       <div class="terms-box" tabindex="0" role="region" aria-label="Texto completo dos termos">
-        <p style="text-align:center;font-weight:bold;color:#fff;">TERMOS DE SERVIÇO E GARANTIA - F5Tec Assistência Técnica &amp; Atualização Tecnológica</p>
+        <p class="terms-heading">TERMOS DE SERVIÇO E GARANTIA - F5Tec Assistência Técnica &amp; Atualização Tecnológica</p>
         <p>Leia os termos antes de enviar seu check-in.</p>
         <strong>2 CONDIÇÕES GERAIS DE SERVIÇO</strong><br><br>
         <strong>2.1 Pré-Orçamento e Avaliação Técnica:</strong> Qualquer valor informado antes da análise física do aparelho é considerado pré-orçamento estimado, podendo variar conforme o diagnóstico técnico real. O orçamento oficial somente será emitido após a abertura e análise completa do dispositivo pelo técnico responsável. Caso o cliente não aprove o orçamento após essa avaliação, será cobrada a taxa de diagnóstico, referente ao tempo e mão de obra utilizados no processo.<br><br>
@@ -462,15 +463,15 @@ Termos completos: *Lidos e aceitos digitalmente*
           <button type="button" id="btnAparelhoNaoLiga" class="btn-quick">Aparelho Não Liga</button>
           <div id="listaHardware"></div>
         </div>
-        <div id="areaDiagnostico" class="hidden" style="margin-top:20px;">
+        <div id="areaDiagnostico" class="hidden diagnostico-area">
           <h2 class="section-title">Laudo Preliminar</h2>
           <div id="conteudoDiagnostico"></div>
         </div>
-        <div id="areaPreOrcamento" class="hidden" style="margin-top:20px;">
+        <div id="areaPreOrcamento" class="hidden diagnostico-area">
           <h2 class="section-title">Laudo técnico e pré-orçamento (Etapa 1)</h2>
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
         </div>
-        <div class="field" style="margin-top:12px;">
+        <div class="field atendimento-subsection">
           <label for="preOrcamentoObs">Observações complementares do laudo (opcional)</label>
           <textarea id="preOrcamentoObs" rows="2" placeholder="Informações adicionais, se necessário. Marque as prioridades diretamente nos defeitos acima."></textarea>
         </div>
@@ -526,14 +527,14 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
       </div>
 
-      <div class="field surface-box hidden" id="blocoTaxasReprovado" style="margin-top:10px;">
+      <div class="field surface-box hidden taxas-section" id="blocoTaxasReprovado">
         <fieldset>
           <legend>Taxas de cancelamento</legend>
-          <label class="checkbox-row" style="margin-bottom:8px;">
+          <label class="checkbox-row taxas-option">
             <input type="checkbox" id="chkTaxaDeslocamento">
             <span>Taxa de Deslocamento</span>
           </label>
-          <div class="field hidden" id="campoDistanciaDeslocamento" style="margin-left:28px;margin-bottom:8px;">
+          <div class="field hidden taxas-distance" id="campoDistanciaDeslocamento">
             <label for="localidadeDeslocamento">Localidade da coleta</label>
             <select id="localidadeDeslocamento"><option value="">Selecione a localidade</option><option value="km">Outra cidade — por km</option><option value="local">Arroio do Sal — R$ 30,00 fixos</option></select>
             <label for="inputDistancia" class="field-sub-label">Distância de ida (km)</label>
@@ -547,7 +548,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         </fieldset>
       </div>
 
-      <section id="escolhasCliente" class="surface-box" style="margin-top:16px;">
+      <section id="escolhasCliente" class="surface-box atendimento-section">
         <h3>Escolhas do cliente após o diagnóstico</h3>
         <p>Os itens marcados em <strong>Incluir no orçamento final</strong> registram o que o cliente escolheu realizar. Desmarque o que ficou para depois e selecione a forma de pagamento. O resumo abaixo é automático; não é necessário digitar as escolhas.</p>
         <!-- Compatibilidade: mantém dados de atendimentos antigos sem pedir preenchimento duplicado. -->
@@ -569,7 +570,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="total-geral"><span>Total geral</span><strong id="totalGeral">R$ 0,00</strong></div>
       </div>
 
-      <h2 style="margin-top:18px;">Forma de Pagamento</h2>
+      <h2 class="pagamento-heading">Forma de Pagamento</h2>
       <div class="registro-grid">
         <div class="field">
           <label for="formaPagamento">Forma</label>
@@ -591,7 +592,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       <div class="field hidden" id="campoDinheiro">
         <label for="precisaTroco">Precisa de troco?</label>
         <select id="precisaTroco"><option>Não</option><option>Sim</option></select>
-        <div class="field hidden" id="campoValorTroco" style="margin-top:8px;">
+        <div class="field hidden coleta-field-label" id="campoValorTroco">
           <label for="valorTroco">Troco para quanto?</label>
           <input type="text" id="valorTroco" inputmode="decimal" placeholder="100,00">
         </div>
@@ -606,20 +607,20 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="total-geral"><span>Total a pagar</span><strong id="totalComPagamento">R$ 0,00</strong></div>
       </div>
 
-      <div id="areaComprovanteReprovado" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-danger-border);">
-        <h3 style="margin:0 0 10px;color:var(--alert-danger-text);">Comprovante de cancelamento</h3>
-        <small class="field-note warn" style="display:block;margin-bottom:10px;">O comprovante apresenta as taxas aplicáveis e informa que nenhum reparo foi realizado.</small>
+      <div id="areaComprovanteReprovado" class="surface-box hidden cancelamento-panel">
+        <h3 class="cancelamento-heading">Comprovante de cancelamento</h3>
+        <small class="field-note warn cancelamento-note">O comprovante apresenta as taxas aplicáveis e informa que nenhum reparo foi realizado.</small>
 
       </div>
 
-      <section id="areaReenviarPreOrcamento" class="surface-box" style="margin-top:16px;">
+      <section id="areaReenviarPreOrcamento" class="surface-box atendimento-section">
         <h3>Diagnóstico e pré-orçamento</h3>
         <p>Envie a estimativa com as fotos do aparelho. Este envio não é o orçamento final; a aprovação fica abaixo.</p>
         <button type="button" class="btn-whatsapp" id="btnReenviarPreOrcamento"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar diagnóstico e pré-orçamento</span></button>
         <small class="field-note">Este envio não aprova valores nem libera o checkout.</small>
       </section>
 
-      <div class="field" id="statusReparoField" style="margin-top:16px;">
+      <div class="field atendimento-section" id="statusReparoField">
         <label for="statusReparo">Resposta do cliente ao orçamento *</label>
         <input type="hidden" id="decisaoTaxaDiagnostico" value="">
         <input type="hidden" id="referenciaAceite" value="">
@@ -681,24 +682,24 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div id="listaHardwareSaida"></div>
       </div>
 
-      <div id="avisoEnviarLaudoSaida" class="surface-box field" style="margin-top:16px;border:1px solid var(--alert-success-border);" role="status">
-        <small class="field-note" style="color:var(--alert-success-text);">Primeiro envie os testes e valores para combinar a devolução. Após a resposta, registre a modalidade e o agendamento; confira o comodato, se houver, antes de finalizar.</small>
+      <div id="avisoEnviarLaudoSaida" class="surface-box field checkout-laudo-panel" role="status">
+        <small class="field-note checkout-laudo-note">Primeiro envie os testes e valores para combinar a devolução. Após a resposta, registre a modalidade e o agendamento; confira o comodato, se houver, antes de finalizar.</small>
         <p id="pendenciasEnvioLaudoSaida" class="field-note" aria-live="polite"></p>
         <button type="button" id="btnEnviarLaudoSaida" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar relatório de reparo e testes e pagamento</span></button>
       <p id="retornoEnvioCheckout" class="field-note hidden" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="field" style="margin-top:16px;">
+      <div class="field atendimento-section">
         <label for="tipoEntregaFinal">Como o cliente vai receber? *</label>
         <select id="tipoEntregaFinal" required>
           <option value="">Selecione</option>
           <option>Retirada na loja</option>
           <option value="Tele-busca e Entrega">Tele-Busca e Entrega</option>
         </select>
-        <small class="field-note warn" style="margin-top:6px;">Combine a entrega ou retirada com o cliente antes de finalizar.</small>
+        <small class="field-note warn checkout-agendamento-note">Combine a entrega ou retirada com o cliente antes de finalizar.</small>
       </div>
       <div id="camposEntregaFinal" class="hidden">
-        <label class="checkbox-row" style="margin-bottom:12px;">
+        <label class="checkbox-row checkout-option">
           <input type="checkbox" id="chkMesmoEndereco">
           <span>Usar o mesmo endereço da coleta</span>
         </label>
@@ -730,7 +731,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <button type="button" id="btnEnviarConfirmacaoAgendamento" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar agendamento de entrega</span></button>
       </div>
 
-      <div id="areaComodatoDevolucao" class="surface-box hidden" style="margin-top:16px;border:1px solid var(--alert-warn-border);">
+      <div id="areaComodatoDevolucao" class="surface-box hidden comodato-devolucao-panel">
         <h3>Recolhimento do aparelho em comodato</h3>
         <div class="field hidden" id="controleOcorrenciaComodato"><label for="resolucaoAvaria">Conferência de avaria / kit do comodato</label>
           <select id="resolucaoAvaria"><option value="">Sem ocorrência registrada</option><option value="pendente">Avaria ou kit incompleto — em análise</option><option value="resolvida">Ocorrência resolvida com o cliente</option></select>
@@ -788,7 +789,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div id="listaRecebimentos"></div><p id="saldoAtendimento" role="status" aria-live="polite"></p>
         <small class="field-note">Registre cada parcela recebida. Estornos preservam o lançamento original. Registros antigos preservados para compatibilidade. Não condicionam o encerramento; nenhum banco é consultado automaticamente.</small>
       </div>
-      <fieldset class="field checkout-finalizacao hidden" id="campoChecklistFinalizacao" style="margin-top:16px;">
+      <fieldset class="field checkout-finalizacao hidden atendimento-section" id="campoChecklistFinalizacao">
         <legend>✅ Check-list de ENCERRAMENTO *</legend>
         <fieldset class="field">
           <legend>O aparelho do cliente foi testado e está funcionando plenamente? *</legend>
@@ -819,13 +820,13 @@ Termos completos: *Lidos e aceitos digitalmente*
                aria-label="Buscar ordens de serviço">
         <button type="button" id="btnBackupHistorico" class="btn-backup">💾 Backup</button>
         <button type="button" id="btnImportarHistorico" class="btn-import">📂 Importar</button>
-        <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" style="display:none">
+        <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" class="backup-file-input">
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
       <div id="listaHistorico" aria-live="polite"></div>
       <button type="button" id="btnCarregarMaisHistorico" class="btn-action hidden" aria-controls="listaHistorico">Carregar mais</button>
-      <div class="field" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
-        <button type="button" id="btnLimparHistorico" class="btn-action" style="background:#7f1d1d;">🗑️ Limpar dados locais</button>
+      <div class="field limpeza-section">
+        <button type="button" id="btnLimparHistorico" class="btn-action limpeza-button">🗑️ Limpar dados locais</button>
       </div>
     </section>
 
@@ -833,7 +834,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg>
       <span id="textoBotaoEnvio" aria-live="polite">Enviar para F5Tec Assistência Técnica</span>
     </button>
-    <div id="areaEnviarTermosCompletos" class="hidden" style="margin-top:12px;">
+    <div id="areaEnviarTermosCompletos" class="hidden atendimento-subsection">
       <button type="button" id="btnEnviarTermosCompletos" class="btn-whatsapp" aria-describedby="destinatarioTermosCompletos">
       <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg>
         <span>Enviar termos completos pelo WhatsApp</span>
@@ -888,7 +889,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=8"></script>
+<script type="module" src="./app-entry.mjs?v=9"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

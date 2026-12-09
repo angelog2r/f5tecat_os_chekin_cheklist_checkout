@@ -1,0 +1,66 @@
+/* Componente da política de privacidade; compartilhado pelo laboratório. */
+.header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: #fff;
+  opacity: 1;
+}
+.politica-container {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.politica-container h1 {
+  font-size: 1.4rem;
+  margin-bottom: 4px;
+  color: #fff;
+}
+.politica-container h2 {
+  font-size: 1.05rem;
+  margin-top: 22px;
+  margin-bottom: 8px;
+  color: #93c5fd;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.politica-container p,
+.politica-container li {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #d1d5db;
+  margin: 6px 0;
+}
+.politica-container ul {
+  padding-left: 20px;
+}
+.politica-container a {
+  color: #60a5fa;
+}
+.politica-container .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.politica-container .voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.politica-container .voltar:hover {
+  background: #1d4ed8;
+}
+.politica-container .contato-box {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+}
