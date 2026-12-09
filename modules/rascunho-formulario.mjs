@@ -61,7 +61,12 @@ export function validarConteudoRascunho(
 }
 
 // Chamar somente após validar o conteúdo, antes das projeções/regras de negócio.
-export function restaurarCamposRascunho(document, dados, escapeCSS) {
+export function restaurarCamposRascunho(
+  document,
+  dados,
+  escapeCSS,
+  prepararPerfil = () => {},
+) {
   Object.entries(dados.fields || {}).forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (
@@ -73,6 +78,7 @@ export function restaurarCamposRascunho(document, dados, escapeCSS) {
     )
       el.value = val;
   });
+  prepararPerfil();
   Object.entries(dados.radios || {}).forEach(([name, val]) => {
     const el = document.querySelector(
       `input[name="${escapeCSS(name)}"][value="${escapeCSS(val)}"]`,

@@ -1,33 +1,34 @@
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=4";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   fotosComodatoEntradaIds,
   fotosComodatoSaidaIds,
   fotosEntradaIds,
   fotosSaidaCapturaIds,
-  itensHardware,
+  hardwareAtual,
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=3";
+} from "./contexto.mjs?v=4";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=3";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=3";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=3";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=3";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=3";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=3";
+} from "./dialogos.mjs?v=4";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=4";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=4";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=4";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=4";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=4";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=4";
 
-import { salvarRascunho } from "./rascunho.mjs?v=3";
-import { executarAcao } from "./historico-acoes.mjs?v=3";
-import * as utilitarios from "../../utils.mjs?v=3";
+import { salvarRascunho } from "./rascunho.mjs?v=4";
+import { executarAcao } from "./historico-acoes.mjs?v=4";
+import * as utilitarios from "../../utils.mjs?v=4";
 
 export function campoWorkflow(id) {
   return document.getElementById(id);
@@ -197,7 +198,7 @@ export function pendenciaDesistencia(os = null) {
   const hw = os
     ? os.checklist?.hw || {}
     : Object.fromEntries(
-        itensHardware.map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)]),
+        hardwareAtual().map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)]),
       );
   const fotoEntrada = os
     ? fotosEntradaIds.some((id) => fotoDaOS(os, "checkin", id))
@@ -276,7 +277,7 @@ export function pendenciasEncerramento(os) {
   )
     p.push("Informe o endereço de entrega.");
   if (
-    !itensHardware.every((_, i) =>
+    !itensHardwareDaOS(os).every((_, i) =>
       ["OK", "Defeito", "Não Testado"].includes(
         os.checklist?.out?.[`out_${i}`],
       ),
@@ -288,8 +289,15 @@ export function pendenciasEncerramento(os) {
       fotoDaOS(os, "checkout", id),
     )
   )
-    p.push("Anexe frente, verso e IMEI de saída.");
-  if (os.comodato?.disponivel || os.comodato?.disponibilidade === "Sim") {
+    p.push(
+      perfilDaOS(os) === "pc"
+        ? "Anexe frente, verso e etiqueta / serial de saída."
+        : "Anexe frente, verso e IMEI de saída.",
+    );
+  if (
+    perfilDaOS(os) !== "pc" &&
+    (os.comodato?.disponivel || os.comodato?.disponibilidade === "Sim")
+  ) {
     if (
       os.comodato.devolucao?.fotosReutilizadas?.length &&
       (os.comodato.devolucao.estado !== "OK" || wf.resolucaoAvaria)

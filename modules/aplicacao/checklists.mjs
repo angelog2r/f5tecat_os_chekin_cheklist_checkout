@@ -1,20 +1,26 @@
 // checklists: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
-import { itensHardware, itensTriagem } from "./contexto.mjs?v=3";
+import { ajustesChecklist, saidaPorEscolha } from "./contexto.mjs?v=4";
+import { obterItensHardware, perfilDoTipo } from "../atendimento-dados.mjs?v=4";
+import {
+  invalidarAprovacaoFinanceira,
+  invalidarLaudoSaida,
+} from "./orcamento.mjs?v=4";
+import { estado } from "./estado.mjs?v=4";
+import { itensTriagem } from "./contexto.mjs?v=4";
 import {
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=3";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=3";
+} from "./comodato.mjs?v=4";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=4";
 import {
   atualizarCamposAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=3";
-import { renderizarDiagnostico } from "./diagnostico.mjs?v=3";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=3";
+} from "./calendario.mjs?v=4";
+import { renderizarDiagnostico } from "./diagnostico.mjs?v=4";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=4";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=4";
 
 export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
   const cont = document.getElementById(contId);
@@ -130,17 +136,87 @@ export function atualizarCamposEntrega() {
 
 export function prepararChecklists() {
   criarGrupoOpcoes("perguntasTriagem", itensTriagem, [], "");
-  criarGrupoOpcoes(
-    "listaHardware",
-    itensHardware,
-    ["OK", "Defeito", "Não Testado"],
-    "hw_",
-  );
-  criarGrupoOpcoes(
-    "listaHardwareSaida",
-    itensHardware,
-    ["OK", "Defeito", "Não Testado"],
-    "out_",
-  );
+  atualizarPerfilAtendimento({ restaurar: true });
+}
+
+// Não renomear campos hw_/out_: perfil + tipo identificam seu significado salvo.
+// Ao trocar perfis, respostas e ajustes automáticos incompatíveis são descartados;
+// anexos, triagem comum e registros manuais não são renomeados/reinterpretados.
+export function atualizarPerfilAtendimento({ restaurar = false, perfil } = {}) {
+  const proximo = ["pc", "movel"].includes(perfil)
+    ? perfil
+    : perfilDoTipo(document.getElementById("tipo").value);
+  const mudou = estado.perfilChecklist !== proximo;
+  if (mudou) {
+    estado.perfilChecklist = proximo;
+    criarGrupoOpcoes(
+      "listaHardware",
+      obterItensHardware(proximo),
+      ["OK", "Defeito", "Não Testado"],
+      "hw_",
+    );
+    criarGrupoOpcoes(
+      "listaHardwareSaida",
+      obterItensHardware(proximo),
+      ["OK", "Defeito", "Não Testado"],
+      "out_",
+    );
+    if (!restaurar) {
+      invalidarAprovacaoFinanceira();
+      invalidarLaudoSaida();
+      estado.preOrcamentoEnviado = false;
+      estado.registrosOS = estado.registrosOS.filter(
+        (r) =>
+          r.origem !== "checklist" && !String(r.id).startsWith("checklist_"),
+      );
+      estado.registrosCancelados = estado.registrosCancelados.filter(
+        (r) =>
+          r.origem !== "checklist" && !String(r.id).startsWith("checklist_"),
+      );
+      Object.keys(ajustesChecklist).forEach((k) => delete ajustesChecklist[k]);
+      saidaPorEscolha.clear();
+      estado.moDispensada = false;
+      document.getElementById("clienteAnalisouDiagnostico").checked = false;
+      document.getElementById("avisoTrocaPerfil").classList.remove("hidden");
+      sincronizarPecasChecklist();
+      renderizarDiagnostico();
+    }
+  }
+  document.getElementById("perfilChecklist").value = proximo;
+  document
+    .getElementById("escopoChecklistPC")
+    .classList.toggle("hidden", proximo !== "pc");
+  const pc = proximo === "pc";
+  document.querySelector("#btnEnviarConfirmacaoColeta span").textContent = pc
+    ? "Enviar agendamento ao cliente"
+    : "Enviar agendamento e comodato ao cliente";
+  document
+    .getElementById("grp_comodato")
+    ?.closest("fieldset")
+    .classList.toggle("hidden", pc);
+  document.getElementById("btnAparelhoNaoLiga").textContent = pc
+    ? "PC Não Liga"
+    : "Aparelho Não Liga";
+  const fotos = pc
+    ? [
+        "Frente *",
+        "Verso *",
+        "Tela / Monitor",
+        "Teclado",
+        "Portas e laterais",
+        "Etiqueta / serial",
+      ]
+    : ["Frente *", "Verso *", "Foto 3", "Foto 4", "Foto 5", "Foto 6"];
+  fotos.forEach((rotulo, i) => {
+    document.querySelector(`label[for="fotoEntrada${i + 1}"]`).textContent =
+      rotulo;
+  });
+  document.querySelector('label[for="fotoSaida7"]').textContent = pc
+    ? "Etiqueta / serial *"
+    : "IMEI *";
+  document.querySelector("#fotosSaida > legend").textContent = pc
+    ? "Fotos de Saída * (Frente, Verso e etiqueta / serial obrigatórias)"
+    : "Fotos de Saída * (Frente, Verso e IMEI obrigatórias)";
+  if (!restaurar) atualizarCamposComodato();
   atualizarPrioridadesChecklist();
 }

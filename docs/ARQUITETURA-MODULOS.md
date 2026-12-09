@@ -80,3 +80,11 @@ Mocks de upload não comprovam rede/CORS/disponibilidade/retenção reais dos pr
 ## Ferramentas, estilos e rollback
 
 A etapa 4 foi concluída em 1.15.0: ESLint/Prettier no CI e organização dos estilos inline (inclusive dinâmicos) em folhas externas, com formatação em commit separado. Ver `QUALIDADE-ESTILOS.md`. Para rollback desta migração, restaurar e publicar o commit completo: HTML, entrada, módulos, configuração e allowlist precisam ser coerentes; não recolocar apenas o antigo `script.js`.
+
+## Perfis de checklist — 1.17.0
+
+`atendimento-dados.mjs` preserva a lista móvel `itensHardware` e exporta `itensHardwarePC`/seletores puros. `contexto.hardwareAtual()` consulta o perfil ativo por documento, sem mutar a lista móvel nem instalar globais. `checklists.atualizarPerfilAtendimento()` centraliza renderização síncrona, fotos e invalidação na troca de família. Triagem comum é filtrada por perfil, mas a ordem original completa é preservada no protocolo de links C1/C2.
+
+O snapshot usa `checklist.perfil` (`movel`/`pc`) além de `hw_i`/`out_i`; sem esse campo, deriva do tipo da OS, com fallback móvel para legado. Restauração de OS/rascunho prepara a lista antes de aplicar rádios e prioridades. Editor de PDF continua livre: mudar seu texto não altera o significado do checklist já registrado. PDF/guardas/defeitos mantidos de uma OS usam o perfil dela, não o documento atualmente aberto.
+
+A troca explícita entre famílias não migra índices: limpa checklists/ajustes/prioridades/saída por escolha/registros automáticos (inclusive recuperação de cancelamento), revoga aprovação e mantém dados comuns, anexos e registros manuais para conferência. Não há diagnóstico novo de placa nem backend. Testes PC nativos e instrumentados são privados, fora da allowlist, assim como todo o harness.

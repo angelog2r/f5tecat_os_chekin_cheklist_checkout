@@ -225,10 +225,12 @@
       <div class="grid-2">
         <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
         <div class="field"><label for="tipo">Tipo *</label>
+          <input type="hidden" id="perfilChecklist" value="">
           <select id="tipo" required>
             <option value="" disabled>Selecione</option>
-            <option selected>Smartphone</option><option>Tablet</option><option>Outro Eletrônico</option>
+            <option selected>Smartphone</option><option>Tablet</option><option>PC / Notebook</option><option>Outro Eletrônico</option>
           </select>
+          <small id="avisoTrocaPerfil" class="field-note hidden" role="status">Ao trocar entre PC e outros aparelhos, refaça os checklists e os itens automáticos do orçamento. Fotos e registros manuais foram mantidos.</small>
         </div>
       </div>
       <!-- Campos legados inativos: preservam leitura de OS/links antigos sem fazer parte do atendimento. -->
@@ -461,6 +463,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div id="areaChecklistTecnico">
           <button type="button" id="btnMarcarTodosOKHw" class="btn-quick ok">Marcar Todos "OK"</button>
           <button type="button" id="btnAparelhoNaoLiga" class="btn-quick">Aparelho Não Liga</button>
+          <p id="escopoChecklistPC" class="field-note hidden">Testes funcionais de bancada — protocolo V4.6. Componentes soldados: registrar no laudo para avaliação/terceirização, sem reparo em nível de placa.</p>
           <div id="listaHardware"></div>
         </div>
         <div id="areaDiagnostico" class="hidden diagnostico-area">
@@ -891,7 +894,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=10"></script>
+<script type="module" src="./app-entry.mjs?v=11"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

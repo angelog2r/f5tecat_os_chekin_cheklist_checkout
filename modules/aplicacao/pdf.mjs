@@ -1,5 +1,6 @@
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=4";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -7,19 +8,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=3";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=3";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=3";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=3";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=3";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=4";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=4";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=4";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=4";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=4";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=3";
-import { calcularDataGarantia } from "./mensagens.mjs?v=3";
+} from "./historico-atendimento.mjs?v=4";
+import { calcularDataGarantia } from "./mensagens.mjs?v=4";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=3";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=4";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -104,6 +105,7 @@ export function adicionarChecklistPDF(
   pageW,
   titulo,
   checklistObj,
+  itemList = itensHardware,
 ) {
   const margin = 14,
     maxW = pageW - 28;
@@ -126,9 +128,10 @@ export function adicionarChecklistPDF(
     doc.text("Nenhum item registrado.", margin + 2, y);
     return y + 5;
   }
-  const itemList = itensHardware;
   for (let i = 0; i < itemList.length; i++) {
-    const key = titulo.includes("Entrada") ? `hw_${i}` : `out_${i}`,
+    const key = titulo.toLowerCase().includes("entrada")
+        ? `hw_${i}`
+        : `out_${i}`,
       valor = checklistObj[key];
     if (!valor || valor === "Não informado") continue;
     if (y > maxY - 10) {
@@ -367,6 +370,7 @@ export async function gerarPDFA4(numero, dadosCustom) {
       pageW,
       "CHECKLIST DE ENTRADA (CLIENTE)",
       os.checklist?.hw,
+      itensHardwareDaOS(os),
     );
   if (incLaudo) {
     secao("Laudo do Diagnóstico");
@@ -390,6 +394,7 @@ export async function gerarPDFA4(numero, dadosCustom) {
       pageW,
       "CHECKLIST DE SAÍDA (CHECKOUT)",
       os.checklist?.out,
+      itensHardwareDaOS(os),
     );
   const fotos = obterFotosBase64(os);
   if (fotos.checkin.length)
@@ -588,7 +593,7 @@ export async function gerarPDFTermico(numero, largura, dadosCustom) {
   if (incCheckin) {
     txt("CHECKLIST DE ENTRADA", 8, "bold");
     const hw = os.checklist?.hw || {};
-    itensHardware.forEach((item, i) => {
+    itensHardwareDaOS(os).forEach((item, i) => {
       const v = hw[`hw_${i}`];
       if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
     });
@@ -604,7 +609,7 @@ export async function gerarPDFTermico(numero, largura, dadosCustom) {
   if (incCheckout) {
     txt("CHECKLIST DE SAÍDA", 8, "bold");
     const out = os.checklist?.out || {};
-    itensHardware.forEach((item, i) => {
+    itensHardwareDaOS(os).forEach((item, i) => {
       const v = out[`out_${i}`];
       if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
     });

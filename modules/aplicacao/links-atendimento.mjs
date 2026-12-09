@@ -1,24 +1,25 @@
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=4";
 // links-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   URL_BASE_OFICIAL,
   descomprimirLZLimitado,
   itensTriagem,
   mascaraCPF,
   mascaraTelefone,
-} from "./contexto.mjs?v=3";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=4";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=3";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
-import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=3";
-import { alternarModo } from "./acesso-navegacao.mjs?v=3";
-import { avisarFotosRascunho } from "./fotos-interface.mjs?v=3";
-import { getHistorico } from "./historico-repositorio.mjs?v=3";
-import { processarFotoArquivo } from "./fotos-processamento.mjs?v=3";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=3";
+} from "./checklists.mjs?v=4";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=4";
+import { alternarModo } from "./acesso-navegacao.mjs?v=4";
+import { avisarFotosRascunho } from "./fotos-interface.mjs?v=4";
+import { getHistorico } from "./historico-repositorio.mjs?v=4";
+import { processarFotoArquivo } from "./fotos-processamento.mjs?v=4";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=4";
 
 export let ACESSORIOS_LEGADOS;
 
@@ -293,6 +294,7 @@ export function carregarDadosDaURL() {
       document.getElementById("servicoEntrega").value = dados.servicoEntrega;
       atualizarCamposEntrega();
     }
+    atualizarPerfilAtendimento({ restaurar: true });
     if (dados.triagem)
       itensTriagem.forEach((item) => {
         const v = dados.triagem[item.id];

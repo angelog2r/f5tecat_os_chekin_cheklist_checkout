@@ -2,6 +2,17 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.17.0]
+
+- PC / Notebook como opção única para desktop/notebook, entre Tablet e Outro Eletrônico; Smartphone segue padrão, marca/modelo e editTipo continuam livres.
+- Entrada/saída usam os mesmos controles com 19 testes funcionais PC, botões em lote e PC Não Liga. Atualização síncrona ao trocar tipo, inclusive depois de abrir a vistoria.
+- Seis fotos de entrada com rótulos PC; Frente/Verso continuam obrigatórias. Identificação de saída usa etiqueta/serial sem trocar IDs ou armazenamento.
+- Reserva/comodato não se aplicam ao PC: pergunta, áreas e pendências dispensadas; coleta, Tele-Busca, entrega e retirada continuam no mesmo fluxo.
+- Perfil do checklist persistido junto aos índices; restauração de OS, rascunho e links prepara controles antes das respostas. Trocar família limpa respostas/prioridades/ajustes e registros automáticos incompatíveis, revogando aprovação; mantém anexos e registros manuais, com aviso.
+- Laudo, orçamento, WhatsApp, histórico, guardas de encerramento e PDFs usam os resultados do perfil correto; PDFs de OS salvas não dependem do formulário atual. Correção da identificação de ENTRADA em caixa alta no A4.
+- Escopo limitado a testes funcionais de bancada (V4.6); componentes soldados seguem registro no laudo/avaliação para terceirização, sem reparo nível placa. Garantia, ausência de controle de pagamento e melhorias de comodato 1.16 preservadas.
+- Regressões Node e Chromium nos dois ambientes, incluindo grafo ES nativo sem instrumentação; cache do grafo atualizado de forma coerente.
+
 ## [1.16.0]
 
 - Seleção da resposta do cliente movida para o fim da aba 3, depois do botão principal, com validação e revogação da aprovação preservadas.

@@ -1,21 +1,21 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=3";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=4";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=3";
+} from "./escolhas-servicos.mjs?v=4";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   STATUS_OS,
-  itensHardware,
-  itensTriagem,
+  hardwareAtual,
+  triagemAtual,
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=3";
+} from "./contexto.mjs?v=4";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=3";
+} from "./dialogos.mjs?v=4";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=3";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=3";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=3";
+} from "./agendamento-entrega.mjs?v=4";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=4";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=4";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=3";
+} from "./diagnostico.mjs?v=4";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=3";
-import { getHistorico } from "./historico-repositorio.mjs?v=3";
+} from "./workflow.mjs?v=4";
+import { getHistorico } from "./historico-repositorio.mjs?v=4";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -93,7 +93,9 @@ export function secaoAparelho() {
 export function secaoTriagem() {
   return (
     "*3. CHECKLIST DE CHECK-IN* 📝\n" +
-    itensTriagem.map((i) => `- ${i.label} *${radioValor(i.id)}*`).join("\n")
+    triagemAtual()
+      .map((i) => `- ${i.label} *${radioValor(i.id)}*`)
+      .join("\n")
   );
 }
 
@@ -485,7 +487,7 @@ export function secaoTaxas() {
 
 export function secaoPrioridadesObservacoes() {
   const prioridades = coletarPrioridadesChecklist().map(
-    (chave) => itensHardware[Number(chave.slice(3))],
+    (chave) => hardwareAtual()[Number(chave.slice(3))],
   );
   const obs = document.getElementById("preOrcamentoObs")?.value?.trim() || "";
   if (!prioridades.length && !obs) return "";

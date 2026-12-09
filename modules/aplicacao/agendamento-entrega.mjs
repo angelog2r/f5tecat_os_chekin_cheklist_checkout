@@ -1,10 +1,11 @@
 // agendamento-entrega: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
+  ehPCAtual,
   modeloAparelho,
   primeiroNomeCliente,
   sessao,
-} from "./contexto.mjs?v=3";
+} from "./contexto.mjs?v=4";
 import {
   formatarDataHoraLocal,
   formatarMensagemWhatsApp,
@@ -12,29 +13,29 @@ import {
   mostrarAlerta,
   radioValor,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=3";
+} from "./dialogos.mjs?v=4";
 import {
   atualizarVisibilidadeAgendamentoColeta,
   pendenciasComodatoTecnico,
-} from "./comodato.mjs?v=3";
-import { atualizarDiaSemanaAgendamento } from "./calendario.mjs?v=3";
-import { atualizarVisibilidadeChecklistFinalizacao } from "./diagnostico.mjs?v=3";
+} from "./comodato.mjs?v=4";
+import { atualizarDiaSemanaAgendamento } from "./calendario.mjs?v=4";
+import { atualizarVisibilidadeChecklistFinalizacao } from "./diagnostico.mjs?v=4";
 import {
   atualizarEstadoEnvio,
   mostrarPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=3";
+} from "./envio-estado.mjs?v=4";
 import {
   abrirWhatsApp,
   obterFotosComodatoEntrada,
-} from "./acesso-navegacao.mjs?v=3";
-import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=3";
-import { salvarOS } from "./historico-atendimento.mjs?v=3";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
-import { secaoStatusAtendimento } from "./mensagens.mjs?v=3";
+} from "./acesso-navegacao.mjs?v=4";
+import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=4";
+import { salvarOS } from "./historico-atendimento.mjs?v=4";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=4";
+import { secaoStatusAtendimento } from "./mensagens.mjs?v=4";
 
-import { notificarCheckout } from "./envio-mensagens.mjs?v=3";
-import { executarEnvioWhatsApp } from "./envio-formulario.mjs?v=3";
-import { salvarRascunho } from "./rascunho.mjs?v=3";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=4";
+import { executarEnvioWhatsApp } from "./envio-formulario.mjs?v=4";
+import { salvarRascunho } from "./rascunho.mjs?v=4";
 
 export function atualizarCamposEntregaFinal() {
   const tipo = document.getElementById("tipoEntregaFinal").value;
@@ -195,6 +196,7 @@ export function temComodatoDisponibilizado() {
 }
 
 export function resumoDisponibilidadeComodato() {
+  if (ehPCAtual()) return "";
   if (!radioValor("comodato").startsWith("Sim"))
     return "O cliente informou que não precisa de aparelho em comodato.";
   const disponibilidade = radioValor("disponibilidadeComodato");
@@ -286,7 +288,7 @@ export async function enviarConfirmacaoColeta() {
         ? statusColeta
         : estado.statusOSAtual;
     await salvarOS(status);
-    const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização ${coleta ? "da coleta e do comodato" : "do comodato"} do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(status)}${coleta ? `\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}` : ""}\n\n*Comodato*\n${resumoDisponibilidadeComodato()}${temComodatoDisponibilizado() ? "\nFotos do aparelho em comodato nos links ao final (frente, verso e IMEI, quando anexado)." : ""}${coleta ? "\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real." : ""}\n\nEquipe F5Tec`;
+    const msg = `Oi, ${primeiroNomeCliente()}! Tudo bem?\n\nAtualização ${coleta ? (ehPCAtual() ? "da coleta" : "da coleta e do comodato") : "do comodato"} do seu *${modeloAparelho()}*.\n\n${secaoStatusAtendimento(status)}${coleta ? `\n\n*Agendamento de coleta*\n${resumoAgendamentoColeta()}` : ""}${ehPCAtual() ? "" : `\n\n*Comodato*\n${resumoDisponibilidadeComodato()}`}${temComodatoDisponibilizado() ? "\nFotos do aparelho em comodato nos links ao final (frente, verso e IMEI, quando anexado)." : ""}${coleta ? "\n\nPara concluir o agendamento, envie por esta conversa sua *localização fixa/atual* pelo WhatsApp. Não é necessário compartilhar a localização em tempo real." : ""}\n\nEquipe F5Tec`;
     const enviado = await enviarMensagemComFotos(
       wpp,
       formatarMensagemWhatsApp(msg),

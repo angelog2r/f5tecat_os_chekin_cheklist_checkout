@@ -1,37 +1,37 @@
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   fotosComodatoEntradaIds,
   fotosComodatoSaidaIds,
   fotosEntradaIds,
   fotosSaidaCapturaIds,
-  itensHardware,
+  hardwareAtual,
   sessao,
   sha256,
-} from "./contexto.mjs?v=3";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=4";
 import {
   atualizarAreaComodatoDevolucao,
   obterFotoReutilizadaComodato,
   podeReutilizarFotosComodato,
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=3";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=3";
+} from "./comodato.mjs?v=4";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=4";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
   atualizarRotuloRespostaEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=3";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=3";
-import { atualizarCamposPagamento } from "./pagamento.mjs?v=3";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=3";
+} from "./agendamento-entrega.mjs?v=4";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=4";
+import { atualizarCamposPagamento } from "./pagamento.mjs?v=4";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=4";
 import {
   atualizarCamposAgendamento,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=3";
+} from "./calendario.mjs?v=4";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
@@ -39,13 +39,13 @@ import {
   indicesNaoReparadosPorEscolha,
   prepararCheckoutPorEscolha,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=3";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
-import { retomarOSDoLink } from "./links-atendimento.mjs?v=3";
-import { getHistorico } from "./historico-repositorio.mjs?v=3";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=3";
-import { renderizarHistorico } from "./historico-interface.mjs?v=3";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=3";
+} from "./diagnostico.mjs?v=4";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+import { retomarOSDoLink } from "./links-atendimento.mjs?v=4";
+import { getHistorico } from "./historico-repositorio.mjs?v=4";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=4";
+import { renderizarHistorico } from "./historico-interface.mjs?v=4";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=4";
 
 export let formAcesso;
 
@@ -251,7 +251,7 @@ export function limparPadrao() {
 
 export function marcarChecklistEmLote(prefixo, escolherValor) {
   let alterou = false;
-  itensHardware.forEach((item, i) => {
+  hardwareAtual().forEach((item, i) => {
     const nome = `${prefixo}_${i}`,
       valor = escolherValor(item, i, radioValor(nome));
     if (!valor) return;
@@ -287,7 +287,15 @@ export function marcarTodosOK(prefixo) {
 
 export function marcarTodosNaoTestados(prefixo) {
   marcarChecklistEmLote(prefixo, (item) =>
-    ["Aro", "Tampa", "Lentes da câmera"].includes(item) ? null : "Não Testado",
+    [
+      "Aro",
+      "Tampa",
+      "Lentes da câmera",
+      "Carcaça",
+      "Dobradiças (notebook)",
+    ].includes(item)
+      ? null
+      : "Não Testado",
   );
 }
 

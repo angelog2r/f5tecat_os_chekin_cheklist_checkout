@@ -1,11 +1,11 @@
 // registros: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   ajustesChecklist,
-  itensHardware,
+  hardwareAtual,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=3";
+} from "./contexto.mjs?v=4";
 import {
   fmtMoeda,
   mostrarAlerta,
@@ -13,14 +13,14 @@ import {
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=3";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=3";
-import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=3";
-import { renderizarPagamento } from "./pagamento.mjs?v=3";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
-import { campoWorkflow } from "./workflow.mjs?v=3";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=3";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=3";
+} from "./dialogos.mjs?v=4";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=4";
+import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=4";
+import { renderizarPagamento } from "./pagamento.mjs?v=4";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+import { campoWorkflow } from "./workflow.mjs?v=4";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=4";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=4";
 
 export function registrarAjusteChecklist(r, campo, valor) {
   invalidarAprovacaoFinanceira();
@@ -35,7 +35,7 @@ export function recuperarChecklistDeAjustesLegados(ajustes) {
   // Versões antigas apagavam o rádio ao remover a peça. Um ajuste salvo de
   // uma peça automática é evidência do Defeito anterior; nunca sobrescreve resposta.
   if (!ajustes || typeof ajustes !== "object" || Array.isArray(ajustes)) return;
-  itensHardware.forEach((_, i) => {
+  hardwareAtual().forEach((_, i) => {
     const chave = `hw_${i}`,
       ajuste = ajustes[chave];
     if (
@@ -63,7 +63,7 @@ export function reconstruirAjustesChecklist() {
     .forEach((r) => {
       ajustesChecklist[r.chave] = { quantidade: r.quantidade, valor: r.valor };
     });
-  itensHardware.forEach((_, i) => {
+  hardwareAtual().forEach((_, i) => {
     const chave = `hw_${i}`;
     if (
       radioValor(chave) === "Defeito" &&
@@ -72,7 +72,7 @@ export function reconstruirAjustesChecklist() {
       ajustesChecklist[chave] = { removido: true };
   });
   estado.moDispensada =
-    itensHardware.some((_, i) => radioValor(`hw_${i}`) === "Defeito") &&
+    hardwareAtual().some((_, i) => radioValor(`hw_${i}`) === "Defeito") &&
     !estado.registrosOS.some((r) => r.id === "checklist_mao_de_obra");
 }
 
@@ -364,7 +364,7 @@ export function sincronizarPecasChecklist() {
   atualizarPrioridadesChecklist();
   if (radioValor("statusReparo") === "Cancelamento") return;
   const antes = JSON.stringify(estado.registrosOS);
-  itensHardware.forEach((item, i) => {
+  hardwareAtual().forEach((item, i) => {
     const chave = `hw_${i}`,
       id = `checklist_${chave}`,
       comDefeito = radioValor(chave) === "Defeito",
@@ -388,7 +388,7 @@ export function sincronizarPecasChecklist() {
       estado.registrosOS = estado.registrosOS.filter((r) => r.id !== id);
   });
   const idMO = "checklist_mao_de_obra",
-    temDefeito = itensHardware.some(
+    temDefeito = hardwareAtual().some(
       (_, i) => radioValor(`hw_${i}`) === "Defeito",
     );
   if (!temDefeito) {

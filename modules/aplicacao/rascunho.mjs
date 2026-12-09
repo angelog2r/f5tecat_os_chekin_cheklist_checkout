@@ -1,5 +1,5 @@
 // rascunho: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   CFG,
   ajustesChecklist,
@@ -8,45 +8,46 @@ import {
   sanitizarDados,
   sessao,
   validarHistorico,
-} from "./contexto.mjs?v=3";
-import { fmtData } from "./dialogos.mjs?v=3";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { fmtData } from "./dialogos.mjs?v=4";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=4";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=3";
+} from "./agendamento-entrega.mjs?v=4";
 import {
   reconstruirAjustesChecklist,
   recuperarChecklistDeAjustesLegados,
   renderizarRegistrosOS,
-} from "./registros.mjs?v=3";
+} from "./registros.mjs?v=4";
 import {
+  atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=3";
+} from "./checklists.mjs?v=4";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   restaurarSaidaPorEscolha,
-} from "./diagnostico.mjs?v=3";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
-import { campoWorkflow } from "./workflow.mjs?v=3";
-import { alternarModo } from "./acesso-navegacao.mjs?v=3";
-import { restaurarFotosRascunho } from "./fotos-interface.mjs?v=3";
+} from "./diagnostico.mjs?v=4";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+import { campoWorkflow } from "./workflow.mjs?v=4";
+import { alternarModo } from "./acesso-navegacao.mjs?v=4";
+import { restaurarFotosRascunho } from "./fotos-interface.mjs?v=4";
 import {
   assinaturaRevisaoOS,
   atualizarVisibilidadeReenvioPreOrcamento,
   getHistorico,
-} from "./historico-repositorio.mjs?v=3";
+} from "./historico-repositorio.mjs?v=4";
 import {
   mostrarConflitoHistorico,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=3";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=3";
-import { criarRepositorioRascunhos } from "../rascunhos.mjs?v=3";
-import { criarCoordenadorRascunho } from "../rascunho-posse.mjs?v=3";
-import * as formularioRascunho from "../rascunho-formulario.mjs?v=3";
-import * as utilitarios from "../../utils.mjs?v=3";
+} from "./historico-atendimento.mjs?v=4";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=4";
+import { criarRepositorioRascunhos } from "../rascunhos.mjs?v=4";
+import { criarCoordenadorRascunho } from "../rascunho-posse.mjs?v=4";
+import * as formularioRascunho from "../rascunho-formulario.mjs?v=4";
+import * as utilitarios from "../../utils.mjs?v=4";
 
 export let repositorioRascunhos;
 
@@ -262,8 +263,15 @@ export function carregarRascunho(raw, limparFormulario = false) {
       /^[a-zA-Z0-9-]{1,80}$/.test(dados.chaveFotosRascunho)
     )
       estado.chaveFotosRascunho = dados.chaveFotosRascunho;
-    formularioRascunho.restaurarCamposRascunho(document, dados, (valor) =>
-      CSS.escape(valor),
+    formularioRascunho.restaurarCamposRascunho(
+      document,
+      dados,
+      (valor) => CSS.escape(valor),
+      () =>
+        atualizarPerfilAtendimento({
+          restaurar: true,
+          perfil: dados.fields?.perfilChecklist,
+        }),
     );
     if (
       !dados.confirmacaoRecebimentoExplicita &&

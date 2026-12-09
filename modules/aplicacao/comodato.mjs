@@ -1,9 +1,9 @@
 // comodato: contratos ES explícitos, sem efeitos na importação.
-import { esc, sessao } from "./contexto.mjs?v=3";
-import { radioValor } from "./dialogos.mjs?v=3";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=3";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=3";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
+import { ehPCAtual, esc, sessao } from "./contexto.mjs?v=4";
+import { radioValor } from "./dialogos.mjs?v=4";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=4";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=4";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=4";
 
 export function atualizarCamposComodato() {
   const simCliente = radioValor("comodato").startsWith("Sim");
@@ -133,7 +133,7 @@ export function atualizarAreaComodatoDevolucao() {
     .classList.toggle("hidden", !mostrar);
   area.classList.toggle(
     "hidden",
-    sessao.obterEstado().modoAtual !== "checkout",
+    sessao.obterEstado().modoAtual !== "checkout" || ehPCAtual(),
   );
   document
     .getElementById("camposRecolhimentoComodato")
