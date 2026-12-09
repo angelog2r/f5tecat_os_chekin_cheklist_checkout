@@ -12,7 +12,7 @@ test('cache compara raw e não repete parse; cada leitura é uma cópia profunda
  const parse=w.JSON.parse;let parses=0;w.JSON.parse=function(texto,...args){if(texto===raw)parses++;return parse.call(this,texto,...args)};
  const a=w.getHistorico(),b=w.getHistorico();a[0].cliente.nome='Alterado';a[0].registros[0].valor=9;a.push({});
  assert.equal(parses,1);assert.equal(b.length,2);assert.equal(b[0].cliente.nome,'João Cliente 0');assert.equal(w.getHistorico()[0].registros[0].valor,100);
- const privado=w.eval('cacheHistorico.parsed');assert.equal(Object.isFrozen(privado),true);assert.equal(Object.isFrozen(privado[0].cliente),true);assert.equal(Object.isFrozen(privado[0].registros[0]),true);
+ const privado=w.eval('lerCacheHistorico().parsed');assert.equal(Object.isFrozen(privado),true);assert.equal(Object.isFrozen(privado[0].cliente),true);assert.equal(Object.isFrozen(privado[0].registros[0]),true);
  assert.equal(Object.isFrozen(a),false);assert.equal(Object.isFrozen(a[0].cliente),false);
 });
 
@@ -23,9 +23,9 @@ test('set atualiza snapshot independente do argumento; escrita externa e removeI
 });
 
 test('falha de gravação não troca cache; falha de leitura não expõe snapshot antigo e mantém alerta único adiado',async t=>{
- const {w}=abrir(t);w.setHistorico(dados(1));const cache=w.eval('cacheHistorico');const original=w.Storage.prototype.setItem;
+ const {w}=abrir(t);w.setHistorico(dados(1));const cache=w.eval('lerCacheHistorico()');const original=w.Storage.prototype.setItem;
  w.Storage.prototype.setItem=function(chave,valor){if(chave===cfg.storageKey)throw Error('quota');return original.call(this,chave,valor)};
- assert.throws(()=>w.setHistorico(dados(2)),/Não foi possível salvar o histórico/);assert.equal(w.eval('cacheHistorico'),cache);assert.equal(w.getHistorico().length,1);w.Storage.prototype.setItem=original;
+ assert.throws(()=>w.setHistorico(dados(2)),/Não foi possível salvar o histórico/);assert.equal(w.eval('lerCacheHistorico()'),cache);assert.equal(w.getHistorico().length,1);w.Storage.prototype.setItem=original;
  let avisos=0;w.mostrarOpcoesDialogo=async texto=>{avisos++;assert.equal(texto,'O histórico está indisponível ou inválido. Os dados originais não foram alterados. Recupere um backup antes de continuar.')};
  w.localStorage.setItem(cfg.storageKey,'{inválido');assert.equal(w.getHistorico().length,0);assert.equal(w.getHistorico().length,0);assert.equal(avisos,0);await pausa(20);assert.equal(avisos,1);
  assert.throws(()=>w.setHistorico([]),/Histórico indisponível/);w.setHistorico(dados(1),true);assert.equal(w.eval('erroHistoricoAvisado'),false);

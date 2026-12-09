@@ -2065,32 +2065,14 @@ async function enviarMensagemComFotos(numero, textoBase, arquivos, janelaWhatsAp
 
 /* #region [BLOCO 12: HISTÓRICO E SAUDAÇÕES] - INÍCIO */
 let erroHistoricoAvisado = false;
-let cacheHistorico = { raw: undefined, parsed: [] };
-// Alternativa congelar+clonar: o validador produz somente árvores JSON seguras.
-// Reutiliza strings imutáveis (inclusive fotos) sem serializar todo o histórico.
-function copiarHistorico(dados) {
-  if (dados === null || typeof dados !== 'object') return dados;
-  if (Array.isArray(dados)) {
-    const copia = new Array(dados.length);
-    for (let i = 0; i < dados.length; i++) copia[i] = copiarHistorico(dados[i]);
-    return copia;
-  }
-  const copia = {};
-  for (const chave of Object.keys(dados)) copia[chave] = copiarHistorico(dados[chave]);
-  return copia;
-}
-function congelarHistorico(dados) {
-  if (dados && typeof dados === 'object' && !Object.isFrozen(dados)) {
-    Object.values(dados).forEach(congelarHistorico); Object.freeze(dados);
-  }
-  return dados;
-}
-// Compara o raw inclusive para escritas externas; o snapshot privado nunca sai sem cópia.
-function lerCacheHistorico() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw !== cacheHistorico.raw) cacheHistorico = { raw, parsed: congelarHistorico(raw ? validarHistorico(JSON.parse(raw)) : []) };
-  return cacheHistorico;
-}
+const repositorioHistorico = window.F5TECModulos.historico.criarRepositorioHistorico({
+  chave: STORAGE_KEY,
+  armazenamento: { getItem: chave => localStorage.getItem(chave), setItem: (chave, raw) => localStorage.setItem(chave, raw) },
+  validar: dados => validarHistorico(dados),
+  parse: raw => JSON.parse(raw), stringify: dados => JSON.stringify(dados),
+  executarComTrava: (chave, acao) => navigator.locks?.request ? navigator.locks.request(chave, acao) : Promise.resolve().then(acao)
+});
+const lerCacheHistorico = () => repositorioHistorico.lerSnapshot();
 function falhaLeituraHistorico() {
   if (!erroHistoricoAvisado) {
     erroHistoricoAvisado = true;
@@ -2102,15 +2084,9 @@ function fonteHistorico() {
   try { return lerCacheHistorico(); } catch { return falhaLeituraHistorico(); }
 }
 const getHistorico = () => {
-  try { return copiarHistorico(lerCacheHistorico().parsed); } catch { return falhaLeituraHistorico().parsed; }
+  try { return repositorioHistorico.ler(); } catch { return falhaLeituraHistorico().parsed; }
 };
-// Assinatura de revisão local, não criptografia nem autenticação.
-function assinaturaRevisaoOS(os) {
-  if (!os) return null;
-  const texto = JSON.stringify(os); let a = 2166136261, b = 5381;
-  for (let i = 0; i < texto.length; i++) { const c = texto.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; }
-  return `${texto.length}:${a >>> 0}:${b >>> 0}`;
-}
+const assinaturaRevisaoOS = os => window.F5TECModulos.historico.assinaturaRevisaoOS(os);
 const setHistorico = (h, recuperar = false) => {
   if (conflitoHistorico && !recuperar) throw new Error("Esta OS foi alterada em outra aba. Preserve seu rascunho e reabra a OS pelo histórico antes de salvar.");
   if (erroHistoricoAvisado && !recuperar) throw new Error("Histórico indisponível: recarregue após recuperar os dados.");
@@ -2121,25 +2097,9 @@ const setHistorico = (h, recuperar = false) => {
       throw new Error("Esta OS mudou em outra aba. Reabra-a pelo histórico antes de salvar.");
     }
   }
-  let validado;
-  try { validado = validarHistorico(h); }
-  catch { throw new Error('Não foi possível salvar: o histórico contém dados inválidos. Revise os campos ou recupere um backup; o original foi preservado.'); }
-  try {
-    const raw = JSON.stringify(validado);
-    // Reserva primeiro: uma falha posterior pode deixar lacuna, nunca reutilizar
-    // um número já emitido. Inclui o histórico anterior para cobrir exclusões/migração.
-    let anterior = [];
-    try { anterior = lerCacheHistorico().parsed; } catch { if (!recuperar) throw new Error('Histórico anterior inválido.'); }
-    preservarSequenciasOS(anterior, validado);
-    localStorage.setItem(STORAGE_KEY, raw); erroHistoricoAvisado = false;
-    cacheHistorico = { raw, parsed: congelarHistorico(JSON.parse(raw)) }; // Atualiza somente após gravar com sucesso.
-    revisaoOSSessao = assinaturaRevisaoOS(validado.find(o => o.numero === osSessaoNumero));
-  } catch (erro) {
-    if (erro.name === 'QuotaExceededError' || erro.name === 'NS_ERROR_DOM_QUOTA_REACHED') throw new Error('Não foi possível salvar o histórico: espaço do navegador esgotado. Exporte um backup e libere espaço.');
-    if (erro.name === 'SecurityError' || erro.name === 'NotAllowedError') throw new Error('Não foi possível salvar o histórico: acesso ao armazenamento negado. Confira as permissões do navegador.');
-    if (erro.codigo === 'CONTADOR_OS_INVALIDO') throw new Error('Não foi possível salvar o histórico: contador de OS inválido. Preserve os dados e recupere uma cópia antes de continuar.');
-    throw new Error('Não foi possível salvar o histórico. Verifique o espaço e as permissões do navegador; exporte um backup.');
-  }
+  const validado = repositorioHistorico.gravar(h, { recuperar, antesDeGravar: preservarSequenciasOS });
+  erroHistoricoAvisado = false;
+  revisaoOSSessao = assinaturaRevisaoOS(validado.find(o => o.numero === osSessaoNumero));
 };
 function atualizarVisibilidadeReenvioPreOrcamento() {
   const area = document.getElementById("areaReenviarPreOrcamento");
@@ -2295,7 +2255,7 @@ function coletarDadosOS() {
 }
 function comTravaHistorico(acao) {
   // Web Locks coordena abas na mesma origem; o fallback ainda verifica a revisão.
-  return navigator.locks?.request ? navigator.locks.request(STORAGE_KEY, acao) : Promise.resolve().then(acao);
+  return repositorioHistorico.comTrava(acao);
 }
 function exigirRevisaoOS(numero, anterior, atual) {
   if (JSON.stringify(anterior) !== JSON.stringify(atual)) throw new Error(`A OS ${numero} mudou durante a operação. Reabra-a no histórico antes de tentar novamente.`);

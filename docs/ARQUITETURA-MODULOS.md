@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapas 3A–3B, versão 1.8.0)
+# Módulos ES — F5Tec (etapas 3A–3C, versão 1.9.0)
 
-A migração continua incremental, **não converte todo o monólito**. A sessão efêmera e o guia já são ES; o restante do estado do atendimento, persistência, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. A sessão efêmera, o guia e o repositório do histórico já são ES; o restante do estado do atendimento, persistência de rascunhos/contador, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -12,6 +12,7 @@ index.html (ou HTML gerado do laboratório)
  ├─ rascunho-fotos.js [defer]   banco local configurado, sem rede
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ historico.mjs
          ├─ sessao.mjs
          ├─ atendimento-dados.mjs
          ├─ fotos-links.mjs
@@ -33,6 +34,7 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
+| `historico.mjs` | Repositório, snapshots/cópias, gravação e assinatura de revisão | Factory com storage, chave, JSON, validador e executor de lock injetados; sem acesso no import |
 | `sessao.mjs` | Factory da sessão efêmera (modo, acesso, destino pendente e envio) | Nenhum efeito no import; nova instância por instalação da ponte/documento |
 | `fluxo-guiado.mjs` | Apresentação progressiva e navegação entre perguntas | Inicialização explícita com janela/DOM, getter de estado, fotos salvas e validação CPF; sem ler bindings lexicais do núcleo |
 | `compatibilidade.mjs` | Instalar contratos ES e criar sessão para consumidores clássicos | Um único namespace transitório `window.F5TECModulos`, instalado explicitamente |
@@ -60,7 +62,7 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 ## Continuação da etapa 3 (pendente)
 
 1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
-2. Extrair persistência/histórico/rascunhos com dependências de storage e contratos de concorrência; continuar usando fixtures antigas e testes de conflito entre abas.
+2. Continuar extraindo persistência/rascunhos/contador. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
@@ -79,3 +81,16 @@ A validação SHA da senha e a decisão de aceitar uma transição seguem no nú
 O rascunho mantém apenas a chave legada `modoAtual`, como antes. Não serializa a sessão inteira, senha, acesso desbloqueado, destino pendente ou trava; recarregar cria sessão nova bloqueada. O guia recebe apenas o getter e adaptadores de fotos/CPF, não ações da sessão. Seus estados de perguntas permanecem locais à inicialização do guia.
 
 Testes adicionais cobrem snapshots, instâncias isoladas, destino consumido/cancelado, trava, rascunhos sem permissões, guia inicializado com sessão injetada diferente do núcleo e falhas/concorrência de envio nos dois ambientes. Os testes antigos que inspecionavam variáveis lexicais passaram a consultar o contrato real; não foram criados aliases globais para preservar dependências antigas.
+
+
+## Repositório do histórico — etapa 3C
+
+`criarRepositorioHistorico()` recebe armazenamento (`getItem`/`setItem`), chave legada, validador, parse/stringify e executor de lock. Construir/importar não acessa armazenamento. O núcleo injeta adaptadores tardios da janela, preservando erros de acesso, mocks e o comportamento dos navegadores. Cada documento/ambiente cria sua instância; não há cache singleton no módulo.
+
+- `lerSnapshot()` compara o raw do armazenamento em toda chamada e só revalida/reprocessa ao mudar. Retorna wrapper e árvore congelados. `ler()` retorna cópia profunda mutável, sem alterar os originais nem serializar fotos repetidamente.
+- `gravar()` valida, serializa, lê o histórico anterior e chama a reserva de sequências injetada **antes** da escrita. Só troca o cache após a escrita bem-sucedida; o contador pode deixar lacunas se a gravação posterior falhar, nunca deve reutilizar número emitido.
+- `recuperar` tolera histórico anterior ilegível, mas não ignora validação do novo histórico. Não há remoção automática de dados inválidos.
+- `comTrava()` encaminha chave e ação ao executor. O núcleo mantém Web Locks quando disponíveis e o fallback assíncrono anterior; fallback não é transação entre abas. Guardas de revisão/conflito permanecem no núcleo e não foram relaxadas.
+- Aviso visual único, bloqueio após erro, atualização da revisão da sessão e regras de domínio continuam no núcleo. O repositório não confirma envio nem renderiza UI. A assinatura de revisão conserva exatamente o algoritmo legado e não é criptográfica.
+
+Limite desta entrega: **não** extrai rascunhos, IndexedDB, sequências numéricas ou todo o estado do atendimento. Não altera formato/chaves nem faz migração/descarte. Além dos testes diretos com armazenamento sintético, continuam as regressões do histórico, contador, conflito, limpeza/importação, PDFs e ambientes isolados.
