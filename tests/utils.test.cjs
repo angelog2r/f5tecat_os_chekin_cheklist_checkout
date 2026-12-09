@@ -5,7 +5,10 @@ const utils = require("../utils.mjs");
 const config = require("../config.mjs").default;
 
 test("escapeHTML bloqueia injeção", () => {
-  assert.equal(utils.escapeHTML('<img src=x onerror="alert(1)">'), "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+  assert.equal(
+    utils.escapeHTML('<img src=x onerror="alert(1)">'),
+    "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;",
+  );
   assert.equal(utils.escapeHTML("João & Maria"), "João &amp; Maria");
 });
 
@@ -56,17 +59,32 @@ test("parseNumeroDecimal converte formatos BR e EN", () => {
 });
 
 test("calcularPagamento aplica taxa somente no cartão", () => {
-  const cartao = utils.calcularPagamento({ total: 1000, forma: "Cartão de Crédito", parcelas: 2, taxaTexto: "10,5" });
+  const cartao = utils.calcularPagamento({
+    total: 1000,
+    forma: "Cartão de Crédito",
+    parcelas: 2,
+    taxaTexto: "10,5",
+  });
   assert.equal(cartao.taxaValida, true);
   assert.equal(cartao.totalFinal, 1105);
   assert.equal(cartao.acrescimo, 105);
   assert.equal(cartao.valorParcela, 552.5);
 
-  const pix = utils.calcularPagamento({ total: 1000, forma: "PIX", parcelas: 1, taxaTexto: "10" });
+  const pix = utils.calcularPagamento({
+    total: 1000,
+    forma: "PIX",
+    parcelas: 1,
+    taxaTexto: "10",
+  });
   assert.equal(pix.totalFinal, 1000);
   assert.equal(pix.acrescimo, 0);
 
-  const semTaxa = utils.calcularPagamento({ total: 1000, forma: "Cartão de Crédito", parcelas: 1, taxaTexto: "" });
+  const semTaxa = utils.calcularPagamento({
+    total: 1000,
+    forma: "Cartão de Crédito",
+    parcelas: 1,
+    taxaTexto: "",
+  });
   assert.equal(semTaxa.taxaValida, false);
   assert.equal(semTaxa.totalFinal, 1000);
 });
@@ -82,4 +100,3 @@ test("hash mantém compatibilidade com bloqueio visual legado (não é autentica
   assert.notEqual(config.senhaAbasHash, "0101");
 });
 /* #endregion [BLOCO 01: TESTES DE UTILITÁRIOS PUROS] - FIM */
-

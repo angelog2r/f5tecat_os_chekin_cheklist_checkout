@@ -1,269 +1,581 @@
 /* Dark Tech: apresentação progressiva. Nunca altera respostas, permissões ou status. */
-export function iniciarFluxoGuiado({ root, obterEstado, obterFotoSalva, validarCPF }) {
+export function iniciarFluxoGuiado({
+  root,
+  obterEstado,
+  obterFotoSalva,
+  validarCPF,
+}) {
   const { document, Node, MutationObserver } = root;
   const window = root;
   const queueMicrotask = root.queueMicrotask.bind(root);
-  'use strict';
-  const form = document.getElementById('formOS');
+  ("use strict");
+  const form = document.getElementById("formOS");
   if (!form) return;
-  const panelIds = { cliente: 'painelCliente', tecnico: 'blocoTecnico', os: 'blocoOS', checkout: 'blocoCheckout' };
-  const names = { cliente: 'Triagem e check-in', tecnico: 'Vistoria e diagnóstico', os: 'Orçamento e aprovação', checkout: 'Execução e check-out' };
+  const panelIds = {
+    cliente: "painelCliente",
+    tecnico: "blocoTecnico",
+    os: "blocoOS",
+    checkout: "blocoCheckout",
+  };
+  const names = {
+    cliente: "Triagem e check-in",
+    tecnico: "Vistoria e diagnóstico",
+    os: "Orçamento e aprovação",
+    checkout: "Execução e check-out",
+  };
   const states = new Map();
-  let scheduled = false, lastMode = null, lastUnit = null;
-  const $ = id => document.getElementById(id);
+  let scheduled = false,
+    lastMode = null,
+    lastUnit = null;
+  const $ = (id) => document.getElementById(id);
   const mode = () => obterEstado().modoAtual;
   const isBusy = () => obterEstado().enviando;
 
   // Ocultar uma pergunta pela apresentação NÃO a torna opcional no domínio.
   function visivelNoNegocio(el) {
     for (let p = el; p && p !== document; p = p.parentElement) {
-      if (p.hidden || p.classList.contains('hidden') || p.inert || p.style.display === 'none') return false;
+      if (
+        p.hidden ||
+        p.classList.contains("hidden") ||
+        p.inert ||
+        p.style.display === "none"
+      )
+        return false;
     }
     return true;
   }
   // Campos condicionais com mais de uma pergunta ganham wrappers, sem mover
   // controles para fora dos seus containers de negócio ou modificar IDs/names.
   function separarCampos() {
-    for (const container of form.querySelectorAll('.field')) {
-      if (container.closest('dialog') || container.matches('fieldset') || container.querySelector('input[type="radio"]')) continue;
-      const labels = [...container.children].filter(el => el.matches('label[for]'));
-      const nested = [...container.children].some(el => el.classList.contains('field'));
+    for (const container of form.querySelectorAll(".field")) {
+      if (
+        container.closest("dialog") ||
+        container.matches("fieldset") ||
+        container.querySelector('input[type="radio"]')
+      )
+        continue;
+      const labels = [...container.children].filter((el) =>
+        el.matches("label[for]"),
+      );
+      const nested = [...container.children].some((el) =>
+        el.classList.contains("field"),
+      );
       if (labels.length < 2 && !nested) continue;
       for (const label of labels) {
         if (label.parentElement !== container) continue;
-        const wrapper = document.createElement('div'); wrapper.className = 'field flow-question';
+        const wrapper = document.createElement("div");
+        wrapper.className = "field flow-question";
         container.insertBefore(wrapper, label);
         let node = label;
-        while (node && !(node !== label && node.nodeType === 1 && (node.matches('label[for]') || node.classList.contains('field')))) {
-          const next = node.nextSibling; wrapper.appendChild(node); node = next;
+        while (
+          node &&
+          !(
+            node !== label &&
+            node.nodeType === 1 &&
+            (node.matches("label[for]") || node.classList.contains("field"))
+          )
+        ) {
+          const next = node.nextSibling;
+          wrapper.appendChild(node);
+          node = next;
         }
       }
     }
   }
   separarCampos();
 
-  const header = document.createElement('section');
-  header.id = 'flowHeader'; header.className = 'flow-header'; header.setAttribute('aria-label', 'Progresso do atendimento'); header.dataset.flowUi = '';
-  header.innerHTML = '<div class="flow-meta"><span id="flowStage"></span><span id="flowCount"></span></div><progress id="flowProgress" max="1" value="0" aria-label="Posição nesta etapa"></progress><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div><span class="flow-orbit" aria-hidden="true">✧</span></div>';
+  const header = document.createElement("section");
+  header.id = "flowHeader";
+  header.className = "flow-header";
+  header.setAttribute("aria-label", "Progresso do atendimento");
+  header.dataset.flowUi = "";
+  header.innerHTML =
+    '<div class="flow-meta"><span id="flowStage"></span><span id="flowCount"></span></div><progress id="flowProgress" max="1" value="0" aria-label="Posição nesta etapa"></progress><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div><span class="flow-orbit" aria-hidden="true">✧</span></div>';
   form.before(header);
-  const nav = document.createElement('nav');
-  nav.id = 'flowNavigation'; nav.className = 'flow-navigation'; nav.setAttribute('aria-label', 'Navegação entre perguntas'); nav.dataset.flowUi = '';
-  nav.innerHTML = '<p id="flowFeedback" role="status" aria-live="polite"></p><div class="flow-controls"><button type="button" id="flowBack">← Voltar</button><span id="flowHint">Suas respostas são mantidas ao voltar.</span><button type="button" id="flowNext">Continuar <span aria-hidden="true">→</span></button></div>';
+  const nav = document.createElement("nav");
+  nav.id = "flowNavigation";
+  nav.className = "flow-navigation";
+  nav.setAttribute("aria-label", "Navegação entre perguntas");
+  nav.dataset.flowUi = "";
+  nav.innerHTML =
+    '<p id="flowFeedback" role="status" aria-live="polite"></p><div class="flow-controls"><button type="button" id="flowBack">← Voltar</button><span id="flowHint">Suas respostas são mantidas ao voltar.</span><button type="button" id="flowNext">Continuar <span aria-hidden="true">→</span></button></div>';
   form.after(nav);
-  const help = document.createElement('p'); help.id = 'flowHelp'; help.className = 'field-note'; help.dataset.flowUi = '';
+  const help = document.createElement("p");
+  help.id = "flowHelp";
+  help.className = "field-note";
+  help.dataset.flowUi = "";
   header.appendChild(help);
   // Uma orientação curta só onde ajuda; os detalhes ficam junto aos campos.
   const guidance = {
-    cliente: 'Vamos começar pelos seus dados. Você pode voltar para corrigir.',
-    tecnico: 'Registre a chegada do aparelho para iniciar a conferência.',
-    checkout: 'Confira os testes e combine a devolução com o cliente.'
+    cliente: "Vamos começar pelos seus dados. Você pode voltar para corrigir.",
+    tecnico: "Registre a chegada do aparelho para iniciar a conferência.",
+    checkout: "Confira os testes e combine a devolução com o cliente.",
   };
 
   // Blocos por tarefa, sem mover controles para fora dos containers de negócio.
   const groups = new WeakMap();
-  const field = id => $(id)?.closest('.field');
+  const field = (id) => $(id)?.closest(".field");
   const definitions = [
-    { title: 'Comodato · disponibilidade e identificação', nodes: () => [document.querySelector('input[name="disponibilidadeComodato"]')?.closest('fieldset'), field('comodatoMarca'), field('comodatoModelo'), field('comodatoCor'), field('comodatoObservacao')] },
-    { title: 'Comodato · fotos, envio e resposta', nodes: () => [$('comodatoFotoFrente')?.closest('fieldset'), $('areaBotaoPropostaAgendamento')] },
-    { title: 'Recebimento do aparelho na bancada', nodes: () => [$('confirmacaoRecebimentoBancada'), $('tituloAparelhoCliente')] },
-    { title: 'Fotos de entrada', nodes: () => [$('fotosEntrada')] },
-    { title: 'Checklist de entrada', nodes: () => [$('areaChecklistTecnico')] },
-    { title: 'Pré-orçamento e observações', nodes: () => [$('areaPreOrcamento'), field('preOrcamentoObs')] },
-    { title: 'Fotos de saída', nodes: () => [$('fotosSaida')] },
-    { title: 'Checklist de saída', nodes: () => [$('areaChecklistSaida')] },
-    { title: 'Agendamento da entrega · proposta e resposta', nodes: () => [field('dataHoraAgendamento'), field('origemAgendamentoEntrega'), field('respostaAgendamentoEntrega'), $('btnEnviarConfirmacaoAgendamento')] },
-    { title: 'Ocorrência e resolução do comodato', nodes: () => [field('resolucaoAvaria'), field('motivoResolucaoAvaria')] },
-    { title: 'Recolhimento do comodato e observação', nodes: () => [field('confirmacaoComodatoRecolhido'), field('comodatoObsDevolucao')] },
-    { title: 'Fotos do comodato devolvido', nodes: () => [$('comodatoDevFrente')?.closest('fieldset')] }
+    {
+      title: "Comodato · disponibilidade e identificação",
+      nodes: () => [
+        document
+          .querySelector('input[name="disponibilidadeComodato"]')
+          ?.closest("fieldset"),
+        field("comodatoMarca"),
+        field("comodatoModelo"),
+        field("comodatoCor"),
+        field("comodatoObservacao"),
+      ],
+    },
+    {
+      title: "Comodato · fotos, envio e resposta",
+      nodes: () => [
+        $("comodatoFotoFrente")?.closest("fieldset"),
+        $("areaBotaoPropostaAgendamento"),
+      ],
+    },
+    {
+      title: "Recebimento do aparelho na bancada",
+      nodes: () => [
+        $("confirmacaoRecebimentoBancada"),
+        $("tituloAparelhoCliente"),
+      ],
+    },
+    { title: "Fotos de entrada", nodes: () => [$("fotosEntrada")] },
+    { title: "Checklist de entrada", nodes: () => [$("areaChecklistTecnico")] },
+    {
+      title: "Pré-orçamento e observações",
+      nodes: () => [$("areaPreOrcamento"), field("preOrcamentoObs")],
+    },
+    { title: "Fotos de saída", nodes: () => [$("fotosSaida")] },
+    { title: "Checklist de saída", nodes: () => [$("areaChecklistSaida")] },
+    {
+      title: "Agendamento da entrega · proposta e resposta",
+      nodes: () => [
+        field("dataHoraAgendamento"),
+        field("origemAgendamentoEntrega"),
+        field("respostaAgendamentoEntrega"),
+        $("btnEnviarConfirmacaoAgendamento"),
+      ],
+    },
+    {
+      title: "Ocorrência e resolução do comodato",
+      nodes: () => [field("resolucaoAvaria"), field("motivoResolucaoAvaria")],
+    },
+    {
+      title: "Recolhimento do comodato e observação",
+      nodes: () => [
+        field("confirmacaoComodatoRecolhido"),
+        field("comodatoObsDevolucao"),
+      ],
+    },
+    {
+      title: "Fotos do comodato devolvido",
+      nodes: () => [$("comodatoDevFrente")?.closest("fieldset")],
+    },
   ];
-  const members = unit => groups.get(unit)?.nodes || [unit];
-  const controlsOf = unit => [...new Set(members(unit).flatMap(el => el ? [ ...(el.matches('input,select,textarea,button') ? [el] : []), ...el.querySelectorAll('input,select,textarea,button') ] : []))];
-  const atomic = '#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado';
+  const members = (unit) => groups.get(unit)?.nodes || [unit];
+  const controlsOf = (unit) => [
+    ...new Set(
+      members(unit).flatMap((el) =>
+        el
+          ? [
+              ...(el.matches("input,select,textarea,button") ? [el] : []),
+              ...el.querySelectorAll("input,select,textarea,button"),
+            ]
+          : [],
+      ),
+    ),
+  ];
+  const atomic =
+    "#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado";
   function questions(panel) {
     const items = new Set();
-    for (const el of panel.querySelectorAll(atomic)) if (!el.parentElement.closest(atomic)) items.add(el);
-    for (const control of panel.querySelectorAll('input, select, textarea, button')) {
-      if (control.closest('[data-flow-ui], [hidden], dialog') || control.matches('input[type="hidden"], input[aria-hidden="true"]')) continue;
+    for (const el of panel.querySelectorAll(atomic))
+      if (!el.parentElement.closest(atomic)) items.add(el);
+    for (const control of panel.querySelectorAll(
+      "input, select, textarea, button",
+    )) {
+      if (
+        control.closest("[data-flow-ui], [hidden], dialog") ||
+        control.matches('input[type="hidden"], input[aria-hidden="true"]')
+      )
+        continue;
       if (control.closest(atomic)) continue;
       let unit;
-      if (control.type === 'radio') unit = control.closest('fieldset');
-      else if (control.closest('fieldset')?.querySelector('input[type="radio"]')) unit = control.closest('fieldset');
-      else if (control.type === 'file') unit = control.parentElement;
-      else if (control.type === 'checkbox') unit = control.closest('.checkbox-row') || control.closest('.field');
-      else if (control.tagName === 'BUTTON') {
+      if (control.type === "radio") unit = control.closest("fieldset");
+      else if (
+        control.closest("fieldset")?.querySelector('input[type="radio"]')
+      )
+        unit = control.closest("fieldset");
+      else if (control.type === "file") unit = control.parentElement;
+      else if (control.type === "checkbox")
+        unit = control.closest(".checkbox-row") || control.closest(".field");
+      else if (control.tagName === "BUTTON") {
         // Ferramentas auxiliares (padrão, sugestão de serviços, calendário) ficam
         // junto à sua pergunta, não viram uma sequência de confirmações extras.
-        if (control.closest('.pattern-helper')) unit = control.closest('.field');
-        else if (control.classList.contains('date-picker-trigger') || control.id === 'btnUsarServicosAutorizados') unit = control.closest('.field');
-        else if (control.id === 'btnNovoAtendimento') continue;
+        if (control.closest(".pattern-helper"))
+          unit = control.closest(".field");
+        else if (
+          control.classList.contains("date-picker-trigger") ||
+          control.id === "btnUsarServicosAutorizados"
+        )
+          unit = control.closest(".field");
+        else if (control.id === "btnNovoAtendimento") continue;
         else unit = control;
-      } else unit = control.closest('.field') || control.parentElement;
+      } else unit = control.closest(".field") || control.parentElement;
       if (unit && panel.contains(unit)) items.add(unit);
     }
-    const all = [...items].filter(el => ![...items].some(other => other !== el && other.contains(el)));
-    let result = all.filter(el => visivelNoNegocio(el));
+    const all = [...items].filter(
+      (el) => ![...items].some((other) => other !== el && other.contains(el)),
+    );
+    let result = all.filter((el) => visivelNoNegocio(el));
     for (const definition of definitions) {
-      const nodes = definition.nodes().filter(el => el && panel.contains(el) && visivelNoNegocio(el));
-      const contained = result.filter(el => nodes.some(node => node === el || node.contains(el)));
+      const nodes = definition
+        .nodes()
+        .filter((el) => el && panel.contains(el) && visivelNoNegocio(el));
+      const contained = result.filter((el) =>
+        nodes.some((node) => node === el || node.contains(el)),
+      );
       if (!contained.length) continue;
-      const anchor = nodes[0]; groups.set(anchor, { nodes, title: definition.title });
-      result = result.filter(el => !contained.includes(el)); result.push(anchor);
+      const anchor = nodes[0];
+      groups.set(anchor, { nodes, title: definition.title });
+      result = result.filter((el) => !contained.includes(el));
+      result.push(anchor);
     }
-    result.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    result.sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
     // Conferir o estado antes de registrar eventual ocorrência/resolução.
-    const estado = result.indexOf($('grupoEstadoComodatoDevolucao'));
-    const ocorrencia = result.findIndex(el => controlsOf(el).some(c => c.id === 'resolucaoAvaria'));
-    if (estado >= 0 && ocorrencia >= 0 && estado > ocorrencia) result.splice(ocorrencia, 0, result.splice(estado, 1)[0]);
+    const estado = result.indexOf($("grupoEstadoComodatoDevolucao"));
+    const ocorrencia = result.findIndex((el) =>
+      controlsOf(el).some((c) => c.id === "resolucaoAvaria"),
+    );
+    if (estado >= 0 && ocorrencia >= 0 && estado > ocorrencia)
+      result.splice(ocorrencia, 0, result.splice(estado, 1)[0]);
     return result;
   }
 
   function title(el) {
     if (groups.has(el)) return groups.get(el).title;
-    if (el.id === 'avisoEnviarLaudoSaida') return 'Enviar laudo de saída e combinar a devolução';
-    if (el.id === 'blocoTermos') return 'Leia e aceite os termos';
+    if (el.id === "avisoEnviarLaudoSaida")
+      return "Enviar laudo de saída e combinar a devolução";
+    if (el.id === "blocoTermos") return "Leia e aceite os termos";
     const photo = el.querySelector('input[type="file"]');
     if (photo) {
-      const phase = photo.id.startsWith('comodato') ? 'Comodato' : photo.id.startsWith('fotoSaida') ? 'Foto de saída' : 'Foto de entrada';
-      return `${phase} · ${photo.labels?.[0]?.textContent.trim() || 'Selecione uma foto'}`;
+      const phase = photo.id.startsWith("comodato")
+        ? "Comodato"
+        : photo.id.startsWith("fotoSaida")
+          ? "Foto de saída"
+          : "Foto de entrada";
+      return `${phase} · ${photo.labels?.[0]?.textContent.trim() || "Selecione uma foto"}`;
     }
-    if (el.id === 'listaPecas') return 'Confira as peças escolhidas';
-    if (el.id === 'listaServicos') return 'Confira os serviços escolhidos';
-    if (el.classList.contains('resumo-registros')) return el.querySelector('#totalComPagamento') ? 'Confira os valores finais' : 'Confira o total dos itens';
-    return (el.querySelector('legend, label, h2, h3')?.textContent || el.getAttribute('aria-label') || el.textContent || 'Confira esta etapa').trim().replace(/\s+/g, ' ').replace(/\s*\*\s*$/, '').slice(0, 140);
+    if (el.id === "listaPecas") return "Confira as peças escolhidas";
+    if (el.id === "listaServicos") return "Confira os serviços escolhidos";
+    if (el.classList.contains("resumo-registros"))
+      return el.querySelector("#totalComPagamento")
+        ? "Confira os valores finais"
+        : "Confira o total dos itens";
+    return (
+      el.querySelector("legend, label, h2, h3")?.textContent ||
+      el.getAttribute("aria-label") ||
+      el.textContent ||
+      "Confira esta etapa"
+    )
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/\s*\*\s*$/, "")
+      .slice(0, 140);
   }
   function clearProjection() {
-    form.querySelectorAll('[data-flow-off], [data-flow-current]').forEach(el => { el.removeAttribute('data-flow-off'); el.removeAttribute('data-flow-current'); });
+    form
+      .querySelectorAll("[data-flow-off], [data-flow-current]")
+      .forEach((el) => {
+        el.removeAttribute("data-flow-off");
+        el.removeAttribute("data-flow-current");
+      });
   }
-  const context = '#avisoAgendamentoPendente, #avisoDefeitosPorEscolha, #avisoCheckoutReprovado, #avisoComodatoIndisponivel, #avisoReprovado, #avisoReprovadoModo';
+  const context =
+    "#avisoAgendamentoPendente, #avisoDefeitosPorEscolha, #avisoCheckoutReprovado, #avisoComodatoIndisponivel, #avisoReprovado, #avisoReprovadoModo";
   function project(parent, unit, nodes = members(unit)) {
     for (const child of parent.children) {
       // Avisos críticos e o reinício confirmado nunca desaparecem no recorte.
-      if (child.id === 'btnNovoAtendimento' || child.matches(context)) continue;
-      if (nodes.includes(child)) { if (child === unit) child.dataset.flowCurrent = ''; continue; }
-      if (nodes.some(node => child.contains(node)) || [...child.querySelectorAll(context)].some(visivelNoNegocio)) project(child, unit, nodes);
-      else child.dataset.flowOff = '';
+      if (child.id === "btnNovoAtendimento" || child.matches(context)) continue;
+      if (nodes.includes(child)) {
+        if (child === unit) child.dataset.flowCurrent = "";
+        continue;
+      }
+      if (
+        nodes.some((node) => child.contains(node)) ||
+        [...child.querySelectorAll(context)].some(visivelNoNegocio)
+      )
+        project(child, unit, nodes);
+      else child.dataset.flowOff = "";
     }
   }
   function stateFor(key) {
-    if (!states.has(key)) states.set(key, { current: null, index: 0, ready: false, previous: null, pending: new Set(), detour: null });
+    if (!states.has(key))
+      states.set(key, {
+        current: null,
+        index: 0,
+        ready: false,
+        previous: null,
+        pending: new Set(),
+        detour: null,
+      });
     return states.get(key);
   }
   function render(focus = false) {
     scheduled = false;
-    const key = mode(), panel = $(panelIds[key]);
-    if (isBusy()) { $('flowBack').disabled = true; $('flowNext').disabled = true; return; }
-    clearProjection();
-    if (!panel || key === 'os') {
-      header.hidden = true; nav.hidden = true; document.body.removeAttribute('data-guided');
-      form.querySelectorAll('[data-flow-action-off]').forEach(el => el.removeAttribute('data-flow-action-off'));
-      lastMode = key; lastUnit = null; return;
+    const key = mode(),
+      panel = $(panelIds[key]);
+    if (isBusy()) {
+      $("flowBack").disabled = true;
+      $("flowNext").disabled = true;
+      return;
     }
-    header.hidden = false; nav.hidden = false; document.body.dataset.guided = '';
-    const state = stateFor(key), list = questions(panel);
+    clearProjection();
+    if (!panel || key === "os") {
+      header.hidden = true;
+      nav.hidden = true;
+      document.body.removeAttribute("data-guided");
+      form
+        .querySelectorAll("[data-flow-action-off]")
+        .forEach((el) => el.removeAttribute("data-flow-action-off"));
+      lastMode = key;
+      lastUnit = null;
+      return;
+    }
+    header.hidden = false;
+    nav.hidden = false;
+    document.body.dataset.guided = "";
+    const state = stateFor(key),
+      list = questions(panel);
     // Algumas dependências aparecem ANTES da escolha no DOM (ex.: taxas de
     // cancelamento). Enfileira-as antes de liberar a ação final.
     const boundary = list.indexOf(state.detour || state.current);
     if (state.previous && boundary >= 0) {
-      for (const unit of list.slice(0, boundary)) if (!state.previous.includes(unit)) state.pending.add(unit);
+      for (const unit of list.slice(0, boundary))
+        if (!state.previous.includes(unit)) state.pending.add(unit);
     }
     state.previous = list;
-    for (const unit of state.pending) if (!list.includes(unit)) state.pending.delete(unit);
-    if (state.current && !list.includes(state.current)) state.current = list[Math.min(state.index, Math.max(0, list.length - 1))] || null;
+    for (const unit of state.pending)
+      if (!list.includes(unit)) state.pending.delete(unit);
+    if (state.current && !list.includes(state.current))
+      state.current =
+        list[Math.min(state.index, Math.max(0, list.length - 1))] || null;
     if (!state.current) state.current = list[0] || null;
     state.index = Math.max(0, list.indexOf(state.current));
     const active = state.current;
-    state.ready = !list.length || state.index === list.length - 1 && !state.pending.size && !state.detour;
+    state.ready =
+      !list.length ||
+      (state.index === list.length - 1 && !state.pending.size && !state.detour);
     if (active) project(panel, active);
     // Cliente é um painel composto de cards; os outros já são um único card.
-    for (const id of ['blocoDadosOS', 'blocoTriagem', 'blocoTermos']) {
-      if (key === 'cliente' && $(id).contains(active)) $(id).dataset.flowCard = '';
-      else $(id).removeAttribute('data-flow-card');
+    for (const id of ["blocoDadosOS", "blocoTriagem", "blocoTermos"]) {
+      if (key === "cliente" && $(id).contains(active))
+        $(id).dataset.flowCard = "";
+      else $(id).removeAttribute("data-flow-card");
     }
-    $('flowHelp').textContent = state.index === 0 ? guidance[key] : '';
-    $('flowHelp').hidden = !$('flowHelp').textContent;
-    $('flowStage').textContent = names[key];
-    $('flowCount').textContent = list.length ? `Pergunta ${state.index + 1} de ${list.length}` : '';
-    $('flowTitle').textContent = active ? title(active) : names[key];
-    $('flowProgress').max = Math.max(1, list.length); $('flowProgress').value = list.length ? state.index + 1 : 1;
-    $('flowBack').disabled = isBusy() || state.index === 0;
-    $('flowNext').hidden = state.ready; $('flowNext').disabled = isBusy();
-    const controls = active ? controlsOf(active).filter(el => el.matches('input,select,textarea')) : [];
-    const optional = controls.length && !controls.some(el => el.required || el.type === 'radio') && !active.querySelector('.date-picker-trigger');
-    $('flowHint').textContent = state.ready ? 'Continue no botão do atendimento.' : optional ? 'Opcional · preencha se precisar.' : 'Suas respostas são mantidas ao voltar.';
-    for (const el of form.querySelectorAll('.btn-submit, #areaEnviarTermosCompletos')) el.toggleAttribute('data-flow-action-off', !state.ready);
-    $('flowFeedback').textContent = '';
+    $("flowHelp").textContent = state.index === 0 ? guidance[key] : "";
+    $("flowHelp").hidden = !$("flowHelp").textContent;
+    $("flowStage").textContent = names[key];
+    $("flowCount").textContent = list.length
+      ? `Pergunta ${state.index + 1} de ${list.length}`
+      : "";
+    $("flowTitle").textContent = active ? title(active) : names[key];
+    $("flowProgress").max = Math.max(1, list.length);
+    $("flowProgress").value = list.length ? state.index + 1 : 1;
+    $("flowBack").disabled = isBusy() || state.index === 0;
+    $("flowNext").hidden = state.ready;
+    $("flowNext").disabled = isBusy();
+    const controls = active
+      ? controlsOf(active).filter((el) => el.matches("input,select,textarea"))
+      : [];
+    const optional =
+      controls.length &&
+      !controls.some((el) => el.required || el.type === "radio") &&
+      !active.querySelector(".date-picker-trigger");
+    $("flowHint").textContent = state.ready
+      ? "Continue no botão do atendimento."
+      : optional
+        ? "Opcional · preencha se precisar."
+        : "Suas respostas são mantidas ao voltar.";
+    for (const el of form.querySelectorAll(
+      ".btn-submit, #areaEnviarTermosCompletos",
+    ))
+      el.toggleAttribute("data-flow-action-off", !state.ready);
+    $("flowFeedback").textContent = "";
     if (focus || lastMode !== key || lastUnit !== active) {
       // Foco no título não abre teclado virtual sem intenção do operador.
-      if (!document.querySelector('dialog[open]')) {
-        $('flowTitle').focus({ preventScroll: true });
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (!document.querySelector("dialog[open]")) {
+        $("flowTitle").focus({ preventScroll: true });
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
     }
-    lastMode = key; lastUnit = active;
+    lastMode = key;
+    lastUnit = active;
   }
   function schedule() {
-    if (!scheduled) { scheduled = true; queueMicrotask(() => render()); }
+    if (!scheduled) {
+      scheduled = true;
+      queueMicrotask(() => render());
+    }
   }
   function validQuestion(unit) {
     if (!unit) return null;
     const controls = controlsOf(unit).filter(visivelNoNegocio);
-    const radios = controls.filter(el => el.matches('input[type="radio"]') && !el.disabled);
-    for (const name of new Set(radios.map(el => el.name))) {
-      const options = radios.filter(el => el.name === name);
-      if (!options.some(el => el.checked)) return { el: options[0], message: 'Selecione uma opção para cada item do checklist.' };
+    const radios = controls.filter(
+      (el) => el.matches('input[type="radio"]') && !el.disabled,
+    );
+    for (const name of new Set(radios.map((el) => el.name))) {
+      const options = radios.filter((el) => el.name === name);
+      if (!options.some((el) => el.checked))
+        return {
+          el: options[0],
+          message: "Selecione uma opção para cada item do checklist.",
+        };
     }
-    for (const el of controls.filter(el => el.matches('input,select,textarea'))) {
+    for (const el of controls.filter((el) =>
+      el.matches("input,select,textarea"),
+    )) {
       if (el.disabled || !visivelNoNegocio(el)) continue;
-      if (el.type === 'file' && typeof obterFotoSalva === 'function' && obterFotoSalva(mode() === 'checkout' ? 'checkout' : 'checkin', el.id)) continue;
-      if (el.willValidate && !el.checkValidity()) return { el, message: el.validationMessage || 'Confira este campo antes de continuar.' };
-      if (el.id === 'cpf' && el.value && typeof validarCPF === 'function' && !validarCPF(el.value)) return { el, message: 'CPF inválido. Confira os dígitos informados.' };
+      if (
+        el.type === "file" &&
+        typeof obterFotoSalva === "function" &&
+        obterFotoSalva(mode() === "checkout" ? "checkout" : "checkin", el.id)
+      )
+        continue;
+      if (el.willValidate && !el.checkValidity())
+        return {
+          el,
+          message:
+            el.validationMessage || "Confira este campo antes de continuar.",
+        };
+      if (
+        el.id === "cpf" &&
+        el.value &&
+        typeof validarCPF === "function" &&
+        !validarCPF(el.value)
+      )
+        return { el, message: "CPF inválido. Confira os dígitos informados." };
     }
-    const calendar = unit.querySelector('.date-picker-trigger');
+    const calendar = unit.querySelector(".date-picker-trigger");
     const date = unit.querySelector('input[type="datetime-local"]');
-    if (calendar && date && (!date.value || !date.checkValidity())) return { el: calendar, message: 'Selecione uma data e um horário válidos no calendário.' };
+    if (calendar && date && (!date.value || !date.checkValidity()))
+      return {
+        el: calendar,
+        message: "Selecione uma data e um horário válidos no calendário.",
+      };
     return null;
   }
   function move(direction) {
     if (isBusy()) return;
-    const panel = $(panelIds[mode()]); if (!panel) return;
-    const state = stateFor(mode()), list = questions(panel);
+    const panel = $(panelIds[mode()]);
+    if (!panel) return;
+    const state = stateFor(mode()),
+      list = questions(panel);
     if (direction > 0) {
       const error = validQuestion(state.current);
-      if (error) { $('flowFeedback').textContent = error.message; error.el.focus(); return; }
+      if (error) {
+        $("flowFeedback").textContent = error.message;
+        error.el.focus();
+        return;
+      }
       state.pending.delete(state.current);
-      const pending = list.find(unit => state.pending.has(unit));
+      const pending = list.find((unit) => state.pending.has(unit));
       if (pending) {
-        state.detour ||= state.current; state.current = pending;
+        state.detour ||= state.current;
+        state.current = pending;
       } else if (state.detour) {
-        state.current = list.includes(state.detour) ? state.detour : list[Math.min(state.index + 1, list.length - 1)]; state.detour = null;
-      } else if (state.index < list.length - 1) { state.current = list[state.index + 1]; state.index++; }
-    } else { state.current = list[Math.max(0, state.index - 1)]; state.detour = null; }
+        state.current = list.includes(state.detour)
+          ? state.detour
+          : list[Math.min(state.index + 1, list.length - 1)];
+        state.detour = null;
+      } else if (state.index < list.length - 1) {
+        state.current = list[state.index + 1];
+        state.index++;
+      }
+    } else {
+      state.current = list[Math.max(0, state.index - 1)];
+      state.detour = null;
+    }
     render(true);
   }
   function revelar(el) {
-    if (el?.id) el = form.querySelector(`[data-confirmacao="${el.id}"] input`) || el;
-    const panel = $(panelIds[mode()]); if (!panel || !el || !panel.contains(el)) return false;
-    const unit = questions(panel).find(item => members(item).some(node => node === el || node.contains(el)));
+    if (el?.id)
+      el = form.querySelector(`[data-confirmacao="${el.id}"] input`) || el;
+    const panel = $(panelIds[mode()]);
+    if (!panel || !el || !panel.contains(el)) return false;
+    const unit = questions(panel).find((item) =>
+      members(item).some((node) => node === el || node.contains(el)),
+    );
     if (!unit) return false;
-    const state = stateFor(mode()); state.current = unit; state.detour = null; render(true); return true;
+    const state = stateFor(mode());
+    state.current = unit;
+    state.detour = null;
+    render(true);
+    return true;
   }
-  $('flowBack').addEventListener('click', () => move(-1));
-  $('flowNext').addEventListener('click', () => move(1));
-  form.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    if (!event.target.matches('input:not([type="file"]):not([type="checkbox"]):not([type="radio"])')) return;
-    if (!header.hidden) { event.preventDefault(); if (!stateFor(mode()).ready) move(1); }
+  $("flowBack").addEventListener("click", () => move(-1));
+  $("flowNext").addEventListener("click", () => move(1));
+  form.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "Enter" ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    if (
+      !event.target.matches(
+        'input:not([type="file"]):not([type="checkbox"]):not([type="radio"])',
+      )
+    )
+      return;
+    if (!header.hidden) {
+      event.preventDefault();
+      if (!stateFor(mode()).ready) move(1);
+    }
   });
-  form.addEventListener('submit', event => {
-    if (!header.hidden && !stateFor(mode()).ready) { event.preventDefault(); event.stopImmediatePropagation(); move(1); }
-  }, true);
-  form.addEventListener('input', schedule); form.addEventListener('change', schedule);
-  document.addEventListener('darktech:modo', () => render());
-  document.addEventListener('darktech:reiniciar', () => { states.clear(); render(); });
-  const observer = new MutationObserver(records => {
-    if (records.some(record => !record.target.closest?.('[data-flow-ui]'))) schedule();
+  form.addEventListener(
+    "submit",
+    (event) => {
+      if (!header.hidden && !stateFor(mode()).ready) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        move(1);
+      }
+    },
+    true,
+  );
+  form.addEventListener("input", schedule);
+  form.addEventListener("change", schedule);
+  document.addEventListener("darktech:modo", () => render());
+  document.addEventListener("darktech:reiniciar", () => {
+    states.clear();
+    render();
   });
-  observer.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'inert', 'style', 'required'] });
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => !record.target.closest?.("[data-flow-ui]")))
+      schedule();
+  });
+  observer.observe(form, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: [
+      "class",
+      "hidden",
+      "disabled",
+      "inert",
+      "style",
+      "required",
+    ],
+  });
   const api = Object.freeze({ atualizar: render, revelar, visivelNoNegocio });
   render();
   return api;

@@ -1,29 +1,106 @@
 // eventos-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from './estado.mjs?v=1';
-import { CALENDARIOS, mascaraCPF, mascaraTelefone, saidaPorEscolha, sessao } from './contexto.mjs?v=1';
-import { radioValor } from './dialogos.mjs?v=1';
-import { atualizarCamposComodato } from './comodato.mjs?v=1';
-import { atualizarStatusReparo } from './status-reparo.mjs?v=1';
-import { atualizarBloqueioBancada, atualizarCamposEntregaFinal, atualizarConfirmacaoCliente, atualizarRotuloRespostaEntrega, copiarEnderecoColeta, enviarConfirmacaoAgendamento, enviarConfirmacaoColeta, isBancadaLiberada } from './agendamento-entrega.mjs?v=1';
-import { invalidarAprovacaoFinanceira, invalidarLaudoSaida, voltarEdicaoOrcamento } from './orcamento.mjs?v=1';
-import { atualizarCamposPagamento, atualizarTaxaCartao, renderizarPagamento, revalidarCamposCliente, toggleTroco } from './pagamento.mjs?v=1';
-import { adicionarRegistroOS, adicionarTaxaDiagnostico, atualizarTaxaDeslocamento, toggleTaxaDeslocamento } from './registros.mjs?v=1';
-import { atualizarCampoAcessorios, atualizarCamposEntrega } from './checklists.mjs?v=1';
-import { abrirCalendario, abrirCalendarioRetirada, atualizarCamposAgendamento, atualizarDiaSemanaAgendamento, atualizarDiaSemanaColeta, atualizarDiaSemanaRetirada, atualizarPreviewCalendario, atualizarResumoAgendamento, confirmarDataHoraRetirada, limparDataHoraRetirada, renderizarCalendario } from './calendario.mjs?v=1';
-import { atualizarAndamentoTecnico, atualizarVisibilidadeChecklistFinalizacao, irParaPrimeiraPendencia } from './diagnostico.mjs?v=1';
-import { atualizarEstadoEnvio } from './envio-estado.mjs?v=1';
-import { campoWorkflow, registrarAceiteLocal, registrarRecebimento } from './workflow.mjs?v=1';
-import { addPonto, alternarModo, limparPadrao, marcarTodosNaoTestados, marcarTodosOK } from './acesso-navegacao.mjs?v=1';
-import { getHistorico } from './historico-repositorio.mjs?v=1';
-import { atualizarStatusOS, carregarMaisHistorico, renderizarHistorico } from './historico-interface.mjs?v=1';
-import { atualizarPrioridadesChecklist, atualizarServicosAutomaticos } from './escolhas-servicos.mjs?v=1';
-import { enviarLaudoSaidaAntecipado, enviarTermosCompletosWhatsApp, reenviarPreOrcamento } from './envio-mensagens.mjs?v=1';
-import { enviarWhatsApp } from './envio-formulario.mjs?v=1';
-import { agendarSalvamentoRascunho, recuperarOutroRascunho } from './rascunho.mjs?v=1';
-import { abrirMenuPDF, aplicarEdicaoPDF, fecharEditorPDF } from './pdf-editor.mjs?v=1';
-import { executarAcao, limparHistorico } from './historico-acoes.mjs?v=1';
-import { exportarBackup, importarBackup } from './backup.mjs?v=1';
-import { resetarAtendimento } from './atendimento.mjs?v=1';
+import { estado } from "./estado.mjs?v=1";
+import {
+  CALENDARIOS,
+  mascaraCPF,
+  mascaraTelefone,
+  saidaPorEscolha,
+  sessao,
+} from "./contexto.mjs?v=1";
+import { radioValor } from "./dialogos.mjs?v=1";
+import { atualizarCamposComodato } from "./comodato.mjs?v=1";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=1";
+import {
+  atualizarBloqueioBancada,
+  atualizarCamposEntregaFinal,
+  atualizarConfirmacaoCliente,
+  atualizarRotuloRespostaEntrega,
+  copiarEnderecoColeta,
+  enviarConfirmacaoAgendamento,
+  enviarConfirmacaoColeta,
+  isBancadaLiberada,
+} from "./agendamento-entrega.mjs?v=1";
+import {
+  invalidarAprovacaoFinanceira,
+  invalidarLaudoSaida,
+  voltarEdicaoOrcamento,
+} from "./orcamento.mjs?v=1";
+import {
+  atualizarCamposPagamento,
+  atualizarTaxaCartao,
+  renderizarPagamento,
+  revalidarCamposCliente,
+  toggleTroco,
+} from "./pagamento.mjs?v=1";
+import {
+  adicionarRegistroOS,
+  adicionarTaxaDiagnostico,
+  atualizarTaxaDeslocamento,
+  toggleTaxaDeslocamento,
+} from "./registros.mjs?v=1";
+import {
+  atualizarCampoAcessorios,
+  atualizarCamposEntrega,
+} from "./checklists.mjs?v=1";
+import {
+  abrirCalendario,
+  abrirCalendarioRetirada,
+  atualizarCamposAgendamento,
+  atualizarDiaSemanaAgendamento,
+  atualizarDiaSemanaColeta,
+  atualizarDiaSemanaRetirada,
+  atualizarPreviewCalendario,
+  atualizarResumoAgendamento,
+  confirmarDataHoraRetirada,
+  limparDataHoraRetirada,
+  renderizarCalendario,
+} from "./calendario.mjs?v=1";
+import {
+  atualizarAndamentoTecnico,
+  atualizarVisibilidadeChecklistFinalizacao,
+  irParaPrimeiraPendencia,
+} from "./diagnostico.mjs?v=1";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=1";
+import {
+  campoWorkflow,
+  registrarAceiteLocal,
+  registrarRecebimento,
+} from "./workflow.mjs?v=1";
+import {
+  addPonto,
+  alternarModo,
+  limparPadrao,
+  marcarTodosNaoTestados,
+  marcarTodosOK,
+} from "./acesso-navegacao.mjs?v=1";
+import { getHistorico } from "./historico-repositorio.mjs?v=1";
+import {
+  atualizarStatusOS,
+  carregarMaisHistorico,
+  renderizarHistorico,
+} from "./historico-interface.mjs?v=1";
+import {
+  atualizarPrioridadesChecklist,
+  atualizarServicosAutomaticos,
+} from "./escolhas-servicos.mjs?v=1";
+import {
+  enviarLaudoSaidaAntecipado,
+  enviarTermosCompletosWhatsApp,
+  reenviarPreOrcamento,
+} from "./envio-mensagens.mjs?v=1";
+import { enviarWhatsApp } from "./envio-formulario.mjs?v=1";
+import {
+  agendarSalvamentoRascunho,
+  recuperarOutroRascunho,
+} from "./rascunho.mjs?v=1";
+import {
+  abrirMenuPDF,
+  aplicarEdicaoPDF,
+  fecharEditorPDF,
+} from "./pdf-editor.mjs?v=1";
+import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=1";
+import { exportarBackup, importarBackup } from "./backup.mjs?v=1";
+import { resetarAtendimento } from "./atendimento.mjs?v=1";
 
 export let formularioOS;
 
@@ -74,176 +151,440 @@ export let cpfInput;
 export function conectarEventosFormulario() {
   formularioOS = document.getElementById("formOS");
   if (formularioOS) {
-  const aoEditarFormulario = event => {
-    if (event.target.id === 'aparelhoRecebido') {
-      atualizarBloqueioBancada();
-      if (isBancadaLiberada() && ['Pré-Check-in Recebido','Agendamento','Agendamento Pendente'].includes(estado.statusOSAtual)) atualizarStatusOS('Recebido na Bancada');
-    }
-    if (event.target.id === 'chkTaxaDiagnostico') campoWorkflow('decisaoTaxaDiagnostico').value = event.target.checked ? 'cobrar' : 'isentar';
-    if (event.target.id === 'aceiteTermos') { campoWorkflow('referenciaAceite').value = ''; if (event.target.checked) registrarAceiteLocal(); }
-    if (event.target.name === 'comodatoEstadoDevolucao') { campoWorkflow('resolucaoAvaria').value = ''; campoWorkflow('motivoResolucaoAvaria').value = ''; }
-    if (event.target.id === 'comodatoObsDevolucao' && campoWorkflow('resolucaoAvaria').value === 'resolvida') { campoWorkflow('resolucaoAvaria').value = 'pendente'; campoWorkflow('motivoResolucaoAvaria').value = ''; }
-    if (event.target.id === 'localidadeDeslocamento') atualizarTaxaDeslocamento();
+    const aoEditarFormulario = (event) => {
+      if (event.target.id === "aparelhoRecebido") {
+        atualizarBloqueioBancada();
+        if (
+          isBancadaLiberada() &&
+          [
+            "Pré-Check-in Recebido",
+            "Agendamento",
+            "Agendamento Pendente",
+          ].includes(estado.statusOSAtual)
+        )
+          atualizarStatusOS("Recebido na Bancada");
+      }
+      if (event.target.id === "chkTaxaDiagnostico")
+        campoWorkflow("decisaoTaxaDiagnostico").value = event.target.checked
+          ? "cobrar"
+          : "isentar";
+      if (event.target.id === "aceiteTermos") {
+        campoWorkflow("referenciaAceite").value = "";
+        if (event.target.checked) registrarAceiteLocal();
+      }
+      if (event.target.name === "comodatoEstadoDevolucao") {
+        campoWorkflow("resolucaoAvaria").value = "";
+        campoWorkflow("motivoResolucaoAvaria").value = "";
+      }
+      if (
+        event.target.id === "comodatoObsDevolucao" &&
+        campoWorkflow("resolucaoAvaria").value === "resolvida"
+      ) {
+        campoWorkflow("resolucaoAvaria").value = "pendente";
+        campoWorkflow("motivoResolucaoAvaria").value = "";
+      }
+      if (event.target.id === "localidadeDeslocamento")
+        atualizarTaxaDeslocamento();
 
-    if (["dataHoraColetaTecnico", "origemDataColeta"].includes(event.target.id)) {
-      document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]').checked = true;
-      atualizarConfirmacaoCliente();
-    }
-    if (["dataHoraRetirada", "servicoEntrega"].includes(event.target.id) && document.getElementById("servicoEntrega").value === "Sim") {
-      document.querySelectorAll('input[name="confirmacaoAgendamento"],input[name="clienteConfirmouAgendamento"]').forEach(e => e.checked = false);
-      atualizarCamposAgendamento();
-    }
-    if (["dataHoraAgendamento", "origemAgendamentoEntrega", "tipoEntregaFinal"].includes(event.target.id)) document.getElementById("respostaAgendamentoEntrega").value = "Aguardando";
-    if (["dataHoraAgendamento", "origemAgendamentoEntrega", "tipoEntregaFinal", "respostaAgendamentoEntrega"].includes(event.target.id) && document.getElementById("respostaAgendamentoEntrega").value !== "Sim" && estado.statusOSAtual === "Agendamento de Entrega") atualizarStatusOS("Check-out Concluído");
-    if (event.target.id === "servicosRealizados") estado.servicosManuais = true;
-    if (event.target.name?.startsWith("hw_")) atualizarPrioridadesChecklist();
-    if (event.target.name?.startsWith("out_")) saidaPorEscolha.delete(event.target.name);
-    if (event.target.closest("#blocoOS")) {
-      invalidarAprovacaoFinanceira();
-      if (estado.statusOSAtual === "Orçamento Final Enviado") atualizarStatusOS("Em Orçamento");
-    }
-    if (estado.laudoSaidaEnviado && event.target.closest("#fotosSaida, #areaChecklistSaida, #campoServicosRealizados")) {
-      invalidarLaudoSaida();
-    }
-    atualizarRotuloRespostaEntrega();
-    atualizarAndamentoTecnico();
-    clearTimeout(estado.debounceEnvioId);
-    if (event.type === "change") atualizarEstadoEnvio();
-    else estado.debounceEnvioId = setTimeout(atualizarEstadoEnvio, 150);
-    agendarSalvamentoRascunho();
-  };
-  formularioOS.addEventListener("input", aoEditarFormulario);
-  formularioOS.addEventListener("change", aoEditarFormulario);
-  formularioOS.addEventListener("submit", enviarWhatsApp);
-}
-  ["dataHoraRetirada", "dataHoraColetaTecnico", "dataHoraAgendamento"].forEach(id => {
-  const campo = document.getElementById(id); if (!campo) return;
-  const atualizar = () => {
-    if (id === "dataHoraRetirada") { atualizarDiaSemanaRetirada(); atualizarResumoAgendamento(); }
-    else if (id === "dataHoraColetaTecnico") { atualizarDiaSemanaColeta(); atualizarConfirmacaoCliente(); }
-    else if (id === "dataHoraAgendamento") { atualizarDiaSemanaAgendamento(); atualizarVisibilidadeChecklistFinalizacao(); }
-  };
-  campo.addEventListener("input", atualizar); campo.addEventListener("change", atualizar);
-});
+      if (
+        ["dataHoraColetaTecnico", "origemDataColeta"].includes(event.target.id)
+      ) {
+        document.querySelector(
+          'input[name="clienteConfirmouAgendamento"][value="Aguardando"]',
+        ).checked = true;
+        atualizarConfirmacaoCliente();
+      }
+      if (
+        ["dataHoraRetirada", "servicoEntrega"].includes(event.target.id) &&
+        document.getElementById("servicoEntrega").value === "Sim"
+      ) {
+        document
+          .querySelectorAll(
+            'input[name="confirmacaoAgendamento"],input[name="clienteConfirmouAgendamento"]',
+          )
+          .forEach((e) => (e.checked = false));
+        atualizarCamposAgendamento();
+      }
+      if (
+        [
+          "dataHoraAgendamento",
+          "origemAgendamentoEntrega",
+          "tipoEntregaFinal",
+        ].includes(event.target.id)
+      )
+        document.getElementById("respostaAgendamentoEntrega").value =
+          "Aguardando";
+      if (
+        [
+          "dataHoraAgendamento",
+          "origemAgendamentoEntrega",
+          "tipoEntregaFinal",
+          "respostaAgendamentoEntrega",
+        ].includes(event.target.id) &&
+        document.getElementById("respostaAgendamentoEntrega").value !== "Sim" &&
+        estado.statusOSAtual === "Agendamento de Entrega"
+      )
+        atualizarStatusOS("Check-out Concluído");
+      if (event.target.id === "servicosRealizados")
+        estado.servicosManuais = true;
+      if (event.target.name?.startsWith("hw_")) atualizarPrioridadesChecklist();
+      if (event.target.name?.startsWith("out_"))
+        saidaPorEscolha.delete(event.target.name);
+      if (event.target.closest("#blocoOS")) {
+        invalidarAprovacaoFinanceira();
+        if (estado.statusOSAtual === "Orçamento Final Enviado")
+          atualizarStatusOS("Em Orçamento");
+      }
+      if (
+        estado.laudoSaidaEnviado &&
+        event.target.closest(
+          "#fotosSaida, #areaChecklistSaida, #campoServicosRealizados",
+        )
+      ) {
+        invalidarLaudoSaida();
+      }
+      atualizarRotuloRespostaEntrega();
+      atualizarAndamentoTecnico();
+      clearTimeout(estado.debounceEnvioId);
+      if (event.type === "change") atualizarEstadoEnvio();
+      else estado.debounceEnvioId = setTimeout(atualizarEstadoEnvio, 150);
+      agendarSalvamentoRascunho();
+    };
+    formularioOS.addEventListener("input", aoEditarFormulario);
+    formularioOS.addEventListener("change", aoEditarFormulario);
+    formularioOS.addEventListener("submit", enviarWhatsApp);
+  }
+  ["dataHoraRetirada", "dataHoraColetaTecnico", "dataHoraAgendamento"].forEach(
+    (id) => {
+      const campo = document.getElementById(id);
+      if (!campo) return;
+      const atualizar = () => {
+        if (id === "dataHoraRetirada") {
+          atualizarDiaSemanaRetirada();
+          atualizarResumoAgendamento();
+        } else if (id === "dataHoraColetaTecnico") {
+          atualizarDiaSemanaColeta();
+          atualizarConfirmacaoCliente();
+        } else if (id === "dataHoraAgendamento") {
+          atualizarDiaSemanaAgendamento();
+          atualizarVisibilidadeChecklistFinalizacao();
+        }
+      };
+      campo.addEventListener("input", atualizar);
+      campo.addEventListener("change", atualizar);
+    },
+  );
   btnRetirada = document.getElementById("abrirCalendarioRetirada");
-  if (btnRetirada) btnRetirada.addEventListener("click", abrirCalendarioRetirada);
+  if (btnRetirada)
+    btnRetirada.addEventListener("click", abrirCalendarioRetirada);
   btnColeta = document.getElementById("abrirCalendarioColetaTecnico");
-  if (btnColeta) btnColeta.addEventListener("click", () => abrirCalendario("coleta"));
+  if (btnColeta)
+    btnColeta.addEventListener("click", () => abrirCalendario("coleta"));
   btnAgendamento = document.getElementById("abrirCalendarioAgendamento");
-  if (btnAgendamento) btnAgendamento.addEventListener("click", () => abrirCalendario("agendamento"));
+  if (btnAgendamento)
+    btnAgendamento.addEventListener("click", () =>
+      abrirCalendario("agendamento"),
+    );
   mesAnterior = document.getElementById("mesAnteriorRetirada");
-  if (mesAnterior) mesAnterior.addEventListener("click", () => { estado.mesExibidoCalendario = new Date(estado.mesExibidoCalendario.getFullYear(), estado.mesExibidoCalendario.getMonth() - 1, 1); renderizarCalendario(); });
+  if (mesAnterior)
+    mesAnterior.addEventListener("click", () => {
+      estado.mesExibidoCalendario = new Date(
+        estado.mesExibidoCalendario.getFullYear(),
+        estado.mesExibidoCalendario.getMonth() - 1,
+        1,
+      );
+      renderizarCalendario();
+    });
   mesSeguinte = document.getElementById("mesSeguinteRetirada");
-  if (mesSeguinte) mesSeguinte.addEventListener("click", () => { estado.mesExibidoCalendario = new Date(estado.mesExibidoCalendario.getFullYear(), estado.mesExibidoCalendario.getMonth() + 1, 1); renderizarCalendario(); });
+  if (mesSeguinte)
+    mesSeguinte.addEventListener("click", () => {
+      estado.mesExibidoCalendario = new Date(
+        estado.mesExibidoCalendario.getFullYear(),
+        estado.mesExibidoCalendario.getMonth() + 1,
+        1,
+      );
+      renderizarCalendario();
+    });
   horarioRascunho = document.getElementById("horarioRetiradaRascunho");
-  if (horarioRascunho) horarioRascunho.addEventListener("input", atualizarPreviewCalendario);
+  if (horarioRascunho)
+    horarioRascunho.addEventListener("input", atualizarPreviewCalendario);
   dialogCalendario = document.getElementById("dialogoDataHoraRetirada");
-  if (dialogCalendario) dialogCalendario.addEventListener("close", () => {
-  Object.values(CALENDARIOS).forEach(c => document.getElementById(c.botao)?.setAttribute("aria-expanded", "false"));
-  if (estado.ultimoFocoAntesCalendario?.focus && document.contains(estado.ultimoFocoAntesCalendario)) { try { estado.ultimoFocoAntesCalendario.focus(); } catch { /* Foco anterior pode ter sido removido; não interromper o fechamento. */ } }
-  estado.ultimoFocoAntesCalendario = null;
-});
+  if (dialogCalendario)
+    dialogCalendario.addEventListener("close", () => {
+      Object.values(CALENDARIOS).forEach((c) =>
+        document
+          .getElementById(c.botao)
+          ?.setAttribute("aria-expanded", "false"),
+      );
+      if (
+        estado.ultimoFocoAntesCalendario?.focus &&
+        document.contains(estado.ultimoFocoAntesCalendario)
+      ) {
+        try {
+          estado.ultimoFocoAntesCalendario.focus();
+        } catch {
+          /* Foco anterior pode ter sido removido; não interromper o fechamento. */
+        }
+      }
+      estado.ultimoFocoAntesCalendario = null;
+    });
   limparData = document.getElementById("limparDataHoraRetirada");
   if (limparData) limparData.addEventListener("click", limparDataHoraRetirada);
   cancelarData = document.getElementById("cancelarDataHoraRetirada");
-  if (cancelarData) cancelarData.addEventListener("click", () => { document.getElementById("dialogoDataHoraRetirada").close(); });
+  if (cancelarData)
+    cancelarData.addEventListener("click", () => {
+      document.getElementById("dialogoDataHoraRetirada").close();
+    });
   confirmarData = document.getElementById("confirmarDataHoraRetirada");
-  if (confirmarData) confirmarData.addEventListener("click", confirmarDataHoraRetirada);
+  if (confirmarData)
+    confirmarData.addEventListener("click", confirmarDataHoraRetirada);
   irPendencia = document.getElementById("irParaPendencia");
-  if (irPendencia) irPendencia.addEventListener("click", irParaPrimeiraPendencia);
-  document.getElementById("btnUsarServicosAutorizados").addEventListener("click", () => {
-  atualizarServicosAutomaticos(true); atualizarEstadoEnvio(); agendarSalvamentoRascunho();
-});
-  document.getElementById("btnPDFEncerramento").addEventListener("click", () => {
-  const numero = document.getElementById("resumoEncerramentoPDF").dataset.numero;
-  if (getHistorico().some(os => os.numero === numero && os.status === "Concluído")) abrirMenuPDF(numero);
-});
+  if (irPendencia)
+    irPendencia.addEventListener("click", irParaPrimeiraPendencia);
+  document
+    .getElementById("btnUsarServicosAutorizados")
+    .addEventListener("click", () => {
+      atualizarServicosAutomaticos(true);
+      atualizarEstadoEnvio();
+      agendarSalvamentoRascunho();
+    });
+  document
+    .getElementById("btnPDFEncerramento")
+    .addEventListener("click", () => {
+      const numero = document.getElementById("resumoEncerramentoPDF").dataset
+        .numero;
+      if (
+        getHistorico().some(
+          (os) => os.numero === numero && os.status === "Concluído",
+        )
+      )
+        abrirMenuPDF(numero);
+    });
   buscaHist = document.getElementById("buscaHistorico");
-  if (buscaHist) buscaHist.addEventListener("input", () => { clearTimeout(estado.debounceBuscaId); estado.debounceBuscaId = setTimeout(renderizarHistorico, 150); });
+  if (buscaHist)
+    buscaHist.addEventListener("input", () => {
+      clearTimeout(estado.debounceBuscaId);
+      estado.debounceBuscaId = setTimeout(renderizarHistorico, 150);
+    });
   modeSwitch = document.querySelector(".mode-switch");
-  if (modeSwitch) modeSwitch.addEventListener("keydown", e => {
-  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-  const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(b => !b.disabled), atual = botoes.indexOf(document.activeElement); if (atual < 0) return;
-  e.preventDefault(); let proximo;
-  if (e.key === "ArrowRight") proximo = (atual + 1) % botoes.length; else if (e.key === "ArrowLeft") proximo = (atual - 1 + botoes.length) % botoes.length; else if (e.key === "Home") proximo = 0; else proximo = botoes.length - 1;
-  botoes.forEach(b => { b.tabIndex = -1; }); botoes[proximo].tabIndex = 0; botoes[proximo].focus();
-});
+  if (modeSwitch)
+    modeSwitch.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(
+          (b) => !b.disabled,
+        ),
+        atual = botoes.indexOf(document.activeElement);
+      if (atual < 0) return;
+      e.preventDefault();
+      let proximo;
+      if (e.key === "ArrowRight") proximo = (atual + 1) % botoes.length;
+      else if (e.key === "ArrowLeft")
+        proximo = (atual - 1 + botoes.length) % botoes.length;
+      else if (e.key === "Home") proximo = 0;
+      else proximo = botoes.length - 1;
+      botoes.forEach((b) => {
+        b.tabIndex = -1;
+      });
+      botoes[proximo].tabIndex = 0;
+      botoes[proximo].focus();
+    });
   possuiAcessorios = document.getElementById("possuiAcessorios");
-  if (possuiAcessorios) possuiAcessorios.addEventListener("change", atualizarCampoAcessorios);
+  if (possuiAcessorios)
+    possuiAcessorios.addEventListener("change", atualizarCampoAcessorios);
   servicoEntrega = document.getElementById("servicoEntrega");
-  if (servicoEntrega) servicoEntrega.addEventListener("change", atualizarCamposEntrega);
+  if (servicoEntrega)
+    servicoEntrega.addEventListener("change", atualizarCamposEntrega);
   formaPagamento = document.getElementById("formaPagamento");
-  if (formaPagamento) formaPagamento.addEventListener("change", () => {
-  if (formaPagamento.value === "Cartão de Crédito") atualizarTaxaCartao();
-  atualizarCamposPagamento();
-});
+  if (formaPagamento)
+    formaPagamento.addEventListener("change", () => {
+      if (formaPagamento.value === "Cartão de Crédito") atualizarTaxaCartao();
+      atualizarCamposPagamento();
+    });
   parcelasCartao = document.getElementById("parcelasCartao");
-  if (parcelasCartao) parcelasCartao.addEventListener("change", () => { atualizarTaxaCartao(); renderizarPagamento(); });
+  if (parcelasCartao)
+    parcelasCartao.addEventListener("change", () => {
+      atualizarTaxaCartao();
+      renderizarPagamento();
+    });
   taxaCartao = document.getElementById("taxaCartao");
   if (taxaCartao) taxaCartao.addEventListener("input", renderizarPagamento);
   chkMesmoEndereco = document.getElementById("chkMesmoEndereco");
-  if (chkMesmoEndereco) chkMesmoEndereco.addEventListener("change", () => { copiarEnderecoColeta(); atualizarVisibilidadeChecklistFinalizacao(); });
-  document.querySelectorAll(".mode-btn[data-modo]").forEach(btn => {
-  btn.addEventListener("click", () => alternarModo(btn.getAttribute("data-modo")));
-});
-  document.getElementById("btnCancelarPDF")?.addEventListener("click", fecharEditorPDF);
-  document.getElementById("btnSalvarPDF")?.addEventListener("click", () => executarAcao(aplicarEdicaoPDF));
-  document.querySelectorAll('input[name="confirmacaoAgendamento"]').forEach(el => el.addEventListener("change", () => {
-  if (el.checked && el.value === "Não") document.querySelector('input[name="clienteConfirmouAgendamento"][value="Aguardando"]').checked = true;
-  atualizarCamposAgendamento();
-}));
-  document.querySelectorAll('input[name="clienteConfirmouAgendamento"]').forEach(el => el.addEventListener("change", atualizarConfirmacaoCliente));
-  document.querySelectorAll('input[name="disponibilidadeComodato"]').forEach(el => el.addEventListener("change", atualizarCamposComodato));
-  document.getElementById("btnEnviarConfirmacaoColeta")?.addEventListener("click", () => executarAcao(enviarConfirmacaoColeta));
-  document.getElementById("btnMarcarTodosOKHw")?.addEventListener("click", () => marcarTodosOK("hw"));
-  document.getElementById("btnAparelhoNaoLiga")?.addEventListener("click", () => marcarTodosNaoTestados("hw"));
-  document.getElementById("btnRegistrarRecebimento")?.addEventListener("click", () => executarAcao(() => registrarRecebimento()));
-  document.getElementById("btnAdicionarRegistro")?.addEventListener("click", adicionarRegistroOS);
-  document.getElementById("chkTaxaDeslocamento")?.addEventListener("change", toggleTaxaDeslocamento);
-  document.getElementById("inputDistancia")?.addEventListener("input", atualizarTaxaDeslocamento);
-  document.getElementById("chkTaxaDiagnostico")?.addEventListener("change", event => { campoWorkflow("decisaoTaxaDiagnostico").value = event.target.checked ? "cobrar" : "isentar"; adicionarTaxaDiagnostico(); });
-  document.getElementById("precisaTroco")?.addEventListener("change", toggleTroco);
-  document.getElementById("btnReenviarPreOrcamento")?.addEventListener("click", () => executarAcao(reenviarPreOrcamento));
-  document.getElementById("btnMarcarTodosOKOut")?.addEventListener("click", () => marcarTodosOK("out"));
-  document.getElementById("btnEnviarTermosCompletos")?.addEventListener("click", () => executarAcao(enviarTermosCompletosWhatsApp));
-  document.getElementById("btnEnviarLaudoSaida")?.addEventListener("click", () => executarAcao(enviarLaudoSaidaAntecipado));
-  document.getElementById("tipoEntregaFinal")?.addEventListener("change", atualizarCamposEntregaFinal);
-  document.getElementById("btnEnviarConfirmacaoAgendamento")?.addEventListener("click", () => executarAcao(enviarConfirmacaoAgendamento));
-  document.getElementById("btnCarregarMaisHistorico")?.addEventListener("click", carregarMaisHistorico);
-  document.getElementById("btnBackupHistorico")?.addEventListener("click", () => executarAcao(exportarBackup));
-  document.getElementById("btnImportarHistorico")?.addEventListener("click", () => document.getElementById("inputImportar")?.click());
-  document.getElementById("inputImportar")?.addEventListener("change", function () { importarBackup(this.files[0]); this.value = ""; });
-  document.getElementById("btnLimparHistorico")?.addEventListener("click", () => executarAcao(limparHistorico));
-  document.getElementById('btnRecuperarRascunho')?.addEventListener('click', () => executarAcao(recuperarOutroRascunho));
-  document.getElementById("btnNovoAtendimento")?.addEventListener("click", () => executarAcao(resetarAtendimento));
-  document.querySelectorAll(".dot-btn").forEach(btn => {
-  btn.addEventListener("click", function(e) { e.preventDefault(); const num = Number(this.getAttribute("data-ponto")); if (num) addPonto(num, this); });
-});
+  if (chkMesmoEndereco)
+    chkMesmoEndereco.addEventListener("change", () => {
+      copiarEnderecoColeta();
+      atualizarVisibilidadeChecklistFinalizacao();
+    });
+  document.querySelectorAll(".mode-btn[data-modo]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      alternarModo(btn.getAttribute("data-modo")),
+    );
+  });
+  document
+    .getElementById("btnCancelarPDF")
+    ?.addEventListener("click", fecharEditorPDF);
+  document
+    .getElementById("btnSalvarPDF")
+    ?.addEventListener("click", () => executarAcao(aplicarEdicaoPDF));
+  document
+    .querySelectorAll('input[name="confirmacaoAgendamento"]')
+    .forEach((el) =>
+      el.addEventListener("change", () => {
+        if (el.checked && el.value === "Não")
+          document.querySelector(
+            'input[name="clienteConfirmouAgendamento"][value="Aguardando"]',
+          ).checked = true;
+        atualizarCamposAgendamento();
+      }),
+    );
+  document
+    .querySelectorAll('input[name="clienteConfirmouAgendamento"]')
+    .forEach((el) =>
+      el.addEventListener("change", atualizarConfirmacaoCliente),
+    );
+  document
+    .querySelectorAll('input[name="disponibilidadeComodato"]')
+    .forEach((el) => el.addEventListener("change", atualizarCamposComodato));
+  document
+    .getElementById("btnEnviarConfirmacaoColeta")
+    ?.addEventListener("click", () => executarAcao(enviarConfirmacaoColeta));
+  document
+    .getElementById("btnMarcarTodosOKHw")
+    ?.addEventListener("click", () => marcarTodosOK("hw"));
+  document
+    .getElementById("btnAparelhoNaoLiga")
+    ?.addEventListener("click", () => marcarTodosNaoTestados("hw"));
+  document
+    .getElementById("btnRegistrarRecebimento")
+    ?.addEventListener("click", () =>
+      executarAcao(() => registrarRecebimento()),
+    );
+  document
+    .getElementById("btnAdicionarRegistro")
+    ?.addEventListener("click", adicionarRegistroOS);
+  document
+    .getElementById("chkTaxaDeslocamento")
+    ?.addEventListener("change", toggleTaxaDeslocamento);
+  document
+    .getElementById("inputDistancia")
+    ?.addEventListener("input", atualizarTaxaDeslocamento);
+  document
+    .getElementById("chkTaxaDiagnostico")
+    ?.addEventListener("change", (event) => {
+      campoWorkflow("decisaoTaxaDiagnostico").value = event.target.checked
+        ? "cobrar"
+        : "isentar";
+      adicionarTaxaDiagnostico();
+    });
+  document
+    .getElementById("precisaTroco")
+    ?.addEventListener("change", toggleTroco);
+  document
+    .getElementById("btnReenviarPreOrcamento")
+    ?.addEventListener("click", () => executarAcao(reenviarPreOrcamento));
+  document
+    .getElementById("btnMarcarTodosOKOut")
+    ?.addEventListener("click", () => marcarTodosOK("out"));
+  document
+    .getElementById("btnEnviarTermosCompletos")
+    ?.addEventListener("click", () =>
+      executarAcao(enviarTermosCompletosWhatsApp),
+    );
+  document
+    .getElementById("btnEnviarLaudoSaida")
+    ?.addEventListener("click", () => executarAcao(enviarLaudoSaidaAntecipado));
+  document
+    .getElementById("tipoEntregaFinal")
+    ?.addEventListener("change", atualizarCamposEntregaFinal);
+  document
+    .getElementById("btnEnviarConfirmacaoAgendamento")
+    ?.addEventListener("click", () =>
+      executarAcao(enviarConfirmacaoAgendamento),
+    );
+  document
+    .getElementById("btnCarregarMaisHistorico")
+    ?.addEventListener("click", carregarMaisHistorico);
+  document
+    .getElementById("btnBackupHistorico")
+    ?.addEventListener("click", () => executarAcao(exportarBackup));
+  document
+    .getElementById("btnImportarHistorico")
+    ?.addEventListener("click", () =>
+      document.getElementById("inputImportar")?.click(),
+    );
+  document
+    .getElementById("inputImportar")
+    ?.addEventListener("change", function () {
+      importarBackup(this.files[0]);
+      this.value = "";
+    });
+  document
+    .getElementById("btnLimparHistorico")
+    ?.addEventListener("click", () => executarAcao(limparHistorico));
+  document
+    .getElementById("btnRecuperarRascunho")
+    ?.addEventListener("click", () => executarAcao(recuperarOutroRascunho));
+  document
+    .getElementById("btnNovoAtendimento")
+    ?.addEventListener("click", () => executarAcao(resetarAtendimento));
+  document.querySelectorAll(".dot-btn").forEach((btn) => {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      const num = Number(this.getAttribute("data-ponto"));
+      if (num) addPonto(num, this);
+    });
+  });
   btnLimparPadrao = document.getElementById("btnLimparPadrao");
-  if (btnLimparPadrao) btnLimparPadrao.addEventListener("click", (e) => { e.preventDefault(); limparPadrao(); });
+  if (btnLimparPadrao)
+    btnLimparPadrao.addEventListener("click", (e) => {
+      e.preventDefault();
+      limparPadrao();
+    });
   senhaInput = document.getElementById("senha");
-  if (senhaInput) senhaInput.addEventListener("input", () => {
-  const esperado = estado.sequenciaPadrao.length ? "Padrão: " + estado.sequenciaPadrao.join(" -> ") : "";
-  if (estado.sequenciaPadrao.length && senhaInput.value !== esperado) {
-    estado.sequenciaPadrao = [];
-    document.querySelectorAll(".dot-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
-  }
-});
+  if (senhaInput)
+    senhaInput.addEventListener("input", () => {
+      const esperado = estado.sequenciaPadrao.length
+        ? "Padrão: " + estado.sequenciaPadrao.join(" -> ")
+        : "";
+      if (estado.sequenciaPadrao.length && senhaInput.value !== esperado) {
+        estado.sequenciaPadrao = [];
+        document.querySelectorAll(".dot-btn").forEach((b) => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-pressed", "false");
+        });
+      }
+    });
   cpfInput = document.getElementById("cpf");
   if (cpfInput) {
-  cpfInput.addEventListener("input", () => { cpfInput.value = mascaraCPF(cpfInput.value); revalidarCamposCliente(); });
-  cpfInput.addEventListener("blur", revalidarCamposCliente);
-}
-  ["telefone", "telefoneAdicional"].forEach(id => {
-  const campo = document.getElementById(id); if (!campo) return;
-  campo.addEventListener("input", () => { campo.value = mascaraTelefone(campo.value); revalidarCamposCliente(); });
-  campo.addEventListener("blur", revalidarCamposCliente);
-});
-  document.querySelectorAll('[name="statusReparo"]').forEach(r => {
-  r.addEventListener("change", () => {
-    atualizarStatusReparo();
-    if (r.value === 'Reprovado' && sessao.obterEstado().modoAtual === 'os') queueMicrotask(voltarEdicaoOrcamento);
+    cpfInput.addEventListener("input", () => {
+      cpfInput.value = mascaraCPF(cpfInput.value);
+      revalidarCamposCliente();
+    });
+    cpfInput.addEventListener("blur", revalidarCamposCliente);
+  }
+  ["telefone", "telefoneAdicional"].forEach((id) => {
+    const campo = document.getElementById(id);
+    if (!campo) return;
+    campo.addEventListener("input", () => {
+      campo.value = mascaraTelefone(campo.value);
+      revalidarCamposCliente();
+    });
+    campo.addEventListener("blur", revalidarCamposCliente);
   });
-});
-  document.querySelectorAll('input[name="clienteConfirmouAgendamento"][value="Propor"]').forEach(el => { el.addEventListener("click", () => { if (radioValor("confirmacaoAgendamento") === "Não") abrirCalendario("coleta"); }); });
+  document.querySelectorAll('[name="statusReparo"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      atualizarStatusReparo();
+      if (r.value === "Reprovado" && sessao.obterEstado().modoAtual === "os")
+        queueMicrotask(voltarEdicaoOrcamento);
+    });
+  });
+  document
+    .querySelectorAll(
+      'input[name="clienteConfirmouAgendamento"][value="Propor"]',
+    )
+    .forEach((el) => {
+      el.addEventListener("click", () => {
+        if (radioValor("confirmacaoAgendamento") === "Não")
+          abrirCalendario("coleta");
+      });
+    });
 }
