@@ -17,7 +17,7 @@ Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilid
 - Testes Node cobrem geração e build sem cópias; Chromium cobre dois ambientes com histórico, contador, rascunho e IndexedDB legados, limpeza cruzada, carregamento de PDF/QRCode e acessibilidade. Nenhuma migração/apagamento de dados.
 - A recuperação de versões anteriores deve ser feita por commit completo e build; não restaurar apenas um script compartilhado sem revisar a configuração de armazenamento.
 
-## Etapa 3 — módulos ES (em andamento; entregas 3A em 1.7.0, 3B em 1.8.0, 3C em 1.9.0, 3D em 1.10.0 e 3E em 1.11.0)
+## Etapa 3 — módulos ES (em andamento; entregas 3A em 1.7.0, 3B em 1.8.0, 3C em 1.9.0, 3D em 1.10.0, 3E em 1.11.0 e 3F em 1.12.0)
 
 **Concluído na etapa 3A:** entrada `type="module"`, módulos ES de dados fixos/links/upload, adaptadores de rede/tempo explícitos e ponte única de compatibilidade. Servidor, build, caminhos do laboratório e recuperação de falha de módulos testados. Ver `docs/ARQUITETURA-MODULOS.md`.
 
@@ -29,7 +29,9 @@ Os testes HTTP são interceptados: verificam contrato e fluxo, não disponibilid
 
 **Concluído na etapa 3E:** repositório textual com storage local/de sessão explícitos e factory de fotos IndexedDB em ES. Chaves, bancos, estruturas, geração e cópias inválidas preservados.
 
-**Ainda pendente:** restante do estado, orquestração de posse/limpeza/clonagem e coleta/validação/restauração dos rascunhos, eventos DOM do núcleo, mensagens/PDFs e remoção do núcleo/ponte clássicos. A sequência abaixo continua sendo a direção da migração, não uma lista toda concluída nesta release.
+**Concluído na etapa 3F:** coleta, validação e aplicação dos campos do rascunho em ES, com documento/escape/validadores explícitos. Dados validados antes de resetar o formulário; senha/arquivo e permissões não restaurados.
+
+**Ainda pendente:** restante do estado, orquestração de posse/limpeza/clonagem e restauração de domínio dos rascunhos, eventos DOM do núcleo, mensagens/PDFs e remoção do núcleo/ponte clássicos. A sequência abaixo continua sendo a direção da migração, não uma lista toda concluída nesta release.
 
 1. Mapear dependências e efeitos globais; começar por funções puras e contratos de fotos/validação, não converter o arquivo todo mecanicamente.
 2. Definir uma camada de estado explícita e dependências injetadas para DOM, persistência e rede. Centralizar seletores progressivamente.

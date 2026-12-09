@@ -3243,9 +3243,7 @@ function removerRascunhoDaAba() {
 function salvarRascunho() {
   if (carregandoRascunho || rascunhoInvalido) return false;
   const dados = { abaRascunho, posseRascunho, confirmacaoRecebimentoExplicita: true, fields: {}, radios: {}, checks: {}, chaveFotosRascunho, revisaoOSSessao, conflitoHistorico, registrosOS, registrosCancelados, ultimoServicoAutomatico, servicosManuais, saidaPorEscolha: [...saidaPorEscolha], proximoRegistroId, moDispensada, ajustesChecklist, osSessaoNumero, financeiroAprovado, preOrcamentoEnviado, laudoSaidaEnviado, resumoFinalEnviado, statusOSAtual, modoAtual: sessao.obterEstado().modoAtual, salvoEm: new Date().toISOString() };
-  document.querySelectorAll("#formOS input[id], #formOS select[id], #formOS textarea[id]").forEach(el => { if (el.id === "senha" || el.type === "file" || el.type === "radio" || el.type === "checkbox") return; dados.fields[el.id] = el.value; });
-  document.querySelectorAll("#formOS input[type=radio]:checked").forEach(el => { dados.radios[el.name] = el.value; });
-  document.querySelectorAll("#formOS input[type=checkbox]").forEach(el => { if (el.id) dados.checks[el.id] = el.checked; });
+  Object.assign(dados, window.F5TECModulos.formularioRascunho.coletarCamposRascunho(document));
   try {
     repositorioRascunhos.gravar(dados, abaRascunho, geracaoRascunho);
     return true;
@@ -3273,25 +3271,16 @@ function carregarRascunho(raw, limparFormulario = false) {
   if (!dados) return false;
   carregandoRascunho = true;
   try {
-    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) throw new Error('Rascunho inválido.');
-    for (const [grupo, tipo] of [['fields','string'],['radios','string'],['checks','boolean']]) {
-      const valores = dados[grupo] || {};
-      if (typeof valores !== 'object' || Array.isArray(valores) || Object.values(valores).some(v => typeof v !== tipo || (tipo === 'string' && v.length > 20000))) throw new Error('Campos do rascunho inválidos.');
-    }
-    const registrosValidados = validarHistorico([{ numero: '2000-0001', registros: dados.registrosOS || [] }])[0].registros;
-    const canceladosValidados = validarHistorico([{ numero: '2000-0001', registros: dados.registrosCancelados || [] }])[0].registros;
-    if (dados.fields?.recebimentosJSON) {
-      try { window.F5TECUtils.validarRecebimentos(JSON.parse(dados.fields.recebimentosJSON)); }
-      catch { throw new Error('Rascunho de recebimentos inválido.'); }
-    }
+    const { registrosValidados, canceladosValidados } = window.F5TECModulos.formularioRascunho.validarConteudoRascunho(dados, {
+      validarHistorico: historico => validarHistorico(historico),
+      validarRecebimentos: recebimentos => window.F5TECUtils.validarRecebimentos(recebimentos),
+      parse: raw => JSON.parse(raw)
+    });
     if (limparFormulario) { document.getElementById('formOS').reset(); document.querySelectorAll('.foto-preview').forEach(el => el.remove()); }
     rascunhoInvalido = false;
     clonarFotosAoRestaurar = dados.abaRascunho !== abaRascunho;
     if (typeof dados.chaveFotosRascunho === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(dados.chaveFotosRascunho)) chaveFotosRascunho = dados.chaveFotosRascunho;
-    Object.entries(dados.fields || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el && el.closest("#formOS") && el.id !== "senha" && !["file", "checkbox", "radio"].includes(el.type) && typeof val === "string") el.value = val; });
-    Object.entries(dados.radios || {}).forEach(([name, val]) => { const el = document.querySelector(`input[name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`); if (el?.closest("#formOS") && typeof val === "string") el.checked = true; });
-    if (!dados.fields?.statusReparo && dados.radios?.statusReparo) document.getElementById("statusReparo").value = dados.radios.statusReparo === "Negada" ? "Reprovado" : dados.radios.statusReparo;
-    Object.entries(dados.checks || {}).forEach(([id, val]) => { const el = document.getElementById(id); if (el?.closest("#formOS") && el.type === "checkbox" && typeof val === "boolean") el.checked = val; });
+    window.F5TECModulos.formularioRascunho.restaurarCamposRascunho(document, dados, valor => CSS.escape(valor));
     if (!dados.confirmacaoRecebimentoExplicita && Object.entries(dados.radios || {}).some(([n,v]) => n.startsWith('hw_') && ['OK','Defeito','Não Testado'].includes(v))) campoWorkflow('aparelhoRecebido').checked = true;
     registrosOS = registrosValidados; proximoRegistroId = Math.max(0, ...registrosOS.filter(r => typeof r.id === "number").map(r => r.id)) + 1;
     registrosCancelados = canceladosValidados;

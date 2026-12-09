@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.12.0]
+
+### Refatoração incremental — etapa 3F
+- Coleta, validação e restauração dos campos de rascunho extraídas para módulo ES com documento, escape CSS e validadores/JSON explícitos; sem efeitos no import ou acesso a storage.
+- Preservados grupos fields/radios/checks, limite de texto, validação dos registros atuais/cancelados e recebimentos, exclusão de senha/arquivos e compatibilidade do status Negada.
+- Núcleo valida conteúdo antes de resetar o formulário/remover previews. Conteúdo inválido mantém o aviso/bloqueio e preserva o original; nenhum acesso técnico é concedido pelo rascunho.
+- Testes diretos e Chromium cobrem round-trip, seletores escapados, controles externos, tipos/limites, validadores injetados e falha antes da alteração nos dois ambientes.
+- Entrada/cache, boot, allowlist e plano atualizados. Estado do atendimento, posse/clonagem/limpeza, restauração de domínio, mensagens/PDFs e eventos continuam pendentes; etapa 3 ainda parcial.
+
 ## [1.11.0]
 
 ### Refatoração incremental — etapa 3E

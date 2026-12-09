@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapas 3A–3E, versão 1.11.0)
+# Módulos ES — F5Tec (etapas 3A–3F, versão 1.12.0)
 
-A migração continua incremental, **não converte todo o monólito**. Sessão, guia e repositórios de histórico/contador/rascunhos/fotos já são ES. Restante do estado, coleta/validação/restauração, posse/limpeza, eventos do núcleo, mensagens e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. Sessão, guia e repositórios de histórico/contador/rascunhos/fotos já são ES. O contrato dos campos do rascunho também é ES. Restante do estado, restauração de domínio, posse/clonagem/limpeza, eventos do núcleo, mensagens e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -11,6 +11,7 @@ index.html (ou HTML gerado do laboratório)
  ├─ utils.js [defer]            contratos legados de validação/cálculo
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ rascunho-formulario.mjs
          ├─ rascunhos.mjs
          ├─ rascunho-fotos.mjs
          ├─ contador-os.mjs
@@ -36,6 +37,7 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
+| `rascunho-formulario.mjs` | Coleta, validação e aplicação de campos do rascunho | Documento/escape CSS e validadores/JSON explícitos; sem storage ou efeitos no import |
 | `rascunhos.mjs` | Persistência textual por aba, espelho, geração e remoção seletiva | Factory com storage local/de sessão, JSON e sanitização; sem DOM/posse |
 | `rascunho-fotos.mjs` | Transações locais de fotos | Factory com getters IndexedDB/configuração; mesma estrutura/versão; sem upload |
 | `contador-os.mjs` | Leitura e preservação de máximos por ano; consulta de próximo número | Factory com storage, chave, JSON, ano e cálculo injetados; sem cache ou acesso no import |
@@ -67,7 +69,7 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 ## Continuação da etapa 3 (pendente)
 
 1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
-2. Continuar extraindo coordenação/estado. **Concluído em 3E:** repositório textual e factory ES IndexedDB; posse, clonagem, limpeza global e validação/restauração ainda no núcleo. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
+2. Continuar extraindo coordenação/estado. **Concluído em 3F:** contrato de campos do rascunho com coleta/validação/aplicação injetadas; estado e regras de restauração de domínio ainda no núcleo. **Concluído em 3E:** repositório textual e factory ES IndexedDB; posse, clonagem, limpeza global e validação/restauração ainda no núcleo. **Concluído em 3C:** repositório do histórico com storage, JSON, validação e locks injetados. **Concluído em 3D:** contador de OS com storage, chave, JSON, ano e cálculo explícitos. Guardas de conflito e regras do atendimento ainda no núcleo; fixtures antigas e testes entre abas continuam obrigatórios.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
@@ -123,3 +125,14 @@ Geração é conferida antes de salvar; mudança provoca erro tipado que o núcl
 Nomes permitidos, versão 1, store `fotos` e chave composta `[chave,id]` permanecem iguais. A guarda de geração/identidade é executada **dentro** da transação após abertura assíncrona. Sem migração, upload ou fallback para banco de produção quando falta configuração. Falha de abertura permite nova tentativa; `versionchange` fecha a conexão.
 
 **Limite:** posse por Web Locks, coleta/validação/restauração, evidências legadas, clonagem ao duplicar aba e limpeza global coordenada continuam no núcleo. Foi separado o mecanismo de armazenamento, não toda a orquestração. O helper jsdom usa a ponte real sem abrir IndexedDB automaticamente; testes diretos e Chromium usam a factory de fotos real.
+
+
+## Contrato dos campos do rascunho — etapa 3F
+
+`rascunho-formulario.mjs` não importa janela, storage nem estado da aplicação. `coletarCamposRascunho(document)` lê apenas controles do formulário, separando textos/selects, radios marcados e checks booleanos como antes. Senha, arquivos e controles textuais sem ID não entram no grupo textual.
+
+`validarConteudoRascunho(dados, adaptadores)` conserva verificações dos grupos/tipos, limite de 20.000 caracteres por texto, validação de registros atuais/cancelados pelo contrato de histórico e validação de recebimentos JSON. Retorna os registros validados, sem aplicar dados ou tocar DOM. Não corrige silenciosamente conteúdo inválido.
+
+`restaurarCamposRascunho(document, dados, escapeCSS)` aplica os campos **já validados**, respeitando o formulário e tipos dos controles. Mantém escape dos seletores de radio e compatibilidade `Negada` → `Reprovado`. Não aplica senha/arquivo nem muda acesso técnico. O núcleo chama a validação antes de qualquer reset/remoção de preview e só depois aplica os campos; sanitização e tratamento de falhas continuam na mesma ordem.
+
+O módulo não restaura sozinho uma sessão completa: inferência legada de recebimento, registros/serviços, status, assinatura/conflito, financeiro e projeções continuam coordenados pelo núcleo. Também continuam pendentes posse/clonagem/limpeza e restante da migração. Testes diretos usam documento sintético e adaptadores reais/injetados; Chromium valida ambos ambientes, sem restaurar senha/permissões e preservando formulário/previews diante de conteúdo inválido.
