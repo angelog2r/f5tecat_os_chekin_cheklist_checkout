@@ -2,6 +2,12 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## Manutenção de infraestrutura após 1.15.0
+
+- Actions de checkout/setup-node e upload/deploy Pages atualizadas para versões com runtime interno Node 24, fixadas por SHA oficial revisado; Node do projeto permanece 22.22.3 e app permanece 1.15.0.
+- Checkout sem persistência de credenciais; pipeline de validação, publicação exclusiva de `dist/` e permissões mínimas preservados. Regressão dos contratos de CI/deploy acrescentada.
+- Nova tentativa autorizada de trocar Pages legado para workflow negada por 403; ajuste externo continua pendente, com procedimento manual e critério de verificação em `docs/PUBLICACAO.md`. Não considerar corrigido apenas porque um deploy passou.
+
 ## [1.15.0]
 
 ### Etapa 4 — ferramentas e estilos

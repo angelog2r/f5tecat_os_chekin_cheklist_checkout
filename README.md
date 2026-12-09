@@ -10,6 +10,8 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
 
+A configuração externa do Pages ainda precisa ser regularizada de legado para GitHub Actions por um administrador; a integração recebeu 403. Procedimento e referências das actions atualizadas: [Publicação](docs/PUBLICACAO.md).
+
 ## Executar e validar
 
 Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois workflows leem a mesma `.nvmrc`. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.

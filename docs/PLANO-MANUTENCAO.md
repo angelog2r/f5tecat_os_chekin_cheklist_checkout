@@ -43,7 +43,9 @@ Ver escopo, comandos e manutenção em `QUALIDADE-ESTILOS.md`.
 
 ## Continuidade separada
 
-A configuração externa do GitHub Pages continua em modo legado/main/raiz. A tentativa de alterar para workflow foi negada pela integração (403); permissões/configuração serão tratadas depois, conforme solicitado. Isso não altera o escopo da etapa 4 nem prova, por si só, qual deploy está publicado. Não houve tentativa de contornar a permissão.
+As actions de CI/deploy foram atualizadas para runtime interno Node 24, com SHA fixado e Node do projeto 22.22.3 preservado; confirmação de execução deve constar no PR de infraestrutura. Ver `PUBLICACAO.md`.
+
+A configuração externa do GitHub Pages continua em modo legado/main/raiz. A tentativa de alterar para workflow foi negada pela integração (403); uma nova tentativa autorizada também retornou 403, e a seleção manual de GitHub Actions pelo responsável continua necessária. Isso não altera o escopo da etapa 4 nem prova, por si só, qual deploy está publicado. Não houve tentativa de contornar a permissão.
 
 ## Critérios de aceite por entrega
 
