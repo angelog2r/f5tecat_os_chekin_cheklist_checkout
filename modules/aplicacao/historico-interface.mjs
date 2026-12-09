@@ -1,32 +1,32 @@
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=1";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=1";
+} from "./contexto.mjs?v=2";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=2";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=1";
+} from "./historico-repositorio.mjs?v=2";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=1";
-import { rotuloStatusOS } from "./mensagens.mjs?v=1";
+} from "./historico-atendimento.mjs?v=2";
+import { rotuloStatusOS } from "./mensagens.mjs?v=2";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=1";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=2";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=1";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=1";
+} from "./historico-acoes.mjs?v=2";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=2";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
@@ -197,7 +197,7 @@ export function criarCardOS(os) {
   body.appendChild(document.createElement("br"));
   if (regs.length) {
     const totEl = document.createElement("span");
-    totEl.style.color = "#d1d5db";
+    totEl.className = "historico-total";
     totEl.textContent = `Total: ${fmtMoeda(total)}`;
     body.appendChild(totEl);
   }

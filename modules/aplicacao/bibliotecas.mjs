@@ -1,5 +1,5 @@
 // bibliotecas: contratos ES explícitos, sem efeitos na importação.
-import { BASE_RECURSOS } from "./contexto.mjs?v=1";
+import { BASE_RECURSOS } from "./contexto.mjs?v=2";
 
 export const bibliotecasLocais = new Map();
 
@@ -72,8 +72,7 @@ export async function gerarQRCodeDataURL(texto) {
     });
   }
   const cont = document.createElement("div");
-  cont.style.cssText =
-    "position:fixed;left:-9999px;top:-9999px;visibility:hidden;";
+  cont.className = "pdf-qr-staging";
   document.body.appendChild(cont);
   try {
     new QRCode(cont, {

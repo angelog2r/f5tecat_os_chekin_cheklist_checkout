@@ -5,6 +5,8 @@ const base = [
   "boot.js",
   "boot.css",
   "style.css",
+  "componentes.css",
+  "privacidade.css",
   "utils.mjs",
   "app-entry.mjs",
   "modules/aplicacao/acesso-navegacao.mjs",

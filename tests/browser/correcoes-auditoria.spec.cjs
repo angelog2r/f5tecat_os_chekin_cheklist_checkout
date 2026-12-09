@@ -239,13 +239,11 @@ test("R06: imagem com cabeçalho excessivo não chega à prévia, IndexedDB ou u
   bytes.write("IHDR", 12);
   bytes.writeUInt32BE(8000, 16);
   bytes.writeUInt32BE(8000, 20);
-  await page
-    .locator("#fotoEntrada1")
-    .setInputFiles({
-      name: "resolucao-invalida.png",
-      mimeType: "image/png",
-      buffer: bytes,
-    });
+  await page.locator("#fotoEntrada1").setInputFiles({
+    name: "resolucao-invalida.png",
+    mimeType: "image/png",
+    buffer: bytes,
+  });
   await expect(page.locator("#avisoFotosRascunho")).toContainText(
     "32 megapixels",
   );

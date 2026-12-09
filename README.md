@@ -4,9 +4,9 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.14.0
+## Estado atual — 1.15.0
 
-**Etapa 3 concluída:** aplicação em módulos ES nativos, por responsabilidade, sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md). A etapa 4 (lint, formatação e estilos) é separada.
+**Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
 O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
 
@@ -17,7 +17,9 @@ Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois 
 ```sh
 npm ci
 npm start                    # http://localhost:5173
-npm run check                # sintaxe + testes Node/jsdom/IndexedDB/servidor
+npm run check                # versão + lint + formato + sintaxe + testes Node
+npm run lint                 # zero avisos; lint:fix corrige o que for seguro
+npm run format               # formatação do escopo próprio (revisar diff)
 npx playwright install --with-deps chromium
 npm run test:browser         # fluxos Chromium, duas abas, acessibilidade e PDFs reais
 npm audit --audit-level=high
@@ -38,6 +40,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | `modules/aplicacao/` | Domínios e interface: estado, orçamento, fotos, rascunho/restauração, histórico, mensagens/envio, PDFs/editor, backup e eventos |
 | `utils.mjs`, `config.mjs` | Validação/cálculos puros e factory explícita da configuração pública |
 | `modules/rascunhos.mjs`, `modules/rascunho-fotos.mjs`, `modules/rascunho-formulario.mjs` | Armazenamento textual, fotos locais e contratos dos campos do rascunho |
+| `componentes.css`, `privacidade.css` | Estilos extraídos dos componentes e da política, compartilhados com o laboratório |
 | `politica-privacidade.html` | Informação sobre tratamento de dados e links públicos |
 | `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados à interface |
 | `scripts/serve.cjs`, `build.cjs`, `public-files.cjs` | Servidor local e publicação por lista explícita de arquivos permitidos |
@@ -49,6 +52,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | `package.json`, `package-lock.json` | Dependências e versões reproduzíveis para desenvolvimento/CI; não exigem Node no site publicado |
 | `docs/INICIALIZACAO.md` | Contrato técnico do boot |
 | `docs/DESEMPENHO-HISTORICO.md`, `docs/benchmarks/` | Decisões da otimização, método e resultados antes/depois, sem dados reais |
+| `eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore` | Escopo/regras de qualidade, fora da publicação; ver `docs/QUALIDADE-ESTILOS.md` |
 | `.gitignore` | Evita versionar dependências instaladas, builds, caches, logs e arquivos de ambiente |
 
 ### Pastas geradas, não versionadas

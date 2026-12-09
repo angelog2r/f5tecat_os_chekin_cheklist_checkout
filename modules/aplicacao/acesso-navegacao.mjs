@@ -1,5 +1,5 @@
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -9,27 +9,27 @@ import {
   itensHardware,
   sessao,
   sha256,
-} from "./contexto.mjs?v=1";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=1";
+} from "./contexto.mjs?v=2";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=2";
 import {
   atualizarAreaComodatoDevolucao,
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=1";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=1";
+} from "./comodato.mjs?v=2";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
   atualizarRotuloRespostaEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=1";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=1";
-import { atualizarCamposPagamento } from "./pagamento.mjs?v=1";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=1";
+} from "./agendamento-entrega.mjs?v=2";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=2";
+import { atualizarCamposPagamento } from "./pagamento.mjs?v=2";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=2";
 import {
   atualizarCamposAgendamento,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=1";
+} from "./calendario.mjs?v=2";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
@@ -37,13 +37,13 @@ import {
   indicesNaoReparadosPorEscolha,
   prepararCheckoutPorEscolha,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=1";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=1";
-import { retomarOSDoLink } from "./links-atendimento.mjs?v=1";
-import { getHistorico } from "./historico-repositorio.mjs?v=1";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=1";
-import { renderizarHistorico } from "./historico-interface.mjs?v=1";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=1";
+} from "./diagnostico.mjs?v=2";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
+import { retomarOSDoLink } from "./links-atendimento.mjs?v=2";
+import { getHistorico } from "./historico-repositorio.mjs?v=2";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=2";
+import { renderizarHistorico } from "./historico-interface.mjs?v=2";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=2";
 
 export let formAcesso;
 
@@ -179,10 +179,10 @@ export function alternarModo(modo, senhaOk) {
       cont = document.getElementById("tituloAparelhoConteudo");
     cont.replaceChildren();
     const l1 = document.createElement("div");
-    l1.style.cssText = "margin-top:4px;color:#fff;font-weight:700;";
+    l1.className = "aparelho-resumo-modelo";
     l1.textContent = `${m} ${mo}${cor ? ` (${cor})` : ""}`;
     const l2 = document.createElement("div");
-    l2.style.cssText = "margin-top:6px;font-size:0.82rem;color:#d1d5db;";
+    l2.className = "aparelho-resumo-defeito";
     const s = document.createElement("strong");
     s.textContent = "Defeito: ";
     l2.appendChild(s);
@@ -313,7 +313,7 @@ export function abrirWhatsApp(
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.style.display = "none";
+  a.classList.add("hidden");
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

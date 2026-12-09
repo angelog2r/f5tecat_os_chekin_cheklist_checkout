@@ -77,6 +77,6 @@ As suítes de regressão continuam cobrindo fixtures antigas, conflitos/Locks/ab
 
 Mocks de upload não comprovam rede/CORS/disponibilidade/retenção reais dos provedores. Chromium/jsdom não substituem dispositivos físicos, Firefox/Safari ou avaliação integral de acessibilidade. O bloqueio visual continua sem autenticação de servidor; esconder globais não é uma nova barreira de segurança.
 
-## Próxima etapa
+## Ferramentas, estilos e rollback
 
-A etapa 4 permanece separada: ESLint/Prettier e organização de estilos (inclusive dinâmicos), com diffs revisáveis. Para rollback desta migração, restaurar e publicar o commit completo: HTML, entrada, módulos, configuração e allowlist precisam ser coerentes; não recolocar apenas o antigo `script.js`.
+A etapa 4 foi concluída em 1.15.0: ESLint/Prettier no CI e organização dos estilos inline (inclusive dinâmicos) em folhas externas, com formatação em commit separado. Ver `QUALIDADE-ESTILOS.md`. Para rollback desta migração, restaurar e publicar o commit completo: HTML, entrada, módulos, configuração e allowlist precisam ser coerentes; não recolocar apenas o antigo `script.js`.

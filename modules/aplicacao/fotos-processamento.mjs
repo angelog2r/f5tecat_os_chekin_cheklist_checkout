@@ -3,7 +3,7 @@ import {
   LIMITE_FOTO_PIXELS,
   validarCabecalhoFoto,
   validarTamanhoFoto,
-} from "./contexto.mjs?v=1";
+} from "./contexto.mjs?v=2";
 
 export const cacheFotosProcessadas = new WeakMap();
 

@@ -1,11 +1,11 @@
 // registros: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   CFG,
   ajustesChecklist,
   itensHardware,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=1";
+} from "./contexto.mjs?v=2";
 import {
   fmtMoeda,
   mostrarAlerta,
@@ -13,14 +13,14 @@ import {
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=1";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=1";
-import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=1";
-import { renderizarPagamento } from "./pagamento.mjs?v=1";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=1";
-import { campoWorkflow } from "./workflow.mjs?v=1";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=1";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=1";
+} from "./dialogos.mjs?v=2";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
+import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=2";
+import { renderizarPagamento } from "./pagamento.mjs?v=2";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
+import { campoWorkflow } from "./workflow.mjs?v=2";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=2";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=2";
 
 export function registrarAjusteChecklist(r, campo, valor) {
   invalidarAprovacaoFinanceira();
@@ -151,7 +151,7 @@ export function criarItemRegistro(r) {
   edicao.append(qtd, val);
   det.append(desc, edicao, escolha);
   const dir = document.createElement("div");
-  dir.style.textAlign = "right";
+  dir.className = "registro-valor";
   const tot = document.createElement("div");
   tot.className = "registro-valor";
   tot.textContent =

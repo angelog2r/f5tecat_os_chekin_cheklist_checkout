@@ -1,17 +1,17 @@
 // historico-repositorio: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   STORAGE_KEY,
   proximoNumeroOS,
   sessao,
   validarHistorico,
-} from "./contexto.mjs?v=1";
-import { mostrarAlerta } from "./dialogos.mjs?v=1";
-import { mostrarConflitoHistorico } from "./historico-atendimento.mjs?v=1";
-import { salvarRascunho } from "./rascunho.mjs?v=1";
-import { criarRepositorioHistorico } from "../historico.mjs?v=1";
-import { assinaturaRevisaoOS as calcularAssinaturaRevisao } from "../historico.mjs?v=1";
-import { criarContadorOS } from "../contador-os.mjs?v=1";
+} from "./contexto.mjs?v=2";
+import { mostrarAlerta } from "./dialogos.mjs?v=2";
+import { mostrarConflitoHistorico } from "./historico-atendimento.mjs?v=2";
+import { salvarRascunho } from "./rascunho.mjs?v=2";
+import { criarRepositorioHistorico } from "../historico.mjs?v=2";
+import { assinaturaRevisaoOS as calcularAssinaturaRevisao } from "../historico.mjs?v=2";
+import { criarContadorOS } from "../contador-os.mjs?v=2";
 
 export let repositorioHistorico;
 

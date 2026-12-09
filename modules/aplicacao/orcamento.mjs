@@ -1,36 +1,36 @@
 // orcamento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
-import { sessao } from "./contexto.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
+import { sessao } from "./contexto.mjs?v=2";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=1";
-import { isBancadaLiberada } from "./agendamento-entrega.mjs?v=1";
-import { obterDadosPagamento, validarTroco } from "./pagamento.mjs?v=1";
+} from "./dialogos.mjs?v=2";
+import { isBancadaLiberada } from "./agendamento-entrega.mjs?v=2";
+import { obterDadosPagamento, validarTroco } from "./pagamento.mjs?v=2";
 import {
   mostrarPendenciasDiagnostico,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=1";
+} from "./envio-estado.mjs?v=2";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
   pendenciaDesistencia,
-} from "./workflow.mjs?v=1";
-import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=1";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=1";
-import { salvarOS } from "./historico-atendimento.mjs?v=1";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=1";
+} from "./workflow.mjs?v=2";
+import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=2";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=2";
+import { salvarOS } from "./historico-atendimento.mjs?v=2";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=2";
 import {
   gerarMensagemAprovacao,
   gerarMensagemCancelamento,
   gerarMensagemOrcamento,
-} from "./mensagens.mjs?v=1";
+} from "./mensagens.mjs?v=2";
 
-import { enviarDiagnosticoCliente } from "./envio-mensagens.mjs?v=1";
-import { salvarRascunho } from "./rascunho.mjs?v=1";
-import { guiaAtual } from "../ambiente.mjs?v=1";
+import { enviarDiagnosticoCliente } from "./envio-mensagens.mjs?v=2";
+import { salvarRascunho } from "./rascunho.mjs?v=2";
+import { guiaAtual } from "../ambiente.mjs?v=2";
 
 export function invalidarLaudoSaida() {
   if (!estado.laudoSaidaEnviado) return;

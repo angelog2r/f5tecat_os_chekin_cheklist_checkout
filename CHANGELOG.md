@@ -2,6 +2,17 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.15.0]
+
+### Etapa 4 — ferramentas e estilos
+- ESLint 10 recomendado e Prettier configurados para toda a aplicação própria, scripts e testes, com ambientes navegador/Node explícitos e sem publicar ferramentas.
+- Lint e verificação de formato passam a integrar `npm run check`/CI, sem avisos tolerados; vendor, snapshots, arquivos gerados e lockfile ficam fora da formatação.
+- Formatação mecânica isolada em commit próprio. HTML preserva marcadores de geração e texto integral dos termos; documentos históricos não recebem reformatação em massa.
+- Estilos inline estáticos e dinâmicos extraídos por componente para `componentes.css`; folha da política extraída para `privacidade.css`, preservando cascata, valores, condições e classes de ocultação.
+- Corrigido import ausente de prioridades em um ramo de mensagem de encerramento, identificado pelo lint; benchmark adaptado aos imports ES. Erros públicos continuam sem causas brutas que possam conter dados pessoais.
+- Acrescentadas regressões para estilos, lint e ramo de prioridades; contratos de dados, senha, WhatsApp, fotos e isolamento preservados.
+- Configuração externa/permissão do Pages permanece para continuidade separada, conforme solicitado.
+
 ## [1.14.0]
 
 ### Conclusão da etapa 3 — módulos ES

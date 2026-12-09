@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 import unusedImports from "eslint-plugin-unused-imports";
 import globaisTestes from "./scripts/globais-testes.cjs";
+import regrasEstilos from "./scripts/regras-estilos.cjs";
 
 export default [
   { ignores: ["vendor/**", "dist/**", "node_modules/**", ".cache/**"] },
@@ -41,6 +42,8 @@ export default [
     languageOptions: {
       globals: { ...globals.browser, LZString: "readonly", QRCode: "readonly" },
     },
+    plugins: { estilos: regrasEstilos },
+    rules: { "estilos/sem-estilo-inline": "error" },
   },
   // Fallback Node deliberado de SHA-256, protegido por typeof require.
   {

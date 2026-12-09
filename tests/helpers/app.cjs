@@ -40,6 +40,12 @@ function app({
   const css = w.document.createElement("style");
   css.textContent = fs.readFileSync(path.join(root, "style.css"), "utf8");
   w.document.head.appendChild(css);
+  const componentesCSS = w.document.createElement("style");
+  componentesCSS.textContent = fs.readFileSync(
+    path.join(root, "componentes.css"),
+    "utf8",
+  );
+  w.document.head.appendChild(componentesCSS);
   if (boot) {
     w.matchMedia = () => ({
       matches: reducedMotion,

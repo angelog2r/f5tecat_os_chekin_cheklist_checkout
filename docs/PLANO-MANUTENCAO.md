@@ -30,11 +30,20 @@ As entregas 3A–3G (1.7.0–1.13.0) extraíram contratos, sessão, guia e repos
 
 Ver contratos, decisões e limites em `ARQUITETURA-MODULOS.md`. Não houve redesenho dos fluxos, mudança dos formatos/chaves ou promessa de autenticação real/retenção de fotos. O histórico das releases parciais permanece no changelog.
 
-## Etapa 4 — ferramentas e estilos (pendente)
+## Etapa 4 — ferramentas e estilos (concluída em 1.15.0)
 
-- Introduzir ESLint e Prettier com escopo inicial controlado; separar formatação mecânica das mudanças funcionais para manter o diff revisável.
-- Extrair estilos inline por componente, incluindo conteúdo dinâmico, sem relaxar CSP nem mudar estados condicionais.
-- Expandir lint/format gradualmente; não silenciar regras em massa para aparentar conformidade.
+- ESLint 10 recomendado e imports não utilizados em todos os módulos próprios, boot, ferramentas e testes; ambientes browser/Node separados. Zero avisos no CI. Globals do harness derivados do AST só nos testes, nunca para mascarar imports indefinidos na aplicação.
+- Prettier nos módulos, scripts, testes, CSS e JSON de configuração. Formatação mecânica em commit próprio, separada das correções e extração; AST normalizada de 128 arquivos JS equivalente antes/depois desse commit.
+- Extraídos todos os estilos inline do HTML e dos geradores dinâmicos, sem relaxar CSP. `componentes.css` após o tema e `privacidade.css` na posição original da folha embutida; duas folhas compartilhadas com o laboratório e incluídas na allowlist/build.
+- Classes específicas substituem atributos/propriedades style, inclusive laudo, resumo, erro de inicialização e QR staging. Ocultação por `display:none` usa `.hidden`; o staging QR mantém posição fora da tela e `visibility:hidden`. A única leitura `style.display` do guia foi preservada, sem escrita inline.
+- Regra local de lint impede reintrodução de escrita de style/atributo/template nas fontes da aplicação; regressões verificam folhas externas, cores/medidas e estados nos dois ambientes. Comparação de 228 conjuntos de propriedades computadas (390/1280px, principal/laboratório/políticas) sem diferenças.
+- Sem supressão em massa: exceção localizada de causa de erro preserva a política de não propagar dados brutos em erro público. HTML, documentos e vendor não são reformatados automaticamente; a expansão futura deve manter os marcadores do gerador e texto dos termos.
+
+Ver escopo, comandos e manutenção em `QUALIDADE-ESTILOS.md`.
+
+## Continuidade separada
+
+A configuração externa do GitHub Pages continua em modo legado/main/raiz. A tentativa de alterar para workflow foi negada pela integração (403); permissões/configuração serão tratadas depois, conforme solicitado. Isso não altera o escopo da etapa 4 nem prova, por si só, qual deploy está publicado. Não houve tentativa de contornar a permissão.
 
 ## Critérios de aceite por entrega
 

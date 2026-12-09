@@ -1,47 +1,47 @@
 // atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   CFG,
   ajustesChecklist,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=1";
-import { confirmarAcao } from "./dialogos.mjs?v=1";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=1";
+} from "./contexto.mjs?v=2";
+import { confirmarAcao } from "./dialogos.mjs?v=2";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=2";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=1";
-import { atualizarCamposPagamento, popularParcelas } from "./pagamento.mjs?v=1";
-import { renderizarRegistrosOS } from "./registros.mjs?v=1";
+} from "./agendamento-entrega.mjs?v=2";
+import { atualizarCamposPagamento, popularParcelas } from "./pagamento.mjs?v=2";
+import { renderizarRegistrosOS } from "./registros.mjs?v=2";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=1";
-import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=1";
+} from "./checklists.mjs?v=2";
+import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=2";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
-} from "./diagnostico.mjs?v=1";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=1";
-import { restaurarWorkflow } from "./workflow.mjs?v=1";
-import { alternarModo } from "./acesso-navegacao.mjs?v=1";
-import { carregarDadosDaURL } from "./links-atendimento.mjs?v=1";
+} from "./diagnostico.mjs?v=2";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
+import { restaurarWorkflow } from "./workflow.mjs?v=2";
+import { alternarModo } from "./acesso-navegacao.mjs?v=2";
+import { carregarDadosDaURL } from "./links-atendimento.mjs?v=2";
 import {
   configurarPreviewsFotos,
   descartarFotosRascunho,
   restaurarFotosRascunho,
-} from "./fotos-interface.mjs?v=1";
-import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=1";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=1";
-import { configurarStatusWorkflow } from "./historico-interface.mjs?v=1";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=1";
+} from "./fotos-interface.mjs?v=2";
+import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=2";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=2";
+import { configurarStatusWorkflow } from "./historico-interface.mjs?v=2";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=2";
 import {
   carregarRascunho,
   prepararRascunhoDaAba,
   removerRascunhoDaAba,
   salvarRascunho,
-} from "./rascunho.mjs?v=1";
+} from "./rascunho.mjs?v=2";
 
 export async function resetarAtendimento() {
   if (
@@ -191,8 +191,7 @@ export async function inicializarAtendimento() {
     console.error("Erro na inicialização. Código: INICIALIZACAO_FALHOU.");
     const errEl = document.createElement("p");
     errEl.setAttribute("role", "alert");
-    errEl.style.cssText =
-      "padding:16px;background:#450a0a;color:#fca5a5;text-align:center;font-family:sans-serif;";
+    errEl.className = "app-startup-error";
     errEl.textContent = "Erro ao inicializar o sistema. Recarregue a página.";
     document.body.prepend(errEl);
   }

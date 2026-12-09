@@ -278,17 +278,15 @@ test("QC-03/QC-08: importação elimina estado anterior; validação é recalcul
       () => document.getElementById("cpf").validity.customError,
     ),
   ).toBe(false);
-  await page
-    .locator("#inputImportar")
-    .setInputFiles({
-      name: "backup.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(
-        JSON.stringify([
-          { numero: "2026-0001", cliente: { nome: "Cliente importado" } },
-        ]),
-      ),
-    });
+  await page.locator("#inputImportar").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify([
+        { numero: "2026-0001", cliente: { nome: "Cliente importado" } },
+      ]),
+    ),
+  });
   await page.locator("#dialogoBotoes button[value=ok]").click();
   await expect(page.locator("#dialogoMensagem")).toContainText(
     "importadas com sucesso",

@@ -1,26 +1,26 @@
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=1";
+import { estado } from "./estado.mjs?v=2";
 import {
   esc,
   fotosEntradaIds,
   itensHardware,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=1";
-import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=1";
+} from "./contexto.mjs?v=2";
+import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=2";
 import {
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=1";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=1";
-import { desistenciaAdministrativa } from "./workflow.mjs?v=1";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=1";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=1";
+} from "./agendamento-entrega.mjs?v=2";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=2";
+import { desistenciaAdministrativa } from "./workflow.mjs?v=2";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=2";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=2";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=1";
-import { guiaAtual } from "../ambiente.mjs?v=1";
+} from "./escolhas-servicos.mjs?v=2";
+import { guiaAtual } from "../ambiente.mjs?v=2";
 
 export function indicesNaoReparadosPorEscolha(os = null) {
   const registros = os ? os.registros || [] : estado.registrosOS;
@@ -469,7 +469,7 @@ export function renderizarDiagnostico() {
   area.classList.remove("hidden");
   const d = gerarRelatorioDiagnostico("hw_");
   if (!d.defeitos.length && !d.naoTestados.length && !d.ok.length) {
-    cont.innerHTML = `<div style="background:#1f2937;border:1px dashed #374151;border-radius:6px;padding:16px;font-size:0.85rem;color:#9ca3af;text-align:center;">Marque os itens do checklist acima para visualizar o Laudo Técnico.</div>`;
+    cont.innerHTML = `<div class="diagnostico-empty">Marque os itens do checklist acima para visualizar o Laudo Técnico.</div>`;
     return;
   }
   const marca = esc(document.getElementById("marca").value.trim() || "—"),
@@ -479,11 +479,11 @@ export function renderizarDiagnostico() {
     numOS = esc(estado.osSessaoNumero || "(gerado no envio)"),
     total = d.ok.length + d.defeitos.length + d.naoTestados.length,
     arrumar = esc(obterSolucaoRecomendada());
-  let html = `<div style="background:#1f2937;border-left:4px solid #3b82f6;border-radius:4px;padding:14px;margin-bottom:10px;"><div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:10px;">Laudo Técnico de Diagnóstico — F5Tec</div><div style="font-size:0.85rem;color:#d1d5db;line-height:1.7;"><div><strong style="color:#93c5fd;">Aparelho:</strong> ${marca} ${modelo}${cor ? ` (${cor})` : ""}</div><div><strong style="color:#93c5fd;">OS / Protocolo:</strong> ${numOS}</div><div><strong style="color:#93c5fd;">Reclamação:</strong> ${defeito}</div></div><div style="font-size:0.82rem;color:#9ca3af;margin-top:10px;padding-top:10px;border-top:1px solid #374151;font-style:italic;">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div>`;
-  html += `<div style="background:#450a0a;border:1px solid #7f1d1d;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#fca5a5;font-size:0.9rem;">DIAGNÓSTICO CONSTATADO:</strong><ul style="margin:6px 0 0;padding-left:20px;color:#f87171;font-size:0.85rem;line-height:1.6;">${d.defeitos.length ? d.defeitos.map((x) => `<li>${esc(x)}</li>`).join("") : "<li>Nenhum defeito funcional identificado nos itens testados.</li>"}</ul></div>`;
+  let html = `<div class="diagnostico-header"><div class="diagnostico-heading">Laudo Técnico de Diagnóstico — F5Tec</div><div class="diagnostico-aparelho"><div><strong class="diagnostico-label">Aparelho:</strong> ${marca} ${modelo}${cor ? ` (${cor})` : ""}</div><div><strong class="diagnostico-label">OS / Protocolo:</strong> ${numOS}</div><div><strong class="diagnostico-label">Reclamação:</strong> ${defeito}</div></div><div class="diagnostico-intro">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div>`;
+  html += `<div class="diagnostico-danger"><strong class="diagnostico-danger-heading">DIAGNÓSTICO CONSTATADO:</strong><ul class="diagnostico-danger-list">${d.defeitos.length ? d.defeitos.map((x) => `<li>${esc(x)}</li>`).join("") : "<li>Nenhum defeito funcional identificado nos itens testados.</li>"}</ul></div>`;
   if (d.naoTestados.length)
-    html += `<div style="background:#451a03;border:1px solid #78350f;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#fcd34d;font-size:0.9rem;">ITENS NÃO TESTADOS:</strong><ul style="margin:6px 0 0;padding-left:20px;color:#fbbf24;font-size:0.85rem;line-height:1.6;">${d.naoTestados.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-  html += `<div style="background:#064e3b;border:1px solid #047857;border-radius:8px;padding:12px;margin-bottom:10px;"><strong style="color:#6ee7b7;font-size:0.9rem;">SOLUÇÃO RECOMENDADA:</strong><div style="margin-top:6px;color:#a7f3d0;font-size:0.85rem;line-height:1.6;">${arrumar || "A definir conforme aprovação do orçamento."}</div></div>`;
-  html += `<div style="background:#1f2937;border-radius:6px;padding:12px;font-size:0.85rem;color:#d1d5db;line-height:1.7;"><strong style="color:#fff;">RESUMO DO CHECKLIST</strong><br>Itens avaliados: <strong>${total}</strong> · Aprovados: <strong style="color:#6ee7b7;">${d.ok.length}</strong> · Defeitos: <strong style="color:#f87171;">${d.defeitos.length}</strong> · Não testados: <strong style="color:#fbbf24;">${d.naoTestados.length}</strong></div>`;
+    html += `<div class="diagnostico-warn"><strong class="diagnostico-warn-heading">ITENS NÃO TESTADOS:</strong><ul class="diagnostico-warn-list">${d.naoTestados.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  html += `<div class="diagnostico-success"><strong class="diagnostico-success-heading">SOLUÇÃO RECOMENDADA:</strong><div class="diagnostico-success-content">${arrumar || "A definir conforme aprovação do orçamento."}</div></div>`;
+  html += `<div class="diagnostico-summary"><strong class="diagnostico-summary-heading">RESUMO DO CHECKLIST</strong><br>Itens avaliados: <strong>${total}</strong> · Aprovados: <strong class="diagnostico-count-success">${d.ok.length}</strong> · Defeitos: <strong class="diagnostico-count-danger">${d.defeitos.length}</strong> · Não testados: <strong class="diagnostico-count-warn">${d.naoTestados.length}</strong></div>`;
   cont.innerHTML = html;
 }
