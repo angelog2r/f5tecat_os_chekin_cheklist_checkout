@@ -157,7 +157,7 @@ test('Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário'
 });
 
 test('Guiado: falha de carregamento do guia mantém o formulário funcional completo', async ({page}) => {
-  await page.route('**/fluxo-guiado.js*',route=>route.abort());
+  await page.route('**/modules/fluxo-guiado.mjs*',route=>route.abort());
   await page.goto('./');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
   await expect(page.locator('#cliente')).toBeVisible();await expect(page.locator('#cpf')).toBeVisible();
   await expect(page.locator('#flowHeader')).toHaveCount(0);await expect(page.locator('.btn-submit')).toBeVisible();

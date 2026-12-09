@@ -68,13 +68,13 @@ test('foto realmente ausente informa frente/verso, abre aba 2 e foca o anexo sem
  w.mostrarOpcoesDialogo=async txt=>{mensagem=txt;return 'ok';};w.enviarMensagemComFotos=()=>{throw Error('Não deve enviar');};
  assert.equal(await w.reenviarPreOrcamento(),false);
  assert.match(mensagem,/foto de verso/);assert.doesNotMatch(mensagem,/preços do diagnóstico/);
- assert.equal(w.eval('modoAtual'),'tecnico');assert.equal(doc.activeElement.id,'fotoEntrada2');assert.equal(doc.activeElement.getAttribute('aria-invalid'),'true');
+ assert.equal(w.eval('sessao.obterEstado().modoAtual'),'tecnico');assert.equal(doc.activeElement.id,'fotoEntrada2');assert.equal(doc.activeElement.getAttribute('aria-invalid'),'true');
 });
 
 test('valor ausente aponta a peça correta e mantém a aba de orçamento',async t=>{
  const {w,doc}=preparar(t);defeitoComValores(w,doc);w.eval('registrosOS.find(r=>r.id==="checklist_hw_3").valor=0');w.renderizarRegistrosOS();let mensagem;
  w.mostrarOpcoesDialogo=async txt=>{mensagem=txt;return 'ok';};await w.reenviarPreOrcamento();
- assert.match(mensagem,/Informe o valor/);assert.equal(w.eval('modoAtual'),'os');
+ assert.match(mensagem,/Informe o valor/);assert.equal(w.eval('sessao.obterEstado().modoAtual'),'os');
  assert.equal(doc.activeElement.closest('.registro-item').dataset.registroId,'checklist_hw_3');
 });
 

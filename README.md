@@ -28,7 +28,7 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | --- | --- |
 | `index.html`, `style.css`, `logo-f5tec.png` | Interface, estilos e logo exclusivo da apresentação |
 | `boot.js`, `boot.css` | Boot de 5s, apresentação de 10s e recuperação de erro |
-| `app-entry.mjs`, `modules/` | Entrada ES, dados fixos, contratos de links/upload e ponte transitória |
+| `app-entry.mjs`, `modules/` | Entrada ES, sessão efêmera, guia, dados fixos, links/upload e ponte transitória |
 | `script.js` | Núcleo clássico remanescente: estado, eventos, mensagens, PDF, histórico e persistência |
 | `utils.js`, `config.js` | Validação/sanitização, cálculos, identidade, contatos e configuração pública |
 | `rascunho-fotos.js` | Fotos temporárias do rascunho em IndexedDB |
@@ -158,7 +158,7 @@ A Dark Tech foi promovida para a **raiz do site**, substituindo apenas a apresen
 
 O laboratório [`dark-tech/`](dark-tech/README.md) permanece acessível e isolado operacionalmente em seus próprios namespaces. O link do topo retorna à **versão principal**, que agora também usa Dark Tech. Não opere as duas como produção nem suponha sincronização entre elas.
 
-`dark-tech.css` e `fluxo-guiado.js` da raiz são cópias homologadas dos arquivos do laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. `config.js` e `rascunho-fotos.js` de produção **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
+`dark-tech.css` e o guia (hoje `modules/fluxo-guiado.mjs`) são as implementações homologadas, compartilhadas com o laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. `config.js` e `rascunho-fotos.js` de produção **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
 
 ### Testes após a promoção
 
@@ -271,3 +271,11 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 - OnlyFiles e alternativas anteriores preservados. Boot, restauração local, namespaces e autenticação visual não foram redesenhados. Módulo ausente leva à recuperação do boot; guia ausente mantém o fallback do formulário.
 - **Migração ainda parcial:** uma ponte mantém consumidores clássicos até migrar estado, persistência, mensagens/PDFs e eventos. Consulte [arquitetura e próximos passos](docs/ARQUITETURA-MODULOS.md); não foi apenas renomeado o monólito nem concluída a migração integral.
 - Não há nova dependência ou backend; use HTTP(S) com MIME JavaScript para `.mjs` e navegador com ES modules. Não abra o HTML por `file://`.
+
+
+### Sessão e guia ES — 1.8.0 (etapa 3B)
+
+- O guia agora é `modules/fluxo-guiado.mjs`, com inicialização explícita e dependências injetadas. Não depende das variáveis lexicais do núcleo. O arquivo clássico foi removido, não duplicado.
+- `modules/sessao.mjs` cria uma sessão por documento: modo, acesso técnico, destino pendente e trava de envio. Leituras fornecem snapshots imutáveis; escritas passam por ações explícitas. Importar o módulo não cria uma sessão compartilhada.
+- Senha e transições continuam validadas pelo núcleo. A sessão não é um mecanismo de autenticação seguro de servidor, não lê links nem persiste permissões. Rascunhos mantêm seus contratos antigos.
+- Persistência, estado restante do atendimento, mensagens/PDFs e eventos do núcleo ainda não foram migrados. Consulte [arquitetura](docs/ARQUITETURA-MODULOS.md).

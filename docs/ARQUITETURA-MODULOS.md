@@ -1,6 +1,6 @@
-# Módulos ES — F5Tec (etapa 3A, versão 1.7.0)
+# Módulos ES — F5Tec (etapas 3A–3B, versão 1.8.0)
 
-Esta entrega inicia a migração, **não converte todo o monólito**. Estado, persistência, eventos, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
+A migração continua incremental, **não converte todo o monólito**. A sessão efêmera e o guia já são ES; o restante do estado do atendimento, persistência, eventos do núcleo, mensagens completas e PDFs ainda estão no núcleo clássico. Não há framework, bundler, backend ou runtime Node no site publicado.
 
 ## Ordem de carregamento
 
@@ -12,12 +12,14 @@ index.html (ou HTML gerado do laboratório)
  ├─ rascunho-fotos.js [defer]   banco local configurado, sem rede
  └─ app-entry.mjs [module]
      └─ modules/compatibilidade.mjs
+         ├─ sessao.mjs
          ├─ atendimento-dados.mjs
          ├─ fotos-links.mjs
          └─ fotos-upload.mjs → fotos-links.mjs
      → instala ponte de contratos
      → carrega script.js (núcleo clássico compartilhado)
-     → carrega fluxo-guiado.js (apresentação opcional)
+     → import dinâmico de modules/fluxo-guiado.mjs (apresentação opcional)
+       → inicialização com leitura de estado e adaptadores explícitos
 ```
 
 LZString continua local e deferido na inicialização. O núcleo mantém o fluxo assíncrono de restauração e só chama `ready()` após seus checkpoints reais. O guia pode chegar depois da avaliação inicial do núcleo, mas nunca antes das definições e dos eventos síncronos dele.
@@ -31,7 +33,9 @@ A entrada e os imports são resolvidos por `import.meta.url`, no diretório comu
 | `atendimento-dados.mjs` | Triagem, hardware, IDs de fotos e seletores do calendário | Só definições, sem ler DOM/armazenamento |
 | `fotos-links.mjs` | Validar URLs autorizadas e formatar o bloco categorizado de fotos | Funções puras; mantém compatibilidade dos links antigos |
 | `fotos-upload.mjs` | OnlyFiles e alternativas anteriores, multipart, timeouts, retry e erros | Recebe `fetch`, `FormData`, `AbortController` e temporizadores explicitamente; não envia nada ao importar |
-| `compatibilidade.mjs` | Instalar os contratos ES para consumidores clássicos | Um único namespace transitório `window.F5TECModulos`, instalado explicitamente |
+| `sessao.mjs` | Factory da sessão efêmera (modo, acesso, destino pendente e envio) | Nenhum efeito no import; nova instância por instalação da ponte/documento |
+| `fluxo-guiado.mjs` | Apresentação progressiva e navegação entre perguntas | Inicialização explícita com janela/DOM, getter de estado, fotos salvas e validação CPF; sem ler bindings lexicais do núcleo |
+| `compatibilidade.mjs` | Instalar contratos ES e criar sessão para consumidores clássicos | Um único namespace transitório `window.F5TECModulos`, instalado explicitamente |
 | `app-entry.mjs` | Ordenar módulos, núcleo e guia; sinalizar falha | Não lê histórico, não libera acesso, não inicia upload |
 
 As funções globais antigas de links/upload/formatação são pequenas delegações, sem segunda implementação. As dependências de rede/tempo são resolvidas a cada chamada pela ponte: os testes e o código existente podem continuar substituindo os adaptadores da janela.
@@ -55,10 +59,23 @@ Testes de upload usam respostas simuladas: não comprovam disponibilidade/CORS n
 
 ## Continuação da etapa 3 (pendente)
 
-1. Extrair estado de atendimento/sessão com getters/ações explícitas; substituir acesso lexical do guia a `modoAtual`/`enviando` sem alterar validações de domínio.
+1. Continuar extraindo o estado do atendimento. **Concluído em 3B:** sessão efêmera com getters/ações e guia ES sem acesso lexical a `modoAtual`/`enviando`. Financeiro, registros, revisão concorrente e status da OS ainda permanecem no núcleo.
 2. Extrair persistência/histórico/rascunhos com dependências de storage e contratos de concorrência; continuar usando fixtures antigas e testes de conflito entre abas.
 3. Separar mensagens/PDFs e eventos DOM, centralizando seletores por área. Manter resolução das bibliotecas locais e contratos de autenticação/fotos.
 4. Migrar os consumidores para imports diretos e remover as pontes/bindings globais somente quando os testes correspondentes forem adaptados.
 5. Remover o carregamento clássico do núcleo no fim da migração. Não renomear apenas o monólito como `.mjs` nem expor centenas de propriedades globais para aparentar conclusão.
 
 Cada fatia requer changelog, verificação de versão/Node, regressões e CI completo antes do merge. Ao modificar contratos ES, revisar também os sufixos de cache dos imports e da entrada. Para rollback, publicar um commit completo: HTML, entrada, módulos e núcleo precisam ter contratos coerentes.
+
+
+## Contrato da sessão — etapa 3B
+
+`criarSessao()` retorna ações e `obterEstado()`, que entrega um snapshot congelado de quatro campos primitivos. Cada ação troca o snapshot; referências antigas não mudam. Não existe singleton de sessão no módulo: a ponte cria uma instância por documento, evitando compartilhar permissões/travas entre janelas e ambientes.
+
+O núcleo adquire a trava com `iniciarEnvio()` antes de preparar a interface; uma segunda chamada retorna `false`. O `finally` existente libera com `finalizarEnvio()`, inclusive após falhas e o fechamento do alerta. Não há reimplementação do fluxo de mensagens ou de suas regras de domínio no módulo.
+
+A validação SHA da senha e a decisão de aceitar uma transição seguem no núcleo, na mesma ordem. Mudar o modo pelo contrato não concede acesso por si. As ações de sessão são uma fronteira de código, **não uma barreira de segurança contra scripts no mesmo documento**; o site continua estático, sem autenticação de servidor.
+
+O rascunho mantém apenas a chave legada `modoAtual`, como antes. Não serializa a sessão inteira, senha, acesso desbloqueado, destino pendente ou trava; recarregar cria sessão nova bloqueada. O guia recebe apenas o getter e adaptadores de fotos/CPF, não ações da sessão. Seus estados de perguntas permanecem locais à inicialização do guia.
+
+Testes adicionais cobrem snapshots, instâncias isoladas, destino consumido/cancelado, trava, rascunhos sem permissões, guia inicializado com sessão injetada diferente do núcleo e falhas/concorrência de envio nos dois ambientes. Os testes antigos que inspecionavam variáveis lexicais passaram a consultar o contrato real; não foram criados aliases globais para preservar dependências antigas.

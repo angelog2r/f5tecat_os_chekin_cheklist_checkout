@@ -133,7 +133,7 @@ test('distância inválida não libera cobrança parcial e cancelar não exige c
   assert.equal(w.orcamentoProntoParaEnvio(),false);
   doc.getElementById('inputDistancia').value='10';w.atualizarTaxaDeslocamento();assert.equal(w.orcamentoProntoParaEnvio(),true);
   w.confirmarAcao=()=>{throw Error('Não deve pedir confirmação extra')};w.abrirWhatsApp=()=>true;
-  await w.processarOrcamentoCliente();assert.equal(w.eval('modoAtual'),'checkout');assert.equal(w.getHistorico()[0].pagamento.total,70);
+  await w.processarOrcamentoCliente();assert.equal(w.eval('sessao.obterEstado().modoAtual'),'checkout');assert.equal(w.getHistorico()[0].pagamento.total,70);
   assert.equal(w.getHistorico()[0].preOrcamento.registrosOriginais.length,3);
 });
 

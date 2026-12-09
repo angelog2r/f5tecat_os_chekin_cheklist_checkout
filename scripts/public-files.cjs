@@ -2,7 +2,7 @@
 const base = [
   'index.html', 'politica-privacidade.html', 'boot.js', 'boot.css', 'style.css', 'script.js', 'utils.js',
   'app-entry.mjs', 'modules/compatibilidade.mjs', 'modules/atendimento-dados.mjs',
-  'modules/fotos-links.mjs', 'modules/fotos-upload.mjs',
+  'modules/fotos-links.mjs', 'modules/fotos-upload.mjs', 'modules/sessao.mjs', 'modules/fluxo-guiado.mjs',
   'rascunho-fotos.js', 'config.js', 'logo-f5tec.png', 'vendor/jspdf.umd.min.js',
   'vendor/lz-string.min.js', 'vendor/qrcode.min.js',
   'vendor/bootstrap-icons.LICENSE', 'vendor/jspdf.LICENSE', 'vendor/lz-string.LICENSE', 'vendor/qrcodejs.LICENSE'
@@ -10,5 +10,5 @@ const base = [
 
 // A principal usa Dark Tech sem mudar suas chaves de dados; o laboratório
 // /dark-tech/ usa páginas geradas; assets e lógica são compartilhados com a raiz.
-const publicos = [...base, 'dark-tech.css', 'fluxo-guiado.js'];
+const publicos = [...base, 'dark-tech.css'];
 module.exports = [...publicos, 'dark-tech/index.html', 'dark-tech/politica-privacidade.html'];

@@ -1,5 +1,8 @@
 /* Dark Tech: apresentação progressiva. Nunca altera respostas, permissões ou status. */
-(function (root) {
+export function iniciarFluxoGuiado({ root, obterEstado, obterFotoSalva, validarCPF }) {
+  const { document, Node, MutationObserver } = root;
+  const window = root;
+  const queueMicrotask = root.queueMicrotask.bind(root);
   'use strict';
   const form = document.getElementById('formOS');
   if (!form) return;
@@ -8,8 +11,8 @@
   const states = new Map();
   let scheduled = false, lastMode = null, lastUnit = null;
   const $ = id => document.getElementById(id);
-  const mode = () => typeof modoAtual === 'string' ? modoAtual : 'cliente';
-  const isBusy = () => typeof enviando !== 'undefined' && enviando;
+  const mode = () => obterEstado().modoAtual;
+  const isBusy = () => obterEstado().enviando;
 
   // Ocultar uma pergunta pela apresentação NÃO a torna opcional no domínio.
   function visivelNoNegocio(el) {
@@ -263,4 +266,5 @@
   observer.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'inert', 'style', 'required'] });
   root.F5TECFluxo = Object.freeze({ atualizar: render, revelar, visivelNoNegocio });
   render();
-})(window);
+  return root.F5TECFluxo;
+}

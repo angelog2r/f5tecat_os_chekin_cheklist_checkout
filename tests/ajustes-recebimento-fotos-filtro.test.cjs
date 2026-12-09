@@ -17,7 +17,7 @@ test('recebimento fica depois da agenda e antes da bancada; somente agenda não 
   assert.equal(w.statusAtualDaColeta(), 'Agendamento');
   assert.equal(w.isBancadaLiberada(), false);
   assert.equal(doc.getElementById('blocoBancada').inert, true);
-  await w.enviarWhatsApp(); assert.equal(w.eval('modoAtual'), 'tecnico');
+  await w.enviarWhatsApp(); assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'tecnico');
   doc.getElementById('aparelhoRecebido').click();
   assert.equal(w.isBancadaLiberada(), true); assert.equal(doc.getElementById('blocoBancada').inert, false);
   assert.equal(w.eval('statusOSAtual'), 'Recebido na Bancada');

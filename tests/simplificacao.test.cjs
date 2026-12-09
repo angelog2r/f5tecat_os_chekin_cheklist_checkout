@@ -54,7 +54,7 @@ test('aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera c
   assert.match(mensagem, /STATUS DO ATENDIMENTO: Em Manutenção/);
   assert.match(mensagem, /iniciar a manutenção do aparelho na bancada/);
   assert.doesNotMatch(mensagem, /ORÇAMENTO FINAL/);
-  assert.equal(w.eval('modoAtual'), 'checkout');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'checkout');
   assert.equal(w.getHistorico()[0].status, 'Em Manutenção');
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, true);
   assert.equal(doc.getElementById('btnModoCheckout').disabled, false);
@@ -70,7 +70,7 @@ test('aprovação com erro de armazenamento não libera checkout nem inventa suc
   await w.enviarWhatsApp();
   assert.equal(w.eval('financeiroAprovado'), false);
   assert.equal(doc.getElementById('btnModoCheckout').disabled, true);
-  assert.equal(w.eval('enviando'), false);
+  assert.equal(w.eval('sessao.obterEstado().enviando'), false);
 });
 
 test('mesmo botão unifica cancelamento, comprovante e liberação para devolução', async t => {
@@ -82,7 +82,7 @@ test('mesmo botão unifica cancelamento, comprovante e liberação para devoluç
   assert.match(mensagem, /COMPROVANTE DE CANCELAMENTO/);
   assert.equal(w.getHistorico()[0].status, 'Reprovado');
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, true);
-  assert.equal(w.eval('modoAtual'), 'checkout');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'checkout');
   w.carregarOSNoFormulario(w.getHistorico()[0].numero);
   assert.equal(w.eval('financeiroAprovado'), true);
 });
@@ -220,7 +220,7 @@ test('trava única impede cliques concorrentes no envio principal, reenvio e lau
   const primeiro = w.executarEnvioWhatsApp(() => { chamadas++; return new Promise(resolve => { liberar = resolve; }); }, false);
   assert.equal(await w.executarEnvioWhatsApp(async () => { chamadas++; }, false), false);
   liberar(true); await primeiro;
-  assert.equal(chamadas, 1); assert.equal(w.eval('enviando'), false);
+  assert.equal(chamadas, 1); assert.equal(w.eval('sessao.obterEstado().enviando'), false);
 });
 
 test('código não mantém rotinas redundantes de aprovação, comprovante, compressor ou download manual', () => {
@@ -248,7 +248,7 @@ test('ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstic
   for (const id of ['fotoEntrada1', 'fotoEntrada2']) Object.defineProperty(doc.getElementById(id), 'files', { configurable: true, value: [new w.File(['foto'], id + '.jpg')] });
   w.converterFotoBase64 = async id => ['fotoEntrada1', 'fotoEntrada2'].includes(id) ? b64(id) : null;
   w.enviarMensagemComFotos = async (numero, texto, arquivos) => { envios++; assert.equal(arquivos.length, 2); assert.match(texto, /Laudo Técnico de Diagnóstico/); return true; };
-  await w.enviarWhatsApp(); assert.equal(w.eval('modoAtual'), 'os'); assert.equal(envios, 0);
+  await w.enviarWhatsApp(); assert.equal(w.eval('sessao.obterEstado().modoAtual'), 'os'); assert.equal(envios, 0);
   await w.reenviarPreOrcamento(); assert.equal(envios, 1);
   await w.reenviarPreOrcamento(); assert.equal(envios, 2);
   assert.equal(w.getHistorico()[0].preOrcamento.enviado, true);
@@ -262,14 +262,14 @@ test('pré-orçamento recusado retorna à edição sem exigir pagamento nem envi
   doc.getElementById('statusReparo').value='Reprovado';
   doc.getElementById('statusReparo').dispatchEvent(new w.Event('change',{bubbles:true}));
   await Promise.resolve();
-  assert.equal(w.eval('modoAtual'),'os'); assert.equal(w.eval('financeiroAprovado'),false);
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'),'os'); assert.equal(w.eval('financeiroAprovado'),false);
   assert.equal(doc.getElementById('btnModoCheckout').disabled,true);
   assert.ok(doc.activeElement.matches('#descricaoRegistro, .registro-valor-input'));
   assert.equal(w.atualizarEstadoEnvio(),true);
   assert.match(doc.getElementById('textoBotaoEnvio').textContent,/Voltar para editar/);
   await w.enviarWhatsApp();
   assert.equal(envios,0); assert.equal(w.eval('JSON.stringify(registrosOS)'),antes);
-  assert.equal(w.eval('modoAtual'),'os');
+  assert.equal(w.eval('sessao.obterEstado().modoAtual'),'os');
   doc.getElementById('statusReparo').value='Pendente';
   doc.getElementById('formaPagamento').value='PIX';
   assert.equal(w.atualizarEstadoEnvio(),true);
