@@ -2,6 +2,24 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.6.0]
+
+### Manutenção — etapa 2
+- Laboratório gerado a partir do HTML e da política principais; removidas as cópias de scripts, estilos, logo, bibliotecas e configuração.
+- Um único conjunto de assets compartilhados por caminhos relativos compatíveis com GitHub Pages; bibliotecas de PDF resolvidas pela localização do script.
+- Histórico, rascunhos, contadores e bancos IndexedDB legados permanecem separados por ambiente. Falta de configuração de fotos impede abrir qualquer banco, em vez de assumir produção.
+- Build e servidor usam o mesmo renderizador; testes cobrem geração, integridade dos assets, dados antigos e isolamento. Nenhum backend ou runtime Node necessário no site publicado.
+- Mantido o pipeline OnlyFiles restaurado no commit anterior. Módulos ES e ferramentas de estilo/lint continuam para etapas futuras.
+
+## [1.5.1]
+
+Commit de restauração, incluído na publicação 1.6.0; não houve deploy separado desta versão.
+
+### Alterado
+- Por solicitação do responsável, restaurado o pipeline anterior: OnlyFiles primeiro (`expire=0`, retenção sem expiração solicitada, best-effort), seguido de Tmpfiles, Litterbox (72h solicitadas) e Catbox.
+- CSP, política e testes restaurados para refletir os provedores reais. Não há garantia de permanência, privacidade dos links nem exclusão automática.
+- Mantidos Node fixado, versionamento e verificações da etapa 1.
+
 ## [1.5.0]
 
 ### Segurança e privacidade

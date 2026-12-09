@@ -2,8 +2,10 @@
 (function (root) {
   "use strict";
 
+  // Ambiente é uma escolha do HTML gerado, nunca concede acesso técnico.
+  const laboratorio = root.document?.currentScript?.dataset?.ambiente === "laboratorio";
   const CONFIG = Object.freeze({
-    versao: "1.5.0",
+    versao: "1.6.0" + (laboratorio ? " · Dark Tech" : ""),
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",
@@ -18,11 +20,12 @@
     senhaAbasHash: "07334386287751ba02a4588c1a0875dbd074a61bd9e6ab7c48d244eacd0c99e0",
 
     // ================= ARMAZENAMENTO LOCAL (LGPD) =================
-    storageKey: "f5tec_os_history_v1",
-    rascunhoKey: "f5tec_os_rascunho_v1",
+    storageKey: laboratorio ? "f5tec_darktech_os_history_v1" : "f5tec_os_history_v1",
+    rascunhoKey: laboratorio ? "f5tec_darktech_os_rascunho_v1" : "f5tec_os_rascunho_v1",
+    fotosRascunhoDB: laboratorio ? "f5tec_darktech_fotos_rascunho_v1" : "f5tec_fotos_rascunho_v1",
 
     // ================= URLS E REDES SOCIAIS =================
-    urlBaseOficial: "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
+    urlBaseOficial: laboratorio ? new URL("./dark-tech/", root.document.currentScript.src).href : "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
     linkAvaliacaoGoogle: "https://g.page/r/CSPCqTNIEUqoEAE/review",
     politicaPrivacidade: "./politica-privacidade.html",
     redesSociais: Object.freeze({

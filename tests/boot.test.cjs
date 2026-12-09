@@ -159,7 +159,7 @@ test('logo existe apenas na apresentação; demais páginas ficam sem a imagem',
   assert.match(doc.getElementById('presentationTitle').textContent,/Sobre a F5Tec/);
   assert.equal(doc.querySelector('.tech-header .header-logo'),null);
   assert.equal(doc.getElementById('bootProgress').max,4);
-  const fs=require('node:fs');
+  const fs=require('./helpers/public.cjs');
   for(const path of ['politica-privacidade.html','dark-tech/politica-privacidade.html'])assert.doesNotMatch(fs.readFileSync(path,'utf8'),/<img[^>]+logo-f5tec/);
 });
 
@@ -174,7 +174,7 @@ test('diálogo de acesso também tem prioridade durante a apresentação',async 
 
 
 test('Sobre preserva o texto completo solicitado na produção e no laboratório', () => {
- const fs=require('node:fs');
+ const fs=require('./helpers/public.cjs');
  const {JSDOM}=require('jsdom');
  const expected='Somos a F5Tec, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5Tec: conforto, agilidade e tecnologia ao seu alcance!';
  for(const path of ['index.html','dark-tech/index.html']){

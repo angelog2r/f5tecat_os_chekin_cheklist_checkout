@@ -7,6 +7,6 @@ const base = [
 ];
 
 // A principal usa Dark Tech sem mudar suas chaves de dados; o laboratório
-// /dark-tech/ continua separado e nunca substitui arquivos da raiz no build.
+// /dark-tech/ usa páginas geradas; assets e lógica são compartilhados com a raiz.
 const publicos = [...base, 'dark-tech.css', 'fluxo-guiado.js'];
-module.exports = [...publicos, ...publicos.map(file => `dark-tech/${file}`)];
+module.exports = [...publicos, 'dark-tech/index.html', 'dark-tech/politica-privacidade.html'];

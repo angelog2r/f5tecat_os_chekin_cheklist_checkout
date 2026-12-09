@@ -28,16 +28,18 @@ test('Novo Atendimento preserva confirmação de reset e não pode ser acionado 
   assert.equal(perguntas, 1); assert.equal(doc.getElementById('cliente').value, '');
 });
 
-test('Tmpfiles é a única alternativa; não há requisição ao OnlyFiles, Catbox ou 0x0.st', async t => {
-  const {w}=abrir(t);const chamadas=[];
-  w.fetch=async(url,options)=>{
-    chamadas.push(url);assert.equal(options.credentials,'omit');
-    if(url.includes('litterbox'))throw Error('CORS');
-    assert.equal(url,'https://tmpfiles.org/api/v1/upload');
-    return {ok:true,url,json:async()=>({data:{url:'https://tmpfiles.org/123/foto.jpg'}})};
+test('Catbox permanece como alternativa; não há requisição ao 0x0.st que desativou uploads', async t => {
+  const { w } = abrir(t); const chamadas = [];
+  w.fetch = async (url, options) => {
+    chamadas.push(url); assert.equal(options.credentials, 'omit');
+    if (url.includes('onlyfiles')) return { ok: false, status: 503 };
+    if (url.includes('tmpfiles')) return { ok: false, status: 503 };
+    if (url.includes('litterbox')) throw Error('CORS');
+    assert.equal(url, 'https://catbox.moe/user/api.php');
+    return { ok: true, url, text: async () => 'https://files.catbox.moe/Ab_12.jpg\n' };
   };
-  assert.equal(await w.uploadFotoPublica(new w.File(['foto'],'nome-original.jpg')),'https://tmpfiles.org/dl/123/foto.jpg');
-  assert.deepEqual(chamadas,['https://litterbox.catbox.moe/resources/internals/api.php','https://tmpfiles.org/api/v1/upload']);
+  assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'nome-original.jpg')), 'https://files.catbox.moe/Ab_12.jpg');
+  assert.deepEqual(chamadas, ['https://api.onlyfiles.com/v1/upload','https://tmpfiles.org/api/v1/upload','https://litterbox.catbox.moe/resources/internals/api.php','https://catbox.moe/user/api.php']);
 });
 
 test('Tmpfiles normaliza http e rota de visualização para link direto HTTPS, sem liberar outros hosts', t => {
@@ -50,11 +52,15 @@ test('Tmpfiles normaliza http e rota de visualização para link direto HTTPS, s
   assert.equal(w.validarLinkFotoPublica('https://0x0.st/teste.jpg', '0x0'), 'https://0x0.st/teste.jpg');
 });
 
-test('retorno de redirecionamento de outro provedor é rejeitado sem fallback permanente', async t => {
-  const {w}=abrir(t);let n=0;
-  w.fetch=async()=>{n++;return {ok:true,url:'https://evil.test/',text:async()=> 'https://files.catbox.moe/teste.jpg'};};
-  await assert.rejects(w.uploadFotoPublica(new w.File(['foto'],'foto.jpg')),/redirecionamento inesperado/);
-  assert.equal(n,2);
+test('retorno de redirecionamento de outro provedor é rejeitado antes de usar o link', async t => {
+  const { w } = abrir(t); let n = 0;
+  w.fetch = async () => {
+    n++;
+    if (n <= 3) return { ok: true, url: 'https://evil.test/', text: async () => 'https://files.catbox.moe/teste.jpg' };
+    return { ok: true, url: 'https://catbox.moe/user/api.php', text: async () => 'https://files.catbox.moe/foto.jpg' };
+  };
+  assert.equal(await w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), 'https://files.catbox.moe/foto.jpg');
+  assert.equal(n, 4);
 });
 
 test('erro de upload identifica falha de cada serviço, sem alegar entrega ou esconder uploads parciais', async t => {
@@ -66,7 +72,8 @@ test('erro de upload identifica falha de cada serviço, sem alegar entrega ou es
     return { ok: true, text: async () => '<html>Não é um link</html>' };
   };
   await assert.rejects(w.uploadFotoPublica(new w.File(['foto'], 'foto.jpg')), erro => {
-    assert.doesNotMatch(erro.message, /Catbox:|OnlyFiles:/);
+    assert.match(erro.message, /Catbox: rede\/CORS/);
+    assert.match(erro.message, /OnlyFiles: HTTP 503/);
     assert.match(erro.message, /Tmpfiles: HTTP 429/);
     assert.match(erro.message, /Litterbox: rede\/CORS/);
     assert.match(erro.message, /Alguns arquivos podem já ter sido hospedados/);

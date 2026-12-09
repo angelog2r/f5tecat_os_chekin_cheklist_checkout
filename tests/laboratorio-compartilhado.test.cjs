@@ -1,0 +1,40 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {JSDOM}=require('jsdom');
+const {execFileSync}=require('node:child_process');
+const {readPublicFile,generated}=require('../scripts/public-content.cjs');
+const {renderLaboratorio}=require('../scripts/laboratorio.cjs');
+const files=require('../scripts/public-files.cjs');
+
+test('laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibliotecas',()=>{
+ assert.deepEqual(fs.readdirSync('dark-tech'),['README.md']);
+ assert.deepEqual(files.filter(file=>file.startsWith('dark-tech/')),[...generated]);
+ for(const file of generated)assert.equal(fs.existsSync(file),false);
+ const lab=new JSDOM(readPublicFile('dark-tech/index.html'));
+ try{
+  const config=lab.window.document.querySelector('script[data-ambiente="laboratorio"]');
+  assert.match(config.src,/\.\.\/config\.js\?/);
+  assert.equal(lab.window.document.querySelector('base'),null);
+  for(const el of lab.window.document.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')){
+   const url=el.getAttribute('src')||el.getAttribute('href');
+   const asset=path.posix.normalize('dark-tech/'+url.split('?')[0]);
+   assert.ok(files.includes(asset),asset);assert.ok(!asset.startsWith('dark-tech/'),asset);
+   assert.ok(readPublicFile(asset).length>0,asset);
+  }
+ }finally{lab.window.close();}
+ assert.throws(()=>readPublicFile('../config.js'),/fora da lista/);
+});
+
+test('mudança incompatível nos marcadores da fonte falha explicitamente na geração',()=>{
+ assert.throws(()=>renderLaboratorio('dark-tech/index.html','<html></html>'),/ausente ou duplicado/);
+ assert.throws(()=>renderLaboratorio('outro.html',''),/desconhecida/);
+});
+
+test('build publica as mesmas páginas geradas do servidor, sem cópias de assets ou ferramentas',()=>{
+ execFileSync(process.execPath,['scripts/build.cjs']);
+ for(const file of files)assert.ok(fs.readFileSync('dist/'+file).equals(readPublicFile(file)),file);
+ assert.deepEqual(fs.readdirSync('dist/dark-tech').sort(),['index.html','politica-privacidade.html']);
+ for(const file of ['scripts/laboratorio.cjs','tests/helpers/public.cjs','.nvmrc','package.json'])assert.equal(fs.existsSync('dist/'+file),false);
+});
