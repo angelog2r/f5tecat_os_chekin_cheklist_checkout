@@ -3,13 +3,17 @@ import {
   LIMITE_FOTO_PIXELS,
   validarCabecalhoFoto,
   validarTamanhoFoto,
-} from "./contexto.mjs?v=2";
+} from "./contexto.mjs?v=3";
+
+import { obterFotoReutilizadaComodato } from "./comodato.mjs?v=3";
 
 export const cacheFotosProcessadas = new WeakMap();
 
 export const cacheFotosBase64 = new WeakMap();
 
 export async function converterFotoBase64(inputId) {
+  const reutilizada = obterFotoReutilizadaComodato(inputId);
+  if (reutilizada) return reutilizada;
   const input = document.getElementById(inputId);
   if (!input || !input.files || !input.files[0]) return null;
   return processarFotoArquivo(

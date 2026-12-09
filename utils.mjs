@@ -648,7 +648,19 @@ function validarHistorico(valor) {
     if (os.comodato.devolucao)
       campos(
         os.comodato.devolucao,
-        textos("estado observacao"),
+        {
+          ...textos("estado observacao"),
+          fotosReutilizadas: (v) =>
+            Array.isArray(v) &&
+            v.length <= 3 &&
+            v.every((id) =>
+              [
+                "comodatoDevFrente",
+                "comodatoDevVerso",
+                "comodatoDevIMEI",
+              ].includes(id),
+            ),
+        },
         "comodato.devolucao",
       );
     if (os.registros == null) os.registros = [];

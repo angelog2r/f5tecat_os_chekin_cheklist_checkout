@@ -42,14 +42,14 @@ const fs = require("node:fs");
             document.querySelector('script[type="module"]').src,
           );
           const { CFG } = await import(
-            new URL("modules/aplicacao/contexto.mjs?v=2", base).href
+            new URL("modules/aplicacao/contexto.mjs?v=3", base).href
           );
           const { getHistorico } = await import(
-            new URL("modules/aplicacao/historico-repositorio.mjs?v=2", base)
+            new URL("modules/aplicacao/historico-repositorio.mjs?v=3", base)
               .href
           );
           const { renderizarHistorico } = await import(
-            new URL("modules/aplicacao/historico-interface.mjs?v=2", base).href
+            new URL("modules/aplicacao/historico-interface.mjs?v=3", base).href
           );
           const dataset = Array.from({ length: n }, (_, i) => ({
             numero: `2026-${String(i + 1).padStart(4, "0")}`,

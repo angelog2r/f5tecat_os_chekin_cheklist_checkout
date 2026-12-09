@@ -1,10 +1,10 @@
 // agendamento-entrega: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   modeloAparelho,
   primeiroNomeCliente,
   sessao,
-} from "./contexto.mjs?v=2";
+} from "./contexto.mjs?v=3";
 import {
   formatarDataHoraLocal,
   formatarMensagemWhatsApp,
@@ -12,29 +12,29 @@ import {
   mostrarAlerta,
   radioValor,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=2";
+} from "./dialogos.mjs?v=3";
 import {
   atualizarVisibilidadeAgendamentoColeta,
   pendenciasComodatoTecnico,
-} from "./comodato.mjs?v=2";
-import { atualizarDiaSemanaAgendamento } from "./calendario.mjs?v=2";
-import { atualizarVisibilidadeChecklistFinalizacao } from "./diagnostico.mjs?v=2";
+} from "./comodato.mjs?v=3";
+import { atualizarDiaSemanaAgendamento } from "./calendario.mjs?v=3";
+import { atualizarVisibilidadeChecklistFinalizacao } from "./diagnostico.mjs?v=3";
 import {
   atualizarEstadoEnvio,
   mostrarPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=2";
+} from "./envio-estado.mjs?v=3";
 import {
   abrirWhatsApp,
   obterFotosComodatoEntrada,
-} from "./acesso-navegacao.mjs?v=2";
-import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=2";
-import { salvarOS } from "./historico-atendimento.mjs?v=2";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=2";
-import { secaoStatusAtendimento } from "./mensagens.mjs?v=2";
+} from "./acesso-navegacao.mjs?v=3";
+import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=3";
+import { salvarOS } from "./historico-atendimento.mjs?v=3";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
+import { secaoStatusAtendimento } from "./mensagens.mjs?v=3";
 
-import { notificarCheckout } from "./envio-mensagens.mjs?v=2";
-import { executarEnvioWhatsApp } from "./envio-formulario.mjs?v=2";
-import { salvarRascunho } from "./rascunho.mjs?v=2";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=3";
+import { executarEnvioWhatsApp } from "./envio-formulario.mjs?v=3";
+import { salvarRascunho } from "./rascunho.mjs?v=3";
 
 export function atualizarCamposEntregaFinal() {
   const tipo = document.getElementById("tipoEntregaFinal").value;

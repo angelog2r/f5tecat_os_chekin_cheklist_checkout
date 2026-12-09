@@ -45,7 +45,7 @@ function historico(w) {
 test("resposta do cliente fica na aba 3 com seletor e apenas uma ação principal", (t) => {
   const { doc } = abrir(t);
   const field = doc.getElementById("statusReparoField");
-  assert.equal(field.closest("section").id, "blocoOS");
+  assert.equal(field.closest("form").id, "formOS");
   assert.equal(
     doc.querySelectorAll("#blocoTecnico [name=statusReparo]").length,
     0,
@@ -56,7 +56,7 @@ test("resposta do cliente fica na aba 3 com seletor e apenas uma ação principa
       .compareDocumentPosition(field) & 4,
   );
   assert.ok(
-    field.compareDocumentPosition(doc.querySelector(".btn-submit")) & 4,
+    doc.querySelector(".btn-submit").compareDocumentPosition(field) & 4,
   );
   assert.deepEqual(
     [...field.querySelectorAll("option")].map((el) => el.value).sort(),

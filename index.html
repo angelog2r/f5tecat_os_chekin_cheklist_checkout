@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=1">
+  <link rel="stylesheet" href="./componentes.css?v=2">
 </head>
 <body>
 
@@ -620,20 +620,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <small class="field-note">Este envio não aprova valores nem libera o checkout.</small>
       </section>
 
-      <div class="field atendimento-section" id="statusReparoField">
-        <label for="statusReparo">Resposta do cliente ao orçamento *</label>
-        <input type="hidden" id="decisaoTaxaDiagnostico" value="">
-        <input type="hidden" id="referenciaAceite" value="">
-        <input type="hidden" id="recebimentosJSON" value="[]">
-        <select id="statusReparo" name="statusReparo" required>
-          <option value="" selected disabled>Selecione a situação antes de enviar o orçamento final</option>
-          <option value="Pendente">Pendente — enviar orçamento para análise</option>
-          <option value="Aprovado">Aprovado — cliente confirmou os valores finais</option>
-          <option value="Reprovado">Reprovado — ajustar os itens e reenviar</option>
-          <option value="Cancelamento">Cancelado — devolver sem reparo</option>
-        </select>
-        <small class="field-note">Envie o orçamento no botão abaixo. Quando o cliente concordar, selecione Aprovado e confirme no mesmo botão para liberar a execução.</small>
-      </div>
+
     </section>
 <!-- #endregion [BLOCO 04: ABA 3 - ORÇAMENTO E FINANCEIRO] - FIM -->
 
@@ -745,7 +732,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <div class="radio-group">
             <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="Liga"> Liga</label>
             <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Não Liga"> Não Liga</label>
-            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="OK"> OK</label>
+            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="OK"> OK — sem novas avarias</label>
             <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Defeito"> Defeito</label>
             <label class="radio-pill option-indecisive"><input type="radio" name="comodatoEstadoDevolucao" value="Não Testado"> Não Testado</label>
           </div>
@@ -767,10 +754,11 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
         <fieldset class="field">
           <legend>Fotos do comodato devolvido * (Frente, Verso e IMEI obrigatórias)</legend>
+          <p class="field-note">Sem novas avarias (OK), você pode selecionar as fotos registradas na entrega. Com defeito, avarias ou estado não confirmado, registre fotos novas.</p>
           <div class="grid-2">
-            <div><label for="comodatoDevFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoDevFrente" accept="image/*" capture="environment" required></div>
-            <div><label for="comodatoDevVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoDevVerso" accept="image/*" capture="environment" required></div>
-            <div><label for="comodatoDevIMEI" class="field-sub-label">IMEI *</label><input type="file" id="comodatoDevIMEI" accept="image/*" capture="environment" required></div>
+            <div><label for="comodatoDevFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoDevFrente" accept="image/*" capture="environment" required><label class="checkbox-row hidden" id="opcaoReutilizar_comodatoDevFrente"><input type="checkbox" id="reutilizar_comodatoDevFrente" data-reutilizar-comodato="comodatoDevFrente"><span>Usar foto de frente registrada na entrega</span></label><div class="comodato-reutilizacao-preview hidden" id="previaReutilizar_comodatoDevFrente"></div></div>
+            <div><label for="comodatoDevVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoDevVerso" accept="image/*" capture="environment" required><label class="checkbox-row hidden" id="opcaoReutilizar_comodatoDevVerso"><input type="checkbox" id="reutilizar_comodatoDevVerso" data-reutilizar-comodato="comodatoDevVerso"><span>Usar foto de verso registrada na entrega</span></label><div class="comodato-reutilizacao-preview hidden" id="previaReutilizar_comodatoDevVerso"></div></div>
+            <div><label for="comodatoDevIMEI" class="field-sub-label">IMEI *</label><input type="file" id="comodatoDevIMEI" accept="image/*" capture="environment" required><label class="checkbox-row hidden" id="opcaoReutilizar_comodatoDevIMEI"><input type="checkbox" id="reutilizar_comodatoDevIMEI" data-reutilizar-comodato="comodatoDevIMEI"><span>Usar foto de IMEI registrada na entrega</span></label><div class="comodato-reutilizacao-preview hidden" id="previaReutilizar_comodatoDevIMEI"></div></div>
           </div>
         </fieldset>
         </div>
@@ -842,6 +830,20 @@ Termos completos: *Lidos e aceitos digitalmente*
       <p id="destinatarioTermosCompletos" class="field-note"></p>
       <p id="retornoEnvioTermos" class="field-note hidden" role="status" aria-live="polite"></p>
     </div>
+      <div class="card field atendimento-section hidden" id="statusReparoField">
+        <label for="statusReparo">Resposta do cliente ao orçamento *</label>
+        <input type="hidden" id="decisaoTaxaDiagnostico" value="">
+        <input type="hidden" id="referenciaAceite" value="">
+        <input type="hidden" id="recebimentosJSON" value="[]">
+        <select id="statusReparo" name="statusReparo" required>
+          <option value="" selected disabled>Selecione a situação antes de enviar o orçamento final</option>
+          <option value="Pendente">Pendente — enviar orçamento para análise</option>
+          <option value="Aprovado">Aprovado — cliente confirmou os valores finais</option>
+          <option value="Reprovado">Reprovado — ajustar os itens e reenviar</option>
+          <option value="Cancelamento">Cancelado — devolver sem reparo</option>
+        </select>
+        <small class="field-note">Envie o orçamento no botão acima. Quando o cliente concordar, selecione Aprovado e confirme no mesmo botão para liberar a execução.</small>
+      </div>
   </form>
 
   <section class="draft-status" aria-label="Salvamento neste navegador">
@@ -889,7 +891,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=9"></script>
+<script type="module" src="./app-entry.mjs?v=10"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

@@ -1,14 +1,14 @@
 // pdf-editor: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
-import { mostrarAlerta } from "./dialogos.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
+import { mostrarAlerta } from "./dialogos.mjs?v=3";
 import {
   assinaturaRevisaoOS,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=2";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=2";
-import { renderizarHistorico } from "./historico-interface.mjs?v=2";
-import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=2";
+} from "./historico-repositorio.mjs?v=3";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=3";
+import { renderizarHistorico } from "./historico-interface.mjs?v=3";
+import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=3";
 
 export function abrirMenuPDF(numero) {
   const os = getHistorico().find((o) => o.numero === numero);

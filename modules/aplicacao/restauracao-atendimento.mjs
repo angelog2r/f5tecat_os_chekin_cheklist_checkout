@@ -1,52 +1,52 @@
 // restauracao-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   CFG,
   fotosEntradaIds,
   itensTriagem,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=2";
-import { mostrarAlerta } from "./dialogos.mjs?v=2";
+} from "./contexto.mjs?v=3";
+import { mostrarAlerta } from "./dialogos.mjs?v=3";
 import {
   atualizarAreaComodatoDevolucao,
   atualizarCamposComodato,
-} from "./comodato.mjs?v=2";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=2";
+} from "./comodato.mjs?v=3";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=3";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=2";
-import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=2";
+} from "./agendamento-entrega.mjs?v=3";
+import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=3";
 import {
   reconstruirAjustesChecklist,
   renderizarRegistrosOS,
-} from "./registros.mjs?v=2";
+} from "./registros.mjs?v=3";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=2";
+} from "./checklists.mjs?v=3";
 import {
   atualizarDiaSemanaAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=2";
+} from "./calendario.mjs?v=3";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   restaurarSaidaPorEscolha,
-} from "./diagnostico.mjs?v=2";
-import { campoWorkflow, fotoDaOS, restaurarWorkflow } from "./workflow.mjs?v=2";
-import { alternarModo } from "./acesso-navegacao.mjs?v=2";
-import { descartarFotosRascunho } from "./fotos-interface.mjs?v=2";
+} from "./diagnostico.mjs?v=3";
+import { campoWorkflow, fotoDaOS, restaurarWorkflow } from "./workflow.mjs?v=3";
+import { alternarModo } from "./acesso-navegacao.mjs?v=3";
+import { descartarFotosRascunho } from "./fotos-interface.mjs?v=3";
 import {
   assinaturaRevisaoOS,
   atualizarVisibilidadeReenvioPreOrcamento,
   getHistorico,
-} from "./historico-repositorio.mjs?v=2";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=2";
-import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=2";
-import { salvarRascunho } from "./rascunho.mjs?v=2";
+} from "./historico-repositorio.mjs?v=3";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=3";
+import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=3";
+import { salvarRascunho } from "./rascunho.mjs?v=3";
 
 export function carregarOSNoFormulario(numero) {
   document.getElementById("retornoEnvioTermos").classList.add("hidden");
@@ -158,6 +158,14 @@ export function carregarOSNoFormulario(numero) {
   document.getElementById("chkComodatoRecolhido").checked = Boolean(
     os.comodato?.recolhido,
   );
+  for (const id of [
+    "comodatoDevFrente",
+    "comodatoDevVerso",
+    "comodatoDevIMEI",
+  ]) {
+    document.getElementById(`reutilizar_${id}`).checked =
+      os.comodato?.devolucao?.fotosReutilizadas?.includes(id) || false;
+  }
   const estadoComodato = os.comodato?.devolucao?.estado || "";
   const estadoComodatoNormalizado =
     estadoComodato === "Não Teste" ? "Não Testado" : estadoComodato;

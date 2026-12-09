@@ -1,11 +1,12 @@
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=3";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=2";
+} from "./escolhas-servicos.mjs?v=3";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   CFG,
   STATUS_OS,
@@ -14,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=2";
+} from "./contexto.mjs?v=3";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -22,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=2";
+} from "./dialogos.mjs?v=3";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=2";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=2";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=2";
+} from "./agendamento-entrega.mjs?v=3";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=3";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=3";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=2";
+} from "./diagnostico.mjs?v=3";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=2";
-import { getHistorico } from "./historico-repositorio.mjs?v=2";
+} from "./workflow.mjs?v=3";
+import { getHistorico } from "./historico-repositorio.mjs?v=3";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -238,6 +239,9 @@ export function secaoComodatoDevolucao() {
   if (campoWorkflow("resolucaoAvaria").value)
     r += `\n- Ocorrência: ${respostaEmNegritoWhatsApp(`${campoWorkflow("resolucaoAvaria").value} — ${campoWorkflow("motivoResolucaoAvaria").value.trim()}`)}`;
   r += `\n- Recolhido pela assistência: *${document.getElementById("chkComodatoRecolhido").checked ? "Sim" : "Não"}*`;
+  if (fotosReutilizadasComodato().length)
+    r +=
+      "\n- Fotos selecionadas da entrega, reutilizadas no recolhimento sem novas avarias.";
   r += "\n- Fotos do aparelho devolvido nos links ao final.";
   return r;
 }

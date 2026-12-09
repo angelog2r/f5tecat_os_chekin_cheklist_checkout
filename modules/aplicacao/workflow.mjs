@@ -1,5 +1,5 @@
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -10,24 +10,24 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=2";
+} from "./contexto.mjs?v=3";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=2";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=2";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=2";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=2";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=2";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=2";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=2";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=2";
+} from "./dialogos.mjs?v=3";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=3";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=3";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=3";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=3";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=3";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=3";
 
-import { salvarRascunho } from "./rascunho.mjs?v=2";
-import { executarAcao } from "./historico-acoes.mjs?v=2";
-import * as utilitarios from "../../utils.mjs?v=2";
+import { salvarRascunho } from "./rascunho.mjs?v=3";
+import { executarAcao } from "./historico-acoes.mjs?v=3";
+import * as utilitarios from "../../utils.mjs?v=3";
 
 export function campoWorkflow(id) {
   return document.getElementById(id);
@@ -290,6 +290,13 @@ export function pendenciasEncerramento(os) {
   )
     p.push("Anexe frente, verso e IMEI de saída.");
   if (os.comodato?.disponivel || os.comodato?.disponibilidade === "Sim") {
+    if (
+      os.comodato.devolucao?.fotosReutilizadas?.length &&
+      (os.comodato.devolucao.estado !== "OK" || wf.resolucaoAvaria)
+    )
+      p.push(
+        "Registre fotos novas do comodato com avarias ou estado não confirmado.",
+      );
     if (
       !os.comodato.recolhido ||
       !["comodatoDevFrente", "comodatoDevVerso", "comodatoDevIMEI"].every(

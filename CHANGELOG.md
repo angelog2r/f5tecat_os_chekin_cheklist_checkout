@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.16.0]
+
+- Seleção da resposta do cliente movida para o fim da aba 3, depois do botão principal, com validação e revogação da aprovação preservadas.
+- No recolhimento do comodato em estado OK (sem novas avarias), cada foto registrada na entrega pode ser selecionada explicitamente para reutilização, com prévia e referência persistida por posição.
+- Defeito, Não Liga, Não Testado, estado apenas Liga ou ocorrência registrada não autorizam reutilização: seleção revogada e fotos novas exigidas. Foto de entrega ausente, inclusive IMEI opcional antigo, continua exigindo novo registro.
+- Rascunho/histórico/restauração, captura por etapa, categorias de envio e guarda de encerramento preservam a origem das fotos; mensagem identifica reutilização sem afirmar captura nova. Nenhum upload ao selecionar; pipeline real só no envio.
+- Testes Node/Chromium acrescentados nos dois ambientes; sem duplicação do laboratório, estilos inline ou alteração dos IDs/chaves existentes.
+
 ## Manutenção de infraestrutura após 1.15.0
 
 - Actions de checkout/setup-node e upload/deploy Pages atualizadas para versões com runtime interno Node 24, fixadas por SHA oficial revisado; Node do projeto permanece 22.22.3 e app permanece 1.15.0.

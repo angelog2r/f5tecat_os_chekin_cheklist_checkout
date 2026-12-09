@@ -1,8 +1,9 @@
 // comodato: contratos ES explícitos, sem efeitos na importação.
-import { esc, sessao } from "./contexto.mjs?v=2";
-import { radioValor } from "./dialogos.mjs?v=2";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=2";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=2";
+import { esc, sessao } from "./contexto.mjs?v=3";
+import { radioValor } from "./dialogos.mjs?v=3";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=3";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=3";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
 
 export function atualizarCamposComodato() {
   const simCliente = radioValor("comodato").startsWith("Sim");
@@ -161,6 +162,7 @@ export function atualizarAreaComodatoDevolucao() {
     const el = document.getElementById(id);
     if (el) el.required = mostrar;
   });
+  atualizarFotosReutilizadasComodato(mostrar);
   if (!mostrar) return;
   const info = document.getElementById("infoComodatoDevolucao");
   const marca = document.getElementById("comodatoMarca").value.trim() || "—";
@@ -168,4 +170,66 @@ export function atualizarAreaComodatoDevolucao() {
   const cor = document.getElementById("comodatoCor").value.trim();
   const obs = document.getElementById("comodatoObservacao").value.trim();
   info.innerHTML = `<div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div><div><strong>Estado na entrega do comodato:</strong> ${esc(obs || "—")}</div>`;
+}
+
+// Referências explícitas por posição: nunca confundir fotos do cliente e reserva.
+export const fotosEntregaPorDevolucao = Object.freeze({
+  comodatoDevFrente: "comodatoFotoFrente",
+  comodatoDevVerso: "comodatoFotoVerso",
+  comodatoDevIMEI: "comodatoFotoIMEI",
+});
+export function podeReutilizarFotosComodato() {
+  return (
+    temComodatoDisponibilizado() &&
+    radioValor("comodatoEstadoDevolucao") === "OK" &&
+    !document.getElementById("resolucaoAvaria").value
+  );
+}
+export function fotoEntregaComodato(id) {
+  const origem = fotosEntregaPorDevolucao[id];
+  if (!origem) return null;
+  const arquivo = document.getElementById(origem)?.files?.[0];
+  return arquivo
+    ? cacheFotosBase64.get(arquivo) || null
+    : obterFotoSalva("checkin", origem);
+}
+export function obterFotoReutilizadaComodato(id) {
+  return podeReutilizarFotosComodato() &&
+    document.getElementById(`reutilizar_${id}`)?.checked
+    ? fotoEntregaComodato(id)
+    : null;
+}
+export function fotosReutilizadasComodato() {
+  return Object.keys(fotosEntregaPorDevolucao).filter((id) =>
+    Boolean(obterFotoReutilizadaComodato(id)),
+  );
+}
+export function atualizarFotosReutilizadasComodato(mostrar) {
+  const permitido = podeReutilizarFotosComodato();
+  for (const id of Object.keys(fotosEntregaPorDevolucao)) {
+    const checkbox = document.getElementById(`reutilizar_${id}`);
+    const foto = fotoEntregaComodato(id);
+    if (!permitido) checkbox.checked = false;
+    checkbox.disabled = !permitido || !foto;
+    document
+      .getElementById(`opcaoReutilizar_${id}`)
+      .classList.toggle("hidden", !mostrar || !permitido || !foto);
+    const previa = document.getElementById(`previaReutilizar_${id}`);
+    const selecionada = obterFotoReutilizadaComodato(id) || "";
+    previa.classList.toggle("hidden", !selecionada);
+    if (
+      (previa.querySelector("img")?.getAttribute("src") || "") !== selecionada
+    ) {
+      previa.replaceChildren();
+      if (selecionada) {
+        const img = document.createElement("img");
+        img.src = selecionada;
+        img.alt =
+          "Foto da entrega selecionada para o recolhimento sem novas avarias";
+        previa.appendChild(img);
+      }
+    }
+    const input = document.getElementById(id);
+    input.required = mostrar && !selecionada;
+  }
 }

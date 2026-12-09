@@ -1,4 +1,4 @@
-import { validarLinkFotoPublica } from "./fotos-links.mjs?v=2";
+import { validarLinkFotoPublica } from "./fotos-links.mjs?v=3";
 
 // Adaptadores explícitos: importar este módulo não faz uploads nem lê dados locais.
 export async function uploadFotoPublica(

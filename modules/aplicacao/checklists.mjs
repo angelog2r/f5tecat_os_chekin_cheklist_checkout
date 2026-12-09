@@ -1,20 +1,20 @@
 // checklists: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=2";
-import { itensHardware, itensTriagem } from "./contexto.mjs?v=2";
+import { estado } from "./estado.mjs?v=3";
+import { itensHardware, itensTriagem } from "./contexto.mjs?v=3";
 import {
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=2";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=2";
+} from "./comodato.mjs?v=3";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=3";
 import {
   atualizarCamposAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=2";
-import { renderizarDiagnostico } from "./diagnostico.mjs?v=2";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=2";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=2";
+} from "./calendario.mjs?v=3";
+import { renderizarDiagnostico } from "./diagnostico.mjs?v=3";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=3";
 
 export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
   const cont = document.getElementById(contId);

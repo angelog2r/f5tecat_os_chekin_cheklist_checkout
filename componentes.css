@@ -270,3 +270,15 @@ body .historico-total {
 body .registro-valor {
   text-align: right;
 }
+
+body .comodato-reutilizacao-preview {
+  margin-top: 6px;
+}
+body .comodato-reutilizacao-preview img {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+}
