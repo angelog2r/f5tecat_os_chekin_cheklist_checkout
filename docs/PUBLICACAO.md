@@ -2,16 +2,11 @@
 
 O site é estático e deve publicar **somente `dist/`**, gerado pela allowlist em `scripts/public-files.cjs`. Não publicar a raiz do checkout nem ferramentas/testes/dependências.
 
-## Configuração externa do Pages — pendente de permissão
+## Configuração externa do Pages — regularizada e verificada
 
-A configuração consultada permanece `build_type: legacy`, origem `main`/`/`. A atualização pela integração para `build_type: workflow` foi novamente negada por **403 Resource not accessible by integration**. Não foi alterada a configuração nem contornada a permissão. Um deploy validado pode ter sucesso mesmo assim, mas isso não elimina a origem legada nem a publicação paralela pela raiz.
+O responsável alterou a origem para **GitHub Actions**. A consulta autenticada da API confirmou **`build_type: workflow`**, com `status: built`. As tentativas anteriores da integração retornaram 403; isso é histórico, não uma pendência atual. Não houve contorno de permissão nem nova escrita após a confirmação.
 
-Para o responsável com permissão administrativa:
-
-1. Abrir o repositório → **Settings → Pages**.
-2. Em **Build and deployment → Source**, selecionar **GitHub Actions** (não “Deploy from a branch”).
-3. Confirmar que a opção permaneceu selecionada; informar a conclusão para verificação pela integração. Não compartilhar credenciais.
-4. Depois da mudança, executar o workflow **Publicar sistema no GitHub Pages** na `main` e aguardar build/deploy aprovados. Não usar a branch de trabalho para publicar produção.
+A API ainda pode retornar o objeto `source` com `main`/`/` herdado. Esse metadado isolado **não significa que o modo legado está ativo**: o discriminante da configuração é `build_type`. Não retornar a “Deploy from a branch”.
 
 Verificação de leitura pela CLI já autenticada:
 
@@ -19,7 +14,17 @@ Verificação de leitura pela CLI já autenticada:
 gh api repos/angelog2r/f5tecat_os_chekin_cheklist_checkout/pages --jq '{build_type,source,status,html_url}'
 ```
 
-O critério é `build_type: workflow`; a ausência de uma nova publicação dinâmica legada nos pushes seguintes complementa a verificação. Apenas um deploy success não prova que a configuração externa foi corrigida. Não repetir a escrita após 403 sem mudança de permissão/configuração.
+O último deploy validado verificado na revisão inicial pertence ao commit `a04496d1f206866f5ae9b4f074c31fd1d48c0e09` (app **1.15.0**): workflow [48373172968](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/48373172968), deployment **8419680796**, ambos `success`. Build e deploy com as novas actions concluídos, sem annotations de runtime antigo nos respectivos jobs. O artefato `github-pages` desse workflow está associado ao mesmo SHA. A mudança de configuração ocorreu depois desse deploy; a revisão deve confirmar também uma execução posterior, sem novo workflow dinâmico legado para o mesmo commit. Resultados posteriores devem ser registrados no PR da revisão, sem reescrever estas evidências históricas.
+
+Para conferir uma entrega futura:
+
+1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
+2. Confirmar `success` do CI e do workflow **Publicar sistema no GitHub Pages**, incluindo build, upload e deploy. Uma falha anterior não deve ser ocultada; não afrouxar testes para publicar.
+3. Conferir `success` do status do deployment no ambiente `github-pages` e metadados do artefato `github-pages`, sem expiração na hora da verificação.
+4. Confirmar `build_type: workflow`; nos pushes seguintes não deve surgir uma nova execução dinâmica `pages-build-deployment` para o mesmo SHA. Execuções antigas permanecem no histórico.
+5. Conferir o site principal, `/dark-tech/`, políticas e recursos críticos por HTTP/navegador quando houver acesso ao host público. Consulta de API/deploy não equivale a comparação byte a byte do conteúdo servido pelo CDN.
+
+Se necessário, executar manualmente o workflow de publicação na **main**, nunca na branch de trabalho. A integração não deve mudar permissões nem trocar a origem de volta para contornar falhas.
 
 ## Actions revisadas e fixadas
 
