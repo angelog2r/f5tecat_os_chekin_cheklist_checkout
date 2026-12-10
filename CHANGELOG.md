@@ -4,6 +4,8 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 
 ## [1.17.0]
 
+- Diagnóstico do CI: reporter nativo GitHub do Playwright publica cenário e assertion nas anotações dos checks; mantém reporter local, timeouts, tentativas e gates. Isso melhora observabilidade, não identifica por si só a causa de uma execução anterior.
+
 - PC / Notebook como opção única para desktop/notebook, entre Tablet e Outro Eletrônico; Smartphone segue padrão, marca/modelo e editTipo continuam livres.
 - Entrada/saída usam os mesmos controles com 19 testes funcionais PC, botões em lote e PC Não Liga. Atualização síncrona ao trocar tipo, inclusive depois de abrir a vistoria.
 - Seis fotos de entrada com rótulos PC; Frente/Verso continuam obrigatórias. Identificação de saída usa etiqueta/serial sem trocar IDs ou armazenamento.
