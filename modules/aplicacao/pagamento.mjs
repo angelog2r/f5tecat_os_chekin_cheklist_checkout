@@ -7,14 +7,14 @@ import {
   sessao,
   validarCPF,
   whatsappValido,
-} from "./contexto.mjs?v=6";
+} from "./contexto.mjs?v=7";
 import {
   fmtMoeda,
   fmtPct,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=6";
-import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=6";
+} from "./dialogos.mjs?v=7";
+import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=7";
 
 export function popularParcelas() {
   const s = document.getElementById("parcelasCartao");

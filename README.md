@@ -4,13 +4,17 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.18.1
+## Estado atual — 1.18.2
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
 O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
 
 A configuração externa do Pages foi regularizada pelo responsável e confirmada pela API como `build_type: workflow`. A publicação usa o artefato validado de `dist/`; o antigo 403 permanece apenas no histórico. Evidências e procedimento de verificação: [Publicação](docs/PUBLICACAO.md).
+
+## Ordem da identificação do aparelho
+
+Na aba 1, após os contatos, o tipo do aparelho vem antes de marca, modelo e cor. A mesma ordem vale no guia e no formulário completo, nos dois ambientes. Smartphone continua como padrão, e voltar nas perguntas preserva as respostas.
 
 ## Comprovante PDF solicitado pelo cliente
 

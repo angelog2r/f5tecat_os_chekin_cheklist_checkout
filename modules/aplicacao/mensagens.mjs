@@ -1,12 +1,12 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=6";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=7";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=6";
+} from "./escolhas-servicos.mjs?v=7";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=6";
+import { estado } from "./estado.mjs?v=7";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=6";
+} from "./contexto.mjs?v=7";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=6";
+} from "./dialogos.mjs?v=7";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=6";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=6";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=6";
+} from "./agendamento-entrega.mjs?v=7";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=7";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=7";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=6";
+} from "./diagnostico.mjs?v=7";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=6";
-import { getHistorico } from "./historico-repositorio.mjs?v=6";
+} from "./workflow.mjs?v=7";
+import { getHistorico } from "./historico-repositorio.mjs?v=7";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();

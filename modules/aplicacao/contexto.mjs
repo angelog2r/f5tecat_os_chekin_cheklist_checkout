@@ -1,11 +1,11 @@
 // contexto: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=6";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=6";
-import { getHistorico } from "./historico-repositorio.mjs?v=6";
-import { configuracao } from "../ambiente.mjs?v=6";
-import * as utilitarios from "../../utils.mjs?v=6";
-import { sessaoDocumento } from "../ambiente.mjs?v=6";
-import * as dadosAtendimento from "../atendimento-dados.mjs?v=6";
+import { estado } from "./estado.mjs?v=7";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=7";
+import { getHistorico } from "./historico-repositorio.mjs?v=7";
+import { configuracao } from "../ambiente.mjs?v=7";
+import * as utilitarios from "../../utils.mjs?v=7";
+import { sessaoDocumento } from "../ambiente.mjs?v=7";
+import * as dadosAtendimento from "../atendimento-dados.mjs?v=7";
 
 export let CFG;
 
