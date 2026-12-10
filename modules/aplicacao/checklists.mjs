@@ -1,26 +1,26 @@
 // checklists: contratos ES explícitos, sem efeitos na importação.
-import { ajustesChecklist, saidaPorEscolha } from "./contexto.mjs?v=5";
-import { obterItensHardware, perfilDoTipo } from "../atendimento-dados.mjs?v=5";
+import { ajustesChecklist, saidaPorEscolha } from "./contexto.mjs?v=6";
+import { obterItensHardware, perfilDoTipo } from "../atendimento-dados.mjs?v=6";
 import {
   invalidarAprovacaoFinanceira,
   invalidarLaudoSaida,
-} from "./orcamento.mjs?v=5";
-import { estado } from "./estado.mjs?v=5";
-import { itensTriagem } from "./contexto.mjs?v=5";
+} from "./orcamento.mjs?v=6";
+import { estado } from "./estado.mjs?v=6";
+import { itensTriagem } from "./contexto.mjs?v=6";
 import {
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=5";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=5";
+} from "./comodato.mjs?v=6";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=6";
 import {
   atualizarCamposAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=5";
-import { renderizarDiagnostico } from "./diagnostico.mjs?v=5";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=5";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=5";
+} from "./calendario.mjs?v=6";
+import { renderizarDiagnostico } from "./diagnostico.mjs?v=6";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=6";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=6";
 
 export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
   const cont = document.getElementById(contId);

@@ -284,3 +284,30 @@ test("QC-05: restauração atrasada não mistura fotos depois de reiniciar atend
     true,
   );
 });
+
+test("CPF zero passa na validação HTML/customizada, persiste e restaura sem erro", async (t) => {
+  const { w, doc } = abrir(t);
+  const campo = doc.getElementById("cpf");
+  for (const entrada of ["0", "00000000000", "000.000.000-00"]) {
+    campo.value = "11111111111";
+    campo.dispatchEvent(new w.Event("input", { bubbles: true }));
+    assert.equal(campo.validity.customError, true);
+    campo.value = entrada;
+    campo.dispatchEvent(new w.Event("input", { bubbles: true }));
+    assert.equal(campo.checkValidity(), true, entrada);
+    const cpf = campo.value;
+    const numero = await w.salvarOS("Em Diagnóstico");
+    assert.equal(
+      w.getHistorico().find((os) => os.numero === numero).cliente.cpf,
+      cpf,
+    );
+    w.carregarOSNoFormulario(numero);
+    assert.equal(campo.value, cpf);
+    assert.equal(campo.checkValidity(), true);
+  }
+  for (const valor of ["", "00", "11111111111", "12345678900"]) {
+    campo.value = valor;
+    campo.dispatchEvent(new w.Event("input", { bubbles: true }));
+    assert.equal(campo.checkValidity(), false, valor);
+  }
+});

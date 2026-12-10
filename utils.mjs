@@ -55,14 +55,17 @@ async function sha256(texto) {
 /* #region [BLOCO 02: CPF E TELEFONE (VALIDAÇÃO E MÁSCARA)] - INÍCIO */
 // ================= CPF =================
 // Validação matemática dos dois dígitos verificadores.
-// Rejeita também sequências repetidas (111.111.111-11, etc.).
+// Rejeita sequências repetidas, exceto o marcador explícito de CPF não informado.
 /**
- * Valida CPF pelo algoritmo módulo 11.
+ * Valida CPF pelo algoritmo módulo 11; aceita 0 ou onze zeros como não informado.
  * @param {string} valor
  * @returns {boolean}
  */
 function validarCPF(valor) {
-  const cpf = String(valor || "").replace(/\D/g, "");
+  const entrada = String(valor ?? "").trim();
+  // Exceção de cadastro, não um CPF real nem uma validação fiscal.
+  if (["0", "00000000000", "000.000.000-00"].includes(entrada)) return true;
+  const cpf = entrada.replace(/\D/g, "");
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
   let soma = 0;
   for (let i = 0; i < 9; i++) soma += Number(cpf[i]) * (10 - i);

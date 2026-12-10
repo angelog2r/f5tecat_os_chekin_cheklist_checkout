@@ -1,11 +1,11 @@
-import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=5";
+import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=6";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 try {
   const aplicacao = iniciarAplicacao(window);
   try {
     const { iniciarFluxoGuiado } =
-      await import("./modules/fluxo-guiado.mjs?v=6");
+      await import("./modules/fluxo-guiado.mjs?v=7");
     aplicacao.iniciarGuia(iniciarFluxoGuiado);
   } catch {
     console.warn("Guia indisponível; formulário completo mantido.");

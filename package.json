@@ -1,6 +1,6 @@
 {
   "name": "f5tec-os",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "private": true,
   "description": "Sistema de gestão de ordens de serviço da F5Tec",
   "engines": {

@@ -2,19 +2,19 @@ import {
   prepararAmbiente,
   sessaoDocumento,
   conectarGuia,
-} from "./ambiente.mjs?v=5";
-import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=5";
-import { validarCPF } from "../utils.mjs?v=5";
-import { prepararContexto } from "./aplicacao/contexto.mjs?v=5";
-import { prepararChecklists } from "./aplicacao/checklists.mjs?v=5";
-import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=5";
-import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=5";
-import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=5";
-import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=5";
-import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=5";
-import { prepararHistoricoInterface } from "./aplicacao/historico-interface.mjs?v=5";
-import { prepararRascunho } from "./aplicacao/rascunho.mjs?v=5";
-import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=5";
+} from "./ambiente.mjs?v=6";
+import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=6";
+import { validarCPF } from "../utils.mjs?v=6";
+import { prepararContexto } from "./aplicacao/contexto.mjs?v=6";
+import { prepararChecklists } from "./aplicacao/checklists.mjs?v=6";
+import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=6";
+import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=6";
+import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=6";
+import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=6";
+import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=6";
+import { prepararHistoricoInterface } from "./aplicacao/historico-interface.mjs?v=6";
+import { prepararRascunho } from "./aplicacao/rascunho.mjs?v=6";
+import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=6";
 
 // Composição explícita. Os módulos importam seus contratos diretamente: não há
 // registro/ponte global de ações. Inicializações que tocam DOM/storage são adiadas.
