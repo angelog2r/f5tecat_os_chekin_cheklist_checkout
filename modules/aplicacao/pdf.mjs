@@ -1,6 +1,6 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=4";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=5";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -8,19 +8,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=4";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=4";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=4";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=4";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=4";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=4";
+} from "./contexto.mjs?v=5";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=5";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=5";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=5";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=5";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=5";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=4";
-import { calcularDataGarantia } from "./mensagens.mjs?v=4";
+} from "./historico-atendimento.mjs?v=5";
+import { calcularDataGarantia } from "./mensagens.mjs?v=5";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=4";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=5";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -87,12 +87,16 @@ export async function prepararFotosAtendimentoPDF(
   return { ...os, fotos };
 }
 
-export function obterFotosBase64(os) {
+export function opcaoConteudoPDF(id, opcoes = {}) {
+  return opcoes.conteudo?.[id] ?? Boolean(document.getElementById(id)?.checked);
+}
+
+export function obterFotosBase64(os, opcoes = {}) {
   return {
-    checkin: document.getElementById("pdfIncluirFotosCheckin").checked
+    checkin: opcaoConteudoPDF("pdfIncluirFotosCheckin", opcoes)
       ? os.fotos?.checkin || []
       : [],
-    checkout: document.getElementById("pdfIncluirFotosCheckout").checked
+    checkout: opcaoConteudoPDF("pdfIncluirFotosCheckout", opcoes)
       ? os.fotos?.checkout || []
       : [],
   };
@@ -188,20 +192,22 @@ export function adicionarFotosPDF(doc, y, maxY, pageW, titulo, fotos, maxW) {
   return y + 4;
 }
 
-export async function gerarPDFA4(numero, dadosCustom) {
+export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   let os = dadosCustom || getHistorico().find((o) => o.numero === numero);
   if (!os) {
     await mostrarAlerta("OS não encontrada.", "Erro");
     return;
   }
-  os = await prepararFotosAtendimentoPDF(
-    os,
-    document.getElementById("pdfIncluirFotosCheckin").checked,
-    document.getElementById("pdfIncluirFotosCheckout").checked,
-  );
+  if (!opcoes.somenteSnapshot)
+    os = await prepararFotosAtendimentoPDF(
+      os,
+      opcaoConteudoPDF("pdfIncluirFotosCheckin", opcoes),
+      opcaoConteudoPDF("pdfIncluirFotosCheckout", opcoes),
+    );
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) {
+    if (opcoes.baixar === false) throw new Error("PDF não carregado.");
     await mostrarAlerta("PDF não carregado.", "Erro");
     return;
   }
@@ -355,13 +361,13 @@ export async function gerarPDFA4(numero, dadosCustom) {
   y += 8;
   const incCheckin =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirCheckin")?.checked,
+      opcaoConteudoPDF("pdfIncluirCheckin", opcoes),
     incLaudo =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirLaudo")?.checked,
+      opcaoConteudoPDF("pdfIncluirLaudo", opcoes),
     incCheckout =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirCheckout")?.checked;
+      opcaoConteudoPDF("pdfIncluirCheckout", opcoes);
   if (incCheckin)
     y = adicionarChecklistPDF(
       doc,
@@ -396,7 +402,7 @@ export async function gerarPDFA4(numero, dadosCustom) {
       os.checklist?.out,
       itensHardwareDaOS(os),
     );
-  const fotos = obterFotosBase64(os);
+  const fotos = obterFotosBase64(os, opcoes);
   if (fotos.checkin.length)
     y = adicionarFotosPDF(
       doc,
@@ -461,23 +467,32 @@ export async function gerarPDFA4(numero, dadosCustom) {
   const notaAceite = textoEvidenciaAceite(os);
   const lines = doc.splitTextToSize(notaAceite, maxW);
   doc.text(lines, 14, y);
-  doc.save(`F5Tec_OS_${os.numero}_A4.pdf`);
+  const nome = `F5Tec_OS_${os.numero}_A4.pdf`;
+  if (opcoes.baixar !== false) doc.save(nome);
+  return { doc, nome };
 }
 
-export async function gerarPDFTermico(numero, largura, dadosCustom) {
+export async function gerarPDFTermico(
+  numero,
+  largura,
+  dadosCustom,
+  opcoes = {},
+) {
   let os = dadosCustom || getHistorico().find((o) => o.numero === numero);
   if (!os) {
     await mostrarAlerta("OS não encontrada.", "Erro");
     return;
   }
-  os = await prepararFotosAtendimentoPDF(
-    os,
-    document.getElementById("pdfIncluirFotosCheckin").checked,
-    document.getElementById("pdfIncluirFotosCheckout").checked,
-  );
+  if (!opcoes.somenteSnapshot)
+    os = await prepararFotosAtendimentoPDF(
+      os,
+      opcaoConteudoPDF("pdfIncluirFotosCheckin", opcoes),
+      opcaoConteudoPDF("pdfIncluirFotosCheckout", opcoes),
+    );
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) {
+    if (opcoes.baixar === false) throw new Error("PDF não carregado.");
     await mostrarAlerta("PDF não carregado.", "Erro");
     return;
   }
@@ -583,13 +598,13 @@ export async function gerarPDFTermico(numero, largura, dadosCustom) {
   linha();
   const incCheckin =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirCheckin")?.checked,
+      opcaoConteudoPDF("pdfIncluirCheckin", opcoes),
     incLaudo =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirLaudo")?.checked,
+      opcaoConteudoPDF("pdfIncluirLaudo", opcoes),
     incCheckout =
       !os.workflow?.desistenciaSemRecebimento &&
-      document.getElementById("pdfIncluirCheckout")?.checked;
+      opcaoConteudoPDF("pdfIncluirCheckout", opcoes);
   if (incCheckin) {
     txt("CHECKLIST DE ENTRADA", 8, "bold");
     const hw = os.checklist?.hw || {};
@@ -615,7 +630,7 @@ export async function gerarPDFTermico(numero, largura, dadosCustom) {
     });
     linha();
   }
-  const fotos = obterFotosBase64(os);
+  const fotos = obterFotosBase64(os, opcoes);
   if (fotos.checkin.length) {
     txt("FOTOS DE CHECK-IN", 8, "bold");
     const imgW = maxW - 4;
@@ -661,5 +676,7 @@ export async function gerarPDFTermico(numero, largura, dadosCustom) {
   doc.line(margin, y, pageW - margin, y);
   y += 3;
   txt(textoEvidenciaAceite(os), 6, "italic", "center");
-  doc.save(`F5Tec_OS_${os.numero}_${largura}mm.pdf`);
+  const nome = `F5Tec_OS_${os.numero}_${largura}mm.pdf`;
+  if (opcoes.baixar !== false) doc.save(nome);
+  return { doc, nome };
 }

@@ -189,7 +189,7 @@ export function iniciarFluxoGuiado({
     ),
   ];
   const atomic =
-    "#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado";
+    "#blocoTermos, #areaDiagnostico, #areaPreOrcamento, #escolhasCliente, #listaPecas, #listaServicos, .resumo-registros, #areaReenviarPreOrcamento, #avisoEnviarLaudoSaida, #areaComprovanteReprovado, #solicitacaoComprovantePDF";
   function questions(panel) {
     const items = new Set();
     for (const el of panel.querySelectorAll(atomic))

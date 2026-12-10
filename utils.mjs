@@ -585,6 +585,8 @@ function validarHistorico(valor) {
         "servico endereco referencia dataHora agendamentoConfirmado dataHoraColetaTecnico origemNovaData clienteConfirmouAgendamento",
       ),
       checkout: {
+        formatoComprovantePDF: (v) => ["", "a4", "58mm"].includes(v),
+        solicitacaoPDF: (v) => ["", "Sim", "Não"].includes(v),
         ...textos(
           "confirmacaoAparelhoTestado confirmacaoComodatoRecolhido tipoEntregaFinal enderecoEntregaFinal dataHoraAgendamento servicosRealizados preferenciaPDF situacaoAcessoriosSaida observacaoAcessoriosSaida origemAgendamentoEntrega respostaAgendamentoEntrega",
         ),

@@ -1,53 +1,57 @@
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=4";
+import {
+  limparComprovantePDF,
+  atualizarSolicitacaoComprovantePDF,
+} from "./comprovante-pdf.mjs?v=5";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=5";
 // restauracao-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   CFG,
   fotosEntradaIds,
   itensTriagem,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=4";
-import { mostrarAlerta } from "./dialogos.mjs?v=4";
+} from "./contexto.mjs?v=5";
+import { mostrarAlerta } from "./dialogos.mjs?v=5";
 import {
   atualizarAreaComodatoDevolucao,
   atualizarCamposComodato,
-} from "./comodato.mjs?v=4";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=4";
+} from "./comodato.mjs?v=5";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=5";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=4";
-import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=4";
+} from "./agendamento-entrega.mjs?v=5";
+import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=5";
 import {
   reconstruirAjustesChecklist,
   renderizarRegistrosOS,
-} from "./registros.mjs?v=4";
+} from "./registros.mjs?v=5";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=4";
+} from "./checklists.mjs?v=5";
 import {
   atualizarDiaSemanaAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=4";
+} from "./calendario.mjs?v=5";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   restaurarSaidaPorEscolha,
-} from "./diagnostico.mjs?v=4";
-import { campoWorkflow, fotoDaOS, restaurarWorkflow } from "./workflow.mjs?v=4";
-import { alternarModo } from "./acesso-navegacao.mjs?v=4";
-import { descartarFotosRascunho } from "./fotos-interface.mjs?v=4";
+} from "./diagnostico.mjs?v=5";
+import { campoWorkflow, fotoDaOS, restaurarWorkflow } from "./workflow.mjs?v=5";
+import { alternarModo } from "./acesso-navegacao.mjs?v=5";
+import { descartarFotosRascunho } from "./fotos-interface.mjs?v=5";
 import {
   assinaturaRevisaoOS,
   atualizarVisibilidadeReenvioPreOrcamento,
   getHistorico,
-} from "./historico-repositorio.mjs?v=4";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=4";
-import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=4";
-import { salvarRascunho } from "./rascunho.mjs?v=4";
+} from "./historico-repositorio.mjs?v=5";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=5";
+import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=5";
+import { salvarRascunho } from "./rascunho.mjs?v=5";
 
 export function carregarOSNoFormulario(numero) {
   document.getElementById("retornoEnvioTermos").classList.add("hidden");
@@ -57,6 +61,7 @@ export function carregarOSNoFormulario(numero) {
     mostrarAlerta("OS não encontrada.", "Erro");
     return;
   }
+  limparComprovantePDF();
   clearTimeout(estado.salvandoRascunhoId);
   clearTimeout(estado.debounceEnvioId);
   estado.conflitoHistorico = false;
@@ -144,6 +149,16 @@ export function carregarOSNoFormulario(numero) {
   atualizarDiaSemanaColeta();
   atualizarResumoAgendamento();
   document.getElementById("aceiteTermos").checked = Boolean(os.termosAceitos);
+  const solicitacaoPDF = document.querySelector(
+    `input[name="solicitacaoPDF"][value="${os.checkout?.solicitacaoPDF === "Sim" ? "Sim" : "Não"}"]`,
+  );
+  if (["Sim", "Não"].includes(os.checkout?.solicitacaoPDF))
+    solicitacaoPDF.checked = true;
+  document.getElementById("formatoComprovantePDF").value =
+    os.checkout?.solicitacaoPDF === "Sim"
+      ? os.checkout?.formatoComprovantePDF || ""
+      : "";
+  atualizarSolicitacaoComprovantePDF();
   document.getElementById("tipoEntregaFinal").value =
     os.checkout?.tipoEntregaFinal || "";
   document.getElementById("enderecoEntregaFinal").value =

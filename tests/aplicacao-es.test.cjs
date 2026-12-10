@@ -12,7 +12,7 @@ test("grafo completo ES importa sem DOM, armazenamento, rede ou instalação de 
   assert.equal(typeof app.iniciarAplicacao, "function");
   assert.deepEqual(Object.getOwnPropertyNames(globalThis).sort(), antes);
   const { configuracao, sessaoDocumento, fotosRascunho } =
-    await import("../modules/ambiente.mjs?v=4");
+    await import("../modules/ambiente.mjs?v=5");
   assert.equal(configuracao, undefined);
   assert.equal(sessaoDocumento, undefined);
   assert.equal(fotosRascunho, undefined);

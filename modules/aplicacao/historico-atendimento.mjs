@@ -1,5 +1,5 @@
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   STATUS_OS,
   fotosComodatoEntradaIds,
@@ -12,34 +12,34 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=4";
-import { radioValor } from "./dialogos.mjs?v=4";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=4";
-import { obterDadosPagamento } from "./pagamento.mjs?v=4";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=4";
+} from "./contexto.mjs?v=5";
+import { radioValor } from "./dialogos.mjs?v=5";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=5";
+import { obterDadosPagamento } from "./pagamento.mjs?v=5";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=5";
 import {
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=4";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=4";
+} from "./workflow.mjs?v=5";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=5";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=4";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=4";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=4";
-import { renderizarHistorico } from "./historico-interface.mjs?v=4";
-import { rotuloStatusOS } from "./mensagens.mjs?v=4";
+} from "./historico-repositorio.mjs?v=5";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=5";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=5";
+import { renderizarHistorico } from "./historico-interface.mjs?v=5";
+import { rotuloStatusOS } from "./mensagens.mjs?v=5";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=4";
+} from "./escolhas-servicos.mjs?v=5";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();
@@ -183,6 +183,13 @@ export function coletarDadosOS() {
           },
         },
     checkout: {
+      solicitacaoPDF: ["Sim", "Não"].includes(radioValor("solicitacaoPDF"))
+        ? radioValor("solicitacaoPDF")
+        : "",
+      formatoComprovantePDF:
+        radioValor("solicitacaoPDF") === "Sim"
+          ? document.getElementById("formatoComprovantePDF").value
+          : "",
       confirmacaoAparelhoTestado: document.getElementById(
         "confirmacaoAparelhoTestado",
       ).value,

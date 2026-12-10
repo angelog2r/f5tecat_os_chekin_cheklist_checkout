@@ -1,48 +1,55 @@
+import {
+  prepararComprovanteSolicitado,
+  pendenciaFormatoComprovantePDF,
+} from "./comprovante-pdf.mjs?v=5";
 // envio-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
-import { NUMERO_CLIENTE, sessao, validarCPF } from "./contexto.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
+import { NUMERO_CLIENTE, sessao, validarCPF } from "./contexto.mjs?v=5";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=4";
+} from "./dialogos.mjs?v=5";
 import {
   atualizarBloqueioBancada,
   isBancadaLiberada,
-} from "./agendamento-entrega.mjs?v=4";
+} from "./agendamento-entrega.mjs?v=5";
 import {
   processarOrcamentoCliente,
   voltarEdicaoOrcamento,
-} from "./orcamento.mjs?v=4";
-import { irParaPrimeiraPendencia } from "./diagnostico.mjs?v=4";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+} from "./orcamento.mjs?v=5";
+import { irParaPrimeiraPendencia } from "./diagnostico.mjs?v=5";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=5";
 import {
   desistenciaAdministrativa,
   registrarAceiteLocal,
-} from "./workflow.mjs?v=4";
+} from "./workflow.mjs?v=5";
 import {
   abrirWhatsApp,
   alternarModo,
   obterFotosAtendimentoPorCategoria,
   reservarJanelaWhatsApp,
   resumoFinalJaEnviado,
-} from "./acesso-navegacao.mjs?v=4";
-import { gerarLinkCheckin } from "./links-atendimento.mjs?v=4";
-import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=4";
-import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=4";
-import { salvarOS } from "./historico-atendimento.mjs?v=4";
+} from "./acesso-navegacao.mjs?v=5";
+import { gerarLinkCheckin } from "./links-atendimento.mjs?v=5";
+import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=5";
+import {
+  getHistorico,
+  atualizarVisibilidadeReenvioPreOrcamento,
+} from "./historico-repositorio.mjs?v=5";
+import { salvarOS } from "./historico-atendimento.mjs?v=5";
 import {
   gerarMensagemCheckin,
   gerarMensagemCheckout,
-} from "./mensagens.mjs?v=4";
+} from "./mensagens.mjs?v=5";
 
 import {
   atualizarEnvioTermos,
   enviarLaudoSaidaAntecipado,
   notificarCheckout,
-} from "./envio-mensagens.mjs?v=4";
-import { agendarSalvamentoRascunho, salvarRascunho } from "./rascunho.mjs?v=4";
-import { guiaAtual } from "../ambiente.mjs?v=4";
+} from "./envio-mensagens.mjs?v=5";
+import { agendarSalvamentoRascunho, salvarRascunho } from "./rascunho.mjs?v=5";
+import { guiaAtual } from "../ambiente.mjs?v=5";
 
 export async function executarEnvioWhatsApp(acao, reservar = true) {
   if (!sessao.iniciarEnvio()) return false;
@@ -146,6 +153,18 @@ export async function enviarWhatsApp(event) {
   )
     return enviarLaudoSaidaAntecipado();
 
+  if (
+    sessao.obterEstado().modoAtual === "checkout" &&
+    pendenciaFormatoComprovantePDF()
+  ) {
+    const campo = document.getElementById("formatoComprovantePDF");
+    guiaAtual()?.revelar(campo);
+    campo.focus();
+    notificarCheckout(
+      "Escolha A4 ou 58 mm para o comprovante solicitado, ou registre Não se não houve solicitação.",
+    );
+    return false;
+  }
   const pronto = atualizarEstadoEnvio();
   if (
     !pronto &&
@@ -247,6 +266,7 @@ export async function enviarWhatsApp(event) {
         );
         atualizarEnvioTermos();
         agendarSalvamentoRascunho();
+        await prepararComprovanteSolicitado(numero);
       }
     },
     sessao.obterEstado().modoAtual !== "checkout" &&
@@ -261,8 +281,12 @@ export function concluirNaAbaHistorico(numero) {
   estado.filtroHistoricoAtual = "Todos";
   document.getElementById("buscaHistorico").value = "";
   alternarModo("historico", true);
+  const os = getHistorico().find((o) => o.numero === numero);
   document.getElementById("btnPDFEncerramento").textContent =
-    "Preparar PDF / escolher formato";
+    os?.checkout?.solicitacaoPDF === "Sim" &&
+    ["a4", "58mm"].includes(os.checkout.formatoComprovantePDF)
+      ? `Preparar novamente comprovante PDF solicitado (${os.checkout.formatoComprovantePDF === "a4" ? "A4" : "58 mm"})`
+      : "Preparar PDF / escolher formato";
   const resumo = document.getElementById("resumoEncerramentoPDF");
   resumo.dataset.numero = numero;
   resumo.classList.remove("hidden");
