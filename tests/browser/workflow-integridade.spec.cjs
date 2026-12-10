@@ -367,7 +367,11 @@ for (const tipo of ["Retirada na loja", "Tele-busca e Entrega"])
       )
       .check();
     await page.locator("#btnEnviarConfirmacaoAgendamento").click();
-    expect(await page.evaluate(() => window.mensagensTeste.length)).toBe(3);
+    // O clique dispara salvarOS assíncrono antes de preparar o WhatsApp.
+    // Aguarda o efeito real, sem presumir que click() espera o listener concluir.
+    await expect
+      .poll(() => page.evaluate(() => window.mensagensTeste.length))
+      .toBe(3);
     expect(await page.evaluate(() => window.mensagensTeste.at(-1))).toContain(
       "14:00",
     );
