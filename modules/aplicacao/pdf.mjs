@@ -1,6 +1,6 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=5";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=6";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=5";
+import { estado } from "./estado.mjs?v=6";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -8,19 +8,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=5";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=5";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=5";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=5";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=5";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=5";
+} from "./contexto.mjs?v=6";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=6";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=6";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=6";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=6";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=6";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=5";
-import { calcularDataGarantia } from "./mensagens.mjs?v=5";
+} from "./historico-atendimento.mjs?v=6";
+import { calcularDataGarantia } from "./mensagens.mjs?v=6";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=5";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=6";
 
 export async function prepararFotosAtendimentoPDF(
   os,

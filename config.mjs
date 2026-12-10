@@ -4,7 +4,7 @@ export function criarConfiguracao(
   baseRecursos = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
 ) {
   const CONFIG = Object.freeze({
-    versao: "1.18.0" + (laboratorio ? " · Dark Tech" : ""),
+    versao: "1.18.1" + (laboratorio ? " · Dark Tech" : ""),
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",

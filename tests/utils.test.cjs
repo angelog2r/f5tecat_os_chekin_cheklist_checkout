@@ -20,6 +20,23 @@ test("validarCPF aceita CPFs válidos e rejeita inválidos", () => {
   assert.equal(utils.validarCPF("123"), false);
 });
 
+test("CPF admite somente zero ou onze zeros como marcador de não informado", () => {
+  for (const valor of ["0", 0, "00000000000", "000.000.000-00"])
+    assert.equal(utils.validarCPF(valor), true, String(valor));
+  for (const valor of [
+    "",
+    null,
+    undefined,
+    "00",
+    "0000000000",
+    "000000000000",
+    "11111111111",
+    "123.456.789-00",
+    "zero",
+  ])
+    assert.equal(utils.validarCPF(valor), false, String(valor));
+});
+
 test("máscaras de CPF e telefone", () => {
   assert.equal(utils.mascaraCPF("52998224725"), "529.982.247-25");
   assert.equal(utils.mascaraTelefone("51997371944"), "(51) 99737-1944");

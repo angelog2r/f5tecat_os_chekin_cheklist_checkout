@@ -208,7 +208,8 @@
       </div>
       <div class="field">
         <label for="cpf">CPF *</label>
-        <input type="text" id="cpf" required inputmode="numeric" maxlength="14" pattern="(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})" autocomplete="off" placeholder="000.000.000-00">
+        <input type="text" id="cpf" required inputmode="numeric" maxlength="14" pattern="(?:0|\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})" autocomplete="off" placeholder="000.000.000-00" aria-describedby="ajudaCPF">
+        <small id="ajudaCPF" class="field-note">Se não quiser informar o CPF, digite 0.</small>
       </div>
       <div class="field">
         <label for="telefone">Telefone / WhatsApp *</label>
@@ -913,7 +914,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=12"></script>
+<script type="module" src="./app-entry.mjs?v=13"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

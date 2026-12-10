@@ -1,12 +1,12 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=5";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=6";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=5";
+} from "./escolhas-servicos.mjs?v=6";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=5";
+import { estado } from "./estado.mjs?v=6";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=5";
+} from "./contexto.mjs?v=6";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=5";
+} from "./dialogos.mjs?v=6";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=5";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=5";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=5";
+} from "./agendamento-entrega.mjs?v=6";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=6";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=6";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=5";
+} from "./diagnostico.mjs?v=6";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=5";
-import { getHistorico } from "./historico-repositorio.mjs?v=5";
+} from "./workflow.mjs?v=6";
+import { getHistorico } from "./historico-repositorio.mjs?v=6";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -199,7 +199,7 @@ export function secaoLaudoCompleto(
       const pre = secaoPreOrcamento(registros);
       if (pre) r += `${pre}\n\n`;
       r +=
-        "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Forma de pagamento padrão: *PIX*.\nSe preferir outra forma, informe:\n• Dinheiro: precisa de troco? Para quanto?\n• Cartão de crédito: informe as parcelas\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.";
+        "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Forma de pagamento padrão: *PIX*.\nSe preferir outra forma, informe:\n• Dinheiro: precisa de troco? Para quanto?\n• Cartão de crédito: parcelamento em *até 18 vezes*, conforme a liberação da maquininha. Informe a quantidade de parcelas desejada.\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.";
     }
   } else if (tipo === "saida") {
     r += "Aparelho liberado para entrega após conferência dos itens acima.";

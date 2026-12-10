@@ -4,7 +4,7 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.18.0
+## Estado atual — 1.18.1
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 

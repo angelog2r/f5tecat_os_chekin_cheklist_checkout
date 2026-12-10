@@ -49,7 +49,7 @@ function saida(t) {
   return a;
 }
 
-test("pré-orçamento indica PIX como padrão e mantém alternativas de pagamento", (t) => {
+test("pré-orçamento mantém PIX padrão e oferece até 18 vezes conforme liberação da maquininha", (t) => {
   const { w } = abrir(t);
   w.eval(
     `registrosOS = [{id:'pre',categoria:'Serviço',descricao:'Limpeza',quantidade:1,valor:100}]`,
@@ -57,7 +57,12 @@ test("pré-orçamento indica PIX como padrão e mantém alternativas de pagament
   const mensagem = w.gerarMensagemTecnico("2026-0001");
   assert.match(mensagem, /Forma de pagamento padrão: \*PIX\*/);
   assert.match(mensagem, /Dinheiro: precisa de troco/);
-  assert.match(mensagem, /Cartão de crédito: informe as parcelas/);
+  assert.match(
+    mensagem,
+    /Cartão de crédito: parcelamento em \*até 18 vezes\*, conforme a liberação da maquininha\. Informe a quantidade de parcelas desejada\./,
+  );
+  assert.match(mensagem, /enviaremos o orçamento final para sua aprovação/);
+  assert.doesNotMatch(mensagem, /sem juros/i);
   assert.doesNotMatch(mensagem, /intenção de pagamento/);
 });
 

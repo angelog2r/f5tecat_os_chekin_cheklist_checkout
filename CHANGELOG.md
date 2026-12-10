@@ -2,6 +2,11 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.18.1]
+
+- CPF aceita `0` ou `000.000.000-00` como marcador de não informado, inclusive no formulário guiado. Mantém validação para outros CPFs, campo vazio obrigatório e contratos de armazenamento.
+- Mensagem de pré-orçamento oferece parcelamento no cartão de crédito em até 18 vezes, conforme a liberação da maquininha, e pede a quantidade de parcelas desejada. Mantém PIX como padrão e orçamento final sujeito à aprovação, sem prometer ausência de juros ou alterar taxas/cálculos.
+
 ## [1.18.0]
 
 - Histórico completo informa ao final que também há PDF A4/58 mm, disponível mediante solicitação; links de fotos continuam ao fim do envio.

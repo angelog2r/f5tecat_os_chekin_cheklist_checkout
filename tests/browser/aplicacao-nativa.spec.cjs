@@ -112,3 +112,39 @@ for (const modulo of [
     ).toBe('{"fields":{"cliente":"Preservar original"}}');
     expect(await page.evaluate(() => "salvarRascunho" in window)).toBe(false);
   });
+
+for (const ambiente of ["./", "./dark-tech/"])
+  test(`CPF não informado: zero avança no fluxo nativo e outros inválidos continuam bloqueados em ${ambiente}`, async ({
+    page,
+  }) => {
+    const erros = [];
+    page.on("pageerror", (erro) => erros.push(erro.message));
+    await page.route("https://**/*", (route) => route.abort());
+    await page.goto(ambiente + "?sem-instrumentacao=1");
+    await page.waitForFunction(
+      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    );
+    await page.locator("#cliente").fill("Cliente sintético sem CPF");
+    await page.locator("#flowNext").click();
+    await expect(page.locator("#ajudaCPF")).toContainText("digite 0");
+    for (const valor of ["", "00", "11111111111", "12345678900"]) {
+      await page.locator("#cpf").fill(valor);
+      await page.locator("#flowNext").click();
+      await expect(page.locator("#cpf")).toBeVisible();
+      await expect(page.locator("#telefone")).toBeHidden();
+    }
+    for (const valor of ["0", "00000000000", "000.000.000-00", "52998224725"]) {
+      await page.locator("#cpf").fill(valor);
+      await page.locator("#flowNext").click();
+      await expect(page.locator("#telefone")).toBeVisible();
+      await page.locator("#flowBack").click();
+      await expect(page.locator("#cpf")).toHaveValue(
+        valor === "0"
+          ? "0"
+          : valor === "52998224725"
+            ? "529.982.247-25"
+            : "000.000.000-00",
+      );
+    }
+    expect(erros).toEqual([]);
+  });
