@@ -1,33 +1,35 @@
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=4";
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   esc,
+  ehPCAtual,
   fotosEntradaIds,
-  itensHardware,
+  hardwareAtual,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=3";
-import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=4";
 import {
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=3";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=3";
-import { desistenciaAdministrativa } from "./workflow.mjs?v=3";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=3";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=3";
+} from "./agendamento-entrega.mjs?v=4";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=4";
+import { desistenciaAdministrativa } from "./workflow.mjs?v=4";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=4";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=4";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=3";
-import { guiaAtual } from "../ambiente.mjs?v=3";
+} from "./escolhas-servicos.mjs?v=4";
+import { guiaAtual } from "../ambiente.mjs?v=4";
 
 export function indicesNaoReparadosPorEscolha(os = null) {
   const registros = os ? os.registros || [] : estado.registrosOS;
   const cancelado = os
     ? os.diagnostico?.statusReparo === "Cancelamento"
     : radioValor("statusReparo") === "Cancelamento";
-  return itensHardware
+  return (os ? itensHardwareDaOS(os) : hardwareAtual())
     .map((item, i) => ({ item, i }))
     .filter(({ item, i }) => {
       const entrada = os
@@ -56,12 +58,12 @@ export function defeitosMantidosPorEscolha(os = null) {
         (os ? os.checklist?.out?.[`out_${i}`] : radioValor(`out_${i}`)) ===
         "Defeito",
     )
-    .map((i) => itensHardware[i]);
+    .map((i) => (os ? itensHardwareDaOS(os) : hardwareAtual())[i]);
 }
 
 export function atualizarAvisoDefeitosPorEscolha() {
   const aviso = document.getElementById("avisoDefeitosPorEscolha");
-  const itens = indicesNaoReparadosPorEscolha().map((i) => itensHardware[i]);
+  const itens = indicesNaoReparadosPorEscolha().map((i) => hardwareAtual()[i]);
   aviso.classList.toggle("hidden", !itens.length);
   aviso.textContent = itens.length
     ? `Não reparados por escolha do cliente: ${itens.join(", ")}. Os resultados de saída ainda vazios foram preenchidos como Defeito. Confira os testes reais; respostas já registradas não são sobrescritas.`
@@ -75,7 +77,7 @@ export function restaurarSaidaPorEscolha(nomes) {
       if (
         typeof nome === "string" &&
         /^out_\d+$/.test(nome) &&
-        Number(nome.slice(4)) < itensHardware.length
+        Number(nome.slice(4)) < hardwareAtual().length
       )
         saidaPorEscolha.add(nome);
     });
@@ -115,7 +117,7 @@ export function checklistSaidaCompleto() {
       document.getElementById(id)?.files.length > 0 ||
       obterFotoSalva("checkout", id) != null,
   );
-  const bancadaOk = itensHardware.every((_, i) =>
+  const bancadaOk = hardwareAtual().every((_, i) =>
     document.querySelector(`input[name="out_${i}"]:checked`),
   );
   return fotosOk && bancadaOk;
@@ -135,7 +137,7 @@ export function atualizarAndamentoTecnico() {
     ].includes(estado.statusOSAtual)
   )
     return;
-  const marcou = itensHardware.some((_, i) =>
+  const marcou = hardwareAtual().some((_, i) =>
     document.querySelector(`input[name="hw_${i}"]:checked`),
   );
   const temFoto = fotosEntradaIds.some(
@@ -144,7 +146,7 @@ export function atualizarAndamentoTecnico() {
       obterFotoSalva("checkin", id),
   );
   if (!marcou && !temFoto) return;
-  const checklistCompleto = itensHardware.every((_, i) =>
+  const checklistCompleto = hardwareAtual().every((_, i) =>
     document.querySelector(`input[name="hw_${i}"]:checked`),
   );
   const fotosCompletas = ["fotoEntrada1", "fotoEntrada2"].every(
@@ -181,7 +183,7 @@ export function atualizarVisibilidadeEnviarLaudo() {
   [
     ["fotoSaida1", "foto de frente"],
     ["fotoSaida2", "foto de verso"],
-    ["fotoSaida7", "foto do IMEI"],
+    ["fotoSaida7", ehPCAtual() ? "foto da etiqueta / serial" : "foto do IMEI"],
   ].forEach(([id, nome]) => {
     if (
       !document.getElementById(id).files.length &&
@@ -189,7 +191,7 @@ export function atualizarVisibilidadeEnviarLaudo() {
     )
       pendencias.push(nome);
   });
-  const testesPendentes = itensHardware.filter(
+  const testesPendentes = hardwareAtual().filter(
     (_, i) => !document.querySelector(`input[name="out_${i}"]:checked`),
   ).length;
   if (testesPendentes)
@@ -449,7 +451,7 @@ export function gerarRelatorioDiagnostico(prefixo) {
   const def = [],
     nt = [],
     ok = [];
-  itensHardware.forEach((n, i) => {
+  hardwareAtual().forEach((n, i) => {
     const v = radioValor(prefixo + i);
     if (v === "Defeito") def.push(n);
     else if (v === "Não Testado") nt.push(n);

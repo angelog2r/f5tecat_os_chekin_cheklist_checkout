@@ -1,25 +1,25 @@
 // envio-estado: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
-import { itensHardware, itensTriagem, sessao } from "./contexto.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
+import { hardwareAtual, triagemAtual, sessao } from "./contexto.mjs?v=4";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=3";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=3";
+} from "./dialogos.mjs?v=4";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=4";
 import {
   isAgendamentoColetaConfirmado,
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=3";
+} from "./agendamento-entrega.mjs?v=4";
 import {
   orcamentoProntoParaEnvio,
   primeiroPreOrcamento,
   rotuloAcaoOrcamento,
   statusTecnicoAtualizado,
-} from "./orcamento.mjs?v=3";
-import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=3";
-import { itensSemPreco } from "./registros.mjs?v=3";
+} from "./orcamento.mjs?v=4";
+import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=4";
+import { itensSemPreco } from "./registros.mjs?v=4";
 import {
   atualizarAvisoDefeitosPorEscolha,
   atualizarIndicadoresPendencia,
@@ -28,27 +28,27 @@ import {
   checklistSaidaCompleto,
   formularioValidoVisivel,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=3";
+} from "./diagnostico.mjs?v=4";
 import {
   atualizarControlesWorkflow,
   avariaResolvida,
   dadosWorkflow,
   desistenciaAdministrativa,
   pendenciaDesistencia,
-} from "./workflow.mjs?v=3";
+} from "./workflow.mjs?v=4";
 import {
   alternarModo,
   obterFotoSalva,
   resumoFinalJaEnviado,
   sincronizarConfirmacoesSimNao,
   sincronizarMenuEtapas,
-} from "./acesso-navegacao.mjs?v=3";
+} from "./acesso-navegacao.mjs?v=4";
 import {
   atualizarServicosAutomaticos,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=3";
-import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=3";
-import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=3";
+} from "./escolhas-servicos.mjs?v=4";
+import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=4";
+import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=4";
 
 export function obterPendenciasDiagnostico() {
   const pendencias = [];
@@ -87,7 +87,7 @@ export function obterPendenciasDiagnostico() {
         seletor: `#${id}`,
       });
   });
-  itensHardware.forEach((item, i) => {
+  hardwareAtual().forEach((item, i) => {
     if (!document.querySelector(`input[name="hw_${i}"]:checked`))
       pendencias.push({
         texto: `Checklist: informe o resultado de “${item}” (aba 2).`,
@@ -142,7 +142,7 @@ export function atualizarEstadoEnvio() {
   }
   btn.disabled = false;
   if (sessao.obterEstado().modoAtual === "cliente") {
-    const triagemOk = itensTriagem.every((i) =>
+    const triagemOk = triagemAtual().every((i) =>
         document.querySelector(`input[name="${i.id}"]:checked`),
       ),
       pronto =

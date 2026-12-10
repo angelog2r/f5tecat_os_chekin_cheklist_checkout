@@ -1,16 +1,16 @@
 // Escolhas/prioridades e serviços de domínio, separados da redação das mensagens.
-import { estado } from "./estado.mjs?v=3";
-import { CFG, itensHardware } from "./contexto.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
+import { CFG, hardwareAtual } from "./contexto.mjs?v=4";
 import {
   fmtMoeda,
   radioValor,
   registrosSelecionados,
-} from "./dialogos.mjs?v=3";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=3";
-import { obterDadosPagamento } from "./pagamento.mjs?v=3";
+} from "./dialogos.mjs?v=4";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=4";
+import { obterDadosPagamento } from "./pagamento.mjs?v=4";
 
 export function atualizarPrioridadesChecklist() {
-  itensHardware.forEach((_, i) => {
+  hardwareAtual().forEach((_, i) => {
     const defeito = radioValor(`hw_${i}`) === "Defeito",
       campo = document.getElementById(`prioridade_hw_${i}`);
     campo.disabled = !defeito;
@@ -22,7 +22,7 @@ export function atualizarPrioridadesChecklist() {
 }
 
 export function coletarPrioridadesChecklist() {
-  return itensHardware
+  return hardwareAtual()
     .map((_, i) => `hw_${i}`)
     .filter(
       (chave) =>
@@ -32,7 +32,7 @@ export function coletarPrioridadesChecklist() {
 }
 
 export function restaurarPrioridadesChecklist(chaves) {
-  itensHardware.forEach((_, i) => {
+  hardwareAtual().forEach((_, i) => {
     document.getElementById(`prioridade_hw_${i}`).checked =
       Array.isArray(chaves) && chaves.includes(`hw_${i}`);
   });
@@ -43,9 +43,9 @@ export function obterSolucaoRecomendada() {
   const obs = document.getElementById("preOrcamentoObs")?.value?.trim() || "",
     temMO =
       estado.registrosOS.some((r) => r.id === "checklist_mao_de_obra") ||
-      itensHardware.some((_, i) => radioValor(`hw_${i}`) === "Defeito");
+      hardwareAtual().some((_, i) => radioValor(`hw_${i}`) === "Defeito");
   const prioridade = coletarPrioridadesChecklist()
-    .map((chave) => itensHardware[Number(chave.slice(3))])
+    .map((chave) => hardwareAtual()[Number(chave.slice(3))])
     .join(", ");
   const servicos = estado.registrosOS
       .filter(

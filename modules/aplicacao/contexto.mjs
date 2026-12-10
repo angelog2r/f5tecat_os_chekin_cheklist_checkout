@@ -1,11 +1,11 @@
 // contexto: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=3";
-import { getHistorico } from "./historico-repositorio.mjs?v=3";
-import { configuracao } from "../ambiente.mjs?v=3";
-import * as utilitarios from "../../utils.mjs?v=3";
-import { sessaoDocumento } from "../ambiente.mjs?v=3";
-import * as dadosAtendimento from "../atendimento-dados.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=4";
+import { getHistorico } from "./historico-repositorio.mjs?v=4";
+import { configuracao } from "../ambiente.mjs?v=4";
+import * as utilitarios from "../../utils.mjs?v=4";
+import { sessaoDocumento } from "../ambiente.mjs?v=4";
+import * as dadosAtendimento from "../atendimento-dados.mjs?v=4";
 
 export let CFG;
 
@@ -126,6 +126,23 @@ export let itensTriagem,
 export const cfgCalendario = (chave) =>
   CALENDARIOS[chave] || CALENDARIOS.retirada;
 
+export function hardwareAtual() {
+  return dadosAtendimento.obterItensHardware(
+    estado.perfilChecklist ??
+      dadosAtendimento.perfilDoTipo(document.getElementById("tipo")?.value),
+  );
+}
+export function ehPCAtual() {
+  return (
+    (estado.perfilChecklist ??
+      dadosAtendimento.perfilDoTipo(document.getElementById("tipo")?.value)) ===
+    "pc"
+  );
+}
+export function triagemAtual() {
+  return itensTriagem.filter((item) => item.id !== "comodato" || !ehPCAtual());
+}
+
 export function prepararContexto() {
   window.F5TECBoot?.checkpoint(1);
   CFG = configuracao;
@@ -175,6 +192,7 @@ export function prepararContexto() {
   estado.registrosOS = [];
   estado.proximoRegistroId = 1;
 
+  estado.perfilChecklist = null;
   estado.moDispensada = false;
   estado.registrosCancelados = [];
 

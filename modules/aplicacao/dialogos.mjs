@@ -1,11 +1,12 @@
 // dialogos: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
+  ehPCAtual,
   HORARIO_MAX,
   HORARIO_MIN,
   normalizarWhatsapp,
   whatsappValido,
-} from "./contexto.mjs?v=3";
+} from "./contexto.mjs?v=4";
 
 export const fmtMoeda = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {
@@ -33,6 +34,8 @@ export const totalCat = (cat) =>
     .reduce((t, r) => t + r.quantidade * r.valor, 0);
 
 export const radioValor = (n) => {
+  // Respostas antigas de reserva não se aplicam ao perfil PC, mesmo ocultas.
+  if (n === "comodato" && ehPCAtual()) return "Não";
   const el = document.querySelector(
     `input[name="${n}"]:checked, select[name="${n}"]`,
   );

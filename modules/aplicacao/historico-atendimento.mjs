@@ -1,44 +1,45 @@
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=3";
+import { estado } from "./estado.mjs?v=4";
 import {
   STATUS_OS,
   fotosComodatoEntradaIds,
   fotosComodatoSaidaIds,
   fotosEntradaIds,
   fotosSaidaCapturaIds,
-  itensHardware,
-  itensTriagem,
+  hardwareAtual,
+  ehPCAtual,
+  triagemAtual,
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=3";
-import { radioValor } from "./dialogos.mjs?v=3";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=3";
-import { obterDadosPagamento } from "./pagamento.mjs?v=3";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=3";
+} from "./contexto.mjs?v=4";
+import { radioValor } from "./dialogos.mjs?v=4";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=4";
+import { obterDadosPagamento } from "./pagamento.mjs?v=4";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=4";
 import {
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=3";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=3";
+} from "./workflow.mjs?v=4";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=4";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=3";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=3";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=3";
-import { renderizarHistorico } from "./historico-interface.mjs?v=3";
-import { rotuloStatusOS } from "./mensagens.mjs?v=3";
+} from "./historico-repositorio.mjs?v=4";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=4";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=4";
+import { renderizarHistorico } from "./historico-interface.mjs?v=4";
+import { rotuloStatusOS } from "./mensagens.mjs?v=4";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=3";
+} from "./escolhas-servicos.mjs?v=4";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();
@@ -121,7 +122,7 @@ export function coletarDadosOS() {
       origemNovaData: document.getElementById("origemDataColeta").value,
       clienteConfirmouAgendamento: radioValor("clienteConfirmouAgendamento"),
     },
-    triagem: itensTriagem.reduce((a, i) => {
+    triagem: triagemAtual().reduce((a, i) => {
       a[i.id] = radioValor(i.id);
       return a;
     }, {}),
@@ -140,11 +141,12 @@ export function coletarDadosOS() {
     termosAceitos: document.getElementById("aceiteTermos").checked,
     workflow: dadosWorkflow(),
     checklist: {
+      perfil: estado.perfilChecklist || "movel",
       hw: Object.fromEntries(
-        itensHardware.map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)]),
+        hardwareAtual().map((_, i) => [`hw_${i}`, radioValor(`hw_${i}`)]),
       ),
       out: Object.fromEntries(
-        itensHardware.map((_, i) => [`out_${i}`, radioValor(`out_${i}`)]),
+        hardwareAtual().map((_, i) => [`out_${i}`, radioValor(`out_${i}`)]),
       ),
     },
     diagnostico: {
@@ -159,22 +161,27 @@ export function coletarDadosOS() {
       naoTestados: diagOut.naoTestados,
       ok: diagOut.ok.length,
     },
-    comodato: {
-      solicitado: radioValor("comodato").startsWith("Sim"),
-      disponibilidade: radioValor("disponibilidadeComodato"),
-      disponivel: radioValor("disponibilidadeComodato") === "Sim",
-      marca: document.getElementById("comodatoMarca").value.trim(),
-      modelo: document.getElementById("comodatoModelo").value.trim(),
-      cor: document.getElementById("comodatoCor").value.trim(),
-      observacao: document.getElementById("comodatoObservacao").value.trim(),
-      recolhido: document.getElementById("chkComodatoRecolhido").checked,
-      devolucao: {
-        fotosReutilizadas: fotosReutilizadasComodato(),
-        estado: radioValor("comodatoEstadoDevolucao"),
-        observacao:
-          document.getElementById("comodatoObsDevolucao")?.value.trim() || "",
-      },
-    },
+    comodato: ehPCAtual()
+      ? { solicitado: false, disponibilidade: "Não", disponivel: false }
+      : {
+          solicitado: radioValor("comodato").startsWith("Sim"),
+          disponibilidade: radioValor("disponibilidadeComodato"),
+          disponivel: radioValor("disponibilidadeComodato") === "Sim",
+          marca: document.getElementById("comodatoMarca").value.trim(),
+          modelo: document.getElementById("comodatoModelo").value.trim(),
+          cor: document.getElementById("comodatoCor").value.trim(),
+          observacao: document
+            .getElementById("comodatoObservacao")
+            .value.trim(),
+          recolhido: document.getElementById("chkComodatoRecolhido").checked,
+          devolucao: {
+            fotosReutilizadas: fotosReutilizadasComodato(),
+            estado: radioValor("comodatoEstadoDevolucao"),
+            observacao:
+              document.getElementById("comodatoObsDevolucao")?.value.trim() ||
+              "",
+          },
+        },
     checkout: {
       confirmacaoAparelhoTestado: document.getElementById(
         "confirmacaoAparelhoTestado",

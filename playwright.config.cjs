@@ -4,7 +4,10 @@ module.exports = defineConfig({
   timeout: 60000,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: "list",
+  // O reporter GitHub expõe cenário/assertion nas anotações do check, mesmo
+  // quando o download dos logs detalhados do Actions não está disponível.
+  reporter:
+    process.env.GITHUB_ACTIONS === "true" ? [["list"], ["github"]] : "list",
   outputDir: ".cache/browser-results",
   use: {
     baseURL: "http://127.0.0.1:5174/f5tec-pages/",

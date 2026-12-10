@@ -1,6 +1,7 @@
 // Estado efêmero de um documento, nunca publicado na janela nem serializado inteiro.
 // As inicializações são explícitas, na ordem coordenada pela entrada.
 export const estado = Object.seal({
+  perfilChecklist: undefined,
   ultimoFocoAntesDialog: undefined,
   ultimoFocoAntesCalendario: undefined,
   ultimoFocoAntesPDF: undefined,

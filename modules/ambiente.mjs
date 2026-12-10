@@ -1,6 +1,6 @@
-import { criarConfiguracao } from "../config.mjs?v=3";
-import { criarSessao } from "./sessao.mjs?v=3";
-import { criarRepositorioFotos } from "./rascunho-fotos.mjs?v=3";
+import { criarConfiguracao } from "../config.mjs?v=4";
+import { criarSessao } from "./sessao.mjs?v=4";
+import { criarRepositorioFotos } from "./rascunho-fotos.mjs?v=4";
 
 // Dependências com ciclo de vida por documento. Nenhum acesso ao DOM/storage
 // na importação. Configuração e sessão nunca são restauradas de um link público.

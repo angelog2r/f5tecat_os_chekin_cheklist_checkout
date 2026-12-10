@@ -628,7 +628,7 @@ function validarHistorico(valor) {
         enviado: (v) => typeof v === "boolean",
       },
       fotos: {},
-      checklist: {},
+      checklist: { perfil: (v) => ["movel", "pc"].includes(v) },
       triagem: {},
     };
     for (const [secao, tipos] of Object.entries(secoes)) {

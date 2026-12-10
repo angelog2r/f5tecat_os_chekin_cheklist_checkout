@@ -4,13 +4,21 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.16.0
+## Estado atual — 1.17.0
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
 O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
 
 A configuração externa do Pages foi regularizada pelo responsável e confirmada pela API como `build_type: workflow`. A publicação usa o artefato validado de `dist/`; o antigo 403 permanece apenas no histórico. Evidências e procedimento de verificação: [Publicação](docs/PUBLICACAO.md).
+
+## PC / Notebook
+
+Selecione **PC / Notebook** na triagem. Entrada e saída passam imediatamente para 19 testes funcionais e as seis fotos de entrada recebem os rótulos Frente, Verso, Tela / Monitor, Teclado, Portas e laterais, Etiqueta / serial. Frente/Verso seguem obrigatórias; a saída mantém identificação obrigatória por etiqueta/serial. PC não solicita reserva nem exige comodato; coleta e entrega/retirada continuam disponíveis.
+
+Ao mudar entre PC e outra família, refaça os checklists e os itens automáticos do orçamento: respostas, prioridades, preços/ajustes automáticos e escolhas incompatíveis são descartados, com aprovação revogada e aviso. Anexos e registros manuais permanecem e devem ser conferidos. Smartphone/Tablet/Outro compartilham o perfil móvel e não perdem respostas ao alternar entre si. OS/rascunhos persistem o perfil; o campo livre do editor de PDF não reinterpreta índices antigos. Históricos sem perfil seguem o tipo salvo (ou a lista móvel legada).
+
+Escopo: testes funcionais de bancada conforme protocolo V4.6; componentes soldados devem ser registrados no laudo para avaliação/terceirização, sem reparo de placa nesta implementação. Garantia de 90 dias a partir do fechamento, financeiro externo, WhatsApp de fechamento e regras de fotos/reutilização de comodato permanecem.
 
 ## Executar e validar
 

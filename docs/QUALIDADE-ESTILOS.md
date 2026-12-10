@@ -36,3 +36,7 @@ A regra local `estilos/sem-estilo-inline` em `scripts/regras-estilos.cjs` rejeit
 - CSP, formatos de armazenamento, senha/bloqueio visual, WhatsApp e destinos de fotos não foram relaxados. Mocks de upload não comprovam disponibilidade, retenção ou CORS reais. Chromium/jsdom não comprovam todos os dispositivos físicos, Firefox/Safari ou acessibilidade integral.
 
 Reverter sempre a entrega coerente (HTML, módulos, folhas, versão e allowlist), não remover só uma folha já referenciada pelo HTML. Permissões/configuração externa do Pages seguem como continuidade separada.
+
+## Diagnóstico Chromium no GitHub Actions
+
+O Playwright mantém `list` localmente e usa `list` + reporter nativo `github` quando `GITHUB_ACTIONS=true`. Falhas de teste passam a incluir cenário, caminho e assertion nas anotações da execução, consultáveis pela API de Checks; não dependem apenas do download ZIP dos logs. O reporter não muda os cenários, workers, timeouts, tentativas ou código de saída e não concede permissões adicionais ao workflow. Os testes de configuração protegem esse contrato. Uma repetição verde sem evidência da causa não deve ser descrita como correção de falha intermitente.

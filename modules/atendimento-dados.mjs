@@ -39,6 +39,37 @@ export const itensHardware = [
   "Vibracall",
   "Aproximação",
 ];
+// Perfil funcional de bancada; sem diagnóstico/reparo em nível de placa.
+export const itensHardwarePC = [
+  "Carcaça",
+  "Dobradiças (notebook)",
+  "Tela / Monitor",
+  "Teclado",
+  "Touchpad",
+  "Bateria (notebook)",
+  "Carregamento / Fonte",
+  "Alto-falantes",
+  "Microfone",
+  "Webcam",
+  "Wi-Fi",
+  "Bluetooth",
+  "Rede cabeada (Ethernet)",
+  "Portas USB",
+  "Saída de vídeo (HDMI / DisplayPort / VGA)",
+  "Armazenamento (HD / SSD)",
+  "Memória RAM",
+  "Ventoinha / Aquecimento",
+  "Sistema operacional",
+];
+export const perfilDoTipo = (tipo) =>
+  tipo === "PC / Notebook" ? "pc" : "movel";
+export const obterItensHardware = (perfil) =>
+  perfil === "pc" ? itensHardwarePC : itensHardware;
+// O perfil persistido evita reinterpretar índices após edição livre de editTipo.
+export const perfilDaOS = (os) =>
+  os?.checklist?.perfil || perfilDoTipo(os?.aparelho?.tipo);
+export const itensHardwareDaOS = (os) => obterItensHardware(perfilDaOS(os));
+
 export const fotosEntradaIds = [
   "fotoEntrada1",
   "fotoEntrada2",
