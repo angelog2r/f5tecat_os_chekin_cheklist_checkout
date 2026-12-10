@@ -609,6 +609,7 @@ test("Aceite pendente no fim das fotos leva aos botões, aceita e envia o resumo
     };
   });
   await revelar(page, "comodatoDevIMEI");
+  await revelar(page, "solicitacaoComprovantePDF");
   await expect(page.locator(".btn-submit")).toContainText("Registre o aceite");
   await page.locator(".btn-submit").click();
   const aceite = page.locator(
