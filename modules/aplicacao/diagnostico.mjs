@@ -297,7 +297,10 @@ export function atualizarIndicadoresPendencia(mostrar) {
     );
     if (radios.length) {
       const sem = !radios.some((r) => r.checked),
-        obrigatorio = c.id !== "disponibilidadeComodato",
+        obrigatorio = ![
+          "disponibilidadeComodato",
+          "solicitacaoComprovantePDF",
+        ].includes(c.id),
         alvoGrupo =
           c.querySelector("legend") ||
           c.querySelector(".radio-group") ||

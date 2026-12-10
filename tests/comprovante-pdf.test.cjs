@@ -375,3 +375,16 @@ test("compartilhamento não duplica chamadas concorrentes e reentrada pelo hist�
   assert.equal(a.chamadas.length, 2);
   assert.equal(a.chamadas[1].nome, "gerarPDFTermico");
 });
+
+test("pergunta PDF visível sem resposta não cria pendência no formulário completo", (t) => {
+  const { w, doc } = abrir(t);
+  w.alternarModo("checkout", true);
+  const grupo = doc.getElementById("solicitacaoComprovantePDF");
+  grupo.getClientRects = () => [{ width: 300, height: 100 }];
+  const pendencias = w.atualizarIndicadoresPendencia(true);
+  assert.equal(
+    pendencias.some((p) => grupo.contains(p.campo)),
+    false,
+  );
+  assert.equal(grupo.querySelector('[aria-invalid="true"]'), null);
+});
