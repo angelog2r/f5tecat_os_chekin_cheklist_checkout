@@ -2,6 +2,10 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.18.2]
+
+- Aba 1 identifica o tipo de aparelho antes de pedir marca, modelo e cor. Ordem compartilhada pelo guia e formulário completo, inclusive no laboratório; Smartphone padrão, IDs, armazenamento e respostas preservados.
+
 ## [1.18.1]
 
 - CPF aceita `0` ou `000.000.000-00` como marcador de não informado, inclusive no formulário guiado. Mantém validação para outros CPFs, campo vazio obrigatório e contratos de armazenamento.

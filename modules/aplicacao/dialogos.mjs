@@ -1,12 +1,12 @@
 // dialogos: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=6";
+import { estado } from "./estado.mjs?v=7";
 import {
   ehPCAtual,
   HORARIO_MAX,
   HORARIO_MIN,
   normalizarWhatsapp,
   whatsappValido,
-} from "./contexto.mjs?v=6";
+} from "./contexto.mjs?v=7";
 
 export const fmtMoeda = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {

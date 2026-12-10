@@ -219,21 +219,19 @@
         <label for="telefoneAdicional">Telefone Adicional</label>
         <input type="tel" id="telefoneAdicional" inputmode="tel" pattern="(?:\D*\d){10,13}\D*" autocomplete="tel-national" placeholder="(11) 99999-9999">
       </div>
+      <div class="field"><label for="tipo">Tipo *</label>
+        <input type="hidden" id="perfilChecklist" value="">
+        <select id="tipo" required>
+          <option value="" disabled>Selecione</option>
+          <option selected>Smartphone</option><option>Tablet</option><option>PC / Notebook</option><option>Outro Eletrônico</option>
+        </select>
+        <small id="avisoTrocaPerfil" class="field-note hidden" role="status">Ao trocar entre PC e outros aparelhos, refaça os checklists e os itens automáticos do orçamento. Fotos e registros manuais foram mantidos.</small>
+      </div>
       <div class="grid-2">
         <div class="field"><label for="marca">Marca *</label><input type="text" id="marca" required placeholder="Samsung"></div>
         <div class="field"><label for="modelo">Modelo *</label><input type="text" id="modelo" required placeholder="Galaxy A52s"></div>
       </div>
-      <div class="grid-2">
-        <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
-        <div class="field"><label for="tipo">Tipo *</label>
-          <input type="hidden" id="perfilChecklist" value="">
-          <select id="tipo" required>
-            <option value="" disabled>Selecione</option>
-            <option selected>Smartphone</option><option>Tablet</option><option>PC / Notebook</option><option>Outro Eletrônico</option>
-          </select>
-          <small id="avisoTrocaPerfil" class="field-note hidden" role="status">Ao trocar entre PC e outros aparelhos, refaça os checklists e os itens automáticos do orçamento. Fotos e registros manuais foram mantidos.</small>
-        </div>
-      </div>
+      <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
       <!-- Campos legados inativos: preservam leitura de OS/links antigos sem fazer parte do atendimento. -->
       <div hidden inert id="camposAcessoriosLegados">
         <select id="possuiAcessorios" disabled><option value=""></option><option>Sim</option><option>Não</option></select>
@@ -914,7 +912,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=13"></script>
+<script type="module" src="./app-entry.mjs?v=14"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

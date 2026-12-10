@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=6";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=7";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=6";
+import { estado } from "./estado.mjs?v=7";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,24 +11,24 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=6";
+} from "./contexto.mjs?v=7";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=6";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=6";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=6";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=6";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=6";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=6";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=6";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=6";
+} from "./dialogos.mjs?v=7";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=7";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=7";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=7";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=7";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=7";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=7";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=7";
 
-import { salvarRascunho } from "./rascunho.mjs?v=6";
-import { executarAcao } from "./historico-acoes.mjs?v=6";
-import * as utilitarios from "../../utils.mjs?v=6";
+import { salvarRascunho } from "./rascunho.mjs?v=7";
+import { executarAcao } from "./historico-acoes.mjs?v=7";
+import * as utilitarios from "../../utils.mjs?v=7";
 
 export function campoWorkflow(id) {
   return document.getElementById(id);

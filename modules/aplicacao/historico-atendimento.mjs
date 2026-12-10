@@ -1,5 +1,5 @@
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=6";
+import { estado } from "./estado.mjs?v=7";
 import {
   STATUS_OS,
   fotosComodatoEntradaIds,
@@ -12,34 +12,34 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=6";
-import { radioValor } from "./dialogos.mjs?v=6";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=6";
-import { obterDadosPagamento } from "./pagamento.mjs?v=6";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=6";
+} from "./contexto.mjs?v=7";
+import { radioValor } from "./dialogos.mjs?v=7";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=7";
+import { obterDadosPagamento } from "./pagamento.mjs?v=7";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=7";
 import {
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=6";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=6";
+} from "./workflow.mjs?v=7";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=7";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=6";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=6";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=6";
-import { renderizarHistorico } from "./historico-interface.mjs?v=6";
-import { rotuloStatusOS } from "./mensagens.mjs?v=6";
+} from "./historico-repositorio.mjs?v=7";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=7";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=7";
+import { renderizarHistorico } from "./historico-interface.mjs?v=7";
+import { rotuloStatusOS } from "./mensagens.mjs?v=7";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=6";
+} from "./escolhas-servicos.mjs?v=7";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();

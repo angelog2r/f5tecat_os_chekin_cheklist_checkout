@@ -266,7 +266,7 @@ test("falha de recurso ES durante a abertura mostra erro sem inventar conclusão
   const { w, doc } = boot(t, { initialize: false });
   const module = doc.createElement("script");
   module.type = "module";
-  module.src = "./app-entry.mjs?v=6";
+  module.src = "./app-entry.mjs?v=7";
   doc.head.appendChild(module);
   module.dispatchEvent(new w.Event("error"));
   assert.equal(doc.getElementById("bootScreen").dataset.state, "error");
