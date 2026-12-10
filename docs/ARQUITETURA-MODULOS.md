@@ -88,3 +88,11 @@ A etapa 4 foi concluída em 1.15.0: ESLint/Prettier no CI e organização dos es
 O snapshot usa `checklist.perfil` (`movel`/`pc`) além de `hw_i`/`out_i`; sem esse campo, deriva do tipo da OS, com fallback móvel para legado. Restauração de OS/rascunho prepara a lista antes de aplicar rádios e prioridades. Editor de PDF continua livre: mudar seu texto não altera o significado do checklist já registrado. PDF/guardas/defeitos mantidos de uma OS usam o perfil dela, não o documento atualmente aberto.
 
 A troca explícita entre famílias não migra índices: limpa checklists/ajustes/prioridades/saída por escolha/registros automáticos (inclusive recuperação de cancelamento), revoga aprovação e mantém dados comuns, anexos e registros manuais para conferência. Não há diagnóstico novo de placa nem backend. Testes PC nativos e instrumentados são privados, fora da allowlist, assim como todo o harness.
+
+## Comprovante PDF sob solicitação — 1.18.0
+
+`comprovante-pdf.mjs` concentra escolha, preparo em memória, revisão da OS e entrega assistida. `checkout.solicitacaoPDF` (`""`/`Sim`/`Não`) e `checkout.formatoComprovantePDF` (`""`/`a4`/`58mm`) não substituem o campo legado `preferenciaPDF`. Arquivo, geração em andamento e bloqueio de compartilhamento são transitórios por documento; não vão a rascunho, histórico ou backup.
+
+O pipeline de encerramento só prepara arquivo após sucesso da preparação do WhatsApp e do salvamento final. Erro do PDF é tratado separadamente e não reenvia resumo. Os renderizadores aceitam opções explícitas de conteúdo, snapshot-only e não baixar; chamadas manuais preservam download e opções do editor. A cópia solicitada não usa campos/anexos de outro formulário nem muta o histórico durante a renderização.
+
+Compartilhamento usa `File` + Web Share por clique, sem upload público. `canShare`, cancelamento, erro e fallback têm estados honestos, sem marcar entrega. Download e conversa são ações separadas; o link `wa.me` usa telefone do snapshot revisado e nunca transporta bytes/anexo ou URL pública do PDF. Token de geração e revisão da OS impedem arquivo obsoleto; reinício, restauração e alteração da solicitação limpam o estado.

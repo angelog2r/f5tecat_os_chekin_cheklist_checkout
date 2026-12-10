@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=4";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=5";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,24 +11,24 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=4";
+} from "./contexto.mjs?v=5";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=4";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=4";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=4";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=4";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=4";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=4";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=4";
+} from "./dialogos.mjs?v=5";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=5";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=5";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=5";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=5";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=5";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=5";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=5";
 
-import { salvarRascunho } from "./rascunho.mjs?v=4";
-import { executarAcao } from "./historico-acoes.mjs?v=4";
-import * as utilitarios from "../../utils.mjs?v=4";
+import { salvarRascunho } from "./rascunho.mjs?v=5";
+import { executarAcao } from "./historico-acoes.mjs?v=5";
+import * as utilitarios from "../../utils.mjs?v=5";
 
 export function campoWorkflow(id) {
   return document.getElementById(id);
@@ -246,6 +246,11 @@ export function pendenciasEncerramento(os) {
   const p = [],
     wf = os.workflow || {},
     c = os.checkout || {};
+  if (
+    c.solicitacaoPDF === "Sim" &&
+    !["a4", "58mm"].includes(c.formatoComprovantePDF)
+  )
+    p.push("Escolha A4 ou 58 mm para o comprovante solicitado.");
   if (!c.financeiroAprovado) p.push("Aprovação financeira pendente.");
   // Recebimentos/parcelamento são administrados na maquininha, banco ou caixa, não neste encerramento.
   if (wf.desistenciaSemRecebimento) {

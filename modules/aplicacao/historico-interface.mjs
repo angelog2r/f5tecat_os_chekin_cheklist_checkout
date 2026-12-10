@@ -1,32 +1,32 @@
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=4";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=4";
+} from "./contexto.mjs?v=5";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=5";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=4";
+} from "./historico-repositorio.mjs?v=5";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=4";
-import { rotuloStatusOS } from "./mensagens.mjs?v=4";
+} from "./historico-atendimento.mjs?v=5";
+import { rotuloStatusOS } from "./mensagens.mjs?v=5";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=4";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=5";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=4";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=4";
+} from "./historico-acoes.mjs?v=5";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=5";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);

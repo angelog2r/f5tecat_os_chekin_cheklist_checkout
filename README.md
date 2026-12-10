@@ -4,13 +4,21 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.17.0
+## Estado atual — 1.18.0
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
 O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
 
 A configuração externa do Pages foi regularizada pelo responsável e confirmada pela API como `build_type: workflow`. A publicação usa o artefato validado de `dist/`; o antigo 403 permanece apenas no histórico. Evidências e procedimento de verificação: [Publicação](docs/PUBLICACAO.md).
+
+## Comprovante PDF solicitado pelo cliente
+
+No fim da aba 4, **“O cliente solicitou comprovante em PDF?”** oferece Sim/Não, sem marcação padrão. Somente Sim revela a escolha A4/58 mm (também sem padrão). Sem resposta ou com Não, nenhum arquivo é preparado para compartilhamento; com Sim, é preciso escolher o formato antes do resumo. O histórico completo sempre informa a disponibilidade dos dois formatos, sem afirmar que o PDF já foi enviado.
+
+O arquivo solicitado é preparado **localmente após o resumo e o fechamento serem salvos**, a partir do snapshot da própria OS, com checklists e fotos persistidos. Após os termos, na aba 5, use **Compartilhar PDF solicitado** e selecione WhatsApp/cliente no compartilhamento nativo. A chamada ocorre num clique explícito para respeitar as restrições do navegador. O site não pode selecionar silenciosamente o contato nem confirmar entrega; confira o destinatário e confirme o envio no WhatsApp.
+
+Sem suporte ao compartilhamento de arquivos, **Baixar PDF solicitado** salva o arquivo e **Abrir WhatsApp do cliente para anexar PDF** prepara a conversa do telefone registrado na OS. **Abrir a conversa não anexa o PDF:** anexe-o manualmente antes de enviar. Cancelar o compartilhamento não baixa nem abre outro envio automaticamente. O PDF não é hospedado nem enviado para provedor público; só fica em memória até troca/reinício/preparo novo. Mudanças na OS exigem novo preparo, e falha do PDF não repete o histórico nem desfaz o encerramento. A aba 5 permite preparar novamente no formato solicitado; geração manual no editor continua sem compartilhar automaticamente.
 
 ## PC / Notebook
 

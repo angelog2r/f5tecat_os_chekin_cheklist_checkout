@@ -1,16 +1,20 @@
+import {
+  conectarComprovantePDF,
+  prepararComprovanteSolicitado,
+} from "./comprovante-pdf.mjs?v=5";
 // eventos-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   CALENDARIOS,
   mascaraCPF,
   mascaraTelefone,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=4";
-import { radioValor } from "./dialogos.mjs?v=4";
-import { salvarFotoRascunho } from "./fotos-interface.mjs?v=4";
-import { atualizarCamposComodato } from "./comodato.mjs?v=4";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=4";
+} from "./contexto.mjs?v=5";
+import { radioValor } from "./dialogos.mjs?v=5";
+import { salvarFotoRascunho } from "./fotos-interface.mjs?v=5";
+import { atualizarCamposComodato } from "./comodato.mjs?v=5";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=5";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
@@ -20,30 +24,30 @@ import {
   enviarConfirmacaoAgendamento,
   enviarConfirmacaoColeta,
   isBancadaLiberada,
-} from "./agendamento-entrega.mjs?v=4";
+} from "./agendamento-entrega.mjs?v=5";
 import {
   invalidarAprovacaoFinanceira,
   invalidarLaudoSaida,
   voltarEdicaoOrcamento,
-} from "./orcamento.mjs?v=4";
+} from "./orcamento.mjs?v=5";
 import {
   atualizarCamposPagamento,
   atualizarTaxaCartao,
   renderizarPagamento,
   revalidarCamposCliente,
   toggleTroco,
-} from "./pagamento.mjs?v=4";
+} from "./pagamento.mjs?v=5";
 import {
   adicionarRegistroOS,
   adicionarTaxaDiagnostico,
   atualizarTaxaDeslocamento,
   toggleTaxaDeslocamento,
-} from "./registros.mjs?v=4";
+} from "./registros.mjs?v=5";
 import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=4";
+} from "./checklists.mjs?v=5";
 import {
   abrirCalendario,
   abrirCalendarioRetirada,
@@ -56,53 +60,53 @@ import {
   confirmarDataHoraRetirada,
   limparDataHoraRetirada,
   renderizarCalendario,
-} from "./calendario.mjs?v=4";
+} from "./calendario.mjs?v=5";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
   irParaPrimeiraPendencia,
-} from "./diagnostico.mjs?v=4";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=4";
+} from "./diagnostico.mjs?v=5";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=5";
 import {
   campoWorkflow,
   registrarAceiteLocal,
   registrarRecebimento,
-} from "./workflow.mjs?v=4";
+} from "./workflow.mjs?v=5";
 import {
   addPonto,
   alternarModo,
   limparPadrao,
   marcarTodosNaoTestados,
   marcarTodosOK,
-} from "./acesso-navegacao.mjs?v=4";
-import { getHistorico } from "./historico-repositorio.mjs?v=4";
+} from "./acesso-navegacao.mjs?v=5";
+import { getHistorico } from "./historico-repositorio.mjs?v=5";
 import {
   atualizarStatusOS,
   carregarMaisHistorico,
   renderizarHistorico,
-} from "./historico-interface.mjs?v=4";
+} from "./historico-interface.mjs?v=5";
 import {
   atualizarPrioridadesChecklist,
   atualizarServicosAutomaticos,
-} from "./escolhas-servicos.mjs?v=4";
+} from "./escolhas-servicos.mjs?v=5";
 import {
   enviarLaudoSaidaAntecipado,
   enviarTermosCompletosWhatsApp,
   reenviarPreOrcamento,
-} from "./envio-mensagens.mjs?v=4";
-import { enviarWhatsApp } from "./envio-formulario.mjs?v=4";
+} from "./envio-mensagens.mjs?v=5";
+import { enviarWhatsApp } from "./envio-formulario.mjs?v=5";
 import {
   agendarSalvamentoRascunho,
   recuperarOutroRascunho,
-} from "./rascunho.mjs?v=4";
+} from "./rascunho.mjs?v=5";
 import {
   abrirMenuPDF,
   aplicarEdicaoPDF,
   fecharEditorPDF,
-} from "./pdf-editor.mjs?v=4";
-import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=4";
-import { exportarBackup, importarBackup } from "./backup.mjs?v=4";
-import { resetarAtendimento } from "./atendimento.mjs?v=4";
+} from "./pdf-editor.mjs?v=5";
+import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=5";
+import { exportarBackup, importarBackup } from "./backup.mjs?v=5";
+import { resetarAtendimento } from "./atendimento.mjs?v=5";
 
 export let formularioOS;
 
@@ -151,6 +155,7 @@ export let senhaInput;
 export let cpfInput;
 
 export function conectarEventosFormulario() {
+  conectarComprovantePDF();
   formularioOS = document.getElementById("formOS");
   if (formularioOS) {
     const aoEditarFormulario = (event) => {
@@ -371,12 +376,18 @@ export function conectarEventosFormulario() {
     .addEventListener("click", () => {
       const numero = document.getElementById("resumoEncerramentoPDF").dataset
         .numero;
+      const os = getHistorico().find(
+        (o) =>
+          o.numero === numero &&
+          ["Concluído", "Cancelado", "Entregue"].includes(o.status),
+      );
+      if (!os) return;
       if (
-        getHistorico().some(
-          (os) => os.numero === numero && os.status === "Concluído",
-        )
+        os.checkout?.solicitacaoPDF === "Sim" &&
+        ["a4", "58mm"].includes(os.checkout.formatoComprovantePDF)
       )
-        abrirMenuPDF(numero);
+        void prepararComprovanteSolicitado(numero);
+      else abrirMenuPDF(numero);
     });
   buscaHist = document.getElementById("buscaHistorico");
   if (buscaHist)

@@ -1,12 +1,12 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=4";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=5";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=4";
+} from "./escolhas-servicos.mjs?v=5";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=4";
+import { estado } from "./estado.mjs?v=5";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=4";
+} from "./contexto.mjs?v=5";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=4";
+} from "./dialogos.mjs?v=5";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=4";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=4";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=4";
+} from "./agendamento-entrega.mjs?v=5";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=5";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=5";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=4";
+} from "./diagnostico.mjs?v=5";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=4";
-import { getHistorico } from "./historico-repositorio.mjs?v=4";
+} from "./workflow.mjs?v=5";
+import { getHistorico } from "./historico-repositorio.mjs?v=5";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -579,6 +579,7 @@ export function gerarMensagemCheckout(numeroOS) {
   if (comDev) partes.push(comDev);
   partes.push(
     "Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5Tec",
+    "Também temos o histórico deste atendimento disponível em PDF, nos formatos A4 ou 58 mm. Se desejar receber, solicite à F5Tec.",
   );
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }

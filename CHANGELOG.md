@@ -2,6 +2,16 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.18.0]
+
+- Histórico completo informa ao final que também há PDF A4/58 mm, disponível mediante solicitação; links de fotos continuam ao fim do envio.
+- Nova última pergunta da aba 4: cliente solicitou comprovante PDF, Sim/Não sem padrão. Sim revela formato A4/58 mm sem pré-seleção; sem formato não encerra, sem solicitação não prepara nem compartilha PDF.
+- Resposta e formato preservados em OS/rascunho, sem alterar preferências legadas do editor. OS antigas não ganham solicitação implícita.
+- Após preparar o histórico completo e salvar o fechamento, gera localmente o PDF solicitado com dados/anexos persistidos da própria OS. Falha do PDF não desfaz encerramento nem repete WhatsApp; permite nova tentativa na aba 5, após os termos, mantendo o formato salvo.
+- Compartilhamento do arquivo exige clique explícito e confirmação do operador no compartilhamento do aparelho/WhatsApp. Sem suporte, oferece download e conversa do cliente para anexar manualmente; abrir conversa não anexa arquivo. Cancelamento não dispara alternativa automaticamente; não há confirmação fictícia de entrega.
+- Arquivo fica só em memória, sem hospedagem pública, upload ou novo backend. Troca/reinício/revogação invalidam o preparo, e revisão da OS é conferida antes de compartilhar/baixar/abrir conversa; resultados atrasados e cliques concorrentes protegidos.
+- PDF manual continua disponível sem disparo de compartilhamento. Testes Node/Chromium cobrem PDFs reais A4/58 mm, solicitação, cancelamento/fallback, preservação de histórico e destinatário; cache ES atualizado coerentemente nos dois ambientes.
+
 ## [1.17.0]
 
 - Diagnóstico do CI: reporter nativo GitHub do Playwright publica cenário e assertion nas anotações dos checks; mantém reporter local, timeouts, tentativas e gates. Isso melhora observabilidade, não identifica por si só a causa de uma execução anterior.
