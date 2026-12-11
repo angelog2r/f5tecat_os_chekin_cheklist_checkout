@@ -124,10 +124,10 @@
     <form id="formEditarCadastro">
       <h3 id="tituloEditarCadastro">Editar cadastro da OS</h3>
       <p class="field-note">Corrige apenas os dados do cliente. Não reabre a OS, altera o status ou reenvia mensagens.</p>
-      <div class="field"><label for="cadastroNome">Nome completo *</label><input id="cadastroNome" type="text" required autocomplete="name"></div>
-      <div class="field"><label for="cadastroCpf">CPF (ou 0 para não informar)</label><input id="cadastroCpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off"></div>
-      <div class="field"><label for="cadastroTelefone">Telefone / WhatsApp *</label><input id="cadastroTelefone" type="tel" required autocomplete="tel-national"></div>
-      <div class="field"><label for="cadastroTelefoneAdicional">Telefone adicional</label><input id="cadastroTelefoneAdicional" type="tel" autocomplete="tel-national"></div>
+      <div class="field"><label for="cadastroNome">Nome completo *</label><input id="cadastroNome" type="text" placeholder="Nome completo do cliente" required autocomplete="name"></div>
+      <div class="field"><label for="cadastroCpf">CPF (ou 0 para não informar)</label><input id="cadastroCpf" type="text" placeholder="CPF ou 0" inputmode="numeric" maxlength="14" autocomplete="off"></div>
+      <div class="field"><label for="cadastroTelefone">Telefone / WhatsApp *</label><input id="cadastroTelefone" type="tel" placeholder="(51) 99999-9999" required autocomplete="tel-national"></div>
+      <div class="field"><label for="cadastroTelefoneAdicional">Telefone adicional</label><input id="cadastroTelefoneAdicional" type="tel" placeholder="(51) 99999-9999" autocomplete="tel-national"></div>
       <p id="retornoEdicaoCadastro" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
         <button type="button" id="btnCancelarCadastro" class="btn-quick">Cancelar</button>
