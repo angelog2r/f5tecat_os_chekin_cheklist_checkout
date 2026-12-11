@@ -1,2 +1,5 @@
 # Preserve snapshots of third-party files byte-for-byte, including license formatting.
 dark-tech/vendor/* -whitespace
+
+# Documentos PDF são binários; preservar os bytes das evidências.
+*.pdf binary

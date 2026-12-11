@@ -1,12 +1,12 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=8";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=9";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=8";
+} from "./escolhas-servicos.mjs?v=9";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=8";
+} from "./contexto.mjs?v=9";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,26 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=8";
+} from "./dialogos.mjs?v=9";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=8";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=8";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=8";
+} from "./agendamento-entrega.mjs?v=9";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=9";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=9";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=8";
+} from "./diagnostico.mjs?v=9";
 import {
+  dataEncerramentoOS,
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=8";
-import { getHistorico } from "./historico-repositorio.mjs?v=8";
+} from "./workflow.mjs?v=9";
+import { getHistorico } from "./historico-repositorio.mjs?v=9";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -419,12 +420,7 @@ export function fmtDataCurta(iso) {
 }
 
 export function calcularDataGarantia(os, dataEncerramentoISO) {
-  const baseISO =
-    dataEncerramentoISO ||
-    (["Concluído", "Cancelado", "Entregue"].includes(os?.status)
-      ? os?.atualizadoEm
-      : null) ||
-    os?.criadoEm;
+  const baseISO = dataEncerramentoISO || dataEncerramentoOS(os) || os?.criadoEm;
   const base = new Date(baseISO || Date.now());
   return new Date(base.getTime() + 90 * 24 * 60 * 60 * 1000);
 }
@@ -432,7 +428,7 @@ export function calcularDataGarantia(os, dataEncerramentoISO) {
 export function secaoHistoricoAtendimento(numeroOS) {
   const os = getHistorico().find((o) => o.numero === numeroOS);
   const abertura = fmtDataCurta(os?.criadoEm);
-  const encerramento = fmtDataCurta(os?.atualizadoEm);
+  const encerramento = fmtDataCurta(dataEncerramentoOS(os));
   return `*HISTÓRICO DE ATENDIMENTO — OS ${numeroOS || "—"}*\n- Abertura: ${respostaEmNegritoWhatsApp(abertura)}\n- Encerramento: ${respostaEmNegritoWhatsApp(encerramento)}`;
 }
 

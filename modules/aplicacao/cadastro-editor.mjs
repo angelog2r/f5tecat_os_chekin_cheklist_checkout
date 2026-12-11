@@ -1,15 +1,17 @@
 // Correção cadastral de OS encerrada: grava snapshot sem refazer o atendimento.
-import { estado } from "./estado.mjs?v=8";
-import { validarCPF, whatsappValido } from "./contexto.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   assinaturaRevisaoOS,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=8";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=8";
-import { renderizarHistorico } from "./historico-interface.mjs?v=8";
-import { revalidarCamposCliente } from "./pagamento.mjs?v=8";
-import { salvarRascunho } from "./rascunho.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=9";
+import { renderizarHistorico } from "./historico-interface.mjs?v=9";
+import {
+  cadastroClienteValido,
+  revalidarCamposCliente,
+} from "./pagamento.mjs?v=9";
+import { salvarRascunho } from "./rascunho.mjs?v=9";
 
 const campos = {
   nome: "cadastroNome",
@@ -42,12 +44,7 @@ export async function salvarEdicaoCadastro() {
   const cliente = Object.fromEntries(
     Object.entries(campos).map(([chave, id]) => [chave, el(id).value.trim()]),
   );
-  if (
-    !cliente.nome ||
-    !whatsappValido(cliente.telefone) ||
-    (cliente.cpf && !validarCPF(cliente.cpf)) ||
-    (cliente.telefoneAdicional && !whatsappValido(cliente.telefoneAdicional))
-  ) {
+  if (!cadastroClienteValido(cliente)) {
     el("retornoEdicaoCadastro").textContent =
       "Confira nome, CPF e telefones antes de salvar. Para não informar o CPF, use 0.";
     return false;
@@ -64,7 +61,7 @@ export async function salvarEdicaoCadastro() {
         throw new Error(
           "Esta OS mudou ou foi excluída. Feche e reabra o cadastro antes de salvar.",
         );
-      // Não altera atualizadoEm: ele é usado como data de encerramento/garantia.
+      // Correção cadastral preserva datas e snapshot operacional, inclusive legados.
       os.cliente = { ...os.cliente, ...cliente };
       setHistorico(h);
     });

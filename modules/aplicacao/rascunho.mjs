@@ -1,9 +1,9 @@
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
-} from "./comprovante-pdf.mjs?v=8";
+} from "./comprovante-pdf.mjs?v=9";
 // rascunho: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   CFG,
   ajustesChecklist,
@@ -12,46 +12,46 @@ import {
   sanitizarDados,
   sessao,
   validarHistorico,
-} from "./contexto.mjs?v=8";
-import { fmtData } from "./dialogos.mjs?v=8";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=8";
+} from "./contexto.mjs?v=9";
+import { fmtData } from "./dialogos.mjs?v=9";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=9";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=8";
+} from "./agendamento-entrega.mjs?v=9";
 import {
   reconstruirAjustesChecklist,
   recuperarChecklistDeAjustesLegados,
   renderizarRegistrosOS,
-} from "./registros.mjs?v=8";
+} from "./registros.mjs?v=9";
 import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=8";
+} from "./checklists.mjs?v=9";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   restaurarSaidaPorEscolha,
-} from "./diagnostico.mjs?v=8";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=8";
-import { campoWorkflow } from "./workflow.mjs?v=8";
-import { alternarModo } from "./acesso-navegacao.mjs?v=8";
-import { restaurarFotosRascunho } from "./fotos-interface.mjs?v=8";
+} from "./diagnostico.mjs?v=9";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
+import { campoWorkflow } from "./workflow.mjs?v=9";
+import { alternarModo } from "./acesso-navegacao.mjs?v=9";
+import { restaurarFotosRascunho } from "./fotos-interface.mjs?v=9";
 import {
   assinaturaRevisaoOS,
   atualizarVisibilidadeReenvioPreOrcamento,
   getHistorico,
-} from "./historico-repositorio.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
 import {
   mostrarConflitoHistorico,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=8";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=8";
-import { criarRepositorioRascunhos } from "../rascunhos.mjs?v=8";
-import { criarCoordenadorRascunho } from "../rascunho-posse.mjs?v=8";
-import * as formularioRascunho from "../rascunho-formulario.mjs?v=8";
-import * as utilitarios from "../../utils.mjs?v=8";
+} from "./historico-atendimento.mjs?v=9";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=9";
+import { criarRepositorioRascunhos } from "../rascunhos.mjs?v=9";
+import { criarCoordenadorRascunho } from "../rascunho-posse.mjs?v=9";
+import * as formularioRascunho from "../rascunho-formulario.mjs?v=9";
+import * as utilitarios from "../../utils.mjs?v=9";
 
 export let repositorioRascunhos;
 

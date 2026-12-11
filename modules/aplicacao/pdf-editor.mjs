@@ -1,14 +1,25 @@
 // pdf-editor: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
-import { mostrarAlerta } from "./dialogos.mjs?v=8";
+import { cadastroClienteValido } from "./pagamento.mjs?v=9";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=9";
+import { estado } from "./estado.mjs?v=9";
+import { mostrarAlerta } from "./dialogos.mjs?v=9";
 import {
   assinaturaRevisaoOS,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=8";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=8";
-import { renderizarHistorico } from "./historico-interface.mjs?v=8";
-import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=9";
+import { renderizarHistorico } from "./historico-interface.mjs?v=9";
+import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=9";
+
+const solucaoPDF = (os) =>
+  os.diagnostico?.solucaoCustom ||
+  os.checkout?.servicosRealizados ||
+  (os.registros || [])
+    .filter((r) => r.selecionado !== false && r.categoria === "Serviço")
+    .map((r) => r.descricao)
+    .join(", ") ||
+  "";
 
 export function abrirMenuPDF(numero) {
   const os = getHistorico().find((o) => o.numero === numero);
@@ -28,14 +39,7 @@ export function abrirMenuPDF(numero) {
   document.getElementById("editCor").value = os.aparelho?.cor || "";
   document.getElementById("editTipo").value = os.aparelho?.tipo || "";
   document.getElementById("editDefeito").value = os.aparelho?.defeito || "";
-  document.getElementById("editSolucao").value =
-    os.diagnostico?.solucaoCustom ||
-    os.checkout?.servicosRealizados ||
-    (os.registros || [])
-      .filter((r) => r.selecionado !== false && r.categoria === "Serviço")
-      .map((r) => r.descricao)
-      .join(", ") ||
-    "";
+  document.getElementById("editSolucao").value = solucaoPDF(os);
   document.getElementById("editObsPDF").value = os.observacaoPDF || "";
   document.getElementById("editFormaPagamento").value =
     os.pagamento?.forma || "";
@@ -72,7 +76,21 @@ export function fecharEditorPDF() {
   estado.ultimoFocoAntesPDF = null;
 }
 
+let gerandoPDF = false;
 export async function aplicarEdicaoPDF() {
+  if (gerandoPDF) return false;
+  gerandoPDF = true;
+  const botao = document.getElementById("btnSalvarPDF");
+  botao.disabled = true;
+  try {
+    return await salvarEGerarPDF();
+  } finally {
+    gerandoPDF = false;
+    botao.disabled = false;
+  }
+}
+
+async function salvarEGerarPDF() {
   if (!estado.osEmEdicaoPDF) return;
   const numero = estado.osEmEdicaoPDF,
     revisao = estado.revisaoEdicaoPDF;
@@ -115,18 +133,37 @@ export async function aplicarEdicaoPDF() {
       throw new Error(
         "Altere a forma de pagamento na aba 3 e aprove novamente os valores antes de gerar o PDF.",
       );
-    atual.cliente = { ...atual.cliente, ...edicao.cliente };
-    atual.entrega = { ...atual.entrega, ...edicao.entrega };
-    atual.aparelho = { ...atual.aparelho, ...edicao.aparelho };
-    if (edicao.solucao)
+    if (!cadastroClienteValido({ ...atual.cliente, ...edicao.cliente }))
+      throw new Error(
+        "Confira nome, CPF e telefones antes de salvar. Para não informar o CPF, use 0.",
+      );
+    const anterior = { ...atual };
+    let alterado = false;
+    for (const secao of ["cliente", "entrega", "aparelho"])
+      for (const [chave, texto] of Object.entries(edicao[secao]))
+        if ((atual[secao]?.[chave] || "").trim() !== texto) {
+          atual[secao] = { ...atual[secao], [chave]: texto };
+          alterado = true;
+        }
+    if (edicao.solucao !== solucaoPDF(atual).trim()) {
       atual.diagnostico = {
         ...atual.diagnostico,
         solucaoCustom: edicao.solucao,
       };
-    if (edicao.observacao) atual.observacaoPDF = edicao.observacao;
-    else delete atual.observacaoPDF;
-    atual.atualizadoEm = new Date().toISOString();
-    setHistorico(h);
+      alterado = true;
+    }
+    if (edicao.observacao !== (atual.observacaoPDF || "").trim()) {
+      if (edicao.observacao) atual.observacaoPDF = edicao.observacao;
+      else delete atual.observacaoPDF;
+      alterado = true;
+    }
+    if (alterado) {
+      preservarEncerramentoOS(atual, anterior);
+      atual.atualizadoEm = new Date().toISOString();
+      setHistorico(h);
+    }
+    // Uma falha da biblioteca pode ser repetida sem perder a revisão já salva.
+    estado.revisaoEdicaoPDF = assinaturaRevisaoOS(atual);
     // Não deixar o formulário aberto da mesma OS sobrescrever as correções
     // cadastrais no próximo salvamento. Não limpa anexos nem dispara mudanças financeiras.
     if (estado.osSessaoNumero === numero) {
@@ -146,8 +183,20 @@ export async function aplicarEdicaoPDF() {
     }
     return atual;
   });
-  fecharEditorPDF();
-  if (formato === "58mm") await gerarPDFTermico(numero, 58, os);
-  else await gerarPDFA4(numero, os);
+  const revisaoSalva = estado.revisaoEdicaoPDF;
+  try {
+    if (formato === "58mm")
+      await gerarPDFTermico(numero, 58, os, { propagarErros: true });
+    else await gerarPDFA4(numero, os, { propagarErros: true });
+  } catch {
+    throw new Error(
+      "Dados preservados. Não foi possível gerar o PDF. Tente novamente neste editor.",
+    );
+  }
+  if (
+    estado.osEmEdicaoPDF === numero &&
+    estado.revisaoEdicaoPDF === revisaoSalva
+  )
+    fecharEditorPDF();
   renderizarHistorico();
 }

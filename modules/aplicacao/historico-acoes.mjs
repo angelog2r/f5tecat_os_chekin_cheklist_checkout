@@ -1,35 +1,39 @@
 // historico-acoes: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   CFG,
   STATUS_OS,
   STORAGE_KEY,
   novaChaveFotosRascunho,
   sessao,
-} from "./contexto.mjs?v=8";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=8";
-import { comodatoLiberado, validarTransicaoOS } from "./workflow.mjs?v=8";
+} from "./contexto.mjs?v=9";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=9";
+import {
+  comodatoLiberado,
+  validarTransicaoOS,
+  preservarEncerramentoOS,
+} from "./workflow.mjs?v=9";
 import {
   avisarFotosRascunho,
   cacheLinksFotos,
-} from "./fotos-interface.mjs?v=8";
+} from "./fotos-interface.mjs?v=9";
 import {
   getHistorico,
   lerCacheHistorico,
   preservarSequenciasOS,
   setHistorico,
-} from "./historico-repositorio.mjs?v=8";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=8";
-import { renderizarHistorico } from "./historico-interface.mjs?v=8";
-import { notificarCheckout } from "./envio-mensagens.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=9";
+import { renderizarHistorico } from "./historico-interface.mjs?v=9";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=9";
 import {
   CHAVE_GERACAO_RASCUNHO,
   chaveRascunhoDaAba,
   coordenadorRascunho,
   outrosRascunhos,
-} from "./rascunho.mjs?v=8";
-import { reiniciarFormulario } from "./atendimento.mjs?v=8";
-import { fotosRascunho } from "../ambiente.mjs?v=8";
+} from "./rascunho.mjs?v=9";
+import { reiniciarFormulario } from "./atendimento.mjs?v=9";
+import { fotosRascunho } from "../ambiente.mjs?v=9";
 
 export function executarAcao(acao) {
   const falha = (e) =>
@@ -50,13 +54,15 @@ export function alterarStatusOS(numero, novoStatus) {
     idx = h.findIndex((o) => o.numero === numero);
   if (idx < 0) return;
   validarTransicaoOS(h[idx], novoStatus);
+  const anterior = { ...h[idx] };
   h[idx].status = novoStatus;
   h[idx].atualizadoEm = new Date().toISOString();
+  preservarEncerramentoOS(h[idx], anterior);
+  setHistorico(h);
   if (estado.osSessaoNumero === numero) {
     estado.statusOSAtual = novoStatus;
     sincronizarStatusEtapas(novoStatus);
   }
-  setHistorico(h);
   renderizarHistorico();
 }
 

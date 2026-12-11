@@ -1,33 +1,34 @@
-import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=8";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=9";
+import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=9";
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=8";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=8";
+} from "./contexto.mjs?v=9";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=9";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=8";
-import { rotuloStatusOS } from "./mensagens.mjs?v=8";
+} from "./historico-atendimento.mjs?v=9";
+import { rotuloStatusOS } from "./mensagens.mjs?v=9";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=8";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=9";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=8";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=8";
+} from "./historico-acoes.mjs?v=9";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=9";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
@@ -42,8 +43,10 @@ export function atualizarStatusOS(status) {
   const historico = getHistorico(),
     indice = historico.findIndex((os) => os.numero === estado.osSessaoNumero);
   if (indice < 0 || historico[indice].status === status) return;
+  const anterior = { ...historico[indice] };
   historico[indice].status = status;
   historico[indice].atualizadoEm = new Date().toISOString();
+  preservarEncerramentoOS(historico[indice], anterior);
   setHistorico(historico);
   if (sessao.obterEstado().modoAtual === "historico") renderizarHistorico();
 }
@@ -247,7 +250,17 @@ export function criarCardOS(os) {
   sel.setAttribute("aria-label", `Alterar status da OS ${os.numero || ""}`);
   popularStatusAgrupados(sel, os.status);
   sel.onchange = () =>
-    executarAcao(() => alterarStatusOS(os.numero, sel.value));
+    executarAcao(() => {
+      try {
+        alterarStatusOS(os.numero, sel.value);
+      } catch (erro) {
+        // O card pode ser reutilizado pelo cache: restaure antes do alerta.
+        sel.value =
+          getHistorico().find((item) => item.numero === os.numero)?.status ||
+          os.status;
+        throw erro;
+      }
+    });
   card.appendChild(sel);
   const actions = document.createElement("div");
   actions.className = "os-card-actions";

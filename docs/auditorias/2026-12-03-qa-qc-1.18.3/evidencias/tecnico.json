@@ -1,0 +1,323 @@
+{
+  "id": "TECNICO-ATENDIMENTO-SMARTPHONE",
+  "etapas": [
+    {
+      "nome": "recebimento, fotos e vistoria com bateria defeituosa",
+      "status": "Laudo Preliminar Concluído",
+      "total": 0,
+      "mensagens": 0,
+      "modo": "tecnico"
+    },
+    {
+      "nome": "pré-orçamento enviado para análise (transporte simulado)",
+      "status": "Em Orçamento",
+      "total": 300,
+      "mensagens": 1,
+      "modo": "os"
+    },
+    {
+      "nome": "orçamento final com cartão 18x",
+      "status": "Orçamento Final Enviado",
+      "total": 386.09999999999997,
+      "mensagens": 2,
+      "modo": "os"
+    },
+    {
+      "nome": "aprovação registrada e checkout liberado",
+      "status": "Em Manutenção",
+      "total": 386.09999999999997,
+      "mensagens": 3,
+      "modo": "checkout"
+    },
+    {
+      "nome": "laudo de saída antes de agendar entrega",
+      "status": "Check-out Concluído",
+      "total": 386.09999999999997,
+      "mensagens": 4,
+      "modo": "checkout"
+    },
+    {
+      "nome": "conclusão com conferências e sem PDF solicitado",
+      "status": "Concluído",
+      "total": 386.09999999999997,
+      "mensagens": 5,
+      "modo": "checkout"
+    },
+    {
+      "nome": "termos separados e histórico",
+      "status": "Concluído",
+      "total": 386.09999999999997,
+      "mensagens": 6,
+      "modo": "historico"
+    }
+  ],
+  "erros": [],
+  "preOferece18x": true,
+  "pagamento": {
+    "forma": "Cartão de Crédito",
+    "total": 300,
+    "parcelas": 18,
+    "taxa": 28.7,
+    "taxaValida": true,
+    "acrescimo": 86.09999999999997,
+    "totalFinal": 386.09999999999997,
+    "valorParcela": 21.45,
+    "precisaTroco": false,
+    "valorTroco": ""
+  },
+  "os": {
+    "cliente": {
+      "nome": "Cliente QA Fictício",
+      "cpf": "0",
+      "telefone": "(51) 99999-0000",
+      "telefoneAdicional": ""
+    },
+    "aparelho": {
+      "marca": "Marca QA",
+      "modelo": "Modelo QA móvel",
+      "cor": "Preto",
+      "tipo": "Smartphone",
+      "defeito": "Bateria não mantém carga",
+      "observacao": "",
+      "possuiAcessorios": "",
+      "acessorios": "",
+      "situacaoAcessorios": "",
+      "observacaoAcessorios": ""
+    },
+    "entrega": {
+      "servico": "Não",
+      "endereco": "",
+      "referencia": "",
+      "dataHora": "",
+      "agendamentoConfirmado": "Não informado",
+      "dataHoraColetaTecnico": "",
+      "origemNovaData": "Assistência",
+      "clienteConfirmouAgendamento": "Não informado"
+    },
+    "triagem": {
+      "caiu": "Não informado",
+      "molhou": "Não informado",
+      "liga": "Não informado",
+      "travado": "Não informado",
+      "carrega": "Não informado",
+      "assistencia": "Não informado",
+      "comodato": "Não"
+    },
+    "preOrcamento": {
+      "prioridades": [],
+      "registrosCancelados": [],
+      "escolhasCliente": {
+        "analisouDiagnostico": false,
+        "observacao": "",
+        "formaPagamento": "Cartão de Crédito",
+        "itensSelecionados": [
+          "checklist_hw_4",
+          "checklist_mao_de_obra"
+        ],
+        "itensAdiados": []
+      },
+      "observacao": "",
+      "enviado": true,
+      "registrosOriginais": [
+        {
+          "id": "checklist_hw_4",
+          "origem": "checklist",
+          "chave": "hw_4",
+          "categoria": "Peça",
+          "descricao": "Bateria",
+          "quantidade": 1,
+          "valor": 150
+        },
+        {
+          "id": "checklist_mao_de_obra",
+          "origem": "checklist",
+          "chave": "mao_de_obra",
+          "categoria": "Serviço",
+          "descricao": "Mão de obra (MO)",
+          "quantidade": 1,
+          "valor": 150
+        }
+      ]
+    },
+    "termosAceitos": true,
+    "workflow": {
+      "decisaoTaxaDiagnostico": "",
+      "referenciaAceite": "",
+      "localidadeDeslocamento": "",
+      "resolucaoAvaria": "",
+      "motivoResolucaoAvaria": "",
+      "confirmacaoRecebimentoExplicita": true,
+      "aparelhoRecebido": true,
+      "recebimentos": []
+    },
+    "checklist": {
+      "perfil": "movel",
+      "hw": {
+        "hw_0": "OK",
+        "hw_1": "OK",
+        "hw_2": "OK",
+        "hw_3": "OK",
+        "hw_4": "Defeito",
+        "hw_5": "OK",
+        "hw_6": "OK",
+        "hw_7": "OK",
+        "hw_8": "OK",
+        "hw_9": "OK",
+        "hw_10": "OK",
+        "hw_11": "OK",
+        "hw_12": "OK",
+        "hw_13": "OK",
+        "hw_14": "OK",
+        "hw_15": "OK",
+        "hw_16": "OK",
+        "hw_17": "OK",
+        "hw_18": "OK",
+        "hw_19": "OK",
+        "hw_20": "OK",
+        "hw_21": "OK",
+        "hw_22": "Não Testado",
+        "hw_23": "OK",
+        "hw_24": "OK"
+      },
+      "out": {
+        "out_0": "OK",
+        "out_1": "OK",
+        "out_2": "OK",
+        "out_3": "OK",
+        "out_4": "OK",
+        "out_5": "OK",
+        "out_6": "OK",
+        "out_7": "OK",
+        "out_8": "OK",
+        "out_9": "OK",
+        "out_10": "OK",
+        "out_11": "OK",
+        "out_12": "OK",
+        "out_13": "OK",
+        "out_14": "OK",
+        "out_15": "OK",
+        "out_16": "OK",
+        "out_17": "OK",
+        "out_18": "OK",
+        "out_19": "OK",
+        "out_20": "OK",
+        "out_21": "OK",
+        "out_22": "Não Testado",
+        "out_23": "OK",
+        "out_24": "OK"
+      }
+    },
+    "diagnostico": {
+      "statusReparo": "Aprovado",
+      "defeitos": [
+        "Bateria"
+      ],
+      "naoTestados": [
+        "Botão Assistente"
+      ],
+      "ok": 23,
+      "solucaoRecomendada": "Para funcionamento total e pleno do aparelho, deve-se fazer a manutenção por completa dos itens com falha ou defeito."
+    },
+    "diagnosticoSaida": {
+      "defeitos": [],
+      "naoTestados": [
+        "Botão Assistente"
+      ],
+      "ok": 24
+    },
+    "comodato": {
+      "solicitado": false,
+      "disponibilidade": "Não informado",
+      "disponivel": false,
+      "marca": "",
+      "modelo": "",
+      "cor": "",
+      "observacao": "",
+      "recolhido": false,
+      "devolucao": {
+        "fotosReutilizadas": [],
+        "estado": "Não informado",
+        "observacao": ""
+      }
+    },
+    "checkout": {
+      "solicitacaoPDF": "Não",
+      "formatoComprovantePDF": "",
+      "confirmacaoAparelhoTestado": "Sim",
+      "confirmacaoComodatoRecolhido": "",
+      "situacaoAcessoriosSaida": "",
+      "observacaoAcessoriosSaida": "",
+      "origemAgendamentoEntrega": "Assistência",
+      "respostaAgendamentoEntrega": "Sim",
+      "servicosAutomaticos": false,
+      "saidaPorEscolha": [],
+      "tipoEntregaFinal": "Retirada na loja",
+      "enderecoEntregaFinal": "",
+      "dataHoraAgendamento": "2027-01-15T14:00",
+      "servicosRealizados": "Troca de bateria e testes funcionais",
+      "aparelhoTestado": true,
+      "pagamentoRecebido": false,
+      "financeiroAprovado": true,
+      "laudoSaidaEnviado": true,
+      "resumoFinalEnviado": true
+    },
+    "registros": [
+      {
+        "id": "checklist_hw_4",
+        "origem": "checklist",
+        "chave": "hw_4",
+        "categoria": "Peça",
+        "descricao": "Bateria",
+        "quantidade": 1,
+        "valor": 150
+      },
+      {
+        "id": "checklist_mao_de_obra",
+        "origem": "checklist",
+        "chave": "mao_de_obra",
+        "categoria": "Serviço",
+        "descricao": "Mão de obra (MO)",
+        "quantidade": 1,
+        "valor": 150
+      }
+    ],
+    "pagamento": {
+      "forma": "Cartão de Crédito",
+      "parcelas": 18,
+      "taxa": 28.7,
+      "acrescimo": 86.09999999999997,
+      "total": 386.09999999999997,
+      "precisaTroco": false,
+      "valorTroco": ""
+    },
+    "fotos": {
+      "checkin": [
+        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKcAD//Z"
+      ],
+      "checkout": [
+        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKcAD//Z"
+      ],
+      "indices": {
+        "checkin": {
+          "fotoEntrada1": 0,
+          "fotoEntrada2": 0
+        },
+        "checkout": {
+          "fotoSaida1": 0,
+          "fotoSaida2": 0,
+          "fotoSaida7": 0
+        }
+      }
+    },
+    "atualizadoEm": "2026-12-11T18:55:23.955Z",
+    "status": "Concluído",
+    "numero": "2026-0001",
+    "criadoEm": "2026-12-11T18:55:22.968Z"
+  },
+  "reabertura": {
+    "status": "Concluído",
+    "telefone": "(51) 98888-0000",
+    "quantidade": 1
+  },
+  "estado": "concluído"
+}

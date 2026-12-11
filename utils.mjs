@@ -579,6 +579,12 @@ function validarHistorico(valor) {
     exigir(!numeros.has(os.numero), "numero duplicado");
     numeros.add(os.numero);
     campos(os, textos("status criadoEm atualizadoEm observacaoPDF"), "OS");
+    if (os.encerradoEm != null)
+      exigir(
+        typeof os.encerradoEm === "string" &&
+          Number.isFinite(Date.parse(os.encerradoEm)),
+        "OS.encerradoEm",
+      );
     const secoes = {
       cliente: textos("nome cpf telefone telefoneAdicional"),
       aparelho: textos(

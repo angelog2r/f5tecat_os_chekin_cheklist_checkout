@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=8";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=9";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,24 +11,41 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=8";
+} from "./contexto.mjs?v=9";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=8";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=8";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=8";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=8";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=8";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=8";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=8";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=8";
+} from "./dialogos.mjs?v=9";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=9";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=9";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=9";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=9";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=9";
 
-import { salvarRascunho } from "./rascunho.mjs?v=8";
-import { executarAcao } from "./historico-acoes.mjs?v=8";
-import * as utilitarios from "../../utils.mjs?v=8";
+import { salvarRascunho } from "./rascunho.mjs?v=9";
+import { executarAcao } from "./historico-acoes.mjs?v=9";
+import * as utilitarios from "../../utils.mjs?v=9";
+
+// Registros antigos usam a última atualização do encerramento como referência.
+// Fixamos essa referência somente ao gravar; leituras não migram o histórico.
+export function dataEncerramentoOS(os) {
+  return (
+    os?.encerradoEm ||
+    (["Concluído", "Cancelado", "Entregue", "Sem Reparo"].includes(os?.status)
+      ? os?.atualizadoEm || os?.criadoEm
+      : null)
+  );
+}
+
+export function preservarEncerramentoOS(dados, anterior) {
+  const encerramento =
+    dataEncerramentoOS(anterior) || dataEncerramentoOS(dados);
+  if (encerramento) dados.encerradoEm = encerramento;
+}
 
 export function campoWorkflow(id) {
   return document.getElementById(id);

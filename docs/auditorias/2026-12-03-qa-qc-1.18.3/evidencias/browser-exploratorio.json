@@ -1,0 +1,201 @@
+[
+  {
+    "id": "CLIENTE-NATIVO-SMARTPHONE",
+    "tipo": "Smartphone",
+    "passos": 20,
+    "ordem": [
+      [
+        "cliente"
+      ],
+      [
+        "cpf"
+      ],
+      [
+        "telefone"
+      ],
+      [
+        "telefoneAdicional"
+      ],
+      [
+        "tipo"
+      ],
+      [
+        "marca"
+      ],
+      [
+        "modelo"
+      ],
+      [
+        "cor"
+      ],
+      [
+        "servicoEntrega"
+      ],
+      [
+        "senha"
+      ],
+      [
+        "defeito"
+      ],
+      [
+        "observacao"
+      ],
+      [
+        "caiu",
+        "caiu",
+        "caiu"
+      ],
+      [
+        "molhou",
+        "molhou",
+        "molhou"
+      ],
+      [
+        "liga",
+        "liga",
+        "liga"
+      ],
+      [
+        "travado",
+        "travado"
+      ],
+      [
+        "carrega",
+        "carrega"
+      ],
+      [
+        "assistencia",
+        "assistencia"
+      ],
+      [
+        "comodato",
+        "comodato"
+      ],
+      [
+        "aceiteTermos"
+      ]
+    ],
+    "os": [
+      {
+        "numero": "2026-0001",
+        "status": "Pré-Check-in Recebido",
+        "tipo": "Smartphone"
+      }
+    ],
+    "senhaEmHistorico": false,
+    "mensagemIncluiSenha": true,
+    "linkTecnico": true,
+    "erros": [],
+    "linkRestaurado": "Cliente QA Fictício",
+    "senhaRestaurada": "",
+    "permissaoLink": false
+  },
+  {
+    "id": "CLIENTE-NATIVO-PC",
+    "tipo": "PC / Notebook",
+    "passos": 19,
+    "ordem": [
+      [
+        "cliente"
+      ],
+      [
+        "cpf"
+      ],
+      [
+        "telefone"
+      ],
+      [
+        "telefoneAdicional"
+      ],
+      [
+        "tipo"
+      ],
+      [
+        "marca"
+      ],
+      [
+        "modelo"
+      ],
+      [
+        "cor"
+      ],
+      [
+        "servicoEntrega"
+      ],
+      [
+        "senha"
+      ],
+      [
+        "defeito"
+      ],
+      [
+        "observacao"
+      ],
+      [
+        "caiu",
+        "caiu",
+        "caiu"
+      ],
+      [
+        "molhou",
+        "molhou",
+        "molhou"
+      ],
+      [
+        "liga",
+        "liga",
+        "liga"
+      ],
+      [
+        "travado",
+        "travado"
+      ],
+      [
+        "carrega",
+        "carrega"
+      ],
+      [
+        "assistencia",
+        "assistencia"
+      ],
+      [
+        "aceiteTermos"
+      ]
+    ],
+    "os": [
+      {
+        "numero": "2026-0001",
+        "status": "Pré-Check-in Recebido",
+        "tipo": "PC / Notebook"
+      }
+    ],
+    "senhaEmHistorico": false,
+    "mensagemIncluiSenha": true,
+    "linkTecnico": true,
+    "erros": [],
+    "linkRestaurado": "Cliente QA Fictício",
+    "senhaRestaurada": "",
+    "permissaoLink": false
+  },
+  {
+    "id": "STATUS-REJEITADO-BROWSER",
+    "visual": "Concluído",
+    "persistido": "Em Diagnóstico",
+    "alerta": "Aprovação financeira pendente.\nConclua laudo e conferência de saída.\nConfirme o agendamento de entrega / retirada.\nComplete o checklist de saída.\nAnexe frente, verso e IMEI de saída."
+  },
+  {
+    "id": "PDF-REAL-UI",
+    "antes": {
+      "data": "2026-11-03T10:00:00Z",
+      "garantia": "2027-02-01T10:00:00.000Z"
+    },
+    "depois": {
+      "data": "2026-12-11T18:49:57.711Z",
+      "garantia": "2027-03-11T18:49:57.711Z",
+      "telefone": "123",
+      "cpf": "11111111111"
+    },
+    "nomePDF": "F5Tec_OS_2026-0001_A4.pdf",
+    "bytes": 211289
+  }
+]
