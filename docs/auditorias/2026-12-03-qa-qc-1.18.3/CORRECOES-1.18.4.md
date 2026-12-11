@@ -11,7 +11,7 @@ Implementação autorizada pelo responsável após a entrega do relatório origi
 
 ## Compatibilidade e limites
 
-- Histórico antigo não é migrado na leitura. Quando uma OS encerrada legada é alterada, fixa-se a referência antiga disponível (`atualizadoEm`), sem reconstruir datas que o sistema não conhece.
+- Histórico antigo não é migrado na leitura. Quando uma OS encerrada legada é alterada, fixa-se a referência antiga disponível (`atualizadoEm`, ou `criadoEm` quando ausente), sem reconstruir datas que o sistema não conhece.
 - Um prazo já incorretamente deslocado por uma versão anterior não pode ser reconstruído automaticamente com segurança. Eventual correção retroativa exige conferir o fechamento real e preservar backup.
 - Correção cadastral simples mantém as datas/snapshot como antes. IDs, names, chaves de storage, contador anual e rascunhos não foram trocados.
 - Pagamento permanece somente consulta no PDF. Não foram criadas exigências de pagamento, confirmação extra ou novas regras de reparo parcial.
@@ -20,7 +20,7 @@ Implementação autorizada pelo responsável após a entrega do relatório origi
 
 ## Regressões adicionadas
 
-`tests/qaqc-garantia-pdf.test.cjs`: 18 testes cobrindo A4/58mm em quatro estados encerrados, histórico inalterado sem edições, cadastro inválido, garantia após edição/entrega, primeiro fechamento, salvamento repetido, referência legada após recarga/validação de backup, seletor recusado, falha/repetição/duplicidade do PDF e data importada inválida.
+`tests/qaqc-garantia-pdf.test.cjs`: 20 testes cobrindo A4/58mm em quatro estados encerrados, histórico inalterado sem edições, cadastro inválido, garantia após edição/entrega, primeiro fechamento, salvamento repetido, referência legada após recarga/validação de backup, seletor recusado, falha/repetição/duplicidade do PDF e data importada inválida.
 
 `tests/browser/qaqc-garantia-pdf.spec.cjs`: quatro cenários nos dois ambientes, com download real A4/58mm, rejeição de telefone inválido, recarga após Entregue e retorno visual após bloqueio de status.
 

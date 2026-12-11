@@ -36,7 +36,7 @@ export function dataEncerramentoOS(os) {
   return (
     os?.encerradoEm ||
     (["Concluído", "Cancelado", "Entregue", "Sem Reparo"].includes(os?.status)
-      ? os?.atualizadoEm
+      ? os?.atualizadoEm || os?.criadoEm
       : null)
   );
 }

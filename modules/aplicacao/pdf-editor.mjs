@@ -141,18 +141,18 @@ async function salvarEGerarPDF() {
     let alterado = false;
     for (const secao of ["cliente", "entrega", "aparelho"])
       for (const [chave, texto] of Object.entries(edicao[secao]))
-        if ((atual[secao]?.[chave] || "") !== texto) {
+        if ((atual[secao]?.[chave] || "").trim() !== texto) {
           atual[secao] = { ...atual[secao], [chave]: texto };
           alterado = true;
         }
-    if (edicao.solucao !== solucaoPDF(atual)) {
+    if (edicao.solucao !== solucaoPDF(atual).trim()) {
       atual.diagnostico = {
         ...atual.diagnostico,
         solucaoCustom: edicao.solucao,
       };
       alterado = true;
     }
-    if (edicao.observacao !== (atual.observacaoPDF || "")) {
+    if (edicao.observacao !== (atual.observacaoPDF || "").trim()) {
       if (edicao.observacao) atual.observacaoPDF = edicao.observacao;
       else delete atual.observacaoPDF;
       alterado = true;

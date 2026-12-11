@@ -169,3 +169,31 @@ test("QA: encerradoEm inválido no backup é rejeitado, campo ausente legado con
   os.encerradoEm = "data inválida";
   assert.throws(() => w.validarHistorico([os]), /encerradoEm/);
 });
+
+test("QA F04: encerrada legada sem atualizadoEm conserva fallback de criadoEm", (t) => {
+  const { w } = abrir(t);
+  const h = w.getHistorico();
+  delete h[0].atualizadoEm;
+  w.setHistorico(h);
+  const garantia = w.calcularDataGarantia(w.getHistorico()[0]).toISOString();
+  w.alterarStatusOS("2026-0001", "Entregue");
+  assert.equal(w.getHistorico()[0].encerradoEm, h[0].criadoEm);
+  assert.equal(
+    w.calcularDataGarantia(w.getHistorico()[0]).toISOString(),
+    garantia,
+  );
+});
+
+test("QA F01: reimpressão não normaliza silenciosamente espaços de dados legados", async (t) => {
+  const { w } = abrir(t);
+  const h = w.getHistorico();
+  h[0].cliente.nome = " Cliente sintético ";
+  h[0].diagnostico.solucaoCustom = " Sem reparo ";
+  h[0].observacaoPDF = " Observação legada ";
+  w.setHistorico(h);
+  const antes = w.localStorage.getItem(cfg.storageKey);
+  w.gerarPDFA4 = async () => {};
+  w.abrirMenuPDF("2026-0001");
+  await w.aplicarEdicaoPDF();
+  assert.equal(w.localStorage.getItem(cfg.storageKey), antes);
+});
