@@ -161,10 +161,12 @@ test("T8: aceite continua registrado, sem anexar termos ao histórico final", (t
   assert.doesNotMatch(m, /TERMOS COMPLETOS|RESUMO DOS TERMOS/);
   assert.equal(doc.getElementById("aceiteTermos").checked, true);
 });
-test("T9: cancelamento lista itens retirados e não mostra garantia nem aparelho testado", (t) => {
+test("T9: cancelamento lista itens retirados, informa Não verdadeiro e não oferece garantia", (t) => {
   const a = atendimento(t),
     { w, doc } = a;
   doc.getElementById("statusReparo").value = "Cancelamento";
+  doc.getElementById("chkAparelhoTestado").checked = false;
+  doc.getElementById("confirmacaoAparelhoTestado").value = "Não";
   w.eval(
     `registrosCancelados=[{id:'bat',categoria:'Peça',descricao:'Bateria',quantidade:1,valor:100},{id:'tela',categoria:'Peça',descricao:'Tela',quantidade:1,valor:200}]`,
   );
@@ -178,7 +180,8 @@ test("T9: cancelamento lista itens retirados e não mostra garantia nem aparelho
     /- Resposta do cliente ao orçamento: \*Cancelado — devolver sem reparo\*/,
   );
   assert.doesNotMatch(m, /^- Garantia:/m);
-  assert.doesNotMatch(m, /Aparelho testado e funcionando plenamente/);
+  assert.match(m, /Aparelho testado e funcionando plenamente: \*Não\*/);
+  assert.doesNotMatch(m, /Aparelho testado e funcionando plenamente: \*Sim\*/);
 });
 test("T10: negrito só na resposta, sem espaço antes do asterisco final", (t) => {
   const { w } = atendimento(t);

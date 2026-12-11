@@ -1,25 +1,25 @@
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=7";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=8";
 // links-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   URL_BASE_OFICIAL,
   descomprimirLZLimitado,
   itensTriagem,
   mascaraCPF,
   mascaraTelefone,
-} from "./contexto.mjs?v=7";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=7";
+} from "./contexto.mjs?v=8";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=8";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=7";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=7";
-import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=7";
-import { alternarModo } from "./acesso-navegacao.mjs?v=7";
-import { avisarFotosRascunho } from "./fotos-interface.mjs?v=7";
-import { getHistorico } from "./historico-repositorio.mjs?v=7";
-import { processarFotoArquivo } from "./fotos-processamento.mjs?v=7";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=7";
+} from "./checklists.mjs?v=8";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=8";
+import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=8";
+import { alternarModo } from "./acesso-navegacao.mjs?v=8";
+import { avisarFotosRascunho } from "./fotos-interface.mjs?v=8";
+import { getHistorico } from "./historico-repositorio.mjs?v=8";
+import { processarFotoArquivo } from "./fotos-processamento.mjs?v=8";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=8";
 
 export let ACESSORIOS_LEGADOS;
 

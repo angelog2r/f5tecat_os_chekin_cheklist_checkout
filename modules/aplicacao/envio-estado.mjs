@@ -1,25 +1,25 @@
 // envio-estado: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
-import { hardwareAtual, triagemAtual, sessao } from "./contexto.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
+import { hardwareAtual, triagemAtual, sessao } from "./contexto.mjs?v=8";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=7";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=7";
+} from "./dialogos.mjs?v=8";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=8";
 import {
   isAgendamentoColetaConfirmado,
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=7";
+} from "./agendamento-entrega.mjs?v=8";
 import {
   orcamentoProntoParaEnvio,
   primeiroPreOrcamento,
   rotuloAcaoOrcamento,
   statusTecnicoAtualizado,
-} from "./orcamento.mjs?v=7";
-import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=7";
-import { itensSemPreco } from "./registros.mjs?v=7";
+} from "./orcamento.mjs?v=8";
+import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=8";
+import { itensSemPreco } from "./registros.mjs?v=8";
 import {
   atualizarAvisoDefeitosPorEscolha,
   atualizarIndicadoresPendencia,
@@ -28,27 +28,28 @@ import {
   checklistSaidaCompleto,
   formularioValidoVisivel,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=7";
+} from "./diagnostico.mjs?v=8";
 import {
+  conferenciaSaidaConfirmada,
   atualizarControlesWorkflow,
   avariaResolvida,
   dadosWorkflow,
   desistenciaAdministrativa,
   pendenciaDesistencia,
-} from "./workflow.mjs?v=7";
+} from "./workflow.mjs?v=8";
 import {
   alternarModo,
   obterFotoSalva,
   resumoFinalJaEnviado,
   sincronizarConfirmacoesSimNao,
   sincronizarMenuEtapas,
-} from "./acesso-navegacao.mjs?v=7";
+} from "./acesso-navegacao.mjs?v=8";
 import {
   atualizarServicosAutomaticos,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=7";
-import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=7";
-import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=7";
+} from "./escolhas-servicos.mjs?v=8";
+import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=8";
+import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=8";
 
 export function obterPendenciasDiagnostico() {
   const pendencias = [];
@@ -254,7 +255,16 @@ export function atualizarEstadoEnvio() {
         : "Verificar checklist para enviar laudo de saída";
       return pronto;
     }
-    const chkAp = document.getElementById("chkAparelhoTestado")?.checked,
+    const chkAp = conferenciaSaidaConfirmada(
+        {
+          confirmacaoAparelhoTestado: document.getElementById(
+            "confirmacaoAparelhoTestado",
+          ).value,
+          aparelhoTestado:
+            document.getElementById("chkAparelhoTestado")?.checked,
+        },
+        radioValor("statusReparo"),
+      ),
       chkCom = document.getElementById("chkComodatoRecolhido"),
       precisaComodato = temComodatoDisponibilizado(),
       chkComOk = !precisaComodato || chkCom?.checked;

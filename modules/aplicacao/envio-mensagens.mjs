@@ -1,5 +1,5 @@
 // envio-mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   hardwareAtual,
   ehPCAtual,
@@ -7,49 +7,49 @@ import {
   obterTermosCompletos,
   sessao,
   whatsappValido,
-} from "./contexto.mjs?v=7";
+} from "./contexto.mjs?v=8";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=7";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=7";
+} from "./dialogos.mjs?v=8";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=8";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   checklistSaidaCompleto,
-} from "./diagnostico.mjs?v=7";
+} from "./diagnostico.mjs?v=8";
 import {
   atualizarEstadoEnvio,
   mostrarPendenciasDiagnostico,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=7";
+} from "./envio-estado.mjs?v=8";
 import {
   abrirWhatsApp,
   obterFotoSalva,
   obterFotosEtapaAtual,
-} from "./acesso-navegacao.mjs?v=7";
-import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=7";
+} from "./acesso-navegacao.mjs?v=8";
+import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=8";
 import {
   getHistorico,
   marcarPreOrcamentoEnviado,
   setHistorico,
-} from "./historico-repositorio.mjs?v=7";
-import { salvarOS } from "./historico-atendimento.mjs?v=7";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=7";
+} from "./historico-repositorio.mjs?v=8";
+import { salvarOS } from "./historico-atendimento.mjs?v=8";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=8";
 import {
   gerarMensagemLaudoSaida,
   gerarMensagemTecnico,
-} from "./mensagens.mjs?v=7";
+} from "./mensagens.mjs?v=8";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=7";
+} from "./escolhas-servicos.mjs?v=8";
 import {
   concluirNaAbaHistorico,
   executarEnvioWhatsApp,
-} from "./envio-formulario.mjs?v=7";
-import { salvarRascunho } from "./rascunho.mjs?v=7";
+} from "./envio-formulario.mjs?v=8";
+import { salvarRascunho } from "./rascunho.mjs?v=8";
 
 export function atualizarEnvioTermos() {
   const area = document.getElementById("areaEnviarTermosCompletos");
