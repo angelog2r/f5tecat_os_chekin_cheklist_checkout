@@ -17,6 +17,7 @@ const base = [
   "modules/aplicacao/calendario.mjs",
   "modules/aplicacao/checklists.mjs",
   "modules/aplicacao/comprovante-pdf.mjs",
+  "modules/aplicacao/cadastro-editor.mjs",
   "modules/aplicacao/comodato.mjs",
   "modules/aplicacao/contexto.mjs",
   "modules/aplicacao/diagnostico.mjs",

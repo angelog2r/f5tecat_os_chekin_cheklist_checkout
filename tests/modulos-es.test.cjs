@@ -97,7 +97,7 @@ test("HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou imp
     const html = readPublicFile(file).toString();
     assert.match(
       html,
-      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=14"><\/script>/,
+      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=15"><\/script>/,
     );
     assert.doesNotMatch(
       html,

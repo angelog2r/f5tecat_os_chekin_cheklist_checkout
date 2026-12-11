@@ -1,6 +1,6 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=7";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=8";
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   esc,
   ehPCAtual,
@@ -8,21 +8,21 @@ import {
   hardwareAtual,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=7";
-import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=7";
+} from "./contexto.mjs?v=8";
+import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=8";
 import {
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=7";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=7";
-import { desistenciaAdministrativa } from "./workflow.mjs?v=7";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=7";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=7";
+} from "./agendamento-entrega.mjs?v=8";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=8";
+import { desistenciaAdministrativa } from "./workflow.mjs?v=8";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=8";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=8";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=7";
-import { guiaAtual } from "../ambiente.mjs?v=7";
+} from "./escolhas-servicos.mjs?v=8";
+import { guiaAtual } from "../ambiente.mjs?v=8";
 
 export function indicesNaoReparadosPorEscolha(os = null) {
   const registros = os ? os.registros || [] : estado.registrosOS;
@@ -224,7 +224,8 @@ export function atualizarVisibilidadeChecklistFinalizacao() {
   const chkAp = document.getElementById("chkAparelhoTestado"),
     chkPg = document.getElementById("chkPagamentoRecebido"),
     chkCom = document.getElementById("chkComodatoRecolhido");
-  if (chkAp) chkAp.required = valido;
+  if (chkAp)
+    chkAp.required = valido && radioValor("statusReparo") !== "Cancelamento";
   if (chkPg) {
     chkPg.required = false;
     chkPg.disabled = true;

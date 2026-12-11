@@ -120,6 +120,22 @@
     </div>
   </dialog>
 
+  <dialog id="dialogoEditarCadastro" aria-modal="true" aria-labelledby="tituloEditarCadastro">
+    <form id="formEditarCadastro">
+      <h3 id="tituloEditarCadastro">Editar cadastro da OS</h3>
+      <p class="field-note">Corrige apenas os dados do cliente. Não reabre a OS, altera o status ou reenvia mensagens.</p>
+      <div class="field"><label for="cadastroNome">Nome completo *</label><input id="cadastroNome" type="text" required autocomplete="name"></div>
+      <div class="field"><label for="cadastroCpf">CPF (ou 0 para não informar)</label><input id="cadastroCpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off"></div>
+      <div class="field"><label for="cadastroTelefone">Telefone / WhatsApp *</label><input id="cadastroTelefone" type="tel" required autocomplete="tel-national"></div>
+      <div class="field"><label for="cadastroTelefoneAdicional">Telefone adicional</label><input id="cadastroTelefoneAdicional" type="tel" autocomplete="tel-national"></div>
+      <p id="retornoEdicaoCadastro" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" id="btnCancelarCadastro" class="btn-quick">Cancelar</button>
+        <button type="submit" id="btnSalvarCadastro" class="btn-primary">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dialogoEditarPDF" aria-modal="true" aria-labelledby="editTitulo">
     <form>
       <h3 id="editTitulo">Editar OS antes do PDF</h3>
@@ -912,7 +928,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=14"></script>
+<script type="module" src="./app-entry.mjs?v=15"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

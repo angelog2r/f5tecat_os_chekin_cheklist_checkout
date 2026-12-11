@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=7";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=8";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,24 +11,24 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=7";
+} from "./contexto.mjs?v=8";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=7";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=7";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=7";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=7";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=7";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=7";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=7";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=7";
+} from "./dialogos.mjs?v=8";
+import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=8";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=8";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=8";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=8";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=8";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=8";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=8";
 
-import { salvarRascunho } from "./rascunho.mjs?v=7";
-import { executarAcao } from "./historico-acoes.mjs?v=7";
-import * as utilitarios from "../../utils.mjs?v=7";
+import { salvarRascunho } from "./rascunho.mjs?v=8";
+import { executarAcao } from "./historico-acoes.mjs?v=8";
+import * as utilitarios from "../../utils.mjs?v=8";
 
 export function campoWorkflow(id) {
   return document.getElementById(id);
@@ -242,6 +242,15 @@ export function avariaResolvida(wf, estado) {
   );
 }
 
+// Resposta Não é válida para devolução sem reparo, nunca equivale a "funciona".
+export function conferenciaSaidaConfirmada(checkout, statusReparo) {
+  const resposta = checkout.confirmacaoAparelhoTestado;
+  if (resposta === "Não") return statusReparo === "Cancelamento";
+  if (resposta === "Sim") return true;
+  // Compatibilidade apenas com registros antigos que já confirmavam Sim.
+  return checkout.aparelhoTestado === true;
+}
+
 export function pendenciasEncerramento(os) {
   const p = [],
     wf = os.workflow || {},
@@ -264,7 +273,7 @@ export function pendenciasEncerramento(os) {
     p.push("Confirme o recebimento físico na bancada.");
   if (
     !c.laudoSaidaEnviado ||
-    !c.aparelhoTestado ||
+    !conferenciaSaidaConfirmada(c, os.diagnostico?.statusReparo) ||
     !c.servicosRealizados?.trim()
   )
     p.push("Conclua laudo e conferência de saída.");

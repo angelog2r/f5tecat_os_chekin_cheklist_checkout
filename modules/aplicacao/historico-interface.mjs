@@ -1,32 +1,33 @@
+import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=8";
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=7";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=7";
+} from "./contexto.mjs?v=8";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=8";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=7";
+} from "./historico-repositorio.mjs?v=8";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=7";
-import { rotuloStatusOS } from "./mensagens.mjs?v=7";
+} from "./historico-atendimento.mjs?v=8";
+import { rotuloStatusOS } from "./mensagens.mjs?v=8";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=7";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=8";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=7";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=7";
+} from "./historico-acoes.mjs?v=8";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=8";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
@@ -154,6 +155,7 @@ export function popularStatusAgrupados(select, status) {
     const option = document.createElement("option");
     option.value = item.key;
     option.textContent = rotuloStatusOS(item.key);
+    option.defaultSelected = item.key === status;
     option.selected = item.key === status;
     grupos.get(item.grupo).appendChild(option);
   });
@@ -253,7 +255,10 @@ export function criarCardOS(os) {
   be.type = "button";
   be.className = "btn-os-edit";
   be.textContent = "✏️ Editar";
-  be.onclick = () => carregarOSNoFormulario(os.numero);
+  be.onclick = () =>
+    ["Concluído", "Cancelado", "Entregue", "Sem Reparo"].includes(os.status)
+      ? abrirEdicaoCadastro(os.numero)
+      : carregarOSNoFormulario(os.numero);
   actions.appendChild(be);
   const bp = document.createElement("button");
   bp.type = "button";

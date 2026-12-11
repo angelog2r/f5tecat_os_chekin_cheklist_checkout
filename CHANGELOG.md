@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.18.3]
+
+- Devolução sem reparo aceita resposta explícita Não à conferência de funcionamento, sem converter a resposta em Sim. Reparos aprovados continuam exigindo Sim, e omissão não libera o encerramento. Guardas de fotos, checklist, recebimento, aceite e comodato preservadas.
+- Resumo de cancelamento registra a resposta verdadeira sobre funcionamento, sem oferecer garantia de reparo inexistente.
+- Editar uma OS encerrada abre correção cadastral com salvamento explícito de nome/CPF/telefones no histórico. Não reabre OS, muda status, refaz financeiro, reenvia WhatsApp nem altera a data usada pela garantia. Mantém PDF no botão próprio.
+- Correções conferem revisão sob trava antes de gravar; conflitos, exclusão e falha de armazenamento não são tratados como sucesso. Formulário da mesma OS acompanha o cadastro salvo para não sobrescrevê-lo depois.
+- Reset de formulário não muda visualmente os seletores de status do histórico: opções dinâmicas mantêm seu valor padrão coerente com a OS persistida.
+- Testes de regressão de encerramento com Não e cadastro após recarregar nos dois ambientes; módulo ES por responsabilidade, allowlist e cache atualizados.
+
 ## [1.18.2]
 
 - Aba 1 identifica o tipo de aparelho antes de pedir marca, modelo e cor. Ordem compartilhada pelo guia e formulário completo, inclusive no laboratório; Smartphone padrão, IDs, armazenamento e respostas preservados.

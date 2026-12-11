@@ -1,12 +1,12 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=7";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=8";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=7";
+} from "./escolhas-servicos.mjs?v=8";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=7";
+import { estado } from "./estado.mjs?v=8";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +15,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=7";
+} from "./contexto.mjs?v=8";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,25 +23,25 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=7";
+} from "./dialogos.mjs?v=8";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=7";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=7";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=7";
+} from "./agendamento-entrega.mjs?v=8";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=8";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=8";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=7";
+} from "./diagnostico.mjs?v=8";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=7";
-import { getHistorico } from "./historico-repositorio.mjs?v=7";
+} from "./workflow.mjs?v=8";
+import { getHistorico } from "./historico-repositorio.mjs?v=8";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -562,10 +562,10 @@ export function gerarMensagemCheckout(numeroOS) {
     partes.push(
       `*GARANTIA*\n- Garantia: ${respostaEmNegritoWhatsApp(`até ${dataGarantia.toLocaleDateString("pt-BR")}`)} (90 dias a partir do encerramento do atendimento)`,
     );
-    partes.push(
-      `- Aparelho testado e funcionando plenamente: ${respostaEmNegritoWhatsApp(document.getElementById("chkAparelhoTestado").checked ? "Sim" : "Não")}`,
-    );
   }
+  partes.push(
+    `- Aparelho testado e funcionando plenamente: ${respostaEmNegritoWhatsApp(document.getElementById("chkAparelhoTestado").checked ? "Sim" : "Não")}`,
+  );
   const tipo = document.getElementById("tipoEntregaFinal").value;
   if (tipo) {
     let e = `*AGENDAMENTO DE ENTREGA*\n- Modalidade: *${rotuloModalidadeEntrega(tipo)}*`;
