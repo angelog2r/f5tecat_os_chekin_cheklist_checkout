@@ -1,0 +1,76 @@
+const {chromium}=require('@playwright/test');
+const fs=require('node:fs');
+const {fixture}=require(process.cwd()+'/tests/helpers/qaqc-fixture.cjs');
+const dir='.cache/qa-auditoria-1.18.3';
+const base='http://127.0.0.1:5174/f5tec-pages/';
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']}); const resultados=[];
+ const preparar=async()=>{const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});const page=await context.newPage();await page.route('https://**/*',r=>r.abort());return {context,page};};
+ try {
+ for(const tipo of ['Smartphone','PC / Notebook']){
+ const {context,page}=await preparar();const erros=[];page.on('pageerror',e=>erros.push(e.message));
+ try {
+ await page.addInitScript(()=>{window.__qaURLs=[];window.open=()=>({closed:false,opener:null,location:{set href(v){window.__qaURLs.push(v);}},close(){this.closed=true;}});});
+ await page.goto(base+'?sem-instrumentacao=1');await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+ const passos=[];
+ for(let i=0;i<45;i++){
+ const campos=await page.locator('#painelCliente input:visible, #painelCliente select:visible, #painelCliente textarea:visible').evaluateAll(es=>es.map(e=>({id:e.id,name:e.name,type:e.type,value:e.value,checked:e.checked})));
+ passos.push(campos.map(e=>e.id||e.name));
+ const valores={cliente:'Cliente QA Fictício',cpf:'0',telefone:'51999990000',telefoneAdicional:'',tipo,marca:'Marca QA',modelo:tipo==='Smartphone'?'Modelo QA móvel':'Modelo QA computador',cor:'Preto',servicoEntrega:'Não',senha:'QA-SENHA-FICTICIA',defeito:'Não carrega de forma consistente',observacao:'Cenário sintético sem atendimento real'};
+ for(const c of campos){if(c.id in valores&& !['radio','checkbox','hidden'].includes(c.type)){if(c.type==='select-one')await page.locator('#'+c.id).selectOption(valores[c.id]);else await page.locator('#'+c.id).fill(valores[c.id]);}}
+ const nomes=[...new Set(campos.filter(c=>c.type==='radio').map(c=>c.name))];
+ for(const nome of nomes){const opts=campos.filter(c=>c.name===nome);const desejado=['liga','carrega'].includes(nome)?'Sim':'Não';const opt=opts.find(c=>c.value===desejado)||opts[0];await page.locator(`input[name="${nome}"][value="${opt.value}"]`).check();}
+ if(await page.locator('#aceiteTermos').isVisible())await page.locator('#aceiteTermos').check();
+ if(await page.locator('.btn-submit').isVisible()){
+ await page.screenshot({path:dir+`/cliente-${tipo==='Smartphone'?'smartphone':'pc'}-final.png`,fullPage:true});
+ await page.locator('.btn-submit').click();break;
+ }
+ await page.locator('#flowNext').click();
+ }
+ await page.waitForFunction(()=>window.__qaURLs.some(u=>u.startsWith('https://wa.me/')));
+ const dados=await page.evaluate(()=>({urls:window.__qaURLs,storage:Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.endsWith('os_historico_v1')))}));
+ const cfg=require(process.cwd()+'/config.mjs').default;
+ const raw=await page.evaluate(key=>localStorage.getItem(key),cfg.storageKey);
+ const historico=JSON.parse(raw||'[]');const msg=new URL(dados.urls.at(-1)).searchParams.get('text');
+ const links=msg.match(/https:\/\/[^\s]+#d=[^\s]+/g)||[];
+ const row={id:'CLIENTE-NATIVO-'+(tipo==='Smartphone'?'SMARTPHONE':'PC'),tipo,passos:passos.length,ordem:passos,os:historico.map(o=>({numero:o.numero,status:o.status,tipo:o.aparelho?.tipo})),senhaEmHistorico:raw?.includes('QA-SENHA-FICTICIA'),mensagemIncluiSenha:msg.includes('QA-SENHA-FICTICIA'),linkTecnico:links.length>0,erros};
+ if(links[0]){
+ const hash=new URL(links[0]).hash;
+ const technician=await context.newPage();await technician.route('https://**/*',r=>r.abort());
+ await technician.goto(base+hash);await technician.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+ row.linkRestaurado=await technician.locator('#cliente').inputValue();row.senhaRestaurada=await technician.locator('#senha').inputValue();
+ row.permissaoLink=await technician.evaluate(()=>sessao.obterEstado().abasProtegidasDesbloqueadas);
+ await technician.screenshot({path:dir+`/link-tecnico-${tipo==='Smartphone'?'smartphone':'pc'}.png`,fullPage:true});
+ }
+ resultados.push(row);
+ }catch(e){resultados.push({id:'CLIENTE-NATIVO-'+tipo,erro:e.message,stack:e.stack});}finally{await context.close();}
+ }
+ // Casos exploratórios reproduzidos pela UI, usando apenas OSs sintéticas locais.
+ {
+ const {context,page}=await preparar();
+ try{
+ await page.goto(base);await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+ await page.evaluate(()=>{setHistorico([{numero:'2026-0001',status:'Em Diagnóstico'}]);alternarModo('historico',true);});
+ await page.locator('.status-select').selectOption('Concluído');
+ await page.waitForFunction(()=>document.getElementById('dialogoModal').open);
+ resultados.push({id:'STATUS-REJEITADO-BROWSER',...await page.evaluate(()=>({visual:document.querySelector('.status-select').value,persistido:getHistorico()[0].status,alerta:document.getElementById('dialogoMensagem').textContent}))});
+ await page.screenshot({path:dir+'/status-rejeitado.png',fullPage:true});
+ }catch(e){resultados.push({id:'STATUS-REJEITADO-BROWSER',erro:e.message});}finally{await context.close();}
+ }
+ {
+ const {context,page}=await preparar();
+ try{
+ await page.goto(base);await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);
+ const os=fixture('Concluído');os.diagnostico.statusReparo='Aprovado';os.checkout.aparelhoTestado=true;os.checkout.confirmacaoAparelhoTestado='Sim';os.fotos={};
+ await page.evaluate(os=>{setHistorico([os]);alternarModo('historico',true);},os);
+ const antes=await page.evaluate(()=>({data:getHistorico()[0].atualizadoEm,garantia:calcularDataGarantia(getHistorico()[0]).toISOString()}));
+ await page.locator('.btn-os-pdf').click();
+ await page.locator('#editTelefone').fill('123');await page.locator('#editCpf').fill('11111111111');
+ const downloading=page.waitForEvent('download');await page.locator('#btnSalvarPDF').click();const download=await downloading;await download.saveAs(dir+'/pdf-exploratorio.pdf');
+ const depois=await page.evaluate(()=>({data:getHistorico()[0].atualizadoEm,garantia:calcularDataGarantia(getHistorico()[0]).toISOString(),telefone:getHistorico()[0].cliente.telefone,cpf:getHistorico()[0].cliente.cpf}));
+ resultados.push({id:'PDF-REAL-UI',antes,depois,nomePDF:download.suggestedFilename(),bytes:fs.statSync(dir+'/pdf-exploratorio.pdf').size});
+ await page.screenshot({path:dir+'/apos-pdf-edicao.png',fullPage:true});
+ }catch(e){resultados.push({id:'PDF-REAL-UI',erro:e.message,stack:e.stack});}finally{await context.close();}
+ }
+ }finally{await browser.close();fs.writeFileSync(dir+'/browser-exploratorio.json',JSON.stringify(resultados,null,2));console.log(JSON.stringify(resultados,null,2));}
+})().catch(e=>{console.error(e);process.exitCode=1;});

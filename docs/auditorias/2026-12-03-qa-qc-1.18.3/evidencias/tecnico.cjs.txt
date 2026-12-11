@@ -1,0 +1,49 @@
+const {chromium,expect}=require('@playwright/test');const fs=require('fs');
+const dir='.cache/qa-auditoria-1.18.3';const base='http://127.0.0.1:5174/f5tec-pages/';
+(async()=>{
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const page=await context.newPage();const result={id:'TECNICO-ATENDIMENTO-SMARTPHONE',etapas:[],erros:[]};page.on('pageerror',e=>result.erros.push(e.message));
+await page.route('https://**/*',r=>r.abort());
+const revelar=async(id)=>page.evaluate(id=>window.__f5guia.revelar(document.getElementById(id)),id);
+const registro=async(nome)=>{result.etapas.push({nome,...await page.evaluate(()=>({status:getHistorico()[0]?.status,total:obterDadosPagamento().totalFinal,mensagens:window.__qaMsgs.length,modo:sessao.obterEstado().modoAtual}))});};
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+try{
+await page.goto(base);await page.waitForFunction(()=>window.__f5guia&&window.F5TECBoot&&!document.getElementById('bootScreen').open);
+await page.evaluate(()=>{
+window.__qaMsgs=[];abrirWhatsApp=(url)=>{window.__qaMsgs.push(new URL(url).searchParams.get('text'));return true;};reservarJanelaWhatsApp=()=>null;obterLinkFotoPublica=async(arquivo)=>'https://example.invalid/'+encodeURIComponent(arquivo.name);
+setHistorico([{numero:'2026-0001',status:'Pré-Check-in Recebido',cliente:{nome:'Cliente QA Fictício',cpf:'0',telefone:'(51) 99999-0000'},aparelho:{marca:'Marca QA',modelo:'Modelo QA móvel',cor:'Preto',tipo:'Smartphone',defeito:'Bateria não mantém carga'},termosAceitos:true,comodato:{solicitado:false,disponivel:false},entrega:{servico:'Não'},workflow:{confirmacaoRecebimentoExplicita:true,aparelhoRecebido:false}}]);
+carregarOSNoFormulario('2026-0001');alternarModo('tecnico',true);
+});
+await revelar('aparelhoRecebido');await page.locator('input[name="ui_aparelhoRecebido"][value="Sim"]').check();
+await revelar('fotoEntrada1');for(const id of ['fotoEntrada1','fotoEntrada2'])await page.locator('#'+id).setInputFiles({name:id+'.png',mimeType:'image/png',buffer:png});
+await revelar('btnMarcarTodosOKHw');await page.locator('#btnMarcarTodosOKHw').click();await page.locator('input[name="hw_4"][value="Defeito"]').check();await registro('recebimento, fotos e vistoria com bateria defeituosa');
+await page.evaluate(()=>alternarModo('os',true));
+await page.evaluate(()=>{for(const e of document.querySelectorAll('.registro-valor-input')){e.value='150,00';e.dispatchEvent(new Event('change',{bubbles:true}));}});
+await page.locator('#formaPagamento').selectOption('PIX');await page.locator('#statusReparo').selectOption('Pendente');
+await page.locator('#btnReenviarPreOrcamento').click();await expect.poll(()=>page.evaluate(()=>window.__qaMsgs.length)).toBe(1);
+result.preOferece18x=await page.evaluate(()=>window.__qaMsgs[0].includes('até 18 vezes'));await registro('pré-orçamento enviado para análise (transporte simulado)');
+if(await page.locator('#clienteAnalisouDiagnostico').isVisible())await page.locator('#clienteAnalisouDiagnostico').check();
+await page.locator('#formaPagamento').selectOption('Cartão de Crédito');await page.locator('#parcelasCartao').selectOption('18');
+result.pagamento=await page.evaluate(()=>JSON.parse(JSON.stringify(obterDadosPagamento())));
+await page.locator('.btn-submit').click();await expect.poll(()=>page.evaluate(()=>getHistorico()[0].status)).toBe('Orçamento Final Enviado');await registro('orçamento final com cartão 18x');
+await page.locator('#statusReparo').selectOption('Aprovado');await page.locator('.btn-submit').click();await expect(page.locator('#blocoCheckout')).toBeVisible();await registro('aprovação registrada e checkout liberado');
+await revelar('fotoSaida1');for(const id of ['fotoSaida1','fotoSaida2','fotoSaida7'])await page.locator('#'+id).setInputFiles({name:id+'.png',mimeType:'image/png',buffer:png});
+await revelar('btnMarcarTodosOKOut');await page.locator('#btnMarcarTodosOKOut').click();
+await page.evaluate(()=>{document.getElementById('servicosRealizados').value='Troca de bateria e testes funcionais';document.getElementById('servicosRealizados').dispatchEvent(new Event('input',{bubbles:true}));});
+await revelar('btnEnviarLaudoSaida');await page.locator('#btnEnviarLaudoSaida').click();await expect.poll(()=>page.evaluate(()=>getHistorico()[0].checkout.laudoSaidaEnviado)).toBe(true);await registro('laudo de saída antes de agendar entrega');
+await revelar('tipoEntregaFinal');await page.locator('#tipoEntregaFinal').selectOption('Retirada na loja');
+await page.evaluate(()=>{const e=document.getElementById('dataHoraAgendamento');e.value='2027-01-15T14:00';e.dispatchEvent(new Event('change',{bubbles:true}));});
+await revelar('respostaAgendamentoEntrega');await page.locator('[data-confirmacao="respostaAgendamentoEntrega"] input[value="Sim"]').check();
+await revelar('confirmacaoAparelhoTestado');await page.locator('input[name="ui_confirmacaoAparelhoTestado"][value="Sim"]').check();
+await revelar('solicitacaoComprovantePDF');await page.locator('input[name="solicitacaoPDF"][value="Não"]').check();
+await page.locator('.btn-submit').click();await expect.poll(()=>page.evaluate(()=>getHistorico()[0].status)).toBe('Concluído');await registro('conclusão com conferências e sem PDF solicitado');
+result.os=await page.evaluate(()=>JSON.parse(JSON.stringify(getHistorico()[0])));
+await page.screenshot({path:dir+'/tecnico-concluido.png',fullPage:true});
+await page.locator('#btnEnviarTermosCompletos').click();await expect.poll(()=>page.evaluate(()=>sessao.obterEstado().modoAtual)).toBe('historico');await registro('termos separados e histórico');
+await page.locator('.btn-os-edit').click();await page.locator('#cadastroTelefone').fill('(51) 98888-0000');await page.locator('#btnSalvarCadastro').click();await expect(page.locator('#dialogoEditarCadastro')).not.toBeVisible();
+await page.reload();await page.waitForFunction(()=>window.F5TECBoot&&!document.getElementById('bootScreen').open);await page.evaluate(()=>alternarModo('historico',true));
+result.reabertura=await page.evaluate(()=>({status:getHistorico()[0].status,telefone:getHistorico()[0].cliente.telefone,quantidade:getHistorico().length}));
+await page.screenshot({path:dir+'/tecnico-historico-reload.png',fullPage:true});
+result.estado='concluído';
+}catch(e){result.estado='ensaio-interrompido';result.erro=e.message;result.stack=e.stack;await page.screenshot({path:dir+'/tecnico-interrupcao.png',fullPage:true}).catch(()=>{});result.diagnostico=await page.evaluate(()=>({feedback:document.getElementById('flowFeedback')?.textContent,modal:document.getElementById('dialogoMensagem')?.textContent,retorno:document.getElementById('retornoEnvioCheckout')?.textContent,texto:document.getElementById('textoBotaoEnvio')?.textContent})).catch(()=>({}));}
+finally{await browser.close();fs.writeFileSync(dir+'/tecnico.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));}
+})().catch(e=>{console.error(e);process.exitCode=1});

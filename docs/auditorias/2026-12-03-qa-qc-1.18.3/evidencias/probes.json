@@ -1,0 +1,55 @@
+[
+  {
+    "id": "PDF-GARANTIA",
+    "estado": "falha-reproduzida",
+    "antes": "2026-11-03T10:00:00Z",
+    "depois": "2026-12-11T18:47:41.267Z",
+    "garantiaAntes": "2027-02-01T10:00:00.000Z",
+    "garantiaDepois": "2027-03-11T18:47:41.267Z",
+    "alteracaoDoUsuario": "nenhuma: somente Salvar e Gerar PDF",
+    "geracaoPDF": "substituída por função inerte; sem download real"
+  },
+  {
+    "id": "PDF-CADASTRO-INVALIDO",
+    "estado": "falha-reproduzida",
+    "gravado": {
+      "nome": "",
+      "cpf": "11111111111",
+      "telefone": "123",
+      "telefoneAdicional": ""
+    },
+    "cpfValido": false,
+    "telefoneValido": false
+  },
+  {
+    "id": "STATUS-REJEITADO-VISUAL",
+    "estado": "falha-reproduzida",
+    "visual": "Concluído",
+    "persistido": "Em Diagnóstico",
+    "avisos": [
+      "Aprovação financeira pendente.\nConclua laudo e conferência de saída.\nConfirme o agendamento de entrega / retirada.\nComplete o checklist de saída.\nAnexe frente, verso e IMEI de saída."
+    ]
+  },
+  {
+    "id": "PDF-FALHA-PARCIAL",
+    "estado": "observacao-reproduzida",
+    "erro": "Falha simulada de geração do PDF",
+    "telefonePersistido": "(51) 98888-0000",
+    "editorAberto": false
+  },
+  {
+    "id": "STATUS-ENTREGUE-GARANTIA",
+    "estado": "falha-reproduzida",
+    "antes": "2027-02-01T10:00:00.000Z",
+    "depois": "2027-03-11T18:47:42.365Z",
+    "status": "Entregue"
+  },
+  {
+    "id": "REPARO-PARCIAL-NAO",
+    "estado": "regra-atual-a-validar",
+    "respostaNao": [
+      "Conclua laudo e conferência de saída."
+    ],
+    "contexto": "aprovado mas com defeitos mantidos por escolha; produto precisa definir a redação da pergunta"
+  }
+]

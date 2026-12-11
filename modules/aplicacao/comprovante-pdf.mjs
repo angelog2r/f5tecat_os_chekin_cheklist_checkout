@@ -1,13 +1,13 @@
 // Comprovante solicitado: PDF local, consentimento explícito e entrega assistida.
 // Nenhum arquivo é hospedado/enviado automaticamente; estado transitório por documento.
-import { estado } from "./estado.mjs?v=8";
-import { normalizarWhatsapp, whatsappValido } from "./contexto.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
+import { normalizarWhatsapp, whatsappValido } from "./contexto.mjs?v=9";
 import {
   assinaturaRevisaoOS,
   getHistorico,
-} from "./historico-repositorio.mjs?v=8";
-import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=8";
-import { abrirWhatsApp } from "./acesso-navegacao.mjs?v=8";
+} from "./historico-repositorio.mjs?v=9";
+import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=9";
+import { abrirWhatsApp } from "./acesso-navegacao.mjs?v=9";
 
 let preparado = null;
 let numeroAlvo = null;

@@ -1,0 +1,30 @@
+{
+  "data_relatorio": "2026-12-03",
+  "versao": "1.18.3",
+  "branch": "arena/e5d30b66-f5tecat-os-chekin-cheklist-che",
+  "head": "223c286f6442ca7c7ce34c04338b448dfcf42c24",
+  "origin_main": "ede59d912aea58b0ece091526cc8548566160827",
+  "conteudo_igual_origin_main": true,
+  "node": "22.22.3",
+  "npm": "10.9.8",
+  "chromium": "158.0.8127.0",
+  "viewport_exploratorio": "390x844",
+  "rede_externa_dos_ensaios_browser": "bloqueada; transporte WhatsApp/upload simulado",
+  "nota_relogio": "Relógio da sandbox marcou 2026-12-11; data de referência da sessão é 2026-12-03. Timestamps brutos preservados, não indicam execução em produção.",
+  "codigo_da_aplicacao_modificado": false,
+  "commit_push_pr_deploy": false,
+  "resultados": {
+    "node": {
+      "aprovados": 459,
+      "falhas": 0
+    },
+    "chromium": {
+      "aprovados": 105,
+      "falhas": 0,
+      "duracao": "21.6m"
+    },
+    "build": "aprovado local, não publicado",
+    "npm_audit_vulnerabilidades": 0,
+    "achados": "4 ocorrências em 3 grupos; F01/F04 com causa compartilhada"
+  }
+}

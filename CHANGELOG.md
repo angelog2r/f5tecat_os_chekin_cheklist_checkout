@@ -2,6 +2,13 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.18.4]
+
+- Corrige os quatro achados confirmados da auditoria QA/QC: reemissão de PDF sem alterar dados não grava a OS; CPF, nome e telefones do editor usam a validação cadastral compartilhada; rejeição de status restaura imediatamente o seletor; entrega posterior não reinicia garantia.
+- Data opcional `encerradoEm` preserva o primeiro fechamento separado das atualizações. Registros antigos mantêm a referência existente, fixada somente quando forem alterados, sem migração destrutiva ou reconstrução fictícia de datas. Salvamentos, status, mensagens e PDFs respeitam essa referência.
+- Falha de geração PDF mantém editor e revisão recuperáveis, informa que os dados foram preservados e permite repetir sem salvar de novo nem duplicar geração concorrente. Pagamento segue somente consulta; revisão, conflitos, guardas e acesso preservados.
+- Regressões Node/Chromium para garantia, PDF A4/58mm real, validação e seletor rejeitado; relatório de auditoria e evidências fora da allowlist pública. Cache do grafo ES atualizado nos dois ambientes.
+
 ## [1.18.3]
 
 - Devolução sem reparo aceita resposta explícita Não à conferência de funcionamento, sem converter a resposta em Sim. Reparos aprovados continuam exigindo Sim, e omissão não libera o encerramento. Guardas de fotos, checklist, recebimento, aceite e comodato preservadas.

@@ -1,6 +1,6 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=8";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=9";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -8,19 +8,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=8";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=8";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=8";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=8";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=8";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=8";
+} from "./contexto.mjs?v=9";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=9";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=9";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=9";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=9";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=8";
-import { calcularDataGarantia } from "./mensagens.mjs?v=8";
+} from "./historico-atendimento.mjs?v=9";
+import { calcularDataGarantia } from "./mensagens.mjs?v=9";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=8";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=9";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -207,7 +207,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) {
-    if (opcoes.baixar === false) throw new Error("PDF não carregado.");
+    if (opcoes.baixar === false || opcoes.propagarErros)
+      throw new Error("PDF não carregado.");
     await mostrarAlerta("PDF não carregado.", "Erro");
     return;
   }
@@ -492,7 +493,8 @@ export async function gerarPDFTermico(
   await carregarJSPDF();
   const { jsPDF } = window.jspdf || {};
   if (!jsPDF) {
-    if (opcoes.baixar === false) throw new Error("PDF não carregado.");
+    if (opcoes.baixar === false || opcoes.propagarErros)
+      throw new Error("PDF não carregado.");
     await mostrarAlerta("PDF não carregado.", "Erro");
     return;
   }

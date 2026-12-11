@@ -7,14 +7,23 @@ import {
   sessao,
   validarCPF,
   whatsappValido,
-} from "./contexto.mjs?v=8";
+} from "./contexto.mjs?v=9";
 import {
   fmtMoeda,
   fmtPct,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=8";
-import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=8";
+} from "./dialogos.mjs?v=9";
+import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=9";
+
+export function cadastroClienteValido(cliente) {
+  return Boolean(
+    cliente.nome &&
+    whatsappValido(cliente.telefone) &&
+    (!cliente.cpf || validarCPF(cliente.cpf)) &&
+    (!cliente.telefoneAdicional || whatsappValido(cliente.telefoneAdicional)),
+  );
+}
 
 export function popularParcelas() {
   const s = document.getElementById("parcelasCartao");

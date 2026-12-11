@@ -1,25 +1,25 @@
 // envio-estado: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=8";
-import { hardwareAtual, triagemAtual, sessao } from "./contexto.mjs?v=8";
+import { estado } from "./estado.mjs?v=9";
+import { hardwareAtual, triagemAtual, sessao } from "./contexto.mjs?v=9";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=8";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=8";
+} from "./dialogos.mjs?v=9";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=9";
 import {
   isAgendamentoColetaConfirmado,
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=8";
+} from "./agendamento-entrega.mjs?v=9";
 import {
   orcamentoProntoParaEnvio,
   primeiroPreOrcamento,
   rotuloAcaoOrcamento,
   statusTecnicoAtualizado,
-} from "./orcamento.mjs?v=8";
-import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=8";
-import { itensSemPreco } from "./registros.mjs?v=8";
+} from "./orcamento.mjs?v=9";
+import { revalidarCamposCliente, validarTroco } from "./pagamento.mjs?v=9";
+import { itensSemPreco } from "./registros.mjs?v=9";
 import {
   atualizarAvisoDefeitosPorEscolha,
   atualizarIndicadoresPendencia,
@@ -28,7 +28,7 @@ import {
   checklistSaidaCompleto,
   formularioValidoVisivel,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=8";
+} from "./diagnostico.mjs?v=9";
 import {
   conferenciaSaidaConfirmada,
   atualizarControlesWorkflow,
@@ -36,20 +36,20 @@ import {
   dadosWorkflow,
   desistenciaAdministrativa,
   pendenciaDesistencia,
-} from "./workflow.mjs?v=8";
+} from "./workflow.mjs?v=9";
 import {
   alternarModo,
   obterFotoSalva,
   resumoFinalJaEnviado,
   sincronizarConfirmacoesSimNao,
   sincronizarMenuEtapas,
-} from "./acesso-navegacao.mjs?v=8";
+} from "./acesso-navegacao.mjs?v=9";
 import {
   atualizarServicosAutomaticos,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=8";
-import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=8";
-import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=8";
+} from "./escolhas-servicos.mjs?v=9";
+import { atualizarEnvioTermos } from "./envio-mensagens.mjs?v=9";
+import { atualizarOutrosRascunhos } from "./rascunho.mjs?v=9";
 
 export function obterPendenciasDiagnostico() {
   const pendencias = [];

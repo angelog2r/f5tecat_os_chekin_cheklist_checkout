@@ -1,0 +1,49 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = process.cwd();
+const {app} = require(path.join(root,'tests/helpers/app.cjs'));
+const {fixture} = require(path.join(root,'tests/helpers/qaqc-fixture.cjs'));
+const out=[];
+async function probe(id, fn) {
+ const a=app();
+ try { out.push({id,...await fn(a)}); } catch(e) { out.push({id,estado:'erro-do-ensaio',erro:e.message,stack:e.stack}); }
+ finally {a.dom.window.close();}
+}
+(async()=>{
+ await probe('PDF-GARANTIA',async({w,doc})=>{
+  const os=fixture('Concluído');os.diagnostico.statusReparo='Aprovado';os.checkout.aparelhoTestado=true;os.checkout.confirmacaoAparelhoTestado='Sim';
+  w.setHistorico([os]);w.gerarPDFA4=async()=>{};
+  const antes=w.getHistorico()[0], garantiaAntes=w.calcularDataGarantia(antes).toISOString();
+  w.abrirMenuPDF(os.numero);await w.aplicarEdicaoPDF();
+  const depois=w.getHistorico()[0], garantiaDepois=w.calcularDataGarantia(depois).toISOString();
+  return {estado:garantiaAntes!==garantiaDepois?'falha-reproduzida':'sem-falha',antes:antes.atualizadoEm,depois:depois.atualizadoEm,garantiaAntes,garantiaDepois,alteracaoDoUsuario:'nenhuma: somente Salvar e Gerar PDF',geracaoPDF:'substituída por função inerte; sem download real'};
+ });
+ await probe('PDF-CADASTRO-INVALIDO',async({w,doc})=>{
+  w.setHistorico([fixture('Concluído')]);w.gerarPDFA4=async()=>{};w.abrirMenuPDF('2026-0001');
+  doc.getElementById('editCpf').value='11111111111';doc.getElementById('editTelefone').value='123';doc.getElementById('editCliente').value='';
+  await w.aplicarEdicaoPDF(); const os=w.getHistorico()[0];
+  return {estado:os.cliente.telefone==='123'?'falha-reproduzida':'sem-falha',gravado:JSON.parse(JSON.stringify(os.cliente)),cpfValido:w.validarCPF(os.cliente.cpf),telefoneValido:w.whatsappValido(os.cliente.telefone)};
+ });
+ await probe('STATUS-REJEITADO-VISUAL',async({w,doc})=>{
+  const avisos=[];w.mostrarAlerta=async(m)=>avisos.push(m);
+  w.setHistorico([{numero:'2026-0001',status:'Em Diagnóstico'}]);w.renderizarHistorico();
+  const sel=doc.querySelector('.status-select');sel.value='Concluído';await sel.onchange();
+  return {estado:sel.value!==w.getHistorico()[0].status?'falha-reproduzida':'sem-falha',visual:sel.value,persistido:w.getHistorico()[0].status,avisos};
+ });
+ await probe('PDF-FALHA-PARCIAL',async({w,doc})=>{
+  w.setHistorico([fixture('Concluído')]);w.abrirMenuPDF('2026-0001');doc.getElementById('editTelefone').value='(51) 98888-0000';
+  w.gerarPDFA4=async()=>{throw new Error('Falha simulada de geração do PDF');};let erro;
+  try { await w.aplicarEdicaoPDF(); } catch(e) {erro=e.message;}
+  return {estado:'observacao-reproduzida',erro,telefonePersistido:w.getHistorico()[0].cliente.telefone,editorAberto:doc.getElementById('dialogoEditarPDF').open};
+ });
+ await probe('STATUS-ENTREGUE-GARANTIA',async({w})=>{
+  const os=fixture('Concluído');os.diagnostico.statusReparo='Aprovado';os.checkout.confirmacaoAparelhoTestado='Sim';os.checkout.aparelhoTestado=true;
+  w.setHistorico([os]);const antes=w.calcularDataGarantia(w.getHistorico()[0]).toISOString();w.alterarStatusOS('2026-0001','Entregue');const depois=w.calcularDataGarantia(w.getHistorico()[0]).toISOString();
+  return {estado:antes!==depois?'falha-reproduzida':'sem-falha',antes,depois,status:w.getHistorico()[0].status};
+ });
+ await probe('REPARO-PARCIAL-NAO',async({w})=>{
+  const os=fixture('Check-out Concluído');os.diagnostico.statusReparo='Aprovado';os.checkout.confirmacaoAparelhoTestado='Não';os.checkout.aparelhoTestado=false;os.registros=[{id:'tela',categoria:'Serviço',descricao:'Troca de tela',quantidade:1,valor:100}];
+  return {estado:'regra-atual-a-validar',respostaNao:w.pendenciasEncerramento(os),contexto:'aprovado mas com defeitos mantidos por escolha; produto precisa definir a redação da pergunta'};
+ });
+ fs.writeFileSync(path.join(root,'.cache/qa-auditoria-1.18.3/probes.json'),JSON.stringify(out,null,2));console.log(JSON.stringify(out,null,2));
+})().catch(e=>{console.error(e);process.exitCode=1});
