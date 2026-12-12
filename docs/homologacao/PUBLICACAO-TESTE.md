@@ -54,3 +54,5 @@ Não é necessário compartilhar senha ou token nem liberar todas as branches. O
 A API confirmou a branch exata autorizada em `github-pages`, mantendo `main`. O primeiro run `48976628975` não publicou: o build foi cancelado pelo limite de 30 minutos, conforme anotação do GitHub, ainda nos testes Chromium. Não houve falha de permissão nessa continuação nem comprovação de falha funcional por esse timeout.
 
 O CI foi configurado com quatro workers Chromium (mesma concorrência da rodada local 123/123) e janela máxima de 45 minutos nos workflows de qualidade/build. Nenhum cenário ou gate foi removido. A publicação será repetida sobre esse ajuste; só marcar disponível após deploy e leitura pública confirmados.
+
+O run seguinte `48979543499` detectou uma asserção de configuração ainda esperando um worker no CI. O teste foi atualizado para conferir **quatro no CI e um fora dele**, preservando timeout por cenário, retries, rastros e reporters. Não houve deploy nessa tentativa.

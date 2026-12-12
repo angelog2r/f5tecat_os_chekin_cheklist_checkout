@@ -23,7 +23,8 @@ for (const githubActions of ["true", "false"])
     );
     assert.equal(c.testDir, "./tests/browser");
     assert.equal(c.timeout, 60000);
-    assert.equal(c.workers, 1);
+    assert.equal(c.workers, 4);
+    assert.equal(config(githubActions, "").workers, 1);
     assert.equal(c.retries, 1);
     assert.equal(c.webServer.reuseExistingServer, false);
     assert.equal(c.use.trace, "retain-on-failure");
