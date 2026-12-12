@@ -102,7 +102,7 @@ Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais
 
 ## 4. Fase 2 — nuvem
 
-Implementação local 1.24.0 em validação: autenticação REST em memória, caches isolados, 18 tabelas/RLS/RPCs, revisão/recibos/filas/journals, portal, membros, conversa separada, agenda CSV/XLSX e bases. **Sem migração remota, login real comprovado ou publicação do conjunto.** [Contrato, limites e ativação](NUVEM-OPERACAO.md). Os itens de aceite permanecem abertos; prova local com PGlite e rede adaptada não é backend publicado.
+Implementação local 1.24.0 em validação: autenticação REST em memória, caches isolados, 18 tabelas/RLS/RPCs, revisão/recibos/filas/journals, portal, membros, conversa separada, agenda CSV/XLSX e bases. **Migração remota aplicada e aceite SQL/RLS transacional aprovado; login HTTP real e publicação do conjunto ainda pendentes.** [Contrato, limites e ativação](NUVEM-OPERACAO.md). Os itens de aceite permanecem abertos; prova local com PGlite e rede adaptada não é backend publicado.
 
 
 - [ ] Login e sincronização celular/computador na mesma conta, sem perder check-in, vistoria, orçamento, check-out, histórico ou WhatsApp de fechamento.
