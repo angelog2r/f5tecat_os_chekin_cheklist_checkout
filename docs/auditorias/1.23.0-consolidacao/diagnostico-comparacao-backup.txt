@@ -1,0 +1,100 @@
+
+Running 2 tests using 1 worker
+
+  ✘  1 tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./ (46.5s)
+  ✘  2 tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./dark-tech/ (46.5s)
+
+
+  1) tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./ 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,8 +1,8 @@
+      Object {
+        "catalogo": "{\"formato\":1,\"itens\":[{\"id\":\"p1\",\"categoria\":\"Serviço\",\"descricao\":\"QA\",\"precoCentavos\":1000,\"foto\":\"\",\"ativo\":true}]}",
+    -   "manuais": "{\"formato\":1,\"itens\":[{\"id\":\"m1\",\"tipo\":\"despesa\",\"centavos\":2000,\"forma\":\"Dinheiro\",\"data\":\"2026-12-03\",\"categoria\":\"QA\",\"vinculo\":\"2026-9901\",\"observacao\":\"QA fictício\"}]}",
+    +   "manuais": "{\"formato\":1,\"itens\":[{\"id\":\"m1\",\"tipo\":\"despesa\",\"centavos\":2000,\"forma\":\"Dinheiro\",\"categoria\":\"QA\",\"observacao\":\"QA fictício\",\"vinculo\":\"2026-9901\",\"data\":\"2026-12-03\"}]}",
+        "ordens": Array [
+          Object {
+            "aparelho": Object {
+              "modelo": "QA",
+            },
+
+      139 |         manuais: localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+      140 |       }));
+    > 141 |       expect(restaurado).toEqual(origem);
+          |                          ^
+      142 |       await destino.evaluate(() => alternarModo("historico", true));
+      143 |       await destino.locator("#financeiroLocal summary").click();
+      144 |       await destino.locator("#finMes").fill("2026-12");
+        at /home/user/f5tecat_os_chekin_cheklist_checkout/tests/browser/backup-completo.spec.cjs:141:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-a84c1-sinatura-caixa-catálogo-em-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-a84c1-sinatura-caixa-catálogo-em-/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/browser-results/backup-completo-Backup-com-a84c1-sinatura-caixa-catálogo-em-/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-a84c1-sinatura-caixa-catálogo-em-/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/browser-results/backup-completo-Backup-com-a84c1-sinatura-caixa-catálogo-em-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./dark-tech/ 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,8 +1,8 @@
+      Object {
+        "catalogo": "{\"formato\":1,\"itens\":[{\"id\":\"p1\",\"categoria\":\"Serviço\",\"descricao\":\"QA\",\"precoCentavos\":1000,\"foto\":\"\",\"ativo\":true}]}",
+    -   "manuais": "{\"formato\":1,\"itens\":[{\"id\":\"m1\",\"tipo\":\"despesa\",\"centavos\":2000,\"forma\":\"Dinheiro\",\"data\":\"2026-12-03\",\"categoria\":\"QA\",\"vinculo\":\"2026-9901\",\"observacao\":\"QA fictício\"}]}",
+    +   "manuais": "{\"formato\":1,\"itens\":[{\"id\":\"m1\",\"tipo\":\"despesa\",\"centavos\":2000,\"forma\":\"Dinheiro\",\"categoria\":\"QA\",\"observacao\":\"QA fictício\",\"vinculo\":\"2026-9901\",\"data\":\"2026-12-03\"}]}",
+        "ordens": Array [
+          Object {
+            "aparelho": Object {
+              "modelo": "QA",
+            },
+
+      139 |         manuais: localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+      140 |       }));
+    > 141 |       expect(restaurado).toEqual(origem);
+          |                          ^
+      142 |       await destino.evaluate(() => alternarModo("historico", true));
+      143 |       await destino.locator("#financeiroLocal summary").click();
+      144 |       await destino.locator("#finMes").fill("2026-12");
+        at /home/user/f5tecat_os_chekin_cheklist_checkout/tests/browser/backup-completo.spec.cjs:141:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-b2518-aixa-catálogo-em-dark-tech-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-b2518-aixa-catálogo-em-dark-tech-/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/browser-results/backup-completo-Backup-com-b2518-aixa-catálogo-em-dark-tech-/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/browser-results/backup-completo-Backup-com-b2518-aixa-catálogo-em-dark-tech-/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/browser-results/backup-completo-Backup-com-b2518-aixa-catálogo-em-dark-tech-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./ 
+    tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./dark-tech/ 

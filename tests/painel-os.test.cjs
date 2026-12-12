@@ -69,6 +69,7 @@ test("Painel soma valores registrados em centavos, sem transformar orçamento em
     atrasadas: 1,
     "sem-prazo": 2,
     encerradas: 1,
+    "sem-receber": 2,
   });
   assert.equal(painel.etapas.find((g) => g.etapa === "Em análise").centavos, 0);
   assert.equal(JSON.stringify(ordens), antes);

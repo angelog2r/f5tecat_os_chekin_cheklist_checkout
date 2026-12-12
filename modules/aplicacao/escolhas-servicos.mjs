@@ -1,13 +1,13 @@
 // Escolhas/prioridades e serviços de domínio, separados da redação das mensagens.
-import { estado } from "./estado.mjs?v=14";
-import { CFG, hardwareAtual } from "./contexto.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
+import { CFG, hardwareAtual } from "./contexto.mjs?v=15";
 import {
   fmtMoeda,
   radioValor,
   registrosSelecionados,
-} from "./dialogos.mjs?v=14";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=14";
-import { obterDadosPagamento } from "./pagamento.mjs?v=14";
+} from "./dialogos.mjs?v=15";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=15";
+import { obterDadosPagamento } from "./pagamento.mjs?v=15";
 
 export function atualizarPrioridadesChecklist() {
   hardwareAtual().forEach((_, i) => {

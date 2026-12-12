@@ -1,5 +1,12 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "modules/evidencias-os.mjs",
+  "modules/aplicacao/documento-evidencias-pdf.mjs",
+  "modules/backup-completo.mjs",
+  "modules/aplicacao/backup-completo-interface.mjs",
+  "modules/assinatura-os.mjs",
+  "modules/aplicacao/assinatura-interface.mjs",
+  "modules/aplicacao/assinatura-pdf.mjs",
   "modules/aplicacao/financeiro-interface.mjs",
   "modules/exportacao-planilha.mjs",
   "modules/financeiro.mjs",

@@ -12,13 +12,15 @@ A conclusão é a jornada integrada do checklist mestre, não apenas uma versão
 | Painel operacional | Implementado e testado; “sem receber” ainda precisa integração financeira final |
 | Catálogo | Implementado/testado localmente em 1.21.0; sem estoque, foto por URL |
 | Quantidade, preço e desconto por linha | Integrados no código 1.22.0; com regressões locais aprovadas; aceite integrado pendente |
-| Totais/mensagens/PDF/planilhas | Desconto integrado e CSV de OS/itens/caixa; assinatura e complementos documentais pendentes |
-| Quitação, cartão/repasse e caixa local | Implementação inicial 1.22.0 testada localmente (552 Node/JSDOM, 131 Chromium na consolidação); não declarar Financeiro completo ainda |
-| Backup | OS preserva quitação/repasse; catálogo e manuais têm arquivos próprios. Backup completo unificado com arquivos/fotos reais ainda pendente |
-| Evidências congeladas/triagem | Complementos pendentes conforme checklist |
-| Nuvem/login/RLS/sincronização/perfis/portal | Ainda não implementados; pré-verificação de infraestrutura efetuada, sem migração remota |
+| Totais/mensagens/PDF/planilhas | Desconto/CSV integrados; assinatura desenhada opcional e termos versionados nos PDFs em 1.23.0; aceite integrado pendente |
+| Quitação, cartão/repasse e caixa local | Base 1.22.0 acrescida de correções auditáveis de erros de registro e conciliação explícita do cartão legado em 1.23.0; filtro “sem receber” integrado e exclusão individual protegida; ainda sem aceite integrado |
+| Backup | Backup completo 1.23.0 agrega dados salvos e bytes das fotos de OS/evidências, assinatura/termos, catálogo, manuais e contador; restauração isolada/recuperação exercitadas no Chromium. Não inclui rascunhos nem bytes remotos do catálogo |
+| Evidências congeladas/triagem | Snapshots imutáveis de primeira confirmação local completa em 1.23.0; não fabrica datas passadas nem recebimento remoto. Mapeamento explícito das 13 perguntas ainda pendente de fechamento |
+| Nuvem/login/RLS/sincronização/perfis/portal | Ainda não implementados; pré-verificação de infraestrutura repetida, sem migração remota |
 | Homologação integrada final | Pendente |
 | Publicação do conjunto | Não realizada |
+
+[Validação local 1.23.0](auditorias/1.23.0-consolidacao/RESULTADOS.md): **574 Node/JSDOM**, **139 Chromium completos + 18 retestes finais** aprovados; build, lint, formatação e auditoria de dependências aprovados. Esses resultados não implementam nem comprovam nuvem/sincronização ou publicação.
 
 ## Regras aplicadas nos cálculos novos
 
@@ -33,9 +35,19 @@ A conclusão é a jornada integrada do checklist mestre, não apenas uma versão
 - Ticket é a média dos saldos nas novas quitações do período, não o valor médio de todos os orçamentos. Ranking usa itens atualmente registrados nas OS quitadas no período, não reconstrói documentos antigos nem representa caixa. As bases são informadas na tela.
 - CSV não é backup; protege células contra execução de fórmula e não inclui senha/padrão do aparelho. Exportações de OS e itens abrangem a base completa, não só os cards montados.
 
-## Pendências antes de chamar o Financeiro de completo
+## Limites financeiros e pendências de aceite
 
-Além dos gates e do aceite integrado: revisar ciclo de correção/estorno das quitações novas, preservação dos lançamentos em exclusão/recuperação de OS, backup unificado, integração do filtro “sem receber”, conciliação/migração dos cartões legados e cobertura concorrente completa. Não migrar recebimentos antigos nem inventar crédito bancário para preencher lacunas.
+Em 1.23.0: exclusão individual de OS com qualquer histórico financeiro é impedida; eventos não somem silenciosamente do caixa. Limpeza global continua uma operação destrutiva explícita: a confirmação diz que remove quitações/repasses das OS e mantém manuais/catálogo. Backup completo e cópias anteriores à restauração preservam os eventos; a restauração também confere revisão da base inteira e mantém máximos do contador.
+
+A correção nova serve **somente para erro de escrituração**: retira o registro errado dos relatórios, preservando original/motivo/data em auditoria e backup, e permite registrar corretamente. Não significa devolução real de dinheiro, disputa de cartão ou estorno bancário. Reembolso/chargeback real não tem jornada dedicada nova; deve ser reconciliado pelos movimentos efetivos, sem usar a correção de erro para inventar saída de caixa. Conciliação legada exige seleção do recebimento antigo e confirmação de crédito líquido real; o original continua intacto e não é criada segunda quitação.
+
+Não chamar Financeiro de completo antes do aceite integrado, revisão de concorrência entre os domínios e políticas de acesso da nuvem. Os indicadores continuam usando suas bases declaradas (ticket de saldos quitados e ranking dos itens atuais). Não há feriados bancários inferidos nem comprovação de extrato real por testes fictícios.
+
+## Evidências e backup 1.23.0
+
+A entrada é congelada somente com recebimento físico explicitamente confirmado, checklist completo e fotos salvas. Saída exige também laudo de saída confirmado no app. Se um legado for confirmado agora, a data é a dessa gravação, não uma data antiga reconstruída. Edições posteriores preservam os snapshots, que podem ser baixados e entram nos PDFs/backup. Fotos/checklists congelados alimentam as seções correspondentes do PDF. Termos são texto disponível no momento do registro, com versão e data próprias; não são prova de que uma pessoa identificada os leu/assinou.
+
+O backup é dos dados **salvos**. Rascunhos e anexos ainda não salvos não entram; fotos do catálogo continuam como URL, não arquivo remoto preservado. A contagem considera ocorrências de fotos nas OS e snapshots, que podem repetir os mesmos bytes. O exportador/restaurador do navegador confere a decodificação das imagens, além do cabeçalho e da integridade do conjunto. Restauração exige Web Locks e espaço para journal: em caso de interrupção, o boot real recupera o conjunto anterior antes de abrir a aplicação. O botão de recarregar é a única ação liberada na aba que acabou de restaurar.
 
 ## Infraestrutura de nuvem verificada
 
@@ -47,5 +59,5 @@ A futura integração precisa de modelo multiempresa, RLS e testes de isolamento
 
 - Produção: raiz 1.18.4 preservada.
 - Homologação pública parcial: `/homologacao/1.20.0/`, sem catálogo/Financeiro novos.
-- Código atual: 1.22.0 em consolidação, com os cenários implementados validados localmente. Não foi publicado ou mesclado em `main` nesta execução.
+- Código atual: 1.23.0 em consolidação interna. Não foi publicado ou mesclado em `main` nesta execução. A entrega integral permanece aberta.
 - O publicador antigo recusa versões diferentes de 1.20.0. Preparar caminho novo e preservação das homologações anteriores antes de liberar outra versão; não substituir silenciosamente o teste em uso.

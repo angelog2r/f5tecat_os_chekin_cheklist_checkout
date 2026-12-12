@@ -1,4 +1,4 @@
-import { totalItemOS } from "./itens-orcamento.mjs?v=14";
+import { totalItemOS } from "./itens-orcamento.mjs?v=15";
 // Financeiro em centavos: aprovação, quitação do cliente e crédito da operadora são eventos distintos.
 const FORMAS = ["PIX", "Dinheiro", "Cartão de Crédito"];
 export function dataFinanceira(valor) {
@@ -19,7 +19,7 @@ export function proximoDiaUtil(data) {
   } while ([0, 6].includes(d.getUTCDay()));
   return d.toISOString().slice(0, 10);
 }
-export function validarFinanceiroOS(valor) {
+function validarTransacaoOS(valor) {
   if (valor == null) return undefined;
   if (!valor || valor.versao !== 1 || !valor.quitacao)
     throw new Error("Registro financeiro inválido.");
@@ -69,6 +69,113 @@ export function validarFinanceiroOS(valor) {
   }
   return copia;
 }
+function validarCorrecao(c) {
+  if (
+    !c ||
+    typeof c.id !== "string" ||
+    !/^[a-zA-Z0-9_-]{1,100}$/.test(c.id) ||
+    typeof c.motivo !== "string" ||
+    c.motivo.trim().length < 5 ||
+    c.motivo.length > 1000 ||
+    typeof c.registradoEm !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T/.test(c.registradoEm) ||
+    !Number.isFinite(Date.parse(c.registradoEm))
+  )
+    throw new Error("Correção financeira inválida; informe o motivo.");
+  return { id: c.id, motivo: c.motivo.trim(), registradoEm: c.registradoEm };
+}
+export function validarFinanceiroOS(valor, os) {
+  if (valor == null) return undefined;
+  if (
+    valor.versao !== 1 ||
+    (!valor.quitacao &&
+      !valor.correcoes?.length &&
+      !valor.conciliacoesLegadas?.length) ||
+    (valor.repasse && !valor.quitacao)
+  )
+    throw new Error("Registro financeiro inválido.");
+  const copia = valor.quitacao ? validarTransacaoOS(valor) : { versao: 1 };
+  if (valor.correcoes !== undefined) {
+    if (!Array.isArray(valor.correcoes) || valor.correcoes.length > 100)
+      throw new Error("Histórico de correções inválido.");
+    const ids = new Set(copia.quitacao ? [copia.quitacao.id] : []);
+    copia.correcoes = valor.correcoes.map((c) => {
+      const registro = validarCorrecao(c),
+        anterior = validarTransacaoOS(c.anterior);
+      if (
+        !anterior ||
+        ids.has(registro.id) ||
+        ids.has(anterior.quitacao.id) ||
+        registro.id === anterior.quitacao.id
+      )
+        throw new Error("Correção duplicada ou sem original.");
+      ids.add(registro.id);
+      ids.add(anterior.quitacao.id);
+      return { ...registro, anterior };
+    });
+  }
+  if (valor.conciliacoesLegadas !== undefined) {
+    if (
+      !Array.isArray(valor.conciliacoesLegadas) ||
+      valor.conciliacoesLegadas.length > 500
+    )
+      throw new Error("Conciliação legada inválida.");
+    const ids = new Set();
+    copia.conciliacoesLegadas = valor.conciliacoesLegadas.map((r) => {
+      if (
+        !r ||
+        typeof r.recebimentoId !== "string" ||
+        !/^[a-zA-Z0-9_-]{1,100}$/.test(r.recebimentoId) ||
+        ids.has(r.recebimentoId) ||
+        !dinheiro(r.centavos) ||
+        r.centavos === 0
+      )
+        throw new Error("Conciliação legada inválida.");
+      ids.add(r.recebimentoId);
+      dataFinanceira(r.data);
+      if (os) {
+        const original = (os.workflow?.recebimentos || []).find(
+          (l) => l.id === r.recebimentoId,
+        );
+        const dataOriginal = original
+          ? dataLocalRecebimento(original.data)
+          : "";
+        if (
+          !original ||
+          original.forma !== "Cartão de Crédito" ||
+          original.centavos <= 0 ||
+          r.centavos > original.centavos ||
+          r.data < dataOriginal
+        )
+          throw new Error(
+            "Repasse legado não corresponde ao recebimento original ou supera seu saldo.",
+          );
+      }
+      return {
+        recebimentoId: r.recebimentoId,
+        data: r.data,
+        centavos: r.centavos,
+      };
+    });
+  }
+  return copia;
+}
+// Corrige somente ESCRITURAÇÃO ERRADA. Não representa devolução de dinheiro,
+// chargeback nem cancelamento real de venda; esses exigem registrar os fluxos efetivos.
+export function corrigirQuitacaoOS(os, entrada) {
+  const f = validarFinanceiroOS(os.financeiro),
+    correcao = validarCorrecao(entrada);
+  if (f?.correcoes?.some((c) => c.id === correcao.id)) return f;
+  if (!f?.quitacao) throw new Error("Não há quitação ativa para corrigir.");
+  const anterior = validarTransacaoOS(f);
+  return validarFinanceiroOS({
+    versao: 1,
+    ...(f.conciliacoesLegadas
+      ? { conciliacoesLegadas: f.conciliacoesLegadas }
+      : {}),
+    correcoes: [...(f.correcoes || []), { ...correcao, anterior }],
+  });
+}
 export function saldoClienteOS(os) {
   const total = os?.pagamento?.total;
   const totalCentavos =
@@ -86,8 +193,8 @@ export function saldoClienteOS(os) {
       throw new Error("Recebimento legado inválido.");
     pagoCentavos += r.centavos;
   }
-  const financeiro = validarFinanceiroOS(os.financeiro);
-  pagoCentavos += financeiro?.quitacao.centavos || 0;
+  const financeiro = validarFinanceiroOS(os.financeiro, os);
+  pagoCentavos += financeiro?.quitacao?.centavos || 0;
   if (!Number.isSafeInteger(pagoCentavos) || pagoCentavos < 0)
     throw new Error("Saldo financeiro inválido.");
   return {
@@ -99,14 +206,24 @@ export function saldoClienteOS(os) {
 export function registrarQuitacaoOS(os, entrada) {
   if (os.financeiro?.quitacao) {
     if (os.financeiro.quitacao.id === entrada.id)
-      return validarFinanceiroOS(os.financeiro);
+      return validarFinanceiroOS(os.financeiro, os);
     throw new Error("Já há uma quitação registrada. Não será duplicada.");
   }
+  if (
+    os.financeiro?.correcoes?.some((c) => c.anterior.quitacao.id === entrada.id)
+  )
+    throw new Error(
+      "Identificador de quitação já corrigido; recarregue antes de registrar novamente.",
+    );
   const saldo = saldoClienteOS(os);
   if (saldo.faltaCentavos === null || saldo.faltaCentavos === 0)
     throw new Error("OS sem saldo conhecido a quitar.");
   const financeiro = {
     versao: 1,
+    ...(os.financeiro?.conciliacoesLegadas
+      ? { conciliacoesLegadas: os.financeiro.conciliacoesLegadas }
+      : {}),
+    ...(os.financeiro?.correcoes ? { correcoes: os.financeiro.correcoes } : {}),
     quitacao: {
       id: entrada.id,
       centavos: saldo.faltaCentavos,
@@ -124,8 +241,9 @@ export function registrarQuitacaoOS(os, entrada) {
   return validarFinanceiroOS(financeiro);
 }
 export function registrarRepasseOS(os, repasse) {
-  const financeiro = validarFinanceiroOS(os.financeiro);
-  if (!financeiro) throw new Error("Não há quitação de cartão registrada.");
+  const financeiro = validarFinanceiroOS(os.financeiro, os);
+  if (!financeiro?.quitacao)
+    throw new Error("Não há quitação de cartão registrada.");
   if (financeiro.repasse) {
     if (JSON.stringify(financeiro.repasse) === JSON.stringify(repasse))
       return financeiro;
@@ -159,10 +277,17 @@ export function validarLancamentos(lista) {
     )
       throw new Error("Lançamento manual inválido.");
     ids.add(l.id);
+    let correcao;
+    if (l.correcao !== undefined) {
+      correcao = validarCorrecao(l.correcao);
+      if (ids.has(correcao.id)) throw new Error("Correção manual duplicada.");
+      ids.add(correcao.id);
+    }
     dataFinanceira(l.data);
 
     return {
       id: l.id,
+      ...(correcao ? { correcao } : {}),
       tipo: l.tipo,
       centavos: l.centavos,
       forma: l.forma,
@@ -173,7 +298,7 @@ export function validarLancamentos(lista) {
     };
   });
 }
-function apta(os) {
+export function aptaParaCobranca(os) {
   return (
     os.checkout?.financeiroAprovado === true ||
     [
@@ -193,16 +318,18 @@ function apta(os) {
 export function calcularFinanceiro(ordens, manuais, mes) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))
     throw new Error("Período inválido.");
-  const lancamentos = validarLancamentos(manuais).map((l) => ({
-    ...l,
-    origem: "manual",
-  }));
+  const lancamentos = validarLancamentos(manuais)
+    .filter((l) => !l.correcao)
+    .map((l) => ({
+      ...l,
+      origem: "manual",
+    }));
   const pendentes = [],
     repasses = [];
   for (const os of ordens) {
     const saldo = saldoClienteOS(os),
-      f = validarFinanceiroOS(os.financeiro);
-    if (apta(os) && saldo.faltaCentavos > 0)
+      f = validarFinanceiroOS(os.financeiro, os);
+    if (aptaParaCobranca(os) && saldo.faltaCentavos > 0)
       pendentes.push({
         numero: os.numero,
         cliente: os.cliente?.nome || "Não informado",
@@ -225,7 +352,19 @@ export function calcularFinanceiro(ordens, manuais, mes) {
         origem: "legado",
       });
     }
-    if (!f) continue;
+    for (const r of f?.conciliacoesLegadas || [])
+      lancamentos.push({
+        id: `${os.numero}-legado-repasse-${r.recebimentoId}`,
+        tipo: "receita",
+        centavos: r.centavos,
+        data: r.data,
+        forma: "Cartão de Crédito",
+        categoria: "Repasse legado conciliado explicitamente",
+        vinculo: os.numero,
+        observacao: "Valor líquido conferido; não descontar taxa novamente.",
+        origem: "legado",
+      });
+    if (!f?.quitacao) continue;
     if (f.quitacao.forma !== "Cartão de Crédito")
       lancamentos.push({
         id: f.quitacao.id,
@@ -319,4 +458,61 @@ export function calcularFinanceiro(ordens, manuais, mes) {
     repasses,
     lancamentos: periodo,
   };
+}
+
+// Conservar também eventos legados estornados: saldo zero não apaga o histórico.
+export function possuiMovimentacaoFinanceira(os) {
+  return Boolean(os?.financeiro || os?.workflow?.recebimentos?.length);
+}
+export function clienteFaltaPagar(os) {
+  return aptaParaCobranca(os) && saldoClienteOS(os).faltaCentavos > 0;
+}
+
+export function corrigirLancamentoManual(lista, id, entrada) {
+  const validos = validarLancamentos(lista),
+    correcao = validarCorrecao(entrada);
+  const original = validos.find((l) => l.id === id);
+  if (!original) throw new Error("Lançamento não encontrado.");
+  if (original.correcao) {
+    if (original.correcao.id === correcao.id) return validos;
+    throw new Error("Lançamento já corrigido. O original não será apagado.");
+  }
+  return validarLancamentos(
+    validos.map((l) => (l.id === id ? { ...l, correcao } : l)),
+  );
+}
+
+function dataLocalRecebimento(valor) {
+  const d = new Date(valor);
+  if (!Number.isFinite(+d))
+    throw new Error("Data de recebimento legado inválida.");
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+export function registrarRepasseLegadoOS(os, entrada) {
+  const f = validarFinanceiroOS(os.financeiro, os) || { versao: 1 };
+  const anterior = f.conciliacoesLegadas?.find(
+    (r) => r.recebimentoId === entrada.recebimentoId,
+  );
+  if (anterior) {
+    if (
+      anterior.data === entrada.data &&
+      anterior.centavos === entrada.centavos
+    )
+      return f;
+    throw new Error("Recebimento legado já conciliado; não será sobrescrito.");
+  }
+  const original = (os.workflow?.recebimentos || []).find(
+    (r) => r.id === entrada.recebimentoId,
+  );
+  const estornos = (os.workflow?.recebimentos || [])
+    .filter((r) => r.estornoDe === entrada.recebimentoId)
+    .reduce((a, r) => a + r.centavos, 0);
+  if (original && entrada.centavos > original.centavos + estornos)
+    throw new Error(
+      "O crédito informado supera o saldo remanescente do recebimento legado.",
+    );
+  return validarFinanceiroOS(
+    { ...f, conciliacoesLegadas: [...(f.conciliacoesLegadas || []), entrada] },
+    os,
+  );
 }

@@ -1,39 +1,40 @@
-import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=14";
-import { renderizarPainelHistorico } from "./painel-interface.mjs?v=14";
-import { criarControlesOperacao } from "./operacao-interface.mjs?v=14";
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=14";
-import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=14";
-import { preservarEncerramentoOS } from "./workflow.mjs?v=14";
-import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=14";
+import { baixarJSON } from "./backup.mjs?v=15";
+import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=15";
+import { renderizarPainelHistorico } from "./painel-interface.mjs?v=15";
+import { criarControlesOperacao } from "./operacao-interface.mjs?v=15";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=15";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=15";
+import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=15";
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=14";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=14";
+} from "./contexto.mjs?v=15";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=15";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=14";
+} from "./historico-repositorio.mjs?v=15";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=14";
-import { rotuloStatusOS } from "./mensagens.mjs?v=14";
+} from "./historico-atendimento.mjs?v=15";
+import { rotuloStatusOS } from "./mensagens.mjs?v=15";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=14";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=15";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=14";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=14";
+} from "./historico-acoes.mjs?v=15";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=15";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
@@ -341,6 +342,20 @@ export function criarCardOS(os) {
       ? abrirEdicaoCadastro(os.numero)
       : carregarOSNoFormulario(os.numero);
   actions.appendChild(be);
+  if (os.evidencias) {
+    const evidencia = document.createElement("button");
+    evidencia.type = "button";
+    evidencia.textContent = "📎 Evidências congeladas";
+    evidencia.title =
+      "Baixar respostas/checklists e fotos da primeira confirmação local; não reescreve o cadastro atual";
+    evidencia.onclick = () =>
+      baixarJSON(
+        { numero: os.numero, evidencias: os.evidencias },
+        `f5tec_evidencias_${os.numero}.json`,
+      );
+    actions.appendChild(evidencia);
+  }
+
   const bp = document.createElement("button");
   bp.type = "button";
   bp.className = "btn-os-pdf";

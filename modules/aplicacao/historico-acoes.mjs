@@ -1,40 +1,45 @@
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=14";
+import { possuiMovimentacaoFinanceira } from "../financeiro.mjs?v=15";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
 // historico-acoes: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   CFG,
   STATUS_OS,
   STORAGE_KEY,
   novaChaveFotosRascunho,
   sessao,
-} from "./contexto.mjs?v=14";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=14";
+} from "./contexto.mjs?v=15";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=15";
 import {
   comodatoLiberado,
   validarTransicaoOS,
   preservarEncerramentoOS,
-} from "./workflow.mjs?v=14";
+} from "./workflow.mjs?v=15";
 import {
   avisarFotosRascunho,
   cacheLinksFotos,
-} from "./fotos-interface.mjs?v=14";
+} from "./fotos-interface.mjs?v=15";
 import {
   getHistorico,
   lerCacheHistorico,
   preservarSequenciasOS,
   setHistorico,
-} from "./historico-repositorio.mjs?v=14";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=14";
-import { renderizarHistorico } from "./historico-interface.mjs?v=14";
-import { notificarCheckout } from "./envio-mensagens.mjs?v=14";
+} from "./historico-repositorio.mjs?v=15";
+import {
+  comTravaHistorico,
+  exigirRevisaoOS,
+  sincronizarStatusEtapas,
+} from "./historico-atendimento.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=15";
 import {
   CHAVE_GERACAO_RASCUNHO,
   chaveRascunhoDaAba,
   coordenadorRascunho,
   outrosRascunhos,
-} from "./rascunho.mjs?v=14";
-import { reiniciarFormulario } from "./atendimento.mjs?v=14";
-import { fotosRascunho } from "../ambiente.mjs?v=14";
+} from "./rascunho.mjs?v=15";
+import { reiniciarFormulario } from "./atendimento.mjs?v=15";
+import { fotosRascunho } from "../ambiente.mjs?v=15";
 
 export function executarAcao(acao) {
   const falha = (e) =>
@@ -74,6 +79,10 @@ export async function excluirOS(numero) {
     throw new Error(
       "Conclua o recolhimento e a ocorrência do comodato antes de excluir esta OS.",
     );
+  if (possuiMovimentacaoFinanceira(os))
+    throw new Error(
+      "Esta OS possui histórico financeiro. A exclusão individual foi impedida para não apagar quitações, repasses ou recebimentos legados do caixa. Preserve o backup completo e corrija o registro financeiro sem excluir a OS.",
+    );
   const ok = await confirmarAcao(
     `Excluir a OS ${numero}? Esta ação não pode ser desfeita.`,
     "Excluir OS",
@@ -81,15 +90,22 @@ export async function excluirOS(numero) {
     "Cancelar",
   );
   if (!ok) return;
-  const h = getHistorico().filter((o) => o.numero !== numero);
-  setHistorico(h);
+  await comTravaHistorico(() => {
+    const h = getHistorico();
+    exigirRevisaoOS(
+      numero,
+      os,
+      h.find((o) => o.numero === numero),
+    );
+    setHistorico(h.filter((o) => o.numero !== numero));
+  });
   if (estado.osSessaoNumero === numero) estado.osSessaoNumero = null;
   renderizarHistorico();
 }
 
 export async function limparHistorico() {
   const ok = await confirmarAcao(
-    "Excluir TODAS as ordens, o rascunho e os dados do atendimento neste navegador? Backups baixados e mensagens enviadas não serão apagados. Exporte um backup se necessário.",
+    "Excluir TODAS as ordens, suas fotos, assinaturas, quitações/repasses e recebimentos legados, além do rascunho e atendimento neste navegador? Isso remove as entradas dessas OS do caixa. Catálogo e lançamentos manuais NÃO serão apagados; vínculos manuais podem ficar sem a OS. Backups baixados e mensagens enviadas não serão apagados. Baixe e confira o backup completo antes.",
     "Limpar dados locais",
     "Apagar tudo",
     "Cancelar",

@@ -1,8 +1,10 @@
-import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=14";
-import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=14";
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=14";
+import { adicionarEvidenciasTermosPDF } from "./documento-evidencias-pdf.mjs?v=15";
+import { adicionarAssinaturaPDF } from "./assinatura-pdf.mjs?v=15";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=15";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=15";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=15";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -10,19 +12,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=14";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=14";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=14";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=14";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=14";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=14";
+} from "./contexto.mjs?v=15";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=15";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=15";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=15";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=15";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=14";
-import { calcularDataGarantia } from "./mensagens.mjs?v=14";
+} from "./historico-atendimento.mjs?v=15";
+import { calcularDataGarantia } from "./mensagens.mjs?v=15";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=14";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=15";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -96,10 +98,10 @@ export function opcaoConteudoPDF(id, opcoes = {}) {
 export function obterFotosBase64(os, opcoes = {}) {
   return {
     checkin: opcaoConteudoPDF("pdfIncluirFotosCheckin", opcoes)
-      ? os.fotos?.checkin || []
+      ? os.evidencias?.entrada?.dados.fotos?.checkin || os.fotos?.checkin || []
       : [],
     checkout: opcaoConteudoPDF("pdfIncluirFotosCheckout", opcoes)
-      ? os.fotos?.checkout || []
+      ? os.evidencias?.saida?.dados.fotos?.checkout || os.fotos?.checkout || []
       : [],
   };
 }
@@ -402,8 +404,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
       maxY,
       pageW,
       "CHECKLIST DE ENTRADA (CLIENTE)",
-      os.checklist?.hw,
-      itensHardwareDaOS(os),
+      os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw,
+      itensHardwareDaOS(os.evidencias?.entrada?.dados || os),
     );
   if (incLaudo) {
     secao("Laudo do Diagnóstico");
@@ -426,8 +428,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
       maxY,
       pageW,
       "CHECKLIST DE SAÍDA (CHECKOUT)",
-      os.checklist?.out,
-      itensHardwareDaOS(os),
+      os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out,
+      itensHardwareDaOS(os.evidencias?.saida?.dados || os),
     );
   const fotos = obterFotosBase64(os, opcoes);
   if (fotos.checkin.length)
@@ -460,6 +462,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     doc.text(lines, 16, y);
     y += Math.max(1, lines.length) * 5;
   }
+  y = adicionarEvidenciasTermosPDF(doc, os, y, maxY, pageW, 14);
+  y = await adicionarAssinaturaPDF(doc, os, y, maxY, pageW, 14);
   y += 6;
   if (qrUrl) {
     if (y > maxY - 40) {
@@ -642,11 +646,14 @@ export async function gerarPDFTermico(
       opcaoConteudoPDF("pdfIncluirCheckout", opcoes);
   if (incCheckin) {
     txt("CHECKLIST DE ENTRADA", 8, "bold");
-    const hw = os.checklist?.hw || {};
-    itensHardwareDaOS(os).forEach((item, i) => {
-      const v = hw[`hw_${i}`];
-      if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
-    });
+    const hw =
+      os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw || {};
+    itensHardwareDaOS(os.evidencias?.entrada?.dados || os).forEach(
+      (item, i) => {
+        const v = hw[`hw_${i}`];
+        if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
+      },
+    );
     linha();
   }
   if (incLaudo) {
@@ -658,8 +665,9 @@ export async function gerarPDFTermico(
   }
   if (incCheckout) {
     txt("CHECKLIST DE SAÍDA", 8, "bold");
-    const out = os.checklist?.out || {};
-    itensHardwareDaOS(os).forEach((item, i) => {
+    const out =
+      os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out || {};
+    itensHardwareDaOS(os.evidencias?.saida?.dados || os).forEach((item, i) => {
       const v = out[`out_${i}`];
       if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
     });
@@ -696,6 +704,8 @@ export async function gerarPDFTermico(
     txt(`Obs: ${os.observacaoPDF}`, 6, "italic");
     linha();
   }
+  y = adicionarEvidenciasTermosPDF(doc, os, y, 385, pageW, margin);
+  y = await adicionarAssinaturaPDF(doc, os, y, 385, pageW, margin);
   if (qrUrl) {
     if (y > 330) {
       doc.addPage();

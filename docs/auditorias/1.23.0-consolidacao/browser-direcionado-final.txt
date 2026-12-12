@@ -1,0 +1,23 @@
+
+Running 18 tests using 4 workers
+
+  ✓   4 tests/browser/financeiro.spec.cjs:34:3 › Financeiro: cartão 18x, repasse real sem duplicação, CSV e backup das OS em ./ (33.6s)
+  ✓   1 tests/browser/assinatura.spec.cjs:3:3 › Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ./ (34.8s)
+  ✓   2 tests/browser/aplicacao-nativa.spec.cjs:4:3 › Produção ES sem instrumentação: navegação, rascunho, bloqueio e reinício em ./ (34.9s)
+  ✓   3 tests/browser/financeiro-preservacao.spec.cjs:3:3 › Financeiro: correção auditável, filtro sem receber, legado conciliado e exclusão protegida em ./ (36.0s)
+  ✓   5 tests/browser/financeiro.spec.cjs:97:3 › Financeiro: lançamento efetivo, backup/restauração própria, acessibilidade e desconto em ./ (17.8s)
+  ✓   6 tests/browser/assinatura.spec.cjs:3:3 › Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ./dark-tech/ (34.2s)
+  ✓   7 tests/browser/aplicacao-nativa.spec.cjs:4:3 › Produção ES sem instrumentação: navegação, rascunho, bloqueio e reinício em ./dark-tech/ (34.7s)
+  ✓  10 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem config.mjs falha antes de registrar eventos ou alterar rascunho (548ms)
+  ✓   8 tests/browser/financeiro-preservacao.spec.cjs:3:3 › Financeiro: correção auditável, filtro sem receber, legado conciliado e exclusão protegida em ./dark-tech/ (34.5s)
+  ✓  11 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem utils.mjs falha antes de registrar eventos ou alterar rascunho (596ms)
+  ✓  12 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem modules/aplicacao.mjs falha antes de registrar eventos ou alterar rascunho (657ms)
+  ✓  13 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem modules/aplicacao/mensagens.mjs falha antes de registrar eventos ou alterar rascunho (789ms)
+  ✓  14 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem modules/aplicacao/pdf.mjs falha antes de registrar eventos ou alterar rascunho (630ms)
+  ✓  15 tests/browser/aplicacao-nativa.spec.cjs:92:3 › Grafo nativo sem modules/aplicacao/eventos-formulario.mjs falha antes de registrar eventos ou alterar rascunho (691ms)
+  ✓   9 tests/browser/financeiro.spec.cjs:34:3 › Financeiro: cartão 18x, repasse real sem duplicação, CSV e backup das OS em ./dark-tech/ (32.3s)
+  ✓  16 tests/browser/aplicacao-nativa.spec.cjs:117:3 › CPF não informado: zero avança no fluxo nativo e outros inválidos continuam bloqueados em ./ (17.3s)
+  ✓  17 tests/browser/financeiro.spec.cjs:97:3 › Financeiro: lançamento efetivo, backup/restauração própria, acessibilidade e desconto em ./dark-tech/ (17.6s)
+  ✓  18 tests/browser/aplicacao-nativa.spec.cjs:117:3 › CPF não informado: zero avança no fluxo nativo e outros inválidos continuam bloqueados em ./dark-tech/ (16.8s)
+
+  18 passed (1.8m)

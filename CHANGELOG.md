@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.23.0]
+
+- Trabalho interno da entrega consolidada: evidência opcional de assinatura desenhada em OS encerrada, com nome/data e vínculo SHA-256 ao conteúdo do documento. Imagem não é aplicada a PDF de conteúdo alterado; não é assinatura digital autenticada nem nova exigência para entrega.
+- Registro de assinatura preservado sem sobrescrita e validação no backup/importação. Checklists/respostas/fotos de entrada e saída têm snapshots na primeira confirmação local completa, sem fabricar recebimento remoto nem datas históricas. Termos em texto versionado preservados na OS e nos PDFs, sem atribuir autenticação ao aceite.
+- Backup completo JSON dos dados salvos: OS/fotos incorporadas/assinatura/evidências/termos, catálogo, lançamentos manuais e contador. Integridade SHA-256, validação de cabeçalho e decodificação real das imagens no navegador antes da operação; restauração com conferência concorrente, journal/recuperação e sequência monotônica. Rascunhos/anexos ainda não salvos e conteúdo remoto de fotos de catálogo não estão incluídos.
+- Filtro “sem receber do cliente” integrado à dívida, sem incluir previsão de cartão. Exclusão individual protege OS com histórico financeiro, inclusive eventos legados estornados. Limpeza global informa explicitamente o efeito sobre caixa e os dados que mantém.
+- Correção de escrituração incorreta com original/motivo/data preservados, para quitações e manuais; não simula devolução bancária/chargeback. Conciliação explícita do crédito líquido de cartão legado, por recebimento original, sem recriar quitação ou inventar repasse.
+- Ainda sem publicação ou entrega final; nuvem/login/RLS/sincronização/perfis/portal, importador de clientes e homologação integrada permanecem pendentes.
+
 ## [1.22.0]
 
 - Consolidação em execução: descontos monetários por linha, totais líquidos em orçamento/mensagens/PDF/painel e Financeiro local separado de aprovação. Quitação integral por Pix/dinheiro/cartão até 18x; repasse de cartão previsto e efetivo distintos, sem aumentar caixa por previsão.

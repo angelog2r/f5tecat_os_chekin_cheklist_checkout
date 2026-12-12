@@ -68,6 +68,8 @@ As correções já constam da base 1.18.4. Reteste **local** do código 1.19.0 a
 
 ## 2. Fase 1 — operação sem depender da nuvem
 
+Complementos locais 1.23.0: assinatura desenhada opcional, evidências/termos congelados, backup unificado e complementos financeiros. **574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados**, sem publicação e sem declarar a entrega integral. [Cenários e limitações](auditorias/1.23.0-consolidacao/RESULTADOS.md). Os itens globais continuam abertos até o aceite integrado.
+
 - [ ] Aparelho na OS: tipo (Smartphone padrão / PC-Notebook / Tablet / Outro), marca, modelo, IMEI/série, cor, acessórios, estado de entrada, fotos e histórico; senha/padrão conforme proteção definida acima.
 - [ ] A mesma aba 1 funciona no preenchimento presencial e no check-in remoto; solicitação remota não confirma recebimento físico nem acesso técnico.
 - [ ] Trocar tipo muda checklist e rótulos de fotos sem recarregar; PC não oferece aparelho reserva.
@@ -84,6 +86,8 @@ Registro parcial local de etapas/parada/prazo: [cenários e limitações](audito
 - [ ] Exportação livre em planilha e backup completo restaurável, com restauração e conferência em teste.
 
 ## 3. Financeiro — autorizado, com regras reconciliadas
+
+Em 1.23.0, filtro sem receber integrado, exclusão individual protegida, correções de erros de escrituração auditadas e conciliação explícita do crédito de cartão legado, além do backup completo. **Não são estornos bancários reais nem comprovam conciliação com extrato de produção.** [Registro local](auditorias/1.23.0-consolidacao/RESULTADOS.md).
 
 Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais e caixa aprovados; [resultados e limitações](auditorias/1.22.0-consolidacao/RESULTADOS.md). Itens permanecem abertos até revisão do ciclo completo, backup e homologação integrada; não equivale a Financeiro completo publicado.
 

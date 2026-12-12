@@ -1,9 +1,11 @@
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=14";
-import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=14";
+import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=15";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=15";
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   STATUS_OS,
+  obterTermosCompletos,
   fotosComodatoEntradaIds,
   fotosComodatoSaidaIds,
   fotosEntradaIds,
@@ -14,35 +16,35 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=14";
-import { radioValor } from "./dialogos.mjs?v=14";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=14";
-import { obterDadosPagamento } from "./pagamento.mjs?v=14";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=14";
+} from "./contexto.mjs?v=15";
+import { radioValor } from "./dialogos.mjs?v=15";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=15";
+import { obterDadosPagamento } from "./pagamento.mjs?v=15";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=15";
 import {
   preservarEncerramentoOS,
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=14";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=14";
+} from "./workflow.mjs?v=15";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=15";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=14";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=14";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=14";
-import { renderizarHistorico } from "./historico-interface.mjs?v=14";
-import { rotuloStatusOS } from "./mensagens.mjs?v=14";
+} from "./historico-repositorio.mjs?v=15";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=15";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+import { rotuloStatusOS } from "./mensagens.mjs?v=15";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=14";
+} from "./escolhas-servicos.mjs?v=15";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();
@@ -307,10 +309,26 @@ export async function salvarOS(status) {
       h.find((o) => o.numero === sessao),
     );
     validarTransicaoOS(dados, status, "formulario");
+    if (anteriorAtual?.termosSnapshot)
+      dados.termosSnapshot = JSON.parse(
+        JSON.stringify(anteriorAtual.termosSnapshot),
+      );
+    else {
+      const texto = obterTermosCompletos();
+      if (texto)
+        dados.termosSnapshot = {
+          versao: "termos-local-1.23.0",
+          capturadoEm: dados.atualizadoEm,
+          texto,
+        };
+    }
+    congelarEvidenciasOS(dados, anteriorAtual, dados.atualizadoEm);
     if (estado.osSessaoNumero) {
       const idx = h.findIndex((o) => o.numero === estado.osSessaoNumero);
       if (idx >= 0) {
         const anterior = h[idx];
+        if (anterior.assinatura)
+          dados.assinatura = JSON.parse(JSON.stringify(anterior.assinatura));
         if (anterior.financeiro)
           dados.financeiro = JSON.parse(JSON.stringify(anterior.financeiro));
         if (anterior.idInterno) dados.idInterno = anterior.idInterno;

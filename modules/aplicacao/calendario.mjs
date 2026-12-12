@@ -1,22 +1,22 @@
 // calendario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   CALENDARIOS,
   HORARIO_MAX,
   HORARIO_MIN,
   cfgCalendario,
-} from "./contexto.mjs?v=14";
+} from "./contexto.mjs?v=15";
 import {
   formatarDataHoraLocal,
   horarioComercial,
   obterDiaSemanaLocal,
   radioValor,
-} from "./dialogos.mjs?v=14";
+} from "./dialogos.mjs?v=15";
 import {
   atualizarBloqueioBancada,
   atualizarConfirmacaoCliente,
-} from "./agendamento-entrega.mjs?v=14";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=14";
+} from "./agendamento-entrega.mjs?v=15";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=15";
 
 export function atualizarDiaSemanaCalendario(chave) {
   const cfg = cfgCalendario(chave),

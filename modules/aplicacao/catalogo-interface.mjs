@@ -1,12 +1,12 @@
-import { confirmarAcao } from "./dialogos.mjs?v=14";
-import { baixarTextoJSON } from "./backup.mjs?v=14";
-import { CFG, normalizarTexto } from "./contexto.mjs?v=14";
+import { confirmarAcao } from "./dialogos.mjs?v=15";
+import { baixarTextoJSON } from "./backup.mjs?v=15";
+import { CFG, normalizarTexto } from "./contexto.mjs?v=15";
 import {
   criarRepositorioCatalogo,
   precoCatalogoCentavos,
   copiarItemCatalogo,
   validarCatalogo,
-} from "../catalogo.mjs?v=14";
+} from "../catalogo.mjs?v=15";
 
 export function prepararCatalogo(root) {
   const d = root.document,

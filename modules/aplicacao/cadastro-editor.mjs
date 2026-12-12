@@ -1,17 +1,17 @@
 // Correção cadastral de OS encerrada: grava snapshot sem refazer o atendimento.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   assinaturaRevisaoOS,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=14";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=14";
-import { renderizarHistorico } from "./historico-interface.mjs?v=14";
+} from "./historico-repositorio.mjs?v=15";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
 import {
   cadastroClienteValido,
   revalidarCamposCliente,
-} from "./pagamento.mjs?v=14";
-import { salvarRascunho } from "./rascunho.mjs?v=14";
+} from "./pagamento.mjs?v=15";
+import { salvarRascunho } from "./rascunho.mjs?v=15";
 
 const campos = {
   nome: "cadastroNome",

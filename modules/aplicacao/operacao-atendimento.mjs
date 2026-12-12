@@ -1,10 +1,10 @@
-import { alterarOperacaoOS } from "../operacao-os.mjs?v=14";
+import { alterarOperacaoOS } from "../operacao-os.mjs?v=15";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=14";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=14";
-import { renderizarHistorico } from "./historico-interface.mjs?v=14";
+} from "./historico-atendimento.mjs?v=15";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
 
 export async function salvarOperacaoLocal(numero, acao, valor, referencia) {
   const anterior =

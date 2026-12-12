@@ -1,10 +1,15 @@
-import { validarFinanceiroOS } from "./modules/financeiro.mjs?v=14";
-import { calcularItemOS } from "./modules/itens-orcamento.mjs?v=14";
+import {
+  validarEvidenciasOS,
+  validarTermosSnapshot,
+} from "./modules/evidencias-os.mjs?v=15";
+import { validarAssinaturaOS } from "./modules/assinatura-os.mjs?v=15";
+import { validarFinanceiroOS } from "./modules/financeiro.mjs?v=15";
+import { calcularItemOS } from "./modules/itens-orcamento.mjs?v=15";
 import {
   validarOperacaoOS,
   operacaoEncerrada,
-} from "./modules/operacao-os.mjs?v=14";
-import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=14";
+} from "./modules/operacao-os.mjs?v=15";
+import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=15";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:
@@ -696,8 +701,17 @@ function validarHistorico(valor) {
         },
         "comodato.devolucao",
       );
+    if (os.termosSnapshot != null)
+      os.termosSnapshot = validarTermosSnapshot(os.termosSnapshot);
+    if (os.evidencias != null)
+      os.evidencias = validarEvidenciasOS(
+        os.evidencias,
+        (dados) => validarHistorico([{ ...dados, numero: os.numero }])[0],
+      );
+    if (os.assinatura != null)
+      os.assinatura = validarAssinaturaOS(os.assinatura);
     if (os.financeiro != null)
-      os.financeiro = validarFinanceiroOS(os.financeiro);
+      os.financeiro = validarFinanceiroOS(os.financeiro, os);
     if (os.registros == null) os.registros = [];
     itens(os.registros, "registros");
     if (os.preOrcamento.registrosOriginais != null)

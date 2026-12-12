@@ -1,20 +1,20 @@
 import {
   conectarComprovantePDF,
   prepararComprovanteSolicitado,
-} from "./comprovante-pdf.mjs?v=14";
+} from "./comprovante-pdf.mjs?v=15";
 // eventos-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   CALENDARIOS,
   mascaraCPF,
   mascaraTelefone,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=14";
-import { radioValor } from "./dialogos.mjs?v=14";
-import { salvarFotoRascunho } from "./fotos-interface.mjs?v=14";
-import { atualizarCamposComodato } from "./comodato.mjs?v=14";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=14";
+} from "./contexto.mjs?v=15";
+import { radioValor } from "./dialogos.mjs?v=15";
+import { salvarFotoRascunho } from "./fotos-interface.mjs?v=15";
+import { atualizarCamposComodato } from "./comodato.mjs?v=15";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=15";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
@@ -24,30 +24,30 @@ import {
   enviarConfirmacaoAgendamento,
   enviarConfirmacaoColeta,
   isBancadaLiberada,
-} from "./agendamento-entrega.mjs?v=14";
+} from "./agendamento-entrega.mjs?v=15";
 import {
   invalidarAprovacaoFinanceira,
   invalidarLaudoSaida,
   voltarEdicaoOrcamento,
-} from "./orcamento.mjs?v=14";
+} from "./orcamento.mjs?v=15";
 import {
   atualizarCamposPagamento,
   atualizarTaxaCartao,
   renderizarPagamento,
   revalidarCamposCliente,
   toggleTroco,
-} from "./pagamento.mjs?v=14";
+} from "./pagamento.mjs?v=15";
 import {
   adicionarRegistroOS,
   adicionarTaxaDiagnostico,
   atualizarTaxaDeslocamento,
   toggleTaxaDeslocamento,
-} from "./registros.mjs?v=14";
+} from "./registros.mjs?v=15";
 import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=14";
+} from "./checklists.mjs?v=15";
 import {
   abrirCalendario,
   abrirCalendarioRetirada,
@@ -60,53 +60,53 @@ import {
   confirmarDataHoraRetirada,
   limparDataHoraRetirada,
   renderizarCalendario,
-} from "./calendario.mjs?v=14";
+} from "./calendario.mjs?v=15";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
   irParaPrimeiraPendencia,
-} from "./diagnostico.mjs?v=14";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=14";
+} from "./diagnostico.mjs?v=15";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=15";
 import {
   campoWorkflow,
   registrarAceiteLocal,
   registrarRecebimento,
-} from "./workflow.mjs?v=14";
+} from "./workflow.mjs?v=15";
 import {
   addPonto,
   alternarModo,
   limparPadrao,
   marcarTodosNaoTestados,
   marcarTodosOK,
-} from "./acesso-navegacao.mjs?v=14";
-import { getHistorico } from "./historico-repositorio.mjs?v=14";
+} from "./acesso-navegacao.mjs?v=15";
+import { getHistorico } from "./historico-repositorio.mjs?v=15";
 import {
   atualizarStatusOS,
   carregarMaisHistorico,
   renderizarHistorico,
-} from "./historico-interface.mjs?v=14";
+} from "./historico-interface.mjs?v=15";
 import {
   atualizarPrioridadesChecklist,
   atualizarServicosAutomaticos,
-} from "./escolhas-servicos.mjs?v=14";
+} from "./escolhas-servicos.mjs?v=15";
 import {
   enviarLaudoSaidaAntecipado,
   enviarTermosCompletosWhatsApp,
   reenviarPreOrcamento,
-} from "./envio-mensagens.mjs?v=14";
-import { enviarWhatsApp } from "./envio-formulario.mjs?v=14";
+} from "./envio-mensagens.mjs?v=15";
+import { enviarWhatsApp } from "./envio-formulario.mjs?v=15";
 import {
   agendarSalvamentoRascunho,
   recuperarOutroRascunho,
-} from "./rascunho.mjs?v=14";
+} from "./rascunho.mjs?v=15";
 import {
   abrirMenuPDF,
   aplicarEdicaoPDF,
   fecharEditorPDF,
-} from "./pdf-editor.mjs?v=14";
-import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=14";
-import { exportarBackup, importarBackup } from "./backup.mjs?v=14";
-import { resetarAtendimento } from "./atendimento.mjs?v=14";
+} from "./pdf-editor.mjs?v=15";
+import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=15";
+import { exportarBackup, importarBackup } from "./backup.mjs?v=15";
+import { resetarAtendimento } from "./atendimento.mjs?v=15";
 
 export let formularioOS;
 

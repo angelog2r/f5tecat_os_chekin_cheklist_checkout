@@ -1,13 +1,13 @@
-import { totalItemOS } from "../itens-orcamento.mjs?v=14";
+import { totalItemOS } from "../itens-orcamento.mjs?v=15";
 // dialogos: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   ehPCAtual,
   HORARIO_MAX,
   HORARIO_MIN,
   normalizarWhatsapp,
   whatsappValido,
-} from "./contexto.mjs?v=14";
+} from "./contexto.mjs?v=15";
 
 export const fmtMoeda = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {

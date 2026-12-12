@@ -1,0 +1,237 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("node:fs/promises");
+const imagem =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==";
+async function abrir(page, ambiente) {
+  await page.route("https://**/*", (r) => r.abort());
+  await page.goto(ambiente);
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await page.evaluate(() => alternarModo("historico", true));
+}
+for (const ambiente of ["./", "./dark-tech/"]) {
+  test(`Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ${ambiente}`, async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(120000);
+    await abrir(page, ambiente);
+    await page.evaluate(async (foto) => {
+      setHistorico([
+        {
+          numero: "2026-9901",
+          status: "Concluído",
+          cliente: { nome: "Pessoa fictícia" },
+          aparelho: { modelo: "QA", senha: "NAO-EXPORTAR" },
+          pagamento: { total: 100 },
+          fotos: { checkin: [foto], checkout: [foto] },
+          financeiro: {
+            versao: 1,
+            quitacao: {
+              id: "q1",
+              forma: "PIX",
+              centavos: 10000,
+              data: "2026-12-03",
+              parcelas: 1,
+              taxaOperadoraCentavos: 0,
+            },
+          },
+        },
+      ]);
+      const os = getHistorico()[0];
+      const { contextoDocumentoOS } = await import(
+        new URL(
+          "modules/assinatura-os.mjs?v=15",
+          new URL(ambienteBase(), location.href),
+        ).href
+      );
+      function ambienteBase() {
+        return document.documentElement.dataset.ambiente === "laboratorio"
+          ? "../"
+          : "./";
+      }
+      os.assinatura = {
+        versao: 1,
+        nome: "Signatário fictício",
+        data: "2026-12-03T12:00:00Z",
+        imagem: foto,
+        contextoSHA256: await sha256(contextoDocumentoOS(os)),
+      };
+      setHistorico([os]);
+      localStorage.setItem(
+        CFG.storageKey + "_catalogo_v1",
+        JSON.stringify({
+          formato: 1,
+          itens: [
+            {
+              id: "p1",
+              categoria: "Serviço",
+              descricao: "QA",
+              precoCentavos: 1000,
+              foto: "",
+              ativo: true,
+            },
+          ],
+        }),
+      );
+      localStorage.setItem(
+        CFG.storageKey + "_financeiro_v1",
+        JSON.stringify({
+          formato: 1,
+          itens: [
+            {
+              id: "m1",
+              tipo: "despesa",
+              centavos: 2000,
+              forma: "Dinheiro",
+              data: "2026-12-03",
+              categoria: "QA",
+              vinculo: os.numero,
+              observacao: "QA fictício",
+            },
+          ],
+        }),
+      );
+    }, imagem);
+    const origem = await page.evaluate(() => ({
+      ordens: getHistorico(),
+      catalogo: JSON.parse(
+        localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
+      ),
+      manuais: JSON.parse(
+        localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+      ),
+    }));
+    await page.locator("#backupCompletoLocal summary").click();
+    const download = page.waitForEvent("download");
+    await page.locator("#backupCompletoExportar").click();
+    const arquivo = await download,
+      buffer = await fs.readFile(await arquivo.path());
+    expect(buffer.toString()).not.toContain("NAO-EXPORTAR");
+    const copia = JSON.parse(buffer.toString());
+    expect(copia.fotos).toBe(2);
+    const contexto = await browser.newContext({
+      baseURL: "http://127.0.0.1:5174/f5tec-pages/",
+      reducedMotion: "reduce",
+    });
+    try {
+      const destino = await contexto.newPage();
+      await abrir(destino, ambiente);
+      expect(await destino.evaluate(() => getHistorico())).toEqual([]);
+      await destino.locator("#backupCompletoLocal summary").click();
+      await destino.locator("#backupCompletoArquivo").setInputFiles({
+        name: "completo.json",
+        mimeType: "application/json",
+        buffer,
+      });
+      await destino
+        .locator("#dialogoBotoes")
+        .getByRole("button", { name: "Restaurar conjunto", exact: true })
+        .click();
+      await expect(destino.locator("#backupCompletoAviso")).toContainText(
+        "Conjunto restaurado",
+      );
+      await expect(destino.locator("#backupCompletoExportar")).toBeDisabled();
+      await destino.locator("#backupCompletoRecarregar").click();
+      await destino.waitForFunction(
+        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+      );
+      const restaurado = await destino.evaluate(() => ({
+        ordens: getHistorico(),
+        catalogo: JSON.parse(
+          localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
+        ),
+        manuais: JSON.parse(
+          localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+        ),
+      }));
+      expect(restaurado).toEqual(origem);
+      await destino.evaluate(() => alternarModo("historico", true));
+      await destino.locator("#financeiroLocal summary").click();
+      await destino.locator("#finMes").fill("2026-12");
+      await destino.locator("#finMes").dispatchEvent("change");
+      await expect(destino.locator("#finResumo")).toContainText(
+        "Saldo do período: R$ 80,00",
+      );
+      await destino.locator("#backupCompletoLocal summary").click();
+      const alterado = structuredClone(copia);
+      alterado.payload.ordens[0].pagamento.total = 1;
+      await destino.locator("#backupCompletoArquivo").setInputFiles({
+        name: "adulterado.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(alterado)),
+      });
+      await expect(destino.locator("#backupCompletoAviso")).toContainText(
+        "Integridade do backup inválida",
+      );
+      expect(await destino.evaluate(() => getHistorico())).toEqual(
+        origem.ordens,
+      );
+      await destino.evaluate(require("axe-core").source);
+      expect(
+        await destino.evaluate(async () =>
+          (
+            await window.axe.run(document.getElementById("backupCompletoLocal"))
+          ).violations.map((v) => v.id),
+        ),
+      ).toEqual([]);
+      const truncado = structuredClone(copia);
+      truncado.payload.ordens[0].fotos.checkin[0] =
+        "data:image/png;base64," +
+        Buffer.from(imagem.split(",")[1], "base64")
+          .subarray(0, 33)
+          .toString("base64");
+      truncado.sha256 = await destino.evaluate(
+        async (payload) => sha256(JSON.stringify(payload)),
+        truncado.payload,
+      );
+      await destino.locator("#backupCompletoArquivo").setInputFiles({
+        name: "foto-incompleta.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(truncado)),
+      });
+      await expect(destino.locator("#backupCompletoAviso")).toContainText(
+        "não pôde ser decodificada",
+      );
+      expect(await destino.evaluate(() => getHistorico())).toEqual(
+        origem.ordens,
+      );
+      // Simula queda entre escritas e testa o boot REAL, sem instrumentação.
+      const recuperacao = await destino.evaluate(() => {
+        const base = CFG.storageKey;
+        const chaves = [
+          base,
+          base + "_catalogo_v1",
+          base + "_financeiro_v1",
+          base + ":sequencias",
+        ];
+        const antes = chaves.map((k) => localStorage.getItem(k));
+        localStorage.setItem(
+          base + ":restauracao-completa",
+          JSON.stringify({ versao: 1, antes }),
+        );
+        localStorage.setItem(base, "[]");
+        return { base, chaves, antes };
+      });
+      await destino.goto(ambiente + "?sem-instrumentacao=1");
+      await destino.waitForFunction(
+        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+      );
+      expect(
+        await destino.evaluate(
+          ({ chaves }) => chaves.map((k) => localStorage.getItem(k)),
+          recuperacao,
+        ),
+      ).toEqual(recuperacao.antes);
+      expect(
+        await destino.evaluate(
+          ({ base }) => localStorage.getItem(base + ":restauracao-completa"),
+          recuperacao,
+        ),
+      ).toBeNull();
+    } finally {
+      await contexto.close();
+    }
+  });
+}

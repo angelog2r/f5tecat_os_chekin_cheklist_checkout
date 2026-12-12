@@ -1,17 +1,17 @@
-import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=14";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=15";
 import {
   camposEntradaAparelho,
   detalhesEntradaAparelho,
-} from "../atendimento-dados.mjs?v=14";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=14";
+} from "../atendimento-dados.mjs?v=15";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=15";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=14";
+} from "./escolhas-servicos.mjs?v=15";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=14";
+import { estado } from "./estado.mjs?v=15";
 import {
   CFG,
   STATUS_OS,
@@ -20,7 +20,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=14";
+} from "./contexto.mjs?v=15";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -28,26 +28,26 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=14";
+} from "./dialogos.mjs?v=15";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=14";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=14";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=14";
+} from "./agendamento-entrega.mjs?v=15";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=15";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=15";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=14";
+} from "./diagnostico.mjs?v=15";
 import {
   dataEncerramentoOS,
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=14";
-import { getHistorico } from "./historico-repositorio.mjs?v=14";
+} from "./workflow.mjs?v=15";
+import { getHistorico } from "./historico-repositorio.mjs?v=15";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();

@@ -1,10 +1,11 @@
-import { totalItemOS } from "./itens-orcamento.mjs?v=14";
+import { clienteFaltaPagar } from "./financeiro.mjs?v=15";
+import { totalItemOS } from "./itens-orcamento.mjs?v=15";
 import {
   ETAPAS_OS,
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
-} from "./operacao-os.mjs?v=14";
+} from "./operacao-os.mjs?v=15";
 
 export const ETAPAS_PAINEL = Object.freeze([
   ...ETAPAS_OS,
@@ -24,6 +25,7 @@ export const SITUACOES_PAINEL = Object.freeze([
   Object.freeze({ valor: "atrasadas", rotulo: "Com prazo atrasado" }),
   Object.freeze({ valor: "sem-prazo", rotulo: "Em andamento sem prazo" }),
   Object.freeze({ valor: "encerradas", rotulo: "Encerradas" }),
+  Object.freeze({ valor: "sem-receber", rotulo: "Sem receber do cliente" }),
 ]);
 
 // Valor registrado/orçado, nunca recebimento, dívida ou saldo de caixa.
@@ -95,6 +97,7 @@ export function calcularPainelOS(
     atrasadas: 0,
     "sem-prazo": 0,
     encerradas: 0,
+    "sem-receber": 0,
   };
   const filtradas = [];
   for (const os of ordens) {
@@ -106,6 +109,7 @@ export function calcularPainelOS(
       atrasadas: resumo.atrasoDias > 0,
       "sem-prazo": !encerrada && !resumo.prazo,
       encerradas: encerrada,
+      "sem-receber": clienteFaltaPagar(os),
     };
     const valor = valorRegistradoOS(os);
     somar(totais, valor);

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=6">
+  <link rel="stylesheet" href="./componentes.css?v=7">
 </head>
 <body>
 
@@ -536,7 +536,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <details id="catalogoLocal" class="surface-box catalogo-local" data-fora-rascunho>
         <summary>Catálogo local de serviços e peças</summary>
-        <p>Preços padrão para copiar ao orçamento, sem estoque. Alterar o catálogo não altera OS já registradas. Fotos por endereço HTTPS, abertas somente por sua ação. O catálogo é separado do backup de OS; exporte também uma cópia aqui.</p>
+        <p>Preços padrão para copiar ao orçamento, sem estoque. Alterar o catálogo não altera OS já registradas. Fotos por endereço HTTPS, abertas somente por sua ação. O backup completo inclui o catálogo; o backup antigo de OS não inclui. Você também pode exportar uma cópia separada aqui.</p>
         <div class="registro-grid">
           <div class="field"><label for="catalogoCategoria">Categoria do catálogo</label><select id="catalogoCategoria"><option>Serviço</option><option>Peça</option></select></div>
           <div class="field"><label for="catalogoDescricao">Descrição do catálogo</label><input id="catalogoDescricao" maxlength="200" type="text" placeholder="Ex.: Limpeza de notebook"></div>
@@ -891,6 +891,30 @@ Termos completos: *Lidos e aceitos digitalmente*
         <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" class="backup-file-input">
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
+      <p class="field-note">Evidências de entrada/saída são congeladas na primeira gravação com recebimento físico confirmado, checklist da etapa completo e fotos salvas; a saída também exige laudo de saída confirmado. Correções cadastrais posteriores não reescrevem esses registros. Legados só ganham snapshot na próxima confirmação, com a data real dessa gravação, nunca uma data passada inventada.</p>
+      <details id="backupCompletoLocal" data-fora-rascunho>
+        <summary>Backup completo dos dados salvos</summary>
+        <p>Um arquivo JSON com OS, bytes das fotos salvas, assinatura, catálogo, quitações/repasses, lançamentos manuais e contador. Não depende dos links temporários das fotos da OS. Fotos do catálogo continuam como endereços HTTPS, sem copiar o conteúdo remoto. Não inclui senha/padrão nem rascunhos/anexos ainda não salvos. Limite: 50 MiB.</p>
+        <p>Guarde em local privado. Teste em outro perfil de navegador antes de apagar a origem. O hash confere integridade do arquivo, não identidade nem autenticidade do autor.</p>
+        <button type="button" id="backupCompletoExportar">Baixar backup completo</button>
+        <button type="button" id="backupCompletoImportar">Restaurar backup completo</button>
+        <input type="file" id="backupCompletoArquivo" class="backup-file-input" aria-label="Selecionar backup completo JSON" accept=".json,application/json">
+        <button type="button" id="backupCompletoRecarregar" hidden>Recarregar após restauração</button>
+        <p id="backupCompletoAviso" role="status" aria-live="polite"></p>
+      </details>
+      <details id="assinaturaLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Evidência de assinatura do documento final</summary>
+        <p>Opcional. Selecione uma OS encerrada e confira o documento com o signatário antes de guardar o desenho. Isso não autentica identidade nem constitui assinatura digital certificada. Não impede concluir/entregar a OS sem assinatura.</p>
+        <div class="field"><label for="assinaturaOS">OS encerrada a assinar</label><select id="assinaturaOS"><option value="">Abra ou atualize a lista</option></select></div>
+        <button type="button" id="assinaturaAtualizar">Atualizar lista de documentos</button>
+        <div class="field"><label for="assinaturaNome">Nome do signatário</label><input type="text" id="assinaturaNome" maxlength="200" placeholder="Nome de quem conferiu e assinou"></div>
+        <p id="assinaturaAjuda">Desenhe com dedo, caneta ou mouse na área branca. Limpar apaga só o desenho ainda não salvo. Se não puder desenhar, deixe sem assinatura e utilize o procedimento presencial; não será criado desenho automático.</p>
+        <canvas id="assinaturaTela" class="assinatura-tela" width="600" height="200" role="img" aria-label="Área opcional para desenho da assinatura" aria-describedby="assinaturaAjuda"></canvas>
+        <div class="catalogo-acoes"><button type="button" id="assinaturaLimpar">Limpar desenho não salvo</button><button type="button" id="assinaturaSalvar">Conferir e guardar assinatura</button></div>
+        <p id="assinaturaAviso" role="status" aria-live="polite"></p>
+        <p>O desenho será guardado no backup da OS. Registro existente não é sobrescrito. Se dados do documento mudarem, o PDF avisa e não aplica a imagem a outro conteúdo.</p>
+      </details>
+
       <details id="financeiroLocal" class="surface-box catalogo-local" data-fora-rascunho>
         <summary>Financeiro local — quitação, repasse e caixa</summary>
         <p>Aprovação não é pagamento. Quite o saldo integral somente após conferir Pix/dinheiro ou aprovação na maquininha. Cartão aprovado quita o cliente; o caixa só aumenta ao confirmar o repasse real. Não há cobrança automática nem trava nova de entrega.</p>
@@ -913,6 +937,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <button type="button" id="finQuitar">Conferir e quitar saldo integral</button>
         <h3>Cartão a receber da operadora</h3><ul id="finRepasses" class="catalogo-lista"></ul>
         <p>Previsão de até um dia útil, sem feriados regionais. Não confirma crédito em conta. Recebimentos legados de cartão não possuem repasse comprovado neste controle.</p>
+        <div class="field"><label for="finLegadoRecebimento">Conciliação de cartão legado (opcional)</label><select id="finLegadoRecebimento"><option value="">Repasse da quitação nova da OS</option></select><small>Selecione um recebimento antigo somente após conferir o crédito líquido em conta. Não recria quitação nem muda o saldo do cliente.</small></div>
         <div class="registro-grid">
           <div class="field"><label for="finRepasseOS">Número da OS do cartão</label><input type="text" id="finRepasseOS" placeholder="2026-0001"></div>
           <div class="field"><label for="finRepasseData">Data do crédito efetivo</label><input type="date" id="finRepasseData"></div>
@@ -931,6 +956,12 @@ Termos completos: *Lidos e aceitos digitalmente*
           <div class="field"><label for="finManualObs">Observação (opcional)</label><input type="text" id="finManualObs" maxlength="1000" placeholder="Detalhes do lançamento"></div>
         </div>
         <button type="button" id="finManualSalvar">Conferir lançamento efetivo</button>
+        <h3>Corrigir escrituração incorreta (não é estorno real)</h3>
+        <p>Use apenas para erro de digitação ou lançamento que não ocorreu. Preserva o original e o motivo em auditoria, retira o registro errado dos relatórios e permite registrar os dados corretos. Não use para devolução real, chargeback ou cancelamento de venda: não representa dinheiro devolvido. No caso de quitação, o saldo volta a ficar pendente até registrar corretamente. Faça backup completo antes.</p>
+        <div class="field"><label for="finCorrecaoRegistro">Registro incorreto</label><select id="finCorrecaoRegistro"><option value="">Atualize o Financeiro</option></select></div>
+        <div class="field"><label for="finCorrecaoMotivo">Motivo da correção</label><input type="text" id="finCorrecaoMotivo" maxlength="1000" placeholder="Descreva o erro de registro (mínimo 5 caracteres)"></div>
+        <button type="button" id="finCorrecaoSalvar">Conferir correção do registro</button>
+        <h3>Auditoria de correções de escrituração (todos os períodos)</h3><ul id="finCorrecoes" class="catalogo-lista"></ul>
         <p id="finAviso" role="status" aria-live="polite"></p>
         <h3>Lançamentos efetivos do período</h3><p id="finContagem"></p><ul id="finLancamentos" class="catalogo-lista"></ul>
         <div class="catalogo-acoes">
@@ -941,7 +972,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <button type="button" id="finOSCSV">Planilha de todas as OS (CSV)</button>
           <button type="button" id="finItensCSV">Planilha de todos os itens (CSV)</button>
         </div>
-        <p>Backup de OS inclui quitações e repasses. Lançamentos manuais e catálogo têm backups próprios; guarde todos. CSV é relatório, não substitui backup restaurável. Não é caixa remoto nem proteção por usuário.</p>
+        <p>Use o backup completo para OS, fotos, catálogo e lançamentos manuais em um arquivo. Os backups antigos separados continuam disponíveis. CSV é relatório, não substitui backup restaurável. Não é caixa remoto nem proteção por usuário.</p>
       </details>
 
       <section id="painelHistorico" class="painel-historico" aria-labelledby="painelHistoricoTitulo" data-fora-rascunho>
@@ -1045,7 +1076,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=22"></script>
+<script type="module" src="./app-entry.mjs?v=23"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->
