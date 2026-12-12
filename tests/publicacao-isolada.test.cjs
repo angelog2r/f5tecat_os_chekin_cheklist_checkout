@@ -174,6 +174,37 @@ test("publicação 1.24 preserva raiz e homologação anterior, isola dados e ac
       () => preparar(local, build, path.join(tmp, "repetir-1242"), "1.24.2"),
       /não sobrescrever/,
     );
+    fs.writeFileSync(
+      configBuild,
+      fs
+        .readFileSync(configBuild, "utf8")
+        .replace('versao: "1.24.2"', 'versao: "1.24.3"'),
+    );
+    assert.throws(
+      () => preparar(patch, build, path.join(tmp, "sem-1242"), "1.24.3"),
+      /1.24.2 já publicada/,
+    );
+    const layout = path.join(tmp, "layout-1243");
+    const preservada1242 = fs.readFileSync(
+      path.join(local, "homologacao/1.24.2/config.mjs"),
+    );
+    const ultima = preparar(local, build, layout, "1.24.3");
+    assert.equal(ultima.prefixo, "homologacao/1.24.3");
+    assert.deepEqual(
+      fs.readFileSync(path.join(layout, "homologacao/1.24.2/config.mjs")),
+      preservada1242,
+    );
+    assert.match(
+      fs.readFileSync(
+        path.join(layout, "homologacao/1.24.3/config.mjs"),
+        "utf8",
+      ),
+      /f5tec_homologacao_1243_/,
+    );
+    assert.throws(
+      () => preparar(layout, build, path.join(tmp, "repetir-1243"), "1.24.3"),
+      /não sobrescrever/,
+    );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

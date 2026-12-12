@@ -1028,6 +1028,15 @@ body[data-guided] .mode-switch {
   margin: 16px auto 8px;
   text-align: left;
 }
+.technical-access[open] {
+  max-width: 100%;
+}
+.technical-access > .card {
+  margin: 12px 0 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .technical-access > summary {
   width: fit-content;
   min-height: 44px;

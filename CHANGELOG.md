@@ -2,6 +2,13 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.24.3]
+
+- Move os painéis “Área da equipe — conta e cache de nuvem” e “Agenda e importação de clientes CSV/XLSX” para dentro da Área técnica recolhível no rodapé, principal e Dark Tech. A triagem abre sem resumos/campos internos no topo, inclusive sem JavaScript.
+- Preserva IDs, eventos, campos e funcionalidades dos dois painéis; apenas posição/contêiner e ajuste de largura das ferramentas abertas. Não adiciona autenticação fictícia: recolher a Área técnica é organização visual, não uma barreira de autorização.
+- Acrescenta regressões estruturais e Chromium nativo: estado inicial/reload recolhido, abertura por teclado, ferramentas acessíveis após expansão, acessibilidade e ausência de rolagem horizontal em 320/390/1280 px. Atualiza testes de agenda/nuvem para usar a navegação real do rodapé.
+- A correção reportada na 1.24.1 é incorporada à base local consolidada 1.24.2, sem perder PDF de orçamento/entrega; nova homologação isolada 1.24.3 preserva todos os caminhos anteriores. Cadastro/login real continua por último.
+
 ## [1.24.2]
 
 - Prioriza a operação local conforme decisão do responsável; nenhum login ou cadastro real é necessário para a jornada de teste.

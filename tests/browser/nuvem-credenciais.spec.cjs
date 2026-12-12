@@ -1,3 +1,4 @@
+const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const { execFileSync } = require("node:child_process");
 // Somente credencial sintética; as requisições nunca chegam ao Auth real.
@@ -48,7 +49,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    await page.locator("#nuvemLocal > summary").click();
+    await abrirFerramentaInterna(page, "nuvemLocal");
     await page
       .locator("#nuvemURL")
       .fill("https://abcdefghijklmnopqrst.supabase.co");

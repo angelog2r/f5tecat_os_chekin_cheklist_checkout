@@ -1,3 +1,4 @@
+const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
@@ -34,7 +35,7 @@ async function abrir(page, ambiente) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
-  await page.locator("#nuvemLocal > summary").click();
+  await abrirFerramentaInterna(page, "nuvemLocal");
 }
 async function login(page) {
   await page.locator("#nuvemChave").fill(chave);
@@ -59,7 +60,7 @@ async function ativar(page) {
         .getElementById("nuvemContexto")
         .textContent.includes("Cache isolado"),
   );
-  await page.locator("#nuvemLocal > summary").click();
+  await abrirFerramentaInterna(page, "nuvemLocal");
   await login(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {

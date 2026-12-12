@@ -1,3 +1,4 @@
+const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
 const { zipSync, strToU8 } = require("fflate");
@@ -31,7 +32,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
   }) => {
     test.setTimeout(120000);
     await abrir(page, ambiente);
-    await page.locator("#clientesLocal > summary").click();
+    await abrirFerramentaInterna(page, "clientesLocal");
     await page.locator("#clientesArquivo").setInputFiles({
       name: "clientes.csv",
       mimeType: "text/csv",
@@ -122,7 +123,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await destino.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
-      await destino.locator("#clientesLocal > summary").click();
+      await abrirFerramentaInterna(destino, "clientesLocal");
       await expect(destino.locator("#clientesLista")).toContainText(
         "Pessoa XLSX QA",
       );

@@ -15,7 +15,7 @@ function arquivos(dir, base = "") {
     });
 }
 function preparar(producao, build, destino, alvo = versao) {
-  if (!["1.24.0", "1.24.1", "1.24.2"].includes(alvo))
+  if (!["1.24.0", "1.24.1", "1.24.2", "1.24.3"].includes(alvo))
     throw new Error("Versão não autorizada neste publicador.");
   const prefixo = "homologacao/" + alvo;
   const namespace = "f5tec_homologacao_" + alvo.replaceAll(".", "") + "_";
@@ -32,6 +32,13 @@ function preparar(producao, build, destino, alvo = versao) {
   )
     throw new Error(
       "A origem precisa incluir a homologação 1.24.1 já publicada.",
+    );
+  if (
+    alvo === "1.24.3" &&
+    !fs.existsSync(path.join(producao, "homologacao/1.24.2/index.html"))
+  )
+    throw new Error(
+      "A origem precisa incluir a homologação 1.24.2 já publicada.",
     );
   for (const dir of [producao, build])
     if (!fs.existsSync(path.join(dir, "index.html")))

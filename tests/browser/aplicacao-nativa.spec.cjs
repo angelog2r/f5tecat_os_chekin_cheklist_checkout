@@ -70,7 +70,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await expect(page.locator("#cliente")).toHaveValue(
       "Atendimento nativo sintético",
     );
-    await page.locator("#acessoTecnico summary").click();
+    await page.locator("#acessoTecnico > summary").click();
     await page.locator("#menuEtapas").selectOption("historico");
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     await page.locator("#cancelarSenha").click();
