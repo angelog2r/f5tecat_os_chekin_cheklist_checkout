@@ -9,7 +9,7 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5Tec Assistência Técnica">
   <meta name="color-scheme" content="dark">
 
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5Tec | Sistema de Gestão de OS</title>
 
   <script src="./vendor/lz-string.min.js" defer></script>
@@ -193,6 +193,56 @@
 
 <!-- #region [BLOCO 02: FORMULÁRIO E ABA 1 (CADASTRO)] - INÍCIO -->
   <!-- Ícone WhatsApp: Bootstrap Icons (MIT), licença em vendor/bootstrap-icons.LICENSE. -->
+  <details id="nuvemLocal" class="card" data-fora-rascunho>
+    <summary>Área da equipe — conta e cache de nuvem (em validação)</summary>
+    <p>Não substitui o histórico local ao entrar. A integração exige o esquema F5 Tec instalado no projeto; sem ele, a conexão será recusada. Não use dados reais antes do aceite integrado. Chave publicável não é senha; nunca informe chave secreta/service_role.</p>
+    <p id="nuvemContexto"></p><p id="nuvemIdentidade"></p>
+    <div class="field"><label for="nuvemURL">URL HTTPS do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
+    <div class="field"><label for="nuvemChave">Chave publicável do projeto (sb_publishable_)</label><input type="text" id="nuvemChave" placeholder="sb_publishable_… (nunca chave secreta)" autocomplete="off"></div>
+    <div class="field"><label for="nuvemEmail">Email da conta da equipe</label><input type="email" id="nuvemEmail" placeholder="equipe@exemplo.com" autocomplete="username"></div>
+    <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
+    <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemCadastrar">Solicitar cadastro da conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
+    <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
+    <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>
+    <div class="field"><label for="nuvemEmpresa">Empresa e papel confirmados pelo banco</label><select id="nuvemEmpresa"><option value="">Entre para listar empresas</option></select></div>
+    <button type="button" id="nuvemAtivar">Usar cache isolado desta empresa</button><button type="button" id="nuvemVoltarLocal">Voltar à base local original</button>
+    <button type="button" id="nuvemMigrar" disabled>Copiar base local salva para cache vazio (com backup)</button><button type="button" id="nuvemSincronizar" disabled>Sincronizar OS e fotos deste cache</button>
+    <button type="button" id="nuvemSincronizarBases" disabled>Sincronizar catálogo, agenda e manuais permitidos pelo papel</button>
+    <button type="button" id="nuvemRecarregar" hidden>Recarregar cache após cópia</button>
+    <p>O botão sincroniza OS e seus itens, checklists, fotos, documentos e pagamentos permitidos pelo papel. Catálogo, agenda de clientes e manuais têm ação separada, com revisão e conflito por base; somente administrador pode enviar alterações, e técnico/atendente apenas recebem catálogo e agenda. Comentários e resposta pública do orçamento são eventos próprios no backend; ainda não aplicam aprovação automaticamente no fluxo local. A numeração de novas OS no cache de nuvem exige login/rede; edições existentes podem permanecer pendentes localmente.</p>
+    <p>Login e tokens ficam só na memória: recarregar exige nova entrada. Cache, fotos e pendências continuam no dispositivo, sem criptografia; sair não apaga edições não enviadas. Não use perfil de navegador compartilhado. O papel guardado no cache não concede permissão no servidor.</p>
+    <details><summary>Conversa e link de acompanhamento da OS sincronizada</summary>
+      <label for="nuvemOS">Número da OS neste cache</label><input id="nuvemOS" placeholder="2026-0001" maxlength="15">
+      <button type="button" id="nuvemLerAtividade">Consultar conversa e respostas</button>
+      <ul id="nuvemAtividade"></ul>
+      <label for="nuvemComentario">Mensagem da equipe (não informe senha/padrão)</label><textarea id="nuvemComentario" placeholder="Mensagem da equipe — confira o destino abaixo" maxlength="2000" rows="3"></textarea>
+      <label for="nuvemVisibilidade">Destino da mensagem</label><select id="nuvemVisibilidade"><option value="interno">Somente equipe (interno)</option><option value="publico">Cliente no link público (público)</option></select>
+      <button type="button" id="nuvemComentar">Registrar mensagem uma vez</button>
+      <p>Em falha de conexão, consulte a conversa antes de reenviar para não repetir. Resposta pública é um evento próprio: confira a revisão e aplique a decisão no fluxo da OS sem registrar pagamento automático.</p>
+      <label><input type="checkbox" id="nuvemValores"> Autorizar exibição dos valores neste novo link (necessário para responder orçamento)</label>
+      <label for="nuvemDias">Validade do link em dias (1 a 90)</label><input type="number" id="nuvemDias" placeholder="30" min="1" max="90" value="30">
+      <button type="button" id="nuvemCriarLink">Gerar novo link privado</button><button type="button" id="nuvemRevogarLinks">Revogar todos os links desta OS</button>
+      <button type="button" id="nuvemArquivar" disabled>Arquivar OS na nuvem sem histórico financeiro (administrador, com backup)</button>
+      <label for="nuvemLink">Link privado gerado nesta sessão — copie para o cliente</label><textarea id="nuvemLink" placeholder="Gere um link após sincronizar a OS" readonly rows="4"></textarea>
+    </details>
+    <details><summary>Administração de membros (somente administrador no backend)</summary>
+      <p>O usuário precisa cadastrar a própria conta primeiro. Informe o UUID dessa conta, não a senha. Mudança de papel não apaga cópias já existentes no dispositivo; use perfis protegidos.</p>
+      <button type="button" id="nuvemListarMembros">Consultar membros desta empresa</button><ul id="nuvemMembros"></ul>
+      <label for="nuvemUsuarioMembro">UUID da conta cadastrada</label><input id="nuvemUsuarioMembro" placeholder="UUID da conta, não senha" maxlength="36">
+      <label for="nuvemPapelMembro">Papel</label><select id="nuvemPapelMembro"><option value="tecnico">Técnico</option><option value="atendente">Atendente</option><option value="administrador">Administrador</option></select>
+      <label><input type="checkbox" id="nuvemMembroAtivo" checked> Membro ativo</label><button type="button" id="nuvemSalvarMembro">Aplicar papel/atividade</button>
+    </details>
+    <p id="nuvemAviso" role="status" aria-live="polite"></p>
+  </details>
+  <details id="clientesLocal" class="card" data-fora-rascunho>
+    <summary>Agenda e importação de clientes CSV/XLSX</summary>
+    <p>Importação local com prévia e mapeamento. Aceita CSV UTF-8 ou a primeira planilha de XLSX, sem fórmulas/macros, até 5 MB, 5.000 clientes e 100 colunas. CPF é opcional (vazio vira 0); CPF numérico com zeros perdidos deve ser corrigido na origem, sem adivinhação. Cadastros duplicados/invalidos são ignorados e listados, nunca mesclados por nome nem aplicados a OS antigas.</p>
+    <label for="clientesSeparador">Separador do CSV (defina antes de escolher arquivo)</label><select id="clientesSeparador"><option value="">Detectar vírgula/ponto e vírgula</option><option value=",">Vírgula</option><option value=";">Ponto e vírgula</option><option value="&#9;">Tabulação</option></select>
+    <label for="clientesArquivo">Arquivo CSV ou XLSX (processado neste navegador)</label><input type="file" id="clientesArquivo" accept=".csv,.xlsx">
+    <div id="clientesMapeamento"></div><button type="button" id="clientesPrever">Conferir mapeamento e gerar prévia</button><button type="button" id="clientesAplicar" disabled>Adicionar clientes da prévia</button><ul id="clientesPrevia"></ul>
+    <button type="button" id="clientesExportar">Exportar agenda em JSON</button><p>O backup completo inclui esta agenda. No cache da nuvem, somente administrador importa/grava; a ação separada de bases sincroniza os cadastros. Usar um cadastro copia campos para um novo atendimento e não cria OS nem altera os registros antigos.</p>
+    <label for="clientesBusca">Buscar cadastro (nome, CPF ou telefone)</label><input type="search" id="clientesBusca" placeholder="Nome, CPF ou telefone"><p id="clientesContagem"></p><ul id="clientesLista"></ul><p id="clientesAviso" role="status" aria-live="polite"></p>
+  </details>
   <form id="formOS" novalidate tabindex="-1">
     <div id="avisoPrivacidadeCliente">
     <details class="flow-privacy"><summary>Privacidade e armazenamento dos dados</summary>
@@ -894,7 +944,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       <p class="field-note">Evidências de entrada/saída são congeladas na primeira gravação com recebimento físico confirmado, checklist da etapa completo e fotos salvas; a saída também exige laudo de saída confirmado. Correções cadastrais posteriores não reescrevem esses registros. Legados só ganham snapshot na próxima confirmação, com a data real dessa gravação, nunca uma data passada inventada.</p>
       <details id="backupCompletoLocal" data-fora-rascunho>
         <summary>Backup completo dos dados salvos</summary>
-        <p>Um arquivo JSON com OS, bytes das fotos salvas, assinatura, catálogo, quitações/repasses, lançamentos manuais e contador. Não depende dos links temporários das fotos da OS. Fotos do catálogo continuam como endereços HTTPS, sem copiar o conteúdo remoto. Não inclui senha/padrão nem rascunhos/anexos ainda não salvos. Limite: 50 MiB.</p>
+        <p>Um arquivo JSON com OS, bytes das fotos salvas, assinatura, catálogo, quitações/repasses, lançamentos manuais, agenda de clientes e contador. Não depende dos links temporários das fotos da OS. Fotos do catálogo continuam como endereços HTTPS, sem copiar o conteúdo remoto. Não inclui senha/padrão nem rascunhos/anexos ainda não salvos. Limite: 50 MiB.</p>
         <p>Guarde em local privado. Teste em outro perfil de navegador antes de apagar a origem. O hash confere integridade do arquivo, não identidade nem autenticidade do autor.</p>
         <button type="button" id="backupCompletoExportar">Baixar backup completo</button>
         <button type="button" id="backupCompletoImportar">Restaurar backup completo</button>
@@ -975,6 +1025,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <p>Use o backup completo para OS, fotos, catálogo e lançamentos manuais em um arquivo. Os backups antigos separados continuam disponíveis. CSV é relatório, não substitui backup restaurável. Não é caixa remoto nem proteção por usuário.</p>
       </details>
 
+      <details id="avisosOperacao" data-fora-rascunho><summary id="avisosOperacaoResumo">Avisos internos de parada e atraso</summary><ul id="avisosOperacaoLista"></ul></details>
       <section id="painelHistorico" class="painel-historico" aria-labelledby="painelHistoricoTitulo" data-fora-rascunho>
         <h3 id="painelHistoricoTitulo">Painel de atendimentos</h3>
         <p class="field-note">Busca e status definem as contagens abaixo, incluindo todas as páginas. Etapa e situação refinam a lista. Valores registrados/orçados nas OS, inclusive não aprovadas — não são recebimentos nem saldo de caixa.</p>

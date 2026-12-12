@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+body {
+  margin: 0;
+  background: #111b2b;
+  color: #eef3ff;
+}
+main {
+  max-width: 46rem;
+  padding: 1.25rem;
+  margin: auto;
+}
+section,
+form,
+details {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #8697b3;
+  border-radius: 0.5rem;
+}
+label {
+  display: block;
+  margin-top: 0.75rem;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  background: #17263e;
+  color: #fff;
+  border: 1px solid #acbdd6;
+  border-radius: 0.3rem;
+  padding: 0.6rem;
+  font: inherit;
+}
+input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  vertical-align: middle;
+}
+button {
+  font: inherit;
+  padding: 0.7rem 1rem;
+  min-height: 2.75rem;
+  margin: 0.75rem 0;
+  background: #9fddff;
+  color: #101b2b;
+  border: 0;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #ffd479;
+  outline-offset: 3px;
+}
+.multilinha,
+li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}

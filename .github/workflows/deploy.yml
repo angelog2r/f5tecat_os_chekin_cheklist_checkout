@@ -41,16 +41,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # A origem é o artefato que está publicado, não um rebuild de main.
-          latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "48865114393"
-          gh run download 48865114393 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
+          # A origem é a publicação vigente completa (raiz + teste 1.20), não um rebuild.
+          latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test "$latest" = "48979785998"
+          gh run download 48979785998 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
           mkdir -p .cache/producao-publicada
           tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
-          node scripts/preparar-homologacao.cjs .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/preparar-publicacao-isolada.cjs .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-homologacao
           mv .cache/publicacao-combinada dist
-          node scripts/verificar-homologacao.cjs dist
+          node scripts/verificar-homologacao.cjs dist 1.24.0
+      - name: Verificar gateway de nuvem sem dados reais
+        if: github.ref != 'refs/heads/main'
+        run: node scripts/verificar-nuvem-remota.cjs --confirmar-homologacao
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

@@ -496,6 +496,9 @@ export function prepararFinanceiro(root) {
         "Dados alterados em outra aba. Atualize antes de registrar; os campos não foram descartados.",
       );
   });
+  root.addEventListener("f5tec:bases-atualizadas", () => {
+    if (area.open) render();
+  });
   area.addEventListener("toggle", () => {
     if (area.open) render();
   });

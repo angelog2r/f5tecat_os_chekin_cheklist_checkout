@@ -93,6 +93,7 @@ async function fixture() {
       ],
     }),
     JSON.stringify({ 2026: 9901 }),
+    null,
   ];
 }
 test("backup completo restaura em armazenamento isolado fotos reais, assinatura, caixa, catálogo e contador", async () => {

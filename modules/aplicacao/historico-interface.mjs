@@ -1,3 +1,4 @@
+import { calcularAlertasOS } from "../alertas-os.mjs?v=15";
 import { baixarJSON } from "./backup.mjs?v=15";
 import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=15";
 import { renderizarPainelHistorico } from "./painel-interface.mjs?v=15";
@@ -125,6 +126,25 @@ export function renderizarHistorico() {
   const cont = document.getElementById("listaHistorico"),
     mais = document.getElementById("btnCarregarMaisHistorico");
   const indice = indiceHistorico();
+  const aviso = document.getElementById("avisosOperacao");
+  if (aviso) {
+    const alertas = calcularAlertasOS(indice.ordenados.map((i) => i.os)),
+      lista = document.getElementById("avisosOperacaoLista");
+    document.getElementById("avisosOperacaoResumo").textContent =
+      `Avisos internos: ${alertas.atrasadas} OS atrasadas · ${alertas.paradas} OS com parada ativa (base inteira deste cache, sem aplicar busca/filtros). Atualizados ao abrir/atualizar o histórico.`;
+    lista.replaceChildren();
+    for (const a of alertas.itens.slice(0, 50)) {
+      const li = document.createElement("li");
+      li.textContent = `${a.numero} · ${a.etapa}${a.atrasoDias > 0 ? ` · atraso ${a.atrasoDias} dia(s)` : ""}${a.parada ? ` · parada ${a.diasParada} dia(s): ${a.motivo}` : ""}`;
+      lista.append(li);
+    }
+    if (alertas.itens.length > 50) {
+      const li = document.createElement("li");
+      li.textContent =
+        "Exibindo os 50 primeiros avisos; use os filtros para conferir todas as OS.";
+      lista.append(li);
+    }
+  }
   const termo = normalizarTexto(
     document.getElementById("buscaHistorico")?.value || "",
   ).toLocaleLowerCase("pt-BR");

@@ -73,7 +73,7 @@ Complementos locais 1.23.0: assinatura desenhada opcional, evidências/termos co
 - [ ] Aparelho na OS: tipo (Smartphone padrão / PC-Notebook / Tablet / Outro), marca, modelo, IMEI/série, cor, acessórios, estado de entrada, fotos e histórico; senha/padrão conforme proteção definida acima.
 - [ ] A mesma aba 1 funciona no preenchimento presencial e no check-in remoto; solicitação remota não confirma recebimento físico nem acesso técnico.
 - [ ] Trocar tipo muda checklist e rótulos de fotos sem recarregar; PC não oferece aparelho reserva.
-- [ ] Conferir o mapeamento das 13 perguntas de identificação/triagem e congelar respostas/checklists de entrada e saída com fotos na OS, sem reduzir o protocolo técnico existente.
+- [ ] Conferir o mapeamento das 13 perguntas de identificação/triagem e congelar respostas/checklists de entrada e saída com fotos na OS, sem reduzir o protocolo técnico existente. [Mapa explícito local 1.24.0](MAPEAMENTO-TRIAGEM.md): 6 informações + 7 respostas condicionais, com 25/19 itens de bancada preservados. Aceite integrado pendente.
 Registro parcial local de etapas/parada/prazo: [cenários e limitações](auditorias/1.19.0-operacao/RESULTADOS.md). Etapas são normalizadas a partir do status existente, sem pular o protocolo; painel e aceite integrado continuam pendentes.
 
 - [ ] Etapas: Recebido, Em análise, Aguardando aprovação, Aguardando peça, Em reparo, Pronto e Entregue, mantendo compatibilidade com os status legados.
@@ -101,6 +101,9 @@ Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais
 - [ ] Relatório por período: recebido x despesas, ticket médio, formas, ranking de serviços/peças e exportação em planilha; explicitar a base de cada indicador.
 
 ## 4. Fase 2 — nuvem
+
+Implementação local 1.24.0 em validação: autenticação REST em memória, caches isolados, 18 tabelas/RLS/RPCs, revisão/recibos/filas/journals, portal, membros, conversa separada, agenda CSV/XLSX e bases. **Sem migração remota, login real comprovado ou publicação do conjunto.** [Contrato, limites e ativação](NUVEM-OPERACAO.md). Os itens de aceite permanecem abertos; prova local com PGlite e rede adaptada não é backend publicado.
+
 
 - [ ] Login e sincronização celular/computador na mesma conta, sem perder check-in, vistoria, orçamento, check-out, histórico ou WhatsApp de fechamento.
 - [ ] Migração com backup, conferência e possibilidade de retorno, sem apagar a base local por simplesmente ativar a nuvem.

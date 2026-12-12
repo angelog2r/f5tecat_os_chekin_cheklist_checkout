@@ -1,0 +1,206 @@
+// Cliente REST sem SDK, sem efeitos no import e sem persistir senha/tokens.
+// A autorização é do banco/JWT. Nenhum papel enviado pelo navegador concede acesso.
+const RPCS = new Set([
+  "f5_criar_empresa",
+  "f5_minhas_empresas",
+  "f5_definir_membro",
+  "f5_reservar_numero",
+  "f5_salvar_os",
+  "f5_ler_ordens",
+  "f5_excluir_os",
+  "f5_salvar_base",
+  "f5_ler_base",
+  "f5_ler_atividade",
+  "f5_listar_membros",
+  "f5_comentar",
+  "f5_criar_link",
+  "f5_revogar_links",
+  "f5_portal",
+  "f5_responder_orcamento",
+  "f5_comentar_portal",
+  "f5_avaliar",
+]);
+const PUBLICAS = new Set([
+  "f5_portal",
+  "f5_responder_orcamento",
+  "f5_comentar_portal",
+  "f5_avaliar",
+]);
+export function validarConfiguracaoNuvem(url, chave) {
+  const u = new URL(url);
+  if (
+    u.protocol !== "https:" ||
+    !/^[a-z0-9]{20}\.supabase\.co$/.test(u.hostname) ||
+    u.port ||
+    u.username ||
+    u.password ||
+    u.search ||
+    u.hash ||
+    u.pathname !== "/"
+  )
+    throw new Error("Use a URL HTTPS raiz do projeto Supabase.");
+  if (
+    typeof chave !== "string" ||
+    !/^sb_publishable_[a-zA-Z0-9_-]{10,300}$/.test(chave)
+  )
+    throw new Error(
+      "Use somente uma chave publicável sb_publishable_. Chaves secretas/service_role não são aceitas.",
+    );
+  return { url: u.origin, chave };
+}
+export function criarClienteNuvem({
+  url,
+  chave,
+  fetch: rede,
+  timeout = 20000,
+}) {
+  const cfg = validarConfiguracaoNuvem(url, chave);
+  if (typeof rede !== "function") throw new Error("Rede indisponível.");
+  let sessao = null,
+    atualizando = null,
+    geracao = 0;
+  function guardarSessao(dados, esperada = geracao) {
+    if (esperada !== geracao)
+      throw new Error("A conta mudou durante a autenticação.");
+    if (
+      !dados?.user ||
+      typeof dados.user.id !== "string" ||
+      !/^[a-f0-9-]{36}$/i.test(dados.user.id) ||
+      typeof dados.access_token !== "string" ||
+      !dados.access_token ||
+      typeof dados.refresh_token !== "string" ||
+      !dados.refresh_token
+    )
+      throw new Error("Resposta de login inválida.");
+    sessao = {
+      acesso: dados.access_token,
+      refresh: dados.refresh_token,
+      usuario: { id: dados.user.id, email: String(dados.user.email || "") },
+    };
+    return { ...sessao.usuario };
+  }
+  async function enviar(
+    caminho,
+    corpo,
+    acesso,
+    repetir = false,
+    esperada = geracao,
+  ) {
+    const controle = new AbortController(),
+      timer = setTimeout(() => controle.abort(), timeout);
+    let resposta,
+      dados = null,
+      leituraInvalida = false;
+    try {
+      resposta = await rede(cfg.url + caminho, {
+        method: "POST",
+        credentials: "omit",
+        redirect: "error",
+        headers: {
+          apikey: cfg.chave,
+          "Content-Type": "application/json",
+          ...(acesso ? { Authorization: "Bearer " + acesso } : {}),
+        },
+        body: JSON.stringify(corpo),
+        signal: controle.signal,
+      });
+      try {
+        if (resposta.status !== 204) dados = await resposta.json();
+      } catch {
+        if (controle.signal.aborted)
+          throw new Error("Tempo esgotado na resposta.");
+        leituraInvalida = true;
+      }
+    } catch {
+      throw new Error(
+        "Falha de rede ou tempo esgotado. O resultado da gravação pode ser desconhecido; mantenha a fila para repetir com o mesmo identificador.",
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+    if (acesso && esperada !== geracao)
+      throw new Error("A conta mudou durante a operação.");
+    if (resposta.status === 401 && acesso && repetir && sessao) {
+      atualizando ||= enviar("/auth/v1/token?grant_type=refresh_token", {
+        refresh_token: sessao.refresh,
+      })
+        .then((dados) => guardarSessao(dados, esperada))
+        .catch(() => {
+          if (geracao === esperada) sessao = null;
+          throw new Error(
+            "Sessão expirada. Entre novamente; nenhum dado local foi apagado.",
+          );
+        })
+        .finally(() => {
+          atualizando = null;
+        });
+      await atualizando;
+      if (!sessao || geracao !== esperada)
+        throw new Error("A conta mudou durante a operação.");
+      return enviar(caminho, corpo, sessao.acesso, false);
+    }
+    if (resposta.ok && leituraInvalida)
+      throw new Error("Resposta da nuvem inválida; confira antes de repetir.");
+    if (!resposta.ok) {
+      const mensagens = {
+        40001:
+          "Conflito de revisão. Preserve a edição e atualize os dados; nada será sobrescrito automaticamente.",
+        23505:
+          "Já existe registro com essa identificação. Confira a migração antes de continuar.",
+        42501: "Acesso negado pela nuvem. Confira login, empresa e permissão.",
+      };
+      const erro = new Error(
+        mensagens[dados?.code] ||
+          (resposta.status === 401
+            ? "Login inválido ou sessão expirada."
+            : "A nuvem recusou a operação. Confira campos, permissão e versão do registro."),
+      );
+      erro.codigo = dados?.code || String(resposta.status);
+      throw erro;
+    }
+    return dados;
+  }
+  return Object.freeze({
+    projeto: cfg.url,
+    usuario: () => (sessao ? { ...sessao.usuario } : null),
+    async entrar(email, senha) {
+      const esperada = ++geracao;
+      sessao = null;
+      const resposta = await enviar("/auth/v1/token?grant_type=password", {
+        email: String(email).trim(),
+        password: senha,
+      });
+      return guardarSessao(resposta, esperada);
+    },
+    async cadastrar(email, senha) {
+      const esperada = ++geracao;
+      sessao = null;
+      const resultado = await enviar("/auth/v1/signup", {
+        email: String(email).trim(),
+        password: senha,
+      });
+      if (esperada !== geracao)
+        throw new Error("A conta mudou durante a autenticação.");
+      if (resultado?.access_token) guardarSessao(resultado, esperada);
+      return { autenticado: Boolean(sessao), confirmarEmail: !sessao };
+    },
+    async sair() {
+      const anterior = sessao;
+      ++geracao;
+      sessao = null;
+      if (anterior) await enviar("/auth/v1/logout", {}, anterior.acesso);
+    },
+    async rpc(nome, argumentos = {}) {
+      if (!RPCS.has(nome))
+        throw new Error("Operação de nuvem não permitida por este cliente.");
+      if (!PUBLICAS.has(nome) && !sessao)
+        throw new Error("Entre na conta antes de usar esta operação.");
+      return enviar(
+        "/rest/v1/rpc/" + nome,
+        argumentos,
+        PUBLICAS.has(nome) ? undefined : sessao.acesso,
+        !PUBLICAS.has(nome),
+      );
+    },
+  });
+}

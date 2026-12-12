@@ -2,6 +2,18 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.24.0]
+
+- Integração de nuvem em validação interna: cliente REST com tokens somente em memória, seleção de conta/empresa/papel e cache isolado por projeto. Entrar não envia nem substitui a base original; cópia inicial explícita com backup e retorno à base local.
+- Esquema PostgreSQL multiempresa com 18 tabelas, RLS, RPCs autorizadas, CAS de revisão, recibos idempotentes, separação do livro financeiro, preservação de evidências e guardas de correção financeira. Migração remota aplicada, RLS e aceite SQL transacional aprovados com fixtures revertidas; login HTTP real/publicação ainda dependem da validação final.
+- Sincronização explícita de OS/fotos/documentos/checklists/pagamentos e bases de catálogo/agenda/manuais, com fila durável, conflito sem mesclagem por número/nome, recuperação por journal e Web Locks. Numeração nova no cache de nuvem depende de reserva autenticada online; edições existentes permanecem locais até sincronizar.
+- Portal por token com validade/revogação, valores omitidos no backend quando ocultos, conversa pública, resposta de orçamento por revisão e avaliação de atendimento encerrado. Comentários internos têm endpoint próprio e não são unidos ao documento da OS. Responder ao orçamento não cria quitação nem pula etapas.
+- Agenda de clientes com importação local CSV/XLSX, mapeamento, prévia/erros/duplicatas e cópia para novo atendimento, sem reescrever OS antigas. XLSX sem execução de fórmulas/macros, XML externo ou dependência de CDN, com limites de arquivo e descompressão. Administrador escreve na nuvem; demais papéis só consultam catálogo/agenda.
+- Backup completo formato 2 inclui agenda, restaura também formato 1 e recupera journals anteriores. Continua sem incluir rascunhos, tokens, bytes remotos do catálogo ou configurações da infraestrutura.
+- Avisos internos de atraso/parada e mapeamento documentado das 13 informações de identificação/triagem, preservando os 25 testes móveis e 19 PC, IMEI/série por foto e dados legados.
+- Arquivamento administrativo remoto com backup, proteção de histórico financeiro, revogação de links e recuperação de resposta perdida sem repetir a exclusão.
+- Trabalho não publicado. Produção 1.18.4 e homologação pública 1.20.0 preservadas; aceite integrado e validação remota permanecem requisitos de liberação, não substituídos por mocks.
+
 ## [1.23.0]
 
 - Trabalho interno da entrega consolidada: evidência opcional de assinatura desenhada em OS encerrada, com nome/data e vínculo SHA-256 ao conteúdo do documento. Imagem não é aplicada a PDF de conteúdo alterado; não é assinatura digital autenticada nem nova exigência para entrega.

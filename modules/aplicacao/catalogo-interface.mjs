@@ -245,5 +245,6 @@ export function prepararCatalogo(root) {
   d.getElementById("formOS")?.addEventListener("reset", () =>
     root.setTimeout(limpar, 0),
   );
+  root.addEventListener("f5tec:bases-atualizadas", carregar);
   carregar();
 }

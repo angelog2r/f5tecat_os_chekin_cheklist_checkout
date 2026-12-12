@@ -9,15 +9,16 @@ A conclusão é a jornada integrada do checklist mestre, não apenas uma versão
 | Frente | Estado |
 | --- | --- |
 | Entrada, identificação por foto e operação | Implementados localmente; homologação parcial pública 1.20.0 |
-| Painel operacional | Implementado e testado; “sem receber” ainda precisa integração financeira final |
+| Painel operacional | Filtro sem receber integrado em 1.23.0; 1.24.0 acrescenta avisos internos explícitos de atraso/parada; aceite integrado em execução |
 | Catálogo | Implementado/testado localmente em 1.21.0; sem estoque, foto por URL |
 | Quantidade, preço e desconto por linha | Integrados no código 1.22.0; com regressões locais aprovadas; aceite integrado pendente |
 | Totais/mensagens/PDF/planilhas | Desconto/CSV integrados; assinatura desenhada opcional e termos versionados nos PDFs em 1.23.0; aceite integrado pendente |
 | Quitação, cartão/repasse e caixa local | Base 1.22.0 acrescida de correções auditáveis de erros de registro e conciliação explícita do cartão legado em 1.23.0; filtro “sem receber” integrado e exclusão individual protegida; ainda sem aceite integrado |
 | Backup | Backup completo 1.23.0 agrega dados salvos e bytes das fotos de OS/evidências, assinatura/termos, catálogo, manuais e contador; restauração isolada/recuperação exercitadas no Chromium. Não inclui rascunhos nem bytes remotos do catálogo |
-| Evidências congeladas/triagem | Snapshots imutáveis de primeira confirmação local completa em 1.23.0; não fabrica datas passadas nem recebimento remoto. Mapeamento explícito das 13 perguntas ainda pendente de fechamento |
-| Nuvem/login/RLS/sincronização/perfis/portal | Ainda não implementados; pré-verificação de infraestrutura repetida, sem migração remota |
-| Homologação integrada final | Pendente |
+| Evidências congeladas/triagem | Snapshots locais 1.23.0 preservados; [13 informações mapeadas](MAPEAMENTO-TRIAGEM.md), sem reduzir bancada e sem novo IMEI digitável |
+| Nuvem/login/RLS/sincronização/perfis/portal | Implementação 1.24.0 com PostgreSQL/PGlite e integração Chromium; migração remota aplicada e aceite SQL/RLS transacional aprovado; login HTTP real e publicação ainda pendentes; [contrato e pré-requisitos](NUVEM-OPERACAO.md) |
+| Importação e agenda de clientes | CSV/XLSX com mapeamento/prévia/erros, agenda separada e sincronizador de bases em 1.24.0; backup formato 2 inclui agenda e aceita formato 1 |
+| Homologação integrada final | Regressão 1.24.0 em execução; aceite remoto/físico pendente |
 | Publicação do conjunto | Não realizada |
 
 [Validação local 1.23.0](auditorias/1.23.0-consolidacao/RESULTADOS.md): **574 Node/JSDOM**, **139 Chromium completos + 18 retestes finais** aprovados; build, lint, formatação e auditoria de dependências aprovados. Esses resultados não implementam nem comprovam nuvem/sincronização ou publicação.
@@ -51,13 +52,21 @@ O backup é dos dados **salvos**. Rascunhos e anexos ainda não salvos não entr
 
 ## Infraestrutura de nuvem verificada
 
-Pelo conector habilitado, a listagem mostrou um projeto **F5 Tec** ativo/saudável na região `sa-east-1`. Consulta somente de metadados (`information_schema.tables`, schema `public`) não retornou tabelas públicas. Não foram lidos dados de clientes, criadas chaves, alteradas configurações de autenticação ou aplicadas migrações. Isso comprova disponibilidade para preparar a integração, **não login/sincronização/RLS funcionais**.
+O projeto **F5 Tec** (`sa-east-1`) recebeu a migração `f5tec_nuvem_multiempresa_1240`, versão registrada pelo serviço `20261212172718`. Foram confirmadas **18 tabelas com RLS**, zero acesso direto para `anon` e zero escrita direta para `authenticated`. As 26 funções têm o mesmo hash normalizado das funções do SQL local testado (`efdda1df365359af4b2d69bf4bbd7619d4852e150e4c2b4e659699ce55d8079b`). Auth, REST e banco responderam saudáveis.
 
-A futura integração precisa de modelo multiempresa, RLS e testes de isolamento por papel antes de colocar dados reais. Não basta esconder Financeiro em botões; payloads/documentos/comentários e API pública devem ter projeções próprias que não vazem valores ou notas internas.
+O [aceite SQL transacional](../scripts/aceite-nuvem-transacional.sql) passou também no projeto real: três papéis, dez recusas esperadas, isolamento entre empresas, recebimento pelo atendente, retry idempotente, revisão/CAS, ocultação de valores/dados privados, resposta pública sem quitação e revogação. Usuários/empresas/OS sintéticos foram criados **dentro de transação revertida**, sem importar histórico real, criar contas definitivas ou enviar emails.
+
+Foi criada somente uma chave **publicável** para a homologação e ajustados os redirects do Auth para o novo caminho isolado; confirmação de email continua obrigatória. Não foi lida nem publicada chave secreta/service_role. Esses testes de SQL não são teste de login GoTrue com JWT HTTP, entrega de email, extrato bancário ou integração entre aparelhos físicos. A confirmação desses itens continua explicitamente aberta no [contrato de operação](NUVEM-OPERACAO.md).
 
 ## Publicações preservadas
 
 - Produção: raiz 1.18.4 preservada.
 - Homologação pública parcial: `/homologacao/1.20.0/`, sem catálogo/Financeiro novos.
-- Código atual: 1.23.0 em consolidação interna. Não foi publicado ou mesclado em `main` nesta execução. A entrega integral permanece aberta.
-- O publicador antigo recusa versões diferentes de 1.20.0. Preparar caminho novo e preservação das homologações anteriores antes de liberar outra versão; não substituir silenciosamente o teste em uso.
+- Código atual: 1.24.0 em consolidação interna. Não foi publicado ou mesclado em `main` nesta execução. A entrega integral permanece aberta.
+- O publicador antigo recusa versões diferentes de 1.20.0. O novo publicador 1.24.0 preserva todos os bytes anteriores e foi testado com fixtures; validação do artefato vigente e publicação ainda pendentes; não substituir silenciosamente o teste em uso.
+
+## Complementos locais 1.24.0 em validação
+
+A agenda de clientes entra no backup completo formato 2, mantendo leitura de backups formato 1 e recuperação de journals anteriores. Os caches de nuvem usam namespace por projeto/empresa/usuário/papel. Login não migra nem envia a base original, e tokens não persistem. A cópia inicial para cache vazio exige backup e confirmação. OS e bases são ações/revisões independentes, não uma transação distribuída única. Divergências não são mescladas por nome/número.
+
+Os 6 cenários Chromium direcionados de nuvem/agenda/backup passaram nos dois ambientes visuais usando REST/Auth adaptados ao PostgreSQL local. A regressão completa do snapshot 1.24.0 está em execução; não usar o total histórico 574/139 de 1.23.0 como certificação das novas mudanças. A entrega única continua aberta até os requisitos remotos/de publicação e o aceite integrado, sem pedir autorização rotineira para cada bloco.

@@ -7,6 +7,9 @@ const assert = require("node:assert/strict");
 const { chromium } = require("@playwright/test");
 const raiz = path.resolve(process.argv[2] || "dist");
 const base = "/f5tecat_os_chekin_cheklist_checkout/";
+const versao = process.argv[3] || "1.20.0";
+if (!["1.20.0", "1.24.0"].includes(versao))
+  throw new Error("Versão de homologação não autorizada no smoke.");
 const mime = {
   ".html": "text/html",
   ".mjs": "text/javascript",
@@ -62,7 +65,7 @@ const servidor = http.createServer((req, res) => {
       localStorage.setItem("f5tec_os_history_v1", "sentinela-producao"),
     );
     for (const ambiente of ["", "dark-tech/"]) {
-      await page.goto(url + "homologacao/1.20.0/" + ambiente);
+      await page.goto(url + "homologacao/" + versao + "/" + ambiente);
       await page.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );

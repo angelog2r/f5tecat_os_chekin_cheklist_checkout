@@ -1,3 +1,4 @@
+import { reservarNumeroNuvem } from "../nuvem-ambiente.mjs?v=15";
 import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=15";
 import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
 import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=15";
@@ -288,6 +289,9 @@ export async function salvarOS(status) {
   dados.atualizadoEm = new Date().toISOString();
   dados.status = status;
   dados.fotos = await capturarFotosOS(anteriorAtual?.fotos);
+  const numeroReservado = !sessao
+    ? await reservarNumeroNuvem(new Date().getFullYear())
+    : null;
   return comTravaHistorico(() => {
     if (sessao !== estado.osSessaoNumero)
       throw new Error("O atendimento aberto mudou durante o salvamento.");
@@ -372,7 +376,7 @@ export async function salvarOS(status) {
       throw new Error(
         "A OS aberta não está mais no histórico. Reabra o atendimento; nenhuma nova OS foi criada.",
       );
-    dados.numero = gerarNumeroOS(h);
+    dados.numero = numeroReservado || gerarNumeroOS(h);
     dados.idInterno = novaChaveFotosRascunho();
     dados.criadoEm = new Date().toISOString();
     registrarEtapaOperacional(dados, undefined, dados.atualizadoEm);

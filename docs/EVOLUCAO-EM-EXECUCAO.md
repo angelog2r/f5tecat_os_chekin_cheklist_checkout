@@ -26,7 +26,7 @@ A prévia tem armazenamento separado pelo endereço. Não importa nem sincroniza
 
 ## Estado da execução
 
-O pedido posterior é de **entrega única de todos os blocos**, sem novo “segue”. [Status consolidado e pendências reais](CONSOLIDACAO-UNICA.md). Código 1.23.0 em consolidação interna. As evidências anteriores de 1.22.0 (552 Node/JSDOM e 131 Chromium) são históricas, não um substituto para retestar as novas mudanças. Ainda sem conclusão integral. [Validação 1.23.0](auditorias/1.23.0-consolidacao/RESULTADOS.md): 574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados, sem publicação.
+O pedido posterior é de **entrega única de todos os blocos**, sem novo “segue”. [Status consolidado e pendências reais](CONSOLIDACAO-UNICA.md). Código 1.24.0 em consolidação interna. As evidências anteriores de 1.22.0 (552 Node/JSDOM e 131 Chromium) são históricas, não um substituto para retestar as novas mudanças. Ainda sem conclusão integral. [Validação 1.23.0](auditorias/1.23.0-consolidacao/RESULTADOS.md): 574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados, sem publicação.
 
 | Frente | Estado |
 | --- | --- |
@@ -34,11 +34,12 @@ O pedido posterior é de **entrega única de todos os blocos**, sem novo “segu
 | Entrada do aparelho | Estado/acessórios concluídos localmente; IMEI/série por foto, sem nova digitação |
 | Etapas/parada/prazo | Concluídos localmente no snapshot 1.19.0; sem migração na leitura |
 | Painel, contagem/valor e filtros | Concluído e validado localmente em 1.20.0, prévia 5185; fora da cópia anterior 1.19.0 |
-| Evidências congeladas e mapeamento final da triagem | Snapshots de primeira confirmação local e termos versionados implementados em 1.23.0; mapeamento das 13 perguntas e aceite integrado ainda pendentes |
+| Evidências congeladas e mapeamento final da triagem | Snapshots de primeira confirmação local e termos versionados implementados em 1.23.0; [mapeamento das 13 perguntas documentado](MAPEAMENTO-TRIAGEM.md) em 1.24.0, sem reduzir bancada; aceite integrado pendente |
 | Catálogo e complementos de itens/quantidade/desconto | Catálogo local validado em 1.21.0 (541 Node/JSDOM, 127 Chromium), ainda não publicado; quantidade/desconto integrados em 1.22.0, com aceite integrado pendente |
 | Orçamento/PDF/assinatura e planilha completa | Desconto/CSV integrados; assinatura opcional, evidências e termos versionados em 1.23.0; sem resposta pública persistida antes da nuvem |
 | Financeiro completo | Base local com quitação/repasse/caixa/manuais; 1.23.0 adiciona backup completo, correções de erros auditadas, conciliação legada, filtro sem receber e proteção contra exclusão individual. Aceite integrado/concorrência/nuvem pendentes; não publicado |
-| Login/nuvem/RLS/sincronização/portal/perfis | Autorizados, ainda não implementados; Supabase sem migração por estes blocos |
+| Login/nuvem/RLS/sincronização/portal/perfis | Implementação local 1.24.0 com RLS/RPC/roles e frontend; SQL/REST/Auth exercitados com PostgreSQL local e Chromium. Migração Supabase aplicada, 18 tabelas/RLS e aceite SQL transacional remoto aprovado; login HTTP real ainda não comprovado; [pré-requisitos](NUVEM-OPERACAO.md) |
+| Agenda/importação/avisos | CSV/XLSX com mapeamento, agenda no backup v2, bases sincronizáveis e avisos internos implementados localmente em 1.24.0; regressão final em execução |
 | Homologação integrada final | Pendente; não substituída por testes parciais |
 | Merge/deploy consolidado | Não realizado; último deploy anteriormente confirmado: 1.18.4 |
 

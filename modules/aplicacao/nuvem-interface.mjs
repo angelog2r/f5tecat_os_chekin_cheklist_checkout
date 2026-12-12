@@ -1,0 +1,531 @@
+import { arquivarOSNuvem } from "../nuvem-arquivamento.mjs?v=15";
+import { estado as estadoAplicacao } from "./estado.mjs?v=15";
+import { sincronizarBaseNuvem } from "../nuvem-bases.mjs?v=15";
+import { criarClienteNuvem } from "../nuvem-api.mjs?v=15";
+import {
+  contextoNuvem,
+  configuracaoLegada,
+  escolherCacheNuvem,
+  voltarCacheLocal,
+  conectarContaNuvem,
+  desconectarContaNuvem,
+} from "../nuvem-ambiente.mjs?v=15";
+import { criarPersistenciaNuvem } from "../nuvem-persistencia.mjs?v=15";
+import { criarSincronizadorNuvem } from "../nuvem-sincronizacao.mjs?v=15";
+import {
+  criarBackupCompleto,
+  lerBaseCompleta,
+  restaurarBaseCompleta,
+} from "../backup-completo.mjs?v=15";
+import { CFG } from "./contexto.mjs?v=15";
+import { baixarJSON } from "./backup.mjs?v=15";
+import { conferirImagensBackup } from "./backup-completo-interface.mjs?v=15";
+import { confirmarAcao } from "./dialogos.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+
+export function prepararNuvem(root) {
+  const d = root.document,
+    area = d.getElementById("nuvemLocal");
+  if (!area) return;
+  const el = (id) => d.getElementById("nuvem" + id);
+  let api = null,
+    empresas = [],
+    ocupado = false,
+    conectada = false;
+  const aviso = (s) => {
+    el("Aviso").textContent = s;
+  };
+  function estado() {
+    const usuario = api?.usuario();
+    el("Identidade").textContent = usuario
+      ? `Conta autenticada: ${usuario.email} · UUID ${usuario.id}. Para ser adicionado a outra empresa, compartilhe apenas este UUID com seu administrador, nunca a senha.`
+      : "Nenhuma conta autenticada nesta página. O cache continua no dispositivo.";
+    if (conectada && usuario?.id !== contextoNuvem?.usuario) {
+      conectada = false;
+      desconectarContaNuvem();
+    }
+    el("Arquivar").disabled =
+      !conectada || contextoNuvem?.papel !== "administrador";
+    el("Contexto").textContent = contextoNuvem
+      ? `Cache isolado de nuvem: empresa ${contextoNuvem.empresa} · papel ${contextoNuvem.papel}. Entre novamente após recarregar. Tokens ficam só na memória; cache não é criptografado.`
+      : "Base local original. Entrar na conta não envia, importa ou apaga esta base. Para sincronizar, selecione um cache isolado.";
+    for (const id of ["Sincronizar", "Migrar", "SincronizarBases"])
+      el(id).disabled = !conectada;
+    if (contextoNuvem?.papel === "tecnico")
+      d.getElementById("financeiroLocal").hidden = true;
+    if (contextoNuvem && contextoNuvem.papel !== "administrador") {
+      for (const id of [
+        "catalogoSalvar",
+        "catalogoImportar",
+        "finManualSalvar",
+        "finImportar",
+        "finExportar",
+      ])
+        if (d.getElementById(id)) d.getElementById(id).disabled = true;
+    }
+  }
+  async function executar(acao) {
+    if (ocupado) return;
+    ocupado = true;
+    for (const b of area.querySelectorAll("button")) b.disabled = true;
+    try {
+      await acao();
+    } catch (e) {
+      aviso(e.message);
+    } finally {
+      ocupado = false;
+      for (const b of area.querySelectorAll("button")) b.disabled = false;
+      estado();
+    }
+  }
+  async function carregarEmpresas() {
+    const lista = await api.rpc("f5_minhas_empresas");
+    if (
+      !Array.isArray(lista) ||
+      lista.some(
+        (e) =>
+          typeof e.nome !== "string" ||
+          !["administrador", "tecnico", "atendente"].includes(e.papel),
+      )
+    )
+      throw new Error("Lista de empresas inválida.");
+    empresas = lista;
+    el("Empresa").replaceChildren();
+    for (const e of empresas) {
+      const o = d.createElement("option");
+      o.value = e.id;
+      o.textContent = e.nome + " · " + e.papel;
+      el("Empresa").append(o);
+    }
+    if (contextoNuvem) el("Empresa").value = contextoNuvem.empresa;
+    const e = empresas.find((e) => e.id === contextoNuvem?.empresa);
+    conectada = false;
+    if (
+      e &&
+      api.usuario()?.id === contextoNuvem.usuario &&
+      e.papel === contextoNuvem.papel
+    ) {
+      conectarContaNuvem(api, e);
+      conectada = true;
+    }
+    aviso(
+      conectada
+        ? "Conta e papel confirmados pelo backend. Sincronize explicitamente; sem envio automático da base local."
+        : "Login confirmado. Selecione a empresa e use um cache isolado. Na primeira ativação será necessário entrar de novo após recarregar.",
+    );
+  }
+  el("URL").value =
+    contextoNuvem?.url || "https://ddkyxrzepniotaqhnqra.supabase.co";
+  el("Chave").value = contextoNuvem?.chave || "";
+  function novoCliente() {
+    return criarClienteNuvem({
+      url: el("URL").value.trim(),
+      chave: el("Chave").value.trim(),
+      fetch: root.fetch.bind(root),
+    });
+  }
+  el("Entrar").addEventListener("click", () =>
+    executar(async () => {
+      desconectarContaNuvem();
+      conectada = false;
+      empresas = [];
+      el("Empresa").replaceChildren();
+      api = novoCliente();
+      const senha = el("Senha").value;
+      el("Senha").value = "";
+      await api.entrar(el("Email").value, senha);
+      await carregarEmpresas();
+    }),
+  );
+  el("Cadastrar").addEventListener("click", () =>
+    executar(async () => {
+      desconectarContaNuvem();
+      conectada = false;
+      empresas = [];
+      el("Empresa").replaceChildren();
+      api = novoCliente();
+      const senha = el("Senha").value;
+      el("Senha").value = "";
+      const r = await api.cadastrar(el("Email").value, senha);
+      if (r.autenticado) await carregarEmpresas();
+      else
+        aviso(
+          "Cadastro solicitado. Confirme o email conforme a configuração do serviço e depois entre. Nenhum histórico local foi enviado.",
+        );
+    }),
+  );
+  el("CriarEmpresa").addEventListener("click", () =>
+    executar(async () => {
+      if (!api?.usuario()) throw new Error("Entre primeiro.");
+      await api.rpc("f5_criar_empresa", {
+        p_nome: el("NomeEmpresa").value.trim(),
+      });
+      await carregarEmpresas();
+    }),
+  );
+  el("Ativar").addEventListener("click", () =>
+    executar(async () => {
+      const e = empresas.find((e) => e.id === el("Empresa").value);
+      if (!e || !api?.usuario())
+        throw new Error("Entre e selecione uma empresa.");
+      if (
+        !(await confirmarAcao(
+          "Abrir cache separado desta conta/empresa/papel? A base local original e seus rascunhos não serão substituídos. A página recarregará e será necessário entrar novamente; senha e tokens não são guardados.",
+          "Cache isolado de nuvem",
+          "Abrir cache",
+          "Cancelar",
+        ))
+      )
+        return;
+      escolherCacheNuvem(root, {
+        empresa: e.id,
+        usuario: api.usuario().id,
+        papel: e.papel,
+        url: el("URL").value.trim(),
+        chave: el("Chave").value.trim(),
+      });
+      root.location.reload();
+    }),
+  );
+  el("Sair").addEventListener("click", () =>
+    executar(async () => {
+      conectada = false;
+      desconectarContaNuvem();
+      try {
+        await api?.sair();
+      } finally {
+        api = null;
+        el("Link").value = "";
+        el("Atividade").replaceChildren();
+        el("Membros").replaceChildren();
+        el("Senha").value = "";
+        aviso(
+          "Sessão encerrada na memória. O cache e as pendências continuam no navegador para não perder edições. Use perfil de navegador protegido; não é armazenamento criptografado.",
+        );
+      }
+    }),
+  );
+  el("VoltarLocal").addEventListener("click", () =>
+    executar(async () => {
+      if (
+        !(await confirmarAcao(
+          "Voltar à base local original? Isso não envia nem apaga pendências do cache de nuvem; sincronize ou exporte antes se necessário.",
+          "Base local",
+          "Voltar à base local",
+          "Cancelar",
+        ))
+      )
+        return;
+      desconectarContaNuvem();
+      try {
+        await api?.sair();
+      } finally {
+        voltarCacheLocal(root);
+        root.location.reload();
+      }
+    }),
+  );
+  el("Migrar").addEventListener("click", () =>
+    executar(async () => {
+      if (!conectada || contextoNuvem?.papel !== "administrador")
+        throw new Error(
+          "A cópia inicial exige administrador conectado no cache isolado.",
+        );
+      if (!root.navigator.locks?.request)
+        throw new Error("Use navegador com Web Locks em HTTPS.");
+      const destino = lerBaseCompleta(root.localStorage, CFG.storageKey);
+      if (destino.some((v) => v !== null && v !== "[]" && v !== "{}"))
+        throw new Error(
+          "Cache de destino já contém dados. Não será sobrescrito pela migração.",
+        );
+      const origem = lerBaseCompleta(
+          root.localStorage,
+          configuracaoLegada.storageKey,
+        ),
+        backup = await criarBackupCompleto(origem, CFG.versao);
+      await conferirImagensBackup(root, backup.payload);
+      if (
+        !(await confirmarAcao(
+          `Copiar ${backup.payload.ordens.length} OS salvas, catálogo e manuais para este cache separado? O arquivo completo será baixado antes. A origem fica intacta. Isso ainda não envia dados à nuvem; a sincronização de OS/fotos é outra ação. Catálogo/manuais só são enviados pela ação separada de bases.`,
+          "Cópia inicial com retorno",
+          "Copiar para cache",
+          "Cancelar",
+        ))
+      )
+        return;
+      await root.navigator.locks.request(CFG.storageKey, () => {
+        if (
+          JSON.stringify(
+            lerBaseCompleta(root.localStorage, configuracaoLegada.storageKey),
+          ) !== JSON.stringify(origem)
+        )
+          throw new Error("A origem mudou; operação cancelada.");
+        baixarJSON(backup, "f5tec_antes_migracao_nuvem.json");
+        restaurarBaseCompleta(
+          root.localStorage,
+          CFG.storageKey,
+          backup.payload,
+          destino,
+        );
+      });
+      aviso(
+        "Cópia local criada sem apagar a origem. Recarregue e entre antes de sincronizar OS/fotos. Use a ação separada para sincronizar catálogo e manuais.",
+      );
+      el("Recarregar").hidden = false;
+    }),
+  );
+  el("Sincronizar").addEventListener("click", () =>
+    executar(async () => {
+      if (!conectada || !contextoNuvem || !api)
+        throw new Error("Entre na conta deste cache.");
+      if (!root.navigator.locks?.request)
+        throw new Error("Use navegador com Web Locks em HTTPS.");
+      const p = criarPersistenciaNuvem(root.localStorage, CFG.storageKey);
+      const s = criarSincronizadorNuvem({
+        ...p,
+        api,
+        empresa: contextoNuvem.empresa,
+        papel: contextoNuvem.papel,
+        novoId: () => root.crypto.randomUUID(),
+      });
+      const resultado = await root.navigator.locks.request(CFG.storageKey, () =>
+        s.sincronizar(),
+      );
+      renderizarHistorico();
+      aviso(
+        `${resultado.ordens} OS conferidas no cache; ${resultado.enviadas} envios nesta rodada. Fotos/documentos pertencem às OS. Catálogo e lançamentos manuais não foram enviados por esta ação. Reabra a OS pelo histórico antes de editar uma cópia atualizada.`,
+      );
+    }),
+  );
+  el("Recarregar").addEventListener("click", () => root.location.reload());
+  el("SincronizarBases").addEventListener("click", () =>
+    executar(async () => {
+      exigirConexao();
+      if (!root.navigator.locks?.request)
+        throw new Error("Use Web Locks em HTTPS.");
+      const tipos =
+        contextoNuvem.papel === "administrador"
+          ? ["catalogo", "manuais", "clientes"]
+          : ["catalogo", "clientes"];
+      const resultados = [];
+      for (const tipo of tipos)
+        resultados.push(
+          await root.navigator.locks.request(CFG.storageKey, () =>
+            sincronizarBaseNuvem({
+              storage: root.localStorage,
+              base: CFG.storageKey,
+              tipo,
+              api,
+              empresa: contextoNuvem.empresa,
+              papel: contextoNuvem.papel,
+              novoId: () => root.crypto.randomUUID(),
+            }),
+          ),
+        );
+      root.dispatchEvent(new root.Event("f5tec:bases-atualizadas"));
+      aviso(
+        resultados
+          .map(
+            (r) =>
+              `${r.tipo}: ${r.itens} itens conferidos${r.enviou ? ", envio confirmado" : ""}`,
+          )
+          .join(" · ") +
+          ". Cada base tem sua revisão; divergências não são mescladas por nome.",
+      );
+    }),
+  );
+  function exigirConexao() {
+    if (!conectada || !api || !contextoNuvem)
+      throw new Error("Entre no cache desta conta e empresa.");
+  }
+  function osSelecionada() {
+    exigirConexao();
+    const numero = el("OS").value.trim(),
+      p = criarPersistenciaNuvem(root.localStorage, CFG.storageKey),
+      s = p.lerEstado();
+    const base = s?.bases?.[numero];
+    if (!base)
+      throw new Error(
+        "Informe o número de uma OS sincronizada neste cache. Sincronize antes de gerar link ou conversar.",
+      );
+    return base;
+  }
+  async function atividade() {
+    const base = osSelecionada(),
+      r = await api.rpc("f5_ler_atividade", {
+        p_empresa: contextoNuvem.empresa,
+        p_os: base.id,
+      });
+    el("Atividade").replaceChildren();
+    for (const c of r.comentarios) {
+      const li = d.createElement("li");
+      li.textContent = `${c.visibilidade} · ${c.autor} · ${c.data} — ${c.texto}`;
+      el("Atividade").append(li);
+    }
+    for (const r1 of r.respostas) {
+      const li = d.createElement("li");
+      li.textContent = `Resposta de orçamento · revisão ${r1.revisao} (${r1.revisao === base.revisao ? "mesma revisão do cache" : "versão diferente; confira"}) · ${r1.decisao} · ${r1.nome} · ${r1.data}. Não é pagamento nem altera a etapa automaticamente.`;
+      el("Atividade").append(li);
+    }
+    if (r.avaliacao) {
+      const li = d.createElement("li");
+      li.textContent = `Avaliação ${r.avaliacao.nota}/5 · ${r.avaliacao.texto}`;
+      el("Atividade").append(li);
+    }
+  }
+  el("LerAtividade").addEventListener("click", () =>
+    executar(async () => {
+      await atividade();
+      aviso(
+        "Atividade consultada. Comentários internos não são unidos ao documento destinado ao cliente.",
+      );
+    }),
+  );
+  el("Comentar").addEventListener("click", () =>
+    executar(async () => {
+      const base = osSelecionada();
+      await api.rpc("f5_comentar", {
+        p_empresa: contextoNuvem.empresa,
+        p_os: base.id,
+        p_texto: el("Comentario").value.trim(),
+        p_interno: el("Visibilidade").value !== "publico",
+      });
+      el("Comentario").value = "";
+      await atividade();
+      aviso(
+        "Mensagem registrada. Em falha após envio, consulte antes de repetir.",
+      );
+    }),
+  );
+  el("CriarLink").addEventListener("click", () =>
+    executar(async () => {
+      const base = osSelecionada();
+      if (!["administrador", "atendente"].includes(contextoNuvem.papel))
+        throw new Error("Geração de link exige administrador ou atendente.");
+      const token = await api.rpc("f5_criar_link", {
+        p_empresa: contextoNuvem.empresa,
+        p_os: base.id,
+        p_valores: el("Valores").checked,
+        p_dias: Number(el("Dias").value),
+      });
+      if (!/^[a-f0-9]{64}$/.test(token || ""))
+        throw new Error("Token inválido; não compartilhe este resultado.");
+      const link = new URL(
+        "portal.html",
+        new URL("../", new URL("../", import.meta.url)),
+      );
+      link.search = "";
+      link.hash = new URLSearchParams({
+        projeto: contextoNuvem.url,
+        chave: contextoNuvem.chave,
+        token,
+      }).toString();
+      el("Link").value = link.href;
+      aviso(
+        "Link privado gerado. Quem o possui pode acessar esta OS; só o hash do token fica salvo no banco. Copie antes de sair. Não compartilhe o cache da equipe.",
+      );
+    }),
+  );
+  el("RevogarLinks").addEventListener("click", () =>
+    executar(async () => {
+      const base = osSelecionada();
+      if (
+        !(await confirmarAcao(
+          "Invalidar todos os links desta OS, inclusive os já enviados ao cliente?",
+          "Revogar links",
+          "Revogar",
+          "Cancelar",
+        ))
+      )
+        return;
+      await api.rpc("f5_revogar_links", {
+        p_empresa: contextoNuvem.empresa,
+        p_os: base.id,
+      });
+      el("Link").value = "";
+      aviso("Links anteriores revogados no backend.");
+    }),
+  );
+  el("Arquivar").addEventListener("click", () =>
+    executar(async () => {
+      exigirConexao();
+      osSelecionada();
+      const numero = el("OS").value.trim();
+      if (estadoAplicacao.osSessaoNumero === numero)
+        throw new Error(
+          "Feche o atendimento aberto antes de arquivar a mesma OS. Não descarte rascunhos sem salvar/exportar.",
+        );
+      if (!root.navigator.locks?.request)
+        throw new Error("Arquivamento exige Web Locks em HTTPS.");
+      const resultado = await root.navigator.locks.request(CFG.storageKey, () =>
+        arquivarOSNuvem({
+          api,
+          empresa: contextoNuvem.empresa,
+          papel: contextoNuvem.papel,
+          numero,
+          persistencia: criarPersistenciaNuvem(
+            root.localStorage,
+            CFG.storageKey,
+          ),
+          proteger: async () => {
+            const backup = await criarBackupCompleto(
+              lerBaseCompleta(root.localStorage, CFG.storageKey),
+              CFG.versao,
+            );
+            await conferirImagensBackup(root, backup.payload);
+            if (
+              !(await confirmarAcao(
+                `Arquivar ${numero} na nuvem e retirar a cópia deste cache? O backup completo será baixado antes. Links desta OS serão revogados. O backend recusa qualquer histórico financeiro; não é exclusão de pagamentos nem exclusão automática de outros dispositivos.`,
+                "Arquivar OS na nuvem",
+                "Arquivar com backup",
+                "Cancelar",
+              ))
+            )
+              return false;
+            baixarJSON(backup, "f5tec_antes_arquivar_os_nuvem.json");
+            return true;
+          },
+        }),
+      );
+      if (resultado.cancelado) {
+        aviso("Arquivamento cancelado; nada foi apagado.");
+        return;
+      }
+      renderizarHistorico();
+      el("Link").value = "";
+      el("Atividade").replaceChildren();
+      aviso(
+        "OS arquivada no backend, links revogados e cópia retirada deste cache. Outros caches não são apagados silenciosamente: preservam a cópia e sinalizam o arquivamento ao sincronizar.",
+      );
+    }),
+  );
+  async function listarMembros() {
+    exigirConexao();
+    const membros = await api.rpc("f5_listar_membros", {
+      p_empresa: contextoNuvem.empresa,
+    });
+    el("Membros").replaceChildren();
+    for (const m of membros) {
+      const li = d.createElement("li");
+      li.textContent = `${m.usuario} · ${m.papel} · ${m.ativo ? "ativo" : "inativo"}`;
+      el("Membros").append(li);
+    }
+  }
+  el("ListarMembros").addEventListener("click", () => executar(listarMembros));
+  el("SalvarMembro").addEventListener("click", () =>
+    executar(async () => {
+      exigirConexao();
+      await api.rpc("f5_definir_membro", {
+        p_empresa: contextoNuvem.empresa,
+        p_usuario: el("UsuarioMembro").value.trim(),
+        p_papel: el("PapelMembro").value,
+        p_ativo: el("MembroAtivo").checked,
+      });
+      await listarMembros();
+      aviso(
+        "Papel atualizado pelo backend. Mudança não remove arquivos já copiados. Reentre se alterou a própria conta.",
+      );
+    }),
+  );
+  estado();
+}

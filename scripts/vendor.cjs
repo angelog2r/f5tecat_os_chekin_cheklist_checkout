@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
 for (const [pkg, file, name] of [
+  ["fflate", "esm/browser.js", "fflate.mjs"],
   ["jspdf", "dist/jspdf.umd.min.js", "jspdf.umd.min.js"],
   ["lz-string", "libs/lz-string.min.js", "lz-string.min.js"],
   ["qrcodejs", "qrcode.min.js", "qrcode.min.js"],

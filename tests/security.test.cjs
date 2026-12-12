@@ -77,7 +77,7 @@ test("decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas",
   );
 });
 
-test("CSP sem execução inline/CDNs e upload limitado aos provedores autorizados", () => {
+test("CSP sem execução inline/CDNs e rede limitada a provedores autorizados e Supabase HTTPS", () => {
   const html = fs.readFileSync("index.html", "utf8");
   assert.match(html, /script-src 'self';/);
   assert.match(html, /name="referrer" content="no-referrer"/);
@@ -85,7 +85,7 @@ test("CSP sem execução inline/CDNs e upload limitado aos provedores autorizado
   const js = require("./helpers/fontes-aplicacao.cjs")();
   assert.match(
     html,
-    /connect-src 'self' https:\/\/api\.onlyfiles\.com https:\/\/litterbox\.catbox\.moe https:\/\/catbox\.moe https:\/\/tmpfiles\.org;/,
+    /connect-src 'self' https:\/\/\*\.supabase\.co https:\/\/api\.onlyfiles\.com https:\/\/litterbox\.catbox\.moe https:\/\/catbox\.moe https:\/\/tmpfiles\.org;/,
   );
   assert.doesNotMatch(js, /uploadFotoTemporaria/);
   assert.match(js, /uploadFotoPublica/);

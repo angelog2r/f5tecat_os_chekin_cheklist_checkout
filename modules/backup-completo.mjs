@@ -1,3 +1,4 @@
+import { validarClientes } from "./clientes-importacao.mjs?v=15";
 // Backup dos dados SALVOS, incluindo os bytes das fotos da OS (não links temporários).
 // Não inclui credenciais do aparelho, rascunhos nem conteúdo remoto de fotos do catálogo.
 import {
@@ -15,6 +16,7 @@ export function chavesBackupCompleto(base) {
     base + "_catalogo_v1",
     base + "_financeiro_v1",
     base + ":sequencias",
+    base + "_clientes_v1",
   ];
 }
 export function lerBaseCompleta(storage, base) {
@@ -69,6 +71,7 @@ function validarPayload(p) {
     ordens,
     catalogo: validarCatalogo(p.catalogo),
     manuais: validarLancamentos(p.manuais),
+    clientes: validarClientes(p.clientes ?? []),
     sequencias: sequencias(p.sequencias),
   };
 }
@@ -78,10 +81,11 @@ export async function criarBackupCompleto(raws, versao) {
     catalogo: lista(raws[1], validarCatalogo),
     manuais: lista(raws[2], validarLancamentos),
     sequencias: raws[3] === null ? {} : JSON.parse(raws[3]),
+    clientes: lista(raws[4] ?? null, validarClientes),
   });
   const resultado = {
     formato: "f5tec-completo",
-    versao: 1,
+    versao: 2,
     aplicativo: versao,
     criadoEm: new Date().toISOString(),
     fotos: conferirFotos(payload.ordens),
@@ -100,7 +104,7 @@ export async function criarBackupCompleto(raws, versao) {
 export async function validarBackupCompleto(entrada) {
   if (
     entrada?.formato !== "f5tec-completo" ||
-    entrada.versao !== 1 ||
+    ![1, 2].includes(entrada.versao) ||
     typeof entrada.sha256 !== "string" ||
     !/^[a-f0-9]{64}$/.test(entrada.sha256)
   )
@@ -121,7 +125,8 @@ export async function validarBackupCompleto(entrada) {
 }
 export function exigirBaseInalterada(storage, base, esperado) {
   if (
-    JSON.stringify(lerBaseCompleta(storage, base)) !== JSON.stringify(esperado)
+    JSON.stringify(lerBaseCompleta(storage, base)) !==
+    JSON.stringify(esperado.length === 4 ? [...esperado, null] : esperado)
   )
     throw new Error(
       "A base mudou durante a operação. Atualize e tente novamente; nada foi substituído.",
@@ -141,19 +146,24 @@ export function recuperarRestauracaoCompleta(storage, base) {
   if (raw === null) return false;
   const dados = JSON.parse(raw);
   if (
-    dados?.versao !== 1 ||
+    ![1, 2].includes(dados?.versao) ||
     !Array.isArray(dados.antes) ||
-    dados.antes.length !== 4 ||
+    ![4, 5].includes(dados.antes.length) ||
     dados.antes.some((v) => v !== null && typeof v !== "string")
   )
     throw new Error(
       "Journal de restauração inválido. Preserve os dados locais antes de recuperar.",
     );
-  aplicar(storage, chavesBackupCompleto(base), dados.antes);
+  aplicar(
+    storage,
+    chavesBackupCompleto(base).slice(0, dados.antes.length),
+    dados.antes,
+  );
   storage.removeItem(chave);
   return true;
 }
 export function restaurarBaseCompleta(storage, base, payload, esperado) {
+  if (esperado.length === 4) esperado = [...esperado, null];
   const p = validarPayload(payload),
     chaves = chavesBackupCompleto(base),
     chave = base + ":restauracao-completa";
@@ -179,8 +189,9 @@ export function restaurarBaseCompleta(storage, base, payload, esperado) {
     JSON.stringify({ formato: 1, itens: p.catalogo }),
     JSON.stringify({ formato: 1, itens: p.manuais }),
     JSON.stringify(contadores),
+    JSON.stringify({ formato: 1, itens: p.clientes }),
   ];
-  storage.setItem(chave, JSON.stringify({ versao: 1, antes: esperado }));
+  storage.setItem(chave, JSON.stringify({ versao: 2, antes: esperado }));
   try {
     aplicar(storage, chaves, novos);
     storage.removeItem(chave);

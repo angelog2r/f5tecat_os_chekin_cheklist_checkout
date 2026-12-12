@@ -1,3 +1,5 @@
+import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=15";
+import { prepararNuvem } from "./aplicacao/nuvem-interface.mjs?v=15";
 import { prepararBackupCompleto } from "./aplicacao/backup-completo-interface.mjs?v=15";
 import { prepararAssinatura } from "./aplicacao/assinatura-interface.mjs?v=15";
 import { prepararFinanceiro } from "./aplicacao/financeiro-interface.mjs?v=15";
@@ -39,6 +41,8 @@ export function iniciarAplicacao(root) {
   prepararAssinatura(root);
   prepararBackupCompleto(root);
   conectarEdicaoCadastro();
+  prepararNuvem(root);
+  prepararClientes(root);
   const pronto = inicializarAtendimento();
   return Object.freeze({
     pronto,

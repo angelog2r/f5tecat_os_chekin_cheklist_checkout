@@ -1,3 +1,5 @@
+import { aplicarConfigNuvem } from "../nuvem-ambiente.mjs?v=15";
+import { recuperarNuvemNoInicio } from "../nuvem-persistencia.mjs?v=15";
 import { criarConfiguracao } from "../../config.mjs?v=15";
 import {
   criarBackupCompleto,
@@ -40,9 +42,13 @@ export async function conferirImagensBackup(root, payload) {
   }
 }
 export async function recuperarBackupNoInicio(root) {
-  const cfg = criarConfiguracao(
-    root.document.documentElement.dataset.ambiente === "laboratorio",
+  const cfg = aplicarConfigNuvem(
+    root,
+    criarConfiguracao(
+      root.document.documentElement.dataset.ambiente === "laboratorio",
+    ),
   );
+  await recuperarNuvemNoInicio(root, cfg.storageKey);
   let raw;
   try {
     raw = root.localStorage.getItem(cfg.storageKey + ":restauracao-completa");
@@ -89,7 +95,7 @@ export function prepararBackupCompleto(root) {
         `f5tec_completo_${new Date().toISOString().slice(0, 10)}.json`,
       );
       aviso(
-        `Download solicitado: ${backup.payload.ordens.length} OS, ${backup.fotos} fotos incorporadas, ${backup.payload.catalogo.length} itens de catálogo e ${backup.payload.manuais.length} lançamentos manuais. Confira o arquivo baixado e teste a restauração em outro perfil de navegador.`,
+        `Download solicitado: ${backup.payload.ordens.length} OS, ${backup.fotos} fotos incorporadas, ${backup.payload.catalogo.length} itens de catálogo e ${backup.payload.manuais.length} lançamentos manuais e ${backup.payload.clientes.length} clientes de agenda. Confira o arquivo baixado e teste a restauração em outro perfil de navegador.`,
       );
     }),
   );
@@ -115,7 +121,7 @@ export function prepararBackupCompleto(root) {
       const copiaAnterior = await criarBackupCompleto(antes, CFG.versao);
       await conferirImagensBackup(root, copiaAnterior.payload);
       const ok = await confirmarAcao(
-        `Substituir os dados SALVOS por ${payload.ordens.length} OS, ${payload.catalogo.length} itens e ${payload.manuais.length} lançamentos manuais? As fotos incorporadas serão restauradas. A cópia anterior será baixada primeiro. Rascunhos e anexos ainda não salvos não pertencem ao backup; salve-os antes. Após restaurar, recarregue para continuar.`,
+        `Substituir os dados SALVOS por ${payload.ordens.length} OS, ${payload.catalogo.length} itens e ${payload.manuais.length} lançamentos manuais e ${payload.clientes.length} clientes de agenda? As fotos incorporadas serão restauradas. A cópia anterior será baixada primeiro. Rascunhos e anexos ainda não salvos não pertencem ao backup; salve-os antes. Após restaurar, recarregue para continuar.`,
         "Restaurar backup completo",
         "Restaurar conjunto",
         "Cancelar",
@@ -132,7 +138,7 @@ export function prepararBackupCompleto(root) {
         );
       });
       aviso(
-        `Conjunto restaurado: ${payload.ordens.length} OS e fotos incorporadas, catálogo e lançamentos manuais. Recarregue a página antes de editar; rascunhos antigos não foram importados nem apagados.`,
+        `Conjunto restaurado: ${payload.ordens.length} OS e fotos incorporadas, catálogo, agenda de clientes e lançamentos manuais. Recarregue a página antes de editar; rascunhos antigos não foram importados nem apagados.`,
       );
       for (const campo of d.querySelectorAll("button, input, select, textarea"))
         campo.disabled = true;
