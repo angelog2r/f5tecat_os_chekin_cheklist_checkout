@@ -10,7 +10,7 @@ As ferramentas de equipe/nuvem e agenda/importação permanecem recolhidas em **
 
 ## Primeira abertura da atualização
 
-1. Use o mesmo endereço principal e o mesmo navegador/perfil onde estão suas OS. As chaves de histórico, rascunhos e fotos não foram renomeadas; abrir uma homologação é outra base, não migração automática.
+1. Use o mesmo endereço principal e o mesmo navegador/perfil onde estão suas OS. Recarregue e confira **Versão do sistema: 1.25.0** no rodapé antes de editar; se continuar aparecendo a versão antiga, faça uma recarga completa/feche e reabra a página, sem limpar os dados do site. As chaves de histórico, rascunhos e fotos não foram renomeadas; abrir uma homologação é outra base, não migração automática.
 2. Antes de editar atendimentos reais, abra **Área técnica → Etapa do atendimento → Histórico e Encerramento** e confira a lista. Se estiver vazia, não importe nem sobrescreva por tentativa: confira endereço, perfil e ambiente visual (principal/Dark Tech têm bases separadas).
 3. Exporte o **Backup completo local** e guarde o arquivo fora do armazenamento do site. A cópia do site anterior não é cópia das suas OS.
 4. Faça o primeiro ensaio com uma OS fictícia. Não misture lançamentos de teste com o caixa real.

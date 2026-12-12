@@ -23,9 +23,10 @@ Os itens acima são aceite **técnico** com dados sintéticos. Não marcam autom
 
 ## Controles observados na preparação
 
-- `tests/publicacao-local.test.cjs`: **4 testes aprovados**; preservação/retorno byte a byte, confirmação de backup de dados separado, recusa de destinos destrutivos, arquivos indevidos/links, corrupção/traversal e troca de chaves.
+- `tests/publicacao-local.test.cjs`: **5 testes aprovados**; preservação/retorno byte a byte, confirmação de backup de dados separado, recusa de destinos destrutivos, arquivos indevidos/links, corrupção/traversal troca de chaves e asset alterado com URL de cache antiga.
 - `tests/browser/operacao-local-sem-servicos.spec.cjs`: **2 Chromium nativos aprovados**, 1,6 min, principal/Pix e Dark Tech/dinheiro; rede externa bloqueada, PDFs com QR local real, CSV, backup completo e restauração em contexto vazio. Pré-condição é uma OS legada sintética; o histórico é aberto pelo orquestrador ES público intacto, não com senha real nem alteração/instrumentação do arquivo servido.
 - Ensaio inicial do smoke de produção: **PASS** principal/Dark Tech, base legada sintética intacta e exportação completa sem serviços. Neste primeiro ensaio local a raiz 1.18.4 foi **reconstruída do Git `db56853`**, com homologação sentinela: não é a cópia do artefato publicado. O download local do artefato falhou por EOF de rede; não foi repetido como se tivesse sido obtido. O CI deve conferir contra o **artefato real** de Pages `49023150768` antes do novo deploy.
+- Revisão pré-publicação identificou o CSS do recolhível alterado desde 1.18.4 mas ainda com query `v=6`. Foi atualizado para `v=7`, com guarda no publicador contra scripts/CSS alterados que reutilizem a mesma URL de cache. Primeira tentativa Pages `49026214354` cancelada deliberadamente antes de publicar para incluir esta proteção.
 - Check completo, build/audit, Chromium completo e CI/deploy: **pendentes no registro inicial; atualizar com resultados observados**.
 
 Logs de trabalho em `.cache/producao-local/`, não versionados. Dependências PDF/QR/CSV/XLSX são locais ao site. O workflow de produção não exige mais sucesso de gateway remoto de nuvem; as regressões sintéticas existentes de nuvem continuam testes de não regressão, não ativação de serviço.

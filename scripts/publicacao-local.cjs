@@ -68,6 +68,30 @@ function preparar(origem, build, destino) {
     if (!antes || !depois || antes[1] !== depois[1] || antes[2] !== depois[2])
       throw new Error("Contrato de armazenamento alterado: " + chave);
   }
+  // Não reutilizar URL de script/CSS alterado ao atualizar uma origem já em uso.
+  for (const html of ["index.html", "dark-tech/index.html"]) {
+    const antes = fs.readFileSync(path.join(origem, html), "utf8");
+    const depois = fs.readFileSync(path.join(build, html), "utf8");
+    const refs = [
+      ...antes.matchAll(
+        /(?:src|href)="([^"#]+\.(?:css|mjs|js)(?:\?[^"#]*)?)"/g,
+      ),
+    ].map((m) => m[1]);
+    for (const ref of refs) {
+      if (/^(https?:|\/\/)/.test(ref)) continue;
+      const f = path.posix.normalize(
+        path.posix.join(path.posix.dirname(html), ref.split("?")[0]),
+      );
+      if (!anteriores.includes(f) || !novos.includes(f)) continue;
+      if (
+        !fs
+          .readFileSync(path.join(origem, f))
+          .equals(fs.readFileSync(path.join(build, f))) &&
+        depois.includes('"' + ref + '"')
+      )
+        throw new Error("Asset alterado reutiliza URL de cache: " + f);
+    }
+  }
   const antigosRaiz = anteriores.filter((f) => !reservado(f));
   fs.cpSync(origem, destino, { recursive: true });
   const backup = path.join(destino, RECUPERACAO, "site");

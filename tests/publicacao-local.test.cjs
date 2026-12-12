@@ -136,3 +136,23 @@ test("produção recusa renomear as chaves do histórico/rascunhos/fotos existen
   );
   assert.equal(fs.existsSync(destino), false);
 });
+
+test("atualização recusa CSS alterado com a mesma URL de cache", (t) => {
+  const { origem, build, destino } = bases(t);
+  fs.writeFileSync(
+    path.join(origem, "index.html"),
+    '<link href="./dark-tech.css?v=6">',
+  );
+  fs.writeFileSync(
+    path.join(build, "index.html"),
+    '<link href="./dark-tech.css?v=6">',
+  );
+  fs.writeFileSync(path.join(origem, "dark-tech.css"), "ANTIGO");
+  fs.writeFileSync(path.join(build, "dark-tech.css"), "NOVO");
+  assert.throws(() => preparar(origem, build, destino), /URL de cache/);
+  fs.writeFileSync(
+    path.join(build, "index.html"),
+    '<link href="./dark-tech.css?v=7">',
+  );
+  assert.equal(preparar(origem, build, destino).versao, "1.25.0");
+});
