@@ -1,6 +1,6 @@
 # Você já pode testar — prévias estáveis
 
-> **Acesso externo bloqueado:** o responsável recebeu “502 / Sandbox not found” nas prévias temporárias. Não considerar o HTTP local como prova de disponibilidade. A [publicação de teste no Pages]( PUBLICACAO-TESTE.md ) está preparada, mas depende de liberar esta branch no ambiente de deploy. Nenhum novo link público confirmado ainda.
+> **Acesso externo bloqueado:** o responsável recebeu “502 / Sandbox not found” nas prévias temporárias. Não considerar o HTTP local como prova de disponibilidade. A [publicação de teste no Pages](PUBLICACAO-TESTE.md) está preparada, mas depende de liberar esta branch no ambiente de deploy. Nenhum novo link público confirmado ainda.
 
 Escolha uma das prévias nesta conversa:
 

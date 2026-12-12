@@ -40,7 +40,7 @@ Em **github-pages → Deployment branches and tags**, manter `main` e adicionar 
 
 `arena/e5d30b66-f5tecat-os-chekin-cheklist-che`
 
-Não é necessário compartilhar senha ou token nem liberar todas as branches. Após isso, disparar o workflow existente nesta branch, aguardar os gates/deploy e verificar a versão no endereço público antes de comunicar o link como funcional.
+Não é necessário compartilhar senha ou token nem liberar todas as branches. O workflow foi disparado nesta branch no run `48976628975` para executar os gates. A liberação da branch continua necessária para o deploy; após o ajuste, reexecutar o run se necessário e verificar a versão no endereço público antes de comunicar o link como funcional.
 
 ## Evidência local específica
 

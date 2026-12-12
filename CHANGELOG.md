@@ -4,6 +4,8 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 
 ## [1.20.0]
 
+- Homologação pública autorizada: preparação de caminho versionado no Pages, preservação dos bytes da produção anterior e separação de chaves/banco de teste. Publicação ainda depende da permissão de branch no ambiente GitHub.
+
 - Painel local no histórico com contagem e valor registrado por etapa, filtros combinados por etapa/situação, parada ativa, atraso e ausência de prazo. Busca/status definem a base integral das facetas, independentemente da paginação; limpar filtros não altera OS.
 - Valores do painel representam os totais registrados/orçados, não caixa, recebimentos ou saldo a pagar. Total explícito zero é respeitado; sem total, apenas itens selecionados entram no fallback. OS sem valor identificado são sinalizadas fora da soma e limites de precisão não geram valores inexatos.
 - Preserva paginação, cache de cards, foco/detalhes, busca com acentos, status legados e atualização entre abas. Controles do painel não entram no rascunho do atendimento. Sem filtro financeiro “sem receber” antes do Financeiro completo.
