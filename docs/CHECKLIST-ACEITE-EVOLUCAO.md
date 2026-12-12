@@ -1,5 +1,8 @@
 # Checklist de aceite — evolução F5 Tec
 
+> **Layout corrigido e publicado — [1.24.3](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.3/)**: equipe/nuvem e agenda/importação agora ficam dentro da Área técnica recolhível no rodapé, sem aparecer antes da triagem. 629 Node e 151 Chromium completos aprovados; Pages `49023150768` SUCCESS. Base local 1.24.2 mantida e versões anteriores preservadas. [Registro de aceite e limites](auditorias/1.24.3-layout/RESULTADOS.md). Login/email real continua por último.
+
+
 > **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. **[Conjunto local 1.24.2 publicado](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.2/)**: jornada única local aprovada, PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue corrigidos. 627 Node e 149 Chromium completos aprovados; Pages `49020082054` SUCCESS, versões anteriores preservadas. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não substitui o aceite operacional real; login/email, aparelhos físicos, WhatsApp/impressão/extrato continuam explicitamente pendentes.
 
 
@@ -14,6 +17,8 @@ Os checkboxes globais abaixo continuam sendo **aceite operacional**, não lista 
 ## Decisões confirmadas
 
 ### Entrada e evidências
+
+- A abertura do check-in vai direto à triagem, sem painéis de equipe, conta/cache ou agenda/importação no topo. Essas ferramentas ficam dentro da Área técnica recolhível já existente no rodapé; o recolhível é organização visual, não nova barreira de autenticação.
 
 - A aba 1 atende tanto ao preenchimento presencial pela assistência quanto ao check-in remoto do cliente pelo link do WhatsApp.
 - O check-in remoto registra uma solicitação/pré-check-in; não confirma recebimento físico do aparelho, não libera bancada e não concede acesso técnico.

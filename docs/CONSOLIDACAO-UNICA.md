@@ -1,5 +1,8 @@
 # Entrega única consolidada — execução autorizada
 
+> **Layout corrigido e publicado — [1.24.3](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.3/)**: equipe/nuvem e agenda/importação agora ficam dentro da Área técnica recolhível no rodapé, sem aparecer antes da triagem. 629 Node e 151 Chromium completos aprovados; Pages `49023150768` SUCCESS. Base local 1.24.2 mantida e versões anteriores preservadas. [Registro de aceite e limites](auditorias/1.24.3-layout/RESULTADOS.md). Login/email real continua por último.
+
+
 > **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. **[Conjunto local 1.24.2 publicado](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.2/)**: jornada única local aprovada, PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue corrigidos. 627 Node e 149 Chromium completos aprovados; Pages `49020082054` SUCCESS, versões anteriores preservadas. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não substitui o aceite operacional real; login/email, aparelhos físicos, WhatsApp/impressão/extrato continuam explicitamente pendentes.
 
 
