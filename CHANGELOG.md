@@ -8,7 +8,7 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 - Bloqueia senha ausente e cadastro com menos de seis caracteres antes do HTTP, na interface e no cliente REST; preserva exatamente a senha válida digitada. Testes nativos inspecionam o payload sintético no cadastro direto e após login recusado.
 - Mensagens de Auth distinguem credenciais, confirmação, cadastro, SMTP, limites e falha interna, com status e código em lista positiva, sem ecoar respostas sensíveis.
 - Retifica a atribuição anterior da recusa ao SMTP: o log fornecido mostrou `validation_failed` por senha ausente. Nenhuma confirmação foi desativada e nenhuma conta foi criada manualmente.
-- Correção preparada em homologação isolada 1.24.1, preservando a publicação anterior completa; confirmar o deploy antes de usar o novo link como correção publicada.
+- Correção publicada e conferida em `/homologacao/1.24.1/`, Pages 49012810162 e qualidade 49012810656 SUCCESS; 621 Node e 147 Chromium completos aprovados. Raiz e testes anteriores preservados byte a byte. Confirmação de email/login real permanece para reteste do responsável.
 
 ## [1.24.0]
 

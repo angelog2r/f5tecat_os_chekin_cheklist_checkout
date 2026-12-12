@@ -10,7 +10,7 @@ Correção 1.24.1: captura explícita das credenciais antes de alterações de e
 
 Regressão nativa, sem instrumentação, nas páginas principal e Dark Tech: login recusado → cadastro com a mesma senha exata; cadastro direto; confirmação pendente não finge login; campo limpo após sucesso; senha vazia/curta bloqueada sem HTTP; senha fora de localStorage/sessionStorage. Somente credenciais fictícias e rede interceptada, sem criar usuário real nem enviar email. O fluxo de confirmação/login real continua dependendo do reteste do responsável.
 
-A correção é preparada para `/homologacao/1.24.1/`, preservando byte a byte raiz, teste 1.20 e teste 1.24.0. Confirmar o resultado do deploy antes de declarar a correção publicada.
+A correção foi publicada e conferida em **[1.24.1](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.1/)**, preservando byte a byte raiz, teste 1.20 e teste 1.24.0. [Resultados finais](../1.24.1-auth/RESULTADOS.md): 621 Node, 147 Chromium completos no CI e deploy aprovado.
 
 ---
 
@@ -44,7 +44,9 @@ O bloqueio não é ausência do esquema F5 Tec nem cadastro público desativado.
 
 Os erros de RPC/SQL mantêm seu contrato anterior. Não há repetição automática de cadastro/envio, criação administrativa de conta nem mudança da configuração de segurança. Os testes em `tests/nuvem-api.test.cjs` abrangem as variantes `code`, `error_code` e `error`, além de payloads desconhecidos/sensíveis. Esta correção de código não foi publicada por cima do teste 1.24.0.
 
-## Ação necessária para habilitar a conta desejada
+## Orientação histórica de SMTP — não é a correção deste defeito
+
+A orientação abaixo foi emitida antes do log de senha ausente e da atualização de membros informada pelo responsável. **Não é requisito para retestar esta correção:** não atribuir a recusa por `validation_failed` à entrega de email. Para a correção e o reteste atuais, usar o início deste relatório e a versão 1.24.1.
 
 Configurar um provedor SMTP autorizado pelo responsável em:
 

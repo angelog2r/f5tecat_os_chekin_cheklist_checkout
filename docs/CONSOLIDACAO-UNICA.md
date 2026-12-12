@@ -1,5 +1,7 @@
 # Entrega única consolidada — execução autorizada
 
+> **Correção posterior publicada:** [1.24.1 — senha no cadastro da equipe](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.1/). Usar este caminho no reteste de Auth. [621 Node, 147 Chromium, deploy e limites](auditorias/1.24.1-auth/RESULTADOS.md). A 1.24.0 abaixo identifica a entrega consolidada original, preservada.
+
 O responsável pediu para fazer **todos os blocos de uma só vez**, sem pedidos de “segue” nem tratar cada complemento como nova contratação/autorização. A autorização para todo o checklist permanece válida. A execução técnica continua ordenada pelas dependências e por testes; não é autorização para declarar pronto o que falta, mudar as regras acordadas, sobrescrever dados ou contratar recursos pagos.
 
 A conclusão é a jornada integrada do checklist mestre, não apenas uma versão com mais telas. Não há data final de calendário confirmada nem trabalhador autônomo garantido entre execuções da conversa.

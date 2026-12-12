@@ -1,5 +1,7 @@
 # Nuvem 1.24 — contrato e cuidados de operação
 
+> **Reteste de cadastro/login:** usar a [homologação 1.24.1](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.1/), que corrige a senha apagada após login recusado. A 1.24.0 permanece como snapshot anterior. Na correção, senha válida é enviada exatamente como digitada; vazia/curta é bloqueada sem HTTP, erro mantém o campo apenas em memória, sucesso/logout o limpa. [Evidências e retificação do diagnóstico anterior](auditorias/1.24.1-auth/RESULTADOS.md).
+
 ## Estado
 
 Implementação em validação. **Migração aplicada ao projeto remoto**, com 18 tabelas/RLS e 26 funções; nenhum histórico real foi enviado. O aceite SQL transacional passou no banco real e reverteu todas as fixtures; ver [evidência](auditorias/1.24.0-consolidacao/NUVEM-REMOTA.md). Login real e sincronização no serviço publicado ainda não foram comprovados. A homologação 1.24.0 foi publicada e conferida; o smoke do gateway HTTP remoto passou no CI sem login. A produção 1.18.4 e a homologação pública 1.20.0 foram preservadas byte a byte.
