@@ -20,8 +20,14 @@ O script cria UUIDs/usuários/empresas/OS apenas sintéticos, dentro de BEGIN/RO
 
 Cobertura: isolamento entre duas empresas; retry sem duplicar; revisão obsoleta recusada; técnico sem pagamentos, bases de Financeiro, configurações, arquivamento nem promoção de papel; atendente pode registrar recebimento, mas não arquivar/alterar catálogo; portal sem valores não envia preços/total; dados privados e comentários internos ausentes; termos públicos preservados; aprovação não cria quitação; link revogado é recusado; anônimo não lê tabelas diretamente.
 
+## Gateway HTTP remoto e limpeza confirmados
+
+O step `Verificar gateway de nuvem sem dados reais` passou no [Pages 49004906658](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/49004906658). O script `scripts/verificar-nuvem-remota.cjs` confere configuração pública do Auth (email habilitado, confirmação mantida), recusa real de leitura direta de tabela/RPC autenticada por anônimo e recusa de token inexistente no portal. Sem login, email enviado ou leitura de dados reais.
+
+Após o aceite transacional, foram reconfirmados **zero empresas, OS, membros, links e mutações persistidos**. O serviço permanece pronto para o responsável cadastrar a própria conta e empresa, sem senha inventada ou compartilhada.
+
 ## Limites e próximos aceites
 
-Esse resultado **não** é login HTTP GoTrue nem teste de JWT emitido pelo serviço. O Chromium de integração usa uma adaptação Auth/REST para PostgreSQL local; isso não foi renomeado para “teste remoto”. Ainda é necessário comprovar cadastro/confirmação de email/login real, gateway REST/CORS da publicação final e jornada entre dispositivos reais. Não foi enviada mensagem WhatsApp nem consultado extrato bancário real. Nenhuma conclusão física pode ser deduzida de fixtures.
+Esse resultado **não** é login HTTP GoTrue nem teste de JWT emitido pelo serviço. O Chromium de integração usa uma adaptação Auth/REST para PostgreSQL local; isso não foi renomeado para “teste remoto”. Ainda é necessário comprovar cadastro/confirmação de email/login real, CORS da jornada autenticada e jornada entre dispositivos reais. Não foi enviada mensagem WhatsApp nem consultado extrato bancário real. Nenhuma conclusão física pode ser deduzida de fixtures.
 
 A aplicação depende de ação explícita para selecionar cache, migrar cópia e sincronizar. Conflitos não são mesclados automaticamente; backup não inclui rascunhos/tokens. Ver o contrato em `docs/NUVEM-OPERACAO.md`.

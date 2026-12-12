@@ -2,6 +2,12 @@
 
 Documento de requisitos e aceite. Consolida o checklist fornecido pelo responsável e os alinhamentos posteriores. **Não é uma declaração de funcionalidades já implementadas nem autoriza marcar itens sem teste.**
 
+## Entrega técnica de referência
+
+Conjunto 1.24.0 [publicado em homologação](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/), com [matriz de evidências e limites](auditorias/1.24.0-consolidacao/RESULTADOS.md). Pages/qualidade SUCCESS e 143 Chromium completos no CI; teste adicional de migração/retorno aprovado nos dois ambientes. O banco remoto tem 18 tabelas/RLS e aceite SQL real aprovado; gateway HTTP anônimo verificado.
+
+Os checkboxes globais abaixo continuam sendo **aceite operacional**, não lista de arquivos existentes. Não foram marcados indiscriminadamente como concluídos: login por email de conta real, sincronização em aparelhos físicos, mensagens/impressão/extrato ainda não foram observados. A matriz distingue os blocos implementados/testados desses limites. Produção 1.18.4 e teste 1.20.0 permanecem preservados; nenhum histórico real foi enviado.
+
 ## Decisões confirmadas
 
 ### Entrada e evidências
@@ -102,7 +108,7 @@ Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais
 
 ## 4. Fase 2 — nuvem
 
-Implementação local 1.24.0 em validação: autenticação REST em memória, caches isolados, 18 tabelas/RLS/RPCs, revisão/recibos/filas/journals, portal, membros, conversa separada, agenda CSV/XLSX e bases. **Migração remota aplicada e aceite SQL/RLS transacional aprovado; login HTTP real e publicação do conjunto ainda pendentes.** [Contrato, limites e ativação](NUVEM-OPERACAO.md). Os itens de aceite permanecem abertos; prova local com PGlite e rede adaptada não é backend publicado.
+Implementação local 1.24.0 em validação: autenticação REST em memória, caches isolados, 18 tabelas/RLS/RPCs, revisão/recibos/filas/journals, portal, membros, conversa separada, agenda CSV/XLSX e bases. **Migração remota aplicada e aceite SQL/RLS transacional aprovado; gateway HTTP anônimo e publicação isolada aprovados; login HTTP real ainda pendente.** [Contrato, limites e ativação](NUVEM-OPERACAO.md). Os itens de aceite permanecem abertos; prova local com PGlite e rede adaptada não é backend publicado.
 
 
 - [ ] Login e sincronização celular/computador na mesma conta, sem perder check-in, vistoria, orçamento, check-out, histórico ou WhatsApp de fechamento.
@@ -132,7 +138,7 @@ Implementação local 1.24.0 em validação: autenticação REST em memória, ca
 ## Publicação por etapa
 
 - [ ] Conferir itens aplicáveis com OS de teste e registrar limitações; controles completos aprovados antes do merge.
-- [ ] Confirmar deploy concluído e versão na página pública antes de declarar a entrega publicada.
+- [x] Confirmar deploy concluído e versão na página pública antes de declarar a entrega publicada. Homologação 1.24.0, Pages 49004906658 SUCCESS; principal/Dark Tech e versões anteriores conferidos. Não é promoção para produção.
 - [ ] Enviar ao responsável o link atualizado, com versão e resumo do que foi realmente entregue; separar pendências e recomendações.
 
 Este checklist não autoriza estoque, cobrança automática, emissão fiscal ou outras evoluções futuras por antecipação. A implementação deve ocorrer em etapas verificáveis, respeitando as decisões acima.

@@ -4,24 +4,28 @@ O responsável pediu para fazer **todos os blocos de uma só vez**, sem pedidos 
 
 A conclusão é a jornada integrada do checklist mestre, não apenas uma versão com mais telas. Não há data final de calendário confirmada nem trabalhador autônomo garantido entre execuções da conversa.
 
-## Estado real
+## Entrega técnica consolidada em homologação 1.24.0
 
-| Frente | Estado |
+**[Abrir o conjunto 1.24.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/)** · [Dark Tech](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/dark-tech/) · [Resultados e limites de aceite](auditorias/1.24.0-consolidacao/RESULTADOS.md).
+
+Todos os blocos de implementação abaixo fazem parte da mesma publicação. Não é promoção para produção nem declaração de aceite operacional em aparelhos/conta reais.
+
+| Frente | Estado técnico observado |
 | --- | --- |
-| Entrada, identificação por foto e operação | Implementados localmente; homologação parcial pública 1.20.0 |
-| Painel operacional | Filtro sem receber integrado em 1.23.0; 1.24.0 acrescenta avisos internos explícitos de atraso/parada; aceite integrado em execução |
-| Catálogo | Implementado/testado localmente em 1.21.0; sem estoque, foto por URL |
-| Quantidade, preço e desconto por linha | Integrados no código 1.22.0; com regressões locais aprovadas; aceite integrado pendente |
-| Totais/mensagens/PDF/planilhas | Desconto/CSV integrados; assinatura desenhada opcional e termos versionados nos PDFs em 1.23.0; aceite integrado pendente |
-| Quitação, cartão/repasse e caixa local | Base 1.22.0 acrescida de correções auditáveis de erros de registro e conciliação explícita do cartão legado em 1.23.0; filtro “sem receber” integrado e exclusão individual protegida; ainda sem aceite integrado |
-| Backup | Backup completo 1.23.0 agrega dados salvos e bytes das fotos de OS/evidências, assinatura/termos, catálogo, manuais e contador; restauração isolada/recuperação exercitadas no Chromium. Não inclui rascunhos nem bytes remotos do catálogo |
-| Evidências congeladas/triagem | Snapshots locais 1.23.0 preservados; [13 informações mapeadas](MAPEAMENTO-TRIAGEM.md), sem reduzir bancada e sem novo IMEI digitável |
-| Nuvem/login/RLS/sincronização/perfis/portal | Implementação 1.24.0 com PostgreSQL/PGlite e integração Chromium; migração remota aplicada e aceite SQL/RLS transacional aprovado; login HTTP real e publicação ainda pendentes; [contrato e pré-requisitos](NUVEM-OPERACAO.md) |
-| Importação e agenda de clientes | CSV/XLSX com mapeamento/prévia/erros, agenda separada e sincronizador de bases em 1.24.0; backup formato 2 inclui agenda e aceita formato 1 |
-| Homologação integrada final | Regressão 1.24.0 em execução; aceite remoto/físico pendente |
-| Publicação do conjunto | Não realizada |
+| Entrada, aparelho, condições/acessórios e triagem | Incluídos na homologação, com regressões; IMEI/série por foto e legado preservado; [13 informações mapeadas](MAPEAMENTO-TRIAGEM.md), sem reduzir bancada 25/19 |
+| Operação/painel | Etapas, parada/motivo, prazo/atraso, filtros e avisos internos; regressões e jornada de dados aprovadas |
+| Catálogo/itens | Catálogo sem estoque com foto por URL, quantidade/preço/desconto por linha; incluídos e testados |
+| Orçamento/PDF/assinatura/termos | PDFs reais, descontos, assinatura desenhada opcional e snapshots; aprovação não é quitação; desenho não é identidade autenticada |
+| Financeiro | Quitação, dívida, cartão/repasse separado, caixa/manuais, correções auditáveis e conciliação legada; regressões e contrato integrado aprovados; não comprova extrato bancário real |
+| Backup/exportação | Completo v2 com agenda, fotos/evidências, documentos, catálogo/manuais/contador; compatibilidade v1 e restauração isolada aprovadas. Sem rascunhos nem bytes remotos do catálogo |
+| Nuvem/login/sincronização | Implementados e publicados; migração SQL real aplicada, RLS/roles/recibos/CAS testados, gateway anônimo verificado. Login GoTrue de conta real ainda não comprovado; [operação](NUVEM-OPERACAO.md) |
+| Portal/conversa/perfis | Token/validade/revogação, resposta por revisão, comentários públicos/internos separados e avaliação; permissões efetivas verificadas no banco remoto |
+| Agenda/importação/avisos | CSV/XLSX com mapeamento/prévia/erros, sem reescrever OS antigas; agenda no backup e bases sincronizáveis; avisos internos derivados |
+| Migração/retorno | Chromium principal/Dark Tech: backup com fotos, cache separado, origem intacta, envio explícito e retorno aprovados |
+| Publicação | Pages **49004906658 SUCCESS**, qualidade **49004904178 SUCCESS**, commit `dd41211`; 143 Chromium completos no CI, além dos retestes extras; preservação byte a byte do site anterior e smoke nativo aprovados |
+| Aceite operacional final | Continua aberto para email/login real e dois aparelhos físicos, WhatsApp/impressora/extrato; não substituído por fixtures |
 
-[Validação local 1.23.0](auditorias/1.23.0-consolidacao/RESULTADOS.md): **574 Node/JSDOM**, **139 Chromium completos + 18 retestes finais** aprovados; build, lint, formatação e auditoria de dependências aprovados. Esses resultados não implementam nem comprovam nuvem/sincronização ou publicação.
+Controles: 617 Node no snapshot completo local e mais 1 jornada integrada de dados; check completo do CI com essa jornada aprovado, build/lint/formatação e auditoria zero vulnerabilidades. [Resultado detalhado](auditorias/1.24.0-consolidacao/RESULTADOS.md) distingue a falha antiga da expectativa do grafo, seu reteste e a execução completa verde do CI.
 
 ## Regras aplicadas nos cálculos novos
 
@@ -62,11 +66,9 @@ Foi criada somente uma chave **publicável** para a homologação e ajustados os
 
 - Produção: raiz 1.18.4 preservada.
 - Homologação pública parcial: `/homologacao/1.20.0/`, sem catálogo/Financeiro novos.
-- Código atual: 1.24.0 em consolidação interna. Não foi publicado ou mesclado em `main` nesta execução. A entrega integral permanece aberta.
-- O publicador antigo recusa versões diferentes de 1.20.0. O novo publicador 1.24.0 preserva todos os bytes anteriores e foi testado com fixtures; validação do artefato vigente e publicação ainda pendentes; não substituir silenciosamente o teste em uso.
+- Código 1.24.0 publicado isoladamente; sem merge em `main`. Produção e teste anterior preservados byte a byte pelo publicador/CI.
+- Publicador 1.20.0 permanece congelado. O novo publicador recusa sobrescrever 1.24.0 ou usar publicação anterior sem 1.20.0. Uma próxima versão exige novo caminho e nova origem de preservação; não executar novamente supondo que pode sobrescrever o teste.
 
-## Complementos locais 1.24.0 em validação
+## Limite da entrega técnica
 
-A agenda de clientes entra no backup completo formato 2, mantendo leitura de backups formato 1 e recuperação de journals anteriores. Os caches de nuvem usam namespace por projeto/empresa/usuário/papel. Login não migra nem envia a base original, e tokens não persistem. A cópia inicial para cache vazio exige backup e confirmação. OS e bases são ações/revisões independentes, não uma transação distribuída única. Divergências não são mescladas por nome/número.
-
-Os 6 cenários Chromium direcionados de nuvem/agenda/backup passaram nos dois ambientes visuais usando REST/Auth adaptados ao PostgreSQL local. A regressão completa do snapshot 1.24.0 está em execução; não usar o total histórico 574/139 de 1.23.0 como certificação das novas mudanças. A entrega única continua aberta até os requisitos remotos/de publicação e o aceite integrado, sem pedir autorização rotineira para cada bloco.
+As evidências automatizadas e do banco real constam no relatório 1.24.0; nenhum bloco foi entregue como uma nova solicitação de autorização. Ainda assim, o aceite integral operacional não pode ser fabricado: cadastrar/confirmar uma conta real e testar nos aparelhos do responsável, conferir WhatsApp/impressão e crédito bancário real são verificações externas. Não foram pedidos nem criados senhas operacionais ou recursos pagos. Usar dados fictícios até concluir esse aceite.

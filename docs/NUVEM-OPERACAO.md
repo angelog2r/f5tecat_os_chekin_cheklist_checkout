@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementação em validação. **Migração aplicada ao projeto remoto**, com 18 tabelas/RLS e 26 funções; nenhum histórico real foi enviado. O aceite SQL transacional passou no banco real e reverteu todas as fixtures; ver [evidência](auditorias/1.24.0-consolidacao/NUVEM-REMOTA.md). Login real e sincronização no serviço publicado ainda não foram comprovados. A produção 1.18.4 e a homologação pública 1.20.0 não foram substituídas.
+Implementação em validação. **Migração aplicada ao projeto remoto**, com 18 tabelas/RLS e 26 funções; nenhum histórico real foi enviado. O aceite SQL transacional passou no banco real e reverteu todas as fixtures; ver [evidência](auditorias/1.24.0-consolidacao/NUVEM-REMOTA.md). Login real e sincronização no serviço publicado ainda não foram comprovados. A homologação 1.24.0 foi publicada e conferida; o smoke do gateway HTTP remoto passou no CI sem login. A produção 1.18.4 e a homologação pública 1.20.0 foram preservadas byte a byte.
 
 Os testes usam PostgreSQL real em WASM (PGlite), com papéis `anon`/`authenticated` e usuários fictícios; no Chromium, a rede REST/Auth é adaptada para esse banco local. Isso exercita o frontend, as funções SQL e as restrições de banco, mas não comprova entrega de email nem substitui o teste do gateway remoto. O aceite SQL real é adicional; não transforma o teste Chromium adaptado em login HTTP real.
 
