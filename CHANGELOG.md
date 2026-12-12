@@ -12,6 +12,8 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 - Acrescenta aceite nativo sem serviços externos: leitura de base legada, quitação Pix/dinheiro, PDF A4/58mm com bibliotecas locais e QR real, CSV e backup completo restaurado em contexto separado.
 - Impressora, entrega de mensagens e extrato bancário continuam verificações físicas não executadas pelo agente; arquivos gerados e cálculos testados não são comprovantes dessas operações.
 
+- Publicação controlada 1.25.0 concluída no endereço principal: Pages `49027655086` e qualidade `49027655706` SUCCESS, aplicação `a449c00`; 635 Node e 153 Chromium completos aprovados. Homologações e recuperação da raiz anterior verificadas contra o artefato real. [Evidências e limites](docs/auditorias/1.25.0-local/RESULTADOS.md).
+
 ## [1.24.3]
 
 - Move os painéis “Área da equipe — conta e cache de nuvem” e “Agenda e importação de clientes CSV/XLSX” para dentro da Área técnica recolhível no rodapé, principal e Dark Tech. A triagem abre sem resumos/campos internos no topo, inclusive sem JavaScript.
