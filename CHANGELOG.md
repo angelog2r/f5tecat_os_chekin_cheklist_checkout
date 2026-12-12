@@ -2,6 +2,11 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.21.0]
+
+- Em desenvolvimento local: catálogo de serviços/peças com descrição, preço em centavos, endereço HTTPS de foto e ativação/inativação. Cópia para o formulário de item sem alteração retroativa das OS ou aprovação automática; sem estoque.
+- Catálogo com armazenamento próprio derivado do ambiente, proteção contra sobrescrita por outra aba e importação/exportação JSON separada do backup de OS. Não publicado; homologação pública continua 1.20.0 e raiz de produção 1.18.4.
+
 ## [1.20.0]
 
 - Homologação pública autorizada: preparação de caminho versionado no Pages, preservação dos bytes da produção anterior e separação de chaves/banco de teste. Publicação ainda depende da permissão de branch no ambiente GitHub.

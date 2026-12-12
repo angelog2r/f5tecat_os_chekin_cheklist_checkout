@@ -1,39 +1,39 @@
-import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=12";
-import { renderizarPainelHistorico } from "./painel-interface.mjs?v=12";
-import { criarControlesOperacao } from "./operacao-interface.mjs?v=12";
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=12";
-import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=12";
-import { preservarEncerramentoOS } from "./workflow.mjs?v=12";
-import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=12";
+import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=13";
+import { renderizarPainelHistorico } from "./painel-interface.mjs?v=13";
+import { criarControlesOperacao } from "./operacao-interface.mjs?v=13";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=13";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=13";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=13";
+import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=13";
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=12";
+import { estado } from "./estado.mjs?v=13";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=12";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=12";
+} from "./contexto.mjs?v=13";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=13";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=12";
+} from "./historico-repositorio.mjs?v=13";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=12";
-import { rotuloStatusOS } from "./mensagens.mjs?v=12";
+} from "./historico-atendimento.mjs?v=13";
+import { rotuloStatusOS } from "./mensagens.mjs?v=13";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=12";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=13";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=12";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=12";
+} from "./historico-acoes.mjs?v=13";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=13";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);

@@ -1,6 +1,6 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=12";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=13";
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=12";
+import { estado } from "./estado.mjs?v=13";
 import {
   esc,
   ehPCAtual,
@@ -8,21 +8,21 @@ import {
   hardwareAtual,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=12";
-import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=12";
+} from "./contexto.mjs?v=13";
+import { getWhatsappCliente, radioValor } from "./dialogos.mjs?v=13";
 import {
   isBancadaLiberada,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=12";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=12";
-import { desistenciaAdministrativa } from "./workflow.mjs?v=12";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=12";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=12";
+} from "./agendamento-entrega.mjs?v=13";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=13";
+import { desistenciaAdministrativa } from "./workflow.mjs?v=13";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=13";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=13";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=12";
-import { guiaAtual } from "../ambiente.mjs?v=12";
+} from "./escolhas-servicos.mjs?v=13";
+import { guiaAtual } from "../ambiente.mjs?v=13";
 
 export function indicesNaoReparadosPorEscolha(os = null) {
   const registros = os ? os.registros || [] : estado.registrosOS;

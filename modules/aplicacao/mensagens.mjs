@@ -1,16 +1,16 @@
 import {
   camposEntradaAparelho,
   detalhesEntradaAparelho,
-} from "../atendimento-dados.mjs?v=12";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=12";
+} from "../atendimento-dados.mjs?v=13";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=13";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=12";
+} from "./escolhas-servicos.mjs?v=13";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=12";
+import { estado } from "./estado.mjs?v=13";
 import {
   CFG,
   STATUS_OS,
@@ -19,7 +19,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=12";
+} from "./contexto.mjs?v=13";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -27,26 +27,26 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=12";
+} from "./dialogos.mjs?v=13";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=12";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=12";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=12";
+} from "./agendamento-entrega.mjs?v=13";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=13";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=13";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=12";
+} from "./diagnostico.mjs?v=13";
 import {
   dataEncerramentoOS,
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=12";
-import { getHistorico } from "./historico-repositorio.mjs?v=12";
+} from "./workflow.mjs?v=13";
+import { getHistorico } from "./historico-repositorio.mjs?v=13";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();

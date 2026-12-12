@@ -77,7 +77,7 @@ Registro parcial local de etapas/parada/prazo: [cenários e limitações](audito
 - [ ] Etapas: Recebido, Em análise, Aguardando aprovação, Aguardando peça, Em reparo, Pronto e Entregue, mantendo compatibilidade com os status legados.
 - [ ] Parada paralela à etapa, com motivo e início, contador de dias, prazo e atraso derivado; registrar entrada em etapa e conclusão.
 - [ ] Painel com filtros, busca e quadro por etapa com contagem e valor; filtro “sem receber” integrado na fase Financeiro. **Parte operacional validada localmente em 1.20.0**, com [evidências](auditorias/1.20.0-painel/RESULTADOS.md); filtro financeiro e aceite integrado ainda pendentes.
-- [ ] Catálogo de serviços/peças com descrição, preço padrão, foto e ativo/inativo; sem estoque nesta fase.
+- [ ] Catálogo de serviços/peças com descrição, preço padrão, foto e ativo/inativo; sem estoque nesta fase. **Implementação local 1.21.0 validada**, foto por URL HTTPS sem upload novo; [escopo e limitações](auditorias/1.21.0-catalogo/RESULTADOS.md). Ainda não publicado nem homologado pelo responsável.
 - [ ] Itens da OS com quantidade, preço, desconto e total correto.
 - [ ] Orçamento corresponde à OS aguardando aprovação; PDF disponível. Resposta persistida por link público depende da fase de nuvem.
 - [ ] PDF da OS com logo, itens, termos e captura de assinatura; não apresentar assinatura desenhada como assinatura digital autenticada.

@@ -1,5 +1,5 @@
-import { SITUACOES_PAINEL } from "../painel-os.mjs?v=12";
-import { fmtMoeda } from "./dialogos.mjs?v=12";
+import { SITUACOES_PAINEL } from "../painel-os.mjs?v=13";
+import { fmtMoeda } from "./dialogos.mjs?v=13";
 
 function textoValor(grupo) {
   if (grupo.centavos == null) return "Valor fora do limite numérico";

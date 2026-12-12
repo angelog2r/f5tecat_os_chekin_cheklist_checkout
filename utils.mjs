@@ -1,8 +1,8 @@
 import {
   validarOperacaoOS,
   operacaoEncerrada,
-} from "./modules/operacao-os.mjs?v=12";
-import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=12";
+} from "./modules/operacao-os.mjs?v=13";
+import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=13";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:

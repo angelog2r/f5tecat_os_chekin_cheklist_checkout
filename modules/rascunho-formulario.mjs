@@ -1,4 +1,4 @@
-import { camposEntradaAparelho } from "./atendimento-dados.mjs?v=12";
+import { camposEntradaAparelho } from "./atendimento-dados.mjs?v=13";
 // Contratos dos campos: sem janela, armazenamento ou efeitos no import.
 // Estado, posse, permissões e transições continuam sob coordenação do núcleo.
 export function coletarCamposRascunho(document) {

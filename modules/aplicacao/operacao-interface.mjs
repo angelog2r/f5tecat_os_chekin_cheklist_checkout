@@ -1,7 +1,7 @@
-import { operacaoEncerrada, resumoOperacional } from "../operacao-os.mjs?v=12";
-import { fmtData } from "./dialogos.mjs?v=12";
-import { executarAcao } from "./historico-acoes.mjs?v=12";
-import { salvarOperacaoLocal } from "./operacao-atendimento.mjs?v=12";
+import { operacaoEncerrada, resumoOperacional } from "../operacao-os.mjs?v=13";
+import { fmtData } from "./dialogos.mjs?v=13";
+import { executarAcao } from "./historico-acoes.mjs?v=13";
+import { salvarOperacaoLocal } from "./operacao-atendimento.mjs?v=13";
 
 export function criarControlesOperacao(os) {
   const resumo = resumoOperacional(os);

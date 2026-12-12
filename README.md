@@ -4,7 +4,11 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.20.0
+## Estado deste código — 1.21.0 em desenvolvimento
+
+Catálogo local implementado no código 1.21.0 e validado localmente: serviços/peças, preço padrão em centavos, foto por URL HTTPS, ativo/inativo, cópia para o orçamento e exportação/importação JSON própria. Sem estoque, sem upload novo e sem alteração retroativa de OS. O backup de OS não inclui o catálogo; os controles avisam para exportá-lo separadamente. [Escopo, cenários e limites](docs/auditorias/1.21.0-catalogo/RESULTADOS.md). **541 Node/JSDOM e 127 Chromium aprovados**, mais reteste dirigido do acabamento visual. **Ainda não publicado.**
+
+**Homologação publicada:** [testar 1.20.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/). Deploy `48979785998` e qualidade `48979786695` aprovados; conferência pública confirmou a versão e a separação de chaves de teste. A raiz de produção continua 1.18.4. [Registro da publicação](docs/homologacao/PUBLICACAO-TESTE.md).
 
 Blocos locais da Fase 1: etapa/parada/prazo no histórico, estado e acessórios declarados na entrada; identificação do IMEI/série pela foto já existente no diagnóstico, **sem campo para digitar**. Esta numeração identifica o código, não comprova publicação. O último deploy confirmado antes deste bloco foi 1.18.4. O [registro inicial](docs/auditorias/1.19.0-aparelho/RESULTADOS.md) antecede a correção do IMEI; o [registro do ajuste](docs/auditorias/1.19.0-aparelho/ajuste-foto/RESULTADOS.md) separa os retestes posteriores.
 

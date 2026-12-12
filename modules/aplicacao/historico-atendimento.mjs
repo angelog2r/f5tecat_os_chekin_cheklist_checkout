@@ -1,7 +1,7 @@
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=12";
-import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=12";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=13";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=13";
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=12";
+import { estado } from "./estado.mjs?v=13";
 import {
   STATUS_OS,
   fotosComodatoEntradaIds,
@@ -14,35 +14,35 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=12";
-import { radioValor } from "./dialogos.mjs?v=12";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=12";
-import { obterDadosPagamento } from "./pagamento.mjs?v=12";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=12";
+} from "./contexto.mjs?v=13";
+import { radioValor } from "./dialogos.mjs?v=13";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=13";
+import { obterDadosPagamento } from "./pagamento.mjs?v=13";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=13";
 import {
   preservarEncerramentoOS,
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=12";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=12";
+} from "./workflow.mjs?v=13";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=13";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=12";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=12";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=12";
-import { renderizarHistorico } from "./historico-interface.mjs?v=12";
-import { rotuloStatusOS } from "./mensagens.mjs?v=12";
+} from "./historico-repositorio.mjs?v=13";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=13";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=13";
+import { renderizarHistorico } from "./historico-interface.mjs?v=13";
+import { rotuloStatusOS } from "./mensagens.mjs?v=13";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=12";
+} from "./escolhas-servicos.mjs?v=13";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();

@@ -1,16 +1,16 @@
 // pdf-editor: contratos ES explícitos, sem efeitos na importação.
-import { cadastroClienteValido } from "./pagamento.mjs?v=12";
-import { preservarEncerramentoOS } from "./workflow.mjs?v=12";
-import { estado } from "./estado.mjs?v=12";
-import { mostrarAlerta } from "./dialogos.mjs?v=12";
+import { cadastroClienteValido } from "./pagamento.mjs?v=13";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=13";
+import { estado } from "./estado.mjs?v=13";
+import { mostrarAlerta } from "./dialogos.mjs?v=13";
 import {
   assinaturaRevisaoOS,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=12";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=12";
-import { renderizarHistorico } from "./historico-interface.mjs?v=12";
-import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=12";
+} from "./historico-repositorio.mjs?v=13";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=13";
+import { renderizarHistorico } from "./historico-interface.mjs?v=13";
+import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=13";
 
 const solucaoPDF = (os) =>
   os.diagnostico?.solucaoCustom ||

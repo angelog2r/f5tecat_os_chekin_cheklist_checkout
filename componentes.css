@@ -385,3 +385,77 @@ body .painel-quadro summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Catálogo local: sem requisição automática a fotos de terceiros. */
+.catalogo-local {
+  margin-block: 16px;
+  padding: 16px;
+}
+.catalogo-local summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+}
+.catalogo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.catalogo-acoes button,
+.catalogo-acoes a {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.catalogo-lista {
+  list-style: none;
+  padding: 0;
+}
+.catalogo-lista li {
+  border: 1px solid #44545f;
+  border-radius: 8px;
+  padding: 12px;
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.catalogo-local input,
+.catalogo-local select {
+  min-width: 0;
+  max-width: 100%;
+}
+.catalogo-local :focus-visible {
+  outline: 3px solid #ffcc66;
+  outline-offset: 3px;
+}
+
+.catalogo-local input:not([type="file"]),
+.catalogo-local select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  color: #f2f6f7;
+  background: #080f13;
+  border: 1px solid #526874;
+  border-radius: 8px;
+  font: inherit;
+}
+.catalogo-local button {
+  color: #f2f6f7;
+  background: #15232b;
+  border: 1px solid #526874;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.catalogo-local button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.catalogo-local .registro-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+  .catalogo-local .registro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

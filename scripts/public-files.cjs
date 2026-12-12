@@ -1,5 +1,7 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "modules/catalogo.mjs",
+  "modules/aplicacao/catalogo-interface.mjs",
   "index.html",
   "politica-privacidade.html",
   "boot.js",

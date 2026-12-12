@@ -23,6 +23,14 @@ function preparar(producao, build, destino) {
   if (fs.existsSync(destino)) throw new Error("O destino já existe.");
   if (fs.existsSync(path.join(producao, prefixo)))
     throw new Error("Versão de teste já publicada; não sobrescrever.");
+  if (
+    !fs
+      .readFileSync(path.join(build, "config.mjs"), "utf8")
+      .includes('versao: "1.20.0"')
+  )
+    throw new Error(
+      "Publicador congelado para 1.20.0: prepare novo caminho e preserve os testes anteriores antes da próxima publicação.",
+    );
   const lista = arquivos(producao);
   fs.cpSync(producao, destino, { recursive: true });
   const teste = path.join(destino, prefixo);

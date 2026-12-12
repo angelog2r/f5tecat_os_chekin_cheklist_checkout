@@ -1,6 +1,8 @@
 # Evolução consolidada — execução e testes
 
-> **Acesso externo bloqueado:** o responsável recebeu “502 / Sandbox not found” nas prévias temporárias. Não considerar o HTTP local como prova de disponibilidade. A [publicação de teste no Pages](homologacao/PUBLICACAO-TESTE.md) está preparada, mas depende de liberar esta branch no ambiente de deploy. Nenhum novo link público confirmado ainda.
+> **Publicado e conferido:** [Abrir homologação 1.20.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/). Deploy `48979785998` concluído com sucesso. O site principal permanece 1.18.4. As prévias de sandbox descritas abaixo são histórico e não devem ser usadas como acesso principal.
+
+
 
 ## Forma de trabalho confirmada
 
@@ -31,7 +33,7 @@ A prévia tem armazenamento separado pelo endereço. Não importa nem sincroniza
 | Etapas/parada/prazo | Concluídos localmente no snapshot 1.19.0; sem migração na leitura |
 | Painel, contagem/valor e filtros | Concluído e validado localmente em 1.20.0, prévia 5185; fora da cópia anterior 1.19.0 |
 | Evidências congeladas e mapeamento final da triagem | Pendente de complemento e aceite específico |
-| Catálogo e complementos de itens/quantidade/desconto | Pendente |
+| Catálogo e complementos de itens/quantidade/desconto | Catálogo local validado em 1.21.0 (541 Node/JSDOM, 127 Chromium), ainda não publicado; complementos/desconto pendentes |
 | Orçamento/PDF/assinatura e planilha completa | Complementos pendentes; recursos legados preservados |
 | Financeiro completo | Autorizado, ainda não implementado |
 | Login/nuvem/RLS/sincronização/portal/perfis | Autorizados, ainda não implementados; Supabase sem migração por estes blocos |

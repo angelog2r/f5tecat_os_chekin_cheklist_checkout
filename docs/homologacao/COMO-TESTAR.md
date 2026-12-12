@@ -1,8 +1,14 @@
-# Você já pode testar — prévias estáveis
+# Homologação pública de teste — F5Tec 1.20.0
 
-> **Acesso externo bloqueado:** o responsável recebeu “502 / Sandbox not found” nas prévias temporárias. Não considerar o HTTP local como prova de disponibilidade. A [publicação de teste no Pages](PUBLICACAO-TESTE.md) está preparada, mas depende de liberar esta branch no ambiente de deploy. Nenhum novo link público confirmado ainda.
+> **Publicado e conferido:** [Abrir homologação 1.20.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/). Deploy `48979785998` concluído com sucesso. O site principal permanece 1.18.4. As prévias de sandbox descritas abaixo são histórico e não devem ser usadas como acesso principal.
 
-Escolha uma das prévias nesta conversa:
+
+
+Use o endereço público acima. Para carregar dados fictícios, baixe [OS-DEMO.json](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/OS-DEMO.json) e importe somente no histórico de teste vazio.
+
+### Histórico das prévias temporárias (substituídas pelo endereço público)
+
+As seguintes prévias locais deixaram de ser o acesso recomendado:
 
 - **TESTAR AGORA — painel e operação 1.20.0**, porta **5185**: opção mais recente, com painel, filtros, contagem/valores, aparelho e operação.
 - **TESTAR AGORA — homologação estável 1.19.0**, porta **5184**: cópia anterior, sem painel, mantida se você já começou seu teste nela.
@@ -25,7 +31,7 @@ São cópias congeladas de builds validados. Os trabalhos seguintes não substit
 
 As OS de demonstração não são atendimentos completos homologados: não têm fotos nem checklists concluídos, e não devem permitir pular as conferências de encerramento. A indicação legada de aprovação significa apenas autorização do orçamento, não pagamento.
 
-## Teste do painel — somente na 1.20.0, porta 5185
+## Teste do painel — homologação pública 1.20.0
 
 Depois de importar as três OS fictícias na prévia vazia:
 

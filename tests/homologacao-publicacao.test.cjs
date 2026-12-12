@@ -26,6 +26,14 @@ test("homologação preserva produção, isola histórico/rascunho/fotos e não 
         path.join(build, file),
         require("../scripts/public-content.cjs").readPublicFile(file),
       );
+    // Este teste exercita o publicador congelado da release 1.20.0.
+    const configBuild = path.join(build, "config.mjs");
+    fs.writeFileSync(
+      configBuild,
+      fs
+        .readFileSync(configBuild, "utf8")
+        .replace(/versao: "[0-9.]+"/, 'versao: "1.20.0"'),
+    );
     preparar(prod, build, out);
     assert.equal(
       fs.readFileSync(path.join(out, "index.html"), "utf8"),

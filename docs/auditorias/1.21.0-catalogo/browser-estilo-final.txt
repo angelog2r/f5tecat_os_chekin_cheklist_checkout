@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 tests/browser/catalogo.spec.cjs:13:3 › Catálogo: CRUD local, cópia sem alterar aprovação, backup/restauração e acessibilidade em ./ (32.4s)
+  ✓  2 tests/browser/catalogo.spec.cjs:100:3 › Catálogo: conflito entre abas, importação inválida e rascunho separado em ./ (31.3s)
+  ✓  3 tests/browser/catalogo.spec.cjs:13:3 › Catálogo: CRUD local, cópia sem alterar aprovação, backup/restauração e acessibilidade em ./dark-tech/ (31.7s)
+  ✓  4 tests/browser/catalogo.spec.cjs:100:3 › Catálogo: conflito entre abas, importação inválida e rascunho separado em ./dark-tech/ (31.3s)
+
+  4 passed (2.1m)

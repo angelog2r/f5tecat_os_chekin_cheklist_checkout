@@ -1,4 +1,4 @@
-# Publicação de homologação autorizada — pendente de permissão externa
+# Publicação de homologação — concluída e conferida
 
 ## Decisão do responsável
 
@@ -10,7 +10,7 @@ O responsável comprovou por captura de tela que o endereço externo da prévia 
 
 ## Caminho preparado
 
-Endereço pretendido, **ainda não publicado/confirmado**:
+Endereço publicado, **confirmado por leitura pública externa**:
 
 `https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/`
 
@@ -56,3 +56,15 @@ A API confirmou a branch exata autorizada em `github-pages`, mantendo `main`. O 
 O CI foi configurado com quatro workers Chromium (mesma concorrência da rodada local 123/123) e janela máxima de 45 minutos nos workflows de qualidade/build. Nenhum cenário ou gate foi removido. A publicação será repetida sobre esse ajuste; só marcar disponível após deploy e leitura pública confirmados.
 
 O run seguinte `48979543499` detectou uma asserção de configuração ainda esperando um worker no CI. O teste foi atualizado para conferir **quatro no CI e um fora dele**, preservando timeout por cenário, retries, rastros e reporters. Não houve deploy nessa tentativa.
+
+## Resultado final observado
+
+- Commit publicado: `2933f398dc36928ac64799ecf3d098711bb6e97a`. Nenhum merge em `main`.
+- [Run de publicação 48979785998](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/48979785998): **build e deploy SUCCESS**, incluindo check, Chromium completo, auditoria, build, download/composição do artefato de produção, smoke nativo combinado e publicação.
+- [Qualidade 48979786695](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/48979786695): **SUCCESS** sobre o mesmo commit.
+- Reteste local completo após os ajustes do CI: **533/533 Node/JSDOM**, nenhum falhou/ignorado/cancelado. A rodada Chromium local anterior 123/123 não é apresentada como outra execução local após estes ajustes de CI; no commit final, o gate Chromium completo passou no GitHub.
+- Consulta pública externa após o deploy retornou título **TESTE 1.20.0 — F5Tec | Sistema de Gestão de OS**, versão visível 1.20.0 e campos novos de entrada. O `config.mjs` público da homologação confirmou prefixos `f5tec_homologacao_` para histórico, rascunho e banco de fotos e URL-base no caminho de teste.
+- Consulta pública do `config.mjs` da raiz confirmou **1.18.4** e as chaves normais anteriores. O manifesto de produção preservada também ficou disponível publicamente; a etapa de composição que compara os bytes foi aprovada no CI.
+- Não houve jornada completa em celular físico por esta conferência externa. O fetch confirma a entrega pública de HTML/configuração; o smoke nativo sobre o artefato no CI cobre inicialização/armazenamento/fotos locais. WhatsApp/uploads reais continuam sem validação de entrega por estes testes.
+
+O endereço público, e não o sandbox que falhou, é o acesso a ser fornecido ao responsável. A autorização de continuar blocos e soltar testes periódicos está preservada; o próximo bloco não deve alterar silenciosamente esta versão congelada.

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=4">
+  <link rel="stylesheet" href="./componentes.css?v=5">
 </head>
 <body>
 
@@ -534,6 +534,32 @@ Termos completos: *Lidos e aceitos digitalmente*
         <strong>Vamos ajustar o pré-orçamento.</strong> Ajuste os itens com o cliente. Selecione Pendente para reenviar ou Cancelado para devolver sem reparo.
       </div>
 
+      <details id="catalogoLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Catálogo local de serviços e peças</summary>
+        <p>Preços padrão para copiar ao orçamento, sem estoque. Alterar o catálogo não altera OS já registradas. Fotos por endereço HTTPS, abertas somente por sua ação. O catálogo é separado do backup de OS; exporte também uma cópia aqui.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="catalogoCategoria">Categoria do catálogo</label><select id="catalogoCategoria"><option>Serviço</option><option>Peça</option></select></div>
+          <div class="field"><label for="catalogoDescricao">Descrição do catálogo</label><input id="catalogoDescricao" maxlength="200" type="text" placeholder="Ex.: Limpeza de notebook"></div>
+          <div class="field"><label for="catalogoPreco">Preço padrão (R$)</label><input id="catalogoPreco" inputmode="decimal" placeholder="0,00"><small>Sem separador de milhares; até duas casas decimais. Zero é aceito.</small></div>
+          <div class="field"><label for="catalogoFoto">Endereço HTTPS da foto (opcional)</label><input id="catalogoFoto" type="text" inputmode="url" maxlength="2000" placeholder="https://"></div>
+        </div>
+        <div class="catalogo-acoes">
+          <button type="button" id="catalogoSalvar">Cadastrar no catálogo</button>
+          <button type="button" id="catalogoCancelar" hidden>Cancelar edição</button>
+          <button type="button" id="catalogoRecarregar">Recarregar catálogo</button>
+          <button type="button" id="catalogoExportar">Exportar catálogo JSON</button>
+          <button type="button" id="catalogoImportar">Importar catálogo JSON (substitui)</button>
+          <input type="file" id="catalogoArquivo" accept="application/json,.json" hidden>
+        </div>
+        <p id="catalogoAviso" role="status" aria-live="polite"></p>
+        <div class="registro-grid">
+          <div class="field"><label for="catalogoBusca">Buscar no catálogo</label><input type="search" id="catalogoBusca" placeholder="Descrição do serviço ou peça"></div>
+          <div class="field"><label for="catalogoSituacao">Situação no catálogo</label><select id="catalogoSituacao"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option></select></div>
+        </div>
+        <p id="catalogoContagem"></p>
+        <ul id="catalogoLista" class="catalogo-lista"></ul>
+      </details>
+
       <div class="registro-grid">
         <div class="field">
           <label for="categoriaRegistro">Categoria</label>
@@ -961,7 +987,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=20"></script>
+<script type="module" src="./app-entry.mjs?v=21"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

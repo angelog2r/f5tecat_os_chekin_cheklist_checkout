@@ -3,7 +3,7 @@ import {
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
-} from "./operacao-os.mjs?v=12";
+} from "./operacao-os.mjs?v=13";
 
 export const ETAPAS_PAINEL = Object.freeze([
   ...ETAPAS_OS,
