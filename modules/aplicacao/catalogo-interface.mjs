@@ -1,12 +1,12 @@
-import { confirmarAcao } from "./dialogos.mjs?v=13";
-import { baixarTextoJSON } from "./backup.mjs?v=13";
-import { CFG, normalizarTexto } from "./contexto.mjs?v=13";
+import { confirmarAcao } from "./dialogos.mjs?v=14";
+import { baixarTextoJSON } from "./backup.mjs?v=14";
+import { CFG, normalizarTexto } from "./contexto.mjs?v=14";
 import {
   criarRepositorioCatalogo,
   precoCatalogoCentavos,
   copiarItemCatalogo,
   validarCatalogo,
-} from "../catalogo.mjs?v=13";
+} from "../catalogo.mjs?v=14";
 
 export function prepararCatalogo(root) {
   const d = root.document,
@@ -102,6 +102,7 @@ export function prepararCatalogo(root) {
               d.getElementById("categoriaRegistro").value = copia.categoria;
               d.getElementById("descricaoRegistro").value = copia.descricao;
               d.getElementById("quantidadeRegistro").value = "1";
+              d.getElementById("descontoRegistro").value = "";
               d.getElementById("valorRegistro").value = copia.valor
                 .toFixed(2)
                 .replace(".", ",");

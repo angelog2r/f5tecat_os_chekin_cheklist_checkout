@@ -1,40 +1,40 @@
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=13";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=14";
 // historico-acoes: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
 import {
   CFG,
   STATUS_OS,
   STORAGE_KEY,
   novaChaveFotosRascunho,
   sessao,
-} from "./contexto.mjs?v=13";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=13";
+} from "./contexto.mjs?v=14";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=14";
 import {
   comodatoLiberado,
   validarTransicaoOS,
   preservarEncerramentoOS,
-} from "./workflow.mjs?v=13";
+} from "./workflow.mjs?v=14";
 import {
   avisarFotosRascunho,
   cacheLinksFotos,
-} from "./fotos-interface.mjs?v=13";
+} from "./fotos-interface.mjs?v=14";
 import {
   getHistorico,
   lerCacheHistorico,
   preservarSequenciasOS,
   setHistorico,
-} from "./historico-repositorio.mjs?v=13";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=13";
-import { renderizarHistorico } from "./historico-interface.mjs?v=13";
-import { notificarCheckout } from "./envio-mensagens.mjs?v=13";
+} from "./historico-repositorio.mjs?v=14";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=14";
+import { renderizarHistorico } from "./historico-interface.mjs?v=14";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=14";
 import {
   CHAVE_GERACAO_RASCUNHO,
   chaveRascunhoDaAba,
   coordenadorRascunho,
   outrosRascunhos,
-} from "./rascunho.mjs?v=13";
-import { reiniciarFormulario } from "./atendimento.mjs?v=13";
-import { fotosRascunho } from "../ambiente.mjs?v=13";
+} from "./rascunho.mjs?v=14";
+import { reiniciarFormulario } from "./atendimento.mjs?v=14";
+import { fotosRascunho } from "../ambiente.mjs?v=14";
 
 export function executarAcao(acao) {
   const falha = (e) =>

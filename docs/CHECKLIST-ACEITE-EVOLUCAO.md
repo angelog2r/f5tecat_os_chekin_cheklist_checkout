@@ -85,6 +85,8 @@ Registro parcial local de etapas/parada/prazo: [cenários e limitações](audito
 
 ## 3. Financeiro — autorizado, com regras reconciliadas
 
+Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais e caixa aprovados; [resultados e limitações](auditorias/1.22.0-consolidacao/RESULTADOS.md). Itens permanecem abertos até revisão do ciclo completo, backup e homologação integrada; não equivale a Financeiro completo publicado.
+
 - [ ] Recebido efetivo, despesas reais e saldo do mês, navegando por período.
 - [ ] “Quem falta pagar”: cliente, total, já pago e falta pagar, sem saldo negativo; orçamento aprovado sozinho não quita a OS.
 - [ ] Registrar quitação na entrega por Pix, dinheiro ou cartão em até 18x; cartão aprovado quita o cliente pelo total, com repasse da operadora separado e sem lançamento duplicado.

@@ -1,55 +1,55 @@
 import {
   prepararComprovanteSolicitado,
   pendenciaFormatoComprovantePDF,
-} from "./comprovante-pdf.mjs?v=13";
+} from "./comprovante-pdf.mjs?v=14";
 // envio-formulario: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
-import { NUMERO_CLIENTE, sessao, validarCPF } from "./contexto.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
+import { NUMERO_CLIENTE, sessao, validarCPF } from "./contexto.mjs?v=14";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=13";
+} from "./dialogos.mjs?v=14";
 import {
   atualizarBloqueioBancada,
   isBancadaLiberada,
-} from "./agendamento-entrega.mjs?v=13";
+} from "./agendamento-entrega.mjs?v=14";
 import {
   processarOrcamentoCliente,
   voltarEdicaoOrcamento,
-} from "./orcamento.mjs?v=13";
-import { irParaPrimeiraPendencia } from "./diagnostico.mjs?v=13";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=13";
+} from "./orcamento.mjs?v=14";
+import { irParaPrimeiraPendencia } from "./diagnostico.mjs?v=14";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=14";
 import {
   desistenciaAdministrativa,
   registrarAceiteLocal,
-} from "./workflow.mjs?v=13";
+} from "./workflow.mjs?v=14";
 import {
   abrirWhatsApp,
   alternarModo,
   obterFotosAtendimentoPorCategoria,
   reservarJanelaWhatsApp,
   resumoFinalJaEnviado,
-} from "./acesso-navegacao.mjs?v=13";
-import { gerarLinkCheckin } from "./links-atendimento.mjs?v=13";
-import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=13";
+} from "./acesso-navegacao.mjs?v=14";
+import { gerarLinkCheckin } from "./links-atendimento.mjs?v=14";
+import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=14";
 import {
   getHistorico,
   atualizarVisibilidadeReenvioPreOrcamento,
-} from "./historico-repositorio.mjs?v=13";
-import { salvarOS } from "./historico-atendimento.mjs?v=13";
+} from "./historico-repositorio.mjs?v=14";
+import { salvarOS } from "./historico-atendimento.mjs?v=14";
 import {
   gerarMensagemCheckin,
   gerarMensagemCheckout,
-} from "./mensagens.mjs?v=13";
+} from "./mensagens.mjs?v=14";
 
 import {
   atualizarEnvioTermos,
   enviarLaudoSaidaAntecipado,
   notificarCheckout,
-} from "./envio-mensagens.mjs?v=13";
-import { agendarSalvamentoRascunho, salvarRascunho } from "./rascunho.mjs?v=13";
-import { guiaAtual } from "../ambiente.mjs?v=13";
+} from "./envio-mensagens.mjs?v=14";
+import { agendarSalvamentoRascunho, salvarRascunho } from "./rascunho.mjs?v=14";
+import { guiaAtual } from "../ambiente.mjs?v=14";
 
 export async function executarEnvioWhatsApp(acao, reservar = true) {
   if (!sessao.iniciarEnvio()) return false;

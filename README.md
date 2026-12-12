@@ -4,7 +4,9 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.21.0 em desenvolvimento
+## Estado deste código — 1.22.0 em consolidação
+
+**Entrega única solicitada, ainda não concluída:** descontos por linha integrados aos totais/mensagens/PDF, implementação inicial de Financeiro local (quitação e repasse separados), manuais efetivos e CSV de OS/itens/caixa. Regressão local: **552 Node/JSDOM e 131 Chromium aprovados**, com os limites descritos no [registro](docs/auditorias/1.22.0-consolidacao/RESULTADOS.md). **Sem publicação nova.** Assinatura, evidências completas, backup unificado, complementos financeiros e nuvem/login/RLS/sync/portal continuam pendentes no [plano consolidado](docs/CONSOLIDACAO-UNICA.md). Não usar o Financeiro inicial como controle de produção.
 
 Catálogo local implementado no código 1.21.0 e validado localmente: serviços/peças, preço padrão em centavos, foto por URL HTTPS, ativo/inativo, cópia para o orçamento e exportação/importação JSON própria. Sem estoque, sem upload novo e sem alteração retroativa de OS. O backup de OS não inclui o catálogo; os controles avisam para exportá-lo separadamente. [Escopo, cenários e limites](docs/auditorias/1.21.0-catalogo/RESULTADOS.md). **541 Node/JSDOM e 127 Chromium aprovados**, mais reteste dirigido do acabamento visual. **Ainda não publicado.**
 

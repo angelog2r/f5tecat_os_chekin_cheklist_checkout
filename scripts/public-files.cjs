@@ -1,5 +1,9 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "modules/aplicacao/financeiro-interface.mjs",
+  "modules/exportacao-planilha.mjs",
+  "modules/financeiro.mjs",
+  "modules/itens-orcamento.mjs",
   "modules/catalogo.mjs",
   "modules/aplicacao/catalogo-interface.mjs",
   "index.html",

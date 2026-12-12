@@ -1,9 +1,10 @@
+import { totalItemOS } from "./itens-orcamento.mjs?v=14";
 import {
   ETAPAS_OS,
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
-} from "./operacao-os.mjs?v=13";
+} from "./operacao-os.mjs?v=14";
 
 export const ETAPAS_PAINEL = Object.freeze([
   ...ETAPAS_OS,
@@ -47,7 +48,12 @@ export function valorRegistradoOS(os) {
       item.quantidade <= 0
     )
       return null;
-    const centavos = Math.round(item.valor * item.quantidade * 100);
+    let centavos;
+    try {
+      centavos = Math.round(totalItemOS(item) * 100);
+    } catch {
+      return null;
+    }
     if (
       !Number.isSafeInteger(centavos) ||
       !Number.isSafeInteger(soma + centavos)

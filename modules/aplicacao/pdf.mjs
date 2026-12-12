@@ -1,7 +1,8 @@
-import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=13";
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=13";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=14";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=14";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=14";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -9,19 +10,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=13";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=13";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=13";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=13";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=13";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=13";
+} from "./contexto.mjs?v=14";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=14";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=14";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=14";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=14";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=14";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=13";
-import { calcularDataGarantia } from "./mensagens.mjs?v=13";
+} from "./historico-atendimento.mjs?v=14";
+import { calcularDataGarantia } from "./mensagens.mjs?v=14";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=13";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=14";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -348,10 +349,10 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   servicos.forEach((s) =>
     campo(
       "-",
-      `${s.quantidade}× ${s.descricao} — ${fmtMoeda(s.quantidade * s.valor)}`,
+      `${s.quantidade}× ${descricaoItemOS(s)} — ${fmtMoeda(totalItemOS(s))}`,
     ),
   );
-  const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0);
+  const totServ = servicos.reduce((t, s) => t + totalItemOS(s), 0);
   doc.setFont("helvetica", "bold");
   doc.text(`Valor serviços: ${fmtMoeda(totServ)}`, 16, y);
   y += 7;
@@ -361,11 +362,16 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   pecas.forEach((p) =>
     campo(
       "-",
-      `${p.quantidade}× ${p.descricao} — ${fmtMoeda(p.quantidade * p.valor)}`,
+      `${p.quantidade}× ${descricaoItemOS(p)} — ${fmtMoeda(totalItemOS(p))}`,
     ),
   );
-  const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
-  const valorFinal = pag.total || totServ + totPec;
+  const totPec = pecas.reduce((t, p) => t + totalItemOS(p), 0);
+  const valorFinal =
+    typeof pag.total === "number" &&
+    Number.isFinite(pag.total) &&
+    pag.total >= 0
+      ? pag.total
+      : totServ + totPec;
   doc.setFont("helvetica", "bold");
   doc.text(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 16, y);
   y += 7;
@@ -606,19 +612,24 @@ export async function gerarPDFTermico(
     );
   servicos.forEach((s) =>
     txt(
-      `  ${s.quantidade}x ${s.descricao} - ${fmtMoeda(s.quantidade * s.valor)}`,
+      `  ${s.quantidade}x ${descricaoItemOS(s)} - ${fmtMoeda(totalItemOS(s))}`,
       7,
     ),
   );
-  const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0);
+  const totServ = servicos.reduce((t, s) => t + totalItemOS(s), 0);
   pecas.forEach((p) =>
     txt(
-      `  ${p.quantidade}x ${p.descricao} - ${fmtMoeda(p.quantidade * p.valor)}`,
+      `  ${p.quantidade}x ${descricaoItemOS(p)} - ${fmtMoeda(totalItemOS(p))}`,
       7,
     ),
   );
-  const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
-  txt(`Total: ${fmtMoeda(pag.total || totServ + totPec)}`, 9, "bold", "center");
+  const totPec = pecas.reduce((t, p) => t + totalItemOS(p), 0);
+  txt(
+    `Total: ${fmtMoeda(typeof pag.total === "number" && Number.isFinite(pag.total) && pag.total >= 0 ? pag.total : totServ + totPec)}`,
+    9,
+    "bold",
+    "center",
+  );
   linha();
   const incCheckin =
       !os.workflow?.desistenciaSemRecebimento &&

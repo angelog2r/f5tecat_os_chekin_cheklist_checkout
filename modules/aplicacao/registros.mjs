@@ -1,11 +1,16 @@
+import {
+  totalItemOS,
+  descricaoItemOS,
+  calcularItemOS,
+} from "../itens-orcamento.mjs?v=14";
 // registros: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
 import {
   CFG,
   ajustesChecklist,
   hardwareAtual,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=13";
+} from "./contexto.mjs?v=14";
 import {
   fmtMoeda,
   mostrarAlerta,
@@ -13,14 +18,14 @@ import {
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=13";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=13";
-import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=13";
-import { renderizarPagamento } from "./pagamento.mjs?v=13";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=13";
-import { campoWorkflow } from "./workflow.mjs?v=13";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=13";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=13";
+} from "./dialogos.mjs?v=14";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=14";
+import { invalidarAprovacaoFinanceira } from "./orcamento.mjs?v=14";
+import { renderizarPagamento } from "./pagamento.mjs?v=14";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=14";
+import { campoWorkflow } from "./workflow.mjs?v=14";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=14";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=14";
 
 export function registrarAjusteChecklist(r, campo, valor) {
   invalidarAprovacaoFinanceira();
@@ -61,7 +66,11 @@ export function reconstruirAjustesChecklist() {
   estado.registrosOS
     .filter((r) => r.origem === "checklist" && r.chave)
     .forEach((r) => {
-      ajustesChecklist[r.chave] = { quantidade: r.quantidade, valor: r.valor };
+      ajustesChecklist[r.chave] = {
+        quantidade: r.quantidade,
+        valor: r.valor,
+        ...(r.desconto != null ? { desconto: r.desconto } : {}),
+      };
     });
   hardwareAtual().forEach((_, i) => {
     const chave = `hw_${i}`;
@@ -82,7 +91,7 @@ export function criarItemRegistro(r) {
   item.dataset.registroId = String(r.id);
   const det = document.createElement("div");
   const desc = document.createElement("strong");
-  desc.textContent = r.descricao;
+  desc.textContent = descricaoItemOS(r);
   if (r.origem === "checklist") {
     const origem = document.createElement("small");
     origem.className = "registro-origem";
@@ -98,11 +107,18 @@ export function criarItemRegistro(r) {
   qtd.value = String(r.quantidade);
   qtd.placeholder = "1";
   qtd.title = "Quantidade";
-  qtd.setAttribute("aria-label", `Quantidade de ${r.descricao}`);
+  qtd.setAttribute("aria-label", `Quantidade de ${descricaoItemOS(r)}`);
   qtd.addEventListener("change", () => {
     const v = Number(qtd.value);
     if (!Number.isInteger(v) || v < 1) {
       qtd.value = String(r.quantidade);
+      return;
+    }
+    try {
+      calcularItemOS({ ...r, quantidade: v });
+    } catch (erro) {
+      qtd.value = String(r.quantidade);
+      mostrarAlerta(erro.message);
       return;
     }
     r.quantidade = v;
@@ -117,13 +133,20 @@ export function criarItemRegistro(r) {
   val.value = r.valor > 0 ? Number(r.valor).toFixed(2).replace(".", ",") : "";
   val.placeholder = "0,00";
   val.title = "Valor unitário";
-  val.setAttribute("aria-label", `Valor unitário de ${r.descricao}`);
+  val.setAttribute("aria-label", `Valor unitário de ${descricaoItemOS(r)}`);
   val.addEventListener("change", () => {
     const texto = val.value.trim();
     const v = texto === "" ? 0 : parseNumeroDecimal(texto);
     if (!Number.isFinite(v) || v < 0) {
       val.value =
         r.valor > 0 ? Number(r.valor).toFixed(2).replace(".", ",") : "";
+      return;
+    }
+    try {
+      calcularItemOS({ ...r, valor: v });
+    } catch (erro) {
+      val.value = String(r.valor);
+      mostrarAlerta(erro.message);
       return;
     }
     r.valor = v;
@@ -148,14 +171,39 @@ export function criarItemRegistro(r) {
     agendarSalvamentoRascunho();
   });
   escolha.append(incluir, texto);
-  edicao.append(qtd, val);
+  const desconto = document.createElement("input");
+  desconto.type = "text";
+  desconto.inputMode = "decimal";
+  desconto.className = "registro-valor-input";
+  desconto.value = r.desconto ? r.desconto.toFixed(2).replace(".", ",") : "";
+  desconto.placeholder = "0,00";
+  desconto.title = "Desconto em reais no total da linha";
+  desconto.setAttribute("aria-label", `Desconto na linha de ${r.descricao}`);
+  desconto.disabled = String(r.id).startsWith("taxa_");
+  desconto.addEventListener("change", () => {
+    const valor =
+      desconto.value.trim() === ""
+        ? 0
+        : parseNumeroDecimal(desconto.value.trim());
+    try {
+      calcularItemOS({ ...r, desconto: valor });
+    } catch (erro) {
+      desconto.value = String(r.desconto || "");
+      mostrarAlerta(erro.message);
+      return;
+    }
+    r.desconto = valor;
+    registrarAjusteChecklist(r, "desconto", valor);
+    renderizarRegistrosOS();
+    agendarSalvamentoRascunho();
+  });
+  edicao.append(qtd, val, desconto);
   det.append(desc, edicao, escolha);
   const dir = document.createElement("div");
   dir.className = "registro-valor";
   const tot = document.createElement("div");
   tot.className = "registro-valor";
-  tot.textContent =
-    r.valor > 0 ? fmtMoeda(r.quantidade * r.valor) : "A definir";
+  tot.textContent = r.valor > 0 ? fmtMoeda(totalItemOS(r)) : "A definir";
   const rem = document.createElement("button");
   rem.type = "button";
   rem.className = "btn-remover";
@@ -223,7 +271,7 @@ export function renderizarPreOrcamento() {
     regs.forEach((r) => {
       const linha = document.createElement("div");
       linha.className = "pre-linha";
-      linha.textContent = `${r.descricao} — ${r.quantidade}× ${fmtItemValor(r.valor)} = ${r.valor > 0 ? fmtMoeda(r.quantidade * r.valor) : "A definir"}`;
+      linha.textContent = `${descricaoItemOS(r)} — ${r.quantidade}× ${fmtItemValor(r.valor)} = ${r.valor > 0 ? fmtMoeda(totalItemOS(r)) : "A definir"}`;
       cont.appendChild(linha);
     });
   });
@@ -260,6 +308,14 @@ export function adicionarRegistroOS() {
     mostrarAlerta("Valor inválido.");
     return;
   }
+  const descontoRaw = document.getElementById("descontoRegistro").value.trim();
+  const desconto = descontoRaw === "" ? 0 : parseNumeroDecimal(descontoRaw);
+  try {
+    calcularItemOS({ quantidade: qtd, valor: val, desconto });
+  } catch (erro) {
+    mostrarAlerta(erro.message);
+    return;
+  }
   invalidarAprovacaoFinanceira();
   estado.registrosOS.push({
     id: estado.proximoRegistroId++,
@@ -267,10 +323,12 @@ export function adicionarRegistroOS() {
     descricao: desc,
     quantidade: qtd,
     valor: val,
+    ...(desconto > 0 ? { desconto } : {}),
   });
   document.getElementById("descricaoRegistro").value = "";
   document.getElementById("quantidadeRegistro").value = "1";
   document.getElementById("valorRegistro").value = "";
+  document.getElementById("descontoRegistro").value = "";
   document.getElementById("descricaoRegistro").focus();
   renderizarRegistrosOS();
   agendarSalvamentoRascunho();
@@ -383,6 +441,7 @@ export function sincronizarPecasChecklist() {
             ? ajuste.quantidade
             : 1,
         valor: Number.isFinite(ajuste.valor) ? ajuste.valor : 0,
+        ...(ajuste.desconto != null ? { desconto: ajuste.desconto } : {}),
       });
     } else if (!comDefeito && existente)
       estado.registrosOS = estado.registrosOS.filter((r) => r.id !== id);
@@ -426,7 +485,7 @@ export function gerarResumoRegistrosOS() {
     else
       regs.forEach(
         (x) =>
-          (r += `- ${x.descricao}: ${respostaEmNegritoWhatsApp(`${x.quantidade} × ${fmtMoeda(x.valor)} = ${fmtMoeda(x.quantidade * x.valor)}`)}\n`),
+          (r += `- ${descricaoItemOS(x)}: ${respostaEmNegritoWhatsApp(`${x.quantidade} × ${fmtMoeda(x.valor)} = ${fmtMoeda(totalItemOS(x))}`)}\n`),
       );
   });
   r += `\n- Total peças: ${respostaEmNegritoWhatsApp(fmtMoeda(totalCat("Peça")))}\n- Total serviços: ${respostaEmNegritoWhatsApp(fmtMoeda(totalCat("Serviço")))}\n- Total: ${respostaEmNegritoWhatsApp(fmtMoeda(totalCat("Peça") + totalCat("Serviço")))}`;

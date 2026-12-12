@@ -1,62 +1,62 @@
-import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=13";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=14";
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
-} from "./comprovante-pdf.mjs?v=13";
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=13";
+} from "./comprovante-pdf.mjs?v=14";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=14";
 // restauracao-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
 import {
   CFG,
   fotosEntradaIds,
   itensTriagem,
   parseNumeroDecimal,
-} from "./contexto.mjs?v=13";
-import { mostrarAlerta } from "./dialogos.mjs?v=13";
+} from "./contexto.mjs?v=14";
+import { mostrarAlerta } from "./dialogos.mjs?v=14";
 import {
   atualizarAreaComodatoDevolucao,
   atualizarCamposComodato,
-} from "./comodato.mjs?v=13";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=13";
+} from "./comodato.mjs?v=14";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=14";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=13";
-import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=13";
+} from "./agendamento-entrega.mjs?v=14";
+import { atualizarCamposPagamento, toggleTroco } from "./pagamento.mjs?v=14";
 import {
   reconstruirAjustesChecklist,
   renderizarRegistrosOS,
-} from "./registros.mjs?v=13";
+} from "./registros.mjs?v=14";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=13";
+} from "./checklists.mjs?v=14";
 import {
   atualizarDiaSemanaAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=13";
+} from "./calendario.mjs?v=14";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
   restaurarSaidaPorEscolha,
-} from "./diagnostico.mjs?v=13";
+} from "./diagnostico.mjs?v=14";
 import {
   campoWorkflow,
   fotoDaOS,
   restaurarWorkflow,
-} from "./workflow.mjs?v=13";
-import { alternarModo } from "./acesso-navegacao.mjs?v=13";
-import { descartarFotosRascunho } from "./fotos-interface.mjs?v=13";
+} from "./workflow.mjs?v=14";
+import { alternarModo } from "./acesso-navegacao.mjs?v=14";
+import { descartarFotosRascunho } from "./fotos-interface.mjs?v=14";
 import {
   assinaturaRevisaoOS,
   atualizarVisibilidadeReenvioPreOrcamento,
   getHistorico,
-} from "./historico-repositorio.mjs?v=13";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=13";
-import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=13";
-import { salvarRascunho } from "./rascunho.mjs?v=13";
+} from "./historico-repositorio.mjs?v=14";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=14";
+import { restaurarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=14";
+import { salvarRascunho } from "./rascunho.mjs?v=14";
 
 export function carregarOSNoFormulario(numero) {
   document.getElementById("retornoEnvioTermos").classList.add("hidden");

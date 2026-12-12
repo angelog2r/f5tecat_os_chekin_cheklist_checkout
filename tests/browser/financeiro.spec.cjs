@@ -1,0 +1,156 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("node:fs/promises");
+async function abrir(page, ambiente) {
+  await page.route("https://**/*", (r) => r.abort());
+  await page.goto(ambiente);
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await page.evaluate(() => {
+    setHistorico([
+      {
+        numero: "2026-9901",
+        status: "Em Manutenção",
+        cliente: { nome: "=PESSOA-FICTICIA" },
+        pagamento: { total: 200 },
+        registros: [
+          {
+            categoria: "Serviço",
+            descricao: "QA desconto",
+            quantidade: 2,
+            valor: 100,
+            desconto: 10,
+          },
+        ],
+      },
+    ]);
+    alternarModo("historico", true);
+  });
+  await page.locator("#financeiroLocal summary").click();
+  await page.locator("#finMes").fill("2026-12");
+  await page.locator("#finMes").dispatchEvent("change");
+}
+for (const ambiente of ["./", "./dark-tech/"]) {
+  test(`Financeiro: cartão 18x, repasse real sem duplicação, CSV e backup das OS em ${ambiente}`, async ({
+    page,
+  }) => {
+    await abrir(page, ambiente);
+    await expect(page.locator("#finPendentes")).toContainText("200,00");
+    await page.locator("#finOS").selectOption("2026-9901");
+    await page.locator("#finForma").selectOption("Cartão de Crédito");
+    await page.locator("#finParcelas").selectOption("18");
+    await page.locator("#finData").fill("2026-12-04");
+    await page.locator("#finTaxa").fill("10");
+    await page.locator("#finQuitar").click();
+    await page
+      .locator("#dialogoBotoes")
+      .getByRole("button", { name: "Confirmar quitação", exact: true })
+      .click();
+    await expect(page.locator("#finPendentes li")).toHaveCount(0);
+    await expect(page.locator("#finResumo")).toContainText(
+      "Entradas efetivas: R$ 0,00",
+    );
+    await expect(page.locator("#finRepasses")).toContainText("190,00");
+    expect(
+      await page.evaluate(() => getHistorico()[0].financeiro.quitacao.parcelas),
+    ).toBe(18);
+    expect(await page.evaluate(() => getHistorico()[0].status)).toBe(
+      "Em Manutenção",
+    );
+    await page
+      .getByRole("button", { name: "Conferir repasse 2026-9901", exact: true })
+      .click();
+    await page.locator("#finRepasseData").fill("2026-12-07");
+    await page.locator("#finRepasseSalvar").click();
+    await page
+      .locator("#dialogoBotoes")
+      .getByRole("button", { name: "Registrar crédito", exact: true })
+      .click();
+    await expect(page.locator("#finResumo")).toContainText(
+      "Entradas efetivas: R$ 190,00",
+    );
+    await expect(page.locator("#finRepasses li")).toHaveCount(0);
+    await page.locator("#finRepasseSalvar").click();
+    await expect(page.locator("#finLancamentos li")).toHaveCount(1);
+    const csvPromise = page.waitForEvent("download");
+    await page.locator("#finOSCSV").click();
+    const csv = await csvPromise;
+    const texto = await fs.readFile(await csv.path(), "utf8");
+    expect(texto).toContain("'=PESSOA-FICTICIA");
+    expect(texto).toContain("190,00");
+    const backupPromise = page.waitForEvent("download");
+    await page.locator("#btnBackupHistorico").click();
+    const backup = await backupPromise;
+    const dados = JSON.parse(await fs.readFile(await backup.path(), "utf8"));
+    expect(dados[0].financeiro.repasse.centavos).toBe(19000);
+    expect(dados[0].registros[0].desconto).toBe(10);
+    await page.reload();
+    await page.waitForFunction(
+      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    );
+    await page.evaluate(() => alternarModo("historico", true));
+    await page.locator("#financeiroLocal summary").click();
+    await page.locator("#finMes").fill("2026-12");
+    await page.locator("#finMes").dispatchEvent("change");
+    await expect(page.locator("#finResumo")).toContainText("190,00");
+  });
+  test(`Financeiro: lançamento efetivo, backup/restauração própria, acessibilidade e desconto em ${ambiente}`, async ({
+    page,
+  }) => {
+    await abrir(page, ambiente);
+    await page.locator("#finManualValor").fill("50");
+    await page.locator("#finManualTipo").selectOption("despesa");
+    await page.locator("#finManualCategoria").fill("QA aluguel");
+    await page.locator("#finManualData").fill("2026-12-03");
+    await page.locator("#finManualSalvar").click();
+    await page
+      .locator("#dialogoBotoes")
+      .getByRole("button", { name: "Registrar", exact: true })
+      .click();
+    await expect(page.locator("#finResumo")).toContainText("50,00");
+    await expect(page.locator("#finLancamentos li")).toHaveCount(1);
+    const exp = page.waitForEvent("download");
+    await page.locator("#finExportar").click();
+    const arquivo = await exp;
+    const dados = await fs.readFile(await arquivo.path());
+    await page.locator("#finArquivo").setInputFiles({
+      name: "manuais.json",
+      mimeType: "application/json",
+      buffer: dados,
+    });
+    const original = page.waitForEvent("download");
+    await page
+      .locator("#dialogoBotoes")
+      .getByRole("button", { name: "Substituir", exact: true })
+      .click();
+    await original;
+    await expect(page.locator("#finLancamentos li")).toHaveCount(1);
+    await page.evaluate(require("axe-core").source);
+    expect(
+      await page.evaluate(async () =>
+        (
+          await window.axe.run(document.getElementById("financeiroLocal"))
+        ).violations.map((v) => v.id),
+      ),
+    ).toEqual([]);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+      ).toBe(false);
+    }
+    await page.evaluate(() => alternarModo("os", true));
+    await page.locator("#descricaoRegistro").fill("Serviço de teste novo");
+    await page.locator("#valorRegistro").fill("100");
+    await page.locator("#quantidadeRegistro").fill("2");
+    await page.locator("#descontoRegistro").fill("10");
+    await page.locator("#btnAdicionarRegistro").click();
+    await expect(
+      page
+        .locator(".registro-item")
+        .filter({ hasText: "Serviço de teste novo" }),
+    ).toContainText("190,00");
+  });
+}

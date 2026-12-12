@@ -1,55 +1,55 @@
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
-} from "./comprovante-pdf.mjs?v=13";
+} from "./comprovante-pdf.mjs?v=14";
 // atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
 import {
   CFG,
   ajustesChecklist,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=13";
-import { confirmarAcao } from "./dialogos.mjs?v=13";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=13";
+} from "./contexto.mjs?v=14";
+import { confirmarAcao } from "./dialogos.mjs?v=14";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=14";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=13";
+} from "./agendamento-entrega.mjs?v=14";
 import {
   atualizarCamposPagamento,
   popularParcelas,
-} from "./pagamento.mjs?v=13";
-import { renderizarRegistrosOS } from "./registros.mjs?v=13";
+} from "./pagamento.mjs?v=14";
+import { renderizarRegistrosOS } from "./registros.mjs?v=14";
 import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=13";
-import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=13";
+} from "./checklists.mjs?v=14";
+import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=14";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
-} from "./diagnostico.mjs?v=13";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=13";
-import { restaurarWorkflow } from "./workflow.mjs?v=13";
-import { alternarModo } from "./acesso-navegacao.mjs?v=13";
-import { carregarDadosDaURL } from "./links-atendimento.mjs?v=13";
+} from "./diagnostico.mjs?v=14";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=14";
+import { restaurarWorkflow } from "./workflow.mjs?v=14";
+import { alternarModo } from "./acesso-navegacao.mjs?v=14";
+import { carregarDadosDaURL } from "./links-atendimento.mjs?v=14";
 import {
   configurarPreviewsFotos,
   descartarFotosRascunho,
   restaurarFotosRascunho,
-} from "./fotos-interface.mjs?v=13";
-import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=13";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=13";
-import { configurarStatusWorkflow } from "./historico-interface.mjs?v=13";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=13";
+} from "./fotos-interface.mjs?v=14";
+import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=14";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=14";
+import { configurarStatusWorkflow } from "./historico-interface.mjs?v=14";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=14";
 import {
   carregarRascunho,
   prepararRascunhoDaAba,
   removerRascunhoDaAba,
   salvarRascunho,
-} from "./rascunho.mjs?v=13";
+} from "./rascunho.mjs?v=14";
 
 export async function resetarAtendimento() {
   if (

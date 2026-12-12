@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=5">
+  <link rel="stylesheet" href="./componentes.css?v=6">
 </head>
 <body>
 
@@ -578,6 +578,11 @@ Termos completos: *Lidos e aceitos digitalmente*
           <input type="text" id="valorRegistro" inputmode="decimal" placeholder="0,00">
         </div>
         <div class="field">
+          <label for="descontoRegistro">Desconto no total da linha (R$)</label>
+          <input type="text" id="descontoRegistro" inputmode="decimal" placeholder="0,00">
+          <small>Valor único para a linha inteira, não por unidade nem percentual.</small>
+        </div>
+        <div class="field">
           <label for="btnAdicionarRegistro">Registrar item</label>
           <button type="button" class="btn-adicionar" id="btnAdicionarRegistro">Adicionar</button>
         </div>
@@ -886,6 +891,59 @@ Termos completos: *Lidos e aceitos digitalmente*
         <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" class="backup-file-input">
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
+      <details id="financeiroLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Financeiro local — quitação, repasse e caixa</summary>
+        <p>Aprovação não é pagamento. Quite o saldo integral somente após conferir Pix/dinheiro ou aprovação na maquininha. Cartão aprovado quita o cliente; o caixa só aumenta ao confirmar o repasse real. Não há cobrança automática nem trava nova de entrega.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finMes">Período do caixa</label><input type="month" id="finMes"></div>
+          <div class="field"><button type="button" id="finAtualizar">Atualizar Financeiro</button></div>
+        </div>
+        <p id="finResumo" role="status" aria-live="polite">Abra para calcular os saldos.</p>
+        <p id="finRelatorio"></p><h3>Itens das OS quitadas no período</h3><ul id="finRanking" class="catalogo-lista"></ul>
+        <p>Ranking usa os itens atualmente registrados nas OS com nova quitação no mês; não é receita de caixa e não reconstrói documentos antigos. Ticket é a média dos saldos quitados registrados, sem misturar lançamentos manuais ou repasses.</p>
+        <h3>Quem falta pagar</h3><ul id="finPendentes" class="catalogo-lista"></ul>
+        <h3>Registrar quitação na entrega</h3>
+        <div class="registro-grid">
+          <div class="field"><label for="finOS">OS com saldo</label><select id="finOS"><option value="">Atualize o Financeiro</option></select></div>
+          <div class="field"><label for="finForma">Forma da quitação</label><select id="finForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>
+          <div class="field"><label for="finData">Data da quitação</label><input type="date" id="finData"></div>
+          <div class="field"><label for="finParcelas">Parcelas no cartão</label><select id="finParcelas"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option></select><small>Pix/dinheiro usam uma parcela. O cliente quita o total, mesmo parcelando na operadora.</small></div>
+          <div class="field"><label for="finTaxa">Taxa total da operadora em reais (só cartão)</label><input type="text" id="finTaxa" inputmode="decimal" placeholder="0,00"><small>Não é o acréscimo cobrado no orçamento. Informe a taxa efetiva/estimada da sua operação.</small></div>
+        </div>
+        <button type="button" id="finQuitar">Conferir e quitar saldo integral</button>
+        <h3>Cartão a receber da operadora</h3><ul id="finRepasses" class="catalogo-lista"></ul>
+        <p>Previsão de até um dia útil, sem feriados regionais. Não confirma crédito em conta. Recebimentos legados de cartão não possuem repasse comprovado neste controle.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finRepasseOS">Número da OS do cartão</label><input type="text" id="finRepasseOS" placeholder="2026-0001"></div>
+          <div class="field"><label for="finRepasseData">Data do crédito efetivo</label><input type="date" id="finRepasseData"></div>
+          <div class="field"><label for="finRepasseValor">Valor líquido que entrou (R$)</label><input type="text" id="finRepasseValor" inputmode="decimal" placeholder="0,00"></div>
+        </div>
+        <button type="button" id="finRepasseSalvar">Conferir crédito em conta</button>
+        <h3>Receita ou despesa manual efetiva</h3>
+        <p>Use somente valores já recebidos/pagos, sem duplicar uma OS. Se selecionar cartão para receita manual, registre somente o líquido já creditado, não a autorização da maquininha.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finManualTipo">Tipo do lançamento</label><select id="finManualTipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
+          <div class="field"><label for="finManualValor">Valor efetivo (R$)</label><input type="text" id="finManualValor" inputmode="decimal" placeholder="0,00"></div>
+          <div class="field"><label for="finManualData">Data efetiva</label><input type="date" id="finManualData"></div>
+          <div class="field"><label for="finManualForma">Forma do lançamento</label><select id="finManualForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>
+          <div class="field"><label for="finManualCategoria">Categoria</label><input type="text" id="finManualCategoria" maxlength="100" placeholder="Ex.: Aluguel"></div>
+          <div class="field"><label for="finManualVinculo">Cliente/OS (opcional)</label><input type="text" id="finManualVinculo" maxlength="100" placeholder="Ex.: OS 2026-0001"></div>
+          <div class="field"><label for="finManualObs">Observação (opcional)</label><input type="text" id="finManualObs" maxlength="1000" placeholder="Detalhes do lançamento"></div>
+        </div>
+        <button type="button" id="finManualSalvar">Conferir lançamento efetivo</button>
+        <p id="finAviso" role="status" aria-live="polite"></p>
+        <h3>Lançamentos efetivos do período</h3><p id="finContagem"></p><ul id="finLancamentos" class="catalogo-lista"></ul>
+        <div class="catalogo-acoes">
+          <button type="button" id="finExportar">Backup dos lançamentos manuais (JSON)</button>
+          <button type="button" id="finImportar">Restaurar lançamentos manuais (substitui)</button>
+          <input type="file" id="finArquivo" accept="application/json,.json" hidden>
+          <button type="button" id="finCSV">Planilha do caixa do período (CSV)</button>
+          <button type="button" id="finOSCSV">Planilha de todas as OS (CSV)</button>
+          <button type="button" id="finItensCSV">Planilha de todos os itens (CSV)</button>
+        </div>
+        <p>Backup de OS inclui quitações e repasses. Lançamentos manuais e catálogo têm backups próprios; guarde todos. CSV é relatório, não substitui backup restaurável. Não é caixa remoto nem proteção por usuário.</p>
+      </details>
+
       <section id="painelHistorico" class="painel-historico" aria-labelledby="painelHistoricoTitulo" data-fora-rascunho>
         <h3 id="painelHistoricoTitulo">Painel de atendimentos</h3>
         <p class="field-note">Busca e status definem as contagens abaixo, incluindo todas as páginas. Etapa e situação refinam a lista. Valores registrados/orçados nas OS, inclusive não aprovadas — não são recebimentos nem saldo de caixa.</p>
@@ -987,7 +1045,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=21"></script>
+<script type="module" src="./app-entry.mjs?v=22"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

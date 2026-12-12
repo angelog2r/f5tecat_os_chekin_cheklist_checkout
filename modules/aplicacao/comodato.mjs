@@ -1,9 +1,9 @@
 // comodato: contratos ES explícitos, sem efeitos na importação.
-import { ehPCAtual, esc, sessao } from "./contexto.mjs?v=13";
-import { radioValor } from "./dialogos.mjs?v=13";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=13";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=13";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=13";
+import { ehPCAtual, esc, sessao } from "./contexto.mjs?v=14";
+import { radioValor } from "./dialogos.mjs?v=14";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=14";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=14";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=14";
 
 export function atualizarCamposComodato() {
   const simCliente = radioValor("comodato").startsWith("Sim");

@@ -26,6 +26,8 @@ A prévia tem armazenamento separado pelo endereço. Não importa nem sincroniza
 
 ## Estado da execução
 
+O pedido posterior é de **entrega única de todos os blocos**, sem novo “segue”. [Status consolidado e pendências reais](CONSOLIDACAO-UNICA.md). Código 1.22.0 com 552 Node/JSDOM e 131 Chromium aprovados localmente, sem declarar conclusão integral.
+
 | Frente | Estado |
 | --- | --- |
 | Etapa 0 — retestes QA | Aprovada localmente no snapshot 1.19.0; registros de evidência preservados |
@@ -35,7 +37,7 @@ A prévia tem armazenamento separado pelo endereço. Não importa nem sincroniza
 | Evidências congeladas e mapeamento final da triagem | Pendente de complemento e aceite específico |
 | Catálogo e complementos de itens/quantidade/desconto | Catálogo local validado em 1.21.0 (541 Node/JSDOM, 127 Chromium), ainda não publicado; complementos/desconto pendentes |
 | Orçamento/PDF/assinatura e planilha completa | Complementos pendentes; recursos legados preservados |
-| Financeiro completo | Autorizado, ainda não implementado |
+| Financeiro completo | Base local 1.22.0 implementada/testada: quitação, repasse, caixa e manuais. Complementos, backup/ciclo de correção e aceite integrado ainda pendentes; não publicado |
 | Login/nuvem/RLS/sincronização/portal/perfis | Autorizados, ainda não implementados; Supabase sem migração por estes blocos |
 | Homologação integrada final | Pendente; não substituída por testes parciais |
 | Merge/deploy consolidado | Não realizado; último deploy anteriormente confirmado: 1.18.4 |

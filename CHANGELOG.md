@@ -2,6 +2,11 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.22.0]
+
+- Consolidação em execução: descontos monetários por linha, totais líquidos em orçamento/mensagens/PDF/painel e Financeiro local separado de aprovação. Quitação integral por Pix/dinheiro/cartão até 18x; repasse de cartão previsto e efetivo distintos, sem aumentar caixa por previsão.
+- Lançamentos manuais efetivos com backup/restauração próprios e exportações CSV de caixa, OS e itens, com proteção contra fórmulas em planilhas. Ainda não publicado; Financeiro em validação e demais blocos do checklist continuam pendentes.
+
 ## [1.21.0]
 
 - Em desenvolvimento local: catálogo de serviços/peças com descrição, preço em centavos, endereço HTTPS de foto e ativação/inativação. Cópia para o formulário de item sem alteração retroativa das OS ou aprovação automática; sem estoque.

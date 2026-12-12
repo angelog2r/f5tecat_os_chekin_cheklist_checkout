@@ -1,36 +1,36 @@
 // orcamento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=13";
-import { sessao } from "./contexto.mjs?v=13";
+import { estado } from "./estado.mjs?v=14";
+import { sessao } from "./contexto.mjs?v=14";
 import {
   getWhatsappCliente,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=13";
-import { isBancadaLiberada } from "./agendamento-entrega.mjs?v=13";
-import { obterDadosPagamento, validarTroco } from "./pagamento.mjs?v=13";
+} from "./dialogos.mjs?v=14";
+import { isBancadaLiberada } from "./agendamento-entrega.mjs?v=14";
+import { obterDadosPagamento, validarTroco } from "./pagamento.mjs?v=14";
 import {
   mostrarPendenciasDiagnostico,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=13";
+} from "./envio-estado.mjs?v=14";
 import {
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
   pendenciaDesistencia,
-} from "./workflow.mjs?v=13";
-import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=13";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=13";
-import { salvarOS } from "./historico-atendimento.mjs?v=13";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=13";
+} from "./workflow.mjs?v=14";
+import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=14";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=14";
+import { salvarOS } from "./historico-atendimento.mjs?v=14";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=14";
 import {
   gerarMensagemAprovacao,
   gerarMensagemCancelamento,
   gerarMensagemOrcamento,
-} from "./mensagens.mjs?v=13";
+} from "./mensagens.mjs?v=14";
 
-import { enviarDiagnosticoCliente } from "./envio-mensagens.mjs?v=13";
-import { salvarRascunho } from "./rascunho.mjs?v=13";
-import { guiaAtual } from "../ambiente.mjs?v=13";
+import { enviarDiagnosticoCliente } from "./envio-mensagens.mjs?v=14";
+import { salvarRascunho } from "./rascunho.mjs?v=14";
+import { guiaAtual } from "../ambiente.mjs?v=14";
 
 export function invalidarLaudoSaida() {
   if (!estado.laudoSaidaEnviado) return;

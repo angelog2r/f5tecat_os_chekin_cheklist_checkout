@@ -440,6 +440,8 @@ body .painel-quadro summary:focus-visible {
   font: inherit;
 }
 .catalogo-local button {
+  min-height: 44px;
+  padding: 10px 12px;
   color: #f2f6f7;
   background: #15232b;
   border: 1px solid #526874;
