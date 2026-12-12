@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.24.1]
+
+- Corrige a sequência Entrar recusado → Solicitar cadastro: a senha não é mais limpa antes da resposta. Permanece apenas no campo/memória em caso de erro e é apagada após sucesso/logout, sem entrar no armazenamento local.
+- Bloqueia senha ausente e cadastro com menos de seis caracteres antes do HTTP, na interface e no cliente REST; preserva exatamente a senha válida digitada. Testes nativos inspecionam o payload sintético no cadastro direto e após login recusado.
+- Mensagens de Auth distinguem credenciais, confirmação, cadastro, SMTP, limites e falha interna, com status e código em lista positiva, sem ecoar respostas sensíveis.
+- Retifica a atribuição anterior da recusa ao SMTP: o log fornecido mostrou `validation_failed` por senha ausente. Nenhuma confirmação foi desativada e nenhuma conta foi criada manualmente.
+- Correção preparada em homologação isolada 1.24.1, preservando a publicação anterior completa; confirmar o deploy antes de usar o novo link como correção publicada.
+
 ## [1.24.0]
 
 - Integração de nuvem em validação interna: cliente REST com tokens somente em memória, seleção de conta/empresa/papel e cache isolado por projeto. Entrar não envia nem substitui a base original; cópia inicial explícita com backup e retorno à base local.

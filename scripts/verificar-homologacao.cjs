@@ -8,7 +8,7 @@ const { chromium } = require("@playwright/test");
 const raiz = path.resolve(process.argv[2] || "dist");
 const base = "/f5tecat_os_chekin_cheklist_checkout/";
 const versao = process.argv[3] || "1.20.0";
-if (!["1.20.0", "1.24.0"].includes(versao))
+if (!["1.20.0", "1.24.0", "1.24.1"].includes(versao))
   throw new Error("Versão de homologação não autorizada no smoke.");
 const mime = {
   ".html": "text/html",

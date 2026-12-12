@@ -200,7 +200,8 @@
     <div class="field"><label for="nuvemURL">URL HTTPS do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
     <div class="field"><label for="nuvemChave">Chave publicável do projeto (sb_publishable_)</label><input type="text" id="nuvemChave" placeholder="sb_publishable_… (nunca chave secreta)" autocomplete="off"></div>
     <div class="field"><label for="nuvemEmail">Email da conta da equipe</label><input type="email" id="nuvemEmail" placeholder="equipe@exemplo.com" autocomplete="username"></div>
-    <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
+    <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" aria-describedby="nuvemCredenciaisAjuda" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
+    <p id="nuvemCredenciaisAjuda">Cadastro exige senha com pelo menos 6 caracteres. A senha não é salva: em falha, permanece apenas neste campo para corrigir ou solicitar cadastro; após sucesso ou saída da conta, o campo é limpo.</p>
     <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemCadastrar">Solicitar cadastro da conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
     <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
     <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>

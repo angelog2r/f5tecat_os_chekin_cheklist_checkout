@@ -264,6 +264,10 @@ export function criarClienteNuvem({
     projeto: cfg.url,
     usuario: () => (sessao ? { ...sessao.usuario } : null),
     async entrar(email, senha) {
+      if (typeof senha !== "string" || !senha.length)
+        throw new Error(
+          "Digite a senha da sua conta antes de entrar. Nada foi enviado.",
+        );
       const esperada = ++geracao;
       sessao = null;
       const resposta = await enviar("/auth/v1/token?grant_type=password", {
@@ -273,6 +277,10 @@ export function criarClienteNuvem({
       return guardarSessao(resposta, esperada);
     },
     async cadastrar(email, senha) {
+      if (typeof senha !== "string" || Array.from(senha).length < 6)
+        throw new Error(
+          "Digite uma senha com pelo menos 6 caracteres para solicitar o cadastro. Nada foi enviado.",
+        );
       const esperada = ++geracao;
       sessao = null;
       const resultado = await enviar("/auth/v1/signup", {

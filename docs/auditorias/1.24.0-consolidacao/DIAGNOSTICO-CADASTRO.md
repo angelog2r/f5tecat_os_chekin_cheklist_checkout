@@ -1,5 +1,21 @@
 # Diagnóstico do cadastro por email após a homologação 1.24.0
 
+## Retificação após o log real de Auth
+
+O responsável forneceu nova evidência: signup HTTP 400, `validation_failed`, “Signup requires a valid password”, senha vazia/ausente. Também informou ter adicionado o endereço à equipe da organização e reproduzido a recusa. A análise anterior identificou uma restrição de email existente naquele momento, mas **não comprovava a causa dessa tentativa**. O diagnóstico abaixo é mantido como histórico e não deve ser tratado como causa fechada do erro observado.
+
+A revisão e reprodução do frontend identificaram o defeito: o handler de Entrar lia a senha corretamente para sua própria chamada, mas limpava o campo **antes da resposta**, inclusive se o login fosse recusado. Ao usar Solicitar cadastro em seguida, o handler lia o campo já vazio e enviava o cadastro sem senha válida. Os testes anteriores de integração simulavam login bem-sucedido sem validar a senha do payload, por isso não cobriam essa sequência.
+
+Correção 1.24.1: captura explícita das credenciais antes de alterações de estado; em falha, mantém a senha apenas no campo/memória, sem salvá-la; limpa após autenticação/cadastro aceito ou logout. UI e cliente REST recusam senha ausente e cadastro abaixo de seis caracteres antes de qualquer requisição. Senha válida é enviada exatamente como digitada (sem trim/normalização). A interface informa esse comportamento.
+
+Regressão nativa, sem instrumentação, nas páginas principal e Dark Tech: login recusado → cadastro com a mesma senha exata; cadastro direto; confirmação pendente não finge login; campo limpo após sucesso; senha vazia/curta bloqueada sem HTTP; senha fora de localStorage/sessionStorage. Somente credenciais fictícias e rede interceptada, sem criar usuário real nem enviar email. O fluxo de confirmação/login real continua dependendo do reteste do responsável.
+
+A correção é preparada para `/homologacao/1.24.1/`, preservando byte a byte raiz, teste 1.20 e teste 1.24.0. Confirmar o resultado do deploy antes de declarar a correção publicada.
+
+---
+
+## Histórico da primeira investigação (superado quanto à causa da recusa)
+
 ## Solicitação e verificação somente leitura
 
 O responsável informou que entrar e solicitar cadastro retornavam a mesma mensagem genérica, sem confirmação de email. A consulta foi restrita ao estado da conta indicada, configuração Auth e metadados do esquema. Não foram consultados hashes de senha, tokens ou links de confirmação.

@@ -14,7 +14,18 @@ function arquivos(dir, base = "") {
       return e.isDirectory() ? arquivos(dir, f) : [f];
     });
 }
-function preparar(producao, build, destino) {
+function preparar(producao, build, destino, alvo = versao) {
+  if (!["1.24.0", "1.24.1"].includes(alvo))
+    throw new Error("Versão não autorizada neste publicador.");
+  const prefixo = "homologacao/" + alvo;
+  const namespace = "f5tec_homologacao_" + alvo.replaceAll(".", "") + "_";
+  if (
+    alvo === "1.24.1" &&
+    !fs.existsSync(path.join(producao, "homologacao/1.24.0/index.html"))
+  )
+    throw new Error(
+      "A origem precisa incluir a homologação 1.24.0 já publicada.",
+    );
   for (const dir of [producao, build])
     if (!fs.existsSync(path.join(dir, "index.html")))
       throw new Error("Build sem index.html.");
@@ -29,8 +40,8 @@ function preparar(producao, build, destino) {
   if (fs.existsSync(path.join(producao, prefixo)))
     throw new Error("Versão já publicada; não sobrescrever.");
   const config = fs.readFileSync(path.join(build, "config.mjs"), "utf8");
-  if (!config.includes('versao: "' + versao + '"'))
-    throw new Error("Publicador exclusivo de " + versao + ".");
+  if (!config.includes('versao: "' + alvo + '"'))
+    throw new Error("Publicador exclusivo de " + alvo + ".");
   if (!fs.existsSync(path.join(producao, "homologacao/1.20.0/index.html")))
     throw new Error(
       "A origem precisa incluir a homologação 1.20.0 já publicada.",
@@ -44,8 +55,8 @@ function preparar(producao, build, destino) {
     const p = path.join(teste, file);
     let s = fs.readFileSync(p, "utf8");
     s = s
-      .replaceAll('"f5tec_', '"f5tec_homologacao_1240_')
-      .replaceAll("/^f5tec_", "/^f5tec_homologacao_1240_");
+      .replaceAll('"f5tec_', '"' + namespace)
+      .replaceAll("/^f5tec_", "/^" + namespace);
     if (file === "config.mjs")
       s = s.replaceAll(
         "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
@@ -61,13 +72,13 @@ function preparar(producao, build, destino) {
     s = s.replace(
       "<title>",
       '<meta name="robots" content="noindex,nofollow"><title>TESTE ' +
-        versao +
+        alvo +
         " — ",
     );
     s = s.replace(
       /(<body\b[^>]*>)/,
       '$1\n<aside class="homologacao-aviso" aria-label="Ambiente de teste">HOMOLOGAÇÃO ' +
-        versao +
+        alvo +
         " — use somente dados fictícios. Não é produção. WhatsApp, uploads e nuvem, se acionados/configurados, enviam dados reais aos provedores. Confira os avisos da versão.</aside>",
     );
     fs.writeFileSync(p, s);
@@ -92,11 +103,11 @@ function preparar(producao, build, destino) {
   return { preservados: lista.length, prefixo };
 }
 if (require.main === module) {
-  const [origem, build, destino] = process.argv.slice(2);
+  const [origem, build, destino, alvo] = process.argv.slice(2);
   if (!origem || !build || !destino)
     throw new Error(
       "Uso: node preparar-publicacao-isolada.cjs publicacao-anterior build destino-novo",
     );
-  console.log(preparar(origem, build, destino));
+  console.log(preparar(origem, build, destino, alvo));
 }
 module.exports = { preparar, versao, prefixo };

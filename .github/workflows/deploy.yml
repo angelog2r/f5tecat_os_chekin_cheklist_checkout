@@ -41,16 +41,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # A origem é a publicação vigente completa (raiz + teste 1.20), não um rebuild.
+          # A origem é a publicação vigente completa (raiz + testes 1.20 e 1.24.0), não um rebuild.
           latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "48979785998"
-          gh run download 48979785998 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
+          test "$latest" = "49004906658"
+          gh run download 49004906658 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
           mkdir -p .cache/producao-publicada
           tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
-          node scripts/preparar-publicacao-isolada.cjs .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/preparar-publicacao-isolada.cjs .cache/producao-publicada dist .cache/publicacao-combinada 1.24.1
           mv dist .cache/build-homologacao
           mv .cache/publicacao-combinada dist
-          node scripts/verificar-homologacao.cjs dist 1.24.0
+          node scripts/verificar-homologacao.cjs dist 1.24.1
       - name: Verificar gateway de nuvem sem dados reais
         if: github.ref != 'refs/heads/main'
         run: node scripts/verificar-nuvem-remota.cjs --confirmar-homologacao

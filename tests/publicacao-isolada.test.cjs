@@ -30,6 +30,14 @@ test("publicação 1.24 preserva raiz e homologação anterior, isola dados e ac
       fs.mkdirSync(path.dirname(path.join(build, f)), { recursive: true });
       fs.writeFileSync(path.join(build, f), readPublicFile(f));
     }
+    // Exercitar também o contrato histórico 1.24.0, independentemente da release atual.
+    const configBuild = path.join(build, "config.mjs");
+    fs.writeFileSync(
+      configBuild,
+      fs
+        .readFileSync(configBuild, "utf8")
+        .replace(/versao: "[0-9.]+"/, 'versao: "1.24.0"'),
+    );
     assert.deepEqual(preparar(origem, build, destino), {
       preservados: 3,
       prefixo,
@@ -101,6 +109,39 @@ test("publicação 1.24 preserva raiz e homologação anterior, isola dados e ac
     assert.throws(
       () => preparar(origem, build, path.join(origem, "filho")),
       /dentro da origem/,
+    );
+    const patch = path.join(tmp, "patch");
+    fs.writeFileSync(
+      configBuild,
+      fs
+        .readFileSync(configBuild, "utf8")
+        .replace('versao: "1.24.0"', 'versao: "1.24.1"'),
+    );
+    assert.throws(
+      () => preparar(origem, build, patch, "1.24.1"),
+      /1.24.0 já publicada/,
+    );
+    assert.throws(
+      () => preparar(destino, build, patch, "9.9.9"),
+      /não autorizada/,
+    );
+    const anterior = fs.readFileSync(path.join(destino, prefixo, "config.mjs"));
+    const resultado = preparar(destino, build, patch, "1.24.1");
+    assert.equal(resultado.prefixo, "homologacao/1.24.1");
+    assert.ok(resultado.preservados > 3);
+    assert.deepEqual(
+      fs.readFileSync(path.join(patch, prefixo, "config.mjs")),
+      anterior,
+    );
+    const configPatch = fs.readFileSync(
+      path.join(patch, "homologacao/1.24.1/config.mjs"),
+      "utf8",
+    );
+    assert.match(configPatch, /f5tec_homologacao_1241_/);
+    assert.doesNotMatch(configPatch, /f5tec_homologacao_1240_/);
+    assert.throws(
+      () => preparar(patch, build, path.join(tmp, "repeticao"), "1.24.1"),
+      /não sobrescrever/,
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

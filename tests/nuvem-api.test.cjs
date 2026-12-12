@@ -163,7 +163,7 @@ test("resposta 401 de conta anterior não renova nem usa a conta nova para repet
 });
 test("cadastro com confirmação de email não finge login e timeout aborta também leitura do corpo", async () => {
   const api = cliente(async () => resposta({ user: { id: randomUUID() } }));
-  assert.deepEqual(await api.cadastrar("qa@example.invalid", "QA"), {
+  assert.deepEqual(await api.cadastrar("qa@example.invalid", "FICTICIA"), {
     autenticado: false,
     confirmarEmail: true,
   });
@@ -247,4 +247,29 @@ test("Auth sem código reconhecido informa status sem imprimir código/texto arb
     api.rpc("f5_portal"),
     (e) => !e.message.includes("SMTP") && !e.message.includes("SEGREDO"),
   );
+});
+
+test("credenciais vazias/ausentes e cadastro curto não geram HTTP; senha válida mantém espaços e caracteres exatos", async () => {
+  let chamadas = 0;
+  const api = cliente(async (_u, op) => {
+    chamadas++;
+    assert.equal(JSON.parse(op.body).password, "  QA ç🔒  ");
+    return resposta({ user: { id: randomUUID() } });
+  });
+  for (const senha of ["", undefined, null, 123])
+    await assert.rejects(
+      api.entrar("qa@example.invalid", senha),
+      /Nada foi enviado/,
+    );
+  for (const senha of ["", undefined, null, 123, "12345", "🔒🔒🔒"])
+    await assert.rejects(
+      api.cadastrar("qa@example.invalid", senha),
+      /pelo menos 6/,
+    );
+  assert.equal(chamadas, 0);
+  assert.deepEqual(await api.cadastrar("qa@example.invalid", "  QA ç🔒  "), {
+    autenticado: false,
+    confirmarEmail: true,
+  });
+  assert.equal(chamadas, 1);
 });

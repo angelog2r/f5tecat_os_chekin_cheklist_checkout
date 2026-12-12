@@ -124,29 +124,42 @@ export function prepararNuvem(root) {
       fetch: root.fetch.bind(root),
     });
   }
+  function lerCredenciais(cadastro = false) {
+    const campo = el("Senha");
+    const senha = campo.value; // Preservar exatamente; não aparar nem normalizar senha.
+    if (!senha || (cadastro && Array.from(senha).length < 6)) {
+      campo.focus();
+      throw new Error(
+        cadastro
+          ? "Digite uma senha com pelo menos 6 caracteres para solicitar o cadastro. Nada foi enviado."
+          : "Digite a senha da sua conta antes de entrar. Nada foi enviado.",
+      );
+    }
+    return { email: el("Email").value, senha };
+  }
   el("Entrar").addEventListener("click", () =>
     executar(async () => {
+      const credenciais = lerCredenciais();
       desconectarContaNuvem();
       conectada = false;
       empresas = [];
       el("Empresa").replaceChildren();
       api = novoCliente();
-      const senha = el("Senha").value;
+      await api.entrar(credenciais.email, credenciais.senha);
       el("Senha").value = "";
-      await api.entrar(el("Email").value, senha);
       await carregarEmpresas();
     }),
   );
   el("Cadastrar").addEventListener("click", () =>
     executar(async () => {
+      const credenciais = lerCredenciais(true);
       desconectarContaNuvem();
       conectada = false;
       empresas = [];
       el("Empresa").replaceChildren();
       api = novoCliente();
-      const senha = el("Senha").value;
+      const r = await api.cadastrar(credenciais.email, credenciais.senha);
       el("Senha").value = "";
-      const r = await api.cadastrar(el("Email").value, senha);
       if (r.autenticado) await carregarEmpresas();
       else
         aviso(
