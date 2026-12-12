@@ -186,3 +186,44 @@ test("sem fotos selecionadas não tenta ler arquivo temporário ilegível", asyn
   await w.gerarPDFA4(os.numero, os);
   assert.equal(imagens.length, 0);
 });
+
+test("PDF A4 posiciona valores depois dos rótulos longos e limita quebra à margem direita", async (t) => {
+  const { w } = abrir(t);
+  mockPDF(w, 210);
+  const Construtor = w.jspdf.jsPDF;
+  const textos = [];
+  const quebras = [];
+  w.jspdf.jsPDF = function () {
+    const pdf = new Construtor();
+    pdf.getTextWidth = (texto) => String(texto).length * 2;
+    pdf.text = (texto, x, y) => textos.push({ texto, x, y });
+    pdf.splitTextToSize = (texto, largura) => {
+      quebras.push({ texto, largura });
+      return [String(texto)];
+    };
+    return pdf;
+  };
+  const os = {
+    numero: "2026-0001",
+    diagnostico: { defeitos: ["Defeito de teste"], naoTestados: ["Sem teste"] },
+    fotos: { checkin: [], checkout: [] },
+  };
+  await w.gerarPDFA4(os.numero, os);
+  for (const label of [
+    "Itens arrumados:",
+    "Defeitos Identificados:",
+    "Itens Não Testados:",
+  ]) {
+    const indice = textos.findIndex((item) => item.texto === label);
+    assert.ok(indice >= 0, label);
+    const rotulo = textos[indice];
+    const valor = textos[indice + 1];
+    assert.equal(valor.y, rotulo.y);
+    assert.ok(valor.x >= rotulo.x + label.length * 2 + 3);
+    const quebra = quebras.find(
+      (item) => item.texto === String(valor.texto[0]),
+    );
+    assert.ok(quebra);
+    assert.ok(valor.x + quebra.largura <= 196);
+  }
+});

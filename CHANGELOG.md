@@ -4,6 +4,8 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 
 ## [1.25.0]
 
+- Corrige espaçamento dos rótulos longos no PDF A4 e protege publicação contra CSS/script alterado com URL de cache antiga.
+
 - Entrega local consolidada para o endereço principal, sem cadastro/login, serviço de nuvem ou gateway remoto como pré-requisito de publicação/uso local. Recursos remotos continuam opcionais e não foram homologados para operação real.
 - Publicador de produção preserva todas as homologações e cria cópia verificável dos arquivos públicos anteriores, com manifesto SHA-256 e procedimento de restauração testado. Não copia, apaga nem migra automaticamente dados de navegadores.
 - Mantém chaves originais de histórico/rascunhos/fotos, ferramentas de equipe/agenda no rodapé e todos os blocos locais da 1.24.3.

@@ -306,10 +306,19 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     }
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
-    doc.text(label + ":", 16, y);
+    const rotulo = label + ":";
+    doc.text(rotulo, 16, y);
+    // O rótulo em negrito pode ultrapassar a antiga coluna fixa de 45 mm.
+    const larguraRotulo = doc.getTextWidth
+      ? doc.getTextWidth(rotulo)
+      : rotulo.length * 2.2;
+    const inicioValor = Math.max(45, 16 + larguraRotulo + 3);
     doc.setFont("helvetica", "normal");
-    const lines = doc.splitTextToSize(String(valor || "—"), maxW - 35);
-    doc.text(lines, 45, y);
+    const lines = doc.splitTextToSize(
+      String(valor || "—"),
+      pageW - 14 - inicioValor,
+    );
+    doc.text(lines, inicioValor, y);
     y += Math.max(1, lines.length) * 5;
   };
   secao("DADOS DO CLIENTE");
