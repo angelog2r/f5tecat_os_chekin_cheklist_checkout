@@ -1,5 +1,7 @@
 # Checklist de aceite — evolução F5 Tec
 
+> **Continuidade sem nuvem:** quatro cenários Chromium nativos adicionais aprovados nos dois ambientes: cartão/repasse e reabertura sem duplicação; backup adulterado/cancelado; alteração concorrente em outra aba; restauração em base não vazia com cópia anterior real. Regressão completa repetida: **635 Node e 157 Chromium aprovados**, qualidade `49035569891` SUCCESS. Somente testes/documentação foram alterados, sem nova publicação. [Escopo, resultados e limites](auditorias/1.25.0-local/CONTINUIDADE.md). Login/nuvem/sincronização/portal não foram retomados.
+
 > **Entrega local 1.25.0 publicada no endereço principal:** [abrir sistema](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/) · [Dark Tech](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/dark-tech/). Pages `49027655086` e qualidade `49027655706` SUCCESS, aplicação `a449c00`; 635 Node e 153 Chromium completos aprovados. Mantém triagem direta e ferramentas no rodapé, sem exigir conta ou serviço novo para uso local. Homologações preservadas byte a byte e recuperação dos arquivos da antiga raiz 1.18.4 verificada contra o artefato real antes do deploy. [Evidências/limites](auditorias/1.25.0-local/RESULTADOS.md) · [Guia de operação e backup](OPERACAO-LOCAL.md).
 >
 > **Limites mantidos:** impressora, entrega WhatsApp, crédito bancário e dados reais dos dispositivos não foram observados pelo agente. Nuvem/login/email/sincronização/perfis/portal remotos ficam para estudo posterior por decisão do responsável. Nenhuma base real foi coletada, apagada ou migrada automaticamente. Na primeira abertura, confira 1.25.0 e exporte backup completo no mesmo navegador/perfil antes de editar. As referências a entregas anteriores abaixo são histórico técnico, não substituem este estado atual.
@@ -86,18 +88,18 @@ As correções já constam da base 1.18.4. Reteste **local** do código 1.19.0 a
 
 ## 2. Fase 1 — operação sem depender da nuvem
 
-Complementos locais 1.23.0: assinatura desenhada opcional, evidências/termos congelados, backup unificado e complementos financeiros. **574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados**, sem publicação e sem declarar a entrega integral. [Cenários e limitações](auditorias/1.23.0-consolidacao/RESULTADOS.md). Os itens globais continuam abertos até o aceite integrado.
+Complementos locais 1.23.0: assinatura desenhada opcional, evidências/termos congelados, backup unificado e complementos financeiros. **574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados**, sem publicação e sem declarar a entrega integral. [Cenários e limitações](auditorias/1.23.0-consolidacao/RESULTADOS.md). O conjunto foi posteriormente integrado e publicado em 1.25.0; os checkboxes globais abaixo permanecem como aceite do responsável, não como ausência de implementação. [Evidência técnica consolidada](auditorias/1.25.0-local/RESULTADOS.md) e [testes adicionais de segurança operacional](auditorias/1.25.0-local/CONTINUIDADE.md).
 
 - [ ] Aparelho na OS: tipo (Smartphone padrão / PC-Notebook / Tablet / Outro), marca, modelo, IMEI/série, cor, acessórios, estado de entrada, fotos e histórico; senha/padrão conforme proteção definida acima.
 - [ ] A mesma aba 1 funciona no preenchimento presencial e no check-in remoto; solicitação remota não confirma recebimento físico nem acesso técnico.
 - [ ] Trocar tipo muda checklist e rótulos de fotos sem recarregar; PC não oferece aparelho reserva.
-- [ ] Conferir o mapeamento das 13 perguntas de identificação/triagem e congelar respostas/checklists de entrada e saída com fotos na OS, sem reduzir o protocolo técnico existente. [Mapa explícito local 1.24.0](MAPEAMENTO-TRIAGEM.md): 6 informações + 7 respostas condicionais, com 25/19 itens de bancada preservados. Aceite integrado pendente.
-Registro parcial local de etapas/parada/prazo: [cenários e limitações](auditorias/1.19.0-operacao/RESULTADOS.md). Etapas são normalizadas a partir do status existente, sem pular o protocolo; painel e aceite integrado continuam pendentes.
+- [ ] Conferir o mapeamento das 13 perguntas de identificação/triagem e congelar respostas/checklists de entrada e saída com fotos na OS, sem reduzir o protocolo técnico existente. [Mapa explícito local 1.24.0](MAPEAMENTO-TRIAGEM.md): 6 informações + 7 respostas condicionais, com 25/19 itens de bancada preservados. Jornada técnica integrada aprovada na entrega local; aceite operacional do responsável não observado.
+Registro parcial local de etapas/parada/prazo: [cenários e limitações](auditorias/1.19.0-operacao/RESULTADOS.md). Etapas são normalizadas a partir do status existente, sem pular o protocolo. Painel, financeiro e jornada técnica integrada foram entregues posteriormente; o registro 1.19.0 é histórico.
 
 - [ ] Etapas: Recebido, Em análise, Aguardando aprovação, Aguardando peça, Em reparo, Pronto e Entregue, mantendo compatibilidade com os status legados.
 - [ ] Parada paralela à etapa, com motivo e início, contador de dias, prazo e atraso derivado; registrar entrada em etapa e conclusão.
-- [ ] Painel com filtros, busca e quadro por etapa com contagem e valor; filtro “sem receber” integrado na fase Financeiro. **Parte operacional validada localmente em 1.20.0**, com [evidências](auditorias/1.20.0-painel/RESULTADOS.md); filtro financeiro e aceite integrado ainda pendentes.
-- [ ] Catálogo de serviços/peças com descrição, preço padrão, foto e ativo/inativo; sem estoque nesta fase. **Implementação local 1.21.0 validada**, foto por URL HTTPS sem upload novo; [escopo e limitações](auditorias/1.21.0-catalogo/RESULTADOS.md). Ainda não publicado nem homologado pelo responsável.
+- [ ] Painel com filtros, busca e quadro por etapa com contagem e valor; filtro “sem receber” integrado na fase Financeiro. **Parte operacional validada localmente em 1.20.0**, com [evidências](auditorias/1.20.0-painel/RESULTADOS.md); filtro financeiro e jornada técnica integrada incluídos nas entregas posteriores; permanece o aceite operacional do responsável.
+- [ ] Catálogo de serviços/peças com descrição, preço padrão, foto e ativo/inativo; sem estoque nesta fase. **Implementação local 1.21.0 validada**, foto por URL HTTPS sem upload novo; [escopo e limitações](auditorias/1.21.0-catalogo/RESULTADOS.md). Publicado posteriormente no conjunto 1.25.0; homologação operacional pelo responsável não observada.
 - [ ] Itens da OS com quantidade, preço, desconto e total correto.
 - [ ] Orçamento corresponde à OS aguardando aprovação; PDF disponível. Resposta persistida por link público depende da fase de nuvem.
 - [ ] PDF da OS com logo, itens, termos e captura de assinatura; não apresentar assinatura desenhada como assinatura digital autenticada.
@@ -107,7 +109,7 @@ Registro parcial local de etapas/parada/prazo: [cenários e limitações](audito
 
 Em 1.23.0, filtro sem receber integrado, exclusão individual protegida, correções de erros de escrituração auditadas e conciliação explícita do crédito de cartão legado, além do backup completo. **Não são estornos bancários reais nem comprovam conciliação com extrato de produção.** [Registro local](auditorias/1.23.0-consolidacao/RESULTADOS.md).
 
-Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais e caixa aprovados; [resultados e limitações](auditorias/1.22.0-consolidacao/RESULTADOS.md). Itens permanecem abertos até revisão do ciclo completo, backup e homologação integrada; não equivale a Financeiro completo publicado.
+Implementação local inicial 1.22.0 com cenários de quitação/repasse/manuais e caixa aprovados; [resultados e limitações](auditorias/1.22.0-consolidacao/RESULTADOS.md). O ciclo técnico completo, backup e restauração foram validados depois e o Financeiro local foi publicado na 1.25.0. Os itens globais continuam sem aceite físico de pagamentos/extratos pelo responsável.
 
 - [ ] Recebido efetivo, despesas reais e saldo do mês, navegando por período.
 - [ ] “Quem falta pagar”: cliente, total, já pago e falta pagar, sem saldo negativo; orçamento aprovado sozinho não quita a OS.
@@ -150,7 +152,7 @@ Implementação local 1.24.0 em validação: autenticação REST em memória, ca
 ## Publicação por etapa
 
 - [ ] Conferir itens aplicáveis com OS de teste e registrar limitações; controles completos aprovados antes do merge.
-- [x] Confirmar deploy concluído e versão na página pública antes de declarar a entrega publicada. Homologação 1.24.0, Pages 49004906658 SUCCESS; principal/Dark Tech e versões anteriores conferidos. Não é promoção para produção.
-- [ ] Enviar ao responsável o link atualizado, com versão e resumo do que foi realmente entregue; separar pendências e recomendações.
+- [x] Confirmar deploy concluído e versão na página pública antes de declarar a entrega publicada. Produção local 1.25.0, Pages `49027655086` SUCCESS; principal/Dark Tech e config públicos conferidos, homologações preservadas e recuperação testada contra o artefato anterior real.
+- [x] Enviar ao responsável o link atualizado, com versão e resumo do que foi realmente entregue; separar pendências e recomendações. Entrega 1.25.0 comunicada com links principal/Dark Tech, instruções de backup e limites físicos/remotos explícitos.
 
 Este checklist não autoriza estoque, cobrança automática, emissão fiscal ou outras evoluções futuras por antecipação. A implementação deve ocorrer em etapas verificáveis, respeitando as decisões acima.

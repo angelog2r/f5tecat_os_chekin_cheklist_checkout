@@ -1,5 +1,7 @@
 # Entrega única consolidada — execução autorizada
 
+> **Continuidade sem nuvem:** quatro cenários Chromium nativos adicionais aprovados nos dois ambientes: cartão/repasse e reabertura sem duplicação; backup adulterado/cancelado; alteração concorrente em outra aba; restauração em base não vazia com cópia anterior real. Regressão completa repetida: **635 Node e 157 Chromium aprovados**, qualidade `49035569891` SUCCESS. Somente testes/documentação foram alterados, sem nova publicação. [Escopo, resultados e limites](auditorias/1.25.0-local/CONTINUIDADE.md). Login/nuvem/sincronização/portal não foram retomados.
+
 > **Entrega local 1.25.0 publicada no endereço principal:** [abrir sistema](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/) · [Dark Tech](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/dark-tech/). Pages `49027655086` e qualidade `49027655706` SUCCESS, aplicação `a449c00`; 635 Node e 153 Chromium completos aprovados. Mantém triagem direta e ferramentas no rodapé, sem exigir conta ou serviço novo para uso local. Homologações preservadas byte a byte e recuperação dos arquivos da antiga raiz 1.18.4 verificada contra o artefato real antes do deploy. [Evidências/limites](auditorias/1.25.0-local/RESULTADOS.md) · [Guia de operação e backup](OPERACAO-LOCAL.md).
 >
 > **Limites mantidos:** impressora, entrega WhatsApp, crédito bancário e dados reais dos dispositivos não foram observados pelo agente. Nuvem/login/email/sincronização/perfis/portal remotos ficam para estudo posterior por decisão do responsável. Nenhuma base real foi coletada, apagada ou migrada automaticamente. Na primeira abertura, confira 1.25.0 e exporte backup completo no mesmo navegador/perfil antes de editar. As referências a entregas anteriores abaixo são histórico técnico, não substituem este estado atual.
@@ -16,7 +18,7 @@ O responsável pediu para fazer **todos os blocos de uma só vez**, sem pedidos 
 
 A conclusão é a jornada integrada do checklist mestre, não apenas uma versão com mais telas. Não há data final de calendário confirmada nem trabalhador autônomo garantido entre execuções da conversa.
 
-## Entrega técnica consolidada em homologação 1.24.0
+## Histórico: entrega técnica consolidada em homologação 1.24.0
 
 **[Abrir o conjunto 1.24.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/)** · [Dark Tech](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/dark-tech/) · [Resultados e limites de aceite](auditorias/1.24.0-consolidacao/RESULTADOS.md).
 

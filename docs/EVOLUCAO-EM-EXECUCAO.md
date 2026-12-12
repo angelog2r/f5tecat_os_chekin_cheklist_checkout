@@ -1,5 +1,7 @@
 # Evolução consolidada — execução e testes
 
+> **Continuidade sem nuvem:** quatro cenários Chromium nativos adicionais aprovados nos dois ambientes: cartão/repasse e reabertura sem duplicação; backup adulterado/cancelado; alteração concorrente em outra aba; restauração em base não vazia com cópia anterior real. Regressão completa repetida: **635 Node e 157 Chromium aprovados**, qualidade `49035569891` SUCCESS. Somente testes/documentação foram alterados, sem nova publicação. [Escopo, resultados e limites](auditorias/1.25.0-local/CONTINUIDADE.md). Login/nuvem/sincronização/portal não foram retomados.
+
 > **Entrega local 1.25.0 publicada no endereço principal:** [abrir sistema](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/) · [Dark Tech](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/dark-tech/). Pages `49027655086` e qualidade `49027655706` SUCCESS, aplicação `a449c00`; 635 Node e 153 Chromium completos aprovados. Mantém triagem direta e ferramentas no rodapé, sem exigir conta ou serviço novo para uso local. Homologações preservadas byte a byte e recuperação dos arquivos da antiga raiz 1.18.4 verificada contra o artefato real antes do deploy. [Evidências/limites](auditorias/1.25.0-local/RESULTADOS.md) · [Guia de operação e backup](OPERACAO-LOCAL.md).
 >
 > **Limites mantidos:** impressora, entrega WhatsApp, crédito bancário e dados reais dos dispositivos não foram observados pelo agente. Nuvem/login/email/sincronização/perfis/portal remotos ficam para estudo posterior por decisão do responsável. Nenhuma base real foi coletada, apagada ou migrada automaticamente. Na primeira abertura, confira 1.25.0 e exporte backup completo no mesmo navegador/perfil antes de editar. As referências a entregas anteriores abaixo são histórico técnico, não substituem este estado atual.
@@ -21,11 +23,13 @@ Não há prazo de calendário confirmado para o conjunto inteiro. O acesso a tes
 
 ## O que pode ser testado agora
 
-O acesso atual é a **homologação pública 1.24.0**, com os blocos de operação/evidências, catálogo/itens, orçamento/PDF/assinatura, backup/exportações, Financeiro, nuvem/perfis/portal e agenda/importação. Não usar as antigas prévias de sandbox como referência do conjunto.
+O acesso atual para operação local é a **produção 1.25.0 no endereço principal**, com operação/evidências, catálogo/itens, orçamento/PDF/assinatura, backup/exportações, Financeiro e agenda/importação. Equipe/nuvem continua recolhida e não é requisito de uso. Homologações e antigas prévias são referências históricas, com bases próprias; não devem substituir o endereço habitual de quem já tem OS salvas.
 
 [Status consolidado e regras preservadas](CONSOLIDACAO-UNICA.md) · [Conexão da nuvem e cuidados de uso](NUVEM-OPERACAO.md) · [Checklist de aceite](CHECKLIST-ACEITE-EVOLUCAO.md).
 
-## Estado da execução
+## Histórico da execução original 1.24.0
+
+O estado atual é a entrega 1.25.0 e sua continuidade técnica descritas no início deste documento. Os números e ações abaixo registram a homologação original, sem representar nova execução de serviços remotos.
 
 - Implementação agrupada no commit `256a87d`; contrato integrado e teste do entry independente do portal no commit `dd41211`, publicado.
 - Check completo, build, vendor, auditoria, 143 Chromium completos, preservação da publicação anterior e smoke nativo aprovados no CI.

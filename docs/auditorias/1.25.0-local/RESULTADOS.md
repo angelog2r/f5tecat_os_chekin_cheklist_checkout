@@ -1,5 +1,7 @@
 # Entrega local consolidada em produção — 1.25.0
 
+> Continuidade posterior, sem mudar ou republicar a aplicação: [testes nativos de cartão e proteção de restauração](CONTINUIDADE.md). Os totais abaixo pertencem à publicação original.
+
 ## Decisão do responsável
 
 Depois do layout 1.24.3, o responsável pediu executar a conferência operacional e o fechamento para produção, **sem depender de outros serviços**, deixando nuvem/login para estudo posterior. A execução não cria conta, não contrata serviço, não altera Auth/banco nem envia dados reais.

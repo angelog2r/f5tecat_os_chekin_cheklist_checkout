@@ -43,6 +43,12 @@ A entrega técnica pode ser concluída sem contratar outro serviço. Ainda assim
 
 Essas verificações físicas não são serviços novos e não exigem compartilhar senha bancária, credencial de conta ou dados de cliente neste chat. Falhas observadas devem ser corrigidas sem inventar aceite.
 
+### Como registrar uma falha sem expor dados reais
+
+Anote versão, navegador/equipamento, ação feita, resultado esperado e o que apareceu. Use uma OS fictícia; remova nome, telefone, CPF, fotos e valores de clientes das capturas. Não envie backup real nem extrato completo pelo chat. Para impressão, informe formato A4/58 mm, escala selecionada e onde ocorreu o corte; para mensagens, diferencie “abriu o WhatsApp” de “o destinatário recebeu”.
+
+Backup SHA-256 verifica integridade, não identidade de quem forneceu o arquivo. Importe somente arquivos de origem conhecida e teste primeiro num perfil vazio. A proteção contra alteração em outra aba durante a confirmação não autoriza editar a mesma base simultaneamente: finalize/feche a edição em outras abas antes de restaurar. [Conferência técnica dessa proteção](auditorias/1.25.0-local/CONTINUIDADE.md).
+
 ## Recuperação dos arquivos do site (administrativo)
 
 A publicação guarda os arquivos públicos da produção anterior em `recuperacao/antes-1.25.0/site/`, com extensão neutra `.snapshot` e manifesto SHA-256. Eles não são outra aplicação navegável nem backup das bases dos usuários. Todas as homologações são preservadas.
