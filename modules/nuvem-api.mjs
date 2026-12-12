@@ -26,6 +26,99 @@ const PUBLICAS = new Set([
   "f5_comentar_portal",
   "f5_avaliar",
 ]);
+// Lista positiva: nunca exibir message/error_description arbitrários do servidor.
+function diagnosticoAuth(dados, status) {
+  const mensagens = new Map([
+    [
+      "invalid_credentials",
+      "Email ou senha inválidos. Se a conta ainda não foi criada, solicite o cadastro e confirme o email antes de entrar.",
+    ],
+    [
+      "invalid_grant",
+      "Email ou senha inválidos, ou sessão de autenticação expirada.",
+    ],
+    [
+      "email_not_confirmed",
+      "O email ainda não foi confirmado. Confira a caixa de entrada e o spam antes de entrar.",
+    ],
+    [
+      "signup_disabled",
+      "O cadastro público está desabilitado neste projeto. O administrador precisa revisar a configuração do Auth.",
+    ],
+    [
+      "email_provider_disabled",
+      "O login por email está desabilitado neste projeto. Confira a configuração do Auth.",
+    ],
+    [
+      "email_address_not_authorized",
+      "O serviço de email recusou este destinatário. Sem SMTP próprio, o provedor padrão restringe os endereços autorizados. O administrador deve conferir o remetente/SMTP; não desative a confirmação de email.",
+    ],
+    [
+      "email_address_invalid",
+      "O serviço de autenticação recusou o formato do email. Confira o endereço informado.",
+    ],
+    [
+      "weak_password",
+      "A senha não atende à política de segurança do projeto. Use uma senha mais forte; não a envie por chat.",
+    ],
+    [
+      "validation_failed",
+      "O Auth recusou os campos de cadastro. Confira o formato do email e os requisitos da senha.",
+    ],
+    [
+      "over_email_send_rate_limit",
+      "O limite de envio de emails foi atingido. Aguarde antes de tentar novamente; repetir cliques não libera o envio.",
+    ],
+    [
+      "over_request_rate_limit",
+      "O limite de tentativas de autenticação foi atingido. Aguarde antes de tentar novamente.",
+    ],
+    [
+      "captcha_failed",
+      "A verificação antirrobô foi recusada. O administrador precisa conferir a configuração de CAPTCHA e o suporte desta tela.",
+    ],
+    [
+      "email_exists",
+      "Não foi possível cadastrar com esses dados. Se já possui conta, entre ou utilize o fluxo de recuperação disponibilizado pelo administrador.",
+    ],
+    [
+      "user_already_exists",
+      "Não foi possível cadastrar com esses dados. Se já possui conta, entre ou utilize o fluxo de recuperação disponibilizado pelo administrador.",
+    ],
+    [
+      "unexpected_failure",
+      "O serviço de autenticação falhou internamente. O administrador deve conferir os logs do Auth e o envio de email/SMTP. Esta resposta não confirma a criação da conta.",
+    ],
+    [
+      "request_timeout",
+      "O serviço de autenticação esgotou o tempo de resposta. Confira o estado da conta antes de solicitar outro cadastro.",
+    ],
+    [
+      "bad_jwt",
+      "O serviço recusou o token de autenticação. Entre novamente e confira a URL e a chave publicável do projeto.",
+    ],
+    [
+      "invalid_api_key",
+      "A chave publicável foi recusada. Confira se a URL e a chave pertencem ao mesmo projeto.",
+    ],
+  ]);
+  const codigo = [dados?.code, dados?.error_code, dados?.error].find(
+    (v) => typeof v === "string" && mensagens.has(v),
+  );
+  const mensagem =
+    mensagens.get(codigo) ||
+    (status === 429
+      ? "O limite de tentativas ou envio de emails foi atingido. Aguarde antes de tentar novamente."
+      : status >= 500
+        ? "O serviço de autenticação está indisponível ou falhou internamente. O administrador deve conferir os logs do Auth. Esta resposta não confirma a criação da conta."
+        : status === 401
+          ? "Autenticação recusada. Confira URL/chave publicável e suas credenciais; não envie senha ou tokens por chat."
+          : "O serviço de autenticação recusou a solicitação. Confira o email, os requisitos da senha e a configuração do Auth.");
+  return {
+    mensagem: `${mensagem} (Auth HTTP ${status}${codigo ? "; " + codigo : ""})`,
+    codigo: codigo || String(status),
+  };
+}
 export function validarConfiguracaoNuvem(url, chave) {
   const u = new URL(url);
   if (
@@ -142,6 +235,13 @@ export function criarClienteNuvem({
     if (resposta.ok && leituraInvalida)
       throw new Error("Resposta da nuvem inválida; confira antes de repetir.");
     if (!resposta.ok) {
+      if (caminho.startsWith("/auth/v1/")) {
+        const diagnostico = diagnosticoAuth(dados, resposta.status);
+        const erro = new Error(diagnostico.mensagem);
+        erro.codigo = diagnostico.codigo;
+        erro.status = resposta.status;
+        throw erro;
+      }
       const mensagens = {
         40001:
           "Conflito de revisão. Preserve a edição e atualize os dados; nada será sobrescrito automaticamente.",

@@ -182,3 +182,69 @@ test("cadastro com confirmação de email não finge login e timeout aborta tamb
   );
   await assert.rejects(lenta.rpc("f5_portal"), /tempo esgotado/);
 });
+
+test("Auth distingue login, confirmação, cadastro, SMTP e limites sem ecoar dados do servidor", async () => {
+  for (const [code, status, esperado] of [
+    ["invalid_credentials", 400, /Email ou senha inválidos/],
+    ["email_not_confirmed", 400, /email ainda não foi confirmado/],
+    ["signup_disabled", 422, /cadastro público está desabilitado/],
+    ["email_provider_disabled", 422, /login por email está desabilitado/],
+    ["email_address_not_authorized", 403, /SMTP próprio/],
+    ["email_address_invalid", 422, /formato do email/],
+    ["weak_password", 422, /senha mais forte/],
+    ["over_email_send_rate_limit", 429, /limite de envio/],
+    ["over_request_rate_limit", 429, /limite de tentativas/],
+    ["unexpected_failure", 500, /não confirma a criação/],
+  ]) {
+    for (const campo of ["code", "error_code", "error"]) {
+      const api = cliente(async () =>
+        resposta(
+          {
+            [campo]: code,
+            message: "SEGREDO-NAO-ECOAR",
+            error_description: "TOKEN-NAO-ECOAR",
+          },
+          status,
+        ),
+      );
+      await assert.rejects(
+        api.cadastrar("qa@example.invalid", "FICTICIA"),
+        (e) =>
+          esperado.test(e.message) &&
+          e.codigo === code &&
+          e.status === status &&
+          e.message.includes(`Auth HTTP ${status}; ${code}`) &&
+          !e.message.includes("NAO-ECOAR"),
+      );
+      assert.equal(api.usuario(), null);
+    }
+  }
+});
+test("Auth sem código reconhecido informa status sem imprimir código/texto arbitrário; RPC mantém contrato", async () => {
+  for (const status of [400, 401, 403, 422, 429, 500]) {
+    const api = cliente(async () =>
+      resposta(
+        {
+          code: "SEGREDO_CODE",
+          message: "SEGREDO_CORPO",
+          error_description: "SEGREDO_TOKEN",
+        },
+        status,
+      ),
+    );
+    await assert.rejects(
+      api.entrar("qa@example.invalid", "FICTICIA"),
+      (e) =>
+        e.message.includes(`Auth HTTP ${status}`) &&
+        !e.message.includes("SEGREDO") &&
+        e.codigo === String(status),
+    );
+  }
+  const api = cliente(async () =>
+    resposta({ code: "email_address_not_authorized", message: "SEGREDO" }, 400),
+  );
+  await assert.rejects(
+    api.rpc("f5_portal"),
+    (e) => !e.message.includes("SMTP") && !e.message.includes("SEGREDO"),
+  );
+});
