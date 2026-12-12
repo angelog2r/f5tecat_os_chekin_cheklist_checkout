@@ -2,7 +2,8 @@ const { defineConfig } = require("@playwright/test");
 module.exports = defineConfig({
   testDir: "./tests/browser",
   timeout: 60000,
-  workers: 1,
+  // A suíte completa cresceu; quatro workers já foram exercitados localmente.
+  workers: process.env.CI ? 4 : 1,
   retries: process.env.CI ? 1 : 0,
   // O reporter GitHub expõe cenário/assertion nas anotações do check, mesmo
   // quando o download dos logs detalhados do Actions não está disponível.

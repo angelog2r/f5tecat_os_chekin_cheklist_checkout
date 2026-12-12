@@ -16,7 +16,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arena/e5d30b66-f5tecat-os-chekin-cheklist-che')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read

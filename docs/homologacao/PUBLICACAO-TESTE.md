@@ -48,3 +48,9 @@ Não é necessário compartilhar senha ou token nem liberar todas as branches. O
 - Smoke nativo do build combinado local: produção 1.18.4 reconstruída **somente para esse smoke**, 70 arquivos preservados, principal/Dark Tech 1.20.0, sentinela de histórico normal intacta, histórico de teste vazio, IndexedDB de teste gravou/leu/excluiu um Blob em cada ambiente, sem erro JavaScript nem overflow em 390px.
 - O CI usa o artefato original, não esse rebuild de smoke. O download do artefato pelo sandbox foi bloqueado na conexão ao armazenamento externo; no GitHub Actions a etapa foi preparada, ainda não confirmada por execução.
 - Os gates anteriores do aplicativo 1.20.0 (532 Node/JSDOM e 123 Chromium) estão registrados em `../auditorias/1.20.0-painel/`. O teste novo de publicação aumenta a suíte Node; não somar resultados de rodadas distintas como se fossem uma rodada completa.
+
+## Continuação após liberação pelo responsável
+
+A API confirmou a branch exata autorizada em `github-pages`, mantendo `main`. O primeiro run `48976628975` não publicou: o build foi cancelado pelo limite de 30 minutos, conforme anotação do GitHub, ainda nos testes Chromium. Não houve falha de permissão nessa continuação nem comprovação de falha funcional por esse timeout.
+
+O CI foi configurado com quatro workers Chromium (mesma concorrência da rodada local 123/123) e janela máxima de 45 minutos nos workflows de qualidade/build. Nenhum cenário ou gate foi removido. A publicação será repetida sobre esse ajuste; só marcar disponível após deploy e leitura pública confirmados.
