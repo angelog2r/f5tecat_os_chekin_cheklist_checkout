@@ -1,0 +1,2998 @@
+
+> f5tec-os@1.19.0 check
+> npm run check:project && npm run lint && npm run format:check && node scripts/check-syntax.cjs && npm test
+
+
+> f5tec-os@1.19.0 check:project
+> node scripts/check-project.cjs
+
+Configuração consistente: release 1.19.0, Node 22.22.3.
+
+> f5tec-os@1.19.0 lint
+> eslint . --max-warnings 0
+
+
+> f5tec-os@1.19.0 format:check
+> prettier --check "*.{mjs,cjs,css,json}" "modules/**/*.mjs" "scripts/**/*.cjs" "tests/**/*.cjs"
+
+Checking formatting...
+All matched files use Prettier code style!
+Sintaxe validada: 56 scripts/módulos publicados.
+
+> f5tec-os@1.19.0 test
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: coleta distingue proposta inicial do cliente aceita/recusada e nova proposta de cada autor
+ok 1 - coleta distingue proposta inicial do cliente aceita/recusada e nova proposta de cada autor
+  ---
+  duration_ms: 1106.494409
+  type: 'test'
+  ...
+# Subtest: mensagem própria de agenda/comodato envia só fotos do reserva (coleta=true) e guarda em histórico
+ok 2 - mensagem própria de agenda/comodato envia só fotos do reserva (coleta=true) e guarda em histórico
+  ---
+  duration_ms: 618.217174
+  type: 'test'
+  ...
+# Subtest: mensagem própria de agenda/comodato envia só fotos do reserva (coleta=false) e guarda em histórico
+ok 3 - mensagem própria de agenda/comodato envia só fotos do reserva (coleta=false) e guarda em histórico
+  ---
+  duration_ms: 436.018118
+  type: 'test'
+  ...
+# Subtest: laudo do cliente exclui dados/fotos do comodato; fotos novas substituem somente sua etapa
+ok 4 - laudo do cliente exclui dados/fotos do comodato; fotos novas substituem somente sua etapa
+  ---
+  duration_ms: 472.715402
+  type: 'test'
+  ...
+# Subtest: links do comodato são de fato incluídos na mensagem WhatsApp pelo pipeline compartilhado
+ok 5 - links do comodato são de fato incluídos na mensagem WhatsApp pelo pipeline compartilhado
+  ---
+  duration_ms: 365.515269
+  type: 'test'
+  ...
+# Subtest: comodato indisponível não envia fotos antigas e upload com falha permite tentar novamente sem enviar mensagem parcial
+ok 6 - comodato indisponível não envia fotos antigas e upload com falha permite tentar novamente sem enviar mensagem parcial
+  ---
+  duration_ms: 611.609524
+  type: 'test'
+  ...
+# Subtest: acessórios legados ficam ocultos/inativos e preservados na OS, sem mensagens ou novos links
+ok 7 - acessórios legados ficam ocultos/inativos e preservados na OS, sem mensagens ou novos links
+  ---
+  duration_ms: 721.059107
+  type: 'test'
+  ...
+# Subtest: acessórios não bloqueiam encerramento, nem quando OS antiga tem entrega parcial sem observação
+ok 8 - acessórios não bloqueiam encerramento, nem quando OS antiga tem entrega parcial sem observação
+  ---
+  duration_ms: 448.931169
+  type: 'test'
+  ...
+# Subtest: orçamento só pode enviar/liberar manutenção com aceite da agenda e situação do orçamento selecionada
+ok 9 - orçamento só pode enviar/liberar manutenção com aceite da agenda e situação do orçamento selecionada
+  ---
+  duration_ms: 334.539324
+  type: 'test'
+  ...
+# Subtest: aprovação confirmada navega automaticamente ao checkout e força topo, sem scroll no botão do rodapé
+ok 10 - aprovação confirmada navega automaticamente ao checkout e força topo, sem scroll no botão do rodapé
+  ---
+  duration_ms: 632.786578
+  type: 'test'
+  ...
+# Subtest: entrega identifica autor e recusa/aceite; só aceite libera encerramento e nova proposta revoga confirmação
+ok 11 - entrega identifica autor e recusa/aceite; só aceite libera encerramento e nova proposta revoga confirmação
+  ---
+  duration_ms: 1361.777003
+  type: 'test'
+  ...
+# Subtest: recebimento fica depois da agenda e antes da bancada; somente agenda não libera comandos
+ok 12 - recebimento fica depois da agenda e antes da bancada; somente agenda não libera comandos
+  ---
+  duration_ms: 1635.739825
+  type: 'test'
+  ...
+# Subtest: atendimento no balcão também exige marcar recebimento físico
+ok 13 - atendimento no balcão também exige marcar recebimento físico
+  ---
+  duration_ms: 518.81312
+  type: 'test'
+  ...
+# Subtest: recebimento explícito desmarcado continua desmarcado ao reabrir, mesmo com fotos
+ok 14 - recebimento explícito desmarcado continua desmarcado ao reabrir, mesmo com fotos
+  ---
+  duration_ms: 763.803764
+  type: 'test'
+  ...
+# Subtest: encerramento agrupa todas as fotos salvas pelo mapa, inclusive comodato já indisponível
+ok 15 - encerramento agrupa todas as fotos salvas pelo mapa, inclusive comodato já indisponível
+  ---
+  duration_ms: 174.811436
+  type: 'test'
+  ...
+# Subtest: fotos legadas sem índices e arquivo substituto não omitem fotos adicionais
+ok 16 - fotos legadas sem índices e arquivo substituto não omitem fotos adicionais
+  ---
+  duration_ms: 150.339742
+  type: 'test'
+  ...
+# Subtest: filtro de status é um select único e mantém a escolha após renderização
+ok 17 - filtro de status é um select único e mantém a escolha após renderização
+  ---
+  duration_ms: 170.338057
+  type: 'test'
+  ...
+# Subtest: Entrada Smartphone: coleta, salva, restaura e mantém snapshot de outra OS
+ok 18 - Entrada Smartphone: coleta, salva, restaura e mantém snapshot de outra OS
+  ---
+  duration_ms: 2150.153234
+  type: 'test'
+  ...
+# Subtest: Entrada PC / Notebook: coleta, salva, restaura e mantém snapshot de outra OS
+ok 19 - Entrada PC / Notebook: coleta, salva, restaura e mantém snapshot de outra OS
+  ---
+  duration_ms: 1012.602404
+  type: 'test'
+  ...
+# Subtest: Entrada Tablet: coleta, salva, restaura e mantém snapshot de outra OS
+ok 20 - Entrada Tablet: coleta, salva, restaura e mantém snapshot de outra OS
+  ---
+  duration_ms: 1074.323557
+  type: 'test'
+  ...
+# Subtest: Entrada Outro Eletrônico: coleta, salva, restaura e mantém snapshot de outra OS
+ok 21 - Entrada Outro Eletrônico: coleta, salva, restaura e mantém snapshot de outra OS
+  ---
+  duration_ms: 1076.389713
+  type: 'test'
+  ...
+# Subtest: Entrada: troca de perfil muda rótulo e 19 testes PC sem apagar identificação ou liberar comodato
+ok 22 - Entrada: troca de perfil muda rótulo e 19 testes PC sem apagar identificação ou liberar comodato
+  ---
+  duration_ms: 370.217324
+  type: 'test'
+  ...
+# Subtest: Entrada: link preferido carrega os três campos sem senha, aceite autenticado ou permissão
+ok 23 - Entrada: link preferido carrega os três campos sem senha, aceite autenticado ou permissão
+  ---
+  duration_ms: 561.164829
+  type: 'test'
+  ...
+# Subtest: Entrada: C1 e C2 antigos continuam legíveis, sem deslocar referência ou triagem
+ok 24 - Entrada: C1 e C2 antigos continuam legíveis, sem deslocar referência ou triagem
+  ---
+  duration_ms: 151.773398
+  type: 'test'
+  ...
+# Subtest: Entrada: rascunho inclui dados novos, mas nunca senha; limites são validados antes de restaurar
+ok 25 - Entrada: rascunho inclui dados novos, mas nunca senha; limites são validados antes de restaurar
+  ---
+  duration_ms: 144.423672
+  type: 'test'
+  ...
+# Subtest: Entrada: backup rejeita identificacao inválido/excessivo sem sobrescrever original
+ok 26 - Entrada: backup rejeita identificacao inválido/excessivo sem sobrescrever original
+  ---
+  duration_ms: 145.356203
+  type: 'test'
+  ...
+# Subtest: Entrada: backup rejeita estadoEntrada inválido/excessivo sem sobrescrever original
+ok 27 - Entrada: backup rejeita estadoEntrada inválido/excessivo sem sobrescrever original
+  ---
+  duration_ms: 133.52135
+  type: 'test'
+  ...
+# Subtest: Entrada: backup rejeita acessoriosEntrada inválido/excessivo sem sobrescrever original
+ok 28 - Entrada: backup rejeita acessoriosEntrada inválido/excessivo sem sobrescrever original
+  ---
+  duration_ms: 128.549396
+  type: 'test'
+  ...
+# Subtest: Entrada: link excessivo é rejeitado antes de aplicar inclusive o nome do cliente
+ok 29 - Entrada: link excessivo é rejeitado antes de aplicar inclusive o nome do cliente
+  ---
+  duration_ms: 151.649293
+  type: 'test'
+  ...
+# Subtest: Entrada: busca por série e histórico exibem só texto; mensagens não vazam senha ao cliente
+ok 30 - Entrada: busca por série e histórico exibem só texto; mensagens não vazam senha ao cliente
+  ---
+  duration_ms: 542.205982
+  type: 'test'
+  ...
+# Subtest: Entrada: textos longos no PDF 210 paginam sem transbordar
+ok 31 - Entrada: textos longos no PDF 210 paginam sem transbordar
+  ---
+  duration_ms: 174.858417
+  type: 'test'
+  ...
+# Subtest: Entrada: textos longos no PDF 58 paginam sem transbordar
+ok 32 - Entrada: textos longos no PDF 58 paginam sem transbordar
+  ---
+  duration_ms: 135.881032
+  type: 'test'
+  ...
+# Subtest: grafo completo ES importa sem DOM, armazenamento, rede ou instalação de globais
+ok 33 - grafo completo ES importa sem DOM, armazenamento, rede ou instalação de globais
+  ---
+  duration_ms: 50.260381
+  type: 'test'
+  ...
+# Subtest: produção publica imports diretos, sem núcleo clássico, ponte ou instrumentação dos testes
+ok 34 - produção publica imports diretos, sem núcleo clássico, ponte ou instrumentação dos testes
+  ---
+  duration_ms: 7.469118
+  type: 'test'
+  ...
+# Subtest: configuração ES é pura, explícita e mantém destinos/namespaces em subdiretório
+ok 35 - configuração ES é pura, explícita e mantém destinos/namespaces em subdiretório
+  ---
+  duration_ms: 1.25069
+  type: 'test'
+  ...
+# Subtest: todos os módulos da aplicação estão na allowlist única e nenhum teste é publicável
+ok 36 - todos os módulos da aplicação estão na allowlist única e nenhum teste é publicável
+  ---
+  duration_ms: 0.421029
+  type: 'test'
+  ...
+# Subtest: QC-01: retirar defeito no checklist revoga aprovação e laudo, sem apagar diagnóstico original salvo
+ok 37 - QC-01: retirar defeito no checklist revoga aprovação e laudo, sem apagar diagnóstico original salvo
+  ---
+  duration_ms: 1344.914179
+  type: 'test'
+  ...
+# Subtest: QC-01: sincronização idempotente não revoga aprovação
+ok 38 - QC-01: sincronização idempotente não revoga aprovação
+  ---
+  duration_ms: 750.682872
+  type: 'test'
+  ...
+# Subtest: QC-02: gravação preserva OS inserida por outra aba durante a captura
+ok 39 - QC-02: gravação preserva OS inserida por outra aba durante a captura
+  ---
+  duration_ms: 589.367099
+  type: 'test'
+  ...
+# Subtest: QC-02: alteração concorrente na mesma OS é rejeitada sem sobrescrever
+ok 40 - QC-02: alteração concorrente na mesma OS é rejeitada sem sobrescrever
+  ---
+  duration_ms: 601.348823
+  type: 'test'
+  ...
+# Subtest: QC-02: mudança de atendimento durante captura não salva anexos na OS errada
+ok 41 - QC-02: mudança de atendimento durante captura não salva anexos na OS errada
+  ---
+  duration_ms: 719.105442
+  type: 'test'
+  ...
+# Subtest: QC-02: evento storage bloqueia escrita obsoleta e reabrir permite continuar
+ok 42 - QC-02: evento storage bloqueia escrita obsoleta e reabrir permite continuar
+  ---
+  duration_ms: 901.317991
+  type: 'test'
+  ...
+# Subtest: QC-03: importação limpa sessão, rascunho e formulário antigos e mantém backup importado
+ok 43 - QC-03: importação limpa sessão, rascunho e formulário antigos e mantém backup importado
+  ---
+  duration_ms: 1360.248589
+  type: 'test'
+  ...
+# Subtest: QC-04/QC-07: reenvio usa revisão atual e mantém primeira versão imutável
+ok 44 - QC-04/QC-07: reenvio usa revisão atual e mantém primeira versão imutável
+  ---
+  duration_ms: 901.318213
+  type: 'test'
+  ...
+# Subtest: QC-06: ação em lote revoga laudo apenas se resultado mudou e agenda rascunho
+ok 45 - QC-06: ação em lote revoga laudo apenas se resultado mudou e agenda rascunho
+  ---
+  duration_ms: 904.510765
+  type: 'test'
+  ...
+# Subtest: QC-08: carregar OS ou reiniciar limpa erro de CPF e telefone anterior
+ok 46 - QC-08: carregar OS ou reiniciar limpa erro de CPF e telefone anterior
+  ---
+  duration_ms: 807.599701
+  type: 'test'
+  ...
+# Subtest: QC-09: troco rejeita texto, negativos, infinito e valor abaixo do total
+ok 47 - QC-09: troco rejeita texto, negativos, infinito e valor abaixo do total
+  ---
+  duration_ms: 139.971373
+  type: 'test'
+  ...
+# Subtest: QA-04/QC-10: resíduos removidos, identificação neutra e legado preservado
+ok 48 - QA-04/QC-10: resíduos removidos, identificação neutra e legado preservado
+  ---
+  duration_ms: 160.824638
+  type: 'test'
+  ...
+# Subtest: QC-02: refresh não permite que rascunho antigo restaure aprovação contra uma OS atualizada
+ok 49 - QC-02: refresh não permite que rascunho antigo restaure aprovação contra uma OS atualizada
+  ---
+  duration_ms: 704.057528
+  type: 'test'
+  ...
+# Subtest: QC-05: restauração atrasada não mistura fotos depois de reiniciar atendimento
+ok 50 - QC-05: restauração atrasada não mistura fotos depois de reiniciar atendimento
+  ---
+  duration_ms: 317.257653
+  type: 'test'
+  ...
+# Subtest: CPF zero passa na validação HTML/customizada, persiste e restaura sem erro
+ok 51 - CPF zero passa na validação HTML/customizada, persiste e restaura sem erro
+  ---
+  duration_ms: 1213.746456
+  type: 'test'
+  ...
+# Subtest: novo link usa a menor codificação e preserva dados, acentos e todas respostas de triagem sem senha
+ok 52 - novo link usa a menor codificação e preserva dados, acentos e todas respostas de triagem sem senha
+  ---
+  duration_ms: 1316.503192
+  type: 'test'
+  ...
+# Subtest: links C1 antigos e JSON legados continuam compatíveis; C2 vazio/com parcial e fallback base64 são legíveis
+ok 53 - links C1 antigos e JSON legados continuam compatíveis; C2 vazio/com parcial e fallback base64 são legíveis
+  ---
+  duration_ms: 259.425877
+  type: 'test'
+  ...
+# Subtest: prioridade aparece somente no defeito, entra automaticamente no laudo e não autoriza o orçamento
+ok 54 - prioridade aparece somente no defeito, entra automaticamente no laudo e não autoriza o orçamento
+  ---
+  duration_ms: 509.730089
+  type: 'test'
+  ...
+# Subtest: prioridades persistem no histórico e rascunho sem exigir observação, e não passam para novo atendimento
+ok 55 - prioridades persistem no histórico e rascunho sem exigir observação, e não passam para novo atendimento
+  ---
+  duration_ms: 1483.593394
+  type: 'test'
+  ...
+# Subtest: serviços automáticos incluem somente itens autorizados e não duplicam MO nem taxas
+ok 56 - serviços automáticos incluem somente itens autorizados e não duplicam MO nem taxas
+  ---
+  duration_ms: 532.450364
+  type: 'test'
+  ...
+# Subtest: edição manual de serviços é preservada; botão restaura automação e mudança invalida laudo
+ok 57 - edição manual de serviços é preservada; botão restaura automação e mudança invalida laudo
+  ---
+  duration_ms: 622.392928
+  type: 'test'
+  ...
+# Subtest: serviços automáticos persistem em OS e rascunho; OS legada manual não é sobrescrita
+ok 58 - serviços automáticos persistem em OS e rascunho; OS legada manual não é sobrescrita
+  ---
+  duration_ms: 1488.101142
+  type: 'test'
+  ...
+# Subtest: cancelamento sugere nenhum reparo e não transforma taxas em manutenção realizada
+ok 59 - cancelamento sugere nenhum reparo e não transforma taxas em manutenção realizada
+  ---
+  duration_ms: 561.050599
+  type: 'test'
+  ...
+# Subtest: avaliação coloca cinco estrelas emoji na linha do título sem corromper na codificação WhatsApp
+ok 60 - avaliação coloca cinco estrelas emoji na linha do título sem corromper na codificação WhatsApp
+  ---
+  duration_ms: 286.029505
+  type: 'test'
+  ...
+# Subtest: histórico mantém aba 4 e termos abrem aba 5 sem modal nem download; botão PDF tem texto fixo
+ok 61 - histórico mantém aba 4 e termos abrem aba 5 sem modal nem download; botão PDF tem texto fixo
+  ---
+  duration_ms: 808.716007
+  type: 'test'
+  ...
+# Subtest: falha/cancelamento no resumo não pula à aba 5 nem encerra OS
+ok 62 - falha/cancelamento no resumo não pula à aba 5 nem encerra OS
+  ---
+  duration_ms: 801.743045
+  type: 'test'
+  ...
+# Subtest: boot inicia aberto, acompanha checkpoints reais e sai automaticamente
+ok 63 - boot inicia aberto, acompanha checkpoints reais e sai automaticamente
+  ---
+  duration_ms: 15560.927922
+  type: 'test'
+  ...
+# Subtest: sem confirmação de conclusão o boot não inventa progresso
+ok 64 - sem confirmação de conclusão o boot não inventa progresso
+  ---
+  duration_ms: 118.472057
+  type: 'test'
+  ...
+# Subtest: abertura tem loading, boas-vindas simples e nenhum botão de pular
+ok 65 - abertura tem loading, boas-vindas simples e nenhum botão de pular
+  ---
+  duration_ms: 436.00505
+  type: 'test'
+  ...
+# Subtest: boot mantém rolagem bloqueada e logo fica reservado à apresentação
+ok 66 - boot mantém rolagem bloqueada e logo fica reservado à apresentação
+  ---
+  duration_ms: 120.39423
+  type: 'test'
+  ...
+# Subtest: Escape fecha boot e não cancela a inicialização da aplicação
+ok 67 - Escape fecha boot e não cancela a inicialização da aplicação
+  ---
+  duration_ms: 251.465302
+  type: 'test'
+  ...
+# Subtest: boot 5s e apresentação 10s (movimento reduzido: false)
+ok 68 - boot 5s e apresentação 10s (movimento reduzido: false)
+  ---
+  duration_ms: 53.018634
+  type: 'test'
+  ...
+# Subtest: boot 5s e apresentação 10s (movimento reduzido: true)
+ok 69 - boot 5s e apresentação 10s (movimento reduzido: true)
+  ---
+  duration_ms: 49.652371
+  type: 'test'
+  ...
+# Subtest: falha mostra recuperação, não marca pronto e permite sair
+ok 70 - falha mostra recuperação, não marca pronto e permite sair
+  ---
+  duration_ms: 43.514795
+  type: 'test'
+  ...
+# Subtest: watchdog interrompe espera sem fim quando script não sinaliza conclusão
+ok 71 - watchdog interrompe espera sem fim quando script não sinaliza conclusão
+  ---
+  duration_ms: 76.337774
+  type: 'test'
+  ...
+# Subtest: outro diálogo tem prioridade sobre o boot sem roubo de foco
+ok 72 - outro diálogo tem prioridade sobre o boot sem roubo de foco
+  ---
+  duration_ms: 276.040138
+  type: 'test'
+  ...
+# Subtest: sem bootstrap JS o diálogo não oculta o sistema
+ok 73 - sem bootstrap JS o diálogo não oculta o sistema
+  ---
+  duration_ms: 46.008285
+  type: 'test'
+  ...
+# Subtest: axe-core: abertura e falha do boot (sem layout/contraste no jsdom)
+ok 74 - axe-core: abertura e falha do boot (sem layout/contraste no jsdom)
+  ---
+  duration_ms: 690.443453
+  type: 'test'
+  ...
+# Subtest: passar de cinco segundos não dispensa a confirmação real do sistema
+ok 75 - passar de cinco segundos não dispensa a confirmação real do sistema
+  ---
+  duration_ms: 62.846071
+  type: 'test'
+  ...
+# Subtest: logo existe apenas na apresentação; demais páginas ficam sem a imagem
+ok 76 - logo existe apenas na apresentação; demais páginas ficam sem a imagem
+  ---
+  duration_ms: 124.197531
+  type: 'test'
+  ...
+# Subtest: diálogo de acesso também tem prioridade durante a apresentação
+ok 77 - diálogo de acesso também tem prioridade durante a apresentação
+  ---
+  duration_ms: 120.173822
+  type: 'test'
+  ...
+# Subtest: Sobre preserva o texto completo solicitado na produção e no laboratório
+ok 78 - Sobre preserva o texto completo solicitado na produção e no laboratório
+  ---
+  duration_ms: 141.863323
+  type: 'test'
+  ...
+# Subtest: falha de recurso ES durante a abertura mostra erro sem inventar conclusão
+ok 79 - falha de recurso ES durante a abertura mostra erro sem inventar conclusão
+  ---
+  duration_ms: 58.78796
+  type: 'test'
+  ...
+# Subtest: reporter de diagnóstico Chromium preserva os gates (GitHub Actions=true)
+ok 80 - reporter de diagnóstico Chromium preserva os gates (GitHub Actions=true)
+  ---
+  duration_ms: 868.784929
+  type: 'test'
+  ...
+# Subtest: reporter de diagnóstico Chromium preserva os gates (GitHub Actions=false)
+ok 81 - reporter de diagnóstico Chromium preserva os gates (GitHub Actions=false)
+  ---
+  duration_ms: 1075.783627
+  type: 'test'
+  ...
+# Subtest: botão de envio está visível desde o início da aba4 e informa pendências sem desaparecer
+ok 82 - botão de envio está visível desde o início da aba4 e informa pendências sem desaparecer
+  ---
+  duration_ms: 1345.684848
+  type: 'test'
+  ...
+# Subtest: checklist completo sem IMEI mantém botão e aponta foto faltante, sem exigir entrega ou agendamento
+ok 83 - checklist completo sem IMEI mantém botão e aponta foto faltante, sem exigir entrega ou agendamento
+  ---
+  duration_ms: 760.872401
+  type: 'test'
+  ...
+# Subtest: envio dedicado prepara checklist, pagamento e pergunta de recebimento antes da entrega; não encerra OS nem abre popup
+ok 84 - envio dedicado prepara checklist, pagamento e pergunta de recebimento antes da entrega; não encerra OS nem abre popup
+  ---
+  duration_ms: 887.384238
+  type: 'test'
+  ...
+# Subtest: editar teste após preparar mensagem reativa botão; erro no compartilhamento mantém tentativa disponível
+ok 85 - editar teste após preparar mensagem reativa botão; erro no compartilhamento mantém tentativa disponível
+  ---
+  duration_ms: 868.955538
+  type: 'test'
+  ...
+# Subtest: reenvio permanece disponível sem modalidade/data e preserva agendamento já confirmado
+ok 86 - reenvio permanece disponível sem modalidade/data e preserva agendamento já confirmado
+  ---
+  duration_ms: 1245.36265
+  type: 'test'
+  ...
+# Subtest: IMEI pendente aponta o campo correto, sem abrir WhatsApp ou exigir modalidade
+ok 87 - IMEI pendente aponta o campo correto, sem abrir WhatsApp ou exigir modalidade
+  ---
+  duration_ms: 418.52342
+  type: 'test'
+  ...
+# Subtest: pré-orçamento mantém PIX padrão e oferece até 18 vezes conforme liberação da maquininha
+ok 88 - pré-orçamento mantém PIX padrão e oferece até 18 vezes conforme liberação da maquininha
+  ---
+  duration_ms: 825.958763
+  type: 'test'
+  ...
+# Subtest: Cancelado é o rótulo visível; Cancelamento continua a chave compatível com histórico
+ok 89 - Cancelado é o rótulo visível; Cancelamento continua a chave compatível com histórico
+  ---
+  duration_ms: 729.603028
+  type: 'test'
+  ...
+# Subtest: comodato fica depois do agendamento e mostra a situação mesmo sem empréstimo, sem exigir fotos
+ok 90 - comodato fica depois do agendamento e mostra a situação mesmo sem empréstimo, sem exigir fotos
+  ---
+  duration_ms: 457.420478
+  type: 'test'
+  ...
+# Subtest: empréstimo confirmado mostra estado, fotos Frente/Verso/IMEI e situação do recolhimento
+ok 91 - empréstimo confirmado mostra estado, fotos Frente/Verso/IMEI e situação do recolhimento
+  ---
+  duration_ms: 374.186315
+  type: 'test'
+  ...
+# Subtest: restauração respeita disponibilidade explícita e infere solicitação de legados que registraram empréstimo
+ok 92 - restauração respeita disponibilidade explícita e infere solicitação de legados que registraram empréstimo
+  ---
+  duration_ms: 1242.95549
+  type: 'test'
+  ...
+# Subtest: primeiro clique no checkout envia laudo sem exigir agendamento ou recolhimento ainda, e não conclui OS
+ok 93 - primeiro clique no checkout envia laudo sem exigir agendamento ou recolhimento ainda, e não conclui OS
+  ---
+  duration_ms: 656.447461
+  type: 'test'
+  ...
+# Subtest: erro nas fotos não marca primeiro laudo como enviado nem conclui checkout
+ok 94 - erro nas fotos não marca primeiro laudo como enviado nem conclui checkout
+  ---
+  duration_ms: 590.853198
+  type: 'test'
+  ...
+# Subtest: alterar checklist ou fotos de saída invalida laudo preparado; agendar entrega não invalida
+ok 95 - alterar checklist ou fotos de saída invalida laudo preparado; agendar entrega não invalida
+  ---
+  duration_ms: 536.132172
+  type: 'test'
+  ...
+# Subtest: Tmpfiles alfanumérico continua como alternativa quando OnlyFiles está indisponível
+ok 96 - Tmpfiles alfanumérico continua como alternativa quando OnlyFiles está indisponível
+  ---
+  duration_ms: 143.165126
+  type: 'test'
+  ...
+# Subtest: todas as fotos de comodato entram nas etapas certas; primeiro laudo de saída só inclui aparelho do cliente
+ok 97 - todas as fotos de comodato entram nas etapas certas; primeiro laudo de saída só inclui aparelho do cliente
+  ---
+  duration_ms: 155.979847
+  type: 'test'
+  ...
+# Subtest: resposta ao orçamento fica ao fim, depois da ação principal e só na aba 3
+ok 98 - resposta ao orçamento fica ao fim, depois da ação principal e só na aba 3
+  ---
+  duration_ms: 1632.34535
+  type: 'test'
+  ...
+# Subtest: sem novas avarias seleciona cada foto da entrega, captura snapshot e categoria de recolhimento
+ok 99 - sem novas avarias seleciona cada foto da entrega, captura snapshot e categoria de recolhimento
+  ---
+  duration_ms: 1031.728626
+  type: 'test'
+  ...
+# Subtest: foto não registrada não é inventada nem dispensada (IMEI antigo opcional)
+ok 100 - foto não registrada não é inventada nem dispensada (IMEI antigo opcional)
+  ---
+  duration_ms: 392.74711
+  type: 'test'
+  ...
+# Subtest: avaria/estado não confirmado revoga seleção e exige fotos novas, mesmo depois de salvar
+ok 101 - avaria/estado não confirmado revoga seleção e exige fotos novas, mesmo depois de salvar
+  ---
+  duration_ms: 529.618002
+  type: 'test'
+  ...
+# Subtest: ocorrência resolvida não autoriza fotos antigas e guarda de encerramento rejeita referência incompatível
+ok 102 - ocorrência resolvida não autoriza fotos antigas e guarda de encerramento rejeita referência incompatível
+  ---
+  duration_ms: 438.504638
+  type: 'test'
+  ...
+# Subtest: pergunta fica ao fim da aba 4, sem padrão; Sim exige escolher formato, Não limpa e não envia
+ok 103 - pergunta fica ao fim da aba 4, sem padrão; Sim exige escolher formato, Não limpa e não envia
+  ---
+  duration_ms: 1101.884362
+  type: 'test'
+  ...
+# Subtest: histórico completo termina oferecendo PDF A4/58 mm somente sob solicitação, inclusive sem reparo
+ok 104 - histórico completo termina oferecendo PDF A4/58 mm somente sob solicitação, inclusive sem reparo
+  ---
+  duration_ms: 333.041311
+  type: 'test'
+  ...
+# Subtest: solicitação a4 prepara só o snapshot salvo, sem baixar nem compartilhar automaticamente
+ok 105 - solicitação a4 prepara só o snapshot salvo, sem baixar nem compartilhar automaticamente
+  ---
+  duration_ms: 165.655634
+  type: 'test'
+  ...
+# Subtest: solicitação 58mm prepara só o snapshot salvo, sem baixar nem compartilhar automaticamente
+ok 106 - solicitação 58mm prepara só o snapshot salvo, sem baixar nem compartilhar automaticamente
+  ---
+  duration_ms: 184.092027
+  type: 'test'
+  ...
+# Subtest: cancelamento e erro do compartilhamento não abrem conversa nem fazem download; permitem nova tentativa
+ok 107 - cancelamento e erro do compartilhamento não abrem conversa nem fazem download; permitem nova tentativa
+  ---
+  duration_ms: 153.646461
+  type: 'test'
+  ...
+# Subtest: navegador sem compartilhamento oferece download e conversa da OS salva, nunca do formulário diferente
+ok 108 - navegador sem compartilhamento oferece download e conversa da OS salva, nunca do formulário diferente
+  ---
+  duration_ms: 152.100694
+  type: 'test'
+  ...
+# Subtest: revisão alterada, exclusão, resposta Não e reinício revogam arquivo preparado
+ok 109 - revisão alterada, exclusão, resposta Não e reinício revogam arquivo preparado
+  ---
+  duration_ms: 620.914167
+  type: 'test'
+  ...
+# Subtest: resultado de geração atrasado não repõe arquivo revogado nem mistura atendimento
+ok 110 - resultado de geração atrasado não repõe arquivo revogado nem mistura atendimento
+  ---
+  duration_ms: 192.121637
+  type: 'test'
+  ...
+# Subtest: solicitação/formato sobrevivem a OS e rascunho; histórico antigo volta sem resposta marcada
+ok 111 - solicitação/formato sobrevivem a OS e rascunho; histórico antigo volta sem resposta marcada
+  ---
+  duration_ms: 1357.984719
+  type: 'test'
+  ...
+# Subtest: resumo concluído prepara o formato solicitado; falha só no PDF não desfaz fechamento nem repete WhatsApp
+ok 112 - resumo concluído prepara o formato solicitado; falha só no PDF não desfaz fechamento nem repete WhatsApp
+  ---
+  duration_ms: 1093.002562
+  type: 'test'
+  ...
+# Subtest: Sim sem formato bloqueia o resumo, enquanto ausência de solicitação não exige PDF
+ok 113 - Sim sem formato bloqueia o resumo, enquanto ausência de solicitação não exige PDF
+  ---
+  duration_ms: 1100.448202
+  type: 'test'
+  ...
+# Subtest: compartilhamento não duplica chamadas concorrentes e reentrada pelo histórico mantém formato salvo
+ok 114 - compartilhamento não duplica chamadas concorrentes e reentrada pelo histórico mantém formato salvo
+  ---
+  duration_ms: 219.076846
+  type: 'test'
+  ...
+# Subtest: pergunta PDF visível sem resposta não cria pendência no formulário completo
+ok 115 - pergunta PDF visível sem resposta não cria pendência no formulário completo
+  ---
+  duration_ms: 291.557844
+  type: 'test'
+  ...
+# Subtest: config.mjs não inventa preços de peças ou serviços
+ok 116 - config.mjs não inventa preços de peças ou serviços
+  ---
+  duration_ms: 0.75176
+  type: 'test'
+  ...
+# Subtest: config.mjs mantém apenas as taxas oficiais
+ok 117 - config.mjs mantém apenas as taxas oficiais
+  ---
+  duration_ms: 0.192587
+  type: 'test'
+  ...
+# Subtest: solução padrão de manutenção está definida
+ok 118 - solução padrão de manutenção está definida
+  ---
+  duration_ms: 0.210575
+  type: 'test'
+  ...
+# Subtest: config.mjs expõe versão e política de privacidade (LGPD)
+ok 119 - config.mjs expõe versão e política de privacidade (LGPD)
+  ---
+  duration_ms: 0.140567
+  type: 'test'
+  ...
+# Subtest: URL do WhatsApp em redesSociais coincide com numeroWhatsapp
+ok 120 - URL do WhatsApp em redesSociais coincide com numeroWhatsapp
+  ---
+  duration_ms: 0.101195
+  type: 'test'
+  ...
+# Subtest: statusOS inclui Agendamento e Agendamento de Entrega
+ok 121 - statusOS inclui Agendamento e Agendamento de Entrega
+  ---
+  duration_ms: 0.091223
+  type: 'test'
+  ...
+# Subtest: confirmações exibem Sim/Não como radios de checklist, não selects visíveis
+ok 122 - confirmações exibem Sim/Não como radios de checklist, não selects visíveis
+  ---
+  duration_ms: 828.779309
+  type: 'test'
+  ...
+# Subtest: botões propagam Sim/Não aos dados legados sem inventar aceite
+ok 123 - botões propagam Sim/Não aos dados legados sem inventar aceite
+  ---
+  duration_ms: 1312.809287
+  type: 'test'
+  ...
+# Subtest: factory não acessa dependências; leitura/projeção não reservam número nem criam chave
+ok 124 - factory não acessa dependências; leitura/projeção não reservam número nem criam chave
+  ---
+  duration_ms: 1.482502
+  type: 'test'
+  ...
+# Subtest: preserva máximos de múltiplos históricos/anos sem reduzir após exclusão/importação menor
+ok 125 - preserva máximos de múltiplos históricos/anos sem reduzir após exclusão/importação menor
+  ---
+  duration_ms: 2.649634
+  type: 'test'
+  ...
+# Subtest: ano é obtido em cada chamada e sequências de ambientes são independentes
+ok 126 - ano é obtido em cada chamada e sequências de ambientes são independentes
+  ---
+  duration_ms: 0.72398
+  type: 'test'
+  ...
+# Subtest: cada leitura reflete armazenamento externo e devolve objeto independente
+ok 127 - cada leitura reflete armazenamento externo e devolve objeto independente
+  ---
+  duration_ms: 0.496139
+  type: 'test'
+  ...
+# Subtest: contador corrompido é preservado e bloqueia operações, sem zerar silenciosamente
+ok 128 - contador corrompido é preservado e bloqueia operações, sem zerar silenciosamente
+  ---
+  duration_ms: 1.668036
+  type: 'test'
+  ...
+# Subtest: negação de acesso e falha de escrita propagam erro sem gravar novos máximos
+ok 129 - negação de acesso e falha de escrita propagam erro sem gravar novos máximos
+  ---
+  duration_ms: 0.463002
+  type: 'test'
+  ...
+# Subtest: limite de sequência e numeração acima de quatro dígitos mantêm utilitário legado
+ok 130 - limite de sequência e numeração acima de quatro dígitos mantêm utilitário legado
+  ---
+  duration_ms: 0.398116
+  type: 'test'
+  ...
+# Subtest: R01: editor de PDF não permite mudar pagamento nem manter PIX com acréscimo de cartão
+ok 131 - R01: editor de PDF não permite mudar pagamento nem manter PIX com acréscimo de cartão
+  ---
+  duration_ms: 1095.828217
+  type: 'test'
+  ...
+# Subtest: R01: edição cadastral preserva pagamento e aprovação e sincroniza formulário da mesma OS
+ok 132 - R01: edição cadastral preserva pagamento e aprovação e sincroniza formulário da mesma OS
+  ---
+  duration_ms: 630.73491
+  type: 'test'
+  ...
+# Subtest: R02: editor sem sessão não sobrescreve OS atualizada em outra aba
+ok 133 - R02: editor sem sessão não sobrescreve OS atualizada em outra aba
+  ---
+  duration_ms: 425.473534
+  type: 'test'
+  ...
+# Subtest: R02: editor sem sessão não sobrescreve OS excluída em outra aba
+ok 134 - R02: editor sem sessão não sobrescreve OS excluída em outra aba
+  ---
+  duration_ms: 387.132565
+  type: 'test'
+  ...
+# Subtest: R02: revisão é conferida dentro da trava, inclusive para alvo diferente da sessão
+ok 135 - R02: revisão é conferida dentro da trava, inclusive para alvo diferente da sessão
+  ---
+  duration_ms: 665.914212
+  type: 'test'
+  ...
+# Subtest: R04: excluir a última OS, importar histórico menor e limpar dados não reutilizam seu número
+ok 136 - R04: excluir a última OS, importar histórico menor e limpar dados não reutilizam seu número
+  ---
+  duration_ms: 382.260923
+  type: 'test'
+  ...
+# Subtest: R04: migra o máximo anterior mesmo ao excluir antes da primeira gravação na versão nova
+ok 137 - R04: migra o máximo anterior mesmo ao excluir antes da primeira gravação na versão nova
+  ---
+  duration_ms: 149.948108
+  type: 'test'
+  ...
+# Subtest: R04: falha no contador impede gravar histórico e contador inválido não é zerado silenciosamente
+ok 138 - R04: falha no contador impede gravar histórico e contador inválido não é zerado silenciosamente
+  ---
+  duration_ms: 213.197549
+  type: 'test'
+  ...
+# Subtest: R05: descompressor limitado preserva links compatíveis com acentos, Unicode e vários tamanhos
+ok 139 - R05: descompressor limitado preserva links compatíveis com acentos, Unicode e vários tamanhos
+  ---
+  duration_ms: 195.832102
+  type: 'test'
+  ...
+# Subtest: R05: interrompe expansão antes de ultrapassar orçamento, aceita limite exato e rejeita truncados
+ok 140 - R05: interrompe expansão antes de ultrapassar orçamento, aceita limite exato e rejeita truncados
+  ---
+  duration_ms: 241.514729
+  type: 'test'
+  ...
+# Subtest: R06: valida bytes e dimensões JPEG/PNG/WebP sem criar Image ou iniciar upload
+ok 141 - R06: valida bytes e dimensões JPEG/PNG/WebP sem criar Image ou iniciar upload
+  ---
+  duration_ms: 140.469091
+  type: 'test'
+  ...
+# Subtest: R06: foto acima do limite é recusada antes de FileReader, IndexedDB ou rede
+ok 142 - R06: foto acima do limite é recusada antes de FileReader, IndexedDB ou rede
+  ---
+  duration_ms: 239.010507
+  type: 'test'
+  ...
+# Subtest: R06: cabeçalho de imagem excessiva falha antes do decodificador e normalização
+ok 143 - R06: cabeçalho de imagem excessiva falha antes do decodificador e normalização
+  ---
+  duration_ms: 148.615499
+  type: 'test'
+  ...
+# Subtest: R10: validação, quota e permissão têm mensagens distintas, sem dados pessoais
+ok 144 - R10: validação, quota e permissão têm mensagens distintas, sem dados pessoais
+  ---
+  duration_ms: 131.305499
+  type: 'test'
+  ...
+# Subtest: R10: rascunho inválido é sinalizado antes de aplicar campos e não é sobrescrito por autosave
+ok 145 - R10: rascunho inválido é sinalizado antes de aplicar campos e não é sobrescrito por autosave
+  ---
+  duration_ms: 302.015317
+  type: 'test'
+  ...
+# Subtest: R05: compatibilidade URI com sinais de mais convertidos em espaços por links legados
+ok 146 - R05: compatibilidade URI com sinais de mais convertidos em espaços por links legados
+  ---
+  duration_ms: 136.981353
+  type: 'test'
+  ...
+# Subtest: R04: nova OS recebe identidade interna e mantém a identidade ao editar
+ok 147 - R04: nova OS recebe identidade interna e mantém a identidade ao editar
+  ---
+  duration_ms: 280.764618
+  type: 'test'
+  ...
+# Subtest: R04: aprovação usa o número efetivo, mesmo se outra OS for criada durante captura
+ok 148 - R04: aprovação usa o número efetivo, mesmo se outra OS for criada durante captura
+  ---
+  duration_ms: 573.275863
+  type: 'test'
+  ...
+# Subtest: R10: JSON inválido de link/backup não vaza trechos pessoais em logs nem mensagens
+ok 149 - R10: JSON inválido de link/backup não vaza trechos pessoais em logs nem mensagens
+  ---
+  duration_ms: 132.722085
+  type: 'test'
+  ...
+# Subtest: Dark Tech: nomes de armazenamento e destino dos links separados da original
+ok 150 - Dark Tech: nomes de armazenamento e destino dos links separados da original
+  ---
+  duration_ms: 0.758737
+  type: 'test'
+  ...
+# Subtest: Dark Tech: arquivos locais permitidos, scripts válidos e IDs/names funcionais preservados
+ok 151 - Dark Tech: arquivos locais permitidos, scripts válidos e IDs/names funcionais preservados
+  ---
+  duration_ms: 328.520186
+  type: 'test'
+  ...
+# Subtest: cache compara raw e não repete parse; cada leitura é uma cópia profunda mutável
+ok 152 - cache compara raw e não repete parse; cada leitura é uma cópia profunda mutável
+  ---
+  duration_ms: 793.98387
+  type: 'test'
+  ...
+# Subtest: set atualiza snapshot independente do argumento; escrita externa e removeItem invalidam por raw
+ok 153 - set atualiza snapshot independente do argumento; escrita externa e removeItem invalidam por raw
+  ---
+  duration_ms: 272.695454
+  type: 'test'
+  ...
+# Subtest: falha de gravação não troca cache; falha de leitura não expõe snapshot antigo e mantém alerta único adiado
+ok 154 - falha de gravação não troca cache; falha de leitura não expõe snapshot antigo e mantém alerta único adiado
+  ---
+  duration_ms: 275.994027
+  type: 'test'
+  ...
+# Subtest: paginação acrescenta 30 sem recriar cards; busca e filtro reutilizam nós inalterados e índice
+ok 155 - paginação acrescenta 30 sem recriar cards; busca e filtro reutilizam nós inalterados e índice
+  ---
+  duration_ms: 398.323088
+  type: 'test'
+  ...
+# Subtest: mudança de uma OS recria só seu card; exclusão remove cache de card e mensagens vazias permanecem exatas
+ok 156 - mudança de uma OS recria só seu card; exclusão remove cache de card e mensagens vazias permanecem exatas
+  ---
+  duration_ms: 173.203133
+  type: 'test'
+  ...
+# Subtest: rajada storage rende uma vez; valores iguais/sem sessão não renderizam; clear atualiza lista
+ok 157 - rajada storage rende uma vez; valores iguais/sem sessão não renderizam; clear atualiza lista
+  ---
+  duration_ms: 673.846526
+  type: 'test'
+  ...
+# Subtest: storage usa apenas parse e assinatura da OS da sessão; alteração de outra OS não cria conflito
+ok 158 - storage usa apenas parse e assinatura da OS da sessão; alteração de outra OS não cria conflito
+  ---
+  duration_ms: 744.994791
+  type: 'test'
+  ...
+# Subtest: storage inválido e clear com sessão preservam bloqueio imediato de conflito
+ok 159 - storage inválido e clear com sessão preservam bloqueio imediato de conflito
+  ---
+  duration_ms: 962.244083
+  type: 'test'
+  ...
+# Subtest: atalho de normalizarTexto é equivalente ao original em ASCII, Unicode, acentos, espaços e coerções
+ok 160 - atalho de normalizarTexto é equivalente ao original em ASCII, Unicode, acentos, espaços e coerções
+  ---
+  duration_ms: 1.296349
+  type: 'test'
+  ...
+# Subtest: lazy-loader compartilha promessa, usa subdiretório e permite nova tentativa após erro
+ok 161 - lazy-loader compartilha promessa, usa subdiretório e permite nova tentativa após erro
+  ---
+  duration_ms: 287.956399
+  type: 'test'
+  ...
+# Subtest: falha no lazy-load mantém exatamente PDF não carregado. como fallback
+ok 162 - falha no lazy-load mantém exatamente PDF não carregado. como fallback
+  ---
+  duration_ms: 200.336757
+  type: 'test'
+  ...
+# Subtest: diagnóstico totalmente preenchido continua pronto na aba 3 e envia uma única vez
+ok 163 - diagnóstico totalmente preenchido continua pronto na aba 3 e envia uma única vez
+  ---
+  duration_ms: 1554.775281
+  type: 'test'
+  ...
+# Subtest: retirar peça do orçamento não apaga diagnóstico concluído nem recria a peça na sincronização
+ok 164 - retirar peça do orçamento não apaga diagnóstico concluído nem recria a peça na sincronização
+  ---
+  duration_ms: 636.505126
+  type: 'test'
+  ...
+# Subtest: remoção de peça preserva checklist e escolha do orçamento após salvar/reabrir a OS
+ok 165 - remoção de peça preserva checklist e escolha do orçamento após salvar/reabrir a OS
+  ---
+  duration_ms: 1000.171056
+  type: 'test'
+  ...
+# Subtest: voltar a testar uma peça permite sugeri-la novamente sem perder outros resultados
+ok 166 - voltar a testar uma peça permite sugeri-la novamente sem perder outros resultados
+  ---
+  duration_ms: 428.43066
+  type: 'test'
+  ...
+# Subtest: fotos salvas são reconhecidas sem obrigar reanexar arquivos
+ok 167 - fotos salvas são reconhecidas sem obrigar reanexar arquivos
+  ---
+  duration_ms: 999.540346
+  type: 'test'
+  ...
+# Subtest: foto realmente ausente informa frente/verso, abre aba 2 e foca o anexo sem iniciar upload
+ok 168 - foto realmente ausente informa frente/verso, abre aba 2 e foca o anexo sem iniciar upload
+  ---
+  duration_ms: 609.473352
+  type: 'test'
+  ...
+# Subtest: valor ausente aponta a peça correta e mantém a aba de orçamento
+ok 169 - valor ausente aponta a peça correta e mantém a aba de orçamento
+  ---
+  duration_ms: 590.020116
+  type: 'test'
+  ...
+# Subtest: confirmação de coleta e resultado de hardware são discriminados sem relaxar obrigatoriedades
+ok 170 - confirmação de coleta e resultado de hardware são discriminados sem relaxar obrigatoriedades
+  ---
+  duration_ms: 391.375221
+  type: 'test'
+  ...
+# Subtest: comodato é validado na mensagem própria, sem bloquear laudo do aparelho do cliente
+ok 171 - comodato é validado na mensagem própria, sem bloquear laudo do aparelho do cliente
+  ---
+  duration_ms: 336.471657
+  type: 'test'
+  ...
+# Subtest: rascunho conserva a peça removida do orçamento sem desmarcar o checklist
+ok 172 - rascunho conserva a peça removida do orçamento sem desmarcar o checklist
+  ---
+  duration_ms: 1208.719255
+  type: 'test'
+  ...
+# Subtest: rascunho afetado pela versão antiga recupera Defeito a partir do ajuste salvo, sem recolocar a peça
+ok 173 - rascunho afetado pela versão antiga recupera Defeito a partir do ajuste salvo, sem recolocar a peça
+  ---
+  duration_ms: 726.529373
+  type: 'test'
+  ...
+# Subtest: recuperação legada não inventa resultado sem evidência válida nem sobrescreve resultado informado
+ok 174 - recuperação legada não inventa resultado sem evidência válida nem sobrescreve resultado informado
+  ---
+  duration_ms: 467.412587
+  type: 'test'
+  ...
+# Subtest: primeiro envio principal é estimativa pendente; seguinte confirma escolhas e valores finais
+ok 175 - primeiro envio principal é estimativa pendente; seguinte confirma escolhas e valores finais
+  ---
+  duration_ms: 986.624264
+  type: 'test'
+  ...
+# Subtest: resposta do cliente fica na aba 3 com seletor e apenas uma ação principal
+ok 176 - resposta do cliente fica na aba 3 com seletor e apenas uma ação principal
+  ---
+  duration_ms: 1077.795073
+  type: 'test'
+  ...
+# Subtest: combina fotos salvas e anexos novos por campo sem ignorar substituições
+ok 177 - combina fotos salvas e anexos novos por campo sem ignorar substituições
+  ---
+  duration_ms: 264.321815
+  type: 'test'
+  ...
+# Subtest: fotos legadas sem mapa continuam recuperáveis
+ok 178 - fotos legadas sem mapa continuam recuperáveis
+  ---
+  duration_ms: 225.899181
+  type: 'test'
+  ...
+# Subtest: salvar checkout não relê fotos temporárias da entrada já persistida
+ok 179 - salvar checkout não relê fotos temporárias da entrada já persistida
+  ---
+  duration_ms: 305.953766
+  type: 'test'
+  ...
+# Subtest: processamento de imagem é reutilizado por File e falha permite tentar novamente
+ok 180 - processamento de imagem é reutilizado por File e falha permite tentar novamente
+  ---
+  duration_ms: 274.847703
+  type: 'test'
+  ...
+# Subtest: checkout envia primeiro o laudo e depois finaliza com agendamento e conferências
+ok 181 - checkout envia primeiro o laudo e depois finaliza com agendamento e conferências
+  ---
+  duration_ms: 898.369278
+  type: 'test'
+  ...
+# Subtest: cancelar compartilhamento final mantém status e encerramento pendente
+ok 182 - cancelar compartilhamento final mantém status e encerramento pendente
+  ---
+  duration_ms: 581.482835
+  type: 'test'
+  ...
+# Subtest: checklist, financeiro, serviços e fotos continuam obrigatórios no encerramento
+ok 183 - checklist, financeiro, serviços e fotos continuam obrigatórios no encerramento
+  ---
+  duration_ms: 722.010904
+  type: 'test'
+  ...
+# Subtest: agendamentos exibem coleta e entrega sem migrar chaves históricas
+ok 184 - agendamentos exibem coleta e entrega sem migrar chaves históricas
+  ---
+  duration_ms: 394.422514
+  type: 'test'
+  ...
+# Subtest: substituir foto em histórico legado preserva o mapa das demais fotos
+ok 185 - substituir foto em histórico legado preserva o mapa das demais fotos
+  ---
+  duration_ms: 171.532063
+  type: 'test'
+  ...
+# Subtest: falha na geração de links fecha a janela e não declara envio completo
+ok 186 - falha na geração de links fecha a janela e não declara envio completo
+  ---
+  duration_ms: 192.194944
+  type: 'test'
+  ...
+# Subtest: escolhas são registradas só pela seleção, sem texto ou confirmação extra e sem liberar checkout
+ok 187 - escolhas são registradas só pela seleção, sem texto ou confirmação extra e sem liberar checkout
+  ---
+  duration_ms: 1261.128522
+  type: 'test'
+  ...
+# Subtest: resumo acompanha inclusão, adiamento e pagamento sem digitação
+ok 188 - resumo acompanha inclusão, adiamento e pagamento sem digitação
+  ---
+  duration_ms: 574.903213
+  type: 'test'
+  ...
+# Subtest: anotações legadas são preservadas ao restaurar sem reaparecer ou contradizer a seleção atual
+ok 189 - anotações legadas são preservadas ao restaurar sem reaparecer ou contradizer a seleção atual
+  ---
+  duration_ms: 1188.077878
+  type: 'test'
+  ...
+# Subtest: desmarcar todos não inventa autorização nem libera orçamento sem valor
+ok 190 - desmarcar todos não inventa autorização nem libera orçamento sem valor
+  ---
+  duration_ms: 324.888423
+  type: 'test'
+  ...
+# Subtest: cinco abas e títulos padronizados mantêm IDs, painéis e proteção técnica
+ok 191 - cinco abas e títulos padronizados mantêm IDs, painéis e proteção técnica
+  ---
+  duration_ms: 1147.4809
+  type: 'test'
+  ...
+# Subtest: senha obrigatória rejeita vazio e espaços, aceita texto, sem senha e padrão; limpar invalida
+ok 192 - senha obrigatória rejeita vazio e espaços, aceita texto, sem senha e padrão; limpar invalida
+  ---
+  duration_ms: 288.760106
+  type: 'test'
+  ...
+# Subtest: check-in sem senha não abre WhatsApp nem salva OS; padrão satisfaz a pendência
+ok 193 - check-in sem senha não abre WhatsApp nem salva OS; padrão satisfaz a pendência
+  ---
+  duration_ms: 278.921556
+  type: 'test'
+  ...
+# Subtest: senha obrigatória continua fora de rascunho, histórico e link técnico
+ok 194 - senha obrigatória continua fora de rascunho, histórico e link técnico
+  ---
+  duration_ms: 635.364999
+  type: 'test'
+  ...
+# Subtest: aviso de privacidade mantém link e esclarece retenção do histórico após envio
+ok 195 - aviso de privacidade mantém link e esclarece retenção do histórico após envio
+  ---
+  duration_ms: 525.545151
+  type: 'test'
+  ...
+# Subtest: histórico agrupa os 18 status em cinco optgroups e preserva os nove valores antigos
+ok 196 - histórico agrupa os 18 status em cinco optgroups e preserva os nove valores antigos
+  ---
+  duration_ms: 172.315871
+  type: 'test'
+  ...
+# Subtest: histórico preserva status e dados, mas bloqueia avanço financeiro e encerramento sem requisitos
+ok 197 - histórico preserva status e dados, mas bloqueia avanço financeiro e encerramento sem requisitos
+  ---
+  duration_ms: 237.107365
+  type: 'test'
+  ...
+# Subtest: novo check-in começa aguardando confirmação, independentemente da telebusca
+ok 198 - novo check-in começa aguardando confirmação, independentemente da telebusca
+  ---
+  duration_ms: 301.182755
+  type: 'test'
+  ...
+# Subtest: coleta só muda para agendamento confirmado com confirmação efetiva
+ok 199 - coleta só muda para agendamento confirmado com confirmação efetiva
+  ---
+  duration_ms: 416.474206
+  type: 'test'
+  ...
+# Subtest: retirada no balcão não é rotulada como tele-entrega, sem encerrar ou aprovar OS
+ok 200 - retirada no balcão não é rotulada como tele-entrega, sem encerrar ou aprovar OS
+  ---
+  duration_ms: 428.050422
+  type: 'test'
+  ...
+# Subtest: falha ao abrir orçamento final preserva status anterior e não libera checkout
+ok 201 - falha ao abrir orçamento final preserva status anterior e não libera checkout
+  ---
+  duration_ms: 488.588279
+  type: 'test'
+  ...
+# Subtest: abrir e restaurar OS com novo status não regride nem exige senha de cliente na área técnica
+ok 202 - abrir e restaurar OS com novo status não regride nem exige senha de cliente na área técnica
+  ---
+  duration_ms: 920.597647
+  type: 'test'
+  ...
+# Subtest: Smartphone é padrão, orçamento inicia pendente e não autoriza manutenção
+ok 203 - Smartphone é padrão, orçamento inicia pendente e não autoriza manutenção
+  ---
+  duration_ms: 1321.057915
+  type: 'test'
+  ...
+# Subtest: confirmações Sim/Não preservam os campos legados e Não nunca confirma
+ok 204 - confirmações Sim/Não preservam os campos legados e Não nunca confirma
+  ---
+  duration_ms: 1111.996566
+  type: 'test'
+  ...
+# Subtest: resumo já preparado fica bloqueado ao reabrir, restaurar e tentar novo envio
+ok 205 - resumo já preparado fica bloqueado ao reabrir, restaurar e tentar novo envio
+  ---
+  duration_ms: 1111.697704
+  type: 'test'
+  ...
+# Subtest: link do check-in retoma a mesma OS após acesso técnico, sem duplicar nem mesclar dados
+ok 206 - link do check-in retoma a mesma OS após acesso técnico, sem duplicar nem mesclar dados
+  ---
+  duration_ms: 901.665868
+  type: 'test'
+  ...
+# Subtest: OS removida durante edição não vira outra OS e link sem acesso não duplica referência existente
+ok 207 - OS removida durante edição não vira outra OS e link sem acesso não duplica referência existente
+  ---
+  duration_ms: 548.20524
+  type: 'test'
+  ...
+# Subtest: fotos anteriores e finais usam um formatador; URLs ficam isoladas e sem pontuação ou negrito
+ok 208 - fotos anteriores e finais usam um formatador; URLs ficam isoladas e sem pontuação ou negrito
+  ---
+  duration_ms: 148.801206
+  type: 'test'
+  ...
+# Subtest: referências ambíguas não escolhem uma OS arbitrariamente nem alteram registros
+ok 209 - referências ambíguas não escolhem uma OS arbitrariamente nem alteram registros
+  ---
+  duration_ms: 449.824628
+  type: 'test'
+  ...
+# Subtest: referência criada em outra aba durante leitura das fotos também bloqueia nova OS
+ok 210 - referência criada em outra aba durante leitura das fotos também bloqueia nova OS
+  ---
+  duration_ms: 242.291339
+  type: 'test'
+  ...
+# Subtest: aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com diagnóstico completo
+ok 211 - aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com diagnóstico completo
+  ---
+  duration_ms: 1434.832675
+  type: 'test'
+  ...
+# Subtest: todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo de 24px
+ok 212 - todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo de 24px
+  ---
+  duration_ms: 370.670779
+  type: 'test'
+  ...
+# Subtest: proposta de coleta vem antes da resposta e mantém o mesmo container
+ok 213 - proposta de coleta vem antes da resposta e mantém o mesmo container
+  ---
+  duration_ms: 273.591205
+  type: 'test'
+  ...
+# Subtest: diagnóstico na aba 3 permite reenvio após o primeiro envio
+ok 214 - diagnóstico na aba 3 permite reenvio após o primeiro envio
+  ---
+  duration_ms: 213.960386
+  type: 'test'
+  ...
+# Subtest: Tmpfiles aceita nomes escapados, www e download sem perder a validação de origem e caminho
+ok 215 - Tmpfiles aceita nomes escapados, www e download sem perder a validação de origem e caminho
+  ---
+  duration_ms: 138.39382
+  type: 'test'
+  ...
+# Subtest: HTTP 500 transitório do Litterbox é repetido uma vez, com novo multipart e novo controller
+ok 216 - HTTP 500 transitório do Litterbox é repetido uma vez, com novo multipart e novo controller
+  ---
+  duration_ms: 135.001414
+  type: 'test'
+  ...
+# Subtest: HTTP 500 persistente não repete indefinidamente e permite alternativa Catbox
+ok 217 - HTTP 500 persistente não repete indefinidamente e permite alternativa Catbox
+  ---
+  duration_ms: 148.302892
+  type: 'test'
+  ...
+# Subtest: mensagem de recusa do Tmpfiles não é escondida como erro de formato de link
+ok 218 - mensagem de recusa do Tmpfiles não é escondida como erro de formato de link
+  ---
+  duration_ms: 148.863774
+  type: 'test'
+  ...
+# Subtest: arquivos distintos são hospedados um por vez, preservando a ordem sem bloquear nova tentativa
+ok 219 - arquivos distintos são hospedados um por vez, preservando a ordem sem bloquear nova tentativa
+  ---
+  duration_ms: 157.106402
+  type: 'test'
+  ...
+# Subtest: senha e padrão seguem somente no check-in para a assistência, nunca no link ou laudos do cliente
+ok 220 - senha e padrão seguem somente no check-in para a assistência, nunca no link ou laudos do cliente
+  ---
+  duration_ms: 1455.322582
+  type: 'test'
+  ...
+# Subtest: todos os campos compatíveis, inclusive editor PDF e quantidade dinâmica, têm placeholder sem perder rótulos
+ok 221 - todos os campos compatíveis, inclusive editor PDF e quantidade dinâmica, têm placeholder sem perder rótulos
+  ---
+  duration_ms: 562.168357
+  type: 'test'
+  ...
+# Subtest: nova proposta revoga confirmação antiga e a mensagem nunca informa confirmado enquanto aguarda resposta
+ok 222 - nova proposta revoga confirmação antiga e a mensagem nunca informa confirmado enquanto aguarda resposta
+  ---
+  duration_ms: 1085.493801
+  type: 'test'
+  ...
+# Subtest: calendário salva nova proposta como aguardando e não dispara WhatsApp automaticamente
+ok 223 - calendário salva nova proposta como aguardando e não dispara WhatsApp automaticamente
+  ---
+  duration_ms: 357.203805
+  type: 'test'
+  ...
+# Subtest: escolher apenas prioridade recalcula sem apagar diagnóstico e registra pagamento, adiados e análise
+ok 224 - escolher apenas prioridade recalcula sem apagar diagnóstico e registra pagamento, adiados e análise
+  ---
+  duration_ms: 1146.767572
+  type: 'test'
+  ...
+# Subtest: cancelamento retira peças, serviços e MO sem desfazer checklist; taxas por km de ida e volta e reversão preservadas
+ok 225 - cancelamento retira peças, serviços e MO sem desfazer checklist; taxas por km de ida e volta e reversão preservadas
+  ---
+  duration_ms: 877.66676
+  type: 'test'
+  ...
+# Subtest: distância inválida não libera cobrança parcial e cancelar não exige confirmação adicional
+ok 226 - distância inválida não libera cobrança parcial e cancelar não exige confirmação adicional
+  ---
+  duration_ms: 874.522061
+  type: 'test'
+  ...
+# Subtest: relatório de saída reparado informa conclusão técnica correta e não abre modal/janela vazia
+ok 227 - relatório de saída reparado informa conclusão técnica correta e não abre modal/janela vazia
+  ---
+  duration_ms: 559.592314
+  type: 'test'
+  ...
+# Subtest: relatório de saída sem reparo informa conclusão técnica correta e não abre modal/janela vazia
+ok 228 - relatório de saída sem reparo informa conclusão técnica correta e não abre modal/janela vazia
+  ---
+  duration_ms: 643.656073
+  type: 'test'
+  ...
+# Subtest: falha nas fotos da saída é inline, não marca laudo enviado ou finalizado
+ok 229 - falha nas fotos da saída é inline, não marca laudo enviado ou finalizado
+  ---
+  duration_ms: 712.163096
+  type: 'test'
+  ...
+# Subtest: WhatsApp nunca navega a aba atual e oferece link de recuperação no checkout
+ok 230 - WhatsApp nunca navega a aba atual e oferece link de recuperação no checkout
+  ---
+  duration_ms: 376.276254
+  type: 'test'
+  ...
+# Subtest: agendamento de entrega lembra devolução, sem dizer que comodato está disponível
+ok 231 - agendamento de entrega lembra devolução, sem dizer que comodato está disponível
+  ---
+  duration_ms: 521.566067
+  type: 'test'
+  ...
+# Subtest: avaliação usa cinco estrelas Unicode padrão e fallback textual, preservados no encode do WhatsApp
+ok 232 - avaliação usa cinco estrelas Unicode padrão e fallback textual, preservados no encode do WhatsApp
+  ---
+  duration_ms: 228.281013
+  type: 'test'
+  ...
+# Subtest: PDF A4 reserva altura completa e coloca duas fotos por linha, inclusive ao começar perto do rodapé
+ok 233 - PDF A4 reserva altura completa e coloca duas fotos por linha, inclusive ao começar perto do rodapé
+  ---
+  duration_ms: 204.11046
+  type: 'test'
+  ...
+# Subtest: PDF A4 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+ok 234 - PDF A4 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+  ---
+  duration_ms: 119.833347
+  type: 'test'
+  ...
+# Subtest: PDF 58 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+ok 235 - PDF 58 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+  ---
+  duration_ms: 121.794175
+  type: 'test'
+  ...
+# Subtest: PDF 80 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+ok 236 - PDF 80 inclui pelo menos duas fotos de cada etapa, sem cobrar item adiado
+  ---
+  duration_ms: 132.500015
+  type: 'test'
+  ...
+# Subtest: ações técnicas avançam diagnóstico sem regredir orçamento final ou aprovação
+ok 237 - ações técnicas avançam diagnóstico sem regredir orçamento final ou aprovação
+  ---
+  duration_ms: 555.493294
+  type: 'test'
+  ...
+# Subtest: erro síncrono ou assíncrono em ação da aba 4 continua inline, sem modal
+ok 238 - erro síncrono ou assíncrono em ação da aba 4 continua inline, sem modal
+  ---
+  duration_ms: 406.559751
+  type: 'test'
+  ...
+# Subtest: cópia de recuperação do cancelamento permanece no rascunho sem reintroduzir reparos na cobrança
+ok 239 - cópia de recuperação do cancelamento permanece no rascunho sem reintroduzir reparos na cobrança
+  ---
+  duration_ms: 648.00352
+  type: 'test'
+  ...
+# Subtest: T1: cabeçalho do histórico traz nº da OS e datas de abertura e encerramento
+ok 240 - T1: cabeçalho do histórico traz nº da OS e datas de abertura e encerramento
+  ---
+  duration_ms: 1502.058461
+  type: 'test'
+  ...
+# Subtest: T2: garantia conta 90 dias a partir do encerramento, não da abertura
+ok 241 - T2: garantia conta 90 dias a partir do encerramento, não da abertura
+  ---
+  duration_ms: 809.494888
+  type: 'test'
+  ...
+# Subtest: T3: resposta ao orçamento e aprovação financeira são explícitas
+ok 242 - T3: resposta ao orçamento e aprovação financeira são explícitas
+  ---
+  duration_ms: 496.460425
+  type: 'test'
+  ...
+# Subtest: T4: itens adiados aparecem em seção própria
+ok 243 - T4: itens adiados aparecem em seção própria
+  ---
+  duration_ms: 448.472632
+  type: 'test'
+  ...
+# Subtest: T5: taxas são discriminadas em seção própria sem duplicar o total
+ok 244 - T5: taxas são discriminadas em seção própria sem duplicar o total
+  ---
+  duration_ms: 459.839179
+  type: 'test'
+  ...
+# Subtest: T6: prioridades e observações do pré-orçamento têm linhas próprias
+ok 245 - T6: prioridades e observações do pré-orçamento têm linhas próprias
+  ---
+  duration_ms: 823.518028
+  type: 'test'
+  ...
+# Subtest: T7: aparelho testado é confirmado por escrito
+ok 246 - T7: aparelho testado é confirmado por escrito
+  ---
+  duration_ms: 406.60723
+  type: 'test'
+  ...
+# Subtest: T8: aceite continua registrado, sem anexar termos ao histórico final
+ok 247 - T8: aceite continua registrado, sem anexar termos ao histórico final
+  ---
+  duration_ms: 511.457896
+  type: 'test'
+  ...
+# Subtest: T9: cancelamento lista itens retirados, informa Não verdadeiro e não oferece garantia
+ok 248 - T9: cancelamento lista itens retirados, informa Não verdadeiro e não oferece garantia
+  ---
+  duration_ms: 617.604107
+  type: 'test'
+  ...
+# Subtest: T10: negrito só na resposta, sem espaço antes do asterisco final
+ok 249 - T10: negrito só na resposta, sem espaço antes do asterisco final
+  ---
+  duration_ms: 559.630084
+  type: 'test'
+  ...
+# Subtest: T11: histórico não traz recebido/saldo, PDF, unidade/kit, desistência, acessórios nem senha
+ok 250 - T11: histórico não traz recebido/saldo, PDF, unidade/kit, desistência, acessórios nem senha
+  ---
+  duration_ms: 584.537367
+  type: 'test'
+  ...
+# Subtest: T12: PDF usa a mesma garantia do histórico (encerramento + 90 dias)
+ok 251 - T12: PDF usa a mesma garantia do histórico (encerramento + 90 dias)
+  ---
+  duration_ms: 173.972033
+  type: 'test'
+  ...
+# Subtest: T13: ordem das seções do histórico
+ok 252 - T13: ordem das seções do histórico
+  ---
+  duration_ms: 506.876723
+  type: 'test'
+  ...
+# Subtest: botão de envio do pré-orçamento fica na aba 3, acima do botão de orçamento final
+ok 253 - botão de envio do pré-orçamento fica na aba 3, acima do botão de orçamento final
+  ---
+  duration_ms: 244.768484
+  type: 'test'
+  ...
+# Subtest: repositório só acessa dependências ao operar e separa cache por instância/chave
+ok 254 - repositório só acessa dependências ao operar e separa cache por instância/chave
+  ---
+  duration_ms: 1.385168
+  type: 'test'
+  ...
+# Subtest: raw estável reutiliza parse e snapshot congelado; leituras são cópias profundas mutáveis
+ok 255 - raw estável reutiliza parse e snapshot congelado; leituras são cópias profundas mutáveis
+  ---
+  duration_ms: 0.62509
+  type: 'test'
+  ...
+# Subtest: reserva precede gravação; argumento e snapshot anterior não sofrem mutação após gravar
+ok 256 - reserva precede gravação; argumento e snapshot anterior não sofrem mutação após gravar
+  ---
+  duration_ms: 0.243608
+  type: 'test'
+  ...
+# Subtest: quota, permissão e reserva inválida preservam armazenamento e identidade do cache
+ok 257 - quota, permissão e reserva inválida preservam armazenamento e identidade do cache
+  ---
+  duration_ms: 0.715706
+  type: 'test'
+  ...
+# Subtest: leitura inválida/negada lança sem retornar snapshot antigo; recuperação é explícita e não aceita entrada inválida
+ok 258 - leitura inválida/negada lança sem retornar snapshot antigo; recuperação é explícita e não aceita entrada inválida
+  ---
+  duration_ms: 0.77119
+  type: 'test'
+  ...
+# Subtest: lock recebe a chave do repositório e propaga resultado e falha da ação
+ok 259 - lock recebe a chave do repositório e propaga resultado e falha da ação
+  ---
+  duration_ms: 0.484064
+  type: 'test'
+  ...
+# Subtest: assinatura de revisão preserva contrato legado, sem pretensão criptográfica
+ok 260 - assinatura de revisão preserva contrato legado, sem pretensão criptográfica
+  ---
+  duration_ms: 0.441395
+  type: 'test'
+  ...
+# Subtest: inicializa sem erros, IDs duplicados, referências ARIA quebradas ou eventos inline
+ok 261 - inicializa sem erros, IDs duplicados, referências ARIA quebradas ou eventos inline
+  ---
+  duration_ms: 938.78845
+  type: 'test'
+  ...
+# Subtest: menu suspenso mantém proteção, seleção e foco ao cancelar acesso
+ok 262 - menu suspenso mantém proteção, seleção e foco ao cancelar acesso
+  ---
+  duration_ms: 557.066017
+  type: 'test'
+  ...
+# Subtest: adicionar item executa uma única vez por clique
+ok 263 - adicionar item executa uma única vez por clique
+  ---
+  duration_ms: 378.574148
+  type: 'test'
+  ...
+# Subtest: link não contém senha, usa fragmento e não desbloqueia acesso
+ok 264 - link não contém senha, usa fragmento e não desbloqueia acesso
+  ---
+  duration_ms: 570.186404
+  type: 'test'
+  ...
+# Subtest: rascunho não guarda senha nem padrão e restauração não libera abas
+ok 265 - rascunho não guarda senha nem padrão e restauração não libera abas
+  ---
+  duration_ms: 428.141415
+  type: 'test'
+  ...
+# Subtest: falha ao persistir OS não atribui número nem anuncia sucesso
+ok 266 - falha ao persistir OS não atribui número nem anuncia sucesso
+  ---
+  duration_ms: 218.936225
+  type: 'test'
+  ...
+# Subtest: axe-core: index.html (sem layout/contraste no jsdom)
+ok 267 - axe-core: index.html (sem layout/contraste no jsdom)
+  ---
+  duration_ms: 1633.200882
+  type: 'test'
+  ...
+# Subtest: axe-core: politica-privacidade.html (sem layout/contraste no jsdom)
+ok 268 - axe-core: politica-privacidade.html (sem layout/contraste no jsdom)
+  ---
+  duration_ms: 195.018348
+  type: 'test'
+  ...
+# Subtest: backup inválido ou grande é rejeitado antes de substituir dados
+ok 269 - backup inválido ou grande é rejeitado antes de substituir dados
+  ---
+  duration_ms: 245.642263
+  type: 'test'
+  ...
+# Subtest: importação válida permite recuperar histórico corrompido preservando original
+ok 270 - importação válida permite recuperar histórico corrompido preservando original
+  ---
+  duration_ms: 499.943606
+  type: 'test'
+  ...
+# Subtest: limpeza remove histórico, rascunho, formulário e salvamento pendente
+ok 271 - limpeza remove histórico, rascunho, formulário e salvamento pendente
+  ---
+  duration_ms: 1922.83325
+  type: 'test'
+  ...
+# Subtest: axe-core: painel tecnico sem layout/contraste
+ok 272 - axe-core: painel tecnico sem layout/contraste
+  ---
+  duration_ms: 927.838132
+  type: 'test'
+  ...
+# Subtest: axe-core: painel os sem layout/contraste
+ok 273 - axe-core: painel os sem layout/contraste
+  ---
+  duration_ms: 661.209376
+  type: 'test'
+  ...
+# Subtest: axe-core: painel checkout sem layout/contraste
+ok 274 - axe-core: painel checkout sem layout/contraste
+  ---
+  duration_ms: 969.757675
+  type: 'test'
+  ...
+# Subtest: axe-core: painel historico sem layout/contraste
+ok 275 - axe-core: painel historico sem layout/contraste
+  ---
+  duration_ms: 702.6976
+  type: 'test'
+  ...
+# Subtest: envio de fotos não pede confirmação extra nem exibe aviso adicional na interface
+ok 276 - envio de fotos não pede confirmação extra nem exibe aviso adicional na interface
+  ---
+  duration_ms: 234.948569
+  type: 'test'
+  ...
+# Subtest: YouTube no rodapé segue os links sociais, com ícone local e abertura segura
+ok 277 - YouTube no rodapé segue os links sociais, com ícone local e abertura segura
+  ---
+  duration_ms: 69.895647
+  type: 'test'
+  ...
+# Subtest: aba 4 mantém fotos, serviços realizados e checklist nesta ordem, na produção e no laboratório
+ok 278 - aba 4 mantém fotos, serviços realizados e checklist nesta ordem, na produção e no laboratório
+  ---
+  duration_ms: 66.63318
+  type: 'test'
+  ...
+# Subtest: laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibliotecas
+ok 279 - laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibliotecas
+  ---
+  duration_ms: 274.969866
+  type: 'test'
+  ...
+# Subtest: mudança incompatível nos marcadores da fonte falha explicitamente na geração
+ok 280 - mudança incompatível nos marcadores da fonte falha explicitamente na geração
+  ---
+  duration_ms: 0.481345
+  type: 'test'
+  ...
+# Subtest: build publica as mesmas páginas geradas do servidor, sem cópias de assets ou ferramentas
+ok 281 - build publica as mesmas páginas geradas do servidor, sem cópias de assets ou ferramentas
+  ---
+  duration_ms: 46.378585
+  type: 'test'
+  ...
+# Subtest: OnlyFiles é o provedor principal e solicita retenção sem expiração
+ok 282 - OnlyFiles é o provedor principal e solicita retenção sem expiração
+  ---
+  duration_ms: 936.615836
+  type: 'test'
+  ...
+# Subtest: links OnlyFiles aceitam URL curta ou completa e rejeitam outros destinos
+ok 283 - links OnlyFiles aceitam URL curta ou completa e rejeitam outros destinos
+  ---
+  duration_ms: 342.624108
+  type: 'test'
+  ...
+# Subtest: Litterbox recebe POST multipart simples sem credenciais, com prazo 72h e nome genérico
+ok 284 - Litterbox recebe POST multipart simples sem credenciais, com prazo 72h e nome genérico
+  ---
+  duration_ms: 170.482418
+  type: 'test'
+  ...
+# Subtest: Litterbox valida domínio de arquivos distinto do domínio da API, sem aceitar URLs arbitrárias
+ok 285 - Litterbox valida domínio de arquivos distinto do domínio da API, sem aceitar URLs arbitrárias
+  ---
+  duration_ms: 174.87162
+  type: 'test'
+  ...
+# Subtest: resposta inválida ou redirecionamento não autorizado do Litterbox tenta Catbox em vez de perder a foto
+ok 286 - resposta inválida ou redirecionamento não autorizado do Litterbox tenta Catbox em vez de perder a foto
+  ---
+  duration_ms: 259.457593
+  type: 'test'
+  ...
+# Subtest: conexão móvel tem 45 segundos na nova alternativa, e o temporizador é limpo após sucesso
+ok 287 - conexão móvel tem 45 segundos na nova alternativa, e o temporizador é limpo após sucesso
+  ---
+  duration_ms: 303.335729
+  type: 'test'
+  ...
+# Subtest: mensagem contém todas as fotos por link e nenhum aviso ou confirmação extra
+ok 288 - mensagem contém todas as fotos por link e nenhum aviso ou confirmação extra
+  ---
+  duration_ms: 279.04254
+  type: 'test'
+  ...
+# Subtest: falha de todos os provedores mantém tentativa posterior disponível e não abre WhatsApp incompleto
+ok 289 - falha de todos os provedores mantém tentativa posterior disponível e não abre WhatsApp incompleto
+  ---
+  duration_ms: 198.577151
+  type: 'test'
+  ...
+# Subtest: links OnlyFiles de todas as categorias ficam íntegros e isolados em linhas sem formatação
+ok 290 - links OnlyFiles de todas as categorias ficam íntegros e isolados em linhas sem formatação
+  ---
+  duration_ms: 222.379643
+  type: 'test'
+  ...
+# Subtest: links encerram relatório longo, preservando texto, categorias e URLs sem markup
+ok 291 - links encerram relatório longo, preservando texto, categorias e URLs sem markup
+  ---
+  duration_ms: 165.121841
+  type: 'test'
+  ...
+# Subtest: versões SemVer, changelog, laboratório e Node do CI são consistentes
+ok 292 - versões SemVer, changelog, laboratório e Node do CI são consistentes
+  ---
+  duration_ms: 6.916888
+  type: 'test'
+  ...
+# Subtest: guard rejeita divergências de lockfile, changelog e Node dos workflows
+ok 293 - guard rejeita divergências de lockfile, changelog e Node dos workflows
+  ---
+  duration_ms: 13.505096
+  type: 'test'
+  ...
+# Subtest: CSP e política refletem o pipeline OnlyFiles restaurado na produção e laboratório
+ok 294 - CSP e política refletem o pipeline OnlyFiles restaurado na produção e laboratório
+  ---
+  duration_ms: 2.632701
+  type: 'test'
+  ...
+# Subtest: CI usa actions revisadas por SHA e preserva validação e permissões mínimas
+ok 295 - CI usa actions revisadas por SHA e preserva validação e permissões mínimas
+  ---
+  duration_ms: 0.859854
+  type: 'test'
+  ...
+# Subtest: grafia F5Tec nos textos publicados e PDFs, preservando links e namespaces, sem pontes globais
+ok 296 - grafia F5Tec nos textos publicados e PDFs, preservando links e namespaces, sem pontes globais
+  ---
+  duration_ms: 10.339179
+  type: 'test'
+  ...
+# Subtest: mensagens novas usam F5Tec sem alterar os dados do histórico
+ok 297 - mensagens novas usam F5Tec sem alterar os dados do histórico
+  ---
+  duration_ms: 1094.835279
+  type: 'test'
+  ...
+# Subtest: ES nativo importa contratos puros sem janela, DOM ou estado global da aplicação
+ok 298 - ES nativo importa contratos puros sem janela, DOM ou estado global da aplicação
+  ---
+  duration_ms: 6.589686
+  type: 'test'
+  ...
+# Subtest: upload ES recebe rede, multipart e temporizadores explicitamente e mantém OnlyFiles primeiro
+ok 299 - upload ES recebe rede, multipart e temporizadores explicitamente e mantém OnlyFiles primeiro
+  ---
+  duration_ms: 20.602905
+  type: 'test'
+  ...
+# Subtest: HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou implementações
+ok 300 - HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou implementações
+  ---
+  duration_ms: 7.633852
+  type: 'test'
+  ...
+# Subtest: aba 3 é selecionável antes de preencher preços/enviar diagnóstico, mantendo acesso técnico protegido
+ok 301 - aba 3 é selecionável antes de preencher preços/enviar diagnóstico, mantendo acesso técnico protegido
+  ---
+  duration_ms: 1459.216381
+  type: 'test'
+  ...
+# Subtest: botão Preencher valores navega ao topo da aba 3, sem validar telefone, enviar mensagens ou aprovar serviço
+ok 302 - botão Preencher valores navega ao topo da aba 3, sem validar telefone, enviar mensagens ou aprovar serviço
+  ---
+  duration_ms: 555.918908
+  type: 'test'
+  ...
+# Subtest: valores podem ser editados na aba 3 sem pré-orçamento enviado e são preservados ao voltar ao diagnóstico
+ok 303 - valores podem ser editados na aba 3 sem pré-orçamento enviado e são preservados ao voltar ao diagnóstico
+  ---
+  duration_ms: 709.258035
+  type: 'test'
+  ...
+# Subtest: passagem pelo histórico não deixa o botão principal desabilitado ao retornar ao técnico
+ok 304 - passagem pelo histórico não deixa o botão principal desabilitado ao retornar ao técnico
+  ---
+  duration_ms: 567.549802
+  type: 'test'
+  ...
+# Subtest: endereço no check-in usa negrito WhatsApp sem espaços/asteriscos duplicados e aceite destaca a resposta
+ok 305 - endereço no check-in usa negrito WhatsApp sem espaços/asteriscos duplicados e aceite destaca a resposta
+  ---
+  duration_ms: 159.712934
+  type: 'test'
+  ...
+# Subtest: negrito de endereços normaliza espaços e quebras, sem perder rua, número, bairro e cidade
+ok 306 - negrito de endereços normaliza espaços e quebras, sem perder rua, número, bairro e cidade
+  ---
+  duration_ms: 147.053575
+  type: 'test'
+  ...
+# Subtest: agendamentos usam os novos rótulos e preservam chaves do histórico
+ok 307 - agendamentos usam os novos rótulos e preservam chaves do histórico
+  ---
+  duration_ms: 306.345597
+  type: 'test'
+  ...
+# Subtest: avisos extras de links públicos foram retirados da tela, sem modificar a rotina de upload
+ok 308 - avisos extras de links públicos foram retirados da tela, sem modificar a rotina de upload
+  ---
+  duration_ms: 604.850393
+  type: 'test'
+  ...
+# Subtest: todas as abas retornam ao topo sem depender do guia; acesso negado não navega
+ok 309 - todas as abas retornam ao topo sem depender do guia; acesso negado não navega
+  ---
+  duration_ms: 532.932501
+  type: 'test'
+  ...
+# Subtest: PC exporta 19 testes exatos e mantém perfil legado e ordem do protocolo de links
+ok 310 - PC exporta 19 testes exatos e mantém perfil legado e ordem do protocolo de links
+  ---
+  duration_ms: 1.361004
+  type: 'test'
+  ...
+# Subtest: PC troca imediatamente entrada, saída, fotos e volta ao celular (lab=false)
+ok 311 - PC troca imediatamente entrada, saída, fotos e volta ao celular (lab=false)
+  ---
+  duration_ms: 1572.435055
+  type: 'test'
+  ...
+# Subtest: PC dispensa reserva mas mantém coleta/entrega e triagem funcional (lab=false)
+ok 312 - PC dispensa reserva mas mantém coleta/entrega e triagem funcional (lab=false)
+  ---
+  duration_ms: 886.627739
+  type: 'test'
+  ...
+# Subtest: PC troca imediatamente entrada, saída, fotos e volta ao celular (lab=true)
+ok 313 - PC troca imediatamente entrada, saída, fotos e volta ao celular (lab=true)
+  ---
+  duration_ms: 690.062635
+  type: 'test'
+  ...
+# Subtest: PC dispensa reserva mas mantém coleta/entrega e triagem funcional (lab=true)
+ok 314 - PC dispensa reserva mas mantém coleta/entrega e triagem funcional (lab=true)
+  ---
+  duration_ms: 627.978626
+  type: 'test'
+  ...
+# Subtest: troca de família não reinterpreta índices, preços, prioridades e escolhas canceladas
+ok 315 - troca de família não reinterpreta índices, preços, prioridades e escolhas canceladas
+  ---
+  duration_ms: 356.563777
+  type: 'test'
+  ...
+# Subtest: histórico e rascunho preparam perfil antes de restaurar os radios e preservam editTipo livre
+ok 316 - histórico e rascunho preparam perfil antes de restaurar os radios e preservam editTipo livre
+  ---
+  duration_ms: 1440.675281
+  type: 'test'
+  ...
+# Subtest: PDF A4/58mm e guarda usam perfil da OS, nunca o aparelho aberto no formulário
+ok 317 - PDF A4/58mm e guarda usam perfil da OS, nunca o aparelho aberto no formulário
+  ---
+  duration_ms: 143.113126
+  type: 'test'
+  ...
+# Subtest: link PC prepara a família antes da triagem sem conceder acesso técnico
+ok 318 - link PC prepara a família antes da triagem sem conceder acesso técnico
+  ---
+  duration_ms: 333.488613
+  type: 'test'
+  ...
+# Subtest: coleta PC envia agendamento sem pedir/afirmar reserva ou anexar fotos de comodato
+ok 319 - coleta PC envia agendamento sem pedir/afirmar reserva ou anexar fotos de comodato
+  ---
+  duration_ms: 839.54333
+  type: 'test'
+  ...
+# Subtest: PDF A4 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+ok 320 - PDF A4 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+  ---
+  duration_ms: 1173.998437
+  type: 'test'
+  ...
+# Subtest: PDF 58 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+ok 321 - PDF 58 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+  ---
+  duration_ms: 230.219062
+  type: 'test'
+  ...
+# Subtest: PDF 80 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+ok 322 - PDF 80 inclui as 19 fotos de entrada, saída, comodato e devolução quando as duas opções estão marcadas
+  ---
+  duration_ms: 198.752583
+  type: 'test'
+  ...
+# Subtest: PDF incorpora anexos novos ainda não salvos nos campos opcionais e comodato, sem mudar status ou outras fotos
+ok 323 - PDF incorpora anexos novos ainda não salvos nos campos opcionais e comodato, sem mudar status ou outras fotos
+  ---
+  duration_ms: 184.302513
+  type: 'test'
+  ...
+# Subtest: PDF de outra OS não captura arquivos do atendimento aberto nem contamina o histórico
+ok 324 - PDF de outra OS não captura arquivos do atendimento aberto nem contamina o histórico
+  ---
+  duration_ms: 211.400887
+  type: 'test'
+  ...
+# Subtest: erro na leitura de uma foto impede gerar PDF parcial e não altera as fotos salvas
+ok 325 - erro na leitura de uma foto impede gerar PDF parcial e não altera as fotos salvas
+  ---
+  duration_ms: 158.959146
+  type: 'test'
+  ...
+# Subtest: PDF A4 respeita seleção entrada=false saída=false sem apagar fotos
+ok 326 - PDF A4 respeita seleção entrada=false saída=false sem apagar fotos
+  ---
+  duration_ms: 208.200241
+  type: 'test'
+  ...
+# Subtest: PDF A4 respeita seleção entrada=true saída=false sem apagar fotos
+ok 327 - PDF A4 respeita seleção entrada=true saída=false sem apagar fotos
+  ---
+  duration_ms: 196.33062
+  type: 'test'
+  ...
+# Subtest: PDF A4 respeita seleção entrada=false saída=true sem apagar fotos
+ok 328 - PDF A4 respeita seleção entrada=false saída=true sem apagar fotos
+  ---
+  duration_ms: 140.344524
+  type: 'test'
+  ...
+# Subtest: PDF 58 respeita seleção entrada=false saída=false sem apagar fotos
+ok 329 - PDF 58 respeita seleção entrada=false saída=false sem apagar fotos
+  ---
+  duration_ms: 156.374327
+  type: 'test'
+  ...
+# Subtest: PDF 58 respeita seleção entrada=true saída=false sem apagar fotos
+ok 330 - PDF 58 respeita seleção entrada=true saída=false sem apagar fotos
+  ---
+  duration_ms: 138.150433
+  type: 'test'
+  ...
+# Subtest: PDF 58 respeita seleção entrada=false saída=true sem apagar fotos
+ok 331 - PDF 58 respeita seleção entrada=false saída=true sem apagar fotos
+  ---
+  duration_ms: 137.602567
+  type: 'test'
+  ...
+# Subtest: PDF 80 respeita seleção entrada=false saída=false sem apagar fotos
+ok 332 - PDF 80 respeita seleção entrada=false saída=false sem apagar fotos
+  ---
+  duration_ms: 127.313025
+  type: 'test'
+  ...
+# Subtest: PDF 80 respeita seleção entrada=true saída=false sem apagar fotos
+ok 333 - PDF 80 respeita seleção entrada=true saída=false sem apagar fotos
+  ---
+  duration_ms: 195.972328
+  type: 'test'
+  ...
+# Subtest: PDF 80 respeita seleção entrada=false saída=true sem apagar fotos
+ok 334 - PDF 80 respeita seleção entrada=false saída=true sem apagar fotos
+  ---
+  duration_ms: 194.434284
+  type: 'test'
+  ...
+# Subtest: sem fotos selecionadas não tenta ler arquivo temporário ilegível
+ok 335 - sem fotos selecionadas não tenta ler arquivo temporário ilegível
+  ---
+  duration_ms: 148.031328
+  type: 'test'
+  ...
+# Subtest: promoção mantém namespaces, banco e destino dos links reais na principal
+ok 336 - promoção mantém namespaces, banco e destino dos links reais na principal
+  ---
+  duration_ms: 1.554899
+  type: 'test'
+  ...
+# Subtest: tema e guia homologados são os mesmos na principal e no laboratório
+ok 337 - tema e guia homologados são os mesmos na principal e no laboratório
+  ---
+  duration_ms: 13.394803
+  type: 'test'
+  ...
+# Subtest: cancelamento aceita Não explícito, mas não omissão; reparado continua exigindo Sim
+ok 338 - cancelamento aceita Não explícito, mas não omissão; reparado continua exigindo Sim
+  ---
+  duration_ms: 830.782395
+  type: 'test'
+  ...
+# Subtest: devolução sem reparo conclui mantendo Não, Defeitos e demais guardas
+ok 339 - devolução sem reparo conclui mantendo Não, Defeitos e demais guardas
+  ---
+  duration_ms: 1417.658693
+  type: 'test'
+  ...
+# Subtest: Editar cadastro em Concluído: telefone persiste sem alterar status, garantia ou snapshot
+ok 340 - Editar cadastro em Concluído: telefone persiste sem alterar status, garantia ou snapshot
+  ---
+  duration_ms: 339.293242
+  type: 'test'
+  ...
+# Subtest: Editar cadastro em Cancelado: telefone persiste sem alterar status, garantia ou snapshot
+ok 341 - Editar cadastro em Cancelado: telefone persiste sem alterar status, garantia ou snapshot
+  ---
+  duration_ms: 283.768782
+  type: 'test'
+  ...
+# Subtest: Editar cadastro em Entregue: telefone persiste sem alterar status, garantia ou snapshot
+ok 342 - Editar cadastro em Entregue: telefone persiste sem alterar status, garantia ou snapshot
+  ---
+  duration_ms: 430.091156
+  type: 'test'
+  ...
+# Subtest: Editar cadastro em Sem Reparo: telefone persiste sem alterar status, garantia ou snapshot
+ok 343 - Editar cadastro em Sem Reparo: telefone persiste sem alterar status, garantia ou snapshot
+  ---
+  duration_ms: 322.914242
+  type: 'test'
+  ...
+# Subtest: reset ao editar uma OS não muda visualmente os status das outras
+ok 344 - reset ao editar uma OS não muda visualmente os status das outras
+  ---
+  duration_ms: 642.716163
+  type: 'test'
+  ...
+# Subtest: editor recusa revisão obsoleta, exclusão, dados inválidos; cancelar não grava
+ok 345 - editor recusa revisão obsoleta, exclusão, dados inválidos; cancelar não grava
+  ---
+  duration_ms: 147.864181
+  type: 'test'
+  ...
+# Subtest: Não no cancelamento não dispensa fotos, checklist, aceite ou comodato
+ok 346 - Não no cancelamento não dispensa fotos, checklist, aceite ou comodato
+  ---
+  duration_ms: 207.853938
+  type: 'test'
+  ...
+# Subtest: editor preserva gravação em falha de storage e não confirma sucesso
+ok 347 - editor preserva gravação em falha de storage e não confirma sucesso
+  ---
+  duration_ms: 178.87989
+  type: 'test'
+  ...
+# Subtest: cadastro editado da OS carregada não é sobrescrito por novo salvamento
+ok 348 - cadastro editado da OS carregada não é sobrescrito por novo salvamento
+  ---
+  duration_ms: 508.8548
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF a4 sem edição em Concluído não altera um byte do histórico
+ok 349 - QA F01: PDF a4 sem edição em Concluído não altera um byte do histórico
+  ---
+  duration_ms: 1066.335749
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF 58mm sem edição em Concluído não altera um byte do histórico
+ok 350 - QA F01: PDF 58mm sem edição em Concluído não altera um byte do histórico
+  ---
+  duration_ms: 277.060218
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF a4 sem edição em Cancelado não altera um byte do histórico
+ok 351 - QA F01: PDF a4 sem edição em Cancelado não altera um byte do histórico
+  ---
+  duration_ms: 203.017406
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF 58mm sem edição em Cancelado não altera um byte do histórico
+ok 352 - QA F01: PDF 58mm sem edição em Cancelado não altera um byte do histórico
+  ---
+  duration_ms: 172.721071
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF a4 sem edição em Entregue não altera um byte do histórico
+ok 353 - QA F01: PDF a4 sem edição em Entregue não altera um byte do histórico
+  ---
+  duration_ms: 176.10538
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF 58mm sem edição em Entregue não altera um byte do histórico
+ok 354 - QA F01: PDF 58mm sem edição em Entregue não altera um byte do histórico
+  ---
+  duration_ms: 317.681375
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF a4 sem edição em Sem Reparo não altera um byte do histórico
+ok 355 - QA F01: PDF a4 sem edição em Sem Reparo não altera um byte do histórico
+  ---
+  duration_ms: 233.348712
+  type: 'test'
+  ...
+# Subtest: QA F01: PDF 58mm sem edição em Sem Reparo não altera um byte do histórico
+ok 356 - QA F01: PDF 58mm sem edição em Sem Reparo não altera um byte do histórico
+  ---
+  duration_ms: 173.828494
+  type: 'test'
+  ...
+# Subtest: QA F02: PDF rejeita editCliente inválido sem gravar ou gerar
+ok 357 - QA F02: PDF rejeita editCliente inválido sem gravar ou gerar
+  ---
+  duration_ms: 157.907408
+  type: 'test'
+  ...
+# Subtest: QA F02: PDF rejeita editCpf inválido sem gravar ou gerar
+ok 358 - QA F02: PDF rejeita editCpf inválido sem gravar ou gerar
+  ---
+  duration_ms: 174.452414
+  type: 'test'
+  ...
+# Subtest: QA F02: PDF rejeita editTelefone inválido sem gravar ou gerar
+ok 359 - QA F02: PDF rejeita editTelefone inválido sem gravar ou gerar
+  ---
+  duration_ms: 177.39985
+  type: 'test'
+  ...
+# Subtest: QA F01/F04: edição válida fixa referência legada antes de atualizar; Entregue não reinicia prazo
+ok 360 - QA F01/F04: edição válida fixa referência legada antes de atualizar; Entregue não reinicia prazo
+  ---
+  duration_ms: 224.578313
+  type: 'test'
+  ...
+# Subtest: QA F04: entrega direta de encerrada legada preserva referência e sobrevive ao backup/reload
+ok 361 - QA F04: entrega direta de encerrada legada preserva referência e sobrevive ao backup/reload
+  ---
+  duration_ms: 364.954742
+  type: 'test'
+  ...
+# Subtest: QA: formulário registra primeiro fechamento e preserva a data ao salvar novamente
+ok 362 - QA: formulário registra primeiro fechamento e preserva a data ao salvar novamente
+  ---
+  duration_ms: 701.540385
+  type: 'test'
+  ...
+# Subtest: QA: status automático fixa encerramento legado antes de reabrir/atualizar
+ok 363 - QA: status automático fixa encerramento legado antes de reabrir/atualizar
+  ---
+  duration_ms: 530.770538
+  type: 'test'
+  ...
+# Subtest: QA F03: status recusado restaura seletor antes do alerta e não muda persistência
+ok 364 - QA F03: status recusado restaura seletor antes do alerta e não muda persistência
+  ---
+  duration_ms: 225.732561
+  type: 'test'
+  ...
+# Subtest: QA: falha PDF mantém editor e revisão; retry não regrava e bloqueia geração dupla
+ok 365 - QA: falha PDF mantém editor e revisão; retry não regrava e bloqueia geração dupla
+  ---
+  duration_ms: 254.561178
+  type: 'test'
+  ...
+# Subtest: QA: encerradoEm inválido no backup é rejeitado, campo ausente legado continua válido
+ok 366 - QA: encerradoEm inválido no backup é rejeitado, campo ausente legado continua válido
+  ---
+  duration_ms: 184.263815
+  type: 'test'
+  ...
+# Subtest: QA F04: encerrada legada sem atualizadoEm conserva fallback de criadoEm
+ok 367 - QA F04: encerrada legada sem atualizadoEm conserva fallback de criadoEm
+  ---
+  duration_ms: 346.898453
+  type: 'test'
+  ...
+# Subtest: QA F01: reimpressão não normaliza silenciosamente espaços de dados legados
+ok 368 - QA F01: reimpressão não normaliza silenciosamente espaços de dados legados
+  ---
+  duration_ms: 234.957428
+  type: 'test'
+  ...
+# Subtest: páginas públicas sem style inline ou folha embutida, compartilhando as folhas de componente
+ok 369 - páginas públicas sem style inline ou folha embutida, compartilhando as folhas de componente
+  ---
+  duration_ms: 386.207666
+  type: 'test'
+  ...
+# Subtest: regra local rejeita estilos estáticos/dinâmicos e permite classes e leitura de visibilidade
+ok 370 - regra local rejeita estilos estáticos/dinâmicos e permite classes e leitura de visibilidade
+  ---
+  duration_ms: 57.807551
+  type: 'test'
+  ...
+# Subtest: mensagem de encerramento inclui prioridades sem depender de função global
+ok 371 - mensagem de encerramento inclui prioridades sem depender de função global
+  ---
+  duration_ms: 1013.783656
+  type: 'test'
+  ...
+# Subtest: coleta só campos do formulário e mantém senha/arquivo fora do rascunho textual
+ok 372 - coleta só campos do formulário e mantém senha/arquivo fora do rascunho textual
+  ---
+  duration_ms: 94.265808
+  type: 'test'
+  ...
+# Subtest: round-trip restaura textos, selects, radios e checks sem atingir senha, arquivo ou controles externos
+ok 373 - round-trip restaura textos, selects, radios e checks sem atingir senha, arquivo ou controles externos
+  ---
+  duration_ms: 17.128402
+  type: 'test'
+  ...
+# Subtest: radio com nome/valor que exigem escape usa adaptador explícito sem seletores injetados
+ok 374 - radio com nome/valor que exigem escape usa adaptador explícito sem seletores injetados
+  ---
+  duration_ms: 12.135194
+  type: 'test'
+  ...
+# Subtest: compatibilidade de status Negada e ausência de grupos conserva rascunhos antigos
+ok 375 - compatibilidade de status Negada e ausência de grupos conserva rascunhos antigos
+  ---
+  duration_ms: 15.906679
+  type: 'test'
+  ...
+# Subtest: validação rejeita raiz/grupos/tipos e textos excessivos antes de tocar DOM
+ok 376 - validação rejeita raiz/grupos/tipos e textos excessivos antes de tocar DOM
+  ---
+  duration_ms: 0.955353
+  type: 'test'
+  ...
+# Subtest: registros atuais/cancelados e recebimentos usam validadores injetados sem mutar entrada
+ok 377 - registros atuais/cancelados e recebimentos usam validadores injetados sem mutar entrada
+  ---
+  duration_ms: 0.768611
+  type: 'test'
+  ...
+# Subtest: núcleo rejeita rascunho inválido antes de resetar formulário ou apagar previews
+ok 378 - núcleo rejeita rascunho inválido antes de resetar formulário ou apagar previews
+  ---
+  duration_ms: 910.163973
+  type: 'test'
+  ...
+# Subtest: QC-05: rascunho guarda arquivo local, restaura por chave e não mistura atendimentos
+ok 379 - QC-05: rascunho guarda arquivo local, restaura por chave e não mistura atendimentos
+  ---
+  duration_ms: 19.08318
+  type: 'test'
+  ...
+# Subtest: QC-05: substituir ou remover foto atualiza somente a posição correspondente
+ok 380 - QC-05: substituir ou remover foto atualiza somente a posição correspondente
+  ---
+  duration_ms: 4.303587
+  type: 'test'
+  ...
+# Subtest: QC-05: armazenamento indisponível falha explicitamente, sem prometer salvamento
+ok 381 - QC-05: armazenamento indisponível falha explicitamente, sem prometer salvamento
+  ---
+  duration_ms: 0.71706
+  type: 'test'
+  ...
+# Subtest: R03: geração invalidada enquanto o banco abria impede foto tardia após limpeza
+ok 382 - R03: geração invalidada enquanto o banco abria impede foto tardia após limpeza
+  ---
+  duration_ms: 5.650368
+  type: 'test'
+  ...
+# Subtest: configuração ausente não abre banco de fotos de nenhum ambiente
+ok 383 - configuração ausente não abre banco de fotos de nenhum ambiente
+  ---
+  duration_ms: 0.597905
+  type: 'test'
+  ...
+# Subtest: módulo compartilhado mantém os dois bancos legados separados na mesma origem
+ok 384 - módulo compartilhado mantém os dois bancos legados separados na mesma origem
+  ---
+  duration_ms: 5.514149
+  type: 'test'
+  ...
+# Subtest: factory ES não abre banco nem consulta dependências até a primeira operação
+ok 385 - factory ES não abre banco nem consulta dependências até a primeira operação
+  ---
+  duration_ms: 2.03236
+  type: 'test'
+  ...
+# Subtest: falha de abertura permite nova tentativa sem confirmar sucesso nem perder dados
+ok 386 - falha de abertura permite nova tentativa sem confirmar sucesso nem perder dados
+  ---
+  duration_ms: 3.167259
+  type: 'test'
+  ...
+# Subtest: estado é por documento, snapshots são imutáveis e construção não consulta Locks/storage
+ok 387 - estado é por documento, snapshots são imutáveis e construção não consulta Locks/storage
+  ---
+  duration_ms: 1.390679
+  type: 'test'
+  ...
+# Subtest: sem Web Locks retorna sincronamente e não alega posse exclusiva
+ok 388 - sem Web Locks retorna sincronamente e não alega posse exclusiva
+  ---
+  duration_ms: 0.260421
+  type: 'test'
+  ...
+# Subtest: lock usa prefixo legado/ifAvailable e mantém callback pendente após adquirir
+ok 389 - lock usa prefixo legado/ifAvailable e mantém callback pendente após adquirir
+  ---
+  duration_ms: 11.189578
+  type: 'test'
+  ...
+# Subtest: identidade ocupada tenta novas chaves no máximo três vezes antes de cópia independente
+ok 390 - identidade ocupada tenta novas chaves no máximo três vezes antes de cópia independente
+  ---
+  duration_ms: 0.804736
+  type: 'test'
+  ...
+# Subtest: falha síncrona ou rejeição do executor cria identidade independente sem alegar posse
+ok 391 - falha síncrona ou rejeição do executor cria identidade independente sem alegar posse
+  ---
+  duration_ms: 0.337467
+  type: 'test'
+  ...
+# Subtest: preparação retoma apenas identidade com marca legada; link novo não reutiliza identidade
+ok 392 - preparação retoma apenas identidade com marca legada; link novo não reutiliza identidade
+  ---
+  duration_ms: 0.547636
+  type: 'test'
+  ...
+# Subtest: cópia inválida, identidade malformada e storage negado não reutilizam identidade
+ok 393 - cópia inválida, identidade malformada e storage negado não reutilizam identidade
+  ---
+  duration_ms: 0.765547
+  type: 'test'
+  ...
+# Subtest: restauração de posse após recuperação inválida conserva origem/geração atuais
+ok 394 - restauração de posse após recuperação inválida conserva origem/geração atuais
+  ---
+  duration_ms: 0.512229
+  type: 'test'
+  ...
+# Subtest: factory é inerte e chaves/cópias por aba preservam isolamento e espelho legado
+ok 395 - factory é inerte e chaves/cópias por aba preservam isolamento e espelho legado
+  ---
+  duration_ms: 0.988071
+  type: 'test'
+  ...
+# Subtest: cópia da aba é obrigatória; falha no espelho ou sessionStorage não invalida salvamento durável
+ok 396 - cópia da aba é obrigatória; falha no espelho ou sessionStorage não invalida salvamento durável
+  ---
+  duration_ms: 0.56678
+  type: 'test'
+  ...
+# Subtest: geração alterada impede regravação tardia sem tocar cópia, sessão ou espelho
+ok 397 - geração alterada impede regravação tardia sem tocar cópia, sessão ou espelho
+  ---
+  duration_ms: 0.24457
+  type: 'test'
+  ...
+# Subtest: restauração prefere origem/cópia e só usa espelho quando ausente, nunca quando inválida
+ok 398 - restauração prefere origem/cópia e só usa espelho quando ausente, nunca quando inválida
+  ---
+  duration_ms: 0.131794
+  type: 'test'
+  ...
+# Subtest: remover cópia preserva espelho de outra aba e espelho inválido
+ok 399 - remover cópia preserva espelho de outra aba e espelho inválido
+  ---
+  duration_ms: 1.356654
+  type: 'test'
+  ...
+# Subtest: lista só cópias do ambiente e de outras abas, mantendo originais inválidos
+ok 400 - lista só cópias do ambiente e de outras abas, mantendo originais inválidos
+  ---
+  duration_ms: 0.938332
+  type: 'test'
+  ...
+# Subtest: negação de leitura e falha de sanitização propagam sem alegar salvamento
+ok 401 - negação de leitura e falha de sanitização propagam sem alegar salvamento
+  ---
+  duration_ms: 0.352718
+  type: 'test'
+  ...
+# Subtest: Novo Atendimento fica no início do painel da primeira aba, sem cópia no rodapé
+ok 402 - Novo Atendimento fica no início do painel da primeira aba, sem cópia no rodapé
+  ---
+  duration_ms: 1747.432362
+  type: 'test'
+  ...
+# Subtest: Novo Atendimento preserva confirmação de reset e não pode ser acionado fora da primeira aba
+ok 403 - Novo Atendimento preserva confirmação de reset e não pode ser acionado fora da primeira aba
+  ---
+  duration_ms: 745.892691
+  type: 'test'
+  ...
+# Subtest: Catbox permanece como alternativa; não há requisição ao 0x0.st que desativou uploads
+ok 404 - Catbox permanece como alternativa; não há requisição ao 0x0.st que desativou uploads
+  ---
+  duration_ms: 278.736823
+  type: 'test'
+  ...
+# Subtest: Tmpfiles normaliza http e rota de visualização para link direto HTTPS, sem liberar outros hosts
+ok 405 - Tmpfiles normaliza http e rota de visualização para link direto HTTPS, sem liberar outros hosts
+  ---
+  duration_ms: 163.224902
+  type: 'test'
+  ...
+# Subtest: retorno de redirecionamento de outro provedor é rejeitado antes de usar o link
+ok 406 - retorno de redirecionamento de outro provedor é rejeitado antes de usar o link
+  ---
+  duration_ms: 139.529739
+  type: 'test'
+  ...
+# Subtest: erro de upload identifica falha de cada serviço, sem alegar entrega ou esconder uploads parciais
+ok 407 - erro de upload identifica falha de cada serviço, sem alegar entrega ou esconder uploads parciais
+  ---
+  duration_ms: 166.309422
+  type: 'test'
+  ...
+# Subtest: links em paralelo preservam a ordem das fotos e limitam uploads concorrentes a três
+ok 408 - links em paralelo preservam a ordem das fotos e limitam uploads concorrentes a três
+  ---
+  duration_ms: 158.9425
+  type: 'test'
+  ...
+# Subtest: falha interrompe nova fila e aguarda uploads em andamento antes de encerrar
+ok 409 - falha interrompe nova fila e aguarda uploads em andamento antes de encerrar
+  ---
+  duration_ms: 164.001578
+  type: 'test'
+  ...
+# Subtest: fotos idênticas em processamento paralelo compartilham uma única requisição de upload
+ok 410 - fotos idênticas em processamento paralelo compartilham uma única requisição de upload
+  ---
+  duration_ms: 213.288492
+  type: 'test'
+  ...
+# Subtest: selecionar foto não gera upload automático: é necessário clicar em enviar
+ok 411 - selecionar foto não gera upload automático: é necessário clicar em enviar
+  ---
+  duration_ms: 192.657721
+  type: 'test'
+  ...
+# Subtest: defeito e observação usam negrito sem espaço junto ao asterisco, mesmo com formatação colada
+ok 412 - defeito e observação usam negrito sem espaço junto ao asterisco, mesmo com formatação colada
+  ---
+  duration_ms: 818.84451
+  type: 'test'
+  ...
+# Subtest: diagnóstico permite reenvio após sucesso e recuperação, sem aprovar financeiro
+ok 413 - diagnóstico permite reenvio após sucesso e recuperação, sem aprovar financeiro
+  ---
+  duration_ms: 1259.926052
+  type: 'test'
+  ...
+# Subtest: checkout preenche somente defeito documentado e não autorizado, com aviso e sem aprovar financeiro
+ok 414 - checkout preenche somente defeito documentado e não autorizado, com aviso e sem aprovar financeiro
+  ---
+  duration_ms: 438.242635
+  type: 'test'
+  ...
+# Subtest: teste individual já preenchido não é sobrescrito e Marcar Todos OK preserva defeito adiado
+ok 415 - teste individual já preenchido não é sobrescrito e Marcar Todos OK preserva defeito adiado
+  ---
+  duration_ms: 1012.641005
+  type: 'test'
+  ...
+# Subtest: reautorizar reparo limpa somente a marcação automática, sem apagar teste manual
+ok 416 - reautorizar reparo limpa somente a marcação automática, sem apagar teste manual
+  ---
+  duration_ms: 1392.734981
+  type: 'test'
+  ...
+# Subtest: origem do preenchimento automático persiste em histórico/rascunho e não vaza para novo atendimento
+ok 417 - origem do preenchimento automático persiste em histórico/rascunho e não vaza para novo atendimento
+  ---
+  duration_ms: 2249.602731
+  type: 'test'
+  ...
+# Subtest: item sem defeito na entrada e serviço adiado não criam falso defeito; cancelamento mantém só defeitos constatados
+ok 418 - item sem defeito na entrada e serviço adiado não criam falso defeito; cancelamento mantém só defeitos constatados
+  ---
+  duration_ms: 779.275114
+  type: 'test'
+  ...
+# Subtest: Tele-Busca é exibido com B maiúsculo, mantendo valor legado do select e agendamento
+ok 419 - Tele-Busca é exibido com B maiúsculo, mantendo valor legado do select e agendamento
+  ---
+  duration_ms: 321.358709
+  type: 'test'
+  ...
+# Subtest: novo preenchimento automático invalida laudo anterior para não liberar encerramento com resultado antigo
+ok 420 - novo preenchimento automático invalida laudo anterior para não liberar encerramento com resultado antigo
+  ---
+  duration_ms: 608.12673
+  type: 'test'
+  ...
+# Subtest: pré-diagnóstico bloqueia clique duplicado somente durante o envio e libera nova tentativa
+ok 421 - pré-diagnóstico bloqueia clique duplicado somente durante o envio e libera nova tentativa
+  ---
+  duration_ms: 611.028854
+  type: 'test'
+  ...
+# Subtest: backup valida estrutura, duplicações, quantidades e números finitos
+ok 422 - backup valida estrutura, duplicações, quantidades e números finitos
+  ---
+  duration_ms: 3.679733
+  type: 'test'
+  ...
+# Subtest: backup legado migra status e descarta credenciais sem alterar original
+ok 423 - backup legado migra status e descarta credenciais sem alterar original
+  ---
+  duration_ms: 0.309214
+  type: 'test'
+  ...
+# Subtest: sanitização rejeita poluição de protótipo, profundidade e strings excessivas
+ok 424 - sanitização rejeita poluição de protótipo, profundidade e strings excessivas
+  ---
+  duration_ms: 0.396675
+  type: 'test'
+  ...
+# Subtest: decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas
+ok 425 - decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas
+  ---
+  duration_ms: 0.617749
+  type: 'test'
+  ...
+# Subtest: CSP sem execução inline/CDNs e upload limitado aos provedores autorizados
+ok 426 - CSP sem execução inline/CDNs e upload limitado aos provedores autorizados
+  ---
+  duration_ms: 4.455805
+  type: 'test'
+  ...
+# Subtest: servidor publica só arquivos da aplicação e envia cabeçalhos de segurança
+ok 427 - servidor publica só arquivos da aplicação e envia cabeçalhos de segurança
+  ---
+  duration_ms: 93.907489
+  type: 'test'
+  ...
+# Subtest: sessão ES é efêmera, isolada por instância e fornece snapshots imutáveis
+ok 428 - sessão ES é efêmera, isolada por instância e fornece snapshots imutáveis
+  ---
+  duration_ms: 1.416139
+  type: 'test'
+  ...
+# Subtest: ações de acesso e destino pendente não são persistência nem autenticação
+ok 429 - ações de acesso e destino pendente não são persistência nem autenticação
+  ---
+  duration_ms: 0.20939
+  type: 'test'
+  ...
+# Subtest: trava síncrona de envio não admite uma segunda ação antes da liberação
+ok 430 - trava síncrona de envio não admite uma segunda ação antes da liberação
+  ---
+  duration_ms: 0.117202
+  type: 'test'
+  ...
+# Subtest: guia ES recebe só leitura do estado e adaptadores, sem bindings lexicais do núcleo
+ok 431 - guia ES recebe só leitura do estado e adaptadores, sem bindings lexicais do núcleo
+  ---
+  duration_ms: 836.876614
+  type: 'test'
+  ...
+# Subtest: composição cria sessão nova por janela e rascunho não inclui permissões, pendência ou trava
+ok 432 - composição cria sessão nova por janela e rascunho não inclui permissões, pendência ou trava
+  ---
+  duration_ms: 755.532387
+  type: 'test'
+  ...
+# Subtest: um botão contextual envia orçamento pendente sem aprovar ou liberar checkout
+ok 433 - um botão contextual envia orçamento pendente sem aprovar ou liberar checkout
+  ---
+  duration_ms: 1006.623332
+  type: 'test'
+  ...
+# Subtest: aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera checkout
+ok 434 - aprovação abre apenas o WhatsApp, sem popup ou aba em branco, e libera checkout
+  ---
+  duration_ms: 909.536032
+  type: 'test'
+  ...
+# Subtest: aprovação com erro de armazenamento não libera checkout nem inventa sucesso
+ok 435 - aprovação com erro de armazenamento não libera checkout nem inventa sucesso
+  ---
+  duration_ms: 327.582246
+  type: 'test'
+  ...
+# Subtest: mesmo botão unifica cancelamento, comprovante e liberação para devolução
+ok 436 - mesmo botão unifica cancelamento, comprovante e liberação para devolução
+  ---
+  duration_ms: 924.943258
+  type: 'test'
+  ...
+# Subtest: alteração de valores invalida aprovação também no histórico e após reabertura
+ok 437 - alteração de valores invalida aprovação também no histórico e após reabertura
+  ---
+  duration_ms: 740.471792
+  type: 'test'
+  ...
+# Subtest: financeiro sem valor/forma ou taxa válida não permite aprovação
+ok 438 - financeiro sem valor/forma ou taxa válida não permite aprovação
+  ---
+  duration_ms: 312.263026
+  type: 'test'
+  ...
+# Subtest: rascunho antigo em radios migra a resposta para o seletor sem perder o valor
+ok 439 - rascunho antigo em radios migra a resposta para o seletor sem perder o valor
+  ---
+  duration_ms: 250.734465
+  type: 'test'
+  ...
+# Subtest: rascunhos novos guardam a resposta no seletor e podem ser restaurados
+ok 440 - rascunhos novos guardam a resposta no seletor e podem ser restaurados
+  ---
+  duration_ms: 609.58993
+  type: 'test'
+  ...
+# Subtest: comodato Não: lembrete e fotos só se houve disponibilidade
+ok 441 - comodato Não: lembrete e fotos só se houve disponibilidade
+  ---
+  duration_ms: 345.237768
+  type: 'test'
+  ...
+# Subtest: comodato Sim: lembrete e fotos só se houve disponibilidade
+ok 442 - comodato Sim: lembrete e fotos só se houve disponibilidade
+  ---
+  duration_ms: 304.121514
+  type: 'test'
+  ...
+# Subtest: retirar disponibilidade também retira obrigatoriedade dos campos de devolução
+ok 443 - retirar disponibilidade também retira obrigatoriedade dos campos de devolução
+  ---
+  duration_ms: 404.526402
+  type: 'test'
+  ...
+# Subtest: upload Catbox usa somente imagem normalizada, nome genérico e não envia credenciais
+ok 444 - upload Catbox usa somente imagem normalizada, nome genérico e não envia credenciais
+  ---
+  duration_ms: 131.78585
+  type: 'test'
+  ...
+# Subtest: upload usa Tmpfiles como alternativa após falha do OnlyFiles
+ok 445 - upload usa Tmpfiles como alternativa após falha do OnlyFiles
+  ---
+  duration_ms: 153.729558
+  type: 'test'
+  ...
+# Subtest: timeout aborta requisições, inclusive a alternativa, sem deixar upload solto
+ok 446 - timeout aborta requisições, inclusive a alternativa, sem deixar upload solto
+  ---
+  duration_ms: 145.979645
+  type: 'test'
+  ...
+# Subtest: retornos de upload só aceitam HTTPS de hosts e caminhos autorizados
+ok 447 - retornos de upload só aceitam HTTPS de hosts e caminhos autorizados
+  ---
+  duration_ms: 142.935627
+  type: 'test'
+  ...
+# Subtest: links completos vão no texto do WhatsApp; compartilhamento nativo/manual não é usado
+ok 448 - links completos vão no texto do WhatsApp; compartilhamento nativo/manual não é usado
+  ---
+  duration_ms: 120.030949
+  type: 'test'
+  ...
+# Subtest: nenhuma foto é omitida silenciosamente se um dos uploads falha
+ok 449 - nenhuma foto é omitida silenciosamente se um dos uploads falha
+  ---
+  duration_ms: 133.138088
+  type: 'test'
+  ...
+# Subtest: mesma imagem reutiliza link por até quinze minutos e depois renova
+ok 450 - mesma imagem reutiliza link por até quinze minutos e depois renova
+  ---
+  duration_ms: 145.205177
+  type: 'test'
+  ...
+# Subtest: trava única impede cliques concorrentes no envio principal, reenvio e laudo
+ok 451 - trava única impede cliques concorrentes no envio principal, reenvio e laudo
+  ---
+  duration_ms: 201.685873
+  type: 'test'
+  ...
+# Subtest: código não mantém rotinas redundantes de aprovação, comprovante, compressor ou download manual
+ok 452 - código não mantém rotinas redundantes de aprovação, comprovante, compressor ou download manual
+  ---
+  duration_ms: 5.036603
+  type: 'test'
+  ...
+# Subtest: remover item por botão também invalida aprovação e bloqueia checkout
+ok 453 - remover item por botão também invalida aprovação e bloqueia checkout
+  ---
+  duration_ms: 547.242711
+  type: 'test'
+  ...
+# Subtest: ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada
+ok 454 - ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada
+  ---
+  duration_ms: 562.771922
+  type: 'test'
+  ...
+# Subtest: pré-orçamento recusado retorna à edição sem exigir pagamento nem enviar mensagem
+ok 455 - pré-orçamento recusado retorna à edição sem exigir pagamento nem enviar mensagem
+  ---
+  duration_ms: 333.770988
+  type: 'test'
+  ...
+# Subtest: mensagens de diagnóstico, orçamento e histórico não contêm resumo nem termos completos
+ok 456 - mensagens de diagnóstico, orçamento e histórico não contêm resumo nem termos completos
+  ---
+  duration_ms: 2438.782066
+  type: 'test'
+  ...
+# Subtest: botão exclusivo está abaixo do histórico final e só aparece na aba 4
+ok 457 - botão exclusivo está abaixo do histórico final e só aparece na aba 4
+  ---
+  duration_ms: 985.381304
+  type: 'test'
+  ...
+# Subtest: mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé de evidência, mesmo com termos ocultos
+ok 458 - mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé de evidência, mesmo com termos ocultos
+  ---
+  duration_ms: 732.253968
+  type: 'test'
+  ...
+# Subtest: abrir termos avança à aba 5 e oculta o botão, bloqueando novo envio nessa aba
+ok 459 - abrir termos avança à aba 5 e oculta o botão, bloqueando novo envio nessa aba
+  ---
+  duration_ms: 878.021201
+  type: 'test'
+  ...
+# Subtest: sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem declara envio
+ok 460 - sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem declara envio
+  ---
+  duration_ms: 1086.891794
+  type: 'test'
+  ...
+# Subtest: falha ao abrir termos não altera status/aceite e permite tentar novamente sem popup
+ok 461 - falha ao abrir termos não altera status/aceite e permite tentar novamente sem popup
+  ---
+  duration_ms: 866.047223
+  type: 'test'
+  ...
+# Subtest: escapeHTML bloqueia injeção
+ok 462 - escapeHTML bloqueia injeção
+  ---
+  duration_ms: 2.059053
+  type: 'test'
+  ...
+# Subtest: validarCPF aceita CPFs válidos e rejeita inválidos
+ok 463 - validarCPF aceita CPFs válidos e rejeita inválidos
+  ---
+  duration_ms: 0.376362
+  type: 'test'
+  ...
+# Subtest: CPF admite somente zero ou onze zeros como marcador de não informado
+ok 464 - CPF admite somente zero ou onze zeros como marcador de não informado
+  ---
+  duration_ms: 0.192967
+  type: 'test'
+  ...
+# Subtest: máscaras de CPF e telefone
+ok 465 - máscaras de CPF e telefone
+  ---
+  duration_ms: 0.234441
+  type: 'test'
+  ...
+# Subtest: normaliza e valida WhatsApp do cliente
+ok 466 - normaliza e valida WhatsApp do cliente
+  ---
+  duration_ms: 0.230146
+  type: 'test'
+  ...
+# Subtest: normalizarWhatsapp preserva DDD 55 (Santa Maria)
+ok 467 - normalizarWhatsapp preserva DDD 55 (Santa Maria)
+  ---
+  duration_ms: 0.092265
+  type: 'test'
+  ...
+# Subtest: horário comercial aceita somente 9h às 17h e datas válidas
+ok 468 - horário comercial aceita somente 9h às 17h e datas válidas
+  ---
+  duration_ms: 0.422591
+  type: 'test'
+  ...
+# Subtest: parseNumeroDecimal converte formatos BR e EN
+ok 469 - parseNumeroDecimal converte formatos BR e EN
+  ---
+  duration_ms: 0.283275
+  type: 'test'
+  ...
+# Subtest: calcularPagamento aplica taxa somente no cartão
+ok 470 - calcularPagamento aplica taxa somente no cartão
+  ---
+  duration_ms: 0.506379
+  type: 'test'
+  ...
+# Subtest: proximoNumeroOS considera apenas o ano corrente
+ok 471 - proximoNumeroOS considera apenas o ano corrente
+  ---
+  duration_ms: 0.53099
+  type: 'test'
+  ...
+# Subtest: hash mantém compatibilidade com bloqueio visual legado (não é autenticação)
+ok 472 - hash mantém compatibilidade com bloqueio visual legado (não é autenticação)
+  ---
+  duration_ms: 9.533659
+  type: 'test'
+  ...
+# Subtest: QC-01: todos os status terminais bloqueiam fixture incompleta sem gravar
+ok 473 - QC-01: todos os status terminais bloqueiam fixture incompleta sem gravar
+  ---
+  duration_ms: 1100.667587
+  type: 'test'
+  ...
+# Subtest: QC-01: conclusão usa fotos por índice, sem exigir recebimentos administrados fora da OS
+ok 474 - QC-01: conclusão usa fotos por índice, sem exigir recebimentos administrados fora da OS
+  ---
+  duration_ms: 247.664006
+  type: 'test'
+  ...
+# Subtest: QC-01: salvarOS não oferece outro atalho para Concluído
+ok 475 - QC-01: salvarOS não oferece outro atalho para Concluído
+  ---
+  duration_ms: 296.92224
+  type: 'test'
+  ...
+# Subtest: QC-02: isenção manual sobrevive renderização, troca de abas e F5
+ok 476 - QC-02: isenção manual sobrevive renderização, troca de abas e F5
+  ---
+  duration_ms: 1395.995606
+  type: 'test'
+  ...
+# Subtest: QC-03: referência de aceite atravessa C2 sem senha nem autorização implícita
+ok 477 - QC-03: referência de aceite atravessa C2 sem senha nem autorização implícita
+  ---
+  duration_ms: 403.091138
+  type: 'test'
+  ...
+# Subtest: QC-03: sem evidência, mensagem não afirma aceite; novo atendimento não herda referência
+ok 478 - QC-03: sem evidência, mensagem não afirma aceite; novo atendimento não herda referência
+  ---
+  duration_ms: 398.009017
+  type: 'test'
+  ...
+# Subtest: QC-04: desistência sem recebimento foi removida; cancelamento usa o fluxo normal
+ok 479 - QC-04: desistência sem recebimento foi removida; cancelamento usa o fluxo normal
+  ---
+  duration_ms: 228.056464
+  type: 'test'
+  ...
+# Subtest: QC-04: mensagem de desistência legada continua legível para OS antigas
+ok 480 - QC-04: mensagem de desistência legada continua legível para OS antigas
+  ---
+  duration_ms: 157.510528
+  type: 'test'
+  ...
+# Subtest: QC-05: modalidade local cobra 30, km cobra ida e volta; sem alterar taxa de diagnóstico
+ok 481 - QC-05: modalidade local cobra 30, km cobra ida e volta; sem alterar taxa de diagnóstico
+  ---
+  duration_ms: 286.079147
+  type: 'test'
+  ...
+# Subtest: QA-01: parcial mantém saldo; integral quita; estorno preserva o original e reabre saldo
+ok 482 - QA-01: parcial mantém saldo; integral quita; estorno preserva o original e reabre saldo
+  ---
+  duration_ms: 212.197873
+  type: 'test'
+  ...
+# Subtest: QA-01: recebimentos persistem na OS e no rascunho e não vazam ao reiniciar
+ok 483 - QA-01: recebimentos persistem na OS e no rascunho e não vazam ao reiniciar
+  ---
+  duration_ms: 1199.286394
+  type: 'test'
+  ...
+# Subtest: QA-01: valor inválido, três casas, negativo e recebimento acima do saldo não entram
+ok 484 - QA-01: valor inválido, três casas, negativo e recebimento acima do saldo não entram
+  ---
+  duration_ms: 137.280423
+  type: 'test'
+  ...
+# Subtest: QA-01: cobrança extra exige nova aprovação e não apaga pagamentos anteriores
+ok 485 - QA-01: cobrança extra exige nova aprovação e não apaga pagamentos anteriores
+  ---
+  duration_ms: 226.987875
+  type: 'test'
+  ...
+# Subtest: QA-02: estado avariado ou kit incompleto exigem resolução documentada
+ok 486 - QA-02: estado avariado ou kit incompleto exigem resolução documentada
+  ---
+  duration_ms: 152.089539
+  type: 'test'
+  ...
+# Subtest: QA-03: sem identificador único, controle do reserva é pela descrição e fotos; unicidade local removida
+ok 487 - QA-03: sem identificador único, controle do reserva é pela descrição e fotos; unicidade local removida
+  ---
+  duration_ms: 186.771834
+  type: 'test'
+  ...
+# Subtest: QA-03: reserva apenas agendada é liberada na desistência sem entrega
+ok 488 - QA-03: reserva apenas agendada é liberada na desistência sem entrega
+  ---
+  duration_ms: 153.629838
+  type: 'test'
+  ...
+# Subtest: QC-06: resumo final usa só o estado consolidado da coleta
+ok 489 - QC-06: resumo final usa só o estado consolidado da coleta
+  ---
+  duration_ms: 243.419141
+  type: 'test'
+  ...
+# Subtest: backup recusa recebimentos forjados, duplicados e estornos sem original
+ok 490 - backup recusa recebimentos forjados, duplicados e estornos sem original
+  ---
+  duration_ms: 2.55955
+  type: 'test'
+  ...
+# Subtest: QC-02: decisão de cobrar também é restaurada ao sair e voltar ao cancelamento
+ok 491 - QC-02: decisão de cobrar também é restaurada ao sair e voltar ao cancelamento
+  ---
+  duration_ms: 338.783417
+  type: 'test'
+  ...
+# Subtest: QC-05: tarifa local independe do campo de km vazio; envio exige localidade explícita
+ok 492 - QC-05: tarifa local independe do campo de km vazio; envio exige localidade explícita
+  ---
+  duration_ms: 231.094484
+  type: 'test'
+  ...
+# Subtest: QC-03: texto de aceite para PDF usa a OS solicitada, não o formulário de outro cliente
+ok 493 - QC-03: texto de aceite para PDF usa a OS solicitada, não o formulário de outro cliente
+  ---
+  duration_ms: 138.441899
+  type: 'test'
+  ...
+# Subtest: QA-01: falha de persistência não incorpora recebimento só na tela e estorno de encerrada exige reabertura
+ok 494 - QA-01: falha de persistência não incorpora recebimento só na tela e estorno de encerrada exige reabertura
+  ---
+  duration_ms: 233.082713
+  type: 'test'
+  ...
+1..494
+# tests 494
+# suites 0
+# pass 494
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 252545.219472

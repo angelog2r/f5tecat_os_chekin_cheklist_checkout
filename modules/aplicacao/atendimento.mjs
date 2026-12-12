@@ -1,52 +1,55 @@
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
-} from "./comprovante-pdf.mjs?v=9";
+} from "./comprovante-pdf.mjs?v=12";
 // atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   ajustesChecklist,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=9";
-import { confirmarAcao } from "./dialogos.mjs?v=9";
-import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { confirmarAcao } from "./dialogos.mjs?v=12";
+import { atualizarAreaComodatoDevolucao } from "./comodato.mjs?v=12";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
-} from "./agendamento-entrega.mjs?v=9";
-import { atualizarCamposPagamento, popularParcelas } from "./pagamento.mjs?v=9";
-import { renderizarRegistrosOS } from "./registros.mjs?v=9";
+} from "./agendamento-entrega.mjs?v=12";
+import {
+  atualizarCamposPagamento,
+  popularParcelas,
+} from "./pagamento.mjs?v=12";
+import { renderizarRegistrosOS } from "./registros.mjs?v=12";
 import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=9";
-import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=9";
+} from "./checklists.mjs?v=12";
+import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=12";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
-} from "./diagnostico.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { restaurarWorkflow } from "./workflow.mjs?v=9";
-import { alternarModo } from "./acesso-navegacao.mjs?v=9";
-import { carregarDadosDaURL } from "./links-atendimento.mjs?v=9";
+} from "./diagnostico.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { restaurarWorkflow } from "./workflow.mjs?v=12";
+import { alternarModo } from "./acesso-navegacao.mjs?v=12";
+import { carregarDadosDaURL } from "./links-atendimento.mjs?v=12";
 import {
   configurarPreviewsFotos,
   descartarFotosRascunho,
   restaurarFotosRascunho,
-} from "./fotos-interface.mjs?v=9";
-import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=9";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=9";
-import { configurarStatusWorkflow } from "./historico-interface.mjs?v=9";
-import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=9";
+} from "./fotos-interface.mjs?v=12";
+import { atualizarVisibilidadeReenvioPreOrcamento } from "./historico-repositorio.mjs?v=12";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=12";
+import { configurarStatusWorkflow } from "./historico-interface.mjs?v=12";
+import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=12";
 import {
   carregarRascunho,
   prepararRascunhoDaAba,
   removerRascunhoDaAba,
   salvarRascunho,
-} from "./rascunho.mjs?v=9";
+} from "./rascunho.mjs?v=12";
 
 export async function resetarAtendimento() {
   if (

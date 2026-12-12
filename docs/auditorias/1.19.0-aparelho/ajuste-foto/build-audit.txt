@@ -1,0 +1,7 @@
+
+> f5tec-os@1.19.0 build
+> node scripts/build.cjs
+
+Publicação preparada em dist/ (sem Backup, .git ou dependências de desenvolvimento).
+
+found 0 vulnerabilities

@@ -1,25 +1,26 @@
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=9";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=12";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=12";
 // links-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   URL_BASE_OFICIAL,
   descomprimirLZLimitado,
   itensTriagem,
   mascaraCPF,
   mascaraTelefone,
-} from "./contexto.mjs?v=9";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=12";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=9";
-import { alternarModo } from "./acesso-navegacao.mjs?v=9";
-import { avisarFotosRascunho } from "./fotos-interface.mjs?v=9";
-import { getHistorico } from "./historico-repositorio.mjs?v=9";
-import { processarFotoArquivo } from "./fotos-processamento.mjs?v=9";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=9";
+} from "./checklists.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=12";
+import { alternarModo } from "./acesso-navegacao.mjs?v=12";
+import { avisarFotosRascunho } from "./fotos-interface.mjs?v=12";
+import { getHistorico } from "./historico-repositorio.mjs?v=12";
+import { processarFotoArquivo } from "./fotos-processamento.mjs?v=12";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=12";
 
 export let ACESSORIOS_LEGADOS;
 
@@ -215,7 +216,10 @@ export function retomarOSDoLink() {
 
 export function gerarLinkCheckin(modo) {
   const alternativas = (
-    campoWorkflow("referenciaAceite").value
+    campoWorkflow("referenciaAceite").value ||
+    camposEntradaAparelho.some(({ id }) =>
+      document.getElementById(id).value.trim(),
+    )
       ? [gerarPayloadCompactoV2(modo)]
       : [gerarPayloadCompacto(modo), gerarPayloadCompactoV2(modo)]
   ).map(comprimirPayload);
@@ -239,6 +243,13 @@ export function carregarDadosDaURL() {
     const { dados, modo } = parsearPayload(descomprimirPayload(d), m);
     if (!dados || typeof dados !== "object" || Array.isArray(dados))
       throw new Error("Objeto esperado.");
+    for (const { id, limite } of camposEntradaAparelho) {
+      if (
+        dados[id] != null &&
+        (typeof dados[id] !== "string" || dados[id].length > limite)
+      )
+        throw new Error("Identificação de entrada inválida.");
+    }
     for (const id of LINK_CAMPOS_C2) {
       if (
         dados[id] != null &&
@@ -254,6 +265,7 @@ export function carregarDadosDaURL() {
     )
       throw new Error("Triagem inválida.");
     [
+      ...camposEntradaAparelho.map(({ id }) => id),
       "cliente",
       "cpf",
       "telefone",
@@ -397,5 +409,6 @@ export function prepararLinksAtendimento() {
   LINK_CAMPOS_C2 = LINK_CAMPOS.filter((id) => id && id !== "senha").concat(
     CAMPOS_ACESSORIOS_LINK,
     "referenciaAceite",
+    ...camposEntradaAparelho.map(({ id }) => id),
   );
 }

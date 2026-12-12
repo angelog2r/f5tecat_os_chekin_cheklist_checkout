@@ -1,3 +1,8 @@
+import {
+  validarOperacaoOS,
+  operacaoEncerrada,
+} from "./modules/operacao-os.mjs?v=12";
+import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=12";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:
@@ -646,6 +651,14 @@ function validarHistorico(valor) {
       if (os[secao] == null) os[secao] = {};
       campos(os[secao], tipos, secao);
     }
+    for (const { chave, limite } of camposEntradaAparelho) {
+      const valor = os.aparelho[chave];
+      if (valor != null)
+        exigir(
+          typeof valor === "string" && valor.length <= limite,
+          `aparelho.${chave}`,
+        );
+    }
     for (const valores of [
       os.triagem,
       os.checklist.hw || {},
@@ -764,6 +777,13 @@ function validarHistorico(valor) {
         );
     }
     if (os.status === "Negada") os.status = "Reprovado";
+    validarOperacaoOS(os.operacao);
+    if (
+      operacaoEncerrada(os) &&
+      os.operacao?.paradas?.at(-1) &&
+      !os.operacao.paradas.at(-1).fim
+    )
+      throw new Error("OS encerrada não pode ter parada ativa.");
   }
   return lista;
 }

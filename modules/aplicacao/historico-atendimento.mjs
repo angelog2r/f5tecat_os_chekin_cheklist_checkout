@@ -1,5 +1,7 @@
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=12";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=12";
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   STATUS_OS,
   fotosComodatoEntradaIds,
@@ -12,35 +14,35 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=9";
-import { radioValor } from "./dialogos.mjs?v=9";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=9";
-import { obterDadosPagamento } from "./pagamento.mjs?v=9";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { radioValor } from "./dialogos.mjs?v=12";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=12";
+import { obterDadosPagamento } from "./pagamento.mjs?v=12";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=12";
 import {
   preservarEncerramentoOS,
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=9";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=9";
+} from "./workflow.mjs?v=12";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=12";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=9";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=9";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=9";
-import { renderizarHistorico } from "./historico-interface.mjs?v=9";
-import { rotuloStatusOS } from "./mensagens.mjs?v=9";
+} from "./historico-repositorio.mjs?v=12";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=12";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=12";
+import { renderizarHistorico } from "./historico-interface.mjs?v=12";
+import { rotuloStatusOS } from "./mensagens.mjs?v=12";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=9";
+} from "./escolhas-servicos.mjs?v=12";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();
@@ -98,6 +100,12 @@ export function coletarDadosOS() {
         .value.trim(),
     },
     aparelho: {
+      ...Object.fromEntries(
+        camposEntradaAparelho.map(({ id, chave }) => [
+          chave,
+          document.getElementById(id).value.trim(),
+        ]),
+      ),
       marca: document.getElementById("marca").value.trim(),
       modelo: document.getElementById("modelo").value.trim(),
       cor: document.getElementById("cor").value.trim(),
@@ -331,6 +339,7 @@ export async function salvarOS(status) {
             ).map((r) => ({ ...r })),
           };
         }
+        registrarEtapaOperacional(dados, anterior, dados.atualizadoEm);
         preservarEncerramentoOS(dados, anterior);
         h[idx] = dados;
         setHistorico(h);
@@ -346,6 +355,7 @@ export async function salvarOS(status) {
     dados.numero = gerarNumeroOS(h);
     dados.idInterno = novaChaveFotosRascunho();
     dados.criadoEm = new Date().toISOString();
+    registrarEtapaOperacional(dados, undefined, dados.atualizadoEm);
     preservarEncerramentoOS(dados);
     h.push(dados);
     setHistorico(h);

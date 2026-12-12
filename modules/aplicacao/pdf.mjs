@@ -1,6 +1,7 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=9";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=12";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=12";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -8,19 +9,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=9";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=9";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=9";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=9";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=12";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=12";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=12";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=12";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=12";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=9";
-import { calcularDataGarantia } from "./mensagens.mjs?v=9";
+} from "./historico-atendimento.mjs?v=12";
+import { calcularDataGarantia } from "./mensagens.mjs?v=12";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=9";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=12";
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -295,6 +296,25 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   campo("Marca", ap.marca);
   campo("Modelo", ap.modelo);
   campo("Cor", ap.cor);
+  for (const [rotulo, valor] of detalhesEntradaAparelho(ap)) {
+    if (y > maxY - 10) {
+      doc.addPage();
+      y = 15;
+    }
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${rotulo}:`, 16, y);
+    y += 5;
+    doc.setFont("helvetica", "normal");
+    for (const linha of doc.splitTextToSize(valor, maxW - 4)) {
+      if (y > maxY - 5) {
+        doc.addPage();
+        y = 15;
+      }
+      doc.text(linha, 16, y);
+      y += 5;
+    }
+  }
   y += 3;
   secao("DIAGNÓSTICO E SERVIÇO");
   campo("Reclamação", ap.defeito);
@@ -555,6 +575,8 @@ export async function gerarPDFTermico(
   txt(`Marca: ${ap.marca || "—"}`, 7);
   txt(`Modelo: ${ap.modelo || "—"}`, 7);
   txt(`Cor: ${ap.cor || "—"}`, 7);
+  for (const [rotulo, valor] of detalhesEntradaAparelho(ap))
+    txt(`${rotulo}: ${valor}`, 7);
   linha();
   txt("DIAGNÓSTICO E SERVIÇO", 9, "bold");
   txt(`Reclamação: ${ap.defeito || "—"}`, 7);

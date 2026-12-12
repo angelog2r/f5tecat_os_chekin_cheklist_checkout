@@ -1,0 +1,2 @@
+{"porta":5184,"versao":"1.19.0","versaoVisivel":true,"painel":0,"semInstrumentacao":true,"imeiOculto":true,"erros":[]}
+{"porta":5185,"versao":"1.20.0","versaoVisivel":true,"painel":1,"semInstrumentacao":true,"imeiOculto":true,"erros":[]}

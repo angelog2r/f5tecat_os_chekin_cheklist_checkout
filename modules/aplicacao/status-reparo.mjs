@@ -1,16 +1,16 @@
 // status-reparo: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
-import { ajustesChecklist, hardwareAtual, sessao } from "./contexto.mjs?v=9";
-import { radioValor } from "./dialogos.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
+import { ajustesChecklist, hardwareAtual, sessao } from "./contexto.mjs?v=12";
+import { radioValor } from "./dialogos.mjs?v=12";
 import {
   adicionarTaxaDiagnostico,
   reconstruirAjustesChecklist,
   renderizarRegistrosOS,
   toggleTaxaDeslocamento,
-} from "./registros.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { campoWorkflow } from "./workflow.mjs?v=9";
-import { atualizarStatusOS } from "./historico-interface.mjs?v=9";
+} from "./registros.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { campoWorkflow } from "./workflow.mjs?v=12";
+import { atualizarStatusOS } from "./historico-interface.mjs?v=12";
 
 export function atualizarStatusReparo() {
   const s = radioValor("statusReparo");

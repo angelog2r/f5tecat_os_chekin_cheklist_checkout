@@ -1,39 +1,40 @@
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=12";
 // historico-acoes: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   STATUS_OS,
   STORAGE_KEY,
   novaChaveFotosRascunho,
   sessao,
-} from "./contexto.mjs?v=9";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=12";
 import {
   comodatoLiberado,
   validarTransicaoOS,
   preservarEncerramentoOS,
-} from "./workflow.mjs?v=9";
+} from "./workflow.mjs?v=12";
 import {
   avisarFotosRascunho,
   cacheLinksFotos,
-} from "./fotos-interface.mjs?v=9";
+} from "./fotos-interface.mjs?v=12";
 import {
   getHistorico,
   lerCacheHistorico,
   preservarSequenciasOS,
   setHistorico,
-} from "./historico-repositorio.mjs?v=9";
-import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=9";
-import { renderizarHistorico } from "./historico-interface.mjs?v=9";
-import { notificarCheckout } from "./envio-mensagens.mjs?v=9";
+} from "./historico-repositorio.mjs?v=12";
+import { sincronizarStatusEtapas } from "./historico-atendimento.mjs?v=12";
+import { renderizarHistorico } from "./historico-interface.mjs?v=12";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=12";
 import {
   CHAVE_GERACAO_RASCUNHO,
   chaveRascunhoDaAba,
   coordenadorRascunho,
   outrosRascunhos,
-} from "./rascunho.mjs?v=9";
-import { reiniciarFormulario } from "./atendimento.mjs?v=9";
-import { fotosRascunho } from "../ambiente.mjs?v=9";
+} from "./rascunho.mjs?v=12";
+import { reiniciarFormulario } from "./atendimento.mjs?v=12";
+import { fotosRascunho } from "../ambiente.mjs?v=12";
 
 export function executarAcao(acao) {
   const falha = (e) =>
@@ -57,6 +58,7 @@ export function alterarStatusOS(numero, novoStatus) {
   const anterior = { ...h[idx] };
   h[idx].status = novoStatus;
   h[idx].atualizadoEm = new Date().toISOString();
+  registrarEtapaOperacional(h[idx], anterior, h[idx].atualizadoEm);
   preservarEncerramentoOS(h[idx], anterior);
   setHistorico(h);
   if (estado.osSessaoNumero === numero) {

@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=9";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=12";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,24 +11,27 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=12";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=9";
-import { gerarResumoPagamento, obterDadosPagamento } from "./pagamento.mjs?v=9";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=9";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=9";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=9";
+} from "./dialogos.mjs?v=12";
+import {
+  gerarResumoPagamento,
+  obterDadosPagamento,
+} from "./pagamento.mjs?v=12";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=12";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=12";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=12";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=12";
 
-import { salvarRascunho } from "./rascunho.mjs?v=9";
-import { executarAcao } from "./historico-acoes.mjs?v=9";
-import * as utilitarios from "../../utils.mjs?v=9";
+import { salvarRascunho } from "./rascunho.mjs?v=12";
+import { executarAcao } from "./historico-acoes.mjs?v=12";
+import * as utilitarios from "../../utils.mjs?v=12";
 
 // Registros antigos usam a última atualização do encerramento como referência.
 // Fixamos essa referência somente ao gravar; leituras não migram o histórico.

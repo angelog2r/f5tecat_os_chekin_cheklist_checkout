@@ -4,7 +4,9 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado atual — 1.18.3
+## Estado deste código — 1.20.0
+
+Blocos locais da Fase 1: etapa/parada/prazo no histórico, estado e acessórios declarados na entrada; identificação do IMEI/série pela foto já existente no diagnóstico, **sem campo para digitar**. Esta numeração identifica o código, não comprova publicação. O último deploy confirmado antes deste bloco foi 1.18.4. O [registro inicial](docs/auditorias/1.19.0-aparelho/RESULTADOS.md) antecede a correção do IMEI; o [registro do ajuste](docs/auditorias/1.19.0-aparelho/ajuste-foto/RESULTADOS.md) separa os retestes posteriores.
 
 **Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
 
@@ -20,7 +22,35 @@ No cancelamento para devolver sem reparo, a resposta explícita **Não** à perg
 
 ## Ordem da identificação do aparelho
 
-Na aba 1, após os contatos, o tipo do aparelho vem antes de marca, modelo e cor. A mesma ordem vale no guia e no formulário completo, nos dois ambientes. Smartphone continua como padrão, e voltar nas perguntas preserva as respostas.
+Na aba 1, após os contatos, o tipo do aparelho vem antes de marca, modelo e cor. Depois da cor, há dois campos **opcionais**: estado informado na entrada (até 2.000 caracteres) e acessórios informados na entrada (1.000). A mesma ordem vale no guia e no formulário completo, nos dois ambientes. Smartphone continua como padrão, e voltar nas perguntas preserva as respostas.
+
+**IMEI/série é registrado pela foto no diagnóstico, sem pergunta ou digitação adicional.** Não foi criada leitura automática (OCR), e uma foto não torna o número pesquisável por texto. Os dados textuais de identificação eventualmente já salvos em OS, rascunhos ou links continuam legíveis e preservados apenas por compatibilidade, sem controle editável na interface.
+
+Estado e acessórios acompanham o snapshot da OS, o rascunho, o link técnico C2, as mensagens, os detalhes do histórico e os PDFs A4/58 mm. OS e links antigos continuam legíveis sem exigir esses campos; não há deduplicação automática por IMEI/série. A informação remota é **declarada pelo cliente**: não confirma recebimento físico ou conferência técnica. A senha continua apenas em memória e na mensagem destinada à assistência, fora da persistência e do link.
+
+Este bloco não cria cadastro central de aparelhos, imutabilidade completa das evidências, catálogo, painel ou sincronização. O backup JSON continua exportando os dados atuais da OS; a restauração de fotos/arquivos de terceiros precisa de conferência específica e não é comprovada pelo teste dos campos textuais.
+
+## Testar sem alterar o site público
+
+O [guia de homologação](docs/homologacao/COMO-TESTAR.md) explica as prévias temporárias estáveis **1.20.0 com painel (porta 5185)** e **1.19.0 anterior (porta 5184)**, mais o arquivo com três OS fictícias, sem telefone/senha/fotos reais. São cópias congeladas e separadas; testar numa não sincroniza dados com outra ou com produção. Não usar prévia como única cópia de dados. O [plano consolidado](docs/EVOLUCAO-EM-EXECUCAO.md) registra a autorização para avançar sem aprovação bloco a bloco e as pendências reais.
+
+## Painel do histórico — 1.20.0
+
+Validação local: **532 Node/JSDOM + 123 Chromium aprovados**, build, lint, formato e auditoria aprovados. [Evidências e limitações](docs/auditorias/1.20.0-painel/RESULTADOS.md).
+
+Mostra contagem e valor registrado por etapa. Busca e status formam a base inteira (inclusive páginas ainda não montadas); etapa e situação refinam a lista. Filtros: em andamento, parada ativa, prazo atrasado, em andamento sem prazo e encerradas. Os conjuntos se sobrepõem: uma OS pode estar parada e atrasada. O quadro de etapas fica em seção expansível; clicar numa etapa aplica o filtro e clicar novamente o remove. Limpar busca/filtros não altera registros.
+
+**Valor registrado/orçado nas OS não é recebimento, faturamento realizado ou saldo de caixa.** Usa o total salvo, incluindo zero explícito; sem total, soma só itens selecionados. OS sem valor identificado não entram na soma e são contadas separadamente. Este bloco não cria o filtro financeiro “sem receber”, que depende do Financeiro. Controles são de visualização e não entram no rascunho do atendimento.
+
+## Operação local: etapa, parada e prazo
+
+No histórico, cada card mostra a **etapa normalizada** a partir do status do fluxo, sem trocar as chaves legadas nem criar um segundo seletor concorrente. A mudança continua pelo seletor de status existente. Pré-check-in não confirma recebimento; orçamento aprovado não comprova início do reparo ou pagamento.
+
+Abra **Prazo, parada e eventos** para definir um prazo opcional de conclusão, registrar uma parada com motivo ou retomar. A parada é paralela à etapa, não suspende prazo e não modifica valores/checklists/fotos. Atraso e dias parados são calculados pelo calendário local ao renderizar o histórico. Prazo hoje não é atraso; conclusão/encerramento interrompe a contagem de atraso e fecha a parada ativa. A agenda de coleta/entrega permanece separada.
+
+O registro acompanha a OS e o backup. Datas antigas não são reconstruídas; eventos começam nas transições observadas, sem migrar dados na leitura/importação. Os controles operacionais de OS encerradas ficam desabilitados. Motivos são internos e não foram adicionados automaticamente a links públicos, mensagens ao cliente ou PDFs. Não há sincronização ou notificações automáticas.
+
+Validação local do snapshot **1.19.0 anterior ao painel**: **516 testes Node/JSDOM e 119 Chromium aprovados**, build e auditoria aprovados. Veja o [registro deste bloco e limites do aceite](docs/auditorias/1.19.0-operacao/RESULTADOS.md). O painel foi validado no código 1.20.0, com evidências separadas do snapshot anterior.
 
 ## Comprovante PDF solicitado pelo cliente
 
@@ -37,6 +67,10 @@ Selecione **PC / Notebook** na triagem. Entrada e saída passam imediatamente pa
 Ao mudar entre PC e outra família, refaça os checklists e os itens automáticos do orçamento: respostas, prioridades, preços/ajustes automáticos e escolhas incompatíveis são descartados, com aprovação revogada e aviso. Anexos e registros manuais permanecem e devem ser conferidos. Smartphone/Tablet/Outro compartilham o perfil móvel e não perdem respostas ao alternar entre si. OS/rascunhos persistem o perfil; o campo livre do editor de PDF não reinterpreta índices antigos. Históricos sem perfil seguem o tipo salvo (ou a lista móvel legada).
 
 Escopo: testes funcionais de bancada conforme protocolo V4.6; componentes soldados devem ser registrados no laudo para avaliação/terceirização, sem reparo de placa nesta implementação. Garantia de 90 dias a partir do fechamento, financeiro externo, WhatsApp de fechamento e regras de fotos/reutilização de comodato permanecem.
+
+## Evolução planejada e aceite
+
+O [checklist de aceite da evolução F5 Tec](docs/CHECKLIST-ACEITE-EVOLUCAO.md) consolida o escopo futuro, as regras de quitação na entrega e a distinção entre aprovação do orçamento, pagamento do cliente e repasse da operadora. Seus itens só podem ser marcados após teste com evidências. Painel, catálogo, Financeiro completo e nuvem descritos nesse documento são requisitos de evolução, não funcionalidades declaradas como entregues nesta versão.
 
 ## Executar e validar
 

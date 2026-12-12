@@ -282,3 +282,106 @@ body .comodato-reutilizacao-preview img {
   object-fit: contain;
   display: block;
 }
+
+/* Operação local no histórico: sem estilos inline ou alteração do tema. */
+body .os-operacao {
+  border-top: 1px solid var(--border, #64748b);
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+body .os-operacao summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+body .os-operacao button {
+  background: transparent;
+  border: 1px solid var(--border, #64748b);
+  color: inherit;
+  border-radius: 5px;
+  padding: 8px;
+  width: 100%;
+  cursor: pointer;
+  display: block;
+  margin: 0.5rem 0 1rem;
+  min-height: 44px;
+}
+body .os-operacao button:focus-visible,
+body .os-operacao summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+body .operacao-eventos {
+  max-height: 15rem;
+  overflow-y: auto;
+  padding-left: 1.25rem;
+}
+
+body .os-operacao button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Painel deriva somente a visão do histórico; não altera fluxo ou dados. */
+body .painel-historico {
+  border: 1px solid var(--border, #64748b);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+body .painel-indicadores,
+body .painel-etapas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+body .painel-indicadores > div,
+body .painel-etapa {
+  border: 1px solid var(--border, #64748b);
+  border-radius: 6px;
+  padding: 0.6rem;
+  min-width: 0;
+}
+body .painel-indicadores dt {
+  font-size: 0.8rem;
+  color: var(--text-muted, #cbd5e1);
+}
+body .painel-indicadores dd {
+  margin: 0.35rem 0 0;
+  font-weight: 700;
+}
+body .painel-etapa,
+body .btn-detalhes-painel {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+body .painel-etapa > * {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+body .painel-etapa[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--accent, #22d3ee);
+}
+body .btn-detalhes-painel {
+  border: 1px solid var(--border, #64748b);
+  border-radius: 5px;
+  padding: 0.5rem;
+  width: 100%;
+}
+body .painel-quadro summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  min-height: 44px;
+}
+body .painel-etapa:focus-visible,
+body .btn-detalhes-painel:focus-visible,
+body .painel-quadro summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

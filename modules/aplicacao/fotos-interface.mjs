@@ -1,22 +1,22 @@
 // fotos-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   fotosRascunhoEditadas,
   novaChaveFotosRascunho,
-} from "./contexto.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { abrirWhatsApp, arquivoDeFotoSalva } from "./acesso-navegacao.mjs?v=9";
-import { mostrarPreviaFoto } from "./links-atendimento.mjs?v=9";
-import { processarFotoArquivo } from "./fotos-processamento.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { abrirWhatsApp, arquivoDeFotoSalva } from "./acesso-navegacao.mjs?v=12";
+import { mostrarPreviaFoto } from "./links-atendimento.mjs?v=12";
+import { processarFotoArquivo } from "./fotos-processamento.mjs?v=12";
 import {
   coordenadorRascunho,
   repositorioRascunhos,
   salvarRascunho,
-} from "./rascunho.mjs?v=9";
-import { fotosRascunho } from "../ambiente.mjs?v=9";
-import { validarLinkFotoPublica as validarLinkFoto } from "../fotos-links.mjs?v=9";
-import { uploadFotoPublica as enviarFotoPublica } from "../fotos-upload.mjs?v=9";
-import { montarMensagemComLinksFotos as mensagemComFotos } from "../fotos-links.mjs?v=9";
+} from "./rascunho.mjs?v=12";
+import { fotosRascunho } from "../ambiente.mjs?v=12";
+import { validarLinkFotoPublica as validarLinkFoto } from "../fotos-links.mjs?v=12";
+import { uploadFotoPublica as enviarFotoPublica } from "../fotos-upload.mjs?v=12";
+import { montarMensagemComLinksFotos as mensagemComFotos } from "../fotos-links.mjs?v=12";
 
 export function avisarFotosRascunho(texto, erro = false) {
   const aviso = document.getElementById("avisoFotosRascunho");

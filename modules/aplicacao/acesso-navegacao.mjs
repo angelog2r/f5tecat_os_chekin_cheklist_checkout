@@ -1,5 +1,5 @@
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -9,29 +9,29 @@ import {
   hardwareAtual,
   sessao,
   sha256,
-} from "./contexto.mjs?v=9";
-import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=9";
+} from "./contexto.mjs?v=12";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=12";
 import {
   atualizarAreaComodatoDevolucao,
   obterFotoReutilizadaComodato,
   podeReutilizarFotosComodato,
   atualizarCamposComodato,
   atualizarVisibilidadeAgendamentoColeta,
-} from "./comodato.mjs?v=9";
-import { atualizarStatusReparo } from "./status-reparo.mjs?v=9";
+} from "./comodato.mjs?v=12";
+import { atualizarStatusReparo } from "./status-reparo.mjs?v=12";
 import {
   atualizarBloqueioBancada,
   atualizarCamposEntregaFinal,
   atualizarRotuloRespostaEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=9";
-import { invalidarLaudoSaida } from "./orcamento.mjs?v=9";
-import { atualizarCamposPagamento } from "./pagamento.mjs?v=9";
-import { sincronizarPecasChecklist } from "./registros.mjs?v=9";
+} from "./agendamento-entrega.mjs?v=12";
+import { invalidarLaudoSaida } from "./orcamento.mjs?v=12";
+import { atualizarCamposPagamento } from "./pagamento.mjs?v=12";
+import { sincronizarPecasChecklist } from "./registros.mjs?v=12";
 import {
   atualizarCamposAgendamento,
   atualizarResumoAgendamento,
-} from "./calendario.mjs?v=9";
+} from "./calendario.mjs?v=12";
 import {
   atualizarAndamentoTecnico,
   atualizarVisibilidadeChecklistFinalizacao,
@@ -39,13 +39,13 @@ import {
   indicesNaoReparadosPorEscolha,
   prepararCheckoutPorEscolha,
   renderizarDiagnostico,
-} from "./diagnostico.mjs?v=9";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=9";
-import { retomarOSDoLink } from "./links-atendimento.mjs?v=9";
-import { getHistorico } from "./historico-repositorio.mjs?v=9";
-import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=9";
-import { renderizarHistorico } from "./historico-interface.mjs?v=9";
-import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=9";
+} from "./diagnostico.mjs?v=12";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=12";
+import { retomarOSDoLink } from "./links-atendimento.mjs?v=12";
+import { getHistorico } from "./historico-repositorio.mjs?v=12";
+import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=12";
+import { renderizarHistorico } from "./historico-interface.mjs?v=12";
+import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=12";
 
 export let formAcesso;
 

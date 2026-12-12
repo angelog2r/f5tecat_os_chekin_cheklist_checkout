@@ -1,0 +1,12 @@
+
+> f5tec-os@1.20.0 lint
+> eslint . --max-warnings 0
+
+
+> f5tec-os@1.20.0 format:check
+> prettier --check "*.{mjs,cjs,css,json}" "modules/**/*.mjs" "scripts/**/*.cjs" "tests/**/*.cjs"
+
+Checking formatting...
+All matched files use Prettier code style!
+Sintaxe validada: 61 scripts/módulos publicados.
+Configuração consistente: release 1.20.0, Node 22.22.3.

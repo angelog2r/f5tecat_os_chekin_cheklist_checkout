@@ -14,9 +14,12 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arena/e5d30b66-f5tecat-os-chekin-cheklist-che')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +35,22 @@ jobs:
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
+      - name: Preservar produção e acrescentar homologação isolada
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # A origem é o artefato que está publicado, não um rebuild de main.
+          latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test "$latest" = "48865114393"
+          gh run download 48865114393 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
+          mkdir -p .cache/producao-publicada
+          tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
+          node scripts/preparar-homologacao.cjs .cache/producao-publicada dist .cache/publicacao-combinada
+          mv dist .cache/build-homologacao
+          mv .cache/publicacao-combinada dist
+          node scripts/verificar-homologacao.cjs dist
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

@@ -1,12 +1,16 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=9";
+import {
+  camposEntradaAparelho,
+  detalhesEntradaAparelho,
+} from "../atendimento-dados.mjs?v=12";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=12";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=9";
+} from "./escolhas-servicos.mjs?v=12";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=12";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +19,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=12";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,26 +27,26 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=9";
+} from "./dialogos.mjs?v=12";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=9";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=9";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=9";
+} from "./agendamento-entrega.mjs?v=12";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=12";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=12";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=9";
+} from "./diagnostico.mjs?v=12";
 import {
   dataEncerramentoOS,
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=9";
-import { getHistorico } from "./historico-repositorio.mjs?v=9";
+} from "./workflow.mjs?v=12";
+import { getHistorico } from "./historico-repositorio.mjs?v=12";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -88,7 +92,20 @@ export function secaoStatusAtendimento(status = estado.statusOSAtual) {
 
 export function secaoAparelho() {
   const observation = document.getElementById("observacao").value;
-  return `*2. APARELHO* 📱\n- Modelo: ${respostaEmNegritoWhatsApp(`${document.getElementById("marca").value} ${document.getElementById("modelo").value}${document.getElementById("cor").value ? ` (${document.getElementById("cor").value})` : ""}`)}\n- Tipo: ${respostaEmNegritoWhatsApp(document.getElementById("tipo").value)}\n- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}`;
+  const detalhes = detalhesEntradaAparelho({
+    tipo: document.getElementById("tipo").value,
+    ...Object.fromEntries(
+      camposEntradaAparelho.map(({ id, chave }) => [
+        chave,
+        document.getElementById(id).value.trim(),
+      ]),
+    ),
+  })
+    .map(
+      ([rotulo, valor]) => `\n- ${rotulo}: ${respostaEmNegritoWhatsApp(valor)}`,
+    )
+    .join("");
+  return `*2. APARELHO* 📱\n- Modelo: ${respostaEmNegritoWhatsApp(`${document.getElementById("marca").value} ${document.getElementById("modelo").value}${document.getElementById("cor").value ? ` (${document.getElementById("cor").value})` : ""}`)}\n- Tipo: ${respostaEmNegritoWhatsApp(document.getElementById("tipo").value)}\n- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}${detalhes}`;
 }
 
 export function secaoTriagem() {

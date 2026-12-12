@@ -1,3 +1,4 @@
+import { camposEntradaAparelho } from "./atendimento-dados.mjs?v=12";
 // Contratos dos campos: sem janela, armazenamento ou efeitos no import.
 // Estado, posse, permissões e transições continuam sob coordenação do núcleo.
 export function coletarCamposRascunho(document) {
@@ -7,7 +8,11 @@ export function coletarCamposRascunho(document) {
       "#formOS input[id], #formOS select[id], #formOS textarea[id]",
     )
     .forEach((el) => {
-      if (el.id === "senha" || ["file", "radio", "checkbox"].includes(el.type))
+      if (
+        el.closest("[data-fora-rascunho]") ||
+        el.id === "senha" ||
+        ["file", "radio", "checkbox"].includes(el.type)
+      )
         return;
       dados.fields[el.id] = el.value;
     });
@@ -43,6 +48,10 @@ export function validarConteudoRascunho(
     ) {
       throw new Error("Campos do rascunho inválidos.");
     }
+  }
+  for (const { id, limite } of camposEntradaAparelho) {
+    if (dados.fields?.[id]?.length > limite)
+      throw new Error("Dados de entrada do aparelho excedem o limite.");
   }
   const registrosValidados = validarHistorico([
     { numero: "2000-0001", registros: dados.registrosOS || [] },

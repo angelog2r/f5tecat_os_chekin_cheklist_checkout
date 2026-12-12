@@ -2,6 +2,25 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.20.0]
+
+- Painel local no histórico com contagem e valor registrado por etapa, filtros combinados por etapa/situação, parada ativa, atraso e ausência de prazo. Busca/status definem a base integral das facetas, independentemente da paginação; limpar filtros não altera OS.
+- Valores do painel representam os totais registrados/orçados, não caixa, recebimentos ou saldo a pagar. Total explícito zero é respeitado; sem total, apenas itens selecionados entram no fallback. OS sem valor identificado são sinalizadas fora da soma e limites de precisão não geram valores inexatos.
+- Preserva paginação, cache de cards, foco/detalhes, busca com acentos, status legados e atualização entre abas. Controles do painel não entram no rascunho do atendimento. Sem filtro financeiro “sem receber” antes do Financeiro completo.
+- Prévia de homologação 1.19.0 congelada separadamente para testes do responsável enquanto o código evolui; guia e três OS fictícias fornecidos sem telefone, senha ou fotos reais. Nenhum deploy público por esta preparação.
+
+## [1.19.0]
+
+- Operação local no histórico: etapa normalizada pelos status existentes, prazo opcional, atraso derivado e episódios de parada com motivo/início/retomada, paralelos à etapa. Pré-check-in, aprovação e início do reparo continuam distintos.
+- Eventos observados de etapa/status são gravados sem migração na leitura nem reconstrução de datas antigas. Fechamento encerra a parada ativa sem reiniciar garantia; formulário preserva operação e backup/importação a transportam com validação.
+- Ações operacionais conferem revisão/trava do histórico, são idempotentes e preservam os dados originais em falha. Motivo permanece interno, sem inclusão automática em link público, mensagem do cliente ou PDF. Sem painel ou alertas automáticos neste bloco.
+
+- Primeiro bloco da Fase 1: campos opcionais de estado e acessórios declarados na entrada, na mesma aba 1 para cliente e assistência. Declaração não confirma recebimento físico; senha continua fora da persistência/link/backup.
+- IMEI/série continua pela foto já existente no diagnóstico, sem campo digitável e sem OCR. Dados textuais de identificação anteriores são preservados apenas por compatibilidade. Estado e acessórios acompanham OS, rascunho, link técnico C2, histórico, WhatsApp e PDFs A4/térmico. PC mantém 19 testes funcionais e não oferece reserva. Nenhuma troca de perfil apaga esses dados.
+- Busca textual por IMEI/série só encontra dados textuais anteriores, não lê fotos. Campos legados de acessórios e formatos de link antigos continuam legíveis sem migração destrutiva. Identificação informada não mescla automaticamente aparelhos/OS/clientes.
+- Limites dos novos campos validados em histórico, rascunho e link antes de aplicar; renderização textual, PDFs com quebra de linhas e paginação. Sem tabela central de aparelhos, nuvem, painel, catálogo ou Financeiro completo nesta entrega parcial.
+- Checklist de aceite reconciliado com quitação na entrega e cartão aprovado pelo total, separado do repasse da operadora; regressões e evidências por etapa, sem aprovação de itens não implementados.
+
 ## [1.18.4]
 
 - Corrige os quatro achados confirmados da auditoria QA/QC: reemissão de PDF sem alterar dados não grava a OS; CPF, nome e telefones do editor usam a validação cadastral compartilhada; rejeição de status restaura imediatamente o seletor; entrega posterior não reinicia garantia.

@@ -7,14 +7,14 @@ import {
   sessao,
   validarCPF,
   whatsappValido,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=12";
 import {
   fmtMoeda,
   fmtPct,
   respostaEmNegritoWhatsApp,
   totalCat,
-} from "./dialogos.mjs?v=9";
-import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=9";
+} from "./dialogos.mjs?v=12";
+import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=12";
 
 export function cadastroClienteValido(cliente) {
   return Boolean(

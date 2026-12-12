@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=2">
+  <link rel="stylesheet" href="./componentes.css?v=4">
 </head>
 <body>
 
@@ -248,6 +248,18 @@
         <div class="field"><label for="modelo">Modelo *</label><input type="text" id="modelo" required placeholder="Galaxy A52s"></div>
       </div>
       <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
+      <!-- Compatibilidade de OS/links/rascunhos anteriores: sem pergunta ou digitação de IMEI/série. A identificação operacional continua por foto no diagnóstico. -->
+      <input type="hidden" id="identificacaoAparelho" value="">
+      <div class="field">
+        <label for="estadoEntrada">Estado informado na entrada</label>
+        <textarea id="estadoEntrada" maxlength="2000" placeholder="Ex.: tela trincada e marcas na tampa" aria-describedby="ajudaEstadoEntrada"></textarea>
+        <small id="ajudaEstadoEntrada" class="field-note">Opcional. A assistência confere o estado e as fotos ao receber o aparelho.</small>
+      </div>
+      <div class="field">
+        <label for="acessoriosEntrada">Acessórios informados na entrada</label>
+        <textarea id="acessoriosEntrada" maxlength="1000" placeholder="Ex.: fonte e cabo, ou nenhum" aria-describedby="ajudaAcessoriosEntrada"></textarea>
+        <small id="ajudaAcessoriosEntrada" class="field-note">Opcional. Descreva os itens que acompanharão o aparelho. O recebimento será conferido pela assistência.</small>
+      </div>
       <!-- Campos legados inativos: preservam leitura de OS/links antigos sem fazer parte do atendimento. -->
       <div hidden inert id="camposAcessoriosLegados">
         <select id="possuiAcessorios" disabled><option value=""></option><option>Sim</option><option>Não</option></select>
@@ -848,6 +860,27 @@ Termos completos: *Lidos e aceitos digitalmente*
         <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" class="backup-file-input">
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
+      <section id="painelHistorico" class="painel-historico" aria-labelledby="painelHistoricoTitulo" data-fora-rascunho>
+        <h3 id="painelHistoricoTitulo">Painel de atendimentos</h3>
+        <p class="field-note">Busca e status definem as contagens abaixo, incluindo todas as páginas. Etapa e situação refinam a lista. Valores registrados/orçados nas OS, inclusive não aprovadas — não são recebimentos nem saldo de caixa.</p>
+        <dl class="painel-indicadores">
+          <div><dt>OS na base</dt><dd id="painelTotalOS">0</dd></div>
+          <div><dt>Valor registrado nas OS</dt><dd id="painelValorOS">—</dd></div>
+          <div><dt>Com parada ativa</dt><dd id="painelParadasOS">0</dd></div>
+          <div><dt>Com prazo atrasado</dt><dd id="painelAtrasadasOS">0</dd></div>
+        </dl>
+        <p id="painelSemValorOS" class="field-note"></p>
+        <div class="grid-2">
+          <div class="field"><label for="filtroEtapaHistorico">Etapa</label><select id="filtroEtapaHistorico"><option value="Todas">Todas as etapas</option></select></div>
+          <div class="field"><label for="filtroSituacaoHistorico">Situação operacional</label><select id="filtroSituacaoHistorico"><option value="Todas">Todas as situações</option></select></div>
+        </div>
+        <button type="button" id="btnLimparFiltrosHistorico" class="btn-detalhes-painel">Limpar busca e filtros</button>
+        <details class="painel-quadro">
+          <summary>Quadro por etapa — contagem e valor</summary>
+          <div id="quadroEtapasHistorico" class="painel-etapas"></div>
+        </details>
+        <p id="painelResultadoOS" role="status" class="field-note"></p>
+      </section>
       <div id="listaHistorico" aria-live="polite"></div>
       <button type="button" id="btnCarregarMaisHistorico" class="btn-action hidden" aria-controls="listaHistorico">Carregar mais</button>
       <div class="field limpeza-section">
@@ -928,7 +961,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=16"></script>
+<script type="module" src="./app-entry.mjs?v=20"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

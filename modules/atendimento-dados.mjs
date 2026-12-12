@@ -120,3 +120,45 @@ export const CALENDARIOS = {
     confirmacao: "confirmacaoDataHoraAgendamento",
   },
 };
+
+// Identificação declarada na entrada; não é cadastro de estoque nem autenticação.
+// identificacaoAparelho é apenas transporte legado oculto; a operação identifica por foto.
+export const camposEntradaAparelho = Object.freeze([
+  Object.freeze({
+    id: "identificacaoAparelho",
+    chave: "identificacao",
+    limite: 128,
+    rotulo: "IMEI / número de série",
+  }),
+  Object.freeze({
+    id: "estadoEntrada",
+    chave: "estadoEntrada",
+    limite: 2000,
+    rotulo: "Estado informado na entrada",
+  }),
+  Object.freeze({
+    id: "acessoriosEntrada",
+    chave: "acessoriosEntrada",
+    limite: 1000,
+    rotulo: "Acessórios informados na entrada",
+  }),
+]);
+
+export const rotuloIdentificacaoAparelho = (tipo) =>
+  tipo === "PC / Notebook"
+    ? "Número de série / etiqueta"
+    : "IMEI / número de série";
+
+export function detalhesEntradaAparelho(aparelho = {}) {
+  return camposEntradaAparelho
+    .filter(
+      ({ chave }) =>
+        typeof aparelho[chave] === "string" && aparelho[chave].trim(),
+    )
+    .map(({ chave, rotulo }) => [
+      chave === "identificacao"
+        ? rotuloIdentificacaoAparelho(aparelho.tipo)
+        : rotulo,
+      aparelho[chave],
+    ]);
+}
