@@ -1,0 +1,188 @@
+"use strict";
+// Publica somente arquivos do site. Nunca lê/apaga dados dos navegadores.
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const VERSAO = "1.25.0";
+const RECUPERACAO = "recuperacao/antes-" + VERSAO;
+const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
+function arquivos(dir, base = "") {
+  return fs
+    .readdirSync(path.join(dir, base), { withFileTypes: true })
+    .flatMap((e) => {
+      const f = path.posix.join(base, e.name);
+      if (e.isSymbolicLink()) throw new Error("Link simbólico recusado.");
+      return e.isDirectory() ? arquivos(dir, f) : [f];
+    });
+}
+const reservado = (f) => /^(homologacao|recuperacao)\//.test(f);
+function conferirDestino(origens, destino) {
+  for (const origem of origens) {
+    const a = path.resolve(origem),
+      b = path.resolve(destino);
+    if (b === a || b.startsWith(a + path.sep) || a.startsWith(b + path.sep))
+      throw new Error(
+        "Destino não pode coincidir, conter ou estar dentro de uma origem.",
+      );
+  }
+  if (fs.existsSync(destino)) throw new Error("Destino já existe.");
+}
+function copiar(origem, destino, f, alvo = f) {
+  fs.mkdirSync(path.dirname(path.join(destino, alvo)), { recursive: true });
+  fs.copyFileSync(path.join(origem, f), path.join(destino, alvo));
+}
+function preparar(origem, build, destino) {
+  conferirDestino([origem, build], destino);
+  const anteriores = arquivos(origem),
+    novos = arquivos(build);
+  for (const f of ["index.html", "config.mjs", "dark-tech/index.html"])
+    if (!anteriores.includes(f) || !novos.includes(f))
+      throw new Error("Origem/build incompleto: " + f);
+  if (!anteriores.includes("homologacao/1.24.3/index.html"))
+    throw new Error("Origem sem homologação 1.24.3 publicada.");
+  if (anteriores.some((f) => f.startsWith(RECUPERACAO + "/")))
+    throw new Error("Release já preparada; não sobrescrever recuperação.");
+  const config = fs.readFileSync(path.join(build, "config.mjs"), "utf8");
+  if (
+    !config.includes('versao: "' + VERSAO + '"') ||
+    config.includes("f5tec_homologacao_")
+  )
+    throw new Error("Build deve ser produção local " + VERSAO + ".");
+  const permitidos = new Set(require("./public-files.cjs"));
+  if (novos.some((f) => reservado(f) || !permitidos.has(f)))
+    throw new Error("Build fora da lista pública ou em caminho reservado.");
+  const configAnterior = fs.readFileSync(
+    path.join(origem, "config.mjs"),
+    "utf8",
+  );
+  if (!configAnterior.includes('versao: "1.18.4"'))
+    throw new Error(
+      "A origem precisa ser a produção 1.18.4 preservada, não outro site.",
+    );
+  for (const chave of ["storageKey", "rascunhoKey", "fotosRascunhoDB"]) {
+    const regex = new RegExp(
+      chave + ':\\s*laboratorio\\s*\\?\\s*"([^"\\n]+)"\\s*:\\s*"([^"\\n]+)"',
+    );
+    const antes = configAnterior.match(regex),
+      depois = config.match(regex);
+    if (!antes || !depois || antes[1] !== depois[1] || antes[2] !== depois[2])
+      throw new Error("Contrato de armazenamento alterado: " + chave);
+  }
+  const antigosRaiz = anteriores.filter((f) => !reservado(f));
+  fs.cpSync(origem, destino, { recursive: true });
+  const backup = path.join(destino, RECUPERACAO, "site");
+  for (const f of antigosRaiz) {
+    // Extensão neutra: cópia não inicia outra versão do app no mesmo storage.
+    copiar(origem, backup, f, f + ".snapshot");
+    fs.unlinkSync(path.join(destino, f));
+  }
+  for (const f of novos) copiar(build, destino, f);
+  for (const f of anteriores.filter(reservado))
+    if (
+      !fs
+        .readFileSync(path.join(origem, f))
+        .equals(fs.readFileSync(path.join(destino, f)))
+    )
+      throw new Error("Arquivo anterior alterado: " + f);
+  const manifesto = {
+    formato: 1,
+    versao: VERSAO,
+    aviso:
+      "Cópia de ARQUIVOS PÚBLICOS, não backup das OS do navegador. Antes de reverter código, exporte os dados atuais: versão antiga pode não compreender registros novos.",
+    anteriores: antigosRaiz.map((f) => ({
+      arquivo: f,
+      sha256: hash(fs.readFileSync(path.join(backup, f + ".snapshot"))),
+    })),
+    atuais: novos.map((f) => ({
+      arquivo: f,
+      sha256: hash(fs.readFileSync(path.join(destino, f))),
+    })),
+    preservados: anteriores.filter(reservado).map((f) => ({
+      arquivo: f,
+      sha256: hash(fs.readFileSync(path.join(destino, f))),
+    })),
+  };
+  fs.writeFileSync(
+    path.join(destino, RECUPERACAO, "manifesto.json"),
+    JSON.stringify(manifesto, null, 2) + "\n",
+  );
+  return {
+    versao: VERSAO,
+    arquivos: novos.length,
+    preservados: manifesto.preservados.length,
+    recuperacao: RECUPERACAO,
+  };
+}
+function validarLista(lista) {
+  if (!Array.isArray(lista) || !lista.length)
+    throw new Error("Manifesto sem arquivos.");
+  const vistos = new Set();
+  for (const r of lista) {
+    if (
+      !r ||
+      typeof r.arquivo !== "string" ||
+      !/^[a-zA-Z0-9_./-]+$/.test(r.arquivo) ||
+      r.arquivo.startsWith("/") ||
+      r.arquivo.split("/").some((p) => !p || p === "." || p === "..") ||
+      !/^[a-f0-9]{64}$/.test(r.sha256) ||
+      vistos.has(r.arquivo)
+    )
+      throw new Error("Caminho/hash inválido no manifesto.");
+    vistos.add(r.arquivo);
+  }
+}
+function restaurar(atual, destino, confirmacao) {
+  if (confirmacao !== "ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE")
+    throw new Error(
+      "Exige confirmação de backup separado dos dados do navegador.",
+    );
+  conferirDestino([atual], destino);
+  const lista = arquivos(atual); // Recusa links antes de qualquer cópia.
+  const m = JSON.parse(
+    fs.readFileSync(path.join(atual, RECUPERACAO, "manifesto.json"), "utf8"),
+  );
+  if (m.formato !== 1 || m.versao !== VERSAO)
+    throw new Error("Manifesto incompatível.");
+  for (const l of [m.anteriores, m.atuais]) {
+    validarLista(l);
+    if (l.some((r) => reservado(r.arquivo)))
+      throw new Error("Manifesto não pode modificar caminhos reservados.");
+  }
+  for (const [registros, base, sufixo] of [
+    [m.anteriores, path.join(atual, RECUPERACAO, "site"), ".snapshot"],
+    [m.atuais, atual, ""],
+  ])
+    for (const r of registros)
+      if (
+        hash(fs.readFileSync(path.join(base, r.arquivo + sufixo))) !== r.sha256
+      )
+        throw new Error("Integridade divergente: " + r.arquivo);
+  const existentes = lista.filter((f) => !reservado(f));
+  if (
+    JSON.stringify(existentes.sort()) !==
+    JSON.stringify(m.atuais.map((r) => r.arquivo).sort())
+  )
+    throw new Error(
+      "Raiz mudou desde a publicação; recuse restauração automática.",
+    );
+  fs.cpSync(atual, destino, { recursive: true });
+  for (const r of m.atuais) fs.unlinkSync(path.join(destino, r.arquivo));
+  for (const r of m.anteriores)
+    copiar(
+      path.join(atual, RECUPERACAO, "site"),
+      destino,
+      r.arquivo + ".snapshot",
+      r.arquivo,
+    );
+  return { restaurados: m.anteriores.length, aviso: m.aviso };
+}
+if (require.main === module) {
+  const [acao, a, b, c] = process.argv.slice(2);
+  if (acao === "preparar" && a && b && c) console.log(preparar(a, b, c));
+  else if (acao === "restaurar" && a && b && c) console.log(restaurar(a, b, c));
+  else
+    throw new Error(
+      "Uso: publicacao-local.cjs preparar origem build destino | restaurar atual destino ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE",
+    );
+}
+module.exports = { preparar, restaurar, arquivos, VERSAO, RECUPERACAO };

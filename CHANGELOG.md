@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.25.0]
+
+- Entrega local consolidada para o endereço principal, sem cadastro/login, serviço de nuvem ou gateway remoto como pré-requisito de publicação/uso local. Recursos remotos continuam opcionais e não foram homologados para operação real.
+- Publicador de produção preserva todas as homologações e cria cópia verificável dos arquivos públicos anteriores, com manifesto SHA-256 e procedimento de restauração testado. Não copia, apaga nem migra automaticamente dados de navegadores.
+- Mantém chaves originais de histórico/rascunhos/fotos, ferramentas de equipe/agenda no rodapé e todos os blocos locais da 1.24.3.
+- Acrescenta aceite nativo sem serviços externos: leitura de base legada, quitação Pix/dinheiro, PDF A4/58mm com bibliotecas locais e QR real, CSV e backup completo restaurado em contexto separado.
+- Impressora, entrega de mensagens e extrato bancário continuam verificações físicas não executadas pelo agente; arquivos gerados e cálculos testados não são comprovantes dessas operações.
+
 ## [1.24.3]
 
 - Move os painéis “Área da equipe — conta e cache de nuvem” e “Agenda e importação de clientes CSV/XLSX” para dentro da Área técnica recolhível no rodapé, principal e Dark Tech. A triagem abre sem resumos/campos internos no topo, inclusive sem JavaScript.

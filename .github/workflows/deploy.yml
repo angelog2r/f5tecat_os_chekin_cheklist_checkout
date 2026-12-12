@@ -1,9 +1,12 @@
 name: Publicar sistema no GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      confirmacao:
+        description: 'Publicar no endereço principal: PUBLICAR-LOCAL-1.25.0'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -35,25 +38,23 @@ jobs:
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
-      - name: Preservar produção e acrescentar homologação isolada
-        if: github.ref != 'refs/heads/main'
+      - name: Preparar produção local com recuperação e homologações preservadas
         env:
           GH_TOKEN: ${{ github.token }}
+          CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          # A origem é a publicação vigente completa (raiz + testes 1.20, 1.24.0, 1.24.1 e 1.24.2), não um rebuild.
+          test "$CONFIRMACAO" = "PUBLICAR-LOCAL-1.25.0"
           latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "49020082054"
-          gh run download 49020082054 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
+          test "$latest" = "49023150768"
+          gh run download 49023150768 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
           mkdir -p .cache/producao-publicada
           tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
-          node scripts/preparar-publicacao-isolada.cjs .cache/producao-publicada dist .cache/publicacao-combinada 1.24.3
-          mv dist .cache/build-homologacao
+          node scripts/publicacao-local.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
+          node scripts/verificar-producao-local.cjs dist .cache/producao-publicada
           node scripts/verificar-homologacao.cjs dist 1.24.3
-      - name: Verificar gateway de nuvem sem dados reais
-        if: github.ref != 'refs/heads/main'
-        run: node scripts/verificar-nuvem-remota.cjs --confirmar-homologacao
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
