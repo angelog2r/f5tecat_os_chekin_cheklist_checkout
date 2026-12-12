@@ -1,6 +1,6 @@
 # Entrega única consolidada — execução autorizada
 
-> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. Rodada 1.24.2 cobre jornada única local e corrige PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não implica novo aceite operacional nem publicação concluída sem conferência do deploy.
+> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. **[Conjunto local 1.24.2 publicado](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.2/)**: jornada única local aprovada, PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue corrigidos. 627 Node e 149 Chromium completos aprovados; Pages `49020082054` SUCCESS, versões anteriores preservadas. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não substitui o aceite operacional real; login/email, aparelhos físicos, WhatsApp/impressão/extrato continuam explicitamente pendentes.
 
 
 > **Correção posterior publicada:** [1.24.1 — senha no cadastro da equipe](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.1/). Usar este caminho no reteste de Auth. [621 Node, 147 Chromium, deploy e limites](auditorias/1.24.1-auth/RESULTADOS.md). A 1.24.0 abaixo identifica a entrega consolidada original, preservada.

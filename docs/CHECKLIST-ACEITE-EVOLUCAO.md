@@ -1,6 +1,6 @@
 # Checklist de aceite — evolução F5 Tec
 
-> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. Rodada 1.24.2 cobre jornada única local e corrige PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não implica novo aceite operacional nem publicação concluída sem conferência do deploy.
+> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. **[Conjunto local 1.24.2 publicado](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.2/)**: jornada única local aprovada, PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue corrigidos. 627 Node e 149 Chromium completos aprovados; Pages `49020082054` SUCCESS, versões anteriores preservadas. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não substitui o aceite operacional real; login/email, aparelhos físicos, WhatsApp/impressão/extrato continuam explicitamente pendentes.
 
 
 Documento de requisitos e aceite. Consolida o checklist fornecido pelo responsável e os alinhamentos posteriores. **Não é uma declaração de funcionalidades já implementadas nem autoriza marcar itens sem teste.**

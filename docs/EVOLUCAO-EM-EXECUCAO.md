@@ -1,6 +1,6 @@
 # Evolução consolidada — execução e testes
 
-> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. Rodada 1.24.2 cobre jornada única local e corrige PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não implica novo aceite operacional nem publicação concluída sem conferência do deploy.
+> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. **[Conjunto local 1.24.2 publicado](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.2/)**: jornada única local aprovada, PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue corrigidos. 627 Node e 149 Chromium completos aprovados; Pages `49020082054` SUCCESS, versões anteriores preservadas. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não substitui o aceite operacional real; login/email, aparelhos físicos, WhatsApp/impressão/extrato continuam explicitamente pendentes.
 
 
 > **Entrega técnica consolidada publicada e conferida:** [Homologação 1.24.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.0/). Pages `49004906658` e qualidade `49004904178`: SUCCESS, 143 Chromium completos no CI. [Resultados/limites](auditorias/1.24.0-consolidacao/RESULTADOS.md). Raiz 1.18.4 e teste 1.20.0 preservados byte a byte. Login por email e aceite físico real ainda não foram comprovados.
