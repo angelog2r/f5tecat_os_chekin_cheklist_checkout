@@ -26,6 +26,10 @@ import { calcularDataGarantia } from "./mensagens.mjs?v=15";
 
 import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=15";
 
+// Orçamento salvo é documento de proposta, não comprovante de execução/pagamento.
+const ehOrcamentoPDF = (os) =>
+  ["Em Orçamento", "Orçamento Final Enviado"].includes(os.status);
+
 export async function prepararFotosAtendimentoPDF(
   os,
   incluirEntrada = true,
@@ -250,7 +254,12 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   y += 6;
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text("Ordem de Serviço", pageW / 2, y, { align: "center" });
+  doc.text(
+    ehOrcamentoPDF(os) ? "Orçamento de Serviço" : "Ordem de Serviço",
+    pageW / 2,
+    y,
+    { align: "center" },
+  );
   y += 8;
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
@@ -258,10 +267,25 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   const dtStr = dataValida.toLocaleDateString("pt-BR");
   doc.text(`Abertura: ${dtStr}`, pageW - 14, y, { align: "right" });
   y += 5;
-  const prev = calcularDataGarantia(os);
-  doc.text(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, pageW - 14, y, {
-    align: "right",
-  });
+  if (ehOrcamentoPDF(os)) {
+    doc.setFontSize(8);
+    doc.text(
+      "Proposta — não comprova aprovação, pagamento ou execução.",
+      14,
+      y,
+    );
+    y += 4;
+    doc.text(
+      "Garantia de 90 dias contada do encerramento, ainda não iniciado.",
+      14,
+      y,
+    );
+  } else {
+    const prev = calcularDataGarantia(os);
+    doc.text(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, pageW - 14, y, {
+      align: "right",
+    });
+  }
   y += 8;
   const secao = (t) => {
     if (y > maxY - 20) {
@@ -330,7 +354,7 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
         .map((r) => r.descricao)
         .join(", ") ||
       "A definir";
-  campo("Itens arrumados", solucao);
+  campo(ehOrcamentoPDF(os) ? "Serviço proposto" : "Itens arrumados", solucao);
   y += 3;
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) {
@@ -498,7 +522,9 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   const notaAceite = textoEvidenciaAceite(os);
   const lines = doc.splitTextToSize(notaAceite, maxW);
   doc.text(lines, 14, y);
-  const nome = `F5Tec_OS_${os.numero}_A4.pdf`;
+  const nome = ehOrcamentoPDF(os)
+    ? `F5Tec_Orcamento_${os.numero}_A4.pdf`
+    : `F5Tec_OS_${os.numero}_A4.pdf`;
   if (opcoes.baixar !== false) doc.save(nome);
   return { doc, nome };
 }
@@ -570,10 +596,16 @@ export async function gerarPDFTermico(
   txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center");
   txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center");
   linha();
+  if (ehOrcamentoPDF(os)) txt("ORÇAMENTO DE SERVIÇO", 9, "bold");
   txt(`O.S. Nº: ${os.numero}`, 9, "bold");
   txt(`Data: ${dataValida.toLocaleDateString("pt-BR")}`, 7);
-  const prev = calcularDataGarantia(os);
-  txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7);
+  if (ehOrcamentoPDF(os)) {
+    txt("Proposta — não comprova aprovação, pagamento ou execução.", 7);
+    txt("Garantia de 90 dias contada do encerramento, ainda não iniciado.", 7);
+  } else {
+    const prev = calcularDataGarantia(os);
+    txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7);
+  }
   linha();
   txt("DADOS DO CLIENTE", 9, "bold");
   txt(`Nome: ${cli.nome || "—"}`, 7);
@@ -599,7 +631,10 @@ export async function gerarPDFTermico(
         .map((r) => r.descricao)
         .join(", ") ||
       "A definir";
-  txt(`Itens arrumados: ${solucao}`, 7);
+  txt(
+    `${ehOrcamentoPDF(os) ? "Serviço proposto" : "Itens arrumados"}: ${solucao}`,
+    7,
+  );
   linha();
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) {
@@ -721,7 +756,9 @@ export async function gerarPDFTermico(
   doc.line(margin, y, pageW - margin, y);
   y += 3;
   txt(textoEvidenciaAceite(os), 6, "italic", "center");
-  const nome = `F5Tec_OS_${os.numero}_${largura}mm.pdf`;
+  const nome = ehOrcamentoPDF(os)
+    ? `F5Tec_Orcamento_${os.numero}_${largura}mm.pdf`
+    : `F5Tec_OS_${os.numero}_${largura}mm.pdf`;
   if (opcoes.baixar !== false) doc.save(nome);
   return { doc, nome };
 }

@@ -379,9 +379,15 @@ export function criarCardOS(os) {
   const bp = document.createElement("button");
   bp.type = "button";
   bp.className = "btn-os-pdf";
-  bp.textContent = "📄 PDF";
-  bp.disabled = os.status !== "Concluído";
-  bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF";
+  const orcamento = ["Em Orçamento", "Orçamento Final Enviado"].includes(
+    os.status,
+  );
+  bp.textContent = orcamento ? "📄 PDF do orçamento" : "📄 PDF";
+  // Entregar não revoga a conclusão nem o acesso ao comprovante da OS.
+  bp.disabled = !orcamento && !["Concluído", "Entregue"].includes(os.status);
+  bp.title = bp.disabled
+    ? "Disponível no orçamento, na conclusão e após a entrega"
+    : "Gerar PDF";
   bp.onclick = () => abrirMenuPDF(os.numero);
   actions.appendChild(bp);
   const bd = document.createElement("button");

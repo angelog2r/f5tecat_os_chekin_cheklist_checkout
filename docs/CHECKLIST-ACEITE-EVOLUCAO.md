@@ -1,5 +1,8 @@
 # Checklist de aceite — evolução F5 Tec
 
+> **Prioridade atual — local primeiro:** cadastro/login/Supabase ficam por último, conforme decisão do responsável. Rodada 1.24.2 cobre jornada única local e corrige PDF do orçamento aguardando aprovação e acesso ao PDF após Entregue. [Cenários, resultados e limites](auditorias/1.24.2-local/RESULTADOS.md). Não implica novo aceite operacional nem publicação concluída sem conferência do deploy.
+
+
 Documento de requisitos e aceite. Consolida o checklist fornecido pelo responsável e os alinhamentos posteriores. **Não é uma declaração de funcionalidades já implementadas nem autoriza marcar itens sem teste.**
 
 ## Entrega técnica de referência

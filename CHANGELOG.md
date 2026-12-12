@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.24.2]
+
+- Prioriza a operação local conforme decisão do responsável; nenhum login ou cadastro real é necessário para a jornada de teste.
+- Disponibiliza PDF do orçamento salvo nos estados “Em Orçamento” e “Orçamento Final Enviado”, A4/58 mm, identificado como proposta sem aprovação, execução ou pagamento comprovados, sem data de garantia antecipada.
+- Mantém o acesso ao PDF da OS depois de mudar de Concluído para Entregue, preservando encerramento, garantia, evidências, assinatura e financeiro.
+- Acrescenta jornada única Chromium na principal e Dark Tech: evidências, prazo/parada, catálogo, PDF do orçamento, aprovação sem quitação, cartão 18x/repasse líquido sem duplicação, despesa, fechamento/garantia, assinatura/PDF, CSV e restauração em perfil isolado. Uso de fixture e transportes simulados é explícito; não comprova WhatsApp, impressão nem banco real.
+- Publicação isolada preparada para preservar raiz e homologações 1.20.0, 1.24.0 e 1.24.1; resultados e estado de publicação no registro de auditoria da jornada local.
+
 ## [1.24.1]
 
 - Corrige a sequência Entrar recusado → Solicitar cadastro: a senha não é mais limpa antes da resposta. Permanece apenas no campo/memória em caso de erro e é apagada após sucesso/logout, sem entrar no armazenamento local.
