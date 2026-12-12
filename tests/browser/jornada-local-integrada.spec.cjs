@@ -148,7 +148,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       return r.doc.internal.pages.flat().join("\n");
     });
     expect(proposta).toContain("Proposta");
-    expect(proposta).toContain("ainda n");
+    expect(proposta).toContain("novo prazo");
     expect(proposta).not.toMatch(/Garantia: [0-9]{2}\/[0-9]{2}\/[0-9]{4}/);
     const aprovado = await page.evaluate(async () => {
       carregarOSNoFormulario("2026-9801");

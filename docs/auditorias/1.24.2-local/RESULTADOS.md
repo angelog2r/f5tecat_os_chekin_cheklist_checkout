@@ -40,7 +40,9 @@ A entrada é uma **fixture já recebida**, não um preenchimento humano completo
 - Jornada inicial corrigida, antes de ampliar orçamento/catálogo: **2 Chromium aprovados**, 1,7 min (principal/Dark Tech), incluindo restauração isolada.
 - Ampliação: ajustes de expectativa do teste para termo genérico de garantia (não data) e envelope `{formato,itens}` do catálogo. Não eram perda de dados nem falhas de restauração.
 - Node direcionado `tests/qaqc-garantia-pdf.test.cjs`: **26 aprovados**, incluindo seis casos novos de acesso ao botão por estado.
-- Check completo, build/audit, regressões locais dos blocos e publicação: **em execução na criação deste registro; atualizar com resultado observado**.
+- Regressões Chromium dos blocos locais: **36 aprovados**, 10,3 min, incluindo a jornada ampliada nos dois ambientes, entrada guiada, evidências, catálogo, operação/painel, Financeiro, assinatura, PDF e backup/restauração.
+- Primeiro check completo: **626/627 aprovados**, uma expectativa estática da marca exigia o literal do nome antigo `F5Tec_OS_${os.numero}`. Os nomes dos documentos de OS foram mantidos explicitamente, com ramo próprio para orçamento, sem enfraquecer o teste. Reteste de marca/publicador/PDF: **29 aprovados**. Check completo final e publicação continuam em execução até o complemento abaixo.
+- Revisão de texto para reabertura: a proposta informa que não inicia **novo** prazo de garantia, evitando afirmar que uma OS reaberta nunca foi encerrada. Não altera cálculo/dados de garantia. Deploy inicial `49020002874` cancelado deliberadamente antes da publicação para testar/publicar o snapshot com essa redação final.
 
 Logs locais de trabalho: `.cache/jornada-local/` (não versionados). Evidências duráveis são os testes versionados e os resultados CI identificados no complemento final deste registro.
 

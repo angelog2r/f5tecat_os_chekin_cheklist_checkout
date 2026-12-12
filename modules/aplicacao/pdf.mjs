@@ -276,7 +276,7 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     );
     y += 4;
     doc.text(
-      "Garantia de 90 dias contada do encerramento, ainda não iniciado.",
+      "Garantia: 90 dias do encerramento; esta proposta não inicia novo prazo.",
       14,
       y,
     );
@@ -601,7 +601,10 @@ export async function gerarPDFTermico(
   txt(`Data: ${dataValida.toLocaleDateString("pt-BR")}`, 7);
   if (ehOrcamentoPDF(os)) {
     txt("Proposta — não comprova aprovação, pagamento ou execução.", 7);
-    txt("Garantia de 90 dias contada do encerramento, ainda não iniciado.", 7);
+    txt(
+      "Garantia: 90 dias do encerramento; esta proposta não inicia novo prazo.",
+      7,
+    );
   } else {
     const prev = calcularDataGarantia(os);
     txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7);
