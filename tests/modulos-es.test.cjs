@@ -104,6 +104,10 @@ test("HTML principal usa entrada ES única e endereço antigo não inicializa ou
       /<script[^>]+src="[^"]*\/(?:script|fluxo-guiado)\.js/,
     );
   }
+  assert.match(
+    readPublicFile("portal.html").toString(),
+    /portal-interface\.mjs\?v=26/,
+  );
   const antigo = readPublicFile("dark-tech/index.html").toString();
   assert.match(antigo, /endereco-principal\.mjs\?v=26/);
   assert.doesNotMatch(antigo, /app-entry\.mjs|data-ambiente/);
