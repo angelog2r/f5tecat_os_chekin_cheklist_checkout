@@ -38,6 +38,10 @@ Logs locais não versionados: `.cache/principal-unico/`.
 - Ensaio local do publicador e retorno: **PASS**, byte a byte, contra origem reconstruída/sentinela explicitamente identificada, não contra o artefato remoto.
 - A qualidade executa a suíte Chromium completa e o smoke do principal real após build. O workflow de Pages repete controles e exige o artefato remoto real antes de publicar; resultados finais verificáveis ficam no PR/run de integração.
 
+## Ajuste do contrato de regressão
+
+O CI do candidato `6cb6e0e` executou 157 Chromium: 156 passaram e um teste de grafo falhou porque contava toda a allowlist de módulos, excluindo só o portal. O novo módulo de encaminhamento tem entrada de página independente e corretamente não é carregado como parte do núcleo da aplicação/fixture legada. O teste foi corrigido para excluir explicitamente ambas as entradas independentes e exigir igualdade da lista completa de caminhos carregados, não apenas reduzir uma contagem. Reteste local direcionado: **1 aprovado, 16,3 s**. A suíte completa deve ser repetida no CI; essa falha não foi declarada aprovação nem usada para publicar.
+
 ## O que não foi comprovado
 
 Nenhum armazenamento real dos aparelhos do responsável foi acessado ou integrado pelo agente. A ferramenta só pode tratar o perfil em que o próprio usuário a executar. Impressão física, recebimento WhatsApp, crédito bancário, identidade de assinatura e login/sincronização remotos continuam fora do aceite desta rodada. Não são necessários novos serviços para usar o sistema local único.
