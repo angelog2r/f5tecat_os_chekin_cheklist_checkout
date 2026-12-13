@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmacao:
-        description: 'Publicar no endereço principal: PUBLICAR-LOCAL-1.25.0'
+        description: 'Republicar aplicação idêntica após merge: REPUBLICAR-LOCAL-1.25.0'
         required: true
         type: string
 
@@ -44,16 +44,17 @@ jobs:
           CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          test "$CONFIRMACAO" = "PUBLICAR-LOCAL-1.25.0"
+          test "$CONFIRMACAO" = "REPUBLICAR-LOCAL-1.25.0"
           latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "49023150768"
-          gh run download 49023150768 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
+          test "$latest" = "49027655086"
+          gh run download 49027655086 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
           mkdir -p .cache/producao-publicada
           tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
-          node scripts/publicacao-local.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/publicacao-local.cjs republicar .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/publicacao-local.cjs restaurar .cache/producao-publicada .cache/raiz-anterior ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
-          node scripts/verificar-producao-local.cjs dist .cache/producao-publicada
+          node scripts/verificar-producao-local.cjs dist .cache/raiz-anterior
           node scripts/verificar-homologacao.cjs dist 1.24.3
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

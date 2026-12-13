@@ -5,6 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const {
   preparar,
+  republicar,
   restaurar,
   arquivos,
   RECUPERACAO,
@@ -155,4 +156,64 @@ test("atualização recusa CSS alterado com a mesma URL de cache", (t) => {
     '<link href="./dark-tech.css?v=7">',
   );
   assert.equal(preparar(origem, build, destino).versao, "1.25.0");
+});
+
+test("republicação pós-merge preserva todos os bytes e recusa código diferente", (t) => {
+  const { dir, origem, build, destino } = bases(t);
+  preparar(origem, build, destino);
+  const saida = path.join(dir, "republicada");
+  assert.equal(republicar(destino, build, saida).republicacaoIdentica, true);
+  assert.deepEqual(arquivos(saida).sort(), arquivos(destino).sort());
+  for (const f of arquivos(destino))
+    assert.deepEqual(
+      fs.readFileSync(path.join(saida, f)),
+      fs.readFileSync(path.join(destino, f)),
+    );
+  fs.writeFileSync(path.join(build, "index.html"), "MUDANCA-NAO-AUTORIZADA");
+  const recusado = path.join(dir, "recusado");
+  assert.throws(() => republicar(destino, build, recusado), /recusa alteração/);
+  assert.equal(fs.existsSync(recusado), false);
+});
+
+test("republicação recusa homologação, snapshot ou lista reservada alterados", (t) => {
+  const { dir, origem, build, destino } = bases(t);
+  preparar(origem, build, destino);
+  const alvo = path.join(destino, "homologacao/1.24.3/index.html"),
+    antes = fs.readFileSync(alvo);
+  const recusado = path.join(dir, "recusado");
+  fs.writeFileSync(alvo, "HOMOLOGACAO-ALTERADA");
+  assert.throws(
+    () => republicar(destino, build, recusado),
+    /preservada divergente/,
+  );
+  fs.writeFileSync(alvo, antes);
+  const extra = path.join(destino, "homologacao/extra.html");
+  fs.writeFileSync(extra, "EXTRA");
+  assert.throws(
+    () => republicar(destino, build, recusado),
+    /reservados divergentes/,
+  );
+  fs.unlinkSync(extra);
+  fs.writeFileSync(
+    path.join(destino, RECUPERACAO, "site/index.html.snapshot"),
+    "CORROMPIDO",
+  );
+  assert.throws(
+    () => republicar(destino, build, recusado),
+    /Integridade divergente/,
+  );
+  assert.equal(fs.existsSync(recusado), false);
+});
+
+test("republicação recusa destino destrutivo, build incompleto e links", (t) => {
+  const { dir, origem, build, destino } = bases(t);
+  preparar(origem, build, destino);
+  assert.throws(() => republicar(destino, build, destino), /Destino/);
+  fs.symlinkSync(path.join(build, "index.html"), path.join(build, "link"));
+  const saida = path.join(dir, "saida");
+  assert.throws(() => republicar(destino, build, saida), /simbólico/);
+  fs.unlinkSync(path.join(build, "link"));
+  fs.unlinkSync(path.join(build, "index.html"));
+  assert.throws(() => republicar(destino, build, saida), /mesma lista/);
+  assert.equal(fs.existsSync(saida), false);
 });

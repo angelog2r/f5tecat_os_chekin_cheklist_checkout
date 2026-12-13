@@ -64,3 +64,12 @@ O procedimento automatizado de retorno é ensaiado em diretório separado, antes
 4. **Não converter nem restaurar dados para versão antiga por suposição.** Retorno de código não garante que a versão antiga saiba editar campos novos (Financeiro/evidências/assinaturas). Se houver dados novos, preserve-os e avalie compatibilidade antes de liberar escrita na versão antiga.
 
 O agente não tem acesso ao armazenamento local dos seus aparelhos; nenhum deploy baixa ou apaga essas bases por conta própria.
+
+
+### Republicação idêntica após integração na main
+
+O workflow manual de Pages usa confirmação `REPUBLICAR-LOCAL-1.25.0` e exige como última publicação válida o artefato `49027655086`. Não reaplica a atualização inicial da 1.18.4 nem sobrescreve sua recuperação.
+
+O comando `node scripts/publicacao-local.cjs republicar publicacao-atual build destino-novo` só aceita a mesma lista e os mesmos bytes públicos da aplicação já publicada. Confere também hashes das homologações, snapshots e lista integral de arquivos reservados; ensaia a restauração e copia o conjunto inteiro sem alterá-lo. Mudança de código, artefato divergente, corrupção ou caminho destrutivo interrompem a ação antes de criar o destino.
+
+Depois de merge com testes aprovados, o workflow pode ser disparado explicitamente para o commit integrado. Repete os controles completos, baixa o artefato real, confere igualdade com o build e executa os smokes antes de publicar. O resultado deve ser conferido no run/PR e nas páginas públicas; merge sozinho não confirma deploy. Não exige novo backup de dados pelo agente, pois nenhum navegador de usuário é lido ou modificado; os cuidados de backup antes de uso/retorno continuam válidos.

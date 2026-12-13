@@ -105,8 +105,10 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   const deploy = fs.readFileSync(".github/workflows/deploy.yml", "utf8");
   assert.match(deploy, /workflow_dispatch:/);
   assert.doesNotMatch(deploy, /\n {2}push:/);
-  assert.match(deploy, /PUBLICAR-LOCAL-1\.25\.0/);
-  assert.match(deploy, /scripts\/publicacao-local\.cjs preparar/);
+  assert.match(deploy, /REPUBLICAR-LOCAL-1\.25\.0/);
+  assert.match(deploy, /test "\$latest" = "49027655086"/);
+  assert.match(deploy, /publicacao-local\.cjs republicar/);
+  assert.match(deploy, /scripts\/publicacao-local\.cjs republicar/);
   assert.match(deploy, /scripts\/verificar-producao-local\.cjs/);
   assert.doesNotMatch(deploy, /verificar-nuvem-remota/);
   assert.match(deploy, /if: github.ref == 'refs\/heads\/main'/);

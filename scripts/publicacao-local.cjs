@@ -200,13 +200,84 @@ function restaurar(atual, destino, confirmacao) {
     );
   return { restaurados: m.anteriores.length, aviso: m.aviso };
 }
+// Republicação administrativa da MESMA aplicação após integração na main.
+// Não é caminho para atualizar código: qualquer diferença pública exige release nova.
+function republicar(atual, build, destino) {
+  conferirDestino([atual, build], destino);
+  const existentes = arquivos(atual),
+    novos = arquivos(build);
+  const raiz = existentes.filter((f) => !reservado(f)).sort();
+  const permitidos = new Set(require("./public-files.cjs"));
+  if (
+    novos.some((f) => reservado(f) || !permitidos.has(f)) ||
+    JSON.stringify(raiz) !== JSON.stringify([...novos].sort())
+  )
+    throw new Error("Republicação exige a mesma lista de arquivos públicos.");
+  for (const f of novos)
+    if (
+      !fs
+        .readFileSync(path.join(atual, f))
+        .equals(fs.readFileSync(path.join(build, f)))
+    )
+      throw new Error("Republicação recusa alteração de código público: " + f);
+  const m = JSON.parse(
+    fs.readFileSync(path.join(atual, RECUPERACAO, "manifesto.json"), "utf8"),
+  );
+  validarLista(m.preservados);
+  validarLista(m.anteriores);
+  for (const r of m.preservados) {
+    if (!reservado(r.arquivo))
+      throw new Error("Manifesto preservado fora da área reservada.");
+    if (hash(fs.readFileSync(path.join(atual, r.arquivo))) !== r.sha256)
+      throw new Error(
+        "Homologação/recuperação preservada divergente: " + r.arquivo,
+      );
+  }
+  const esperados = [
+    ...raiz,
+    ...m.preservados.map((r) => r.arquivo),
+    ...m.anteriores.map(
+      (r) => RECUPERACAO + "/site/" + r.arquivo + ".snapshot",
+    ),
+    RECUPERACAO + "/manifesto.json",
+  ].sort();
+  if (JSON.stringify([...existentes].sort()) !== JSON.stringify(esperados))
+    throw new Error("Arquivos reservados divergentes do manifesto.");
+  const temporario = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "f5tec-republicacao-"),
+  );
+  try {
+    restaurar(
+      atual,
+      path.join(temporario, "retorno"),
+      "ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE",
+    );
+  } finally {
+    fs.rmSync(temporario, { recursive: true, force: true });
+  }
+  fs.cpSync(atual, destino, { recursive: true });
+  return {
+    versao: VERSAO,
+    republicacaoIdentica: true,
+    arquivos: existentes.length,
+  };
+}
 if (require.main === module) {
   const [acao, a, b, c] = process.argv.slice(2);
   if (acao === "preparar" && a && b && c) console.log(preparar(a, b, c));
+  else if (acao === "republicar" && a && b && c)
+    console.log(republicar(a, b, c));
   else if (acao === "restaurar" && a && b && c) console.log(restaurar(a, b, c));
   else
     throw new Error(
-      "Uso: publicacao-local.cjs preparar origem build destino | restaurar atual destino ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE",
+      "Uso: publicacao-local.cjs preparar origem build destino | republicar atual build destino | restaurar atual destino ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE",
     );
 }
-module.exports = { preparar, restaurar, arquivos, VERSAO, RECUPERACAO };
+module.exports = {
+  preparar,
+  republicar,
+  restaurar,
+  arquivos,
+  VERSAO,
+  RECUPERACAO,
+};
