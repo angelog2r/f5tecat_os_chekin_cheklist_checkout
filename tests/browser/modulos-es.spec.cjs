@@ -43,7 +43,7 @@ for (const blocked of [
     ).toBe("Legado sintético");
   });
 
-test("Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar estado ou carregar guia antes do núcleo", async ({
+test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independentes de portal/encaminhamento", async ({
   page,
 }) => {
   const loaded = [];
@@ -64,9 +64,20 @@ test("Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar es
       window.F5TECBoot &&
       !document.getElementById("bootScreen").open,
   );
-  const total = require("../../scripts/public-files.cjs").filter(
-    (f) => f.endsWith(".mjs") && f !== "modules/portal-interface.mjs",
-  ).length; // entrada de teste substitui app-entry; portal tem página/entry próprios
+  // Entradas de páginas independentes não pertencem ao grafo do aplicativo.
+  // O encaminhamento é exercitado pelo smoke do build público real.
+  const entradasSeparadas = new Set([
+    "modules/portal-interface.mjs",
+    "modules/endereco-principal.mjs",
+  ]);
+  const esperados = require("../../scripts/public-files.cjs")
+    .filter((f) => f.endsWith(".mjs") && !entradasSeparadas.has(f))
+    .map(
+      (f) => "/f5tec-pages/" + (f === "app-entry.mjs" ? "test-entry.mjs" : f),
+    )
+    .sort();
+  const total = esperados.length;
+  expect(loaded.map((r) => r.path).sort()).toEqual(esperados);
   expect(loaded.some((r) => r.path.endsWith("/portal-interface.mjs"))).toBe(
     false,
   );

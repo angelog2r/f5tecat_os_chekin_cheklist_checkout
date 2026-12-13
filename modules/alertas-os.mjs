@@ -1,4 +1,4 @@
-import { resumoOperacional, operacaoEncerrada } from "./operacao-os.mjs?v=15";
+import { resumoOperacional, operacaoEncerrada } from "./operacao-os.mjs?v=26";
 // Avisos derivados, só na área da equipe; não notifica cliente nem muda etapa.
 export function calcularAlertasOS(ordens, agora = new Date()) {
   const itens = [];

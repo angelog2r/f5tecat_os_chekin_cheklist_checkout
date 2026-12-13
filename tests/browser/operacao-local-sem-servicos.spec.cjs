@@ -61,7 +61,7 @@ for (const [ambiente, forma] of [
           : "./";
       const { alternarModo } = await import(
         new URL(
-          base + "modules/aplicacao/acesso-navegacao.mjs?v=15",
+          base + "modules/aplicacao/acesso-navegacao.mjs?v=26",
           location.href,
         ).href
       );
@@ -126,7 +126,7 @@ for (const [ambiente, forma] of [
             : "./";
         const { alternarModo } = await import(
           new URL(
-            base + "modules/aplicacao/acesso-navegacao.mjs?v=15",
+            base + "modules/aplicacao/acesso-navegacao.mjs?v=26",
             location.href,
           ).href
         );

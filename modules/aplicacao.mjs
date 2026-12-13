@@ -1,27 +1,28 @@
-import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=15";
-import { prepararNuvem } from "./aplicacao/nuvem-interface.mjs?v=15";
-import { prepararBackupCompleto } from "./aplicacao/backup-completo-interface.mjs?v=15";
-import { prepararAssinatura } from "./aplicacao/assinatura-interface.mjs?v=15";
-import { prepararFinanceiro } from "./aplicacao/financeiro-interface.mjs?v=15";
-import { prepararCatalogo } from "./aplicacao/catalogo-interface.mjs?v=15";
-import { conectarEdicaoCadastro } from "./aplicacao/cadastro-editor.mjs?v=15";
+import { prepararUnificacao } from "./unificacao-interface.mjs?v=26";
+import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=26";
+import { prepararNuvem } from "./aplicacao/nuvem-interface.mjs?v=26";
+import { prepararBackupCompleto } from "./aplicacao/backup-completo-interface.mjs?v=26";
+import { prepararAssinatura } from "./aplicacao/assinatura-interface.mjs?v=26";
+import { prepararFinanceiro } from "./aplicacao/financeiro-interface.mjs?v=26";
+import { prepararCatalogo } from "./aplicacao/catalogo-interface.mjs?v=26";
+import { conectarEdicaoCadastro } from "./aplicacao/cadastro-editor.mjs?v=26";
 import {
   prepararAmbiente,
   sessaoDocumento,
   conectarGuia,
-} from "./ambiente.mjs?v=15";
-import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=15";
-import { validarCPF } from "../utils.mjs?v=15";
-import { prepararContexto } from "./aplicacao/contexto.mjs?v=15";
-import { prepararChecklists } from "./aplicacao/checklists.mjs?v=15";
-import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=15";
-import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=15";
-import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=15";
-import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=15";
-import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=15";
-import { prepararHistoricoInterface } from "./aplicacao/historico-interface.mjs?v=15";
-import { prepararRascunho } from "./aplicacao/rascunho.mjs?v=15";
-import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=15";
+} from "./ambiente.mjs?v=26";
+import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=26";
+import { validarCPF } from "../utils.mjs?v=26";
+import { prepararContexto } from "./aplicacao/contexto.mjs?v=26";
+import { prepararChecklists } from "./aplicacao/checklists.mjs?v=26";
+import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=26";
+import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=26";
+import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=26";
+import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=26";
+import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=26";
+import { prepararHistoricoInterface } from "./aplicacao/historico-interface.mjs?v=26";
+import { prepararRascunho } from "./aplicacao/rascunho.mjs?v=26";
+import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=26";
 
 // Composição explícita. Os módulos importam seus contratos diretamente: não há
 // registro/ponte global de ações. Inicializações que tocam DOM/storage são adiadas.
@@ -40,6 +41,7 @@ export function iniciarAplicacao(root) {
   prepararFinanceiro(root);
   prepararAssinatura(root);
   prepararBackupCompleto(root);
+  prepararUnificacao(root);
   conectarEdicaoCadastro();
   prepararNuvem(root);
   prepararClientes(root);

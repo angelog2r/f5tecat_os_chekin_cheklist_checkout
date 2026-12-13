@@ -1,4 +1,4 @@
-import { validarHistorico, sha256 } from "../utils.mjs?v=15";
+import { validarHistorico, sha256 } from "../utils.mjs?v=26";
 const uuid = (s) =>
   typeof s === "string" &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s);

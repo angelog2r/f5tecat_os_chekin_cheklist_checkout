@@ -1,45 +1,45 @@
-import { possuiMovimentacaoFinanceira } from "../financeiro.mjs?v=15";
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
+import { possuiMovimentacaoFinanceira } from "../financeiro.mjs?v=26";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=26";
 // historico-acoes: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=15";
+import { estado } from "./estado.mjs?v=26";
 import {
   CFG,
   STATUS_OS,
   STORAGE_KEY,
   novaChaveFotosRascunho,
   sessao,
-} from "./contexto.mjs?v=15";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=15";
+} from "./contexto.mjs?v=26";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=26";
 import {
   comodatoLiberado,
   validarTransicaoOS,
   preservarEncerramentoOS,
-} from "./workflow.mjs?v=15";
+} from "./workflow.mjs?v=26";
 import {
   avisarFotosRascunho,
   cacheLinksFotos,
-} from "./fotos-interface.mjs?v=15";
+} from "./fotos-interface.mjs?v=26";
 import {
   getHistorico,
   lerCacheHistorico,
   preservarSequenciasOS,
   setHistorico,
-} from "./historico-repositorio.mjs?v=15";
+} from "./historico-repositorio.mjs?v=26";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=15";
-import { renderizarHistorico } from "./historico-interface.mjs?v=15";
-import { notificarCheckout } from "./envio-mensagens.mjs?v=15";
+} from "./historico-atendimento.mjs?v=26";
+import { renderizarHistorico } from "./historico-interface.mjs?v=26";
+import { notificarCheckout } from "./envio-mensagens.mjs?v=26";
 import {
   CHAVE_GERACAO_RASCUNHO,
   chaveRascunhoDaAba,
   coordenadorRascunho,
   outrosRascunhos,
-} from "./rascunho.mjs?v=15";
-import { reiniciarFormulario } from "./atendimento.mjs?v=15";
-import { fotosRascunho } from "../ambiente.mjs?v=15";
+} from "./rascunho.mjs?v=26";
+import { reiniciarFormulario } from "./atendimento.mjs?v=26";
+import { fotosRascunho } from "../ambiente.mjs?v=26";
 
 export function executarAcao(acao) {
   const falha = (e) =>

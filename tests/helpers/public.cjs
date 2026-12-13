@@ -8,7 +8,8 @@ module.exports = {
   ...fs,
   readFileSync(file, encoding) {
     if (generated.has(file)) {
-      const data = readPublicFile(file);
+      // Contratos históricos do laboratório: não representam outro app publicado.
+      const data = readPublicFile(file, { compatibilidade: true });
       return encoding === "utf8" || encoding === "utf-8"
         ? data.toString("utf8")
         : data;

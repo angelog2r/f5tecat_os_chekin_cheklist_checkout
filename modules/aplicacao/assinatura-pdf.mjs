@@ -1,8 +1,8 @@
 import {
   contextoDocumentoOS,
   validarAssinaturaOS,
-} from "../assinatura-os.mjs?v=15";
-import { sha256 } from "../../utils.mjs?v=15";
+} from "../assinatura-os.mjs?v=26";
+import { sha256 } from "../../utils.mjs?v=26";
 export async function adicionarAssinaturaPDF(
   doc,
   os,

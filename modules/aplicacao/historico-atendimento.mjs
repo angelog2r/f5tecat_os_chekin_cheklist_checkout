@@ -1,9 +1,9 @@
-import { reservarNumeroNuvem } from "../nuvem-ambiente.mjs?v=15";
-import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=15";
-import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
-import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=15";
+import { reservarNumeroNuvem } from "../nuvem-ambiente.mjs?v=26";
+import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=26";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=26";
+import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=26";
 // historico-atendimento: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=15";
+import { estado } from "./estado.mjs?v=26";
 import {
   STATUS_OS,
   obterTermosCompletos,
@@ -17,35 +17,35 @@ import {
   novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
-} from "./contexto.mjs?v=15";
-import { radioValor } from "./dialogos.mjs?v=15";
-import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=15";
-import { obterDadosPagamento } from "./pagamento.mjs?v=15";
-import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=15";
+} from "./contexto.mjs?v=26";
+import { radioValor } from "./dialogos.mjs?v=26";
+import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=26";
+import { obterDadosPagamento } from "./pagamento.mjs?v=26";
+import { gerarRelatorioDiagnostico } from "./diagnostico.mjs?v=26";
 import {
   preservarEncerramentoOS,
   campoWorkflow,
   dadosWorkflow,
   validarAceiteReferencia,
   validarTransicaoOS,
-} from "./workflow.mjs?v=15";
-import { ordensDaReferencia } from "./links-atendimento.mjs?v=15";
+} from "./workflow.mjs?v=26";
+import { ordensDaReferencia } from "./links-atendimento.mjs?v=26";
 import {
   assinaturaRevisaoOS,
   gerarNumeroOS,
   getHistorico,
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=15";
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=15";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=15";
-import { renderizarHistorico } from "./historico-interface.mjs?v=15";
-import { rotuloStatusOS } from "./mensagens.mjs?v=15";
+} from "./historico-repositorio.mjs?v=26";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=26";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=26";
+import { renderizarHistorico } from "./historico-interface.mjs?v=26";
+import { rotuloStatusOS } from "./mensagens.mjs?v=26";
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
   obterSolucaoRecomendada,
-} from "./escolhas-servicos.mjs?v=15";
+} from "./escolhas-servicos.mjs?v=26";
 
 export async function capturarFotosOS(anteriores = {}) {
   const comComodato = temComodatoDisponibilizado();

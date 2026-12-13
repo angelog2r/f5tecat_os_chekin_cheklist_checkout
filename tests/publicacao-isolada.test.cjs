@@ -28,7 +28,10 @@ test("publicação 1.24 preserva raiz e homologação anterior, isola dados e ac
     const { readPublicFile } = require("../scripts/public-content.cjs");
     for (const f of require("../scripts/public-files.cjs")) {
       fs.mkdirSync(path.dirname(path.join(build, f)), { recursive: true });
-      fs.writeFileSync(path.join(build, f), readPublicFile(f));
+      fs.writeFileSync(
+        path.join(build, f),
+        readPublicFile(f, { compatibilidade: true }),
+      );
     }
     // Exercitar também o contrato histórico 1.24.0, independentemente da release atual.
     const configBuild = path.join(build, "config.mjs");

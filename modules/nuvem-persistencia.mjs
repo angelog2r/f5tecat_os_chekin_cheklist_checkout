@@ -1,9 +1,9 @@
-import { recuperarJournalBaseNuvem } from "./nuvem-bases.mjs?v=15";
-import { validarHistorico } from "../utils.mjs?v=15";
+import { recuperarJournalBaseNuvem } from "./nuvem-bases.mjs?v=26";
+import { validarHistorico } from "../utils.mjs?v=26";
 import {
   carimboNuvem,
   validarEstadoNuvem,
-} from "./nuvem-sincronizacao.mjs?v=15";
+} from "./nuvem-sincronizacao.mjs?v=26";
 const chaves = (base) => [base, base + ":nuvem-sync", base + ":sequencias"];
 function aplicar(storage, base, valores) {
   chaves(base).forEach((k, i) => {

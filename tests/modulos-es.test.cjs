@@ -92,18 +92,25 @@ test("upload ES recebe rede, multipart e temporizadores explicitamente e mantém
   assert.deepEqual(cleared, [42]);
 });
 
-test("HTML dos dois ambientes usa entrada ES única, sem duplicar scripts ou implementações", () => {
-  for (const file of ["index.html", "dark-tech/index.html"]) {
+test("HTML principal usa entrada ES única e endereço antigo não inicializa outro app", () => {
+  for (const file of ["index.html"]) {
     const html = readPublicFile(file).toString();
     assert.match(
       html,
-      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=23"><\/script>/,
+      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=26"><\/script>/,
     );
     assert.doesNotMatch(
       html,
       /<script[^>]+src="[^"]*\/(?:script|fluxo-guiado)\.js/,
     );
   }
+  assert.match(
+    readPublicFile("portal.html").toString(),
+    /portal-interface\.mjs\?v=26/,
+  );
+  const antigo = readPublicFile("dark-tech/index.html").toString();
+  assert.match(antigo, /endereco-principal\.mjs\?v=26/);
+  assert.doesNotMatch(antigo, /app-entry\.mjs|data-ambiente/);
   const js = require("./helpers/fontes-aplicacao.cjs")();
   assert.doesNotMatch(js, /const provedores =|OnlyFiles solicita retenção/);
   assert.match(js, /enviarFotoPublica\(arquivo/);

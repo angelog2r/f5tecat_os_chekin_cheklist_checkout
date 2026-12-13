@@ -1,17 +1,17 @@
 import {
   criarAssinaturaOS,
   contextoDocumentoOS,
-} from "../assinatura-os.mjs?v=15";
-import { CFG, sha256 } from "./contexto.mjs?v=15";
+} from "../assinatura-os.mjs?v=26";
+import { CFG, sha256 } from "./contexto.mjs?v=26";
 import {
   repositorioHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=15";
+} from "./historico-repositorio.mjs?v=26";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=15";
-import { confirmarAcao } from "./dialogos.mjs?v=15";
+} from "./historico-atendimento.mjs?v=26";
+import { confirmarAcao } from "./dialogos.mjs?v=26";
 
 export function prepararAssinatura(root) {
   const d = root.document,

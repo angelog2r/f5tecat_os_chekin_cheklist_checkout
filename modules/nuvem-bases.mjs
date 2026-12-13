@@ -1,7 +1,7 @@
-import { validarClientes } from "./clientes-importacao.mjs?v=15";
-import { validarCatalogo } from "./catalogo.mjs?v=15";
-import { validarLancamentos } from "./financeiro.mjs?v=15";
-import { carimboNuvem } from "./nuvem-sincronizacao.mjs?v=15";
+import { validarClientes } from "./clientes-importacao.mjs?v=26";
+import { validarCatalogo } from "./catalogo.mjs?v=26";
+import { validarLancamentos } from "./financeiro.mjs?v=26";
+import { carimboNuvem } from "./nuvem-sincronizacao.mjs?v=26";
 const uuid = (v) =>
   typeof v === "string" &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);

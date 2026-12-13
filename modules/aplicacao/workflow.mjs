@@ -1,6 +1,6 @@
-import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=15";
+import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=26";
 // workflow: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=15";
+import { estado } from "./estado.mjs?v=26";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -11,27 +11,27 @@ import {
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=15";
+} from "./contexto.mjs?v=26";
 import {
   fmtMoeda,
   formatarMensagemWhatsApp,
   mostrarAlerta,
   radioValor,
-} from "./dialogos.mjs?v=15";
+} from "./dialogos.mjs?v=26";
 import {
   gerarResumoPagamento,
   obterDadosPagamento,
-} from "./pagamento.mjs?v=15";
-import { gerarResumoRegistrosOS } from "./registros.mjs?v=15";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=15";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=15";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
-import { comTravaHistorico } from "./historico-atendimento.mjs?v=15";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=15";
+} from "./pagamento.mjs?v=26";
+import { gerarResumoRegistrosOS } from "./registros.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=26";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
+import { comTravaHistorico } from "./historico-atendimento.mjs?v=26";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=26";
 
-import { salvarRascunho } from "./rascunho.mjs?v=15";
-import { executarAcao } from "./historico-acoes.mjs?v=15";
-import * as utilitarios from "../../utils.mjs?v=15";
+import { salvarRascunho } from "./rascunho.mjs?v=26";
+import { executarAcao } from "./historico-acoes.mjs?v=26";
+import * as utilitarios from "../../utils.mjs?v=26";
 
 // Registros antigos usam a última atualização do encerramento como referência.
 // Fixamos essa referência somente ao gravar; leituras não migram o histórico.

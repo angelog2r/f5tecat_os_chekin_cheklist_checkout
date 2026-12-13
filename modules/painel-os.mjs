@@ -1,11 +1,11 @@
-import { clienteFaltaPagar } from "./financeiro.mjs?v=15";
-import { totalItemOS } from "./itens-orcamento.mjs?v=15";
+import { clienteFaltaPagar } from "./financeiro.mjs?v=26";
+import { totalItemOS } from "./itens-orcamento.mjs?v=26";
 import {
   ETAPAS_OS,
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
-} from "./operacao-os.mjs?v=15";
+} from "./operacao-os.mjs?v=26";
 
 export const ETAPAS_PAINEL = Object.freeze([
   ...ETAPAS_OS,

@@ -1,7 +1,7 @@
 import {
   itensHardwareDaOS,
   camposEntradaAparelho,
-} from "./atendimento-dados.mjs?v=15";
+} from "./atendimento-dados.mjs?v=26";
 const copiar = (v) => JSON.parse(JSON.stringify(v));
 const CAMPOS = [
   "cliente",

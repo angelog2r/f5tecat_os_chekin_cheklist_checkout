@@ -2,7 +2,7 @@
 
 ## Escopo desta entrega
 
-A versão **1.25.0** reúne os blocos locais e o layout da 1.24.3 para o endereço principal. Não exige cadastro, confirmação por email, assinatura paga, servidor próprio ou ativação de nuvem. O site continua hospedado no GitHub Pages já usado pelo projeto. Carregar a página exige acesso ao site; **não é promessa de aplicativo instalável/offline completo**.
+A versão **1.26.0** reúne os blocos locais num único sistema e endereço principal, com o layout aprovado para o endereço principal. Não exige cadastro, confirmação por email, assinatura paga, servidor próprio ou ativação de nuvem. O site continua hospedado no GitHub Pages já usado pelo projeto. Carregar a página exige acesso ao site; **não é promessa de aplicativo instalável/offline completo**.
 
 OS, fotos salvas e demais bases ficam no armazenamento deste navegador/perfil. **Não sincronizam sozinhas com outro celular/computador.** Não use navegação anônima, não limpe os dados do site e não compartilhe o perfil com quem não deve acessar os atendimentos. A senha visual das etapas não é autenticação de servidor nem criptografia dos dados.
 
@@ -10,8 +10,8 @@ As ferramentas de equipe/nuvem e agenda/importação permanecem recolhidas em **
 
 ## Primeira abertura da atualização
 
-1. Use o mesmo endereço principal e o mesmo navegador/perfil onde estão suas OS. Recarregue e confira **Versão do sistema: 1.25.0** no rodapé antes de editar; se continuar aparecendo a versão antiga, faça uma recarga completa/feche e reabra a página, sem limpar os dados do site. As chaves de histórico, rascunhos e fotos não foram renomeadas; abrir uma homologação é outra base, não migração automática.
-2. Antes de editar atendimentos reais, abra **Área técnica → Etapa do atendimento → Histórico e Encerramento** e confira a lista. Se estiver vazia, não importe nem sobrescreva por tentativa: confira endereço, perfil e ambiente visual (principal/Dark Tech têm bases separadas).
+1. Use o mesmo endereço principal e o mesmo navegador/perfil onde estão suas OS. Recarregue e confira **Versão do sistema: 1.26.0** no rodapé antes de editar; se continuar aparecendo a versão antiga, faça uma recarga completa/feche e reabra a página, sem limpar os dados do site. As chaves principais de histórico, rascunhos e fotos não foram renomeadas. O caminho antigo `/dark-tech/` encaminha ao principal sem apagar dados; abrir homologação histórica não migra dados automaticamente.
+2. Antes de editar atendimentos reais, abra **Área técnica → Etapa do atendimento → Histórico e Encerramento** e confira a lista. Se estiver vazia, não importe nem sobrescreva por tentativa: confira endereço e perfil. Se operava no antigo Dark Tech, use a conferência de base anterior descrita abaixo, sem restaurar por cima do principal por tentativa.
 3. Exporte o **Backup completo local** e guarde o arquivo fora do armazenamento do site. A cópia do site anterior não é cópia das suas OS.
 4. Faça o primeiro ensaio com uma OS fictícia. Não misture lançamentos de teste com o caixa real.
 
@@ -51,14 +51,14 @@ Backup SHA-256 verifica integridade, não identidade de quem forneceu o arquivo.
 
 ## Recuperação dos arquivos do site (administrativo)
 
-A publicação guarda os arquivos públicos da produção anterior em `recuperacao/antes-1.25.0/site/`, com extensão neutra `.snapshot` e manifesto SHA-256. Eles não são outra aplicação navegável nem backup das bases dos usuários. Todas as homologações são preservadas.
+A publicação guarda os arquivos públicos da produção anterior em `recuperacao/antes-1.26.0/site/` (cópia da 1.25.0; recuperação mais antiga também preservada), com extensão neutra `.snapshot` e manifesto SHA-256. Eles não são outra aplicação navegável nem backup das bases dos usuários. Todas as homologações são preservadas.
 
 O procedimento automatizado de retorno é ensaiado em diretório separado, antes do deploy, contra o artefato anterior real. Em necessidade de retorno:
 
 1. Interromper edições, exportar e preservar os backups completos da versão atual em todos os dispositivos envolvidos.
 2. Obter o artefato público atual e executar, em diretório administrativo separado:
 
-   `node scripts/publicacao-local.cjs restaurar publicacao-atual destino-novo ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE`
+   `node scripts/publicacao-unica.cjs restaurar publicacao-atual destino-novo ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE`
 
 3. Conferir a integridade/arquivos, validar o conjunto e só então republicar o destino. O script recusa caminhos indevidos, cópias alteradas e raiz diferente da manifestada.
 4. **Não converter nem restaurar dados para versão antiga por suposição.** Retorno de código não garante que a versão antiga saiba editar campos novos (Financeiro/evidências/assinaturas). Se houver dados novos, preserve-os e avalie compatibilidade antes de liberar escrita na versão antiga.
@@ -66,10 +66,21 @@ O procedimento automatizado de retorno é ensaiado em diretório separado, antes
 O agente não tem acesso ao armazenamento local dos seus aparelhos; nenhum deploy baixa ou apaga essas bases por conta própria.
 
 
-### Republicação idêntica após integração na main
 
-O workflow manual de Pages usa confirmação `REPUBLICAR-LOCAL-1.25.0` e exige como última publicação válida o artefato `49027655086`. Não reaplica a atualização inicial da 1.18.4 nem sobrescreve sua recuperação.
+## Conferir e integrar dados da antiga base local
 
-O comando `node scripts/publicacao-local.cjs republicar publicacao-atual build destino-novo` só aceita a mesma lista e os mesmos bytes públicos da aplicação já publicada. Confere também hashes das homologações, snapshots e lista integral de arquivos reservados; ensaia a restauração e copia o conjunto inteiro sem alterá-lo. Mudança de código, artefato divergente, corrupção ou caminho destrutivo interrompem a ação antes de criar o destino.
+Existe só um sistema ativo no endereço principal. O antigo caminho Dark Tech não inicia outro aplicativo nem copia dados ao abrir. A ferramenta abaixo é para dados salvos **neste navegador/perfil**, não para juntar aparelhos nem criar conta.
 
-Depois de merge com testes aprovados, o workflow pode ser disparado explicitamente para o commit integrado. Repete os controles completos, baixa o artefato real, confere igualdade com o build e executa os smokes antes de publicar. O resultado deve ser conferido no run/PR e nas páginas públicas; merge sozinho não confirma deploy. Não exige novo backup de dados pelo agente, pois nenhum navegador de usuário é lido ou modificado; os cuidados de backup antes de uso/retorno continuam válidos.
+1. Em Área técnica, abra Histórico e Encerramento → **Conferir dados da base anterior** → **Conferir bases locais**.
+2. A prévia informa quantas OS há em cada base e o resultado proposto, com catálogo, manuais, clientes e contador. Nada é alterado nessa conferência.
+3. Baixe separadamente os backups do principal e da base anterior. Confira que os dois downloads foram salvos fora do armazenamento do site; só então marque a confirmação.
+4. Se não houver conflitos, confira a integração e confirme. A principal recebe a união; a origem fica intacta. Recarregue antes de voltar a editar. Repetir a conferência não duplica registros idênticos.
+5. Se houver o mesmo número/ID com conteúdo diferente, a integração é bloqueada. **Não renumere OS, não troque IDs nem escolha uma base por suposição:** valores, documentos, assinatura e lançamentos podem depender deles. Preserve os dois backups para conciliação assistida. Não deduplicamos clientes por nome/CPF nem lançamentos distintos por coincidência de valor.
+
+Rascunhos e anexos ainda não salvos, inclusive fotos em IndexedDB, **não pertencem à união nem ao backup completo dos dados salvos**. Permanecem nos nomes antigos e não são apagados; havendo aviso de rascunho anterior, não limpe dados do site e solicite recuperação antes de descartá-los. Não há promessa de que foram transferidos ou salvos como OS. Dados de homologação, caches remotos ou outros perfis não são importados.
+
+Alteração concorrente em qualquer base invalida a prévia. A escrita usa locks e o journal de restauração completo; falha de espaço/permissão tenta recuperar a principal anterior. A conferência e integração não fazem transação bancária nem acionam serviço remoto.
+
+### Publicação administrativa da unificação
+
+O workflow manual exige `UNIFICAR-LOCAL-1.26.0`, parte do artefato real 1.25.0 de Pages `49067668911` e confere sua integridade/recuperação. `scripts/publicacao-unica.cjs` preserva todas as homologações e recuperações, arquiva a raiz anterior em extensão neutra e publica o sistema único. Antes do deploy, o smoke testa retorno dos arquivos, encaminhamento, ausência de segundo app, backups/integração/cancelamento/conflito e recarga com dados sintéticos. Resultado do merge/deploy deve ser conferido no run e PR; arquivos do site não são backup das bases dos usuários.
