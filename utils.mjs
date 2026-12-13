@@ -1,3 +1,15 @@
+import {
+  validarEvidenciasOS,
+  validarTermosSnapshot,
+} from "./modules/evidencias-os.mjs?v=15";
+import { validarAssinaturaOS } from "./modules/assinatura-os.mjs?v=15";
+import { validarFinanceiroOS } from "./modules/financeiro.mjs?v=15";
+import { calcularItemOS } from "./modules/itens-orcamento.mjs?v=15";
+import {
+  validarOperacaoOS,
+  operacaoEncerrada,
+} from "./modules/operacao-os.mjs?v=15";
+import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=15";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:
@@ -554,6 +566,13 @@ function validarHistorico(valor) {
         numero(r.valor) && Number.isFinite(r.valor * r.quantidade),
         `${caminho}.valor`,
       );
+      if (r.desconto != null) {
+        try {
+          calcularItemOS(r);
+        } catch {
+          exigir(false, `${caminho}.desconto`);
+        }
+      }
       campos(
         r,
         {
@@ -646,6 +665,14 @@ function validarHistorico(valor) {
       if (os[secao] == null) os[secao] = {};
       campos(os[secao], tipos, secao);
     }
+    for (const { chave, limite } of camposEntradaAparelho) {
+      const valor = os.aparelho[chave];
+      if (valor != null)
+        exigir(
+          typeof valor === "string" && valor.length <= limite,
+          `aparelho.${chave}`,
+        );
+    }
     for (const valores of [
       os.triagem,
       os.checklist.hw || {},
@@ -674,6 +701,17 @@ function validarHistorico(valor) {
         },
         "comodato.devolucao",
       );
+    if (os.termosSnapshot != null)
+      os.termosSnapshot = validarTermosSnapshot(os.termosSnapshot);
+    if (os.evidencias != null)
+      os.evidencias = validarEvidenciasOS(
+        os.evidencias,
+        (dados) => validarHistorico([{ ...dados, numero: os.numero }])[0],
+      );
+    if (os.assinatura != null)
+      os.assinatura = validarAssinaturaOS(os.assinatura);
+    if (os.financeiro != null)
+      os.financeiro = validarFinanceiroOS(os.financeiro, os);
     if (os.registros == null) os.registros = [];
     itens(os.registros, "registros");
     if (os.preOrcamento.registrosOriginais != null)
@@ -764,6 +802,13 @@ function validarHistorico(valor) {
         );
     }
     if (os.status === "Negada") os.status = "Reprovado";
+    validarOperacaoOS(os.operacao);
+    if (
+      operacaoEncerrada(os) &&
+      os.operacao?.paradas?.at(-1) &&
+      !os.operacao.paradas.at(-1).fim
+    )
+      throw new Error("OS encerrada não pode ter parada ativa.");
   }
   return lista;
 }

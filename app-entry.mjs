@@ -1,11 +1,13 @@
-import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=9";
+import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=15";
+import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=15";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 try {
+  await recuperarBackupNoInicio(window);
   const aplicacao = iniciarAplicacao(window);
   try {
     const { iniciarFluxoGuiado } =
-      await import("./modules/fluxo-guiado.mjs?v=10");
+      await import("./modules/fluxo-guiado.mjs?v=16");
     aplicacao.iniciarGuia(iniciarFluxoGuiado);
   } catch {
     console.warn("Guia indisponível; formulário completo mantido.");

@@ -64,9 +64,12 @@ test("Grafo ES é compartilhado no laboratório, com MIME correto, sem copiar es
       window.F5TECBoot &&
       !document.getElementById("bootScreen").open,
   );
-  const total = require("../../scripts/public-files.cjs").filter((f) =>
-    f.endsWith(".mjs"),
-  ).length; // entrada de teste substitui app-entry
+  const total = require("../../scripts/public-files.cjs").filter(
+    (f) => f.endsWith(".mjs") && f !== "modules/portal-interface.mjs",
+  ).length; // entrada de teste substitui app-entry; portal tem página/entry próprios
+  expect(loaded.some((r) => r.path.endsWith("/portal-interface.mjs"))).toBe(
+    false,
+  );
   expect(loaded).toHaveLength(total);
   for (const resource of loaded) {
     expect(resource.type).toContain("text/javascript");

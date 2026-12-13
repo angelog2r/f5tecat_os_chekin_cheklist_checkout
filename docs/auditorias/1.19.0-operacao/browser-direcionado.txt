@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 tests/browser/operacao-os.spec.cjs:12:3 › Operação: prazo, parada, retomada e backup real em ./ (48.0s)
+  ✓  2 tests/browser/operacao-os.spec.cjs:102:3 › Operação: pré-check-in e guardas de aprovação/encerramento preservados em ./ (16.1s)
+  ✓  3 tests/browser/operacao-os.spec.cjs:12:3 › Operação: prazo, parada, retomada e backup real em ./dark-tech/ (47.4s)
+  ✓  4 tests/browser/operacao-os.spec.cjs:102:3 › Operação: pré-check-in e guardas de aprovação/encerramento preservados em ./dark-tech/ (16.2s)
+
+  4 passed (2.1m)

@@ -3,9 +3,9 @@ import {
   LIMITE_FOTO_PIXELS,
   validarCabecalhoFoto,
   validarTamanhoFoto,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=15";
 
-import { obterFotoReutilizadaComodato } from "./comodato.mjs?v=9";
+import { obterFotoReutilizadaComodato } from "./comodato.mjs?v=15";
 
 export const cacheFotosProcessadas = new WeakMap();
 

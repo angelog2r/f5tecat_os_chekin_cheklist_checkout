@@ -36,8 +36,21 @@ for (const ambiente of ["./", "./dark-tech/"])
       await page.locator(`#${id}`).fill(valor);
       await page.locator("#flowNext").click();
     }
+    for (const id of ["estadoEntrada", "acessoriosEntrada"]) {
+      await expect(page.locator(`#${id}`)).toBeVisible();
+      await expect(page.locator(`#${id}`)).not.toHaveAttribute("required", "");
+      await page.locator("#flowNext").click();
+    }
+    await expect(page.locator("#identificacaoAparelho")).toBeHidden();
     await expect(page.locator("#servicoEntrega")).toBeVisible();
-    for (const id of ["cor", "modelo", "marca", "tipo"]) {
+    for (const id of [
+      "acessoriosEntrada",
+      "estadoEntrada",
+      "cor",
+      "modelo",
+      "marca",
+      "tipo",
+    ]) {
       await page.locator("#flowBack").click();
       await expect(page.locator(`#${id}`)).toBeVisible();
     }

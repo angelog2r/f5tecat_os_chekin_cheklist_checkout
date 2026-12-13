@@ -1,0 +1,19 @@
+
+Running 14 tests using 2 workers
+
+  ✓   1 tests/browser/ordem-aparelho.spec.cjs:4:3 › Tipo antes de marca, modelo e cor no guia nativo em ./ (17.7s)
+  ✓   2 tests/browser/aparelho-entrada.spec.cjs:17:3 › Aparelho: check-in guiado leva dados à assistência sem senha no link em ./ (22.5s)
+  ✓   3 tests/browser/ordem-aparelho.spec.cjs:4:3 › Tipo antes de marca, modelo e cor no guia nativo em ./dark-tech/ (17.1s)
+  ✓   5 tests/browser/ordem-aparelho.spec.cjs:65:3 › Ordem do formulário completo sem guia em ./ (15.4s)
+  ✓   4 tests/browser/aparelho-entrada.spec.cjs:115:3 › Aparelho: PDF A4/58mm e backup restaurado em contexto novo em ./ (31.8s)
+  ✓   6 tests/browser/ordem-aparelho.spec.cjs:65:3 › Ordem do formulário completo sem guia em ./dark-tech/ (15.4s)
+  ✓   7 tests/browser/aparelho-entrada.spec.cjs:189:3 › Aparelho: rascunho nativo recupera estado/acessórios sem pedir IMEI e troca perfil sem perder dados em ./ (32.1s)
+  ✓   8 tests/browser/pc-notebook.spec.cjs:5:3 › PC nativo: seleção imediata, fotos, rascunho e volta ao Smartphone em ./ (32.7s)
+  ✓   9 tests/browser/aparelho-entrada.spec.cjs:17:3 › Aparelho: check-in guiado leva dados à assistência sem senha no link em ./dark-tech/ (20.2s)
+  ✓  10 tests/browser/pc-notebook.spec.cjs:70:3 › PC guiado: bancada, coleta, saída e histórico sem reserva em ./ (16.5s)
+  ✓  11 tests/browser/aparelho-entrada.spec.cjs:115:3 › Aparelho: PDF A4/58mm e backup restaurado em contexto novo em ./dark-tech/ (32.1s)
+  ✓  12 tests/browser/pc-notebook.spec.cjs:5:3 › PC nativo: seleção imediata, fotos, rascunho e volta ao Smartphone em ./dark-tech/ (32.8s)
+  ✓  14 tests/browser/pc-notebook.spec.cjs:70:3 › PC guiado: bancada, coleta, saída e histórico sem reserva em ./dark-tech/ (16.2s)
+  ✓  13 tests/browser/aparelho-entrada.spec.cjs:189:3 › Aparelho: rascunho nativo recupera estado/acessórios sem pedir IMEI e troca perfil sem perder dados em ./dark-tech/ (32.1s)
+
+  14 passed (2.9m)

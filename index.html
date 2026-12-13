@@ -9,14 +9,14 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5Tec Assistência Técnica">
   <meta name="color-scheme" content="dark">
 
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5Tec | Sistema de Gestão de OS</title>
 
   <script src="./vendor/lz-string.min.js" defer></script>
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
-  <link rel="stylesheet" href="./dark-tech.css?v=6">
-  <link rel="stylesheet" href="./componentes.css?v=2">
+  <link rel="stylesheet" href="./dark-tech.css?v=7">
+  <link rel="stylesheet" href="./componentes.css?v=7">
 </head>
 <body>
 
@@ -248,6 +248,18 @@
         <div class="field"><label for="modelo">Modelo *</label><input type="text" id="modelo" required placeholder="Galaxy A52s"></div>
       </div>
       <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
+      <!-- Compatibilidade de OS/links/rascunhos anteriores: sem pergunta ou digitação de IMEI/série. A identificação operacional continua por foto no diagnóstico. -->
+      <input type="hidden" id="identificacaoAparelho" value="">
+      <div class="field">
+        <label for="estadoEntrada">Estado informado na entrada</label>
+        <textarea id="estadoEntrada" maxlength="2000" placeholder="Ex.: tela trincada e marcas na tampa" aria-describedby="ajudaEstadoEntrada"></textarea>
+        <small id="ajudaEstadoEntrada" class="field-note">Opcional. A assistência confere o estado e as fotos ao receber o aparelho.</small>
+      </div>
+      <div class="field">
+        <label for="acessoriosEntrada">Acessórios informados na entrada</label>
+        <textarea id="acessoriosEntrada" maxlength="1000" placeholder="Ex.: fonte e cabo, ou nenhum" aria-describedby="ajudaAcessoriosEntrada"></textarea>
+        <small id="ajudaAcessoriosEntrada" class="field-note">Opcional. Descreva os itens que acompanharão o aparelho. O recebimento será conferido pela assistência.</small>
+      </div>
       <!-- Campos legados inativos: preservam leitura de OS/links antigos sem fazer parte do atendimento. -->
       <div hidden inert id="camposAcessoriosLegados">
         <select id="possuiAcessorios" disabled><option value=""></option><option>Sim</option><option>Não</option></select>
@@ -522,6 +534,32 @@ Termos completos: *Lidos e aceitos digitalmente*
         <strong>Vamos ajustar o pré-orçamento.</strong> Ajuste os itens com o cliente. Selecione Pendente para reenviar ou Cancelado para devolver sem reparo.
       </div>
 
+      <details id="catalogoLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Catálogo local de serviços e peças</summary>
+        <p>Preços padrão para copiar ao orçamento, sem estoque. Alterar o catálogo não altera OS já registradas. Fotos por endereço HTTPS, abertas somente por sua ação. O backup completo inclui o catálogo; o backup antigo de OS não inclui. Você também pode exportar uma cópia separada aqui.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="catalogoCategoria">Categoria do catálogo</label><select id="catalogoCategoria"><option>Serviço</option><option>Peça</option></select></div>
+          <div class="field"><label for="catalogoDescricao">Descrição do catálogo</label><input id="catalogoDescricao" maxlength="200" type="text" placeholder="Ex.: Limpeza de notebook"></div>
+          <div class="field"><label for="catalogoPreco">Preço padrão (R$)</label><input id="catalogoPreco" inputmode="decimal" placeholder="0,00"><small>Sem separador de milhares; até duas casas decimais. Zero é aceito.</small></div>
+          <div class="field"><label for="catalogoFoto">Endereço HTTPS da foto (opcional)</label><input id="catalogoFoto" type="text" inputmode="url" maxlength="2000" placeholder="https://"></div>
+        </div>
+        <div class="catalogo-acoes">
+          <button type="button" id="catalogoSalvar">Cadastrar no catálogo</button>
+          <button type="button" id="catalogoCancelar" hidden>Cancelar edição</button>
+          <button type="button" id="catalogoRecarregar">Recarregar catálogo</button>
+          <button type="button" id="catalogoExportar">Exportar catálogo JSON</button>
+          <button type="button" id="catalogoImportar">Importar catálogo JSON (substitui)</button>
+          <input type="file" id="catalogoArquivo" accept="application/json,.json" hidden>
+        </div>
+        <p id="catalogoAviso" role="status" aria-live="polite"></p>
+        <div class="registro-grid">
+          <div class="field"><label for="catalogoBusca">Buscar no catálogo</label><input type="search" id="catalogoBusca" placeholder="Descrição do serviço ou peça"></div>
+          <div class="field"><label for="catalogoSituacao">Situação no catálogo</label><select id="catalogoSituacao"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option></select></div>
+        </div>
+        <p id="catalogoContagem"></p>
+        <ul id="catalogoLista" class="catalogo-lista"></ul>
+      </details>
+
       <div class="registro-grid">
         <div class="field">
           <label for="categoriaRegistro">Categoria</label>
@@ -538,6 +576,11 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="field">
           <label for="valorRegistro">Valor Unitário</label>
           <input type="text" id="valorRegistro" inputmode="decimal" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label for="descontoRegistro">Desconto no total da linha (R$)</label>
+          <input type="text" id="descontoRegistro" inputmode="decimal" placeholder="0,00">
+          <small>Valor único para a linha inteira, não por unidade nem percentual.</small>
         </div>
         <div class="field">
           <label for="btnAdicionarRegistro">Registrar item</label>
@@ -848,6 +891,112 @@ Termos completos: *Lidos e aceitos digitalmente*
         <input type="file" id="inputImportar" aria-label="Selecionar backup JSON" accept=".json,application/json" class="backup-file-input">
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
+      <p class="field-note">Evidências de entrada/saída são congeladas na primeira gravação com recebimento físico confirmado, checklist da etapa completo e fotos salvas; a saída também exige laudo de saída confirmado. Correções cadastrais posteriores não reescrevem esses registros. Legados só ganham snapshot na próxima confirmação, com a data real dessa gravação, nunca uma data passada inventada.</p>
+      <details id="backupCompletoLocal" data-fora-rascunho>
+        <summary>Backup completo dos dados salvos</summary>
+        <p>Um arquivo JSON com OS, bytes das fotos salvas, assinatura, catálogo, quitações/repasses, lançamentos manuais, agenda de clientes e contador. Não depende dos links temporários das fotos da OS. Fotos do catálogo continuam como endereços HTTPS, sem copiar o conteúdo remoto. Não inclui senha/padrão nem rascunhos/anexos ainda não salvos. Limite: 50 MiB.</p>
+        <p>Guarde em local privado. Teste em outro perfil de navegador antes de apagar a origem. O hash confere integridade do arquivo, não identidade nem autenticidade do autor.</p>
+        <button type="button" id="backupCompletoExportar">Baixar backup completo</button>
+        <button type="button" id="backupCompletoImportar">Restaurar backup completo</button>
+        <input type="file" id="backupCompletoArquivo" class="backup-file-input" aria-label="Selecionar backup completo JSON" accept=".json,application/json">
+        <button type="button" id="backupCompletoRecarregar" hidden>Recarregar após restauração</button>
+        <p id="backupCompletoAviso" role="status" aria-live="polite"></p>
+      </details>
+      <details id="assinaturaLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Evidência de assinatura do documento final</summary>
+        <p>Opcional. Selecione uma OS encerrada e confira o documento com o signatário antes de guardar o desenho. Isso não autentica identidade nem constitui assinatura digital certificada. Não impede concluir/entregar a OS sem assinatura.</p>
+        <div class="field"><label for="assinaturaOS">OS encerrada a assinar</label><select id="assinaturaOS"><option value="">Abra ou atualize a lista</option></select></div>
+        <button type="button" id="assinaturaAtualizar">Atualizar lista de documentos</button>
+        <div class="field"><label for="assinaturaNome">Nome do signatário</label><input type="text" id="assinaturaNome" maxlength="200" placeholder="Nome de quem conferiu e assinou"></div>
+        <p id="assinaturaAjuda">Desenhe com dedo, caneta ou mouse na área branca. Limpar apaga só o desenho ainda não salvo. Se não puder desenhar, deixe sem assinatura e utilize o procedimento presencial; não será criado desenho automático.</p>
+        <canvas id="assinaturaTela" class="assinatura-tela" width="600" height="200" role="img" aria-label="Área opcional para desenho da assinatura" aria-describedby="assinaturaAjuda"></canvas>
+        <div class="catalogo-acoes"><button type="button" id="assinaturaLimpar">Limpar desenho não salvo</button><button type="button" id="assinaturaSalvar">Conferir e guardar assinatura</button></div>
+        <p id="assinaturaAviso" role="status" aria-live="polite"></p>
+        <p>O desenho será guardado no backup da OS. Registro existente não é sobrescrito. Se dados do documento mudarem, o PDF avisa e não aplica a imagem a outro conteúdo.</p>
+      </details>
+
+      <details id="financeiroLocal" class="surface-box catalogo-local" data-fora-rascunho>
+        <summary>Financeiro local — quitação, repasse e caixa</summary>
+        <p>Aprovação não é pagamento. Quite o saldo integral somente após conferir Pix/dinheiro ou aprovação na maquininha. Cartão aprovado quita o cliente; o caixa só aumenta ao confirmar o repasse real. Não há cobrança automática nem trava nova de entrega.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finMes">Período do caixa</label><input type="month" id="finMes"></div>
+          <div class="field"><button type="button" id="finAtualizar">Atualizar Financeiro</button></div>
+        </div>
+        <p id="finResumo" role="status" aria-live="polite">Abra para calcular os saldos.</p>
+        <p id="finRelatorio"></p><h3>Itens das OS quitadas no período</h3><ul id="finRanking" class="catalogo-lista"></ul>
+        <p>Ranking usa os itens atualmente registrados nas OS com nova quitação no mês; não é receita de caixa e não reconstrói documentos antigos. Ticket é a média dos saldos quitados registrados, sem misturar lançamentos manuais ou repasses.</p>
+        <h3>Quem falta pagar</h3><ul id="finPendentes" class="catalogo-lista"></ul>
+        <h3>Registrar quitação na entrega</h3>
+        <div class="registro-grid">
+          <div class="field"><label for="finOS">OS com saldo</label><select id="finOS"><option value="">Atualize o Financeiro</option></select></div>
+          <div class="field"><label for="finForma">Forma da quitação</label><select id="finForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>
+          <div class="field"><label for="finData">Data da quitação</label><input type="date" id="finData"></div>
+          <div class="field"><label for="finParcelas">Parcelas no cartão</label><select id="finParcelas"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option></select><small>Pix/dinheiro usam uma parcela. O cliente quita o total, mesmo parcelando na operadora.</small></div>
+          <div class="field"><label for="finTaxa">Taxa total da operadora em reais (só cartão)</label><input type="text" id="finTaxa" inputmode="decimal" placeholder="0,00"><small>Não é o acréscimo cobrado no orçamento. Informe a taxa efetiva/estimada da sua operação.</small></div>
+        </div>
+        <button type="button" id="finQuitar">Conferir e quitar saldo integral</button>
+        <h3>Cartão a receber da operadora</h3><ul id="finRepasses" class="catalogo-lista"></ul>
+        <p>Previsão de até um dia útil, sem feriados regionais. Não confirma crédito em conta. Recebimentos legados de cartão não possuem repasse comprovado neste controle.</p>
+        <div class="field"><label for="finLegadoRecebimento">Conciliação de cartão legado (opcional)</label><select id="finLegadoRecebimento"><option value="">Repasse da quitação nova da OS</option></select><small>Selecione um recebimento antigo somente após conferir o crédito líquido em conta. Não recria quitação nem muda o saldo do cliente.</small></div>
+        <div class="registro-grid">
+          <div class="field"><label for="finRepasseOS">Número da OS do cartão</label><input type="text" id="finRepasseOS" placeholder="2026-0001"></div>
+          <div class="field"><label for="finRepasseData">Data do crédito efetivo</label><input type="date" id="finRepasseData"></div>
+          <div class="field"><label for="finRepasseValor">Valor líquido que entrou (R$)</label><input type="text" id="finRepasseValor" inputmode="decimal" placeholder="0,00"></div>
+        </div>
+        <button type="button" id="finRepasseSalvar">Conferir crédito em conta</button>
+        <h3>Receita ou despesa manual efetiva</h3>
+        <p>Use somente valores já recebidos/pagos, sem duplicar uma OS. Se selecionar cartão para receita manual, registre somente o líquido já creditado, não a autorização da maquininha.</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finManualTipo">Tipo do lançamento</label><select id="finManualTipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
+          <div class="field"><label for="finManualValor">Valor efetivo (R$)</label><input type="text" id="finManualValor" inputmode="decimal" placeholder="0,00"></div>
+          <div class="field"><label for="finManualData">Data efetiva</label><input type="date" id="finManualData"></div>
+          <div class="field"><label for="finManualForma">Forma do lançamento</label><select id="finManualForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>
+          <div class="field"><label for="finManualCategoria">Categoria</label><input type="text" id="finManualCategoria" maxlength="100" placeholder="Ex.: Aluguel"></div>
+          <div class="field"><label for="finManualVinculo">Cliente/OS (opcional)</label><input type="text" id="finManualVinculo" maxlength="100" placeholder="Ex.: OS 2026-0001"></div>
+          <div class="field"><label for="finManualObs">Observação (opcional)</label><input type="text" id="finManualObs" maxlength="1000" placeholder="Detalhes do lançamento"></div>
+        </div>
+        <button type="button" id="finManualSalvar">Conferir lançamento efetivo</button>
+        <h3>Corrigir escrituração incorreta (não é estorno real)</h3>
+        <p>Use apenas para erro de digitação ou lançamento que não ocorreu. Preserva o original e o motivo em auditoria, retira o registro errado dos relatórios e permite registrar os dados corretos. Não use para devolução real, chargeback ou cancelamento de venda: não representa dinheiro devolvido. No caso de quitação, o saldo volta a ficar pendente até registrar corretamente. Faça backup completo antes.</p>
+        <div class="field"><label for="finCorrecaoRegistro">Registro incorreto</label><select id="finCorrecaoRegistro"><option value="">Atualize o Financeiro</option></select></div>
+        <div class="field"><label for="finCorrecaoMotivo">Motivo da correção</label><input type="text" id="finCorrecaoMotivo" maxlength="1000" placeholder="Descreva o erro de registro (mínimo 5 caracteres)"></div>
+        <button type="button" id="finCorrecaoSalvar">Conferir correção do registro</button>
+        <h3>Auditoria de correções de escrituração (todos os períodos)</h3><ul id="finCorrecoes" class="catalogo-lista"></ul>
+        <p id="finAviso" role="status" aria-live="polite"></p>
+        <h3>Lançamentos efetivos do período</h3><p id="finContagem"></p><ul id="finLancamentos" class="catalogo-lista"></ul>
+        <div class="catalogo-acoes">
+          <button type="button" id="finExportar">Backup dos lançamentos manuais (JSON)</button>
+          <button type="button" id="finImportar">Restaurar lançamentos manuais (substitui)</button>
+          <input type="file" id="finArquivo" accept="application/json,.json" hidden>
+          <button type="button" id="finCSV">Planilha do caixa do período (CSV)</button>
+          <button type="button" id="finOSCSV">Planilha de todas as OS (CSV)</button>
+          <button type="button" id="finItensCSV">Planilha de todos os itens (CSV)</button>
+        </div>
+        <p>Use o backup completo para OS, fotos, catálogo e lançamentos manuais em um arquivo. Os backups antigos separados continuam disponíveis. CSV é relatório, não substitui backup restaurável. Não é caixa remoto nem proteção por usuário.</p>
+      </details>
+
+      <details id="avisosOperacao" data-fora-rascunho><summary id="avisosOperacaoResumo">Avisos internos de parada e atraso</summary><ul id="avisosOperacaoLista"></ul></details>
+      <section id="painelHistorico" class="painel-historico" aria-labelledby="painelHistoricoTitulo" data-fora-rascunho>
+        <h3 id="painelHistoricoTitulo">Painel de atendimentos</h3>
+        <p class="field-note">Busca e status definem as contagens abaixo, incluindo todas as páginas. Etapa e situação refinam a lista. Valores registrados/orçados nas OS, inclusive não aprovadas — não são recebimentos nem saldo de caixa.</p>
+        <dl class="painel-indicadores">
+          <div><dt>OS na base</dt><dd id="painelTotalOS">0</dd></div>
+          <div><dt>Valor registrado nas OS</dt><dd id="painelValorOS">—</dd></div>
+          <div><dt>Com parada ativa</dt><dd id="painelParadasOS">0</dd></div>
+          <div><dt>Com prazo atrasado</dt><dd id="painelAtrasadasOS">0</dd></div>
+        </dl>
+        <p id="painelSemValorOS" class="field-note"></p>
+        <div class="grid-2">
+          <div class="field"><label for="filtroEtapaHistorico">Etapa</label><select id="filtroEtapaHistorico"><option value="Todas">Todas as etapas</option></select></div>
+          <div class="field"><label for="filtroSituacaoHistorico">Situação operacional</label><select id="filtroSituacaoHistorico"><option value="Todas">Todas as situações</option></select></div>
+        </div>
+        <button type="button" id="btnLimparFiltrosHistorico" class="btn-detalhes-painel">Limpar busca e filtros</button>
+        <details class="painel-quadro">
+          <summary>Quadro por etapa — contagem e valor</summary>
+          <div id="quadroEtapasHistorico" class="painel-etapas"></div>
+        </details>
+        <p id="painelResultadoOS" role="status" class="field-note"></p>
+      </section>
       <div id="listaHistorico" aria-live="polite"></div>
       <button type="button" id="btnCarregarMaisHistorico" class="btn-action hidden" aria-controls="listaHistorico">Carregar mais</button>
       <div class="field limpeza-section">
@@ -923,12 +1072,64 @@ Termos completos: *Lidos e aceitos digitalmente*
         <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
         </div>
       </nav>
+
+      <details id="nuvemLocal" class="card" data-fora-rascunho>
+        <summary>Área da equipe — conta e cache de nuvem (em validação)</summary>
+        <p>Não substitui o histórico local ao entrar. A integração exige o esquema F5 Tec instalado no projeto; sem ele, a conexão será recusada. Não use dados reais antes do aceite integrado. Chave publicável não é senha; nunca informe chave secreta/service_role.</p>
+        <p id="nuvemContexto"></p><p id="nuvemIdentidade"></p>
+        <div class="field"><label for="nuvemURL">URL HTTPS do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
+        <div class="field"><label for="nuvemChave">Chave publicável do projeto (sb_publishable_)</label><input type="text" id="nuvemChave" placeholder="sb_publishable_… (nunca chave secreta)" autocomplete="off"></div>
+        <div class="field"><label for="nuvemEmail">Email da conta da equipe</label><input type="email" id="nuvemEmail" placeholder="equipe@exemplo.com" autocomplete="username"></div>
+        <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" aria-describedby="nuvemCredenciaisAjuda" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
+        <p id="nuvemCredenciaisAjuda">Cadastro exige senha com pelo menos 6 caracteres. A senha não é salva: em falha, permanece apenas neste campo para corrigir ou solicitar cadastro; após sucesso ou saída da conta, o campo é limpo.</p>
+        <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemCadastrar">Solicitar cadastro da conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
+        <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
+        <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>
+        <div class="field"><label for="nuvemEmpresa">Empresa e papel confirmados pelo banco</label><select id="nuvemEmpresa"><option value="">Entre para listar empresas</option></select></div>
+        <button type="button" id="nuvemAtivar">Usar cache isolado desta empresa</button><button type="button" id="nuvemVoltarLocal">Voltar à base local original</button>
+        <button type="button" id="nuvemMigrar" disabled>Copiar base local salva para cache vazio (com backup)</button><button type="button" id="nuvemSincronizar" disabled>Sincronizar OS e fotos deste cache</button>
+        <button type="button" id="nuvemSincronizarBases" disabled>Sincronizar catálogo, agenda e manuais permitidos pelo papel</button>
+        <button type="button" id="nuvemRecarregar" hidden>Recarregar cache após cópia</button>
+        <p>O botão sincroniza OS e seus itens, checklists, fotos, documentos e pagamentos permitidos pelo papel. Catálogo, agenda de clientes e manuais têm ação separada, com revisão e conflito por base; somente administrador pode enviar alterações, e técnico/atendente apenas recebem catálogo e agenda. Comentários e resposta pública do orçamento são eventos próprios no backend; ainda não aplicam aprovação automaticamente no fluxo local. A numeração de novas OS no cache de nuvem exige login/rede; edições existentes podem permanecer pendentes localmente.</p>
+        <p>Login e tokens ficam só na memória: recarregar exige nova entrada. Cache, fotos e pendências continuam no dispositivo, sem criptografia; sair não apaga edições não enviadas. Não use perfil de navegador compartilhado. O papel guardado no cache não concede permissão no servidor.</p>
+        <details><summary>Conversa e link de acompanhamento da OS sincronizada</summary>
+          <label for="nuvemOS">Número da OS neste cache</label><input id="nuvemOS" placeholder="2026-0001" maxlength="15">
+          <button type="button" id="nuvemLerAtividade">Consultar conversa e respostas</button>
+          <ul id="nuvemAtividade"></ul>
+          <label for="nuvemComentario">Mensagem da equipe (não informe senha/padrão)</label><textarea id="nuvemComentario" placeholder="Mensagem da equipe — confira o destino abaixo" maxlength="2000" rows="3"></textarea>
+          <label for="nuvemVisibilidade">Destino da mensagem</label><select id="nuvemVisibilidade"><option value="interno">Somente equipe (interno)</option><option value="publico">Cliente no link público (público)</option></select>
+          <button type="button" id="nuvemComentar">Registrar mensagem uma vez</button>
+          <p>Em falha de conexão, consulte a conversa antes de reenviar para não repetir. Resposta pública é um evento próprio: confira a revisão e aplique a decisão no fluxo da OS sem registrar pagamento automático.</p>
+          <label><input type="checkbox" id="nuvemValores"> Autorizar exibição dos valores neste novo link (necessário para responder orçamento)</label>
+          <label for="nuvemDias">Validade do link em dias (1 a 90)</label><input type="number" id="nuvemDias" placeholder="30" min="1" max="90" value="30">
+          <button type="button" id="nuvemCriarLink">Gerar novo link privado</button><button type="button" id="nuvemRevogarLinks">Revogar todos os links desta OS</button>
+          <button type="button" id="nuvemArquivar" disabled>Arquivar OS na nuvem sem histórico financeiro (administrador, com backup)</button>
+          <label for="nuvemLink">Link privado gerado nesta sessão — copie para o cliente</label><textarea id="nuvemLink" placeholder="Gere um link após sincronizar a OS" readonly rows="4"></textarea>
+        </details>
+        <details><summary>Administração de membros (somente administrador no backend)</summary>
+          <p>O usuário precisa cadastrar a própria conta primeiro. Informe o UUID dessa conta, não a senha. Mudança de papel não apaga cópias já existentes no dispositivo; use perfis protegidos.</p>
+          <button type="button" id="nuvemListarMembros">Consultar membros desta empresa</button><ul id="nuvemMembros"></ul>
+          <label for="nuvemUsuarioMembro">UUID da conta cadastrada</label><input id="nuvemUsuarioMembro" placeholder="UUID da conta, não senha" maxlength="36">
+          <label for="nuvemPapelMembro">Papel</label><select id="nuvemPapelMembro"><option value="tecnico">Técnico</option><option value="atendente">Atendente</option><option value="administrador">Administrador</option></select>
+          <label><input type="checkbox" id="nuvemMembroAtivo" checked> Membro ativo</label><button type="button" id="nuvemSalvarMembro">Aplicar papel/atividade</button>
+        </details>
+        <p id="nuvemAviso" role="status" aria-live="polite"></p>
+      </details>
+      <details id="clientesLocal" class="card" data-fora-rascunho>
+        <summary>Agenda e importação de clientes CSV/XLSX</summary>
+        <p>Importação local com prévia e mapeamento. Aceita CSV UTF-8 ou a primeira planilha de XLSX, sem fórmulas/macros, até 5 MB, 5.000 clientes e 100 colunas. CPF é opcional (vazio vira 0); CPF numérico com zeros perdidos deve ser corrigido na origem, sem adivinhação. Cadastros duplicados/invalidos são ignorados e listados, nunca mesclados por nome nem aplicados a OS antigas.</p>
+        <label for="clientesSeparador">Separador do CSV (defina antes de escolher arquivo)</label><select id="clientesSeparador"><option value="">Detectar vírgula/ponto e vírgula</option><option value=",">Vírgula</option><option value=";">Ponto e vírgula</option><option value="&#9;">Tabulação</option></select>
+        <label for="clientesArquivo">Arquivo CSV ou XLSX (processado neste navegador)</label><input type="file" id="clientesArquivo" accept=".csv,.xlsx">
+        <div id="clientesMapeamento"></div><button type="button" id="clientesPrever">Conferir mapeamento e gerar prévia</button><button type="button" id="clientesAplicar" disabled>Adicionar clientes da prévia</button><ul id="clientesPrevia"></ul>
+        <button type="button" id="clientesExportar">Exportar agenda em JSON</button><p>O backup completo inclui esta agenda. No cache da nuvem, somente administrador importa/grava; a ação separada de bases sincroniza os cadastros. Usar um cadastro copia campos para um novo atendimento e não cria OS nem altera os registros antigos.</p>
+        <label for="clientesBusca">Buscar cadastro (nome, CPF ou telefone)</label><input type="search" id="clientesBusca" placeholder="Nome, CPF ou telefone"><p id="clientesContagem"></p><ul id="clientesLista"></ul><p id="clientesAviso" role="status" aria-live="polite"></p>
+      </details>
     </details>
     <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span></small></p>
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=16"></script>
+<script type="module" src="./app-entry.mjs?v=23"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

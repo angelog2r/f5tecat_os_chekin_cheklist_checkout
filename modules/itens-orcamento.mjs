@@ -1,0 +1,43 @@
+// Desconto monetário no total da linha, nunca por unidade ou percentual.
+// Registros antigos sem desconto mantêm seu cálculo original.
+export function calcularItemOS(item) {
+  if (
+    !item ||
+    !Number.isSafeInteger(item.quantidade) ||
+    item.quantidade < 1 ||
+    typeof item.valor !== "number" ||
+    !Number.isFinite(item.valor) ||
+    item.valor < 0
+  )
+    throw new Error("Quantidade ou preço do item inválido.");
+  const brutoCentavos = Math.round(item.quantidade * item.valor * 100);
+  const desconto = item.desconto ?? 0;
+  const descontoCentavos = Math.round(desconto * 100);
+  if (
+    !Number.isSafeInteger(brutoCentavos) ||
+    typeof desconto !== "number" ||
+    !Number.isFinite(desconto) ||
+    desconto < 0 ||
+    !Number.isSafeInteger(descontoCentavos) ||
+    Math.abs(desconto * 100 - descontoCentavos) > 0.000001 ||
+    descontoCentavos > brutoCentavos
+  )
+    throw new Error(
+      "Desconto inválido: use reais com até duas casas, entre zero e o valor total da linha.",
+    );
+  return {
+    brutoCentavos,
+    descontoCentavos,
+    totalCentavos: brutoCentavos - descontoCentavos,
+  };
+}
+export function totalItemOS(item) {
+  return item.desconto == null || item.desconto === 0
+    ? item.quantidade * item.valor
+    : calcularItemOS(item).totalCentavos / 100;
+}
+export function descricaoItemOS(item) {
+  if (!item.desconto) return item.descricao;
+  const desconto = calcularItemOS(item).descontoCentavos / 100;
+  return `${item.descricao} (desconto na linha: ${desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })})`;
+}

@@ -3,19 +3,23 @@ import {
   LIMITE_BACKUP_BYTES,
   STORAGE_KEY,
   validarHistorico,
-} from "./contexto.mjs?v=9";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=9";
-import { alternarModo } from "./acesso-navegacao.mjs?v=9";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
-import { renderizarHistorico } from "./historico-interface.mjs?v=9";
-import { reiniciarFormulario } from "./atendimento.mjs?v=9";
+} from "./contexto.mjs?v=15";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=15";
+import { alternarModo } from "./acesso-navegacao.mjs?v=15";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+import { reiniciarFormulario } from "./atendimento.mjs?v=15";
 
 export function baixarJSON(obj, nome) {
   baixarTextoJSON(JSON.stringify(obj, null, 2), nome);
 }
 
 export function baixarTextoJSON(texto, nome) {
-  const blob = new Blob([texto], { type: "application/json" });
+  return baixarArquivoTexto(texto, nome, "application/json");
+}
+
+export function baixarArquivoTexto(texto, nome, tipo) {
+  const blob = new Blob([texto], { type: tipo });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

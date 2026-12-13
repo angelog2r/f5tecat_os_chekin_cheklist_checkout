@@ -197,3 +197,19 @@ test("QA F01: reimpressão não normaliza silenciosamente espaços de dados lega
   await w.aplicarEdicaoPDF();
   assert.equal(w.localStorage.getItem(cfg.storageKey), antes);
 });
+
+for (const [status, habilitado, rotulo] of [
+  ["Em Diagnóstico", false, "📄 PDF"],
+  ["Em Orçamento", true, "📄 PDF do orçamento"],
+  ["Orçamento Final Enviado", true, "📄 PDF do orçamento"],
+  ["Em Manutenção", false, "📄 PDF"],
+  ["Concluído", true, "📄 PDF"],
+  ["Entregue", true, "📄 PDF"],
+])
+  test(`Acesso PDF por estado: ${status}`, (t) => {
+    const { w, doc } = abrir(t, status);
+    w.alternarModo("historico", true);
+    const btn = doc.querySelector(".btn-os-pdf");
+    assert.equal(btn.disabled, !habilitado);
+    assert.equal(btn.textContent, rotulo);
+  });

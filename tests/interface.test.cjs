@@ -304,3 +304,27 @@ test("aba 4 mantém fotos, serviços realizados e checklist nesta ordem, na prod
     dom.window.close();
   }
 });
+
+for (const page of ["index.html", "dark-tech/index.html"])
+  test(`ferramentas de equipe/agenda ficam somente no recolhível do rodapé, inclusive sem JS: ${page}`, () => {
+    const { JSDOM } = require("jsdom");
+    const dom = new JSDOM(fs.readFileSync(page, "utf8"));
+    try {
+      const doc = dom.window.document;
+      const area = doc.querySelector("footer #acessoTecnico");
+      assert.ok(area);
+      assert.equal(area.open, false);
+      for (const id of ["nuvemLocal", "clientesLocal"]) {
+        const ferramenta = doc.getElementById(id);
+        assert.equal(ferramenta.parentElement, area);
+        assert.equal(ferramenta.open, false);
+        assert.ok(ferramenta.hasAttribute("data-fora-rascunho"));
+        assert.equal(ferramenta.closest("main, form"), null);
+        assert.equal(doc.querySelectorAll("#" + id).length, 1);
+      }
+      assert.ok(doc.querySelector("main #formOS #cliente"));
+      assert.ok(area.querySelector("#menuEtapas"));
+    } finally {
+      dom.window.close();
+    }
+  });

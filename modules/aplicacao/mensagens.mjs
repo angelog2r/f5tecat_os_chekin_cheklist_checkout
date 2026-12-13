@@ -1,12 +1,17 @@
-import { fotosReutilizadasComodato } from "./comodato.mjs?v=9";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=15";
+import {
+  camposEntradaAparelho,
+  detalhesEntradaAparelho,
+} from "../atendimento-dados.mjs?v=15";
+import { fotosReutilizadasComodato } from "./comodato.mjs?v=15";
 import {
   coletarPrioridadesChecklist,
   coletarEscolhasCliente,
   obterSolucaoRecomendada,
   obterServicosRealizados,
-} from "./escolhas-servicos.mjs?v=9";
+} from "./escolhas-servicos.mjs?v=15";
 // mensagens: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=15";
 import {
   CFG,
   STATUS_OS,
@@ -15,7 +20,7 @@ import {
   modeloAparelho,
   nomeCompletoCliente,
   primeiroNomeCliente,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=15";
 import {
   fmtMoeda,
   formatarDataHoraLocal,
@@ -23,26 +28,26 @@ import {
   radioValor,
   registrosSelecionados,
   respostaEmNegritoWhatsApp,
-} from "./dialogos.mjs?v=9";
+} from "./dialogos.mjs?v=15";
 import {
   resumoAgendamentoColeta,
   resumoRespostaEntrega,
   rotuloModalidadeEntrega,
   temComodatoDisponibilizado,
-} from "./agendamento-entrega.mjs?v=9";
-import { gerarResumoPagamento } from "./pagamento.mjs?v=9";
-import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=9";
+} from "./agendamento-entrega.mjs?v=15";
+import { gerarResumoPagamento } from "./pagamento.mjs?v=15";
+import { fmtItemValor, gerarResumoRegistrosOS } from "./registros.mjs?v=15";
 import {
   defeitosMantidosPorEscolha,
   gerarRelatorioDiagnostico,
-} from "./diagnostico.mjs?v=9";
+} from "./diagnostico.mjs?v=15";
 import {
   dataEncerramentoOS,
   campoWorkflow,
   desistenciaAdministrativa,
   mensagemDesistencia,
-} from "./workflow.mjs?v=9";
-import { getHistorico } from "./historico-repositorio.mjs?v=9";
+} from "./workflow.mjs?v=15";
+import { getHistorico } from "./historico-repositorio.mjs?v=15";
 
 export function obterCpfCliente() {
   const formCpf = document.getElementById("cpf").value.trim();
@@ -88,7 +93,20 @@ export function secaoStatusAtendimento(status = estado.statusOSAtual) {
 
 export function secaoAparelho() {
   const observation = document.getElementById("observacao").value;
-  return `*2. APARELHO* 📱\n- Modelo: ${respostaEmNegritoWhatsApp(`${document.getElementById("marca").value} ${document.getElementById("modelo").value}${document.getElementById("cor").value ? ` (${document.getElementById("cor").value})` : ""}`)}\n- Tipo: ${respostaEmNegritoWhatsApp(document.getElementById("tipo").value)}\n- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}`;
+  const detalhes = detalhesEntradaAparelho({
+    tipo: document.getElementById("tipo").value,
+    ...Object.fromEntries(
+      camposEntradaAparelho.map(({ id, chave }) => [
+        chave,
+        document.getElementById(id).value.trim(),
+      ]),
+    ),
+  })
+    .map(
+      ([rotulo, valor]) => `\n- ${rotulo}: ${respostaEmNegritoWhatsApp(valor)}`,
+    )
+    .join("");
+  return `*2. APARELHO* 📱\n- Modelo: ${respostaEmNegritoWhatsApp(`${document.getElementById("marca").value} ${document.getElementById("modelo").value}${document.getElementById("cor").value ? ` (${document.getElementById("cor").value})` : ""}`)}\n- Tipo: ${respostaEmNegritoWhatsApp(document.getElementById("tipo").value)}\n- Defeito: ${respostaEmNegritoWhatsApp(document.getElementById("defeito").value)}${observation.trim() ? `\n- Obs.: ${respostaEmNegritoWhatsApp(observation)}` : ""}${detalhes}`;
 }
 
 export function secaoTriagem() {
@@ -128,12 +146,12 @@ export function secaoPreOrcamento(registros = estado.registrosOS) {
     r += `\n*${cat === "Peça" ? "Peças" : "Serviços"}*\n`;
     regs.forEach(
       (x) =>
-        (r += `• ${x.descricao}: ${x.quantidade} × ${fmtItemValor(x.valor)} = ${x.valor > 0 ? fmtMoeda(x.quantidade * x.valor) : "A definir"}\n`),
+        (r += `• ${descricaoItemOS(x)}: ${x.quantidade} × ${fmtItemValor(x.valor)} = ${x.valor > 0 ? fmtMoeda(totalItemOS(x)) : "A definir"}\n`),
     );
   });
   const total = registros
     .filter((x) => x.categoria === "Peça" || x.categoria === "Serviço")
-    .reduce((soma, x) => soma + x.quantidade * x.valor, 0);
+    .reduce((soma, x) => soma + totalItemOS(x), 0);
   r += `\n*TOTAL ESTIMADO: ${fmtMoeda(total)}*\n\nEste é um pré-orçamento. O valor final depende dos itens que você autorizar e da forma de pagamento escolhida.`;
   return r;
 }
@@ -393,10 +411,10 @@ export function gerarMensagemCancelamento(numeroOS) {
     item.descricao.startsWith("Taxa"),
   );
   const totalTaxas = taxas.reduce(
-    (total, item) => total + item.quantidade * item.valor,
+    (total, item) => total + totalItemOS(item),
     0,
   );
-  const resumoTaxas = `*TAXAS APLICÁVEIS*\n${taxas.length ? taxas.map((item) => `- ${item.descricao}: ${respostaEmNegritoWhatsApp(fmtMoeda(item.quantidade * item.valor))}`).join("\n") : "- Nenhuma taxa registrada."}\n- Total: ${respostaEmNegritoWhatsApp(fmtMoeda(totalTaxas))}`;
+  const resumoTaxas = `*TAXAS APLICÁVEIS*\n${taxas.length ? taxas.map((item) => `- ${item.descricao}: ${respostaEmNegritoWhatsApp(fmtMoeda(totalItemOS(item)))}`).join("\n") : "- Nenhuma taxa registrada."}\n- Total: ${respostaEmNegritoWhatsApp(fmtMoeda(totalTaxas))}`;
   const partes = [
     `Oi, ${primeiroNomeCliente()}! O atendimento do seu *${modeloAparelho()}* foi cancelado. Nenhum reparo foi realizado.`,
     secaoStatusAtendimento(),
@@ -458,7 +476,7 @@ export function secaoItensAdiados() {
   else
     adiados.forEach((r) =>
       linhas.push(
-        `- ${respostaEmNegritoWhatsApp(r.descricao)}${r.valor > 0 ? ` — ${respostaEmNegritoWhatsApp(fmtMoeda(r.quantidade * r.valor))}` : ""}`,
+        `- ${respostaEmNegritoWhatsApp(r.descricao)}${r.valor > 0 ? ` — ${respostaEmNegritoWhatsApp(fmtMoeda(totalItemOS(r)))}` : ""}`,
       ),
     );
   return linhas.join("\n");
@@ -472,11 +490,11 @@ export function secaoTaxas() {
   const linhas = ["*TAXAS*"];
   taxas.forEach((t) =>
     linhas.push(
-      `- ${t.descricao}: ${respostaEmNegritoWhatsApp(fmtMoeda(t.quantidade * t.valor))}`,
+      `- ${t.descricao}: ${respostaEmNegritoWhatsApp(fmtMoeda(totalItemOS(t)))}`,
     ),
   );
   linhas.push(
-    `- Total de taxas: ${respostaEmNegritoWhatsApp(fmtMoeda(taxas.reduce((acc, t) => acc + t.quantidade * t.valor, 0)))}`,
+    `- Total de taxas: ${respostaEmNegritoWhatsApp(fmtMoeda(taxas.reduce((acc, t) => acc + totalItemOS(t), 0)))}`,
   );
   return linhas.join("\n");
 }
@@ -506,7 +524,7 @@ export function secaoItensRetiradosCancelamento(numeroOS) {
   const linhas = ["*ITENS RETIRADOS DO ORÇAMENTO*"];
   retirados.forEach((r) =>
     linhas.push(
-      `- ${respostaEmNegritoWhatsApp(r.descricao)}${r.valor > 0 ? ` — ${respostaEmNegritoWhatsApp(fmtMoeda(r.quantidade * r.valor))}` : ""}`,
+      `- ${respostaEmNegritoWhatsApp(r.descricao)}${r.valor > 0 ? ` — ${respostaEmNegritoWhatsApp(fmtMoeda(totalItemOS(r)))}` : ""}`,
     ),
   );
   return linhas.join("\n");

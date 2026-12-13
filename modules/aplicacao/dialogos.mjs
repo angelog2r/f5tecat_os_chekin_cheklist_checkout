@@ -1,12 +1,13 @@
+import { totalItemOS } from "../itens-orcamento.mjs?v=15";
 // dialogos: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=15";
 import {
   ehPCAtual,
   HORARIO_MAX,
   HORARIO_MIN,
   normalizarWhatsapp,
   whatsappValido,
-} from "./contexto.mjs?v=9";
+} from "./contexto.mjs?v=15";
 
 export const fmtMoeda = (v) =>
   Number(v || 0).toLocaleString("pt-BR", {
@@ -31,7 +32,7 @@ export const registrosSelecionados = () =>
 export const totalCat = (cat) =>
   registrosSelecionados()
     .filter((r) => r.categoria === cat)
-    .reduce((t, r) => t + r.quantidade * r.valor, 0);
+    .reduce((t, r) => t + totalItemOS(r), 0);
 
 export const radioValor = (n) => {
   // Respostas antigas de reserva não se aplicam ao perfil PC, mesmo ocultas.

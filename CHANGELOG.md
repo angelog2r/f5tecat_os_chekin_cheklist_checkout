@@ -2,6 +2,93 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.25.0]
+
+- Corrige espaçamento dos rótulos longos no PDF A4 e protege publicação contra CSS/script alterado com URL de cache antiga.
+
+- Entrega local consolidada para o endereço principal, sem cadastro/login, serviço de nuvem ou gateway remoto como pré-requisito de publicação/uso local. Recursos remotos continuam opcionais e não foram homologados para operação real.
+- Publicador de produção preserva todas as homologações e cria cópia verificável dos arquivos públicos anteriores, com manifesto SHA-256 e procedimento de restauração testado. Não copia, apaga nem migra automaticamente dados de navegadores.
+- Mantém chaves originais de histórico/rascunhos/fotos, ferramentas de equipe/agenda no rodapé e todos os blocos locais da 1.24.3.
+- Acrescenta aceite nativo sem serviços externos: leitura de base legada, quitação Pix/dinheiro, PDF A4/58mm com bibliotecas locais e QR real, CSV e backup completo restaurado em contexto separado.
+- Impressora, entrega de mensagens e extrato bancário continuam verificações físicas não executadas pelo agente; arquivos gerados e cálculos testados não são comprovantes dessas operações.
+
+- Publicação controlada 1.25.0 concluída no endereço principal: Pages `49027655086` e qualidade `49027655706` SUCCESS, aplicação `a449c00`; 635 Node e 153 Chromium completos aprovados. Homologações e recuperação da raiz anterior verificadas contra o artefato real. [Evidências e limites](docs/auditorias/1.25.0-local/RESULTADOS.md).
+
+## [1.24.3]
+
+- Move os painéis “Área da equipe — conta e cache de nuvem” e “Agenda e importação de clientes CSV/XLSX” para dentro da Área técnica recolhível no rodapé, principal e Dark Tech. A triagem abre sem resumos/campos internos no topo, inclusive sem JavaScript.
+- Preserva IDs, eventos, campos e funcionalidades dos dois painéis; apenas posição/contêiner e ajuste de largura das ferramentas abertas. Não adiciona autenticação fictícia: recolher a Área técnica é organização visual, não uma barreira de autorização.
+- Acrescenta regressões estruturais e Chromium nativo: estado inicial/reload recolhido, abertura por teclado, ferramentas acessíveis após expansão, acessibilidade e ausência de rolagem horizontal em 320/390/1280 px. Atualiza testes de agenda/nuvem para usar a navegação real do rodapé.
+- Correção publicada e conferida na homologação isolada `/homologacao/1.24.3/`, Pages 49023150768 e qualidade 49023151786 SUCCESS; 629 Node, 36 regressões direcionadas e 151 Chromium completos aprovados. Incorpora a base consolidada 1.24.2, sem perder PDF de orçamento/entrega; raiz e todos os testes anteriores preservados. Cadastro/login real continua por último. [Resultados e limites](docs/auditorias/1.24.3-layout/RESULTADOS.md).
+
+## [1.24.2]
+
+- Prioriza a operação local conforme decisão do responsável; nenhum login ou cadastro real é necessário para a jornada de teste.
+- Disponibiliza PDF do orçamento salvo nos estados “Em Orçamento” e “Orçamento Final Enviado”, A4/58 mm, identificado como proposta sem aprovação, execução ou pagamento comprovados, sem data de garantia antecipada.
+- Mantém o acesso ao PDF da OS depois de mudar de Concluído para Entregue, preservando encerramento, garantia, evidências, assinatura e financeiro.
+- Acrescenta jornada única Chromium na principal e Dark Tech: evidências, prazo/parada, catálogo, PDF do orçamento, aprovação sem quitação, cartão 18x/repasse líquido sem duplicação, despesa, fechamento/garantia, assinatura/PDF, CSV e restauração em perfil isolado. Uso de fixture e transportes simulados é explícito; não comprova WhatsApp, impressão nem banco real.
+- Publicada e conferida em `/homologacao/1.24.2/`, Pages 49020082054 e qualidade 49020082317 SUCCESS; 627 Node, 36 regressões locais e 149 Chromium completos no CI. Raiz e homologações 1.20.0, 1.24.0 e 1.24.1 preservadas byte a byte. Login/email real fica para a retomada final. [Registro e limites](docs/auditorias/1.24.2-local/RESULTADOS.md).
+
+## [1.24.1]
+
+- Corrige a sequência Entrar recusado → Solicitar cadastro: a senha não é mais limpa antes da resposta. Permanece apenas no campo/memória em caso de erro e é apagada após sucesso/logout, sem entrar no armazenamento local.
+- Bloqueia senha ausente e cadastro com menos de seis caracteres antes do HTTP, na interface e no cliente REST; preserva exatamente a senha válida digitada. Testes nativos inspecionam o payload sintético no cadastro direto e após login recusado.
+- Mensagens de Auth distinguem credenciais, confirmação, cadastro, SMTP, limites e falha interna, com status e código em lista positiva, sem ecoar respostas sensíveis.
+- Retifica a atribuição anterior da recusa ao SMTP: o log fornecido mostrou `validation_failed` por senha ausente. Nenhuma confirmação foi desativada e nenhuma conta foi criada manualmente.
+- Correção publicada e conferida em `/homologacao/1.24.1/`, Pages 49012810162 e qualidade 49012810656 SUCCESS; 621 Node e 147 Chromium completos aprovados. Raiz e testes anteriores preservados byte a byte. Confirmação de email/login real permanece para reteste do responsável.
+
+## [1.24.0]
+
+- Integração de nuvem em validação interna: cliente REST com tokens somente em memória, seleção de conta/empresa/papel e cache isolado por projeto. Entrar não envia nem substitui a base original; cópia inicial explícita com backup e retorno à base local.
+- Esquema PostgreSQL multiempresa com 18 tabelas, RLS, RPCs autorizadas, CAS de revisão, recibos idempotentes, separação do livro financeiro, preservação de evidências e guardas de correção financeira. Migração remota aplicada, RLS e aceite SQL transacional aprovados com fixtures revertidas; gateway HTTP anônimo verificado; login HTTP real continua no aceite operacional.
+- Sincronização explícita de OS/fotos/documentos/checklists/pagamentos e bases de catálogo/agenda/manuais, com fila durável, conflito sem mesclagem por número/nome, recuperação por journal e Web Locks. Numeração nova no cache de nuvem depende de reserva autenticada online; edições existentes permanecem locais até sincronizar.
+- Portal por token com validade/revogação, valores omitidos no backend quando ocultos, conversa pública, resposta de orçamento por revisão e avaliação de atendimento encerrado. Comentários internos têm endpoint próprio e não são unidos ao documento da OS. Responder ao orçamento não cria quitação nem pula etapas.
+- Agenda de clientes com importação local CSV/XLSX, mapeamento, prévia/erros/duplicatas e cópia para novo atendimento, sem reescrever OS antigas. XLSX sem execução de fórmulas/macros, XML externo ou dependência de CDN, com limites de arquivo e descompressão. Administrador escreve na nuvem; demais papéis só consultam catálogo/agenda.
+- Backup completo formato 2 inclui agenda, restaura também formato 1 e recupera journals anteriores. Continua sem incluir rascunhos, tokens, bytes remotos do catálogo ou configurações da infraestrutura.
+- Avisos internos de atraso/parada e mapeamento documentado das 13 informações de identificação/triagem, preservando os 25 testes móveis e 19 PC, IMEI/série por foto e dados legados.
+- Arquivamento administrativo remoto com backup, proteção de histórico financeiro, revogação de links e recuperação de resposta perdida sem repetir a exclusão.
+- Conjunto publicado em homologação isolada `/homologacao/1.24.0/` (Pages 49004906658); produção 1.18.4 e homologação 1.20.0 preservadas byte a byte. 143 Chromium completos no CI; login de conta real e aceite operacional/físico continuam abertos, não substituídos por mocks.
+
+## [1.23.0]
+
+- Trabalho interno da entrega consolidada: evidência opcional de assinatura desenhada em OS encerrada, com nome/data e vínculo SHA-256 ao conteúdo do documento. Imagem não é aplicada a PDF de conteúdo alterado; não é assinatura digital autenticada nem nova exigência para entrega.
+- Registro de assinatura preservado sem sobrescrita e validação no backup/importação. Checklists/respostas/fotos de entrada e saída têm snapshots na primeira confirmação local completa, sem fabricar recebimento remoto nem datas históricas. Termos em texto versionado preservados na OS e nos PDFs, sem atribuir autenticação ao aceite.
+- Backup completo JSON dos dados salvos: OS/fotos incorporadas/assinatura/evidências/termos, catálogo, lançamentos manuais e contador. Integridade SHA-256, validação de cabeçalho e decodificação real das imagens no navegador antes da operação; restauração com conferência concorrente, journal/recuperação e sequência monotônica. Rascunhos/anexos ainda não salvos e conteúdo remoto de fotos de catálogo não estão incluídos.
+- Filtro “sem receber do cliente” integrado à dívida, sem incluir previsão de cartão. Exclusão individual protege OS com histórico financeiro, inclusive eventos legados estornados. Limpeza global informa explicitamente o efeito sobre caixa e os dados que mantém.
+- Correção de escrituração incorreta com original/motivo/data preservados, para quitações e manuais; não simula devolução bancária/chargeback. Conciliação explícita do crédito líquido de cartão legado, por recebimento original, sem recriar quitação ou inventar repasse.
+- Ainda sem publicação ou entrega final; nuvem/login/RLS/sincronização/perfis/portal, importador de clientes e homologação integrada permanecem pendentes.
+
+## [1.22.0]
+
+- Consolidação em execução: descontos monetários por linha, totais líquidos em orçamento/mensagens/PDF/painel e Financeiro local separado de aprovação. Quitação integral por Pix/dinheiro/cartão até 18x; repasse de cartão previsto e efetivo distintos, sem aumentar caixa por previsão.
+- Lançamentos manuais efetivos com backup/restauração próprios e exportações CSV de caixa, OS e itens, com proteção contra fórmulas em planilhas. Ainda não publicado; Financeiro em validação e demais blocos do checklist continuam pendentes.
+
+## [1.21.0]
+
+- Em desenvolvimento local: catálogo de serviços/peças com descrição, preço em centavos, endereço HTTPS de foto e ativação/inativação. Cópia para o formulário de item sem alteração retroativa das OS ou aprovação automática; sem estoque.
+- Catálogo com armazenamento próprio derivado do ambiente, proteção contra sobrescrita por outra aba e importação/exportação JSON separada do backup de OS. Não publicado; homologação pública continua 1.20.0 e raiz de produção 1.18.4.
+
+## [1.20.0]
+
+- Homologação pública autorizada: preparação de caminho versionado no Pages, preservação dos bytes da produção anterior e separação de chaves/banco de teste. Publicação ainda depende da permissão de branch no ambiente GitHub.
+
+- Painel local no histórico com contagem e valor registrado por etapa, filtros combinados por etapa/situação, parada ativa, atraso e ausência de prazo. Busca/status definem a base integral das facetas, independentemente da paginação; limpar filtros não altera OS.
+- Valores do painel representam os totais registrados/orçados, não caixa, recebimentos ou saldo a pagar. Total explícito zero é respeitado; sem total, apenas itens selecionados entram no fallback. OS sem valor identificado são sinalizadas fora da soma e limites de precisão não geram valores inexatos.
+- Preserva paginação, cache de cards, foco/detalhes, busca com acentos, status legados e atualização entre abas. Controles do painel não entram no rascunho do atendimento. Sem filtro financeiro “sem receber” antes do Financeiro completo.
+- Prévia de homologação 1.19.0 congelada separadamente para testes do responsável enquanto o código evolui; guia e três OS fictícias fornecidos sem telefone, senha ou fotos reais. Nenhum deploy público por esta preparação.
+
+## [1.19.0]
+
+- Operação local no histórico: etapa normalizada pelos status existentes, prazo opcional, atraso derivado e episódios de parada com motivo/início/retomada, paralelos à etapa. Pré-check-in, aprovação e início do reparo continuam distintos.
+- Eventos observados de etapa/status são gravados sem migração na leitura nem reconstrução de datas antigas. Fechamento encerra a parada ativa sem reiniciar garantia; formulário preserva operação e backup/importação a transportam com validação.
+- Ações operacionais conferem revisão/trava do histórico, são idempotentes e preservam os dados originais em falha. Motivo permanece interno, sem inclusão automática em link público, mensagem do cliente ou PDF. Sem painel ou alertas automáticos neste bloco.
+
+- Primeiro bloco da Fase 1: campos opcionais de estado e acessórios declarados na entrada, na mesma aba 1 para cliente e assistência. Declaração não confirma recebimento físico; senha continua fora da persistência/link/backup.
+- IMEI/série continua pela foto já existente no diagnóstico, sem campo digitável e sem OCR. Dados textuais de identificação anteriores são preservados apenas por compatibilidade. Estado e acessórios acompanham OS, rascunho, link técnico C2, histórico, WhatsApp e PDFs A4/térmico. PC mantém 19 testes funcionais e não oferece reserva. Nenhuma troca de perfil apaga esses dados.
+- Busca textual por IMEI/série só encontra dados textuais anteriores, não lê fotos. Campos legados de acessórios e formatos de link antigos continuam legíveis sem migração destrutiva. Identificação informada não mescla automaticamente aparelhos/OS/clientes.
+- Limites dos novos campos validados em histórico, rascunho e link antes de aplicar; renderização textual, PDFs com quebra de linhas e paginação. Sem tabela central de aparelhos, nuvem, painel, catálogo ou Financeiro completo nesta entrega parcial.
+- Checklist de aceite reconciliado com quitação na entrega e cartão aprovado pelo total, separado do repasse da operadora; regressões e evidências por etapa, sem aprovação de itens não implementados.
+
 ## [1.18.4]
 
 - Corrige os quatro achados confirmados da auditoria QA/QC: reemissão de PDF sem alterar dados não grava a OS; CPF, nome e telefones do editor usam a validação cadastral compartilhada; rejeição de status restaura imediatamente o seletor; entrega posterior não reinicia garantia.

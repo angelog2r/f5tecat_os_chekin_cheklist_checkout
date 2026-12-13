@@ -1,0 +1,95 @@
+
+Running 8 tests using 4 workers
+
+  ✘  3 tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./ (18.7s)
+  ✓  1 tests/browser/assinatura.spec.cjs:3:3 › Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ./ (34.5s)
+  ✓  4 tests/browser/financeiro-preservacao.spec.cjs:3:3 › Financeiro: correção auditável, filtro sem receber, legado conciliado e exclusão protegida em ./ (35.5s)
+  ✘  5 tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./dark-tech/ (16.6s)
+  ✓  2 tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./ (1.1m)
+  ✓  6 tests/browser/assinatura.spec.cjs:3:3 › Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ./dark-tech/ (32.1s)
+  ✓  7 tests/browser/financeiro-preservacao.spec.cjs:3:3 › Financeiro: correção auditável, filtro sem receber, legado conciliado e exclusão protegida em ./dark-tech/ (32.8s)
+  ✓  8 tests/browser/backup-completo.spec.cjs:14:3 › Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ./dark-tech/ (1.1m)
+
+
+  1) tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./ 
+
+    Error: page.evaluate: Error: Error while decompressing the data: -3
+        at fa.decodeIDAT (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:51966)
+        at fa.decodeChunk (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49647)
+        at fa.decode (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49308)
+        at R.API.processPNG (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:278:1174)
+        at Object.k (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93873)
+        at t.addImage (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93296)
+        at adicionarFotosPDF (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:185:11)
+        at gerarPDFA4 (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:436:9)
+        at async eval (eval at evaluate (:370:30), <anonymous>:4:25)
+        at async <anonymous>:381:23
+        at fa.decodeIDAT (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:51966)
+        at fa.decodeChunk (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49647)
+        at fa.decode (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49308)
+        at R.API.processPNG (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:278:1174)
+        at Object.k (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93873)
+        at t.addImage (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93296)
+        at adicionarFotosPDF (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:185:11)
+        at gerarPDFA4 (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:436:9)
+        at async eval (eval at evaluate (:370:30), <anonymous>:4:25)
+        at async <anonymous>:381:23
+        at /home/user/f5tecat_os_chekin_cheklist_checkout/tests/browser/evidencias.spec.cjs:70:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/evidencias-Evidências-salv-0c571-l-e-PDF-real-com-termos-em-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/browser-results/evidencias-Evidências-salv-0c571-l-e-PDF-real-com-termos-em-/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/browser-results/evidencias-Evidências-salv-0c571-l-e-PDF-real-com-termos-em-/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/browser-results/evidencias-Evidências-salv-0c571-l-e-PDF-real-com-termos-em-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./dark-tech/ 
+
+    Error: page.evaluate: Error: Error while decompressing the data: -3
+        at fa.decodeIDAT (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:51966)
+        at fa.decodeChunk (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49647)
+        at fa.decode (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49308)
+        at R.API.processPNG (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:278:1174)
+        at Object.k (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93873)
+        at t.addImage (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93296)
+        at adicionarFotosPDF (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:185:11)
+        at gerarPDFA4 (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:436:9)
+        at async eval (eval at evaluate (:370:30), <anonymous>:4:25)
+        at async <anonymous>:381:23
+        at fa.decodeIDAT (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:51966)
+        at fa.decodeChunk (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49647)
+        at fa.decode (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:176:49308)
+        at R.API.processPNG (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:278:1174)
+        at Object.k (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93873)
+        at t.addImage (http://127.0.0.1:5174/f5tec-pages/vendor/jspdf.umd.min.js:86:93296)
+        at adicionarFotosPDF (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:185:11)
+        at gerarPDFA4 (http://127.0.0.1:5174/f5tec-pages/modules/aplicacao/pdf.mjs?v=15&instrumentado=1:436:9)
+        at async eval (eval at evaluate (:370:30), <anonymous>:4:25)
+        at async <anonymous>:381:23
+        at /home/user/f5tecat_os_chekin_cheklist_checkout/tests/browser/evidencias.spec.cjs:70:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/browser-results/evidencias-Evidências-salv-67ffa-al-com-termos-em-dark-tech-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/browser-results/evidencias-Evidências-salv-67ffa-al-com-termos-em-dark-tech-/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/browser-results/evidencias-Evidências-salv-67ffa-al-com-termos-em-dark-tech-/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/browser-results/evidencias-Evidências-salv-67ffa-al-com-termos-em-dark-tech-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./ 
+    tests/browser/evidencias.spec.cjs:4:3 › Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ./dark-tech/ 
+  6 passed (2.2m)

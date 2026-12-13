@@ -1,6 +1,10 @@
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=9";
+import { adicionarEvidenciasTermosPDF } from "./documento-evidencias-pdf.mjs?v=15";
+import { adicionarAssinaturaPDF } from "./assinatura-pdf.mjs?v=15";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=15";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=15";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=15";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=15";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -8,19 +12,23 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=9";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=9";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=9";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=9";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=9";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=9";
+} from "./contexto.mjs?v=15";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=15";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=15";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=15";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=15";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=9";
-import { calcularDataGarantia } from "./mensagens.mjs?v=9";
+} from "./historico-atendimento.mjs?v=15";
+import { calcularDataGarantia } from "./mensagens.mjs?v=15";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=9";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=15";
+
+// Orçamento salvo é documento de proposta, não comprovante de execução/pagamento.
+const ehOrcamentoPDF = (os) =>
+  ["Em Orçamento", "Orçamento Final Enviado"].includes(os.status);
 
 export async function prepararFotosAtendimentoPDF(
   os,
@@ -94,10 +102,10 @@ export function opcaoConteudoPDF(id, opcoes = {}) {
 export function obterFotosBase64(os, opcoes = {}) {
   return {
     checkin: opcaoConteudoPDF("pdfIncluirFotosCheckin", opcoes)
-      ? os.fotos?.checkin || []
+      ? os.evidencias?.entrada?.dados.fotos?.checkin || os.fotos?.checkin || []
       : [],
     checkout: opcaoConteudoPDF("pdfIncluirFotosCheckout", opcoes)
-      ? os.fotos?.checkout || []
+      ? os.evidencias?.saida?.dados.fotos?.checkout || os.fotos?.checkout || []
       : [],
   };
 }
@@ -246,7 +254,12 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   y += 6;
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text("Ordem de Serviço", pageW / 2, y, { align: "center" });
+  doc.text(
+    ehOrcamentoPDF(os) ? "Orçamento de Serviço" : "Ordem de Serviço",
+    pageW / 2,
+    y,
+    { align: "center" },
+  );
   y += 8;
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
@@ -254,10 +267,25 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   const dtStr = dataValida.toLocaleDateString("pt-BR");
   doc.text(`Abertura: ${dtStr}`, pageW - 14, y, { align: "right" });
   y += 5;
-  const prev = calcularDataGarantia(os);
-  doc.text(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, pageW - 14, y, {
-    align: "right",
-  });
+  if (ehOrcamentoPDF(os)) {
+    doc.setFontSize(8);
+    doc.text(
+      "Proposta — não comprova aprovação, pagamento ou execução.",
+      14,
+      y,
+    );
+    y += 4;
+    doc.text(
+      "Garantia: 90 dias do encerramento; esta proposta não inicia novo prazo.",
+      14,
+      y,
+    );
+  } else {
+    const prev = calcularDataGarantia(os);
+    doc.text(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, pageW - 14, y, {
+      align: "right",
+    });
+  }
   y += 8;
   const secao = (t) => {
     if (y > maxY - 20) {
@@ -278,10 +306,19 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     }
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
-    doc.text(label + ":", 16, y);
+    const rotulo = label + ":";
+    doc.text(rotulo, 16, y);
+    // O rótulo em negrito pode ultrapassar a antiga coluna fixa de 45 mm.
+    const larguraRotulo = doc.getTextWidth
+      ? doc.getTextWidth(rotulo)
+      : rotulo.length * 2.2;
+    const inicioValor = Math.max(45, 16 + larguraRotulo + 3);
     doc.setFont("helvetica", "normal");
-    const lines = doc.splitTextToSize(String(valor || "—"), maxW - 35);
-    doc.text(lines, 45, y);
+    const lines = doc.splitTextToSize(
+      String(valor || "—"),
+      pageW - 14 - inicioValor,
+    );
+    doc.text(lines, inicioValor, y);
     y += Math.max(1, lines.length) * 5;
   };
   secao("DADOS DO CLIENTE");
@@ -295,6 +332,25 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   campo("Marca", ap.marca);
   campo("Modelo", ap.modelo);
   campo("Cor", ap.cor);
+  for (const [rotulo, valor] of detalhesEntradaAparelho(ap)) {
+    if (y > maxY - 10) {
+      doc.addPage();
+      y = 15;
+    }
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${rotulo}:`, 16, y);
+    y += 5;
+    doc.setFont("helvetica", "normal");
+    for (const linha of doc.splitTextToSize(valor, maxW - 4)) {
+      if (y > maxY - 5) {
+        doc.addPage();
+        y = 15;
+      }
+      doc.text(linha, 16, y);
+      y += 5;
+    }
+  }
   y += 3;
   secao("DIAGNÓSTICO E SERVIÇO");
   campo("Reclamação", ap.defeito);
@@ -307,7 +363,7 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
         .map((r) => r.descricao)
         .join(", ") ||
       "A definir";
-  campo("Itens arrumados", solucao);
+  campo(ehOrcamentoPDF(os) ? "Serviço proposto" : "Itens arrumados", solucao);
   y += 3;
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) {
@@ -328,10 +384,10 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   servicos.forEach((s) =>
     campo(
       "-",
-      `${s.quantidade}× ${s.descricao} — ${fmtMoeda(s.quantidade * s.valor)}`,
+      `${s.quantidade}× ${descricaoItemOS(s)} — ${fmtMoeda(totalItemOS(s))}`,
     ),
   );
-  const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0);
+  const totServ = servicos.reduce((t, s) => t + totalItemOS(s), 0);
   doc.setFont("helvetica", "bold");
   doc.text(`Valor serviços: ${fmtMoeda(totServ)}`, 16, y);
   y += 7;
@@ -341,11 +397,16 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   pecas.forEach((p) =>
     campo(
       "-",
-      `${p.quantidade}× ${p.descricao} — ${fmtMoeda(p.quantidade * p.valor)}`,
+      `${p.quantidade}× ${descricaoItemOS(p)} — ${fmtMoeda(totalItemOS(p))}`,
     ),
   );
-  const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
-  const valorFinal = pag.total || totServ + totPec;
+  const totPec = pecas.reduce((t, p) => t + totalItemOS(p), 0);
+  const valorFinal =
+    typeof pag.total === "number" &&
+    Number.isFinite(pag.total) &&
+    pag.total >= 0
+      ? pag.total
+      : totServ + totPec;
   doc.setFont("helvetica", "bold");
   doc.text(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 16, y);
   y += 7;
@@ -376,8 +437,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
       maxY,
       pageW,
       "CHECKLIST DE ENTRADA (CLIENTE)",
-      os.checklist?.hw,
-      itensHardwareDaOS(os),
+      os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw,
+      itensHardwareDaOS(os.evidencias?.entrada?.dados || os),
     );
   if (incLaudo) {
     secao("Laudo do Diagnóstico");
@@ -400,8 +461,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
       maxY,
       pageW,
       "CHECKLIST DE SAÍDA (CHECKOUT)",
-      os.checklist?.out,
-      itensHardwareDaOS(os),
+      os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out,
+      itensHardwareDaOS(os.evidencias?.saida?.dados || os),
     );
   const fotos = obterFotosBase64(os, opcoes);
   if (fotos.checkin.length)
@@ -434,6 +495,8 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     doc.text(lines, 16, y);
     y += Math.max(1, lines.length) * 5;
   }
+  y = adicionarEvidenciasTermosPDF(doc, os, y, maxY, pageW, 14);
+  y = await adicionarAssinaturaPDF(doc, os, y, maxY, pageW, 14);
   y += 6;
   if (qrUrl) {
     if (y > maxY - 40) {
@@ -468,7 +531,9 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   const notaAceite = textoEvidenciaAceite(os);
   const lines = doc.splitTextToSize(notaAceite, maxW);
   doc.text(lines, 14, y);
-  const nome = `F5Tec_OS_${os.numero}_A4.pdf`;
+  const nome = ehOrcamentoPDF(os)
+    ? `F5Tec_Orcamento_${os.numero}_A4.pdf`
+    : `F5Tec_OS_${os.numero}_A4.pdf`;
   if (opcoes.baixar !== false) doc.save(nome);
   return { doc, nome };
 }
@@ -540,10 +605,19 @@ export async function gerarPDFTermico(
   txt(`CPF/CNPJ: ${CFG.cnpj}`, 7, "normal", "center");
   txt(`Contato: ${CFG.telefoneContato}`, 7, "normal", "center");
   linha();
+  if (ehOrcamentoPDF(os)) txt("ORÇAMENTO DE SERVIÇO", 9, "bold");
   txt(`O.S. Nº: ${os.numero}`, 9, "bold");
   txt(`Data: ${dataValida.toLocaleDateString("pt-BR")}`, 7);
-  const prev = calcularDataGarantia(os);
-  txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7);
+  if (ehOrcamentoPDF(os)) {
+    txt("Proposta — não comprova aprovação, pagamento ou execução.", 7);
+    txt(
+      "Garantia: 90 dias do encerramento; esta proposta não inicia novo prazo.",
+      7,
+    );
+  } else {
+    const prev = calcularDataGarantia(os);
+    txt(`Garantia: ${prev.toLocaleDateString("pt-BR")}`, 7);
+  }
   linha();
   txt("DADOS DO CLIENTE", 9, "bold");
   txt(`Nome: ${cli.nome || "—"}`, 7);
@@ -555,6 +629,8 @@ export async function gerarPDFTermico(
   txt(`Marca: ${ap.marca || "—"}`, 7);
   txt(`Modelo: ${ap.modelo || "—"}`, 7);
   txt(`Cor: ${ap.cor || "—"}`, 7);
+  for (const [rotulo, valor] of detalhesEntradaAparelho(ap))
+    txt(`${rotulo}: ${valor}`, 7);
   linha();
   txt("DIAGNÓSTICO E SERVIÇO", 9, "bold");
   txt(`Reclamação: ${ap.defeito || "—"}`, 7);
@@ -567,7 +643,10 @@ export async function gerarPDFTermico(
         .map((r) => r.descricao)
         .join(", ") ||
       "A definir";
-  txt(`Itens arrumados: ${solucao}`, 7);
+  txt(
+    `${ehOrcamentoPDF(os) ? "Serviço proposto" : "Itens arrumados"}: ${solucao}`,
+    7,
+  );
   linha();
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) {
@@ -584,19 +663,24 @@ export async function gerarPDFTermico(
     );
   servicos.forEach((s) =>
     txt(
-      `  ${s.quantidade}x ${s.descricao} - ${fmtMoeda(s.quantidade * s.valor)}`,
+      `  ${s.quantidade}x ${descricaoItemOS(s)} - ${fmtMoeda(totalItemOS(s))}`,
       7,
     ),
   );
-  const totServ = servicos.reduce((t, s) => t + s.quantidade * s.valor, 0);
+  const totServ = servicos.reduce((t, s) => t + totalItemOS(s), 0);
   pecas.forEach((p) =>
     txt(
-      `  ${p.quantidade}x ${p.descricao} - ${fmtMoeda(p.quantidade * p.valor)}`,
+      `  ${p.quantidade}x ${descricaoItemOS(p)} - ${fmtMoeda(totalItemOS(p))}`,
       7,
     ),
   );
-  const totPec = pecas.reduce((t, p) => t + p.quantidade * p.valor, 0);
-  txt(`Total: ${fmtMoeda(pag.total || totServ + totPec)}`, 9, "bold", "center");
+  const totPec = pecas.reduce((t, p) => t + totalItemOS(p), 0);
+  txt(
+    `Total: ${fmtMoeda(typeof pag.total === "number" && Number.isFinite(pag.total) && pag.total >= 0 ? pag.total : totServ + totPec)}`,
+    9,
+    "bold",
+    "center",
+  );
   linha();
   const incCheckin =
       !os.workflow?.desistenciaSemRecebimento &&
@@ -609,11 +693,14 @@ export async function gerarPDFTermico(
       opcaoConteudoPDF("pdfIncluirCheckout", opcoes);
   if (incCheckin) {
     txt("CHECKLIST DE ENTRADA", 8, "bold");
-    const hw = os.checklist?.hw || {};
-    itensHardwareDaOS(os).forEach((item, i) => {
-      const v = hw[`hw_${i}`];
-      if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
-    });
+    const hw =
+      os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw || {};
+    itensHardwareDaOS(os.evidencias?.entrada?.dados || os).forEach(
+      (item, i) => {
+        const v = hw[`hw_${i}`];
+        if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
+      },
+    );
     linha();
   }
   if (incLaudo) {
@@ -625,8 +712,9 @@ export async function gerarPDFTermico(
   }
   if (incCheckout) {
     txt("CHECKLIST DE SAÍDA", 8, "bold");
-    const out = os.checklist?.out || {};
-    itensHardwareDaOS(os).forEach((item, i) => {
+    const out =
+      os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out || {};
+    itensHardwareDaOS(os.evidencias?.saida?.dados || os).forEach((item, i) => {
       const v = out[`out_${i}`];
       if (v && v !== "Não informado") txt(`${item}: ${v}`, 7);
     });
@@ -663,6 +751,8 @@ export async function gerarPDFTermico(
     txt(`Obs: ${os.observacaoPDF}`, 6, "italic");
     linha();
   }
+  y = adicionarEvidenciasTermosPDF(doc, os, y, 385, pageW, margin);
+  y = await adicionarAssinaturaPDF(doc, os, y, 385, pageW, margin);
   if (qrUrl) {
     if (y > 330) {
       doc.addPage();
@@ -678,7 +768,9 @@ export async function gerarPDFTermico(
   doc.line(margin, y, pageW - margin, y);
   y += 3;
   txt(textoEvidenciaAceite(os), 6, "italic", "center");
-  const nome = `F5Tec_OS_${os.numero}_${largura}mm.pdf`;
+  const nome = ehOrcamentoPDF(os)
+    ? `F5Tec_Orcamento_${os.numero}_${largura}mm.pdf`
+    : `F5Tec_OS_${os.numero}_${largura}mm.pdf`;
   if (opcoes.baixar !== false) doc.save(nome);
   return { doc, nome };
 }

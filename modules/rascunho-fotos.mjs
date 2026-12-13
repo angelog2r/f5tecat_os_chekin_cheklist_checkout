@@ -10,6 +10,9 @@ export function criarRepositorioFotos({ obterIndexedDB, obterBanco }) {
     if (
       !["f5tec_fotos_rascunho_v1", "f5tec_darktech_fotos_rascunho_v1"].includes(
         banco,
+      ) &&
+      !/^f5tec_(?:darktech_)?fotos_rascunho_v1_cloud_[a-z0-9]{20}_[a-f0-9-]{36}_[a-f0-9-]{36}_(?:administrador|tecnico|atendente)$/.test(
+        banco,
       )
     )
       return Promise.reject(

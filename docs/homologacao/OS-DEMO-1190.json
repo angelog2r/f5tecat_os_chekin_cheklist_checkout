@@ -1,0 +1,181 @@
+[
+  {
+    "numero": "2026-9901",
+    "status": "Em Diagnóstico",
+    "criadoEm": "2026-12-01T12:00:00Z",
+    "atualizadoEm": "2026-12-01T12:00:00Z",
+    "cliente": {
+      "nome": "Cliente de teste 1",
+      "cpf": "0",
+      "telefone": "",
+      "telefoneAdicional": ""
+    },
+    "aparelho": {
+      "tipo": "Smartphone",
+      "marca": "Marca fictícia",
+      "modelo": "Modelo teste 1",
+      "cor": "Preto",
+      "estadoEntrada": "Somente demonstração; nenhum aparelho real recebido",
+      "acessoriosEntrada": "Nenhum — demonstração"
+    },
+    "workflow": {
+      "confirmacaoRecebimentoExplicita": true,
+      "aparelhoRecebido": true
+    },
+    "diagnostico": {
+      "statusReparo": "Aprovado"
+    },
+    "checkout": {
+      "financeiroAprovado": true
+    },
+    "pagamento": {
+      "forma": "",
+      "total": 100
+    },
+    "registros": [
+      {
+        "id": 1,
+        "categoria": "Serviço",
+        "descricao": "Serviço fictício — não executar",
+        "quantidade": 1,
+        "valor": 100,
+        "selecionado": true
+      }
+    ],
+    "fotos": {},
+    "checklist": {
+      "perfil": "movel"
+    },
+    "operacao": {
+      "prazo": "2026-12-01",
+      "paradas": [],
+      "eventosEtapa": []
+    },
+    "entrega": {},
+    "diagnosticoSaida": {},
+    "comodato": {},
+    "preOrcamento": {},
+    "triagem": {}
+  },
+  {
+    "numero": "2026-9902",
+    "status": "Aguardando Peça",
+    "criadoEm": "2026-12-01T12:00:00Z",
+    "atualizadoEm": "2026-12-01T12:00:00Z",
+    "cliente": {
+      "nome": "Cliente de teste 2",
+      "cpf": "0",
+      "telefone": "",
+      "telefoneAdicional": ""
+    },
+    "aparelho": {
+      "tipo": "PC / Notebook",
+      "marca": "Marca fictícia",
+      "modelo": "Modelo teste 2",
+      "cor": "Preto",
+      "estadoEntrada": "Somente demonstração; nenhum aparelho real recebido",
+      "acessoriosEntrada": "Nenhum — demonstração"
+    },
+    "workflow": {
+      "confirmacaoRecebimentoExplicita": true,
+      "aparelhoRecebido": true
+    },
+    "diagnostico": {
+      "statusReparo": "Aprovado"
+    },
+    "checkout": {
+      "financeiroAprovado": true
+    },
+    "pagamento": {
+      "forma": "",
+      "total": 200
+    },
+    "registros": [
+      {
+        "id": 2,
+        "categoria": "Serviço",
+        "descricao": "Serviço fictício — não executar",
+        "quantidade": 1,
+        "valor": 200,
+        "selecionado": true
+      }
+    ],
+    "fotos": {},
+    "checklist": {
+      "perfil": "pc"
+    },
+    "operacao": {
+      "prazo": "",
+      "paradas": [
+        {
+          "motivo": "Peça fictícia aguardando — demonstração",
+          "inicio": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "eventosEtapa": []
+    },
+    "entrega": {},
+    "diagnosticoSaida": {},
+    "comodato": {},
+    "preOrcamento": {},
+    "triagem": {}
+  },
+  {
+    "numero": "2026-9903",
+    "status": "Em Manutenção",
+    "criadoEm": "2026-12-01T12:00:00Z",
+    "atualizadoEm": "2026-12-01T12:00:00Z",
+    "cliente": {
+      "nome": "Cliente de teste 3",
+      "cpf": "0",
+      "telefone": "",
+      "telefoneAdicional": ""
+    },
+    "aparelho": {
+      "tipo": "Smartphone",
+      "marca": "Marca fictícia",
+      "modelo": "Modelo teste 3",
+      "cor": "Preto",
+      "estadoEntrada": "Somente demonstração; nenhum aparelho real recebido",
+      "acessoriosEntrada": "Nenhum — demonstração"
+    },
+    "workflow": {
+      "confirmacaoRecebimentoExplicita": true,
+      "aparelhoRecebido": true
+    },
+    "diagnostico": {
+      "statusReparo": "Aprovado"
+    },
+    "checkout": {
+      "financeiroAprovado": true
+    },
+    "pagamento": {
+      "forma": "",
+      "total": 300
+    },
+    "registros": [
+      {
+        "id": 3,
+        "categoria": "Serviço",
+        "descricao": "Serviço fictício — não executar",
+        "quantidade": 1,
+        "valor": 300,
+        "selecionado": true
+      }
+    ],
+    "fotos": {},
+    "checklist": {
+      "perfil": "movel"
+    },
+    "operacao": {
+      "prazo": "",
+      "paradas": [],
+      "eventosEtapa": []
+    },
+    "entrega": {},
+    "diagnosticoSaida": {},
+    "comodato": {},
+    "preOrcamento": {},
+    "triagem": {}
+  }
+]

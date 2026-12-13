@@ -1,34 +1,41 @@
-import { preservarEncerramentoOS } from "./workflow.mjs?v=9";
-import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=9";
+import { calcularAlertasOS } from "../alertas-os.mjs?v=15";
+import { baixarJSON } from "./backup.mjs?v=15";
+import { calcularPainelOS, valorRegistradoOS } from "../painel-os.mjs?v=15";
+import { renderizarPainelHistorico } from "./painel-interface.mjs?v=15";
+import { criarControlesOperacao } from "./operacao-interface.mjs?v=15";
+import { registrarEtapaOperacional } from "../operacao-os.mjs?v=15";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=15";
+import { preservarEncerramentoOS } from "./workflow.mjs?v=15";
+import { abrirEdicaoCadastro } from "./cadastro-editor.mjs?v=15";
 // historico-interface: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=9";
+import { estado } from "./estado.mjs?v=15";
 import {
   STATUS_OS,
   STORAGE_KEY,
   normalizarTexto,
   sessao,
-} from "./contexto.mjs?v=9";
-import { fmtData, fmtMoeda } from "./dialogos.mjs?v=9";
+} from "./contexto.mjs?v=15";
+import { fmtData, fmtMoeda } from "./dialogos.mjs?v=15";
 import {
   assinaturaRevisaoOS,
   fonteHistorico,
   getHistorico,
   setHistorico,
-} from "./historico-repositorio.mjs?v=9";
+} from "./historico-repositorio.mjs?v=15";
 import {
   mostrarConflitoHistorico,
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
-} from "./historico-atendimento.mjs?v=9";
-import { rotuloStatusOS } from "./mensagens.mjs?v=9";
+} from "./historico-atendimento.mjs?v=15";
+import { rotuloStatusOS } from "./mensagens.mjs?v=15";
 
-import { abrirMenuPDF } from "./pdf-editor.mjs?v=9";
+import { abrirMenuPDF } from "./pdf-editor.mjs?v=15";
 import {
   alterarStatusOS,
   excluirOS,
   executarAcao,
-} from "./historico-acoes.mjs?v=9";
-import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=9";
+} from "./historico-acoes.mjs?v=15";
+import { carregarOSNoFormulario } from "./restauracao-atendimento.mjs?v=15";
 
 export function configurarStatusWorkflow() {
   sincronizarStatusEtapas(estado.statusOSAtual);
@@ -46,6 +53,11 @@ export function atualizarStatusOS(status) {
   const anterior = { ...historico[indice] };
   historico[indice].status = status;
   historico[indice].atualizadoEm = new Date().toISOString();
+  registrarEtapaOperacional(
+    historico[indice],
+    anterior,
+    historico[indice].atualizadoEm,
+  );
   preservarEncerramentoOS(historico[indice], anterior);
   setHistorico(historico);
   if (sessao.obterEstado().modoAtual === "historico") renderizarHistorico();
@@ -72,6 +84,7 @@ export function indiceHistorico() {
             os.aparelho?.marca,
             os.aparelho?.modelo,
             os.aparelho?.defeito,
+            os.aparelho?.identificacao,
           ].join(" "),
         ).toLocaleLowerCase("pt-BR"),
       }));
@@ -95,16 +108,57 @@ export function carregarMaisHistorico() {
   renderizarHistorico();
 }
 
+export function definirFiltrosPainel(etapa, situacao) {
+  visaoHistorico.etapa = etapa;
+  visaoHistorico.situacao = situacao;
+  renderizarHistorico();
+}
+
+export function limparFiltrosHistorico() {
+  estado.filtroHistoricoAtual = "Todos";
+  document.getElementById("filtroStatus").value = "Todos";
+  document.getElementById("buscaHistorico").value = "";
+  definirFiltrosPainel("Todas", "Todas");
+}
+
 export function renderizarHistorico() {
   renderizarFiltroStatus();
   const cont = document.getElementById("listaHistorico"),
     mais = document.getElementById("btnCarregarMaisHistorico");
   const indice = indiceHistorico();
+  const aviso = document.getElementById("avisosOperacao");
+  if (aviso) {
+    const alertas = calcularAlertasOS(indice.ordenados.map((i) => i.os)),
+      lista = document.getElementById("avisosOperacaoLista");
+    document.getElementById("avisosOperacaoResumo").textContent =
+      `Avisos internos: ${alertas.atrasadas} OS atrasadas · ${alertas.paradas} OS com parada ativa (base inteira deste cache, sem aplicar busca/filtros). Atualizados ao abrir/atualizar o histórico.`;
+    lista.replaceChildren();
+    for (const a of alertas.itens.slice(0, 50)) {
+      const li = document.createElement("li");
+      li.textContent = `${a.numero} · ${a.etapa}${a.atrasoDias > 0 ? ` · atraso ${a.atrasoDias} dia(s)` : ""}${a.parada ? ` · parada ${a.diasParada} dia(s): ${a.motivo}` : ""}`;
+      lista.append(li);
+    }
+    if (alertas.itens.length > 50) {
+      const li = document.createElement("li");
+      li.textContent =
+        "Exibindo os 50 primeiros avisos; use os filtros para conferir todas as OS.";
+      lista.append(li);
+    }
+  }
   const termo = normalizarTexto(
     document.getElementById("buscaHistorico")?.value || "",
   ).toLocaleLowerCase("pt-BR");
-  if (indice.filtro !== estado.filtroHistoricoAtual || indice.termo !== termo)
+  const filtrosPainel = JSON.stringify([
+    indice.etapa || "Todas",
+    indice.situacao || "Todas",
+  ]);
+  if (
+    indice.filtro !== estado.filtroHistoricoAtual ||
+    indice.termo !== termo ||
+    indice.filtrosPainel !== filtrosPainel
+  )
     indice.limite = TAMANHO_PAGINA_HISTORICO;
+  indice.filtrosPainel = filtrosPainel;
   indice.filtro = estado.filtroHistoricoAtual;
   indice.termo = termo;
   let fs =
@@ -112,6 +166,33 @@ export function renderizarHistorico() {
       ? indice.ordenados
       : indice.porStatus.get(estado.filtroHistoricoAtual) || [];
   if (termo) fs = fs.filter((item) => item.buscaKey.includes(termo));
+  const chavePainel = JSON.stringify([
+    estado.filtroHistoricoAtual,
+    termo,
+    filtrosPainel,
+    new Date().toDateString(),
+  ]);
+  if (
+    indice.painelCache?.fonte !== indice.fonte ||
+    indice.painelCache?.chave !== chavePainel
+  ) {
+    const painel = calcularPainelOS(
+      fs.map((item) => item.os),
+      { etapa: indice.etapa, situacao: indice.situacao },
+    );
+    const selecionadas = new Set(painel.filtradas.map((os) => os.numero));
+    indice.painelCache = {
+      fonte: indice.fonte,
+      chave: chavePainel,
+      painel,
+      filtradas: fs.filter((item) => selecionadas.has(item.os.numero)),
+    };
+  }
+  renderizarPainelHistorico(indice.painelCache.painel, indice.limite, {
+    selecionar: definirFiltrosPainel,
+    limpar: limparFiltrosHistorico,
+  });
+  fs = indice.painelCache.filtradas;
   mais.classList.toggle("hidden", fs.length <= indice.limite);
   if (!fs.length) {
     const texto = termo ? "Nenhuma OS encontrada." : "Nenhuma OS neste filtro.";
@@ -129,8 +210,9 @@ export function renderizarHistorico() {
   }
   const nos = fs.slice(0, indice.limite).map((item) => {
     let salvo = indice.cards.get(item.os.numero);
-    if (!salvo || salvo.assinatura !== item.assinatura) {
-      salvo = { assinatura: item.assinatura, card: criarCardOS(item.os) };
+    const dia = new Date().toDateString();
+    if (!salvo || salvo.assinatura !== item.assinatura || salvo.dia !== dia) {
+      salvo = { assinatura: item.assinatura, dia, card: criarCardOS(item.os) };
       indice.cards.set(item.os.numero, salvo);
     }
     return salvo.card;
@@ -191,7 +273,8 @@ export function criarCardOS(os) {
   card.appendChild(header);
   const body = document.createElement("div");
   body.className = "os-card-body";
-  const total = p.total || regs.reduce((t, r) => t + r.quantidade * r.valor, 0);
+  const totalCentavos = valorRegistradoOS(os);
+  const total = totalCentavos == null ? null : totalCentavos / 100;
   const nomeEl = document.createElement("strong");
   nomeEl.textContent = c.nome || "—";
   body.appendChild(nomeEl);
@@ -200,10 +283,10 @@ export function criarCardOS(os) {
     document.createTextNode(`${a.marca || ""} ${a.modelo || ""}`),
   );
   body.appendChild(document.createElement("br"));
-  if (regs.length) {
+  if (regs.length || p.total != null) {
     const totEl = document.createElement("span");
     totEl.className = "historico-total";
-    totEl.textContent = `Total: ${fmtMoeda(total)}`;
+    totEl.textContent = `Total: ${total == null ? "Não informado" : fmtMoeda(total)}`;
     body.appendChild(totEl);
   }
   card.appendChild(body);
@@ -229,11 +312,16 @@ export function criarCardOS(os) {
   addLinha("CPF", c.cpf || "—");
   addLinha("Telefone", c.telefone || "—");
   addLinha("Defeito", a.defeito || "—");
+  for (const [rotulo, valor] of detalhesEntradaAparelho(a))
+    addLinha(rotulo, valor);
   addLinha(
     "Diagnóstico",
     `${d.statusReparo || "—"} · Defeitos: ${(d.defeitos || []).length} · Não testados: ${(d.naoTestados || []).length}`,
   );
-  addLinha("Pagamento", `${p.forma || "—"} · Total: ${fmtMoeda(total)}`);
+  addLinha(
+    "Pagamento",
+    `${p.forma || "—"} · Total: ${total == null ? "Não informado" : fmtMoeda(total)}`,
+  );
   if (co.solicitado)
     addLinha(
       "Comodato",
@@ -261,6 +349,7 @@ export function criarCardOS(os) {
         throw erro;
       }
     });
+  card.appendChild(criarControlesOperacao(os));
   card.appendChild(sel);
   const actions = document.createElement("div");
   actions.className = "os-card-actions";
@@ -273,12 +362,32 @@ export function criarCardOS(os) {
       ? abrirEdicaoCadastro(os.numero)
       : carregarOSNoFormulario(os.numero);
   actions.appendChild(be);
+  if (os.evidencias) {
+    const evidencia = document.createElement("button");
+    evidencia.type = "button";
+    evidencia.textContent = "📎 Evidências congeladas";
+    evidencia.title =
+      "Baixar respostas/checklists e fotos da primeira confirmação local; não reescreve o cadastro atual";
+    evidencia.onclick = () =>
+      baixarJSON(
+        { numero: os.numero, evidencias: os.evidencias },
+        `f5tec_evidencias_${os.numero}.json`,
+      );
+    actions.appendChild(evidencia);
+  }
+
   const bp = document.createElement("button");
   bp.type = "button";
   bp.className = "btn-os-pdf";
-  bp.textContent = "📄 PDF";
-  bp.disabled = os.status !== "Concluído";
-  bp.title = bp.disabled ? "Apenas OS concluídas" : "Gerar PDF";
+  const orcamento = ["Em Orçamento", "Orçamento Final Enviado"].includes(
+    os.status,
+  );
+  bp.textContent = orcamento ? "📄 PDF do orçamento" : "📄 PDF";
+  // Entregar não revoga a conclusão nem o acesso ao comprovante da OS.
+  bp.disabled = !orcamento && !["Concluído", "Entregue"].includes(os.status);
+  bp.title = bp.disabled
+    ? "Disponível no orçamento, na conclusão e após a entrega"
+    : "Gerar PDF";
   bp.onclick = () => abrirMenuPDF(os.numero);
   actions.appendChild(bp);
   const bd = document.createElement("button");
