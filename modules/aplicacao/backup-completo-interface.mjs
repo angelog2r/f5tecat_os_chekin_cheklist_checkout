@@ -1,6 +1,6 @@
-import { aplicarConfigNuvem } from "../nuvem-ambiente.mjs?v=15";
-import { recuperarNuvemNoInicio } from "../nuvem-persistencia.mjs?v=15";
-import { criarConfiguracao } from "../../config.mjs?v=15";
+import { aplicarConfigNuvem } from "../nuvem-ambiente.mjs?v=26";
+import { recuperarNuvemNoInicio } from "../nuvem-persistencia.mjs?v=26";
+import { criarConfiguracao } from "../../config.mjs?v=26";
 import {
   criarBackupCompleto,
   validarBackupCompleto,
@@ -8,10 +8,10 @@ import {
   exigirBaseInalterada,
   restaurarBaseCompleta,
   recuperarRestauracaoCompleta,
-} from "../backup-completo.mjs?v=15";
-import { CFG, LIMITE_BACKUP_BYTES } from "./contexto.mjs?v=15";
-import { baixarJSON } from "./backup.mjs?v=15";
-import { confirmarAcao } from "./dialogos.mjs?v=15";
+} from "../backup-completo.mjs?v=26";
+import { CFG, LIMITE_BACKUP_BYTES } from "./contexto.mjs?v=26";
+import { baixarJSON } from "./backup.mjs?v=26";
+import { confirmarAcao } from "./dialogos.mjs?v=26";
 
 export async function conferirImagensBackup(root, payload) {
   const imagens = new Set();

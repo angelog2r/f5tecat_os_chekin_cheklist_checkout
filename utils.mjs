@@ -1,15 +1,15 @@
 import {
   validarEvidenciasOS,
   validarTermosSnapshot,
-} from "./modules/evidencias-os.mjs?v=15";
-import { validarAssinaturaOS } from "./modules/assinatura-os.mjs?v=15";
-import { validarFinanceiroOS } from "./modules/financeiro.mjs?v=15";
-import { calcularItemOS } from "./modules/itens-orcamento.mjs?v=15";
+} from "./modules/evidencias-os.mjs?v=26";
+import { validarAssinaturaOS } from "./modules/assinatura-os.mjs?v=26";
+import { validarFinanceiroOS } from "./modules/financeiro.mjs?v=26";
+import { calcularItemOS } from "./modules/itens-orcamento.mjs?v=26";
 import {
   validarOperacaoOS,
   operacaoEncerrada,
-} from "./modules/operacao-os.mjs?v=15";
-import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=15";
+} from "./modules/operacao-os.mjs?v=26";
+import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=26";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:

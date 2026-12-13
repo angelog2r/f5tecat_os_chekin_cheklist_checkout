@@ -1,5 +1,8 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "modules/endereco-principal.mjs",
+  "modules/unificacao-local.mjs",
+  "modules/unificacao-interface.mjs",
   "modules/nuvem-arquivamento.mjs",
   "modules/aplicacao/clientes-interface.mjs",
   "modules/clientes-importacao.mjs",
@@ -103,7 +106,7 @@ const base = [
 ];
 
 // A principal usa Dark Tech sem mudar suas chaves de dados; o laboratório
-// /dark-tech/ usa páginas geradas; assets e lógica são compartilhados com a raiz.
+// /dark-tech/ agora é apenas compatibilidade de endereço, sem segunda aplicação.
 const publicos = [...base, "dark-tech.css"];
 module.exports = [
   ...publicos,

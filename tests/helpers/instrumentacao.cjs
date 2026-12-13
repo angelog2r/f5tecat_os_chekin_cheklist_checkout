@@ -35,11 +35,11 @@ function instrumentar(source) {
   );
 }
 function entrada({ navegador = false } = {}) {
-  let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=15';\n`;
+  let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
-    source += `import * as modulo${i} from './${f}?v=15';\n`;
+    source += `import * as modulo${i} from './${f}?v=26';\n`;
   });
-  source += `import * as dados from './modules/atendimento-dados.mjs?v=15';\nimport * as utils from './utils.mjs?v=15';\n`;
+  source += `import * as dados from './modules/atendimento-dados.mjs?v=26';\nimport * as utils from './utils.mjs?v=26';\n`;
   source += `const modulos = [${arquivos.map((_, i) => "modulo" + i).join(",")}];
 for (const modulo of modulos) for (const nome of Object.keys(modulo)) {
   if (['__substituirTeste','estado'].includes(nome)) continue;
@@ -55,7 +55,7 @@ ${navegador ? "await modulos.find(m => m.recuperarBackupNoInicio).recuperarBacku
 const app = iniciarAplicacao(window);
 `;
   if (navegador)
-    source += `try { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=16'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\nawait app.pronto;\n`;
+    source += `try { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=26'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\nawait app.pronto;\n`;
   return navegador ? marcarImports(source) : source;
 }
 function marcarImports(source) {

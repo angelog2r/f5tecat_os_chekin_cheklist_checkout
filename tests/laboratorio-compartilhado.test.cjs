@@ -8,7 +8,7 @@ const { readPublicFile, generated } = require("../scripts/public-content.cjs");
 const { renderLaboratorio } = require("../scripts/laboratorio.cjs");
 const files = require("../scripts/public-files.cjs");
 
-test("laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibliotecas", () => {
+test("endereço legado não mantém outra aplicação nem cópias de assets", () => {
   assert.deepEqual(fs.readdirSync("dark-tech"), ["README.md"]);
   assert.deepEqual(
     files.filter((file) => file.startsWith("dark-tech/")),
@@ -16,10 +16,18 @@ test("laboratório não mantém cópias de HTML, scripts, estilos, logo ou bibli
   );
   for (const file of generated) assert.equal(fs.existsSync(file), false);
   const lab = new JSDOM(readPublicFile("dark-tech/index.html"));
+  assert.doesNotMatch(
+    readPublicFile("dark-tech/index.html").toString(),
+    /app-entry\.mjs/,
+  );
+  assert.match(
+    readPublicFile("dark-tech/index.html").toString(),
+    /endereco-principal\.mjs/,
+  );
   try {
     assert.equal(
       lab.window.document.documentElement.dataset.ambiente,
-      "laboratorio",
+      undefined,
     );
     assert.equal(
       lab.window.document.querySelector('script[src*="config.js"]'),

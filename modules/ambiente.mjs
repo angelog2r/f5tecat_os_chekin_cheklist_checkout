@@ -1,7 +1,7 @@
-import { aplicarConfigNuvem } from "./nuvem-ambiente.mjs?v=15";
-import { criarConfiguracao } from "../config.mjs?v=15";
-import { criarSessao } from "./sessao.mjs?v=15";
-import { criarRepositorioFotos } from "./rascunho-fotos.mjs?v=15";
+import { aplicarConfigNuvem } from "./nuvem-ambiente.mjs?v=26";
+import { criarConfiguracao } from "../config.mjs?v=26";
+import { criarSessao } from "./sessao.mjs?v=26";
+import { criarRepositorioFotos } from "./rascunho-fotos.mjs?v=26";
 
 // Dependências com ciclo de vida por documento. Nenhum acesso ao DOM/storage
 // na importação. Configuração e sessão nunca são restauradas de um link público.

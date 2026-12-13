@@ -892,6 +892,19 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
       <div class="field filtro-status"><label for="filtroStatus">Filtrar por status</label><select id="filtroStatus" aria-label="Filtrar por status"></select></div>
       <p class="field-note">Evidências de entrada/saída são congeladas na primeira gravação com recebimento físico confirmado, checklist da etapa completo e fotos salvas; a saída também exige laudo de saída confirmado. Correções cadastrais posteriores não reescrevem esses registros. Legados só ganham snapshot na próxima confirmação, com a data real dessa gravação, nunca uma data passada inventada.</p>
+      <details id="unificacaoLocal" data-fora-rascunho>
+        <summary>Conferir dados da base anterior</summary>
+        <p>Existe agora um único sistema, neste endereço principal. Esta ferramenta lê somente dados salvos da antiga base Dark Tech deste navegador/perfil. Não cria conta, não sincroniza aparelhos e não altera a origem automaticamente. Bases de homologação não são importadas.</p>
+        <p>OS com o mesmo número e conteúdo diferente bloqueiam a integração; não juntamos clientes por nome nem renumeramos OS com vínculos financeiros/documentos. Registros idênticos são mantidos uma vez. Catálogo, agenda, manuais e contadores são incluídos. Rascunhos e anexos não salvos ficam preservados, mas não são transferidos.</p>
+        <button type="button" id="unificarConferir">Conferir bases locais</button>
+        <p id="unificarResumo" role="status"></p><ul id="unificarConflitos"></ul>
+        <button type="button" id="unificarBackupPrincipal">Baixar backup do principal</button>
+        <button type="button" id="unificarBackupAnterior">Baixar backup da base anterior</button>
+        <label><input type="checkbox" id="unificarConfirmo">Conferi a prévia e guardei os dois arquivos de backup fora do navegador.</label>
+        <button type="button" id="unificarAplicar" disabled>Conferir integração no principal</button>
+        <button type="button" id="unificarRecarregar" hidden>Recarregar após integrar</button>
+        <p id="unificarAviso" role="status" aria-live="polite"></p>
+      </details>
       <details id="backupCompletoLocal" data-fora-rascunho>
         <summary>Backup completo dos dados salvos</summary>
         <p>Um arquivo JSON com OS, bytes das fotos salvas, assinatura, catálogo, quitações/repasses, lançamentos manuais, agenda de clientes e contador. Não depende dos links temporários das fotos da OS. Fotos do catálogo continuam como endereços HTTPS, sem copiar o conteúdo remoto. Não inclui senha/padrão nem rascunhos/anexos ainda não salvos. Limite: 50 MiB.</p>
@@ -1129,7 +1142,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=23"></script>
+<script type="module" src="./app-entry.mjs?v=26"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

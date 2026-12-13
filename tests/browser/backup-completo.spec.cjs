@@ -42,7 +42,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const os = getHistorico()[0];
       const { contextoDocumentoOS } = await import(
         new URL(
-          "modules/assinatura-os.mjs?v=15",
+          "modules/assinatura-os.mjs?v=26",
           new URL(ambienteBase(), location.href),
         ).href
       );

@@ -1,4 +1,4 @@
-import { validarClientes } from "./clientes-importacao.mjs?v=15";
+import { validarClientes } from "./clientes-importacao.mjs?v=26";
 // Backup dos dados SALVOS, incluindo os bytes das fotos da OS (não links temporários).
 // Não inclui credenciais do aparelho, rascunhos nem conteúdo remoto de fotos do catálogo.
 import {
@@ -6,9 +6,9 @@ import {
   sha256,
   LIMITE_BACKUP_BYTES,
   validarCabecalhoFoto,
-} from "../utils.mjs?v=15";
-import { validarCatalogo } from "./catalogo.mjs?v=15";
-import { validarLancamentos } from "./financeiro.mjs?v=15";
+} from "../utils.mjs?v=26";
+import { validarCatalogo } from "./catalogo.mjs?v=26";
+import { validarLancamentos } from "./financeiro.mjs?v=26";
 
 export function chavesBackupCompleto(base) {
   return [

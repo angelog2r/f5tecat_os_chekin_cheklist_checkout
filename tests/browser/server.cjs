@@ -43,11 +43,22 @@ http
       ["index.html", "dark-tech/index.html"].includes(file) &&
       !url.searchParams.has("sem-instrumentacao")
     ) {
-      const html = readPublicFile(file)
+      const html = readPublicFile(file, { compatibilidade: true })
         .toString()
         .replace(/app-entry\.mjs\?v=\d+/, "test-entry.mjs");
       res.writeHead(200, { "content-type": "text/html" });
       res.end(html);
+      return;
+    }
+    // Regressões legadas mantêm o namespace antigo em fixture explícita.
+    // O servidor público/build usam somente o redirecionamento ao principal.
+    if (
+      ["dark-tech/index.html", "dark-tech/politica-privacidade.html"].includes(
+        file,
+      )
+    ) {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(readPublicFile(file, { compatibilidade: true }));
       return;
     }
     app.emit("request", req, res);

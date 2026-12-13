@@ -1,4 +1,4 @@
-import { criarClienteNuvem } from "./nuvem-api.mjs?v=15";
+import { criarClienteNuvem } from "./nuvem-api.mjs?v=26";
 export function iniciarPortal(root) {
   const d = root.document,
     el = (id) => d.getElementById("portal" + id);

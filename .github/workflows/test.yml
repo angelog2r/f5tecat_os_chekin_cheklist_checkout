@@ -21,3 +21,4 @@ jobs:
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
+      - run: node scripts/verificar-principal-unico.cjs dist

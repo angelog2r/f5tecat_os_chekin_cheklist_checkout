@@ -41,7 +41,7 @@ async function iniciar(context, ambiente) {
         : "./";
     const { alternarModo } = await import(
       new URL(
-        base + "modules/aplicacao/acesso-navegacao.mjs?v=15",
+        base + "modules/aplicacao/acesso-navegacao.mjs?v=26",
         location.href,
       ).href
     );

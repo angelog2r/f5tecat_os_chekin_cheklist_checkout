@@ -1,4 +1,4 @@
-import { totalItemOS } from "./itens-orcamento.mjs?v=15";
+import { totalItemOS } from "./itens-orcamento.mjs?v=26";
 // Financeiro em centavos: aprovação, quitação do cliente e crédito da operadora são eventos distintos.
 const FORMAS = ["PIX", "Dinheiro", "Cartão de Crédito"];
 export function dataFinanceira(valor) {

@@ -1,4 +1,4 @@
-import { validarCPF } from "../utils.mjs?v=15";
+import { validarCPF } from "../utils.mjs?v=26";
 import { unzipSync } from "../vendor/fflate.mjs";
 export function validarClientes(lista) {
   if (!Array.isArray(lista) || lista.length > 5000)

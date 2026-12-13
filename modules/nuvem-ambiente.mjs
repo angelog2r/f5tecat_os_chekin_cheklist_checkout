@@ -1,6 +1,6 @@
 // Apenas contexto público de CACHE. Papel aqui não é autorização: o banco sempre
 // consulta auth.uid() e sua associação atual. Senha/JWT nunca são persistidos.
-import { validarConfiguracaoNuvem } from "./nuvem-api.mjs?v=15";
+import { validarConfiguracaoNuvem } from "./nuvem-api.mjs?v=26";
 const uuid = (s) =>
   typeof s === "string" &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s);

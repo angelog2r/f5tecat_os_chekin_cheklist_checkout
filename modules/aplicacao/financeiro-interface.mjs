@@ -1,10 +1,10 @@
-import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 import {
   planilhaFinanceiro,
   planilhaHistorico,
   planilhaItens,
-} from "../exportacao-planilha.mjs?v=15";
-import { CFG } from "./contexto.mjs?v=15";
+} from "../exportacao-planilha.mjs?v=26";
+import { CFG } from "./contexto.mjs?v=26";
 import {
   calcularFinanceiro,
   corrigirQuitacaoOS,
@@ -13,19 +13,19 @@ import {
   registrarRepasseOS,
   registrarRepasseLegadoOS,
   validarLancamentos,
-} from "../financeiro.mjs?v=15";
-import { precoCatalogoCentavos } from "../catalogo.mjs?v=15";
+} from "../financeiro.mjs?v=26";
+import { precoCatalogoCentavos } from "../catalogo.mjs?v=26";
 import {
   getHistorico,
   setHistorico,
   repositorioHistorico,
-} from "./historico-repositorio.mjs?v=15";
+} from "./historico-repositorio.mjs?v=26";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=15";
-import { confirmarAcao } from "./dialogos.mjs?v=15";
-import { baixarTextoJSON, baixarArquivoTexto } from "./backup.mjs?v=15";
+} from "./historico-atendimento.mjs?v=26";
+import { confirmarAcao } from "./dialogos.mjs?v=26";
+import { baixarTextoJSON, baixarArquivoTexto } from "./backup.mjs?v=26";
 
 export function prepararFinanceiro(root) {
   const d = root.document,

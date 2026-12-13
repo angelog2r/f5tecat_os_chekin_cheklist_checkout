@@ -1,3 +1,5 @@
+> **Sistema único local 1.26.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Sem login/nuvem nesta etapa.
+
 # F5Tec — Sistema de Gestão de OS
 
 Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checkout e histórico de ordens de serviço. A branch principal é `main`, publicada no GitHub Pages por GitHub Actions.
@@ -232,13 +234,13 @@ Mantidos todos os testes de regressão, a imagem sintética de teste, a allowlis
 
 Validação da limpeza: **298 testes Node e 19 testes Chromium aprovados**, build e atualização reproduzível de `vendor/` sem diferenças, auditoria npm sem vulnerabilidades e links Markdown locais válidos. Os **17 arquivos públicos foram comparados por SHA-256 antes/depois e com o build: conteúdo idêntico**. A árvore versionada passou de **79 para 68 arquivos**; aproximadamente **116 MiB** de caches/build locais foram descartados. Essa redução é de manutenção/disco, não um ganho de download do site, pois os itens removidos já não eram publicados.
 
-## Visual principal — Dark Tech com fluxo guiado
+## Sistema único principal — fluxo guiado
 
 A Dark Tech foi promovida para a **raiz do site**, substituindo apenas a apresentação anterior por decisão do usuário. A principal oferece navegação das cinco etapas por **menu suspenso na Área técnica do rodapé**, recolhida ao abrir o check-in do cliente. Cadastro, vistoria e checkout mantêm uma pergunta por vez, progresso, Voltar/Continuar e neon contextual. Nenhuma etapa tem uma tela extra de revisão. Na última pergunta, o botão original fica disponível, sem um clique adicional de conclusão; o envio e a aprovação continuam explícitos e validados. A **aba 3 inteira fica em uma página**, com itens, valores, pagamento e resposta do cliente juntos; o histórico permanece pesquisável. As orientações curtas e pontuais explicam cada etapa em linguagem acolhedora, sem repetir parágrafos em cada pergunta, e o aviso de rascunho fica no fim da página.
 
 **Dados de produção preservados:** as chaves `f5tec_os_history_v1`, `f5tec_os_rascunho_v1` e derivados (incluindo sequência anual, sessão e cópias por aba), o banco IndexedDB `f5tec_fotos_rascunho_v1` e a URL principal dos links técnicos continuam os mesmos. Não há limpeza, renumeração nem importação automática da cópia de testes. Faça backups periódicos como antes; os dados continuam vinculados ao navegador/origem.
 
-O laboratório [`dark-tech/`](dark-tech/README.md) permanece acessível e isolado operacionalmente em seus próprios namespaces. O link do topo retorna à **versão principal**, que agora também usa Dark Tech. Não opere as duas como produção nem suponha sincronização entre elas.
+Desde a 1.26.0 há **um único sistema no endereço principal**. `/dark-tech/` é somente encaminhamento ao principal, não outro app ou base de uso. Dados antigos não são apagados: use a conferência explícita de bases na Área técnica/Histórico, com backups e bloqueio de conflitos. Não há conta nem sincronização automática.
 
 `dark-tech.css` e o guia (hoje `modules/fluxo-guiado.mjs`) são as implementações homologadas, compartilhadas com o laboratório. As regras de negócio da principal incluem os mesmos ganchos de visibilidade/validação do guia. Os namespaces de produção da configuração e do armazenamento de fotos **não** foram substituídos pelos namespaces de teste. HTML, boot e bibliotecas continuam servidos localmente, sem dependências novas.
 
@@ -338,7 +340,7 @@ As dez regressões de apresentação e fluxo guiado executam na **principal com 
 ### Etapa 2 concluída e fotos restauradas — 1.6.0
 
 - **Pipeline de fotos atual:** OnlyFiles primeiro, solicitando retenção sem expiração (`expire=0`, best-effort), depois Tmpfiles, Litterbox e Catbox, conforme pedido do responsável. Política e CSP correspondem ao comportamento restaurado. Testes de contrato simulados não comprovam disponibilidade real ou exclusão externa.
-- **Fonte única:** scripts, estilos, logo e bibliotecas existem só na raiz. `dark-tech/` mantém apenas documentação. As páginas `/dark-tech/index.html` e `/dark-tech/politica-privacidade.html` são geradas a partir dos HTML principais por `scripts/laboratorio.cjs`; não são cópias editadas ou versionadas.
+- **Fonte única:** scripts, estilos, logo e bibliotecas existem só na raiz. `dark-tech/` mantém apenas documentação. As páginas `/dark-tech/index.html` e `/dark-tech/politica-privacidade.html` são apenas encaminhamentos ao principal, gerados por `scripts/public-content.cjs`. `scripts/laboratorio.cjs` permanece somente como fixture explícita de compatibilidade para regressões, fora do site publicado.
 - `scripts/public-content.cjs` fornece o mesmo conteúdo ao servidor e ao build. `npm start` e `npm run preview:dark-tech` continuam funcionando sem gerar cópias no workspace. Para hospedagem estática, publique **apenas `dist/`**, nunca a raiz nem o diretório de documentação `dark-tech/`.
 - Configuração comum seleciona o ambiente pelo atributo `data-ambiente="laboratorio"` no HTML gerado (desde 1.14.0, no elemento `html`, não mais no script). Isso não libera acesso técnico. URLs técnicas do laboratório continuam no subdiretório, sem usar `<base>` nem parâmetros públicos para conceder acesso.
 - Histórico `f5tec_os_history_v1` / `f5tec_darktech_os_history_v1`, rascunhos e bancos de fotos anteriores permanecem intactos e separados. Falta de configuração de IndexedDB rejeita a operação sem abrir o banco de produção.

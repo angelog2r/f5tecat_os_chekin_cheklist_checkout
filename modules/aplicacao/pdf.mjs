@@ -1,10 +1,10 @@
-import { adicionarEvidenciasTermosPDF } from "./documento-evidencias-pdf.mjs?v=15";
-import { adicionarAssinaturaPDF } from "./assinatura-pdf.mjs?v=15";
-import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=15";
-import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=15";
-import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=15";
+import { adicionarEvidenciasTermosPDF } from "./documento-evidencias-pdf.mjs?v=26";
+import { adicionarAssinaturaPDF } from "./assinatura-pdf.mjs?v=26";
+import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=26";
+import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=26";
+import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=26";
 // pdf: contratos ES explícitos, sem efeitos na importação.
-import { estado } from "./estado.mjs?v=15";
+import { estado } from "./estado.mjs?v=26";
 import {
   CFG,
   fotosComodatoEntradaIds,
@@ -12,19 +12,19 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   itensHardware,
-} from "./contexto.mjs?v=15";
-import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=15";
-import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=15";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=15";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
-import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=15";
+} from "./contexto.mjs?v=26";
+import { fmtMoeda, mostrarAlerta } from "./dialogos.mjs?v=26";
+import { defeitosMantidosPorEscolha } from "./diagnostico.mjs?v=26";
+import { textoEvidenciaAceite } from "./workflow.mjs?v=26";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
+import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=26";
 import {
   comTravaHistorico,
   exigirRevisaoOS,
-} from "./historico-atendimento.mjs?v=15";
-import { calcularDataGarantia } from "./mensagens.mjs?v=15";
+} from "./historico-atendimento.mjs?v=26";
+import { calcularDataGarantia } from "./mensagens.mjs?v=26";
 
-import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=15";
+import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=26";
 
 // Orçamento salvo é documento de proposta, não comprovante de execução/pagamento.
 const ehOrcamentoPDF = (os) =>

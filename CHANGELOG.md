@@ -2,6 +2,12 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.26.0]
+
+- Um único sistema local no endereço principal; caminho antigo Dark Tech passa a encaminhar para a principal, sem apagar armazenamento.
+- Ferramenta explícita para conferir, exportar e integrar dados salvos da base anterior com backup e bloqueio de conflitos. Não cria conta nem sincronização entre aparelhos.
+- Homologações históricas preservadas para auditoria, sem serem apresentadas como alternativas de uso.
+
 ## [1.25.0]
 
 - Corrige espaçamento dos rótulos longos no PDF A4 e protege publicação contra CSS/script alterado com URL de cache antiga.

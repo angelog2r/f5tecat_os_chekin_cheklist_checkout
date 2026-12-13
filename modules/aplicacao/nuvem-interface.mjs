@@ -1,7 +1,7 @@
-import { arquivarOSNuvem } from "../nuvem-arquivamento.mjs?v=15";
-import { estado as estadoAplicacao } from "./estado.mjs?v=15";
-import { sincronizarBaseNuvem } from "../nuvem-bases.mjs?v=15";
-import { criarClienteNuvem } from "../nuvem-api.mjs?v=15";
+import { arquivarOSNuvem } from "../nuvem-arquivamento.mjs?v=26";
+import { estado as estadoAplicacao } from "./estado.mjs?v=26";
+import { sincronizarBaseNuvem } from "../nuvem-bases.mjs?v=26";
+import { criarClienteNuvem } from "../nuvem-api.mjs?v=26";
 import {
   contextoNuvem,
   configuracaoLegada,
@@ -9,19 +9,19 @@ import {
   voltarCacheLocal,
   conectarContaNuvem,
   desconectarContaNuvem,
-} from "../nuvem-ambiente.mjs?v=15";
-import { criarPersistenciaNuvem } from "../nuvem-persistencia.mjs?v=15";
-import { criarSincronizadorNuvem } from "../nuvem-sincronizacao.mjs?v=15";
+} from "../nuvem-ambiente.mjs?v=26";
+import { criarPersistenciaNuvem } from "../nuvem-persistencia.mjs?v=26";
+import { criarSincronizadorNuvem } from "../nuvem-sincronizacao.mjs?v=26";
 import {
   criarBackupCompleto,
   lerBaseCompleta,
   restaurarBaseCompleta,
-} from "../backup-completo.mjs?v=15";
-import { CFG } from "./contexto.mjs?v=15";
-import { baixarJSON } from "./backup.mjs?v=15";
-import { conferirImagensBackup } from "./backup-completo-interface.mjs?v=15";
-import { confirmarAcao } from "./dialogos.mjs?v=15";
-import { renderizarHistorico } from "./historico-interface.mjs?v=15";
+} from "../backup-completo.mjs?v=26";
+import { CFG } from "./contexto.mjs?v=26";
+import { baixarJSON } from "./backup.mjs?v=26";
+import { conferirImagensBackup } from "./backup-completo-interface.mjs?v=26";
+import { confirmarAcao } from "./dialogos.mjs?v=26";
+import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 
 export function prepararNuvem(root) {
   const d = root.document,

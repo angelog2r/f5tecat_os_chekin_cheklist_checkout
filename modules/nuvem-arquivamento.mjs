@@ -2,7 +2,7 @@ import {
   carimboNuvem,
   validarOrdensNuvem,
   validarEstadoNuvem,
-} from "./nuvem-sincronizacao.mjs?v=15";
+} from "./nuvem-sincronizacao.mjs?v=26";
 // Chamador mantém a Web Lock da base e oferece backup + confirmação explícita.
 // Arquivamento remoto não é inferido de uma exclusão local nem apaga pagamentos.
 export async function arquivarOSNuvem({

@@ -3,12 +3,12 @@ import {
   lerCSVClientes,
   lerXLSXClientes,
   planejarImportacaoClientes,
-} from "../clientes-importacao.mjs?v=15";
-import { CFG } from "./contexto.mjs?v=15";
-import { estado } from "./estado.mjs?v=15";
-import { contextoNuvem } from "../nuvem-ambiente.mjs?v=15";
-import { confirmarAcao } from "./dialogos.mjs?v=15";
-import { baixarTextoJSON } from "./backup.mjs?v=15";
+} from "../clientes-importacao.mjs?v=26";
+import { CFG } from "./contexto.mjs?v=26";
+import { estado } from "./estado.mjs?v=26";
+import { contextoNuvem } from "../nuvem-ambiente.mjs?v=26";
+import { confirmarAcao } from "./dialogos.mjs?v=26";
+import { baixarTextoJSON } from "./backup.mjs?v=26";
 const campos = [
   ["nome", "Nome"],
   ["cpf", "CPF (opcional; vazio vira 0)"],

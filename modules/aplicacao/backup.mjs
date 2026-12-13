@@ -3,12 +3,12 @@ import {
   LIMITE_BACKUP_BYTES,
   STORAGE_KEY,
   validarHistorico,
-} from "./contexto.mjs?v=15";
-import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=15";
-import { alternarModo } from "./acesso-navegacao.mjs?v=15";
-import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=15";
-import { renderizarHistorico } from "./historico-interface.mjs?v=15";
-import { reiniciarFormulario } from "./atendimento.mjs?v=15";
+} from "./contexto.mjs?v=26";
+import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
+import { renderizarHistorico } from "./historico-interface.mjs?v=26";
+import { reiniciarFormulario } from "./atendimento.mjs?v=26";
 
 export function baixarJSON(obj, nome) {
   baixarTextoJSON(JSON.stringify(obj, null, 2), nome);

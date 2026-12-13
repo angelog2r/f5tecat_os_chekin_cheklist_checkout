@@ -17,6 +17,14 @@ test("páginas públicas sem style inline ou folha embutida, compartilhando as f
     try {
       const doc = dom.window.document;
       assert.equal(doc.querySelectorAll("[style], style").length, 0, pagina);
+      if (pagina.startsWith("dark-tech/")) {
+        assert.ok(doc.getElementById("enderecoPrincipal"));
+        assert.equal(
+          doc.querySelectorAll('script[src*="app-entry"]').length,
+          0,
+        );
+        continue;
+      }
       assert.ok(
         doc.querySelector(
           pagina.endsWith("politica-privacidade.html")
