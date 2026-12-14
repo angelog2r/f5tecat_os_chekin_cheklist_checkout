@@ -8,10 +8,11 @@ const { arquivos } = require("./publicacao-local.cjs");
 const anterior = require("./publicacao-unica.cjs");
 const RECUPERACAO = "recuperacao/antes-itens-1-27";
 const MANIFESTO_ANTERIOR = "recuperacao/antes-1.26.0/manifesto.json";
-// Reconstituído do build da main 1abac03 e do artefato anterior preservado.
+// Manifesto remoto observado e fixado após comparar os 106 hashes da raiz com
+// o build de 1abac03: zero divergências/extras. Inclui 564 arquivos preservados.
 // A produção remota precisa coincidir byte a byte antes de qualquer publicação.
 const SHA_ANTERIOR =
-  "9c598660913850e735beefcf3769e37302ccf759b9296d436b8c0473526dd36d";
+  "0fc334b830d9a938e7b6aec18760e5ba49cdf46193548bef49173e2feca915ea";
 const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const reservado = (f) => /^(homologacao|recuperacao)\//.test(f);
 function caminho(f) {
