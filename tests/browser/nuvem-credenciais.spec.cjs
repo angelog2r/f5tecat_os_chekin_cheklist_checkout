@@ -1,10 +1,10 @@
-const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
+const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const { execFileSync } = require("node:child_process");
 // Somente credencial sintética; as requisições nunca chegam ao Auth real.
 const senhaFicticia = "  QA ç🔒  ";
 for (const ambiente of ["./", "./dark-tech/"]) {
-  test(`Auth nativo: senha exata no payload, entrar falho seguido de cadastro, validação e limpeza em ${ambiente}`, async ({
+  test(`Auth legado simulado (fora do escopo local): senha exata no payload, entrar falho seguido de cadastro, validação e limpeza em ${ambiente}`, async ({
     page,
   }) => {
     const pedidos = [];
@@ -49,7 +49,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    await abrirFerramentaInterna(page, "nuvemLocal");
+    await abrirNuvemLegadaSimulada(page);
     await page
       .locator("#nuvemURL")
       .fill("https://abcdefghijklmnopqrst.supabase.co");

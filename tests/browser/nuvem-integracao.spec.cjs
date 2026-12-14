@@ -1,4 +1,4 @@
-const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
+const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
@@ -35,7 +35,7 @@ async function abrir(page, ambiente) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
-  await abrirFerramentaInterna(page, "nuvemLocal");
+  await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
   await page.locator("#nuvemChave").fill(chave);
@@ -60,11 +60,11 @@ async function ativar(page) {
         .getElementById("nuvemContexto")
         .textContent.includes("Cache isolado"),
   );
-  await abrirFerramentaInterna(page, "nuvemLocal");
+  await abrirNuvemLegadaSimulada(page);
   await login(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
-  test(`Nuvem: login não envia local; dois dispositivos sincronizam e portal responde sem pagamento em ${ambiente}`, async ({
+  test(`Nuvem legada simulada (fora do escopo local): login não envia local; dois dispositivos sincronizam e portal responde sem pagamento em ${ambiente}`, async ({
     browser,
   }) => {
     test.setTimeout(180000);

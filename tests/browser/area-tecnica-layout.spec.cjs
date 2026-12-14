@@ -1,3 +1,7 @@
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
 const axe = require("axe-core");
 for (const ambiente of ["./", "./dark-tech/"]) {
@@ -7,6 +11,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     await page.route("https://**/*", (r) => r.abort());
+    await configurarAcessoSintetico(page);
     await page.goto(ambiente + "?sem-instrumentacao=1");
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
@@ -36,11 +41,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await acesso.focus();
     await acesso.press("Enter");
+    await expect(page.locator("#menuEtapas")).toBeHidden();
+    await expect(page.locator("#clientesLocal > summary")).toBeHidden();
+    await entrarAssistenciaSintetica(page);
     await expect(page.locator("#menuEtapas")).toBeVisible();
-    for (const [id, campo] of [
-      ["nuvemLocal", "nuvemEmail"],
-      ["clientesLocal", "clientesArquivo"],
-    ]) {
+    await expect(page.locator("#nuvemLocal")).toBeHidden();
+    for (const [id, campo] of [["clientesLocal", "clientesArquivo"]]) {
       const resumo = area.locator(`#${id} > summary`);
       await expect(resumo).toBeVisible();
       await expect(page.locator("#" + campo)).toBeHidden();
@@ -72,8 +78,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    await expect(area).not.toHaveAttribute("open");
+    // A sessão técnica válida é restaurada na recarga; não abre nuvem.
+    await expect(area).toHaveAttribute("open", "");
     await expect(page.locator("#nuvemLocal > summary")).toBeHidden();
+    await expect(page.locator("#clientesLocal > summary")).toBeVisible();
+    await page.locator("#sairAssistencia").click();
     await expect(page.locator("#clientesLocal > summary")).toBeHidden();
     expect(erros).toEqual([]);
   });

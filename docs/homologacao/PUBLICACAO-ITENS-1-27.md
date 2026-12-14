@@ -37,3 +37,15 @@ Não alterar a baseline de hashes para esconder divergência. Se outro deploy oc
 Continuam não comprovados pelo agente: uso de senha real, toque/teclado no aparelho físico de Angelo, impressão física, envio/recebimento real de WhatsApp ou banco. Aceite do candidato foi declarado na conversa, sem presumir execução humana dos casos H01–H22. Fotografias permanecem fora do QA.
 
 Como a versão/cache do candidato aceito foi mantida, após publicar recomenda-se recarregar a página sem cache se o navegador ainda mostrar recursos anteriores; não limpar armazenamento/dados do site para atualizar a interface.
+
+## Ajuste dos testes antigos antes da integração
+
+A primeira CI completa do PR #68 (`49353478810`) passou 160/182 cenários de navegador e bloqueou o avanço em 22. Não houve merge ou publicação com esse resultado. A suíte antiga ainda esperava campos retirados da coleta inicial, uma pergunta de triagem por etapa, acesso técnico sem autenticação, sessão recolhida após recarregar e cancelamento terminando Concluído.
+
+Os testes foram alinhados às decisões já implementadas e aceitas, **sem modificar o código de aplicação para satisfazê-los**: respostas por grupo de rádio, campos legados ausentes na coleta nova (a leitura/PDF/backup legados continuam testados), login local sintético via UI, sessão válida restaurada e status Cancelado. Uma regressão antiga de reinício foi ajustada somente para voltar ao modo cliente antes de acionar Novo Atendimento; suas verificações de preservação/limpeza de fotos não foram alteradas.
+
+Os testes preexistentes de nuvem agora se identificam explicitamente como **regressões legadas em harness com rede simulada, fora do escopo local**. Somente a fixture libera a área oculta para exercitar esse código preservado; não se trata de funcionalidade ativada na produção ou de homologação dos itens 28–34. A aplicação publicada mantém nuvem oculta/inativa.
+
+Revalidação local dos casos afetados: 16 aprovados na primeira rodada de ajuste e os 6 restantes aprovados na rodada final (202,9 s), cobrindo os 22 cenários distintos antes falhos. Sem marcação de skip/falha esperada ou exclusão da suíte. Lint/formatação e as 17 guardas de publicação/projeto/fotos aprovadas. Nova CI completa é exigida antes de integrar.
+
+A conferência remota da origem estática foi antecipada para antes da suíte demorada, sem remover nenhum portão: divergência de hash interrompe a operação cedo e o ensaio completo de retorno continua após os testes/build.

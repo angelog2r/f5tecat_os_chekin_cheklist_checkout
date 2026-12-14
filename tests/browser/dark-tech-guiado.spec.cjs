@@ -260,8 +260,14 @@ test("Guiado: check-in completo percorre perguntas e só compartilha no envio ex
       const id = await select.getAttribute("id");
       await select.selectOption(id === "tipo" ? "Smartphone" : "Não");
     }
-    const radios = current.locator("input[type=radio]");
-    if (await radios.count()) await radios.first().check();
+    const nomes = await current
+      .locator("input[type=radio]")
+      .evaluateAll((es) => [...new Set(es.map((e) => e.name))]);
+    for (const nome of nomes) {
+      const radios = current.locator(`input[name="${nome}"]`);
+      const nao = current.locator(`input[name="${nome}"][value="Não"]`);
+      await ((await nao.count()) ? nao : radios.first()).check();
+    }
     if (await current.locator("#aceiteTermos").count())
       await current.locator("#aceiteTermos").check();
     if (await page.locator("#flowNext").isHidden()) break;
@@ -328,12 +334,12 @@ test("Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário"
   await expect(page.locator("footer #acessoTecnico")).toHaveCount(1);
   await page.locator("#acessoTecnico > summary").focus();
   await page.locator("#acessoTecnico > summary").press("Enter");
-  await expect(page.locator("#menuEtapas")).toBeVisible();
-  await page.locator("#menuEtapas").selectOption("tecnico");
+  await expect(page.locator("#menuEtapas")).toBeHidden();
+  await page.locator("#entrarAssistencia").click();
   await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
-  await expect(page.locator("#menuEtapas")).toHaveValue("cliente");
+  await expect(page.locator("#menuEtapas")).toBeHidden();
   await page.locator("#cancelarSenha").click();
-  await expect(page.locator("#menuEtapas")).toBeFocused();
+  await expect(page.locator("#entrarAssistencia")).toBeFocused();
   await page.locator("#cliente").fill("Cliente sintético");
   await expect(page.locator("#avisoRascunho")).toContainText("Rascunho salvo");
   expect(
@@ -664,7 +670,7 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
     ).checked = true;
     alternarModo("tecnico", true);
   });
-  await revelar(page, "comodatoMarca");
+  await revelar(page, "comodatoObservacao");
   // Sem disponibilidade, revelar um campo oculto não avança: o grupo começa pela pergunta.
   await expect(
     page.locator('input[name="disponibilidadeComodato"][value="Sim"]'),
@@ -672,12 +678,7 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   await page
     .locator('input[name="disponibilidadeComodato"][value="Sim"]')
     .check();
-  for (const [id, value] of [
-    ["comodatoMarca", "Motorola"],
-    ["comodatoModelo", "Moto G"],
-    ["comodatoCor", "Preto"],
-    ["comodatoObservacao", "Marcas de uso"],
-  ]) {
+  for (const [id, value] of [["comodatoObservacao", "Marcas de uso"]]) {
     await expect(page.locator("#" + id)).toBeVisible();
     await page.locator("#" + id).fill(value);
   }
@@ -695,7 +696,9 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   await page.locator("#flowNext").click();
   await expect(page.locator("#flowFeedback")).not.toBeEmpty();
   await page.locator("#flowBack").click();
-  await expect(page.locator("#comodatoModelo")).toHaveValue("Moto G");
+  await expect(page.locator("#comodatoObservacao")).toHaveValue(
+    "Marcas de uso",
+  );
   await page
     .locator('input[name="disponibilidadeComodato"][value="Não"]')
     .check();
@@ -708,7 +711,9 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   await page
     .locator('input[name="disponibilidadeComodato"][value="Sim"]')
     .check();
-  await expect(page.locator("#comodatoModelo")).toHaveValue("Moto G");
+  await expect(page.locator("#comodatoObservacao")).toHaveValue(
+    "Marcas de uso",
+  );
 });
 
 test("Navegação começa no topo ao continuar, voltar, revelar e trocar qualquer aba", async ({

@@ -1,4 +1,4 @@
-const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
+const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
@@ -36,7 +36,7 @@ async function abrir(page, ambiente) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
-  await abrirFerramentaInterna(page, "nuvemLocal");
+  await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
   await page.locator("#nuvemChave").fill(chave);
@@ -61,12 +61,12 @@ async function ativar(page) {
         .getElementById("nuvemContexto")
         .textContent.includes("Cache isolado"),
   );
-  await abrirFerramentaInterna(page, "nuvemLocal");
+  await abrirNuvemLegadaSimulada(page);
   await login(page);
 }
 
 for (const ambiente of ["./", "./dark-tech/"]) {
-  test(`Migração: backup com fotos, origem intacta, cache separado, envio explícito e retorno em ${ambiente}`, async ({
+  test(`Migração legada simulada (fora do escopo local): backup com fotos, origem intacta, cache separado, envio explícito e retorno em ${ambiente}`, async ({
     browser,
   }) => {
     test.setTimeout(180000);
@@ -116,7 +116,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await page.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
-      await abrirFerramentaInterna(page, "nuvemLocal");
+      await abrirNuvemLegadaSimulada(page);
       await login(page);
       expect(
         await page.evaluate(() => getHistorico()[0].fotos.checkout),

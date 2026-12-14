@@ -71,10 +71,11 @@ for (const ambiente of ["./", "./dark-tech/"])
       "Atendimento nativo sintético",
     );
     await page.locator("#acessoTecnico > summary").click();
-    await page.locator("#menuEtapas").selectOption("historico");
+    await expect(page.locator("#menuEtapas")).toBeHidden();
+    await page.locator("#entrarAssistencia").click();
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     await page.locator("#cancelarSenha").click();
-    await expect(page.locator("#menuEtapas")).toHaveValue("cliente");
+    await expect(page.locator("#entrarAssistencia")).toBeFocused();
     await page.locator("#btnNovoAtendimento").click();
     await page.locator('#dialogoBotoes button[value="ok"]').click();
     await expect(page.locator("#cliente")).toHaveValue("");
