@@ -43,7 +43,7 @@ for (const blocked of [
     ).toBe("Legado sintético");
   });
 
-test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independentes de portal/encaminhamento", async ({
+test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independentes de conta/portal/encaminhamento", async ({
   page,
 }) => {
   const loaded = [];
@@ -68,6 +68,7 @@ test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independent
   // O encaminhamento é exercitado pelo smoke do build público real.
   const entradasSeparadas = new Set([
     "modules/portal-interface.mjs",
+    "modules/conta-interface.mjs",
     "modules/endereco-principal.mjs",
   ]);
   const esperados = require("../../scripts/public-files.cjs")
@@ -79,6 +80,9 @@ test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independent
   const total = esperados.length;
   expect(loaded.map((r) => r.path).sort()).toEqual(esperados);
   expect(loaded.some((r) => r.path.endsWith("/portal-interface.mjs"))).toBe(
+    false,
+  );
+  expect(loaded.some((r) => r.path.endsWith("/conta-interface.mjs"))).toBe(
     false,
   );
   expect(loaded).toHaveLength(total);
