@@ -19,6 +19,9 @@ const RPCS = new Set([
   "f5_responder_orcamento",
   "f5_comentar_portal",
   "f5_avaliar",
+  "f5_configurar_whatsapp",
+  "f5_consentir_whatsapp",
+  "f5_ler_whatsapp",
 ]);
 const PUBLICAS = new Set([
   "f5_portal",
@@ -178,6 +181,7 @@ export function criarClienteNuvem({
     acesso,
     repetir = false,
     esperada = geracao,
+    metodo = "POST",
   ) {
     const controle = new AbortController(),
       timer = setTimeout(() => controle.abort(), timeout);
@@ -186,7 +190,7 @@ export function criarClienteNuvem({
       leituraInvalida = false;
     try {
       resposta = await rede(cfg.url + caminho, {
-        method: "POST",
+        method: metodo,
         credentials: "omit",
         redirect: "error",
         headers: {
@@ -194,7 +198,7 @@ export function criarClienteNuvem({
           "Content-Type": "application/json",
           ...(acesso ? { Authorization: "Bearer " + acesso } : {}),
         },
-        body: JSON.stringify(corpo),
+        ...(metodo === "GET" ? {} : { body: JSON.stringify(corpo) }),
         signal: controle.signal,
       });
       try {
@@ -230,7 +234,7 @@ export function criarClienteNuvem({
       await atualizando;
       if (!sessao || geracao !== esperada)
         throw new Error("A conta mudou durante a operação.");
-      return enviar(caminho, corpo, sessao.acesso, false);
+      return enviar(caminho, corpo, sessao.acesso, false, esperada, metodo);
     }
     if (resposta.ok && leituraInvalida)
       throw new Error("Resposta da nuvem inválida; confira antes de repetir.");
@@ -291,6 +295,75 @@ export function criarClienteNuvem({
         throw new Error("A conta mudou durante a autenticação.");
       if (resultado?.access_token) guardarSessao(resultado, esperada);
       return { autenticado: Boolean(sessao), confirmarEmail: !sessao };
+    },
+    async solicitarRecuperacao(email, retorno) {
+      const e = String(email).trim();
+      if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+        throw new Error("Informe um email válido. Nada foi enviado.");
+      let r;
+      try {
+        r = new URL(retorno);
+      } catch {
+        throw new Error("Retorno de recuperação inválido.");
+      }
+      if (
+        r.protocol !== "https:" ||
+        r.username ||
+        r.password ||
+        r.port ||
+        r.search ||
+        r.hash ||
+        !r.pathname.endsWith("/conta.html")
+      )
+        throw new Error("Retorno de recuperação inválido.");
+      await enviar(
+        "/auth/v1/recover?redirect_to=" + encodeURIComponent(r.href),
+        { email: e },
+      );
+      return { solicitado: true }; // Não confirma se o endereço está cadastrado.
+    },
+    async usarRecuperacao(acesso, refresh) {
+      if (
+        ![acesso, refresh].every(
+          (v) =>
+            typeof v === "string" &&
+            v.length > 0 &&
+            v.length <= 8192 &&
+            /^[A-Za-z0-9_.-]+$/.test(v),
+        )
+      )
+        throw new Error("Link de recuperação inválido.");
+      const esperada = ++geracao;
+      sessao = null;
+      const user = await enviar(
+        "/auth/v1/user",
+        null,
+        acesso,
+        false,
+        esperada,
+        "GET",
+      );
+      return guardarSessao(
+        { user, access_token: acesso, refresh_token: refresh },
+        esperada,
+      );
+    },
+    async atualizarSenha(senha) {
+      if (!sessao)
+        throw new Error("Confirme um link de recuperação válido primeiro.");
+      if (typeof senha !== "string" || Array.from(senha).length < 8)
+        throw new Error("Use uma nova senha com pelo menos 8 caracteres.");
+      await enviar(
+        "/auth/v1/user",
+        { password: senha },
+        sessao.acesso,
+        true,
+        geracao,
+        "PUT",
+      );
+      ++geracao;
+      sessao = null;
+      return { atualizada: true };
     },
     async sair() {
       const anterior = sessao;

@@ -77,3 +77,17 @@ Backup completo formato 2 acrescenta a agenda e aceita formato 1. Journals antig
 6. Fazer o aceite integrado do checklist mestre. Testes fictícios não comprovam aparelho físico, envio/recebimento WhatsApp ou crédito bancário real.
 
 Se houver problema após ativação, interromper novos envios e manter caches/backups/tabelas para recuperação. Voltar ao modo local não apaga o servidor; não executar limpeza destrutiva de schema como rollback.
+
+## Preparação seguinte — recuperação e homologação explícita
+
+A autorização posterior contempla os itens 28–30 no **projeto F5 Tec existente** (`ddkyxrzepniotaqhnqra`). O último diagnóstico de serviços indicou Auth, banco e REST **UNHEALTHY**, e a consulta de migrações falhou por timeout. Não houve novas mudanças remotas nem leitura de atendimentos reais nesta preparação. A evidência SQL anterior não comprova login/email/portal remoto atuais.
+
+A área da equipe só aparece com `?equipe=homologacao` **e** desbloqueio local da assistência. Isso é organização de interface, não autorização de servidor: JWT, vínculo ativo, empresa e papel continuam obrigatórios no banco. Sem esse opt-in, o fluxo local permanece como publicado. Não importar dados reais para testar.
+
+`conta.html` prepara recuperação por email no projeto F5 Tec escolhido. Solicita somente email e chave publicável (jamais secret/service_role). O retorno HTTPS precisa ser cadastrado de forma **exata** na allowlist de redirects do Auth para o endereço final `/conta.html`, sem wildcard amplo. Conferir SMTP, limites, confirmação e política de senha sem enfraquecê-los.
+
+O fluxo preparado usa retorno **implícito** `#type=recovery&access_token=…&refresh_token=…`. PKCE por `?code=…` não é implementado. Captura o fragmento só em memória, retira-o da barra de endereço, exige clique para conferir no Auth (GET `/user`) e então permite nova senha (PUT `/user`, mínimo oito caracteres, preservando os caracteres exatos). Tokens/senha não são salvos em storage, backup ou logs; a sessão em memória é descartada após sucesso. Recarregar perde o link em memória. Erros não ecoam mensagem arbitrária do servidor. A página usa `no-referrer`, CSP e não carrega recursos de terceiros.
+
+Teste com email fictício/controlado quando Auth estiver saudável. A mensagem de solicitação não confirma existência de conta nem entrega de email. O fluxo não lê/importa OS, não muda senha local da assistência, não modifica base local e não autentica automaticamente o sistema principal. Voltar e entrar explicitamente após recuperar. Não apresentar testes simulados como email realmente recebido.
+
+Para a preparação do item 33, veja `WHATSAPP-OPERACAO.md`. Nenhum envio real ou ativação remota acompanha o código.

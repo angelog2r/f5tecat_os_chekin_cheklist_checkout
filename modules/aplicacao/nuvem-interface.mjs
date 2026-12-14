@@ -17,7 +17,7 @@ import {
   lerBaseCompleta,
   restaurarBaseCompleta,
 } from "../backup-completo.mjs?v=26";
-import { CFG } from "./contexto.mjs?v=26";
+import { CFG, sessao } from "./contexto.mjs?v=26";
 import { baixarJSON } from "./backup.mjs?v=26";
 import { conferirImagensBackup } from "./backup-completo-interface.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
@@ -27,6 +27,17 @@ export function prepararNuvem(root) {
   const d = root.document,
     area = d.getElementById("nuvemLocal");
   if (!area) return;
+  // Somente opt-in de homologação; o uso local e o gate da assistência permanecem.
+  const homologacao =
+    new URLSearchParams(root.location.search).get("equipe") === "homologacao";
+  const disponibilidade = () => {
+    const permitida =
+      homologacao && sessao.obterEstado().abasProtegidasDesbloqueadas;
+    area.hidden = !permitida;
+    area.inert = !permitida;
+  };
+  d.addEventListener("f5tec:acesso-local", disponibilidade);
+  disponibilidade();
   const el = (id) => d.getElementById("nuvem" + id);
   let api = null,
     empresas = [],
@@ -407,6 +418,60 @@ export function prepararNuvem(root) {
       await atividade();
       aviso(
         "Mensagem registrada. Em falha após envio, consulte antes de repetir.",
+      );
+    }),
+  );
+  async function consultarWhatsApp() {
+    const base = osSelecionada();
+    const r = await api.rpc("f5_ler_whatsapp", {
+      p_empresa: contextoNuvem.empresa,
+      p_os: base.id,
+    });
+    const c = r.consentimento;
+    const estados = {
+      pendente: "Na fila, não enviado",
+      em_envio: "Reservado; resultado ainda não confirmado",
+      aceito: "Aceito pela Meta, sem comprovação de entrega/leitura",
+      incerto: "Resultado desconhecido: não reenviar automaticamente",
+      falhou: "Falhou ou foi recusado; revisar antes de nova ação",
+      cancelado: "Cancelado; não enviado por esta fila",
+    };
+    el("WAEstado").textContent =
+      `Automação da empresa: ${r.ativo ? "habilitada no banco; worker depende de ativação separada" : "desativada"}. Consentimento: ${c?.ativo ? "autorizado" : "não autorizado"}${c ? " · " + c.telefone : ""}. Fila: ${r.fila ? estados[r.fila.estado] || "estado não reconhecido; revisar" : "sem aviso"}.`;
+  }
+  el("WAConsultar").addEventListener("click", () =>
+    executar(consultarWhatsApp),
+  );
+  el("WASalvar").addEventListener("click", () =>
+    executar(async () => {
+      const base = osSelecionada();
+      const telefone = el("WATelefone").value.trim(),
+        referencia = el("WAReferencia").value.trim();
+      if (!/^\+[1-9][0-9]{7,14}$/.test(telefone) || !referencia)
+        throw new Error(
+          "Informe telefone internacional e referência da autorização/revogação.",
+        );
+      if (
+        !(await confirmarAcao(
+          el("WAConsentido").checked
+            ? "Registrar a autorização explícita deste cliente para aviso de OS pronta neste telefone? Isto não ativa o envio."
+            : "Revogar a autorização deste telefone? Avisos pendentes serão cancelados; envio já iniciado pode não ser interrompido.",
+          "Consentimento WhatsApp",
+          "Registrar",
+          "Cancelar",
+        ))
+      )
+        return;
+      await api.rpc("f5_consentir_whatsapp", {
+        p_empresa: contextoNuvem.empresa,
+        p_os: base.id,
+        p_telefone: telefone,
+        p_ativo: el("WAConsentido").checked,
+        p_referencia: referencia,
+      });
+      await consultarWhatsApp();
+      aviso(
+        "Consentimento registrado no servidor. Isto não comprova envio de mensagem.",
       );
     }),
   );
