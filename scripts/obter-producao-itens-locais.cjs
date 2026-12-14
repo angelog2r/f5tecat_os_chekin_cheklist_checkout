@@ -25,7 +25,9 @@ async function obter(destino, transportar = fetch) {
         if (!r.ok) throw new Error(`HTTP ${r.status}: ${arquivo}`);
         const b = Buffer.from(await r.arrayBuffer());
         if (b.length > 10 * 1024 * 1024 || hash(b) !== sha)
-          throw new Error("Hash/tamanho divergente: " + arquivo);
+          throw new Error(
+            `Hash/tamanho divergente: ${arquivo}; esperado ${sha}; recebido ${hash(b)} (${b.length} bytes)`,
+          );
         return b;
       } catch (e) {
         erro = e;
@@ -75,6 +77,14 @@ if (require.main === module)
     .then(console.log)
     .catch((e) => {
       console.error(e.message);
+      if (process.env.GITHUB_ACTIONS === "true")
+        console.error(
+          "::error::" +
+            e.message
+              .replaceAll("%", "%25")
+              .replaceAll("\r", "%0D")
+              .replaceAll("\n", "%0A"),
+        );
       process.exitCode = 1;
     });
 module.exports = { obter, URL_PRODUCAO };
