@@ -76,7 +76,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     ).not.toContain("CREDENCIAL-NAO-PERSISTIR");
     const card = page.locator(".os-card");
     await card.locator(".os-operacao summary").click();
-    await card.locator('input[type="date"]').fill("2020-01-01");
+    await card.locator('input[placeholder="DD/MM/AAAA"]').fill("01/01/2020");
     await card.locator(".btn-operacao-prazo").click();
     await expect(card.locator(".operacao-resumo")).toContainText("Atrasada");
     await card.locator(".os-operacao summary").click();
@@ -170,13 +170,13 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(aprovado.os.financeiro).toBeUndefined();
     expect(aprovado.os.evidencias.entrada).toEqual(entrada);
     await page.locator("#financeiroLocal summary").click();
-    await page.locator("#finMes").fill("2026-12");
-    await page.locator("#finMes").dispatchEvent("change");
+    await page.locator("#finMesBR").fill("12/2026");
+    await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finPendentes")).toContainText("190,00");
     await page.locator("#finOS").selectOption("2026-9801");
     await page.locator("#finForma").selectOption("Cartão de Crédito");
     await page.locator("#finParcelas").selectOption("18");
-    await page.locator("#finData").fill("2026-12-04");
+    await page.locator("#finDataBR").fill("04/12/2026");
     await page.locator("#finTaxa").fill("10");
     await page.locator("#finQuitar").click();
     await page
@@ -191,7 +191,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page
       .getByRole("button", { name: "Conferir repasse 2026-9801", exact: true })
       .click();
-    await page.locator("#finRepasseData").fill("2026-12-07");
+    await page.locator("#finRepasseDataBR").fill("07/12/2026");
     await page.locator("#finRepasseSalvar").click();
     await page
       .locator("#dialogoBotoes")
@@ -202,7 +202,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#finManualValor").fill("20");
     await page.locator("#finManualTipo").selectOption("despesa");
     await page.locator("#finManualCategoria").fill("Insumo sintético");
-    await page.locator("#finManualData").fill("2026-12-07");
+    await page.locator("#finManualDataBR").fill("07/12/2026");
     await page.locator("#finManualSalvar").click();
     await page
       .locator("#dialogoBotoes")
@@ -336,8 +336,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toBe(encerramento.garantia);
       await destino.evaluate(() => alternarModo("historico", true));
       await destino.locator("#financeiroLocal summary").click();
-      await destino.locator("#finMes").fill("2026-12");
-      await destino.locator("#finMes").dispatchEvent("change");
+      await destino.locator("#finMesBR").fill("12/2026");
+      await destino.locator("#finMesBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(
         "Saldo do período: R$ 160,00",
       );

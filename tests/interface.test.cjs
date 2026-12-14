@@ -37,17 +37,18 @@ test("menu suspenso mantém proteção, seleção e foco ao cancelar acesso", (t
   acesso.open = true;
   const menu = doc.getElementById("menuEtapas");
   menu.focus();
-  assert.equal(menu.options.length, 5);
+  assert.equal(menu.options.length, 4);
+  assert.equal(menu.querySelector('[value="cliente"]'), null);
   assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
   menu.value = "tecnico";
   menu.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
-  assert.equal(menu.value, "cliente");
+  assert.equal(menu.value, "");
   doc.getElementById("senhaAbas").value = "teste";
   doc.getElementById("dialogAcessoProtegido").close();
   assert.equal(doc.getElementById("senhaAbas").value, "");
-  assert.equal(doc.activeElement.id, "menuEtapas");
-  assert.equal(menu.value, "cliente");
+  assert.equal(doc.activeElement.id, "entrarAssistencia");
+  assert.equal(menu.value, "");
   w.alternarModo("os", true);
   assert.equal(menu.value, "os");
   assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
@@ -316,7 +317,18 @@ for (const page of ["index.html", "dark-tech/index.html"])
       assert.equal(area.open, false);
       for (const id of ["nuvemLocal", "clientesLocal"]) {
         const ferramenta = doc.getElementById(id);
-        assert.equal(ferramenta.parentElement, area);
+        assert.equal(
+          ferramenta.parentElement,
+          doc.getElementById("conteudoAssistencia"),
+        );
+        assert.equal(
+          doc.getElementById("conteudoAssistencia").parentElement,
+          area,
+        );
+        assert.ok(doc.getElementById("conteudoAssistencia").hidden);
+        assert.ok(
+          doc.getElementById("conteudoAssistencia").hasAttribute("inert"),
+        );
         assert.equal(ferramenta.open, false);
         assert.ok(ferramenta.hasAttribute("data-fora-rascunho"));
         assert.equal(ferramenta.closest("main, form"), null);

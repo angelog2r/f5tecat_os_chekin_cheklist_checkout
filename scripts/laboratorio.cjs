@@ -25,8 +25,8 @@ function renderLaboratorio(file, source) {
   if (file === "dark-tech/index.html") {
     html = replaceOnce(
       html,
-      "<title>F5Tec | Sistema de Gestão de OS</title>",
-      "<title>F5Tec | Dark Tech — Versão experimental</title>",
+      "<title>F5 Tec | Sistema de Gestão de OS</title>",
+      "<title>F5 Tec | Dark Tech — Versão experimental</title>",
     );
     html = replaceOnce(
       html,

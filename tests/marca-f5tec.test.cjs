@@ -3,15 +3,20 @@ const assert = require("node:assert/strict");
 const fs = require("./helpers/public.cjs");
 const { app } = require("./helpers/app.cjs");
 
-test("grafia F5Tec nos textos publicados e PDFs, preservando links e namespaces, sem pontes globais", () => {
+test("grafia F5 Tec na interface nova e mensagens, preservando links e namespaces, sem pontes globais", () => {
   for (const prefix of ["", "dark-tech/"]) {
     for (const file of ["index.html", "politica-privacidade.html"]) {
       const source = fs.readFileSync(prefix + file, "utf8");
       assert.doesNotMatch(source, /\bF5TEC\b/);
-      assert.match(source, /F5Tec Assistência Técnica/);
+      assert.match(
+        source,
+        file === "index.html"
+          ? /F5 Tec Assistência Técnica/
+          : /F5Tec Assistência Técnica/,
+      );
     }
     const html = fs.readFileSync(prefix + "index.html", "utf8");
-    assert.match(html, /Sobre a F5Tec/);
+    assert.match(html, /Sobre a F5 Tec/);
     assert.match(html, /https:\/\/www\.youtube\.com\/@F5Tecat/);
     assert.match(html, /mailto:f5tecat@gmail\.com/);
     const script = require("./helpers/fontes-aplicacao.cjs")();
@@ -28,7 +33,7 @@ test("grafia F5Tec nos textos publicados e PDFs, preservando links e namespaces,
   );
 });
 
-test("mensagens novas usam F5Tec sem alterar os dados do histórico", (t) => {
+test("mensagens novas usam F5 Tec sem alterar os dados do histórico", (t) => {
   const { dom, w } = app();
   t.after(() => dom.window.close());
   const legado = { numero: "2026-0001", observacao: "Mensagem antiga F5TEC" };
@@ -39,7 +44,8 @@ test("mensagens novas usam F5Tec sem alterar os dados do histórico", (t) => {
     w.saudacaoCheckoutFinal(),
     w.secaoAvaliacaoAtendimento(),
   ]) {
-    assert.match(mensagem, /F5Tec/);
+    assert.match(mensagem, /F5 Tec/);
+    assert.doesNotMatch(mensagem, /F5Tec/);
     assert.doesNotMatch(mensagem, /\bF5TEC\b/);
   }
   assert.equal(w.eval("getHistorico()")[0].observacao, legado.observacao);

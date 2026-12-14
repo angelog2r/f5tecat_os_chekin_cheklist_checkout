@@ -107,6 +107,7 @@
   });
   window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(messages.length), fail });
   dismissButton.addEventListener("click", () => dismiss());
+  document.getElementById("presentationSkip")?.addEventListener("click", () => dismiss());
   document.getElementById("bootRetry").addEventListener("click", () => window.location.reload());
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener("close", () => dismiss());

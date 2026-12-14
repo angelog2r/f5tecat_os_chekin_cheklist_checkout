@@ -84,7 +84,8 @@ export function congelarEvidenciasOS(os, anterior, data) {
   if (
     !evidencias.saida &&
     os.workflow?.aparelhoRecebido === true &&
-    os.checkout?.laudoSaidaEnviado === true &&
+    (os.checkout?.laudoSaidaEnviado === true ||
+      os.checkout?.laudoSaidaSalvoLocal === true) &&
     completo(os, "saida")
   )
     evidencias.saida = snapshot(os, "saida", data);

@@ -1,3 +1,4 @@
+import { gestaoVazia } from "./gestao-local.mjs?v=26";
 import {
   criarBackupCompleto,
   lerBaseCompleta,
@@ -52,7 +53,16 @@ export async function planejarUnificacao(storage, versao = "1.26.0") {
     manuais: unir(a.manuais, b.manuais, "id", "Lançamento manual", conflitos),
     clientes: unir(a.clientes, b.clientes, "id", "Cliente", conflitos),
     sequencias: { ...a.sequencias },
+    gestaoLocal: gestaoVazia(),
   };
+  for (const lista of Object.keys(gestaoVazia()).filter((k) => k !== "formato"))
+    payload.gestaoLocal[lista] = unir(
+      a.gestaoLocal[lista],
+      b.gestaoLocal[lista],
+      ["vinculos", "avaliacoes"].includes(lista) ? "numero" : "id",
+      "Gestão local/" + lista,
+      conflitos,
+    );
   for (const [ano, n] of Object.entries(b.sequencias))
     payload.sequencias[ano] = Math.max(payload.sequencias[ano] || 0, n);
   // Passa a união pelos mesmos limites/validadores do backup/restauração normal.
@@ -66,6 +76,7 @@ export async function planejarUnificacao(storage, versao = "1.26.0") {
           JSON.stringify({ formato: 1, itens: payload.manuais }),
           JSON.stringify(payload.sequencias),
           JSON.stringify({ formato: 1, itens: payload.clientes }),
+          JSON.stringify(payload.gestaoLocal),
         ],
         versao,
       );

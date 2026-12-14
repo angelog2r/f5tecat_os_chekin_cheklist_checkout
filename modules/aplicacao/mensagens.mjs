@@ -60,7 +60,7 @@ export function obterCpfCliente() {
 }
 
 export function saudacaoTecnico() {
-  return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\nAqui é da F5Tec. Seu *${modeloAparelho()}* chegou à nossa bancada. Já concluímos o checklist completo de entrada e já temos o Laudo de Diagnóstico Técnico do seu aparelho.\nVeja o que encontramos:`;
+  return `Oi, ${primeiroNomeCliente()}! 👋 Tudo bem?\n\nAqui é da F5 Tec. Seu *${modeloAparelho()}* chegou à nossa bancada. Já concluímos o checklist completo de entrada e já temos o Laudo de Diagnóstico Técnico do seu aparelho.\nVeja o que encontramos:`;
 }
 
 export function saudacaoOrcamento() {
@@ -76,7 +76,7 @@ export function saudacaoLaudoSaida() {
 export function saudacaoCheckoutFinal() {
   return radioValor("statusReparo") === "Cancelamento"
     ? `Oi, ${primeiroNomeCliente()}!\n\nO atendimento do seu *${modeloAparelho()}* foi encerrado sem reparo. Abaixo está o histórico do atendimento.`
-    : `Oi, ${primeiroNomeCliente()}!\n\nSeu atendimento na F5Tec foi concluído com sucesso.\nAbaixo está o histórico completo do atendimento.`;
+    : `Oi, ${primeiroNomeCliente()}!\n\nSeu atendimento na F5 Tec foi concluído com sucesso.\nAbaixo está o histórico completo do atendimento.`;
 }
 
 export function secaoCliente() {
@@ -149,9 +149,12 @@ export function secaoPreOrcamento(registros = estado.registrosOS) {
         (r += `• ${descricaoItemOS(x)}: ${x.quantidade} × ${fmtItemValor(x.valor)} = ${x.valor > 0 ? fmtMoeda(totalItemOS(x)) : "A definir"}\n`),
     );
   });
-  const total = registros
-    .filter((x) => x.categoria === "Peça" || x.categoria === "Serviço")
-    .reduce((soma, x) => soma + totalItemOS(x), 0);
+  const itens = registros.filter(
+    (x) => x.categoria === "Peça" || x.categoria === "Serviço",
+  );
+  const total = itens.some((x) => !(x.valor > 0))
+    ? NaN
+    : itens.reduce((soma, x) => soma + totalItemOS(x), 0);
   r += `\n*TOTAL ESTIMADO: ${fmtMoeda(total)}*\n\nEste é um pré-orçamento. O valor final depende dos itens que você autorizar e da forma de pagamento escolhida.`;
   return r;
 }
@@ -241,9 +244,12 @@ export function secaoComodato(incluirFotosAnexadas = true) {
     return `${r}\n\n*IMPORTANTE:* No momento, não há aparelho em comodato disponível. O atendimento seguirá sem aparelho reserva.`;
   if (disp === "Sim") {
     const cor = document.getElementById("comodatoCor").value;
-    r += `\n- Aparelho: ${respostaEmNegritoWhatsApp(`${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}`)}`;
+    const legado =
+      `${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}${cor ? ` (${cor})` : ""}`.trim();
+    if (legado)
+      r += `\n- Identificação legada: ${respostaEmNegritoWhatsApp(legado)}`;
     if (document.getElementById("comodatoObservacao").value)
-      r += `\n- Estado: ${respostaEmNegritoWhatsApp(document.getElementById("comodatoObservacao").value)}`;
+      r += `\n- Descrição: ${respostaEmNegritoWhatsApp(document.getElementById("comodatoObservacao").value)}`;
     if (incluirFotosAnexadas)
       r += "\n- Fotos do aparelho em comodato nos links ao final.";
   }
@@ -255,7 +261,7 @@ export function secaoComodatoDevolucao() {
   const estado = radioValor("comodatoEstadoDevolucao"),
     obs = document.getElementById("comodatoObsDevolucao")?.value.trim() || "";
   let r = "*DEVOLUÇÃO DO COMODATO*\n";
-  r += `- Aparelho: *${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}*\n- Estado na devolução: *${estado}*`;
+  r += `- Aparelho: *${`${document.getElementById("comodatoMarca").value} ${document.getElementById("comodatoModelo").value}`.trim() || document.getElementById("comodatoObservacao").value}*\n- Estado na devolução: *${estado}*`;
   if (obs) r += `\n- Observação: *${obs}*`;
   if (campoWorkflow("resolucaoAvaria").value)
     r += `\n- Ocorrência: ${respostaEmNegritoWhatsApp(`${campoWorkflow("resolucaoAvaria").value} — ${campoWorkflow("motivoResolucaoAvaria").value.trim()}`)}`;
@@ -268,7 +274,7 @@ export function secaoComodatoDevolucao() {
 }
 
 export function secaoAvaliacaoAtendimento() {
-  return `*Avalie nosso atendimento* ${"\u2B50\uFE0F".repeat(5)}\nSua opinião sincera ajuda a F5Tec a melhorar. Escolha a nota que representa sua experiência. Avalie de 1 a 5 estrelas.\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`;
+  return `*Avalie nosso atendimento* — de 1 a 5 estrelas\nSua opinião sincera ajuda a F5 Tec a melhorar. Escolha a nota que representa sua experiência. Avalie de 1 a 5 estrelas.\n${CFG.linkAvaliacaoGoogle}\n\nSe algo não estiver de acordo, avise-nos pelo WhatsApp: ${CFG.redesSociais.whatsapp}. Nossa prioridade é resolver e melhorar sua experiência.`;
 }
 
 export function secaoEscolhasCliente() {
@@ -305,7 +311,7 @@ export function secaoSolucaoEscolhida() {
 export function gerarMensagemCheckin(link) {
   const statusInicial = "Pré-Check-in Recebido";
   const partes = [
-    "*F5Tec - CHECK-IN* 📋",
+    "*F5 Tec - CHECK-IN* 📋",
     secaoStatusAtendimento(statusInicial),
     secaoCliente(),
     secaoAparelho(),
@@ -433,20 +439,21 @@ export function gerarMensagemCancelamento(numeroOS) {
 }
 
 export function fmtDataCurta(iso) {
+  if (typeof iso !== "string" || !iso.trim()) return "—";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR");
 }
 
 export function calcularDataGarantia(os, dataEncerramentoISO) {
-  const baseISO = dataEncerramentoISO || dataEncerramentoOS(os) || os?.criadoEm;
+  const baseISO = dataEncerramentoISO || dataEncerramentoOS(os);
   const base = new Date(baseISO || Date.now());
   return new Date(base.getTime() + 90 * 24 * 60 * 60 * 1000);
 }
 
-export function secaoHistoricoAtendimento(numeroOS) {
+export function secaoHistoricoAtendimento(numeroOS, encerramentoISO) {
   const os = getHistorico().find((o) => o.numero === numeroOS);
   const abertura = fmtDataCurta(os?.criadoEm);
-  const encerramento = fmtDataCurta(dataEncerramentoOS(os));
+  const encerramento = fmtDataCurta(encerramentoISO || dataEncerramentoOS(os));
   return `*HISTÓRICO DE ATENDIMENTO — OS ${numeroOS || "—"}*\n- Abertura: ${respostaEmNegritoWhatsApp(abertura)}\n- Encerramento: ${respostaEmNegritoWhatsApp(encerramento)}`;
 }
 
@@ -539,14 +546,18 @@ export function secaoChecklistResumido(prefixo) {
   ].join("\n");
 }
 
-export function gerarMensagemCheckout(numeroOS) {
+export function gerarMensagemCheckout(numeroOS, encerramentoISO) {
   if (desistenciaAdministrativa()) return mensagemDesistencia(numeroOS);
   const cancelado = radioValor("statusReparo") === "Cancelamento";
   const os = getHistorico().find((o) => o.numero === numeroOS);
+  // Na preparação final, a OS ainda pode estar aberta. Não converter null
+  // em época Unix nem contar a garantia a partir da abertura.
+  const fechamento =
+    encerramentoISO || dataEncerramentoOS(os) || new Date().toISOString();
   const partes = [
     saudacaoCheckoutFinal(),
     secaoStatusAtendimento(cancelado ? "Cancelado" : "Concluído"),
-    secaoHistoricoAtendimento(numeroOS),
+    secaoHistoricoAtendimento(numeroOS, fechamento),
     secaoRespostaOrcamento(),
     secaoAvaliacaoAtendimento(),
     secaoCliente(),
@@ -560,7 +571,7 @@ export function gerarMensagemCheckout(numeroOS) {
       ? "*CANCELAMENTO — TAXAS E PAGAMENTO*"
       : "*ORÇAMENTO FINAL APROVADO (PEÇAS, SERVIÇOS E PAGAMENTO)*",
     secaoSolucaoEscolhida(),
-    secaoItensAdiados(),
+    cancelado ? "" : secaoItensAdiados(),
     secaoTaxas(),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento(),
@@ -572,7 +583,7 @@ export function gerarMensagemCheckout(numeroOS) {
     `- Serviços realizados: ${respostaEmNegritoWhatsApp(obterServicosRealizados() || "Nenhum reparo")}`,
   ];
   if (!cancelado) {
-    const dataGarantia = calcularDataGarantia(os);
+    const dataGarantia = calcularDataGarantia(os, fechamento);
     partes.push(
       `*GARANTIA*\n- Garantia: ${respostaEmNegritoWhatsApp(`até ${dataGarantia.toLocaleDateString("pt-BR")}`)} (90 dias a partir do encerramento do atendimento)`,
     );
@@ -592,8 +603,8 @@ export function gerarMensagemCheckout(numeroOS) {
   const comDev = secaoComodatoDevolucao();
   if (comDev) partes.push(comDev);
   partes.push(
-    "Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5Tec",
-    "Também temos o histórico deste atendimento disponível em PDF, nos formatos A4 ou 58 mm. Se desejar receber, solicite à F5Tec.",
+    "Obrigado pela confiança! Volte sempre que precisar.\nEquipe F5 Tec",
+    "Também temos o histórico deste atendimento disponível em PDF, nos formatos A4 ou 58 mm. Se desejar receber, solicite à F5 Tec.",
   );
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }

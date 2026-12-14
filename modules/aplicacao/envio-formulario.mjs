@@ -234,7 +234,8 @@ export async function enviarWhatsApp(event) {
       } else if (sessao.obterEstado().modoAtual === "checkout") {
         const statusAnterior = estado.statusOSAtual;
         const numero = await salvarOS(statusAnterior);
-        const msg = gerarMensagemCheckout(numero);
+        const encerramentoISO = new Date().toISOString();
+        const msg = gerarMensagemCheckout(numero, encerramentoISO);
         const gruposFotos = desistenciaAdministrativa()
           ? []
           : obterFotosAtendimentoPorCategoria();
@@ -260,7 +261,13 @@ export async function enviarWhatsApp(event) {
         salvarRascunho();
         // Não oferecer outro disparo se a abertura já ocorreu e a gravação falhar.
         document.getElementById("linkWhatsAppCheckout").classList.add("hidden");
-        await salvarOS(desistenciaAdministrativa() ? "Cancelado" : "Concluído");
+        await salvarOS(
+          desistenciaAdministrativa() ||
+            radioValor("statusReparo") === "Cancelamento"
+            ? "Cancelado"
+            : "Concluído",
+          encerramentoISO,
+        );
         notificarCheckout(
           "Histórico do atendimento preparado no WhatsApp. Atendimento encerrado no sistema.",
         );

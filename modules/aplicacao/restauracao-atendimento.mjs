@@ -355,6 +355,8 @@ export function carregarOSNoFormulario(numero) {
     !os.checkout?.servicosAutomaticos &&
     Boolean(document.getElementById("servicosRealizados").value.trim());
   estado.preOrcamentoEnviado = Boolean(os.preOrcamento?.enviado);
+  estado.laudoSaidaSalvoLocal = Boolean(os.checkout?.laudoSaidaSalvoLocal);
+  estado.preOrcamentoSalvoLocal = Boolean(os.preOrcamento?.salvoLocal);
   estado.laudoSaidaEnviado = Boolean(os.checkout?.laudoSaidaEnviado);
   estado.resumoFinalEnviado = Boolean(os.checkout?.resumoFinalEnviado);
   estado.financeiroAprovado =

@@ -113,3 +113,36 @@ export function planilhaFinanceiro(resumo) {
     ]),
   ]);
 }
+
+// Caixa do mês e saldos de toda a base explicitamente separados.
+export function planilhaResumoFinanceiro(resumo, mes) {
+  const reais = (c) =>
+    c === null ? "Sem quitações" : (c / 100).toFixed(2).replace(".", ",");
+  return gerarCSV([
+    ["Resumo financeiro", mes],
+    ["Indicador", "Valor (R$)", "Escopo"],
+    ["Entradas efetivas", reais(resumo.recebidoCentavos), mes],
+    ["Despesas/estornos", reais(resumo.despesasCentavos), mes],
+    ["Saldo", reais(resumo.saldoCentavos), mes],
+    ["Ticket dos saldos quitados", reais(resumo.ticketQuitacoesCentavos), mes],
+    ...resumo.formas.map((f) => [
+      "Entrada por forma: " + f.forma,
+      reais(f.recebidoCentavos),
+      mes,
+    ]),
+    ["Ranking do mês (não é caixa)", "Quantidade", "Valor registrado (R$)"],
+    ...resumo.ranking.map((r) => [
+      r.descricao,
+      r.quantidade,
+      reais(r.centavos),
+    ]),
+    ["Pendências — toda a base", "Cliente", "Falta pagar (R$)"],
+    ...resumo.pendentes.map((p) => [
+      p.numero,
+      p.cliente,
+      reais(p.faltaCentavos),
+    ]),
+    ["Repasses previstos — toda a base", "Data prevista ISO", "Valor (R$)"],
+    ...resumo.repasses.map((p) => [p.numero, p.data, reais(p.centavos)]),
+  ]);
+}

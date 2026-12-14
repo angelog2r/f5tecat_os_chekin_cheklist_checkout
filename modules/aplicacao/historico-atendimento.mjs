@@ -145,6 +145,7 @@ export function coletarDadosOS() {
       observacao:
         document.getElementById("preOrcamentoObs")?.value?.trim() || "",
       enviado: estado.preOrcamentoEnviado,
+      salvoLocal: Boolean(estado.preOrcamentoSalvoLocal),
       registrosOriginais: (estado.registrosCancelados.length
         ? estado.registrosCancelados
         : estado.registrosOS
@@ -240,6 +241,7 @@ export function coletarDadosOS() {
         .checked,
       financeiroAprovado: estado.financeiroAprovado,
       laudoSaidaEnviado: estado.laudoSaidaEnviado,
+      laudoSaidaSalvoLocal: Boolean(estado.laudoSaidaSalvoLocal),
       resumoFinalEnviado: estado.resumoFinalEnviado,
     },
     registros: estado.registrosOS.map((r) => ({ ...r })),
@@ -268,7 +270,14 @@ export function exigirRevisaoOS(numero, anterior, atual) {
     );
 }
 
-export async function salvarOS(status) {
+export async function salvarOS(status, encerramentoISO = null) {
+  if (
+    encerramentoISO !== null &&
+    (!["Concluído", "Cancelado", "Entregue", "Sem Reparo"].includes(status) ||
+      typeof encerramentoISO !== "string" ||
+      !Number.isFinite(Date.parse(encerramentoISO)))
+  )
+    throw new Error("Data de encerramento inválida.");
   if (
     !estado.osSessaoNumero &&
     ordensDaReferencia(
@@ -288,6 +297,7 @@ export async function salvarOS(status) {
     anteriorAtual = getHistorico().find((o) => o.numero === sessao);
   dados.atualizadoEm = new Date().toISOString();
   dados.status = status;
+  if (encerramentoISO) dados.encerradoEm = encerramentoISO;
   dados.fotos = await capturarFotosOS(anteriorAtual?.fotos);
   const numeroReservado = !sessao
     ? await reservarNumeroNuvem(new Date().getFullYear())

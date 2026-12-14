@@ -111,7 +111,7 @@ test("histórico completo termina oferecendo PDF A4/58 mm somente sob solicitaç
       /histórico deste atendimento disponível em PDF, nos formatos A4 ou 58 mm/,
     );
     assert.ok(
-      mensagem.indexOf("Se desejar receber, solicite à F5Tec.") >
+      mensagem.indexOf("Se desejar receber, solicite à F5 Tec.") >
         mensagem.indexOf("Obrigado pela confiança"),
     );
     assert.doesNotMatch(mensagem, /PDF enviado|PDF anexado/);

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmacao:
-        description: 'Publicar sistema único: UNIFICAR-LOCAL-1.26.0'
+        description: 'Publicar candidato aceito: PUBLICAR-ITENS-1-27'
         required: true
         type: string
 
@@ -44,16 +44,16 @@ jobs:
           CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          test "$CONFIRMACAO" = "UNIFICAR-LOCAL-1.26.0"
+          test "$CONFIRMACAO" = "PUBLICAR-ITENS-1-27"
           latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "49067668911"
-          gh run download 49067668911 --repo "$GITHUB_REPOSITORY" --name github-pages --dir .cache/producao-artefato
-          mkdir -p .cache/producao-publicada
-          tar -xf .cache/producao-artefato/artifact.tar -C .cache/producao-publicada
-          node scripts/publicacao-unica.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          test "$latest" = "49112006837"
+          node scripts/obter-producao-itens-locais.cjs .cache/producao-publicada
+          node scripts/publicacao-itens-locais.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
-          node scripts/verificar-principal-unico.cjs dist .cache/producao-publicada
+          node scripts/publicacao-itens-locais.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
+          diff -qr .cache/producao-publicada .cache/retorno-conferido
+          node scripts/verificar-principal-unico.cjs dist
           node scripts/verificar-homologacao.cjs dist 1.24.3
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

@@ -1,6 +1,7 @@
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 import {
   planilhaFinanceiro,
+  planilhaResumoFinanceiro,
   planilhaHistorico,
   planilhaItens,
 } from "../exportacao-planilha.mjs?v=26";
@@ -464,6 +465,14 @@ export function prepararFinanceiro(root) {
   );
   for (const [id, gerar, nome] of [
     [
+      "ResumoCSV",
+      () => {
+        if (!resumo) throw new Error("Atualize o Financeiro.");
+        return planilhaResumoFinanceiro(resumo, el("Mes").value);
+      },
+      "resumo_financeiro",
+    ],
+    [
       "CSV",
       () => {
         if (!resumo) throw new Error("Atualize o Financeiro.");
@@ -497,6 +506,9 @@ export function prepararFinanceiro(root) {
       );
   });
   root.addEventListener("f5tec:bases-atualizadas", () => {
+    if (area.open) render();
+  });
+  d.addEventListener("f5tec:historico-atualizado", () => {
     if (area.open) render();
   });
   area.addEventListener("toggle", () => {

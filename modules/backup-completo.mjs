@@ -1,3 +1,9 @@
+import { exigirSemTransacaoLocal } from "./transacao-local.mjs?v=26";
+import {
+  validarGestaoLocal,
+  gestaoVazia,
+  chaveGestaoLocal,
+} from "./gestao-local.mjs?v=26";
 import { validarClientes } from "./clientes-importacao.mjs?v=26";
 // Backup dos dados SALVOS, incluindo os bytes das fotos da OS (não links temporários).
 // Não inclui credenciais do aparelho, rascunhos nem conteúdo remoto de fotos do catálogo.
@@ -17,9 +23,11 @@ export function chavesBackupCompleto(base) {
     base + "_financeiro_v1",
     base + ":sequencias",
     base + "_clientes_v1",
+    chaveGestaoLocal(base),
   ];
 }
 export function lerBaseCompleta(storage, base) {
+  exigirSemTransacaoLocal(storage, base);
   return chavesBackupCompleto(base).map((k) => storage.getItem(k));
 }
 function sequencias(valor) {
@@ -67,12 +75,26 @@ function validarPayload(p) {
     throw new Error("Conteúdo de backup inválido.");
   const ordens = validarHistorico(p.ordens);
   conferirFotos(ordens);
+  const gestaoLocal = validarGestaoLocal(p.gestaoLocal ?? gestaoVazia());
+  const clientes = validarClientes(p.clientes ?? []);
+  const ids = new Set(clientes.map((c) => c.id));
+  if (
+    [
+      ...gestaoLocal.aparelhos,
+      ...gestaoLocal.vinculos,
+      ...gestaoLocal.contratos,
+    ].some((a) => !ids.has(a.clienteId))
+  )
+    throw new Error(
+      "Gestão local contém vínculo com cliente ausente da agenda.",
+    );
   return {
     ordens,
     catalogo: validarCatalogo(p.catalogo),
     manuais: validarLancamentos(p.manuais),
-    clientes: validarClientes(p.clientes ?? []),
+    clientes,
     sequencias: sequencias(p.sequencias),
+    gestaoLocal,
   };
 }
 export async function criarBackupCompleto(raws, versao) {
@@ -82,10 +104,11 @@ export async function criarBackupCompleto(raws, versao) {
     manuais: lista(raws[2], validarLancamentos),
     sequencias: raws[3] === null ? {} : JSON.parse(raws[3]),
     clientes: lista(raws[4] ?? null, validarClientes),
+    gestaoLocal: raws[5] == null ? gestaoVazia() : JSON.parse(raws[5]),
   });
   const resultado = {
     formato: "f5tec-completo",
-    versao: 2,
+    versao: 4,
     aplicativo: versao,
     criadoEm: new Date().toISOString(),
     fotos: conferirFotos(payload.ordens),
@@ -104,7 +127,7 @@ export async function criarBackupCompleto(raws, versao) {
 export async function validarBackupCompleto(entrada) {
   if (
     entrada?.formato !== "f5tec-completo" ||
-    ![1, 2].includes(entrada.versao) ||
+    ![1, 2, 3, 4].includes(entrada.versao) ||
     typeof entrada.sha256 !== "string" ||
     !/^[a-f0-9]{64}$/.test(entrada.sha256)
   )
@@ -123,10 +146,15 @@ export async function validarBackupCompleto(entrada) {
     throw new Error("Contagem de fotos não confere.");
   return payload;
 }
+function normalizarEsperado(esperado) {
+  if (!Array.isArray(esperado) || ![4, 5, 6].includes(esperado.length))
+    throw new Error("Snapshot de restauração inválido.");
+  return [...esperado, ...Array(6 - esperado.length).fill(null)];
+}
 export function exigirBaseInalterada(storage, base, esperado) {
   if (
     JSON.stringify(lerBaseCompleta(storage, base)) !==
-    JSON.stringify(esperado.length === 4 ? [...esperado, null] : esperado)
+    JSON.stringify(normalizarEsperado(esperado))
   )
     throw new Error(
       "A base mudou durante a operação. Atualize e tente novamente; nada foi substituído.",
@@ -146,9 +174,9 @@ export function recuperarRestauracaoCompleta(storage, base) {
   if (raw === null) return false;
   const dados = JSON.parse(raw);
   if (
-    ![1, 2].includes(dados?.versao) ||
+    ![1, 2, 3, 4].includes(dados?.versao) ||
     !Array.isArray(dados.antes) ||
-    ![4, 5].includes(dados.antes.length) ||
+    ![4, 5, 6].includes(dados.antes.length) ||
     dados.antes.some((v) => v !== null && typeof v !== "string")
   )
     throw new Error(
@@ -163,7 +191,7 @@ export function recuperarRestauracaoCompleta(storage, base) {
   return true;
 }
 export function restaurarBaseCompleta(storage, base, payload, esperado) {
-  if (esperado.length === 4) esperado = [...esperado, null];
+  esperado = normalizarEsperado(esperado);
   const p = validarPayload(payload),
     chaves = chavesBackupCompleto(base),
     chave = base + ":restauracao-completa";
@@ -190,8 +218,9 @@ export function restaurarBaseCompleta(storage, base, payload, esperado) {
     JSON.stringify({ formato: 1, itens: p.manuais }),
     JSON.stringify(contadores),
     JSON.stringify({ formato: 1, itens: p.clientes }),
+    JSON.stringify(p.gestaoLocal),
   ];
-  storage.setItem(chave, JSON.stringify({ versao: 2, antes: esperado }));
+  storage.setItem(chave, JSON.stringify({ versao: 4, antes: esperado }));
   try {
     aplicar(storage, chaves, novos);
     storage.removeItem(chave);

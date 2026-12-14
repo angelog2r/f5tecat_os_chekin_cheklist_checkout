@@ -41,3 +41,24 @@ export function descricaoItemOS(item) {
   const desconto = calcularItemOS(item).descontoCentavos / 100;
   return `${item.descricao} (desconto na linha: ${desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })})`;
 }
+
+// Normalização apenas para sugestões/apresentação; nunca mescla linhas financeiras.
+export const chaveDescricao = (texto) =>
+  String(texto)
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("pt-BR")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.;]+$/, "");
+export function descricoesUnicas(lista) {
+  const vistos = new Set();
+  return lista
+    .map((v) => v.trim().replace(/\s+/g, " "))
+    .filter((v) => {
+      const k = chaveDescricao(v);
+      if (!k || vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+}

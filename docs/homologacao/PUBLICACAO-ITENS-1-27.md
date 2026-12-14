@@ -1,0 +1,39 @@
+# F5 Tec — publicação autorizada dos itens locais 1–27
+
+## Autorização e escopo
+
+Em 03/12/2026, após declarar o aceite do candidato (“Pode aceitar”), Angelo respondeu **“Sim”** à pergunta explícita sobre preparar o PR e publicar os itens 1–27. Esta é a autorização de produção que não existia nas rodadas de homologação anteriores.
+
+Escopo: candidato local das fases 0–2, conforme [matriz consolidada](ETAPA-2-REVISAO-FINAL-LOCAL.md). Não inicia itens 28–34, serviços externos, login/nuvem, portal, cobranças bancárias, NFS-e ou mensagens automáticas. Não acessa nem altera bases reais de navegadores. Comportamento de fotos preservado, com somente a exceção de congelamento local anteriormente autorizada.
+
+Este documento descreve a preparação e as travas. **A existência deste arquivo não comprova publicação concluída:** os links e resultados efetivos de PR/Actions devem ser conferidos na entrega da operação.
+
+## Base de produção e recuperação
+
+- Produção anterior: merge `1abac03b673d9285d65b709caa505bf9707f15a7`, publicação Pages `49112006837` com sucesso.
+- Os artefatos dessa publicação e da anterior não estão mais disponíveis na API de artefatos do GitHub. O workflow antigo também ainda esperava o run anterior à unificação; não poderia simplesmente republicar código diferente.
+- Novo caminho específico em `scripts/publicacao-itens-locais.cjs`, sem relaxar os publicadores históricos. Mantém a versão do candidato aceito **1.26.0**, namespaces e endereço principal; identifica esta entrega como `itens-1-27`, com recuperação própria.
+- O manifesto esperado da produção foi reconstruído deterministicamente a partir do build do commit de produção e da publicação 1.25.0 preservada. SHA-256 esperado de `recuperacao/antes-1.26.0/manifesto.json`: `9c598660913850e735beefcf3769e37302ccf759b9296d436b8c0473526dd36d`.
+- `scripts/obter-producao-itens-locais.cjs` baixa somente os arquivos públicos indicados nesse manifesto, do endereço público fixo da aplicação. Não baixa dados locais de clientes, não executa código baixado e não consulta apps conectados. Redirecionamentos, hash incorreto e caminhos inválidos são recusados.
+- Na CI/Actions, o manifesto remoto **precisa** corresponder ao hash esperado; todos os arquivos são verificados e o publicador anterior valida sua cadeia. Se a produção não corresponder, a operação para antes do upload/deploy. Não há fallback para manifesto arbitrário ou sobrescrita sem verificação.
+- A nova publicação preserva byte a byte as homologações e recuperações existentes, e guarda os 106 arquivos da raiz anterior como `.snapshot` em `recuperacao/antes-itens-1-27/site/`, com manifesto de integridade.
+- Ensaio local: **114 arquivos atuais**, **176 arquivos reservados preservados**, restauração dos **106 arquivos anteriores**, com comparação completa `diff -qr` sem diferenças contra a origem reconstruída. O ensaio remoto na CI repete a prova contra a produção efetivamente baixada.
+
+A recuperação é de **arquivos públicos**, não dos dados dos navegadores. Não substitui o backup completo da assistência. Não executar downgrade de dados sem análise e backup separados.
+
+## Portões de publicação
+
+1. PR da branch da sessão para `main`, com regressão geral, suíte Chromium completa, audit, build e smoke do principal.
+2. Ensaio na CI: baixar produção com hash fixo, preparar nova entrega, restaurar em diretório separado, comparar todos os arquivos; validar aplicação e homologação histórica 1.24.3.
+3. Só integrar após checks aprovados.
+4. Disparo manual de `deploy.yml`, com confirmação **PUBLICAR-ITENS-1-27**, somente na branch permitida/main e conferindo que a última publicação bem-sucedida ainda é `49112006837`.
+5. O deploy repete os testes e o ensaio antes de enviar o artefato ao Pages. Sem publicação automática por push.
+6. Conferir conclusão do Pages e o artefato publicado. Verificações sintéticas usam perfil vazio; nenhum dado real da assistência é aberto.
+
+Não alterar a baseline de hashes para esconder divergência. Se outro deploy ocorrer, revisar a origem explicitamente antes de qualquer novo disparo.
+
+## Limites de validação
+
+Continuam não comprovados pelo agente: uso de senha real, toque/teclado no aparelho físico de Angelo, impressão física, envio/recebimento real de WhatsApp ou banco. Aceite do candidato foi declarado na conversa, sem presumir execução humana dos casos H01–H22. Fotografias permanecem fora do QA.
+
+Como a versão/cache do candidato aceito foi mantida, após publicar recomenda-se recarregar a página sem cache se o navegador ainda mostrar recursos anteriores; não limpar armazenamento/dados do site para atualizar a interface.

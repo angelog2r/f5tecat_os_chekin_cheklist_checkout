@@ -1,3 +1,4 @@
+import { restaurarSessaoAssistencia } from "./acesso-navegacao.mjs?v=26";
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
@@ -108,7 +109,9 @@ export function reiniciarFormulario() {
   estado.osSessaoNumero = null;
   estado.financeiroAprovado = false;
   estado.preOrcamentoEnviado = false;
+  estado.preOrcamentoSalvoLocal = false;
   estado.laudoSaidaEnviado = false;
+  estado.laudoSaidaSalvoLocal = false;
   estado.resumoFinalEnviado = false;
   estado.referenciaLinkPendente = null;
   estado.statusOSAtual = "Pré-Check-in Recebido";
@@ -174,6 +177,7 @@ export async function inicializarAtendimento() {
         if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000);
       }, 100);
     }
+    restaurarSessaoAssistencia();
     window.F5TECBoot?.checkpoint(3);
     atualizarBloqueioBancada();
     atualizarEstadoEnvio();

@@ -196,7 +196,7 @@ test("recuperação de interrupção usa somente chaves do ambiente e mantém jo
   assert.ok(storage.getItem(base + ":restauracao-completa"));
   storage.setItem = set;
   assert.equal(recuperarRestauracaoCompleta(storage, base), true);
-  assert.deepEqual(lerBaseCompleta(storage, base), raws);
+  assert.deepEqual(lerBaseCompleta(storage, base), [...raws, null]);
   assert.equal(storage.getItem("outro-ambiente"), "preservado");
   assert.equal(recuperarRestauracaoCompleta(storage, base), false);
 });

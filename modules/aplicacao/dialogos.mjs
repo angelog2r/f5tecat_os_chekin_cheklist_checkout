@@ -10,10 +10,12 @@ import {
 } from "./contexto.mjs?v=26";
 
 export const fmtMoeda = (v) =>
-  Number(v || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+  !Number.isFinite(Number(v ?? 0))
+    ? "A definir"
+    : Number(v ?? 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
 
 export const fmtPct = (v) =>
   Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
@@ -32,7 +34,10 @@ export const registrosSelecionados = () =>
 export const totalCat = (cat) =>
   registrosSelecionados()
     .filter((r) => r.categoria === cat)
-    .reduce((t, r) => t + totalItemOS(r), 0);
+    .reduce((t, r) => {
+      const total = t + totalItemOS(r);
+      return Number.isSafeInteger(Math.round(total * 100)) ? total : NaN;
+    }, 0);
 
 export const radioValor = (n) => {
   // Respostas antigas de reserva não se aplicam ao perfil PC, mesmo ocultas.

@@ -24,6 +24,9 @@ async function abrir(page, ambiente) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
+  // Este cenário instrumentado valida importação/backup, não a senha.
+  // O gate e a comparação SHA-256 são exercitados nos cenários nativos.
+  await page.evaluate(() => alternarModo("historico", true));
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Clientes: CSV/XLSX com mapeamento, prévia, sem alterar OS e backup restaurável em ${ambiente}`, async ({
@@ -100,7 +103,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const arquivo = await download,
       conteudo = await fs.readFile(await arquivo.path());
     const backup = JSON.parse(conteudo);
-    expect(backup.versao).toBe(2);
+    expect(backup.versao).toBe(4);
     expect(backup.payload.clientes).toHaveLength(2);
     const context = await browser.newContext();
     try {

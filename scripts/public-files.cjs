@@ -1,5 +1,12 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "modules/expediente-local.mjs",
+  "modules/datas-ptbr.mjs",
+  "modules/validacao-valores.mjs",
+  "modules/recursos-locais.mjs",
+  "modules/transacao-local.mjs",
+  "modules/gestao-local.mjs",
+  "modules/aplicacao/gestao-local-interface.mjs",
   "modules/endereco-principal.mjs",
   "modules/unificacao-local.mjs",
   "modules/unificacao-interface.mjs",
@@ -77,6 +84,7 @@ const base = [
   "modules/aplicacao/status-reparo.mjs",
   "modules/aplicacao/workflow.mjs",
   "modules/aplicacao.mjs",
+  "modules/aplicacao/salvar-local.mjs",
   "modules/ambiente.mjs",
   "modules/atendimento-dados.mjs",
   "modules/operacao-os.mjs",

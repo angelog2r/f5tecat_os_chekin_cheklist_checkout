@@ -69,11 +69,11 @@ for (const [ambiente, forma] of [
     });
     await expect(page.locator(".os-card")).toContainText(os.cliente.nome);
     await page.locator("#financeiroLocal > summary").click();
-    await page.locator("#finMes").fill("2026-12");
-    await page.locator("#finMes").dispatchEvent("change");
+    await page.locator("#finMesBR").fill("12/2026");
+    await page.locator("#finMesBR").dispatchEvent("change");
     await page.locator("#finOS").selectOption(os.numero);
     await page.locator("#finForma").selectOption(forma);
-    await page.locator("#finData").fill("2026-12-03");
+    await page.locator("#finDataBR").fill("03/12/2026");
     await page.locator("#finQuitar").click();
     await page
       .locator("#dialogoBotoes")

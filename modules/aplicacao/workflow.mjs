@@ -8,6 +8,7 @@ import {
   fotosEntradaIds,
   fotosSaidaCapturaIds,
   hardwareAtual,
+  ehPCAtual,
   novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
@@ -292,7 +293,7 @@ export function pendenciasEncerramento(os) {
   if (wf.confirmacaoRecebimentoExplicita && !wf.aparelhoRecebido)
     p.push("Confirme o recebimento físico na bancada.");
   if (
-    !c.laudoSaidaEnviado ||
+    !(c.laudoSaidaEnviado || c.laudoSaidaSalvoLocal) ||
     !conferenciaSaidaConfirmada(c, os.diagnostico?.statusReparo) ||
     !c.servicosRealizados?.trim()
   )
@@ -447,7 +448,7 @@ export function textoEvidenciaAceite(os = null) {
 
 export function mensagemDesistencia(numero) {
   return formatarMensagemWhatsApp(
-    `Oi, ${primeiroNomeCliente()}!\n\n*DESISTÊNCIA ANTES DO RECEBIMENTO — OS ${numero}*\n${secaoCliente()}\n\n${secaoAparelho()}\n\nO agendamento foi cancelado. Não recebemos o aparelho, não houve vistoria física, diagnóstico ou reparo, nem entrega de comodato.\n\n${gerarResumoRegistrosOS()}\n\n${gerarResumoPagamento()}\n\nNão há aparelho a devolver. ${textoEvidenciaAceite()}`,
+    `Oi, ${primeiroNomeCliente()}!\n\n*DESISTÊNCIA ANTES DO RECEBIMENTO — OS ${numero}*\n${secaoCliente()}\n\n${secaoAparelho()}\n\nO agendamento foi cancelado. Não recebemos o aparelho, não houve vistoria física, diagnóstico ou reparo${ehPCAtual() ? "." : ", nem entrega de comodato."}\n\n${gerarResumoRegistrosOS()}\n\n${gerarResumoPagamento()}\n\nNão há aparelho a devolver. ${textoEvidenciaAceite()}`,
   );
 }
 

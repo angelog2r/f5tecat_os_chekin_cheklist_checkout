@@ -1,3 +1,19 @@
+import { avisoExpediente } from "../expediente-local.mjs?v=26";
+import { lerGestaoLocal } from "../gestao-local.mjs?v=26";
+import { CFG } from "./contexto.mjs?v=26";
+// Falha de leitura não deve liberar silenciosamente um dia bloqueado.
+export function avisoDiaComercial(data) {
+  if (!data) return "";
+  try {
+    const feriados = CFG
+      ? lerGestaoLocal(localStorage, CFG.storageKey).dados.feriados
+      : [];
+    return avisoExpediente(data, feriados);
+  } catch {
+    return "Expediente local indisponível. Confira a base de gestão antes de agendar.";
+  }
+}
+
 // calendario: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
@@ -82,13 +98,17 @@ export function atualizarConfirmacaoCalendario() {
     botao = document.getElementById("confirmarDataHoraRetirada");
   const invalido = Boolean(valor && minimo && valor < minimo),
     foraComercial = Boolean(horario && !horarioComercial(horario));
-  let msg = "";
+  let msg = avisoDiaComercial(estado.dataRascunhoCalendario);
   if (foraComercial)
     msg = `Atendimento apenas das ${HORARIO_MIN}h às ${HORARIO_MAX}h.`;
   else if (invalido) msg = "Escolha um horário futuro.";
   erro.textContent = msg;
   erro.classList.toggle("hidden", !msg);
-  botao.disabled = !valor || invalido || foraComercial;
+  botao.disabled =
+    !valor ||
+    invalido ||
+    foraComercial ||
+    Boolean(avisoDiaComercial(estado.dataRascunhoCalendario));
 }
 
 export function renderizarCalendario() {
@@ -130,7 +150,11 @@ export function renderizarCalendario() {
       String(data === estado.dataRascunhoCalendario),
     );
     if (data === estado.dataRascunhoCalendario) botao.classList.add("selected");
-    botao.disabled = Boolean(menorData && data < menorData);
+    botao.disabled = Boolean(
+      (menorData && data < menorData) || avisoDiaComercial(data),
+    );
+    const aviso = avisoDiaComercial(data);
+    if (aviso) botao.title = aviso;
     botao.dataset.data = data;
     botao.addEventListener("click", () => {
       estado.dataRascunhoCalendario = data;
@@ -198,7 +222,10 @@ export function confirmarDataHoraCalendario() {
     document.getElementById("horarioRetiradaRascunho").focus();
     return;
   }
-  if (!horarioComercial(horario)) {
+  if (
+    !horarioComercial(horario) ||
+    avisoDiaComercial(estado.dataRascunhoCalendario)
+  ) {
     atualizarConfirmacaoCalendario();
     document.getElementById("horarioRetiradaRascunho").focus();
     return;

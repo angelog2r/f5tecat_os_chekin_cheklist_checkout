@@ -62,6 +62,10 @@ export function obterTermosCompletos() {
   // Independente de layout: a caixa está oculta nas abas técnicas. Preserve
   // parágrafos e quebras sem resumir, recortar ou depender de innerText.
   const copia = box.cloneNode(true);
+  if (ehPCAtual())
+    copia
+      .querySelectorAll('[data-termos-perfil="movel"]')
+      .forEach((el) => el.remove());
   copia.querySelectorAll("br").forEach((el) => el.replaceWith("\n"));
   copia.querySelectorAll("p").forEach((el) => {
     el.prepend("\n");
@@ -182,7 +186,9 @@ export function prepararContexto() {
   estado.osSessaoNumero = null;
   estado.filtroHistoricoAtual = "Todos";
   estado.preOrcamentoEnviado = false;
+  estado.preOrcamentoSalvoLocal = false;
   estado.laudoSaidaEnviado = false;
+  estado.laudoSaidaSalvoLocal = false;
   estado.resumoFinalEnviado = false;
   estado.referenciaLinkPendente = null;
   estado.statusOSAtual = "Pré-Check-in Recebido";

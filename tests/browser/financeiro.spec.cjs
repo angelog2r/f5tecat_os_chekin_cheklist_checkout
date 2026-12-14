@@ -27,8 +27,8 @@ async function abrir(page, ambiente) {
     alternarModo("historico", true);
   });
   await page.locator("#financeiroLocal summary").click();
-  await page.locator("#finMes").fill("2026-12");
-  await page.locator("#finMes").dispatchEvent("change");
+  await page.locator("#finMesBR").fill("12/2026");
+  await page.locator("#finMesBR").dispatchEvent("change");
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Financeiro: cartão 18x, repasse real sem duplicação, CSV e backup das OS em ${ambiente}`, async ({
@@ -39,7 +39,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#finOS").selectOption("2026-9901");
     await page.locator("#finForma").selectOption("Cartão de Crédito");
     await page.locator("#finParcelas").selectOption("18");
-    await page.locator("#finData").fill("2026-12-04");
+    await page.locator("#finDataBR").fill("04/12/2026");
     await page.locator("#finTaxa").fill("10");
     await page.locator("#finQuitar").click();
     await page
@@ -60,7 +60,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page
       .getByRole("button", { name: "Conferir repasse 2026-9901", exact: true })
       .click();
-    await page.locator("#finRepasseData").fill("2026-12-07");
+    await page.locator("#finRepasseDataBR").fill("07/12/2026");
     await page.locator("#finRepasseSalvar").click();
     await page
       .locator("#dialogoBotoes")
@@ -90,8 +90,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await page.evaluate(() => alternarModo("historico", true));
     await page.locator("#financeiroLocal summary").click();
-    await page.locator("#finMes").fill("2026-12");
-    await page.locator("#finMes").dispatchEvent("change");
+    await page.locator("#finMesBR").fill("12/2026");
+    await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finResumo")).toContainText("190,00");
   });
   test(`Financeiro: lançamento efetivo, backup/restauração própria, acessibilidade e desconto em ${ambiente}`, async ({
@@ -101,7 +101,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#finManualValor").fill("50");
     await page.locator("#finManualTipo").selectOption("despesa");
     await page.locator("#finManualCategoria").fill("QA aluguel");
-    await page.locator("#finManualData").fill("2026-12-03");
+    await page.locator("#finManualDataBR").fill("03/12/2026");
     await page.locator("#finManualSalvar").click();
     await page
       .locator("#dialogoBotoes")

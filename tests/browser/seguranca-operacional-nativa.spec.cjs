@@ -77,14 +77,14 @@ async function confirmar(page, nome) {
 }
 async function mes(page) {
   await page.locator("#financeiroLocal > summary").click();
-  await page.locator("#finMes").fill("2026-12");
-  await page.locator("#finMes").dispatchEvent("change");
+  await page.locator("#finMesBR").fill("12/2026");
+  await page.locator("#finMesBR").dispatchEvent("change");
 }
 async function despesa(page) {
   await page.locator("#finManualTipo").selectOption("despesa");
   await page.locator("#finManualValor").fill("7");
   await page.locator("#finManualCategoria").fill("Insumo sintético");
-  await page.locator("#finManualData").fill("2026-12-07");
+  await page.locator("#finManualDataBR").fill("07/12/2026");
   await page.locator("#finManualSalvar").click();
   await confirmar(page, "Registrar");
   await expect(page.locator("#finAviso")).toContainText(
@@ -119,7 +119,7 @@ for (const [ambiente, key, outra] of [
     await page.locator("#finOS").selectOption(os.numero);
     await page.locator("#finForma").selectOption("Cartão de Crédito");
     await page.locator("#finParcelas").selectOption("18");
-    await page.locator("#finData").fill("2026-12-04");
+    await page.locator("#finDataBR").fill("04/12/2026");
     await page.locator("#finTaxa").fill("5");
     const antes = await bases(page);
     await page.locator("#finQuitar").click();
@@ -147,7 +147,7 @@ for (const [ambiente, key, outra] of [
         exact: true,
       })
       .click();
-    await page.locator("#finRepasseData").fill("2026-12-07");
+    await page.locator("#finRepasseDataBR").fill("07/12/2026");
     const antesRepasse = await ler(page, key);
     await page.locator("#finRepasseSalvar").click();
     await confirmar(page, "Cancelar");
@@ -167,8 +167,8 @@ for (const [ambiente, key, outra] of [
       "Saldo do período: R$ 38,00",
     );
     const salvo = await bases(page);
-    await page.locator("#finMes").fill("2026-11");
-    await page.locator("#finMes").dispatchEvent("change");
+    await page.locator("#finMesBR").fill("11/2026");
+    await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finLancamentos li")).toHaveCount(0);
     await expect(page.locator("#finResumo")).toContainText(
       "Saldo do período: R$ 0,00",

@@ -261,11 +261,11 @@ test("cancelamento sugere nenhum reparo e não transforma taxas em manutenção 
   );
 });
 
-test("avaliação coloca cinco estrelas emoji na linha do título sem corromper na codificação WhatsApp", (t) => {
+test("avaliação usa escala textual sem caracteres problemáticos na codificação WhatsApp", (t) => {
   const { w } = abrir(t);
   const msg = w.gerarMensagemCheckout("2026-0001"),
     linha = msg.split("\n").find((l) => l.includes("Avalie nosso atendimento"));
-  assert.equal(linha, "*Avalie nosso atendimento* " + "\u2B50\uFE0F".repeat(5));
+  assert.equal(linha, "*Avalie nosso atendimento* — de 1 a 5 estrelas");
   const url = new URL("https://wa.me/1?text=" + encodeURIComponent(msg));
   assert.equal(url.searchParams.get("text"), msg);
   assert.doesNotMatch(msg, /[\uFFFD\uD800-\uDFFF]/);
