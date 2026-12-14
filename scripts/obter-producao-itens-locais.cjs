@@ -24,10 +24,48 @@ async function obter(destino, transportar = fetch) {
         );
         if (!r.ok) throw new Error(`HTTP ${r.status}: ${arquivo}`);
         const b = Buffer.from(await r.arrayBuffer());
-        if (b.length > 10 * 1024 * 1024 || hash(b) !== sha)
+        if (b.length > 10 * 1024 * 1024 || hash(b) !== sha) {
+          let diagnostico = "";
+          if (arquivo === MANIFESTO_ANTERIOR && b.length <= 1024 * 1024) {
+            try {
+              const m = JSON.parse(b),
+                esperado = require("./producao-126-raiz.json");
+              const atuais = new Map(
+                m.atuais.map((r) => [r.arquivo, r.sha256]),
+              );
+              const divergencias = esperado.atuais
+                .filter((r) => atuais.get(r.arquivo) !== r.sha256)
+                .map((r) => r.arquivo);
+              const extras = [...atuais.keys()].filter(
+                (f) => !esperado.atuais.some((r) => r.arquivo === f),
+              );
+              const areas = [
+                ...new Set(
+                  m.preservados.map((r) =>
+                    r.arquivo.split("/").slice(0, 2).join("/"),
+                  ),
+                ),
+              ];
+              diagnostico =
+                "; diagnóstico " +
+                JSON.stringify({
+                  formato: m.formato,
+                  versao: m.versao,
+                  atuais: m.atuais.length,
+                  anteriores: m.anteriores.length,
+                  preservados: m.preservados.length,
+                  divergencias,
+                  extras,
+                  areas,
+                });
+            } catch {
+              diagnostico = "; manifesto sem estrutura esperada";
+            }
+          }
           throw new Error(
-            `Hash/tamanho divergente: ${arquivo}; esperado ${sha}; recebido ${hash(b)} (${b.length} bytes)`,
+            `Hash/tamanho divergente: ${arquivo}; esperado ${sha}; recebido ${hash(b)} (${b.length} bytes)${diagnostico}`,
           );
+        }
         return b;
       } catch (e) {
         erro = e;
