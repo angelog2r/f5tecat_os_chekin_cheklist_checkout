@@ -223,9 +223,9 @@ test("QC-09: troco rejeita texto, negativos, infinito e valor abaixo do total", 
 });
 test("QA-04/QC-10: resíduos removidos, identificação neutra e legado preservado", (t) => {
   const { doc } = abrir(t);
-  assert.match(
+  assert.doesNotMatch(
     doc.querySelector(".site-footer-contato").textContent,
-    /CPF\/CNPJ/,
+    /CPF\/CNPJ|023\.349\.620-31/,
   );
   assert.ok(doc.getElementById("acessorios").disabled);
   assert.doesNotMatch(

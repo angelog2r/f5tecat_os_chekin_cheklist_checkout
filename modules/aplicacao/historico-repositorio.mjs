@@ -1,3 +1,13 @@
+import {
+  lerGestaoLocal,
+  validarGestaoLocal,
+  serializarGestaoLocal,
+} from "../gestao-local.mjs?v=26";
+import { sincronizarConsumos } from "../recursos-locais.mjs?v=26";
+import {
+  executarTransacaoLocal,
+  exigirSemTransacaoLocal,
+} from "../transacao-local.mjs?v=26";
 // historico-repositorio: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
@@ -50,7 +60,7 @@ export const getHistorico = () => {
 
 export const assinaturaRevisaoOS = (os) => calcularAssinaturaRevisao(os);
 
-export const setHistorico = (h, recuperar = false) => {
+export const setHistorico = (h, recuperar = false, pacoteGestao = null) => {
   if (estado.conflitoHistorico && !recuperar)
     throw new Error(
       "Esta OS foi alterada em outra aba. Preserve seu rascunho e reabra a OS pelo histórico antes de salvar.",
@@ -71,10 +81,44 @@ export const setHistorico = (h, recuperar = false) => {
       );
     }
   }
-  const validado = repositorioHistorico.gravar(h, {
-    recuperar,
-    antesDeGravar: preservarSequenciasOS,
-  });
+  exigirSemTransacaoLocal(localStorage, STORAGE_KEY);
+  const leitura = lerGestaoLocal(localStorage, STORAGE_KEY);
+  if (pacoteGestao && pacoteGestao.esperado !== leitura.raw)
+    throw new Error("A gestão mudou em outra aba. Atualize antes de gerar OS.");
+  const origem = pacoteGestao?.dados || leitura.dados;
+  const dados = validarGestaoLocal(
+    recuperar
+      ? origem
+      : sincronizarConsumos(
+          origem,
+          origem.pecasEstoque.length ? validarHistorico(h) : h,
+          new Date().toISOString(),
+          () => crypto.randomUUID(),
+        ),
+  );
+  const alterouGestao = JSON.stringify(dados) !== JSON.stringify(leitura.dados);
+  const gravar = () =>
+    repositorioHistorico.gravar(h, {
+      recuperar,
+      antesDeGravar: preservarSequenciasOS,
+    });
+  if (alterouGestao && !navigator.locks?.request)
+    throw new Error(
+      "Contratos e baixa de estoque exigem navegador com Web Locks em HTTPS. Nenhuma OS foi alterada.",
+    );
+  const validado = alterouGestao
+    ? executarTransacaoLocal(
+        localStorage,
+        STORAGE_KEY,
+        {
+          historicoEsperado: lerCacheHistorico().raw,
+          gestaoEsperada: leitura.raw,
+          gestaoNova: serializarGestaoLocal(dados),
+        },
+        gravar,
+      )
+    : gravar();
+  document.dispatchEvent(new Event("f5tec:historico-atualizado"));
   estado.erroHistoricoAvisado = false;
   estado.revisaoOSSessao = assinaturaRevisaoOS(
     validado.find((o) => o.numero === estado.osSessaoNumero),

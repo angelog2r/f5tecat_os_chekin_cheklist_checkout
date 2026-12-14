@@ -4,6 +4,15 @@ Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir 
 
 ## [1.26.0]
 
+### Candidato local aceito — itens 1–27
+
+- Revisão local de cadastro/triagem, checklist PC, termos, acesso técnico, datas, valores, encerramento, garantia e gravação sem compartilhar; mantém compatibilidade histórica e senhas de desbloqueio transitórias.
+- Gestão local com quadro, calendário, clientes/aparelhos, comentários internos, alertas manuais, contratos idempotentes, estoque e avaliação; backup completo restaurável e financeiro distinguindo aprovação, quitação e repasse.
+- [Matriz dos itens 1–27 e resultados de homologação](docs/homologacao/ETAPA-2-REVISAO-FINAL-LOCAL.md). Aceite e autorização posterior de publicação declarados por Angelo; não presumem testes físicos.
+- Publicação controlada específica com hashes da produção anterior, preservação das homologações e nova recuperação de arquivos públicos; sem serviços externos 28–34 e sem alteração do comportamento de fotos além da exceção anteriormente autorizada de congelamento local.
+
+### Unificação anterior
+
 - Um único sistema local no endereço principal; caminho antigo Dark Tech passa a encaminhar para a principal, sem apagar armazenamento.
 - Ferramenta explícita para conferir, exportar e integrar dados salvos da base anterior com backup e bloqueio de conflitos. Não cria conta nem sincronização entre aparelhos.
 - Homologações históricas preservadas para auditoria, sem serem apresentadas como alternativas de uso.

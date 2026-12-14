@@ -44,7 +44,7 @@ test("cinco abas e títulos padronizados mantêm IDs, painéis e proteção téc
   paineis.forEach((id, i) =>
     assert.equal(doc.querySelector(`#${id} h2`).textContent, titulos[i]),
   );
-  doc.getElementById("btnModoTecnico").click();
+  doc.getElementById("entrarAssistencia").click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
   assert.equal(w.eval("sessao.obterEstado().modoAtual"), "cliente");
   assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
@@ -116,7 +116,7 @@ test("aviso de privacidade mantém link e esclarece retenção do histórico ap�
   const { doc } = abrir(t);
   assert.match(
     doc.getElementById("formOS").textContent,
-    /envio seguro da solicitação para o WhatsApp oficial da F5Tec/,
+    /envio seguro da solicitação para o WhatsApp oficial da F5 Tec/,
   );
   assert.match(
     doc.getElementById("formOS").textContent,

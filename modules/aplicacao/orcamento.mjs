@@ -33,13 +33,15 @@ import { salvarRascunho } from "./rascunho.mjs?v=26";
 import { guiaAtual } from "../ambiente.mjs?v=26";
 
 export function invalidarLaudoSaida() {
-  if (!estado.laudoSaidaEnviado) return;
+  if (!estado.laudoSaidaEnviado && !estado.laudoSaidaSalvoLocal) return;
+  estado.laudoSaidaSalvoLocal = false;
   estado.laudoSaidaEnviado = false;
   if (estado.osSessaoNumero && !estado.conflitoHistorico) {
     const historico = getHistorico(),
       os = historico.find((item) => item.numero === estado.osSessaoNumero);
     if (os?.checkout) {
       os.checkout.laudoSaidaEnviado = false;
+      os.checkout.laudoSaidaSalvoLocal = false;
       setHistorico(historico);
     }
   }
@@ -73,6 +75,7 @@ export function invalidarAprovacaoFinanceira() {
 export function primeiroPreOrcamento() {
   return (
     !estado.preOrcamentoEnviado &&
+    !estado.preOrcamentoSalvoLocal &&
     ["Pendente", "Não informado", ""].includes(radioValor("statusReparo"))
   );
 }
@@ -108,10 +111,12 @@ export function orcamentoProntoParaEnvio() {
       (campoWorkflow("localidadeDeslocamento").value === "local" ||
         (Number(distancia.value) > 0 && distancia.checkValidity())));
   return Boolean(
+    !document.querySelector(".registro-edicao [aria-invalid=true]") &&
     statusTecnicoAtualizado() &&
     document.getElementById("statusReparo").value &&
     distanciaValida &&
     d.forma &&
+    d.definido &&
     (d.total > 0 ||
       (radioValor("statusReparo") === "Cancelamento" && d.total === 0)) &&
     (d.forma !== "Cartão de Crédito" || d.taxaValida) &&

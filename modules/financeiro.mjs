@@ -419,7 +419,11 @@ export function calcularFinanceiro(ordens, manuais, mes) {
   const totaisQuitados = quitadas.map((os) => os.financeiro.quitacao.centavos);
   const ticketQuitacoesCentavos = totaisQuitados.length
     ? Math.round(
-        totaisQuitados.reduce((a, b) => a + b, 0) / totaisQuitados.length,
+        totaisQuitados.reduce((a, b) => {
+          if (!Number.isSafeInteger(a + b))
+            throw new Error("Limite de precisão do ticket excedido.");
+          return a + b;
+        }, 0) / totaisQuitados.length,
       )
     : null;
   if (

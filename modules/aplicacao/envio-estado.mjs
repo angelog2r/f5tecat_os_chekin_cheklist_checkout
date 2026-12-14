@@ -154,7 +154,7 @@ export function atualizarEstadoEnvio() {
     btn.classList.toggle("awaiting-completion", !pronto);
     btn.setAttribute("aria-disabled", String(!pronto));
     txt.textContent = pronto
-      ? "Enviar para F5Tec Assistência Técnica"
+      ? "Enviar para F5 Tec Assistência Técnica"
       : "Verificar Preenchimento";
     return pronto;
   }
@@ -242,7 +242,7 @@ export function atualizarEstadoEnvio() {
     }
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();
-    if (!estado.laudoSaidaEnviado) {
+    if (!estado.laudoSaidaEnviado && !estado.laudoSaidaSalvoLocal) {
       const pronto =
         checklistSaidaCompleto() &&
         estado.financeiroAprovado &&

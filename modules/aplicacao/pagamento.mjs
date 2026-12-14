@@ -1,3 +1,4 @@
+import { erroValor } from "../validacao-valores.mjs?v=26";
 // pagamento: contratos ES explícitos, sem efeitos na importação.
 import {
   CFG,
@@ -13,6 +14,7 @@ import {
   fmtPct,
   respostaEmNegritoWhatsApp,
   totalCat,
+  registrosSelecionados,
 } from "./dialogos.mjs?v=26";
 import { atualizarResumoEscolhasCliente } from "./escolhas-servicos.mjs?v=26";
 
@@ -52,7 +54,9 @@ export function validarTroco(total = obterDadosPagamento().totalFinal) {
   const exigido =
     document.getElementById("formaPagamento").value === "Dinheiro" &&
     document.getElementById("precisaTroco").value === "Sim";
-  const valor = parseNumeroDecimal(campo.value);
+  const valor = erroValor(campo.value, { positivo: true })
+    ? NaN
+    : parseNumeroDecimal(campo.value);
   const valido =
     !exigido || (Number.isFinite(valor) && valor >= total && valor > 0);
   campo.setCustomValidity(
@@ -79,14 +83,24 @@ export function revalidarCamposCliente() {
 }
 
 export function obterDadosPagamento() {
+  const totalBase = totalCat("Peça") + totalCat("Serviço");
   const calculo = calcularPagamento({
-    total: totalCat("Peça") + totalCat("Serviço"),
+    total: totalBase,
     forma: document.getElementById("formaPagamento").value,
     parcelas: document.getElementById("parcelasCartao").value,
     taxaTexto: document.getElementById("taxaCartao").value,
   });
   return {
     ...calculo,
+    definido:
+      Number.isSafeInteger(Math.round(totalBase * 100)) &&
+      registrosSelecionados().every((r) => r.valor > 0) &&
+      Number.isSafeInteger(Math.round(calculo.totalFinal * 100)),
+    taxaValida:
+      calculo.taxaValida &&
+      !erroValor(document.getElementById("taxaCartao").value, {
+        percentual: true,
+      }),
     precisaTroco: document.getElementById("precisaTroco").value === "Sim",
     valorTroco: document.getElementById("valorTroco").value,
   };
@@ -106,7 +120,9 @@ export function renderizarPagamento() {
     .classList.toggle("hidden", !dinheiro || !d.precisaTroco);
   if (cartao) {
     document.getElementById("resumoParcelas").textContent =
-      `${d.parcelas}x de ${fmtMoeda(d.valorParcela)}`;
+      d.definido && d.taxaValida
+        ? `${d.parcelas}x de ${fmtMoeda(d.valorParcela)}`
+        : "A definir";
     document.getElementById("resumoAcrescimo").textContent = d.taxaValida
       ? `${fmtPct(d.taxa)}% (${fmtMoeda(d.acrescimo)})`
       : "Informe a taxa";
@@ -116,7 +132,7 @@ export function renderizarPagamento() {
       ? `R$ ${d.valorTroco}`
       : "Informe";
   document.getElementById("totalComPagamento").textContent = fmtMoeda(
-    d.totalFinal,
+    d.definido && (!cartao || d.taxaValida) ? d.totalFinal : NaN,
   );
   atualizarResumoEscolhasCliente();
 }
@@ -154,6 +170,8 @@ export function atualizarCamposPagamento() {
 
 export function gerarResumoPagamento() {
   const d = obterDadosPagamento();
+  if (!d.definido || (d.forma === "Cartão de Crédito" && !d.taxaValida))
+    return "*FORMA DE PAGAMENTO*\n- Total a definir — confira preços e taxa antes de aprovar.";
   let r = "*FORMA DE PAGAMENTO*\n";
   if (!d.forma) return r + "- Não informada";
   r += `- Forma: *${d.forma}*\n`;

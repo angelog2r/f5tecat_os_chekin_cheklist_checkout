@@ -22,6 +22,13 @@ export function validarClientes(lista) {
     ])
       if (typeof c[k] !== "string" || c[k].length > limite)
         throw new Error("Campos do cliente inválidos.");
+    if (
+      c.email != null &&
+      (typeof c.email !== "string" ||
+        c.email.length > 254 ||
+        (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)))
+    )
+      throw new Error("E-mail do cliente inválido.");
     const cpf = c.cpf.replace(/\D/g, "");
     if (!c.nome.trim() || !cpf || (cpf !== "0" && !validarCPF(cpf)))
       throw new Error("Nome ou CPF inválido. Use 0 para CPF não informado.");
@@ -37,6 +44,7 @@ export function validarClientes(lista) {
       telefone: c.telefone.trim(),
       telefoneAdicional: c.telefoneAdicional.trim(),
       endereco: c.endereco.trim(),
+      ...(c.email != null ? { email: c.email.trim() } : {}),
     };
   });
 }

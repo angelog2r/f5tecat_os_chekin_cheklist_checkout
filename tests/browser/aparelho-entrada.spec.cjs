@@ -34,8 +34,6 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       marca: "Marca QA",
       modelo: "Modelo QA",
       cor: "Preto",
-      estadoEntrada: dados.estadoEntrada,
-      acessoriosEntrada: dados.acessoriosEntrada,
       senha: "SEGREDO-APENAS-MENSAGEM",
       defeito: "Nao liga QA",
     };
@@ -53,8 +51,14 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         await campo.selectOption(
           (await campo.getAttribute("id")) === "tipo" ? "Smartphone" : "Não",
         );
-      const radios = atual.locator("input[type=radio]");
-      if (await radios.count()) await radios.last().check();
+      const nomes = await atual
+        .locator("input[type=radio]")
+        .evaluateAll((es) => [...new Set(es.map((e) => e.name))]);
+      for (const nome of nomes) {
+        const radios = atual.locator(`input[name="${nome}"]`);
+        const nao = atual.locator(`input[name="${nome}"][value="Não"]`);
+        await ((await nao.count()) ? nao : radios.first()).check();
+      }
       if (await atual.locator("#aceiteTermos").count())
         await atual.locator("#aceiteTermos").check();
       if (await page.locator("#flowNext").isHidden()) break;
@@ -70,15 +74,15 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       new URL(window.__mensagensEntrada[0]).searchParams.get("text"),
     );
     for (const valor of [dados.estadoEntrada, dados.acessoriosEntrada])
-      expect(mensagem).toContain(valor);
+      expect(mensagem).not.toContain(valor);
     expect(mensagem).not.toContain("IMEI / número de série:");
     expect(mensagem).toContain(valores.senha);
     const salvo = await page.evaluate(() => JSON.stringify(getHistorico()));
     expect(salvo).not.toContain(valores.senha);
     const os = JSON.parse(salvo)[0];
     expect(os.aparelho).toMatchObject({
-      estadoEntrada: dados.estadoEntrada,
-      acessoriosEntrada: dados.acessoriosEntrada,
+      estadoEntrada: "",
+      acessoriosEntrada: "",
       identificacao: "",
     });
     expect(os.status).toBe("Pré-Check-in Recebido");
@@ -93,12 +97,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await expect(recebido.locator("#identificacaoAparelho")).toBeHidden();
     await expect(recebido.locator("#identificacaoAparelho")).toHaveValue("");
-    await expect(recebido.locator("#estadoEntrada")).toHaveValue(
-      dados.estadoEntrada,
-    );
-    await expect(recebido.locator("#acessoriosEntrada")).toHaveValue(
-      dados.acessoriosEntrada,
-    );
+    await expect(recebido.locator("#estadoEntrada")).toHaveValue("");
+    await expect(recebido.locator("#acessoriosEntrada")).toHaveValue("");
     await expect(recebido.locator("#senha")).toHaveValue("");
     expect(
       await recebido.evaluate(
@@ -186,7 +186,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     }
   });
 
-  test(`Aparelho: rascunho nativo recupera estado/acessórios sem pedir IMEI e troca perfil sem perder dados em ${ambiente}`, async ({
+  test(`Aparelho: rascunho nativo recupera cadastro novo sem campos legados nem IMEI e troca perfil sem perder dados em ${ambiente}`, async ({
     page,
   }) => {
     await abrir(page, ambiente + "?sem-instrumentacao=1");
@@ -205,8 +205,6 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ["marca", "Marca QA"],
       ["modelo", "Notebook QA"],
       ["cor", "Preto"],
-      ["estadoEntrada", dados.estadoEntrada],
-      ["acessoriosEntrada", dados.acessoriosEntrada],
     ]) {
       await expect(page.locator("#" + id)).toBeVisible();
       await page.locator("#" + id).fill(valor);
@@ -222,13 +220,14 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
     for (const [id, valor] of [
-      ["estadoEntrada", dados.estadoEntrada],
-      ["acessoriosEntrada", dados.acessoriosEntrada],
+      ["marca", "Marca QA"],
+      ["modelo", "Notebook QA"],
+      ["cor", "Preto"],
     ])
       await expect(page.locator("#" + id)).toHaveValue(valor);
     // Sem acessar bindings de teste: navegar de volta ao tipo pelo guia público.
     for (let i = 0; i < 6 && !(await page.locator("#tipo").isVisible()); i++)
-      await page.locator("#flowNext").click();
+      await page.locator("#flowBack").click();
     await expect(page.locator("#tipo")).toBeVisible();
     await page.locator("#tipo").selectOption("Smartphone");
     await expect(

@@ -474,3 +474,181 @@ body .painel-quadro summary:focus-visible {
   touch-action: none;
   margin-block: 12px;
 }
+
+/* Candidato local: bloqueio de interface não é autenticação de servidor. */
+.homologacao-local-aviso {
+  padding: 1rem;
+  color: #fff5d6;
+  background: #45330c;
+  border: 2px solid #ffd36a;
+  text-align: center;
+  font-weight: 600;
+}
+#conteudoAssistencia[hidden],
+#erroSenhaAbas[hidden],
+[hidden][inert] {
+  display: none !important;
+}
+.registro-edicao > label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.erro-monetario {
+  display: block;
+  white-space: normal;
+}
+.date-picker-trigger,
+.date-time-actions button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  height: auto;
+}
+
+/* Gestão local: quadro com rolagem própria, sem comprimir cartões no celular. */
+#gestaoLocal nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#gestaoLocal form {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  padding: 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+#gestaoLocal input,
+#gestaoLocal select,
+#gestaoLocal textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+#gestaoLocal textarea {
+  min-height: 6rem;
+}
+.gestao-kanban {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-block: 0.75rem;
+}
+.gestao-coluna {
+  flex: 0 0 17rem;
+  max-height: 45rem;
+  overflow-y: auto;
+  padding: 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+.gestao-os {
+  padding: 0.75rem;
+  margin-block: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.gestao-os label,
+.gestao-os select {
+  display: block;
+  width: 100%;
+}
+.gestao-os button {
+  margin-top: 0.5rem;
+}
+.gestao-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(8rem, 1fr));
+  overflow-x: auto;
+  gap: 0.4rem;
+  padding-block: 0.7rem;
+}
+.gestao-dia {
+  min-height: 7rem;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+#gestaoAviso {
+  overflow-wrap: anywhere;
+}
+
+body #gestaoLocal {
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--text);
+  min-width: 0;
+}
+body #gestaoLocal h2 {
+  font-size: 1.35rem;
+  color: var(--accent);
+  margin-block: 1rem;
+}
+body #gestaoLocal h3 {
+  font-size: 1.05rem;
+  margin-block: 0.6rem;
+}
+body #gestaoLocal label {
+  display: block;
+  margin-top: 0.7rem;
+  color: var(--text);
+  font-weight: 600;
+}
+body #gestaoLocal input,
+body #gestaoLocal select,
+body #gestaoLocal textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.6rem;
+  box-sizing: border-box;
+}
+body #gestaoLocal button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  color: var(--text);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+body #gestaoLocal button:hover {
+  border-color: var(--accent);
+}
+body #gestaoLocal button[aria-pressed="true"],
+body #gestaoLocal button[type="submit"] {
+  background: var(--accent-btn);
+  border-color: var(--accent);
+  color: #fff;
+}
+body #gestaoLocal nav {
+  margin-block: 1rem;
+}
+body #gestaoLocal nav button {
+  flex: 1 1 10rem;
+}
+body #gestaoLocal form,
+body #gestaoLocal .gestao-os,
+body #gestaoLocal .gestao-dia,
+body #gestaoLocal .gestao-coluna {
+  border-color: var(--border);
+}
+body #gestaoLocal .gestao-os {
+  background: var(--surface-3);
+}
+body #gestaoLocal .gestao-coluna {
+  background: var(--surface-1);
+}
+body #gestaoAviso:not(:empty) {
+  padding: 0.8rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+}

@@ -45,7 +45,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator(".btn-submit").click();
     await expect
       .poll(() => page.evaluate(() => getHistorico()[0].status))
-      .toBe("Concluído");
+      .toBe("Cancelado");
     expect(
       await page.evaluate(
         () => getHistorico()[0].checkout.confirmacaoAparelhoTestado,

@@ -219,7 +219,11 @@ export function atualizarVisibilidadeChecklistFinalizacao() {
       Boolean(document.getElementById("dataHoraAgendamento").value) &&
       document.getElementById("respostaAgendamentoEntrega").value === "Sim",
     completo = checklistSaidaCompleto(),
-    valido = estado.laudoSaidaEnviado && completo && tipoOk && agendado;
+    valido =
+      (estado.laudoSaidaEnviado || estado.laudoSaidaSalvoLocal) &&
+      completo &&
+      tipoOk &&
+      agendado;
   bloco.classList.toggle("hidden", !valido);
   const chkAp = document.getElementById("chkAparelhoTestado"),
     chkPg = document.getElementById("chkPagamentoRecebido"),
@@ -361,7 +365,7 @@ export function atualizarIndicadoresPendencia(mostrar) {
   });
   if (
     sessao.obterEstado().modoAtual === "checkout" &&
-    estado.laudoSaidaEnviado &&
+    (estado.laudoSaidaEnviado || estado.laudoSaidaSalvoLocal) &&
     !desistenciaAdministrativa() &&
     document.getElementById("respostaAgendamentoEntrega").value !== "Sim"
   ) {

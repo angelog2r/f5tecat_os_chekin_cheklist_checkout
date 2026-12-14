@@ -47,6 +47,54 @@ import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=26";
 
+// Conveniência por aba, não autenticação de servidor nem proteção contra
+// alguém com acesso ao perfil/DevTools. Não guardar senha/hash na sessão.
+function chaveSessaoAssistencia() {
+  return `${CFG.storageKey}:assistencia:${location.pathname}`;
+}
+function guardarSessaoAssistencia() {
+  const autorizada = sessao.obterEstado().abasProtegidasDesbloqueadas;
+  try {
+    if (autorizada)
+      sessionStorage.setItem(
+        chaveSessaoAssistencia(),
+        JSON.stringify({
+          modo: sessao.obterEstado().modoAtual,
+          expira: Date.now() + 8 * 60 * 60 * 1000,
+        }),
+      );
+    else sessionStorage.removeItem(chaveSessaoAssistencia());
+  } catch {
+    /* Sem sessão persistente, a senha será solicitada após recarregar. */
+  }
+  const area = document.getElementById("conteudoAssistencia");
+  if (area) {
+    area.hidden = !autorizada;
+    area.inert = !autorizada;
+  }
+  document.dispatchEvent(new Event("f5tec:acesso-local"));
+  const entrar = document.getElementById("entrarAssistencia");
+  if (entrar) entrar.hidden = autorizada;
+}
+export function restaurarSessaoAssistencia() {
+  try {
+    const dados = JSON.parse(
+      sessionStorage.getItem(chaveSessaoAssistencia()) || "null",
+    );
+    if (!dados || !Number.isFinite(dados.expira) || dados.expira <= Date.now())
+      return;
+    if (
+      !["cliente", "tecnico", "os", "checkout", "historico"].includes(
+        dados.modo,
+      )
+    )
+      return;
+    sessao.definirAcessoDesbloqueado(true);
+    alternarModo(dados.modo);
+  } catch {
+    /* Sessão inválida não desbloqueia acesso. */
+  }
+}
 export let formAcesso;
 
 export let cancelarSenha;
@@ -106,10 +154,12 @@ export function alternarModo(modo, senhaOk) {
     !sessao.obterEstado().abasProtegidasDesbloqueadas &&
     !senhaOk
   ) {
-    estado.ultimoFocoAntesDialog = document.activeElement;
+    estado.ultimoFocoAntesDialog =
+      document.getElementById("entrarAssistencia") || document.activeElement;
     sessao.solicitarModoProtegido(modo);
     document.getElementById("senhaAbas").value = "";
     document.getElementById("erroSenhaAbas").classList.add("hidden");
+    document.getElementById("erroSenhaAbas").hidden = true;
     document.getElementById("dialogAcessoProtegido").showModal();
     document.getElementById("senhaAbas").focus();
     sincronizarMenuEtapas();
@@ -117,11 +167,12 @@ export function alternarModo(modo, senhaOk) {
   }
   if (estado.referenciaLinkPendente && modo !== "cliente" && !retomarOSDoLink())
     return;
-  if (senhaOk) sessao.definirAcessoDesbloqueado(true);
-  if (modo === "cliente") sessao.definirAcessoDesbloqueado(false);
+  if (senhaOk && modo !== "cliente") sessao.definirAcessoDesbloqueado(true);
+
   if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo))
     return;
   sessao.definirModo(modo);
+  guardarSessaoAssistencia();
   if (
     modo === "os" &&
     !estado.preOrcamentoEnviado &&
@@ -499,6 +550,26 @@ export function obterFotosEtapaAtual(
 }
 
 export function prepararAcessoNavegacao() {
+  document
+    .getElementById("entrarAssistencia")
+    ?.addEventListener("click", () => alternarModo("historico"));
+  document.getElementById("sairAssistencia")?.addEventListener("click", () => {
+    sessao.definirAcessoDesbloqueado(false);
+    guardarSessaoAssistencia();
+    alternarModo("cliente");
+  });
+  document.addEventListener("darktech:reiniciar", guardarSessaoAssistencia);
+  // Impede acionar ferramentas por eventos normais enquanto bloqueadas.
+  document.getElementById("conteudoAssistencia")?.addEventListener(
+    "click",
+    (event) => {
+      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
   formAcesso = document.getElementById("formAcessoProtegido");
   if (formAcesso)
     formAcesso.addEventListener("submit", async (e) => {
@@ -516,6 +587,7 @@ export function prepararAcessoNavegacao() {
         return;
       }
       if (!hash || hash !== CFG.senhaAbasHash) {
+        erro.hidden = false;
         erro.classList.remove("hidden");
         senha.setAttribute("aria-invalid", "true");
         senha.select();
@@ -524,6 +596,7 @@ export function prepararAcessoNavegacao() {
       const m = sessao.consumirModoProtegido();
       formAcesso.reset();
       document.getElementById("dialogAcessoProtegido").close();
+      erro.hidden = true;
       erro.classList.add("hidden");
       if (m) alternarModo(m, true);
       if (estado.ultimoFocoAntesDialog?.focus)
@@ -541,6 +614,7 @@ export function prepararAcessoNavegacao() {
       document.getElementById("formAcessoProtegido").reset();
       document.getElementById("dialogAcessoProtegido").close();
       document.getElementById("erroSenhaAbas").classList.add("hidden");
+      document.getElementById("erroSenhaAbas").hidden = true;
       if (estado.ultimoFocoAntesDialog?.focus)
         try {
           estado.ultimoFocoAntesDialog.focus();
@@ -555,6 +629,7 @@ export function prepararAcessoNavegacao() {
       sessao.cancelarModoProtegido();
       formAcesso.reset();
       document.getElementById("erroSenhaAbas").classList.add("hidden");
+      document.getElementById("erroSenhaAbas").hidden = true;
       document.getElementById("senhaAbas").removeAttribute("aria-invalid");
       if (estado.ultimoFocoAntesDialog?.isConnected)
         estado.ultimoFocoAntesDialog.focus();

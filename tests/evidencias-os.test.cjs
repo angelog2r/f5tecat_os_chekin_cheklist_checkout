@@ -152,3 +152,61 @@ for (const formato of ["A4", 58])
     assert.match(textos.join(" "), /Aro/);
     assert.equal(w.obterFotosBase64(os, { conteudo }).checkin.length, 1);
   });
+
+test("laudo salvo localmente congela saída sem simular envio e não é reescrito depois", () => {
+  const os = ordem();
+  os.checkout.laudoSaidaEnviado = false;
+  os.checkout.laudoSaidaSalvoLocal = true;
+  congelarEvidenciasOS(os, undefined, data);
+  const saida = structuredClone(os.evidencias.saida);
+  assert.equal(saida.capturadoEm, data);
+  assert.deepEqual(saida.dados.checklist.out, os.checklist.out);
+  assert.equal(os.checkout.laudoSaidaEnviado, false);
+  assert.equal(os.checkout.laudoSaidaSalvoLocal, true);
+  assert.equal(JSON.stringify(os.evidencias).includes("NUNCA"), false);
+  const posterior = structuredClone(os);
+  posterior.aparelho.modelo = "Modelo corrigido depois";
+  posterior.checklist.out.out_0 = "OK";
+  posterior.checkout.laudoSaidaEnviado = true;
+  congelarEvidenciasOS(posterior, os, "2026-12-04T12:00:00Z");
+  assert.deepEqual(posterior.evidencias.saida, saida);
+  const restaurada = validarHistorico(
+    JSON.parse(JSON.stringify([validarHistorico([os])[0]])),
+  )[0];
+  assert.deepEqual(restaurada.evidencias.saida, saida);
+  assert.equal(restaurada.checkout.laudoSaidaEnviado, false);
+});
+
+test("gatilho local exige confirmação booleana e preserva recebimento e checklist como pré-condições", () => {
+  for (const flag of [undefined, false, "true", 1]) {
+    const os = ordem();
+    os.checkout.laudoSaidaEnviado = false;
+    os.checkout.laudoSaidaSalvoLocal = flag;
+    congelarEvidenciasOS(os, undefined, data);
+    assert.equal(os.evidencias.saida, undefined);
+  }
+  const naoRecebida = ordem();
+  naoRecebida.workflow.aparelhoRecebido = false;
+  naoRecebida.checkout.laudoSaidaEnviado = false;
+  naoRecebida.checkout.laudoSaidaSalvoLocal = true;
+  congelarEvidenciasOS(naoRecebida, undefined, data);
+  assert.equal(naoRecebida.evidencias, undefined);
+  const incompleta = ordem();
+  incompleta.checkout.laudoSaidaEnviado = false;
+  incompleta.checkout.laudoSaidaSalvoLocal = true;
+  delete incompleta.checklist.out.out_0;
+  congelarEvidenciasOS(incompleta, undefined, data);
+  assert.equal(incompleta.evidencias.saida, undefined);
+});
+
+test("legado sem snapshot ganha saída local com data da confirmação atual, sem retroagir", () => {
+  const os = ordem();
+  os.checkout.laudoSaidaEnviado = false;
+  os.checkout.laudoSaidaSalvoLocal = true;
+  const anterior = structuredClone(os);
+  congelarEvidenciasOS(os, anterior, data);
+  assert.equal(anterior.evidencias, undefined);
+  assert.equal(os.evidencias.saida.capturadoEm, data);
+  assert.notEqual(os.evidencias.saida.capturadoEm, os.criadoEm);
+  assert.throws(() => congelarEvidenciasOS(os, anterior, "inválida"), /Data/);
+});

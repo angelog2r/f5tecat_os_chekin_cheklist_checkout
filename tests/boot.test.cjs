@@ -35,12 +35,12 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura tem loading, boas-vindas simples e nenhum botão de pular", (t) => {
+test("abertura tem loading, boas-vindas e botão visível de pular", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
   assert.equal(doc.getElementById("bootSkip"), null);
-  assert.equal(doc.getElementById("bootDismiss").hidden, true);
+  assert.equal(doc.getElementById("bootDismiss").hidden, false);
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {
@@ -208,12 +208,12 @@ test("logo existe apenas na apresentação; demais páginas ficam sem a imagem",
   assert.equal(doc.querySelectorAll('img[src="./logo-f5tec.png"]').length, 1);
   assert.ok(
     doc.querySelector(
-      '#presentationPanel img[alt="F5Tec Assistência Técnica"]',
+      '#presentationPanel img[alt="F5 Tec Assistência Técnica"]',
     ),
   );
   assert.match(
     doc.getElementById("presentationTitle").textContent,
-    /Sobre a F5Tec/,
+    /Sobre a F5 Tec/,
   );
   assert.equal(doc.querySelector(".tech-header .header-logo"), null);
   assert.equal(doc.getElementById("bootProgress").max, 4);
@@ -242,7 +242,7 @@ test("Sobre preserva o texto completo solicitado na produção e no laboratório
   const fs = require("./helpers/public.cjs");
   const { JSDOM } = require("jsdom");
   const expected =
-    "Somos a F5Tec, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5Tec: conforto, agilidade e tecnologia ao seu alcance!";
+    "Somos a F5 Tec, assistência técnica e atualização tecnológica focada em oferecer soluções rápidas e práticas. Cuidamos de todo o processo - buscamos, consertamos e entregamos seu dispositivo. E, se precisar, emprestamos um celular enquanto o seu está em manutenção. F5 Tec: conforto, agilidade e tecnologia ao seu alcance!";
   for (const path of ["index.html", "dark-tech/index.html"]) {
     const dom = new JSDOM(fs.readFileSync(path, "utf8"));
     assert.equal(
@@ -256,7 +256,7 @@ test("Sobre preserva o texto completo solicitado na produção e no laboratório
       dom.window.document.querySelector(
         "#presentationDescription .presentation-tagline strong",
       ).textContent,
-      "F5Tec: conforto, agilidade e tecnologia ao seu alcance!",
+      "F5 Tec: conforto, agilidade e tecnologia ao seu alcance!",
     );
     dom.window.close();
   }

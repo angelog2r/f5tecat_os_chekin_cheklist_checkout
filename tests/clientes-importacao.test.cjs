@@ -154,7 +154,7 @@ test("mapeamento gera prévia, preserva CPF 0/zeros e relata erros/duplicatas se
     /nome/,
   );
 });
-test("backup v2 restaura agenda e aceita backup v1 sem agenda sem fabricar registros", async () => {
+test("backup v4 restaura agenda e aceita backup v1 sem agenda sem fabricar registros", async () => {
   const clientes = validarClientes([
     {
       id: "c1",
@@ -169,7 +169,7 @@ test("backup v2 restaura agenda e aceita backup v1 sem agenda sem fabricar regis
     [null, null, null, null, JSON.stringify({ formato: 1, itens: clientes })],
     "QA",
   );
-  assert.equal(backup.versao, 2);
+  assert.equal(backup.versao, 4);
   const m = new Map(),
     storage = {
       getItem: (k) => m.get(k) ?? null,

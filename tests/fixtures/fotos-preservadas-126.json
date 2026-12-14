@@ -1,0 +1,35 @@
+{
+  "modules/fotos-upload.mjs": {
+    "arquivo": "907871e0e275d0927cc8cddddd8cb34479c0ecaf71df0e40a644df326b9090e0"
+  },
+  "modules/fotos-links.mjs": {
+    "arquivo": "3bc1d08532982d48a487a30274487ceb2790d6ba6d6cc9881392527e0680c324"
+  },
+  "modules/rascunho-fotos.mjs": {
+    "arquivo": "31d0a162890f20de3203b11e78f8fa96b204c6cc47b6176e68781f74c72bf73e"
+  },
+  "modules/aplicacao/fotos-interface.mjs": {
+    "arquivo": "b5560371872b87f08e2489322cb8289d87ce4b1e289e824b27443245001ff31b"
+  },
+  "modules/aplicacao/fotos-processamento.mjs": {
+    "arquivo": "1cdd841fc584b709412ccfa977e9423db6af9f0db0e4bcada25dfd4a09d6b6f0"
+  },
+  "modules/aplicacao/historico-atendimento.mjs": {
+    "capturarFotosOS": "45c4d14db89b2606701cfb3a951c8873dc798bab6ae4f6d9e3e1e23da1c7d1a8"
+  },
+  "modules/aplicacao/acesso-navegacao.mjs": {
+    "idsFotosOS": "e3e0bb25a7ac330b2ccaddf7e8e545825c2c64a306b5eb609e368c68fedefce3",
+    "obterFotoSalva": "df90bf68d45b347fcda9f41d86b55ecf932fec6d78c1bf09d44eea16fe52dd4b",
+    "arquivoDeFotoSalva": "43d76923d402c906b22d8b5fb6cc00e0ad5a94b8102c1037b1738f0c424bc439",
+    "obterFotosComodatoEntrada": "6f30e44f4ac150e5e12a44ec25c86501db63cbfca44e8ea02acd0dfd8b68d2af",
+    "obterFotosAtendimentoPorCategoria": "a968cafbab1e1c86607a771a29da78afa79a1ea12f3a05033d3dad60e8c2a5fb",
+    "obterFotosEtapaAtual": "09dbe3ac6e2c892e05bad888592153248b2853eb4906aad814f7080c45e8cb7b"
+  },
+  "modules/aplicacao/comodato.mjs": {
+    "podeReutilizarFotosComodato": "e54d62746932a48b211f64400be91719d0cfbce0f684b9ce7c67de2d153c5a62",
+    "fotoEntregaComodato": "fc7d128a5f3bce645ed4bdc6c8266dfbd128e8e7103e83a1e518fbc39bd238ea",
+    "obterFotoReutilizadaComodato": "dcf0d04340222d5f143009cce2070dd65bb80bec07c692269ed189bebf94066c",
+    "atualizarFotosReutilizadasComodato": "66207c0708489e004d227eec9964090df364059ccce8e6c9042e7be84cf40a94",
+    "fotosReutilizadasComodato": "c5c3b8562caefe4a9fc52ec7455edb2d8be6f63440bc63a24eec1dbd9daf6a45"
+  }
+}

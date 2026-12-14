@@ -21,7 +21,7 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
     "emprestamos um celular enquanto o seu está em manutenção.",
   );
   await expect(page.locator(".presentation-tagline")).toHaveText(
-    "F5Tec: conforto, agilidade e tecnologia ao seu alcance!",
+    "F5 Tec: conforto, agilidade e tecnologia ao seu alcance!",
   );
   for (const [width, height] of [
     [320, 568],

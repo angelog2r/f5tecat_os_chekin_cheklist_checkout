@@ -417,13 +417,14 @@ test("agendamento de entrega lembra devolução, sem dizer que comodato está di
   );
 });
 
-test("avaliação usa cinco estrelas Unicode padrão e fallback textual, preservados no encode do WhatsApp", (t) => {
+test("avaliação usa escala textual estável, preservada no encode do WhatsApp", (t) => {
   const { w } = abrir(t);
   const msg = w.secaoAvaliacaoAtendimento();
   const decodificada = new URL(
     "https://wa.me/1?text=" + encodeURIComponent(msg),
   ).searchParams.get("text");
-  assert.equal((decodificada.match(/\u2B50/g) || []).length, 5);
+  assert.match(decodificada, /Avalie nosso atendimento\* — de 1 a 5 estrelas/);
+  assert.doesNotMatch(decodificada, /\uFE0F/);
   assert.match(decodificada, /Avalie de 1 a 5 estrelas/);
   assert.doesNotMatch(decodificada, /\uFFFD/);
 });

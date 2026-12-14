@@ -1,3 +1,4 @@
+import { descricoesUnicas } from "../itens-orcamento.mjs?v=26";
 // Escolhas/prioridades e serviços de domínio, separados da redação das mensagens.
 import { estado } from "./estado.mjs?v=26";
 import { CFG, hardwareAtual } from "./contexto.mjs?v=26";
@@ -57,7 +58,16 @@ export function obterSolucaoRecomendada() {
       .map((r) => r.descricao),
     partes = [];
   if (temMO) partes.push(CFG.solucaoManutencaoCompleta);
-  if (servicos.length) partes.push(servicos.join(", "));
+  if (servicos.length)
+    partes.push(
+      descricoesUnicas(
+        servicos.filter(
+          (s) =>
+            !temMO ||
+            descricoesUnicas([CFG.solucaoManutencaoCompleta, s]).length > 1,
+        ),
+      ).join(", "),
+    );
   if (prioridade) partes.push(`PRIORIDADE: ${prioridade}`);
   if (obs) partes.push(`Observações: ${obs}`);
   return partes.join(" ");
@@ -71,7 +81,7 @@ export function sugerirServicosAutorizados() {
   );
   const temPecas = itens.some((r) => r.categoria === "Peça");
   return [
-    ...new Set(
+    ...descricoesUnicas(
       itens
         .filter(
           (r) =>
@@ -119,7 +129,7 @@ export function atualizarResumoEscolhasCliente() {
     `Escolhidos pelo cliente: ${selecionados.length ? selecionados.map((r) => r.descricao).join(", ") : "Nenhum item de reparo selecionado"}.`,
     `Deixados para depois: ${adiados.length ? adiados.map((r) => r.descricao).join(", ") : "Nenhum"}.`,
     `Pagamento: ${pagamento.forma || "Selecione a forma de pagamento abaixo"}${pagamento.forma === "Cartão de Crédito" ? ` (${pagamento.parcelas}x)` : ""}.`,
-    `Total do orçamento final: ${fmtMoeda(pagamento.totalFinal)}.`,
+    `Total do orçamento final: ${fmtMoeda(pagamento.definido && (pagamento.forma !== "Cartão de Crédito" || pagamento.taxaValida) ? pagamento.totalFinal : NaN)}.`,
     "A aprovação dos valores finais continua sendo confirmada separadamente.",
   ].join("\n");
 }

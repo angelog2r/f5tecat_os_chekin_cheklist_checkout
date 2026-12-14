@@ -68,8 +68,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       alternarModo("historico", true);
     });
     await page.locator("#financeiroLocal summary").click();
-    await page.locator("#finMes").fill("2026-12");
-    await page.locator("#finMes").dispatchEvent("change");
+    await page.locator("#finMesBR").fill("12/2026");
+    await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finResumo")).toContainText(
       "Saldo do período: R$ 90,00",
     );
@@ -90,7 +90,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await page.locator("#finOS").selectOption("2026-9901");
     await page.locator("#finForma").selectOption("Dinheiro");
-    await page.locator("#finData").fill("2026-12-03");
+    await page.locator("#finDataBR").fill("03/12/2026");
     await page.locator("#finQuitar").click();
     await page
       .locator("#dialogoBotoes")
@@ -114,7 +114,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page
       .locator("#finLegadoRecebimento")
       .selectOption("2026-9902|legado1");
-    await page.locator("#finRepasseData").fill("2026-12-04");
+    await page.locator("#finRepasseDataBR").fill("04/12/2026");
     await page.locator("#finRepasseValor").fill("90");
     await page.locator("#finRepasseSalvar").click();
     await page

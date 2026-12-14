@@ -1,3 +1,7 @@
+import {
+  recuperarTransacaoLocal,
+  chaveTransacaoLocal,
+} from "../transacao-local.mjs?v=26";
 import { aplicarConfigNuvem } from "../nuvem-ambiente.mjs?v=26";
 import { recuperarNuvemNoInicio } from "../nuvem-persistencia.mjs?v=26";
 import { criarConfiguracao } from "../../config.mjs?v=26";
@@ -48,6 +52,23 @@ export async function recuperarBackupNoInicio(root) {
       root.document.documentElement.dataset.ambiente === "laboratorio",
     ),
   );
+  let transacaoPendente = null;
+  try {
+    transacaoPendente = root.localStorage.getItem(
+      chaveTransacaoLocal(cfg.storageKey),
+    );
+  } catch {
+    /* Os bloqueios locais existentes cuidarão de acesso negado. */
+  }
+  if (transacaoPendente !== null) {
+    if (!root.navigator.locks?.request)
+      throw new Error(
+        "Reabra em navegador com Web Locks para recuperar a transação local interrompida.",
+      );
+    await root.navigator.locks.request(cfg.storageKey, () =>
+      recuperarTransacaoLocal(root.localStorage, cfg.storageKey),
+    );
+  }
   await recuperarNuvemNoInicio(root, cfg.storageKey);
   let raw;
   try {
@@ -95,7 +116,7 @@ export function prepararBackupCompleto(root) {
         `f5tec_completo_${new Date().toISOString().slice(0, 10)}.json`,
       );
       aviso(
-        `Download solicitado: ${backup.payload.ordens.length} OS, ${backup.fotos} fotos incorporadas, ${backup.payload.catalogo.length} itens de catálogo e ${backup.payload.manuais.length} lançamentos manuais e ${backup.payload.clientes.length} clientes de agenda. Confira o arquivo baixado e teste a restauração em outro perfil de navegador.`,
+        `Download solicitado: ${backup.payload.ordens.length} OS, ${backup.fotos} fotos incorporadas, ${backup.payload.catalogo.length} itens de catálogo e ${backup.payload.manuais.length} lançamentos manuais e ${backup.payload.clientes.length} clientes de agenda; gestão local com ${backup.payload.gestaoLocal.aparelhos.length} aparelhos, ${backup.payload.gestaoLocal.comentarios.length} comentários internos, ${backup.payload.gestaoLocal.agenda.length} agendamentos e ${backup.payload.gestaoLocal.avaliacoes.length} avaliações, ${backup.payload.gestaoLocal.contratos.length} contratos e ${backup.payload.gestaoLocal.movimentosEstoque.length} movimentos de estoque. Confira o arquivo baixado e teste a restauração em outro perfil de navegador.`,
       );
     }),
   );
@@ -121,7 +142,7 @@ export function prepararBackupCompleto(root) {
       const copiaAnterior = await criarBackupCompleto(antes, CFG.versao);
       await conferirImagensBackup(root, copiaAnterior.payload);
       const ok = await confirmarAcao(
-        `Substituir os dados SALVOS por ${payload.ordens.length} OS, ${payload.catalogo.length} itens e ${payload.manuais.length} lançamentos manuais e ${payload.clientes.length} clientes de agenda? As fotos incorporadas serão restauradas. A cópia anterior será baixada primeiro. Rascunhos e anexos ainda não salvos não pertencem ao backup; salve-os antes. Após restaurar, recarregue para continuar.`,
+        `Substituir os dados SALVOS por ${payload.ordens.length} OS, ${payload.catalogo.length} itens e ${payload.manuais.length} lançamentos manuais e ${payload.clientes.length} clientes de agenda, além da gestão local (aparelhos, vínculos, comentários, agenda, avaliações, contratos e estoque)? As fotos incorporadas serão restauradas. A cópia anterior será baixada primeiro. Rascunhos e anexos ainda não salvos não pertencem ao backup; salve-os antes. Após restaurar, recarregue para continuar.`,
         "Restaurar backup completo",
         "Restaurar conjunto",
         "Cancelar",
@@ -138,7 +159,7 @@ export function prepararBackupCompleto(root) {
         );
       });
       aviso(
-        `Conjunto restaurado: ${payload.ordens.length} OS e fotos incorporadas, catálogo, agenda de clientes e lançamentos manuais. Recarregue a página antes de editar; rascunhos antigos não foram importados nem apagados.`,
+        `Conjunto restaurado: ${payload.ordens.length} OS e fotos incorporadas, catálogo, agenda de clientes, lançamentos manuais e gestão local. Recarregue a página antes de editar; rascunhos antigos não foram importados nem apagados.`,
       );
       for (const campo of d.querySelectorAll("button, input, select, textarea"))
         campo.disabled = true;

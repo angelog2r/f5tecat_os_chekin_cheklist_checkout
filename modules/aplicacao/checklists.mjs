@@ -190,6 +190,25 @@ export function atualizarPerfilAtendimento({ restaurar = false, perfil } = {}) {
     .getElementById("escopoChecklistPC")
     .classList.toggle("hidden", proximo !== "pc");
   const pc = proximo === "pc";
+  document
+    .querySelectorAll('.terms-box [data-termos-perfil="movel"]')
+    .forEach((el) => {
+      el.hidden = pc;
+    });
+  document.getElementById("ajudaSenhaDispositivo").textContent = pc
+    ? "Informe a senha de acesso ao computador ou Sem senha. Uso somente no check-in enviado à assistência; não é salva no histórico, rascunho ou backup."
+    : "Informe a senha ou desenhe o padrão abaixo. Se não houver bloqueio, informe Sem senha. Uso somente no check-in enviado à assistência; não é salva no histórico, rascunho ou backup.";
+  document.getElementById("modelo").placeholder = pc
+    ? "Ex.: ThinkPad T14"
+    : "Ex.: Galaxy A52s";
+  const ajudaSenha = document.getElementById("senha")?.closest(".field");
+  if (ajudaSenha) {
+    const padrao = ajudaSenha.querySelector(".pattern-helper");
+    if (padrao) padrao.hidden = pc;
+    document.getElementById("senha").placeholder = pc
+      ? "Senha de acesso ao computador ou Sem senha"
+      : "Senha de desbloqueio ou Sem senha";
+  }
   document.querySelector("#btnEnviarConfirmacaoColeta span").textContent = pc
     ? "Enviar agendamento ao cliente"
     : "Enviar agendamento e comodato ao cliente";

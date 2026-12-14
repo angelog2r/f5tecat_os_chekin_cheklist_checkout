@@ -16,9 +16,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run vendor && git diff --exit-code -- vendor
+      - name: Conferir origem estática da produção antes dos testes
+        run: node scripts/obter-producao-itens-locais.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: node scripts/verificar-principal-unico.cjs dist
+      - name: Ensaiar publicação e retorno preservando a produção atual
+        run: |
+          set -euo pipefail
+          node scripts/publicacao-itens-locais.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/publicacao-itens-locais.cjs restaurar .cache/publicacao-combinada .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
+          diff -qr .cache/producao-publicada .cache/retorno-conferido
+          node scripts/verificar-principal-unico.cjs .cache/publicacao-combinada
+          node scripts/verificar-homologacao.cjs .cache/publicacao-combinada 1.24.3

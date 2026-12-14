@@ -24,7 +24,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       "Etapa: Em análise",
     );
     await card.locator(".os-operacao summary").click();
-    await card.locator('input[type="date"]').fill("2020-01-01");
+    await card.locator('input[placeholder="DD/MM/AAAA"]').fill("01/01/2020");
     await card.locator(".btn-operacao-prazo").click();
     await expect(card.locator(".operacao-resumo")).toContainText("Atrasada");
     await card.locator(".os-operacao summary").click();

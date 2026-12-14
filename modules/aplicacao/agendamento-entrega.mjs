@@ -209,7 +209,7 @@ export function resumoDisponibilidadeComodato() {
   const cor = document.getElementById("comodatoCor").value.trim();
   const obs = document.getElementById("comodatoObservacao").value.trim();
   let texto = `Há aparelho de comodato disponível${marca || modelo ? `: *${`${marca} ${modelo}`.trim()}${cor ? ` (${cor})` : ""}*` : ""}.`;
-  if (obs) texto += `\nEstado / Obs.: *${obs}*`;
+  if (obs) texto += `\nDescrição: *${obs}*`;
   return texto;
 }
 

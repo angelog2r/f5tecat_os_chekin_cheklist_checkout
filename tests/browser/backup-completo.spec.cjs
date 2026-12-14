@@ -149,8 +149,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       expect(restaurado).toEqual(origem);
       await destino.evaluate(() => alternarModo("historico", true));
       await destino.locator("#financeiroLocal summary").click();
-      await destino.locator("#finMes").fill("2026-12");
-      await destino.locator("#finMes").dispatchEvent("change");
+      await destino.locator("#finMesBR").fill("12/2026");
+      await destino.locator("#finMesBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(
         "Saldo do período: R$ 80,00",
       );

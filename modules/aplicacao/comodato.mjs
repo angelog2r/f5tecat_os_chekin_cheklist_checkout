@@ -36,17 +36,12 @@ export function atualizarCamposComodato() {
       "hidden",
       !simCliente || sessao.obterEstado().modoAtual === "tecnico",
     );
-  [
-    "comodatoMarca",
-    "comodatoModelo",
-    "comodatoCor",
-    "comodatoObservacao",
-    "comodatoFotoFrente",
-    "comodatoFotoVerso",
-  ].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.required = requerDadosComodato;
-  });
+  ["comodatoObservacao", "comodatoFotoFrente", "comodatoFotoVerso"].forEach(
+    (id) => {
+      const el = document.getElementById(id);
+      if (el) el.required = requerDadosComodato;
+    },
+  );
   if (simCliente && sessao.obterEstado().modoAtual === "tecnico") {
     document
       .getElementById("camposComodato")
@@ -92,10 +87,7 @@ export function pendenciasComodatoTecnico() {
       },
     ];
   const campos = {
-    comodatoMarca: "marca",
-    comodatoModelo: "modelo",
-    comodatoCor: "cor",
-    comodatoObservacao: "estado / observação",
+    comodatoObservacao: "descrição do aparelho reserva",
   };
   Object.entries(campos).forEach(([id, nome]) => {
     if (!document.getElementById(id).value.trim())
@@ -165,11 +157,11 @@ export function atualizarAreaComodatoDevolucao() {
   atualizarFotosReutilizadasComodato(mostrar);
   if (!mostrar) return;
   const info = document.getElementById("infoComodatoDevolucao");
-  const marca = document.getElementById("comodatoMarca").value.trim() || "—";
-  const modelo = document.getElementById("comodatoModelo").value.trim() || "—";
+  const marca = document.getElementById("comodatoMarca").value.trim();
+  const modelo = document.getElementById("comodatoModelo").value.trim();
   const cor = document.getElementById("comodatoCor").value.trim();
   const obs = document.getElementById("comodatoObservacao").value.trim();
-  info.innerHTML = `<div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div><div><strong>Estado na entrega do comodato:</strong> ${esc(obs || "—")}</div>`;
+  info.innerHTML = `<div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div><div><strong>Descrição na entrega do comodato:</strong> ${esc(obs || "—")}</div>`;
 }
 
 // Referências explícitas por posição: nunca confundir fotos do cliente e reserva.

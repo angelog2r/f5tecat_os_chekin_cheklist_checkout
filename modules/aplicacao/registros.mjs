@@ -1,3 +1,5 @@
+import { chaveDescricao } from "../itens-orcamento.mjs?v=26";
+import { erroValor } from "../validacao-valores.mjs?v=26";
 import {
   totalItemOS,
   descricaoItemOS,
@@ -85,6 +87,19 @@ export function reconstruirAjustesChecklist() {
     !estado.registrosOS.some((r) => r.id === "checklist_mao_de_obra");
 }
 
+function erroMonetario(campo, texto) {
+  campo.setCustomValidity(texto);
+  campo.setAttribute("aria-invalid", String(Boolean(texto)));
+  let erro = campo.parentElement.querySelector(".erro-monetario");
+  if (!erro) {
+    erro = document.createElement("small");
+    erro.className = "erro-monetario text-danger";
+    erro.setAttribute("role", "alert");
+    campo.parentElement.append(erro);
+  }
+  erro.textContent = texto;
+}
+
 export function criarItemRegistro(r) {
   const item = document.createElement("div");
   item.className = "registro-item";
@@ -110,15 +125,14 @@ export function criarItemRegistro(r) {
   qtd.setAttribute("aria-label", `Quantidade de ${descricaoItemOS(r)}`);
   qtd.addEventListener("change", () => {
     const v = Number(qtd.value);
-    if (!Number.isInteger(v) || v < 1) {
-      qtd.value = String(r.quantidade);
+    if (!Number.isSafeInteger(v) || v < 1) {
+      erroMonetario(qtd, "Informe uma quantidade inteira maior que zero.");
       return;
     }
     try {
       calcularItemOS({ ...r, quantidade: v });
     } catch (erro) {
-      qtd.value = String(r.quantidade);
-      mostrarAlerta(erro.message);
+      erroMonetario(qtd, erro.message);
       return;
     }
     r.quantidade = v;
@@ -137,16 +151,21 @@ export function criarItemRegistro(r) {
   val.addEventListener("change", () => {
     const texto = val.value.trim();
     const v = texto === "" ? 0 : parseNumeroDecimal(texto);
-    if (!Number.isFinite(v) || v < 0) {
-      val.value =
-        r.valor > 0 ? Number(r.valor).toFixed(2).replace(".", ",") : "";
+    if (
+      erroValor(texto, { positivo: true, opcional: true }) ||
+      !Number.isFinite(v) ||
+      (texto !== "" && v <= 0)
+    ) {
+      erroMonetario(
+        val,
+        "Informe um valor maior que zero, ou deixe vazio para A definir.",
+      );
       return;
     }
     try {
       calcularItemOS({ ...r, valor: v });
     } catch (erro) {
-      val.value = String(r.valor);
-      mostrarAlerta(erro.message);
+      erroMonetario(val, erro.message);
       return;
     }
     r.valor = v;
@@ -188,8 +207,7 @@ export function criarItemRegistro(r) {
     try {
       calcularItemOS({ ...r, desconto: valor });
     } catch (erro) {
-      desconto.value = String(r.desconto || "");
-      mostrarAlerta(erro.message);
+      erroMonetario(desconto, erro.message);
       return;
     }
     r.desconto = valor;
@@ -197,7 +215,16 @@ export function criarItemRegistro(r) {
     renderizarRegistrosOS();
     agendarSalvamentoRascunho();
   });
-  edicao.append(qtd, val, desconto);
+  for (const [rotulo, campo] of [
+    ["Qtd", qtd],
+    ["Valor unitário (R$)", val],
+    ["Desconto (R$)", desconto],
+  ]) {
+    const label = document.createElement("label");
+    label.textContent = rotulo;
+    label.append(campo);
+    edicao.append(label);
+  }
   det.append(desc, edicao, escolha);
   const dir = document.createElement("div");
   dir.className = "registro-valor";
@@ -231,14 +258,27 @@ export function renderizarRegistrosOS() {
     regs.forEach((r) => cont.appendChild(criarItemRegistro(r)));
   });
   document.getElementById("totalPecas").textContent = fmtMoeda(
-    totalCat("Peça"),
+    estado.registrosOS.some(
+      (r) =>
+        r.selecionado !== false && r.categoria === "Peça" && !(r.valor > 0),
+    )
+      ? NaN
+      : totalCat("Peça"),
   );
   document.getElementById("totalServicos").textContent = fmtMoeda(
-    totalCat("Serviço"),
+    estado.registrosOS.some(
+      (r) =>
+        r.selecionado !== false && r.categoria === "Serviço" && !(r.valor > 0),
+    )
+      ? NaN
+      : totalCat("Serviço"),
   );
-  document.getElementById("totalGeral").textContent = fmtMoeda(
-    totalCat("Peça") + totalCat("Serviço"),
+  const indefinido = estado.registrosOS.some(
+    (r) => r.selecionado !== false && !(r.valor > 0),
   );
+  document.getElementById("totalGeral").textContent = indefinido
+    ? "A definir"
+    : fmtMoeda(totalCat("Peça") + totalCat("Serviço"));
   renderizarPreOrcamento();
   renderizarPagamento();
 }
@@ -277,7 +317,7 @@ export function renderizarPreOrcamento() {
   });
   const total = document.createElement("div");
   total.className = "pre-total";
-  total.textContent = `Total estimado: ${fmtMoeda(totalCat("Peça") + totalCat("Serviço"))}`;
+  total.textContent = `Total estimado: ${itensSemPreco().length ? "A definir" : fmtMoeda(totalCat("Peça") + totalCat("Serviço"))}`;
   const nota = document.createElement("small");
   nota.className = "field-note";
   nota.textContent = "Valores estimados informados pelo técnico.";
@@ -298,24 +338,50 @@ export function adicionarRegistroOS() {
     mostrarAlerta("Informe a descrição.");
     return;
   }
-  if (!Number.isInteger(qtd) || qtd < 1) {
+  if (!Number.isSafeInteger(qtd) || qtd < 1) {
     document.getElementById("quantidadeRegistro").focus();
-    mostrarAlerta("Quantidade inválida.");
+    erroMonetario(
+      document.getElementById("quantidadeRegistro"),
+      "Informe uma quantidade inteira maior que zero.",
+    );
     return;
   }
-  if (!Number.isFinite(val) || val < 0) {
-    document.getElementById("valorRegistro").focus();
-    mostrarAlerta("Valor inválido.");
+  if (
+    erroValor(valRaw, { positivo: true, opcional: true }) ||
+    !Number.isFinite(val) ||
+    (valRaw !== "" && val <= 0)
+  ) {
+    const campo = document.getElementById("valorRegistro");
+    erroMonetario(
+      campo,
+      "Informe um valor maior que zero, ou deixe vazio para A definir.",
+    );
+    campo.focus();
     return;
   }
+  const repetido = estado.registrosOS.find(
+    (r) =>
+      r.categoria === cat &&
+      chaveDescricao(r.descricao) === chaveDescricao(desc),
+  );
+  if (repetido) {
+    erroMonetario(
+      document.getElementById("descricaoRegistro"),
+      "Este item já está no orçamento. Edite a quantidade/valor da linha existente em vez de duplicar a sugestão.",
+    );
+    return;
+  }
+  erroMonetario(document.getElementById("descricaoRegistro"), "");
   const descontoRaw = document.getElementById("descontoRegistro").value.trim();
   const desconto = descontoRaw === "" ? 0 : parseNumeroDecimal(descontoRaw);
   try {
     calcularItemOS({ quantidade: qtd, valor: val, desconto });
   } catch (erro) {
-    mostrarAlerta(erro.message);
+    erroMonetario(document.getElementById("descontoRegistro"), erro.message);
     return;
   }
+  erroMonetario(document.getElementById("descontoRegistro"), "");
+  erroMonetario(document.getElementById("valorRegistro"), "");
   invalidarAprovacaoFinanceira();
   estado.registrosOS.push({
     id: estado.proximoRegistroId++,
@@ -429,7 +495,16 @@ export function sincronizarPecasChecklist() {
       existente = estado.registrosOS.find((r) => r.id === id);
     const ajuste = ajustesChecklist[chave] || {};
     if (!comDefeito) delete ajuste.removido;
-    if (comDefeito && !existente && !ajuste.removido) {
+    if (
+      comDefeito &&
+      !existente &&
+      !ajuste.removido &&
+      !estado.registrosOS.some(
+        (r) =>
+          r.categoria === "Peça" &&
+          chaveDescricao(r.descricao) === chaveDescricao(item),
+      )
+    ) {
       estado.registrosOS.push({
         id,
         origem: "checklist",
@@ -455,7 +530,12 @@ export function sincronizarPecasChecklist() {
     estado.moDispensada = false;
   } else if (
     !estado.moDispensada &&
-    !estado.registrosOS.some((r) => r.id === idMO)
+    !estado.registrosOS.some(
+      (r) =>
+        r.id === idMO ||
+        (r.categoria === "Serviço" &&
+          chaveDescricao(r.descricao) === chaveDescricao("Mão de obra (MO)")),
+    )
   ) {
     const ajusteMO = ajustesChecklist.mao_de_obra || {};
     estado.registrosOS.push({

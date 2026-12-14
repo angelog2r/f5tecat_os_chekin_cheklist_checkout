@@ -17,7 +17,7 @@ function itemSemPreco(w) {
 test("aba 3 é selecionável antes de preencher preços/enviar diagnóstico, mantendo acesso técnico protegido", (t) => {
   const { w, doc } = abrir(t);
   assert.equal(doc.getElementById("btnModoOS").disabled, false);
-  doc.getElementById("btnModoOS").click();
+  doc.getElementById("entrarAssistencia").click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
   assert.equal(w.eval("sessao.obterEstado().modoAtual"), "cliente");
   doc.getElementById("dialogAcessoProtegido").close();
@@ -89,7 +89,7 @@ test("passagem pelo histórico não deixa o botão principal desabilitado ao ret
   assert.equal(doc.getElementById("btnModoOS").disabled, false);
   w.reiniciarFormulario();
   assert.equal(doc.getElementById("btnModoOS").disabled, false);
-  doc.getElementById("btnModoOS").click();
+  doc.getElementById("entrarAssistencia").click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
 });
 
@@ -139,7 +139,8 @@ test("agendamentos usam os novos rótulos e preservam chaves do histórico", (t)
   const mensagem = w.gerarMensagemCheckout("2026-0001");
   assert.match(mensagem, /AGENDAMENTO DE ENTREGA/);
   assert.match(mensagem, /Endereço: \*Rua B, 45, Centro, Osório\*/);
-  assert.match(mensagem, /(?:⭐\uFE0F){5}/);
+  assert.match(mensagem, /Avalie nosso atendimento\* — de 1 a 5 estrelas/);
+  assert.doesNotMatch(mensagem, /\uFFFD|\uFE0F/);
   assert.match(mensagem, /Sua opinião sincera/);
   assert.doesNotMatch(mensagem, /COLETA\/BUSCA|ENTREGA\/DEVOLUÇÃO/);
 });

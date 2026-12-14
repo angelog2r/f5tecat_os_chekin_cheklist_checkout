@@ -24,6 +24,15 @@ export function iniciarFluxoGuiado({
     checkout: "Execução e check-out",
   };
   const states = new Map();
+  const chavePosicao = `f5tec:guia-posicao:${root.location.pathname}`;
+  let posicoes = {};
+  try {
+    posicoes = JSON.parse(root.sessionStorage.getItem(chavePosicao) || "{}");
+  } catch {
+    posicoes = {};
+  }
+  if (!posicoes || typeof posicoes !== "object" || Array.isArray(posicoes))
+    posicoes = {};
   let scheduled = false,
     lastMode = null,
     lastUnit = null;
@@ -116,6 +125,7 @@ export function iniciarFluxoGuiado({
   const groups = new WeakMap();
   const field = (id) => $(id)?.closest(".field");
   const definitions = [
+    { title: "Checklist do cliente", nodes: () => [$("perguntasTriagem")] },
     {
       title: "Comodato · disponibilidade e identificação",
       nodes: () => [
@@ -365,8 +375,22 @@ export function iniciarFluxoGuiado({
     if (state.current && !list.includes(state.current))
       state.current =
         list[Math.min(state.index, Math.max(0, list.length - 1))] || null;
-    if (!state.current) state.current = list[0] || null;
+    if (!state.current) {
+      const salvo = posicoes[key];
+      state.current =
+        list[
+          Number.isSafeInteger(salvo) && salvo >= 0 && salvo < list.length
+            ? salvo
+            : 0
+        ] || null;
+    }
     state.index = Math.max(0, list.indexOf(state.current));
+    posicoes[key] = state.index;
+    try {
+      root.sessionStorage.setItem(chavePosicao, JSON.stringify(posicoes));
+    } catch {
+      /* Navegação continua sem persistência da posição. */
+    }
     const active = state.current;
     state.ready =
       !list.length ||
@@ -557,6 +581,12 @@ export function iniciarFluxoGuiado({
   document.addEventListener("darktech:modo", () => render());
   document.addEventListener("darktech:reiniciar", () => {
     states.clear();
+    posicoes = {};
+    try {
+      root.sessionStorage.removeItem(chavePosicao);
+    } catch {
+      /* indisponível */
+    }
     render();
   });
   const observer = new MutationObserver((records) => {

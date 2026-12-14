@@ -1,0 +1,349 @@
+import { dataCivil, REGRAS_FERIADO } from "./expediente-local.mjs?v=26";
+import { exigirSemTransacaoLocal } from "./transacao-local.mjs?v=26";
+import {
+  CAMPOS_RECURSOS,
+  colecoesRecursos,
+  recursosVazios,
+  validarReferenciasRecursos,
+} from "./recursos-locais.mjs?v=26";
+// Fase 2 local: dados internos separados da evidência da OS e de mensagens/PDFs.
+import {
+  dataCivilValida,
+  ETAPAS_OS,
+  etapaOperacional,
+  resumoOperacional,
+} from "./operacao-os.mjs?v=26";
+import { valorRegistradoOS } from "./painel-os.mjs?v=26";
+import { saldoClienteOS, aptaParaCobranca } from "./financeiro.mjs?v=26";
+
+const id = (v) => typeof v === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(v);
+const numeroOS = (v) => typeof v === "string" && /^\d{4}-\d{4,10}$/.test(v);
+const texto =
+  (max, vazio = true) =>
+  (v) =>
+    typeof v === "string" && v.length <= max && (vazio || !!v.trim());
+const instante = (v) =>
+  typeof v === "string" &&
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(v) &&
+  Number.isFinite(Date.parse(v));
+export const TIPOS_AGENDA = Object.freeze(["Entrega", "Coleta", "Visita"]);
+export const TIPOS_APARELHO = Object.freeze([
+  "Smartphone",
+  "PC / Notebook",
+  "Tablet",
+  "Outro Eletrônico",
+]);
+const dataHora = (v) =>
+  typeof v === "string" &&
+  /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d$/.test(v) &&
+  dataCivilValida(v.slice(0, 10));
+const campos = {
+  ...CAMPOS_RECURSOS,
+  feriados: {
+    id,
+    nome: texto(100, false),
+    data: (v) => v === "" || dataCivil(v),
+    regra: (v) => REGRAS_FERIADO.includes(v),
+    anual: (v) => typeof v === "boolean",
+  },
+  aparelhos: {
+    id,
+    clienteId: id,
+    tipo: (v) => TIPOS_APARELHO.includes(v),
+    marca: texto(100, false),
+    modelo: texto(200, false),
+    cor: texto(100),
+    estadoEntrada: texto(2000),
+  },
+  vinculos: {
+    numero: numeroOS,
+    clienteId: id,
+    aparelhoId: (v) => v === "" || id(v),
+  },
+  comentarios: {
+    id,
+    numero: numeroOS,
+    texto: texto(4000, false),
+    em: instante,
+  },
+  agenda: {
+    id,
+    numero: numeroOS,
+    tipo: (v) => TIPOS_AGENDA.includes(v),
+    inicio: dataHora,
+    observacao: texto(1000),
+  },
+  avaliacoes: {
+    numero: numeroOS,
+    nota: (v) => Number.isInteger(v) && v >= 1 && v <= 5,
+    comentario: texto(2000),
+    em: instante,
+  },
+};
+export function gestaoVazia() {
+  return {
+    formato: 1,
+    feriados: [],
+    aparelhos: [],
+    vinculos: [],
+    comentarios: [],
+    agenda: [],
+    avaliacoes: [],
+    ...recursosVazios(),
+  };
+}
+export function validarGestaoLocal(valor = gestaoVazia()) {
+  if (
+    !valor ||
+    valor.formato !== 1 ||
+    Object.keys(valor).some(
+      (k) => !["formato", ...Object.keys(campos)].includes(k),
+    )
+  )
+    throw new Error(
+      "Formato da gestão local inválido. Preserve a base original.",
+    );
+  const copia = { formato: 1 };
+  const baseAnterior = !colecoesRecursos.some((k) => Object.hasOwn(valor, k));
+  for (const [lista, esquema] of Object.entries(campos)) {
+    const itens =
+      valor[lista] === undefined &&
+      (lista === "feriados" ||
+        (baseAnterior && colecoesRecursos.includes(lista)))
+        ? []
+        : valor[lista];
+    if (!Array.isArray(itens) || itens.length > 10000)
+      throw new Error(`Lista local inválida: ${lista}.`);
+    const vistos = new Set();
+    copia[lista] = itens.map((item) => {
+      if (
+        !item ||
+        Object.keys(item).some((k) => !Object.hasOwn(esquema, k)) ||
+        Object.entries(esquema).some(([k, validar]) => !validar(item[k]))
+      )
+        throw new Error(
+          `Registro local inválido: ${lista}. Não inclua senhas, IMEI ou campos desconhecidos.`,
+        );
+      if (
+        lista === "feriados" &&
+        item.regra === "data" &&
+        !dataCivil(item.data)
+      )
+        throw new Error("Informe uma data válida para o fechamento local.");
+      const chave = item.id ?? item.numero;
+      if (vistos.has(chave))
+        throw new Error(`Registro local duplicado: ${lista}.`);
+      vistos.add(chave);
+      return {
+        ...item,
+        ...(lista === "contratos"
+          ? { itens: item.itens.map((i) => ({ ...i })) }
+          : {}),
+      };
+    });
+  }
+  for (const v of copia.vinculos) {
+    if (
+      v.aparelhoId &&
+      !copia.aparelhos.some(
+        (a) => a.id === v.aparelhoId && a.clienteId === v.clienteId,
+      )
+    )
+      throw new Error("Vínculo de aparelho/cliente inválido.");
+  }
+  validarReferenciasRecursos(copia);
+  return copia;
+}
+export function chaveGestaoLocal(base) {
+  return base + "_gestao_local_v1";
+}
+export function lerGestaoLocal(storage, base) {
+  exigirSemTransacaoLocal(storage, base);
+  const raw = storage.getItem(chaveGestaoLocal(base));
+  if (raw && raw.length > 8000000)
+    throw new Error("Gestão local acima de 8 MB; preserve o backup.");
+  return {
+    raw,
+    dados: validarGestaoLocal(raw === null ? gestaoVazia() : JSON.parse(raw)),
+  };
+}
+export function serializarGestaoLocal(dados) {
+  const raw = JSON.stringify(validarGestaoLocal(dados));
+  if (raw.length > 8000000) throw new Error("Gestão local acima de 8 MB.");
+  return raw;
+}
+export function gravarGestaoLocal(storage, base, dados, esperado) {
+  exigirSemTransacaoLocal(storage, base);
+  const validado = validarGestaoLocal(dados);
+  if (storage.getItem(chaveGestaoLocal(base)) !== esperado)
+    throw new Error(
+      "A gestão local mudou em outra aba. Atualize antes de salvar.",
+    );
+  const raw = serializarGestaoLocal(validado);
+  storage.setItem(chaveGestaoLocal(base), raw);
+  return validado;
+}
+export function vincularOS(dados, os, clienteId, aparelhoId = "") {
+  if (!os || !numeroOS(os.numero)) throw new Error("Selecione uma OS salva.");
+  if (dados.vinculos.some((v) => v.numero === os.numero))
+    throw new Error(
+      "A OS já possui vínculo. O vínculo histórico não será reescrito.",
+    );
+  return validarGestaoLocal({
+    ...dados,
+    vinculos: [...dados.vinculos, { numero: os.numero, clienteId, aparelhoId }],
+  });
+}
+export function adicionarComentario(dados, os, comentario) {
+  if (!os) throw new Error("Selecione uma OS salva.");
+  return validarGestaoLocal({
+    ...dados,
+    comentarios: [...dados.comentarios, { ...comentario, numero: os.numero }],
+  });
+}
+export function registrarAvaliacao(dados, os, entrada) {
+  if (
+    !os ||
+    !["Concluído", "Entregue", "Cancelado", "Sem Reparo"].includes(os.status)
+  )
+    throw new Error(
+      "Registre a avaliação somente após encerrar a OS pelo fluxo.",
+    );
+  return validarGestaoLocal({
+    ...dados,
+    avaliacoes: [
+      ...dados.avaliacoes.filter((a) => a.numero !== os.numero),
+      { ...entrada, numero: os.numero },
+    ],
+  });
+}
+export function resumoClienteLocal(dados, clienteId, ordens) {
+  const numeros = new Set(
+    dados.vinculos
+      .filter((v) => v.clienteId === clienteId)
+      .map((v) => v.numero),
+  );
+  const historico = ordens.filter((o) => numeros.has(o.numero));
+  let gastoCentavos = 0,
+    saldoCentavos = 0,
+    semTotal = 0;
+  for (const os of historico) {
+    const saldo = saldoClienteOS(os);
+    gastoCentavos += saldo.pagoCentavos;
+    if (aptaParaCobranca(os)) {
+      if (saldo.faltaCentavos == null) semTotal++;
+      else saldoCentavos += saldo.faltaCentavos;
+    }
+  }
+  if (
+    !Number.isSafeInteger(gastoCentavos) ||
+    !Number.isSafeInteger(saldoCentavos)
+  )
+    throw new Error(
+      "Totais do cliente acima do limite seguro. Confira os valores das OS.",
+    );
+  return { historico, gastoCentavos, saldoCentavos, semTotal };
+}
+export function projetarKanban(
+  ordens,
+  { busca = "", apenas = "Todas", agora = new Date() } = {},
+) {
+  const colunas = [...ETAPAS_OS, "Outros estados / legados"].map((etapa) => ({
+    etapa,
+    ordens: [],
+    centavos: 0,
+    semValor: 0,
+  }));
+  for (const os of ordens) {
+    if (
+      !`${os.numero} ${os.cliente?.nome || ""} ${os.aparelho?.marca || ""} ${os.aparelho?.modelo || ""}`
+        .toLocaleLowerCase("pt-BR")
+        .includes(busca.trim().toLocaleLowerCase("pt-BR"))
+    )
+      continue;
+    const r = resumoOperacional(os, agora);
+    if (
+      (apenas === "Paradas" && !r.parada) ||
+      (apenas === "Atrasadas" && !r.atrasoDias) ||
+      (apenas === "Prontas" && etapaOperacional(os) !== "Pronto")
+    )
+      continue;
+    const coluna =
+      colunas.find((c) => c.etapa === etapaOperacional(os)) || colunas.at(-1);
+    const valor = valorRegistradoOS(os);
+    if (valor === null) coluna.semValor++;
+    else if (coluna.centavos !== null) {
+      const soma = coluna.centavos + valor;
+      coluna.centavos = Number.isSafeInteger(soma) ? soma : null;
+    }
+    coluna.ordens.push({ os, resumo: r });
+  }
+  return colunas;
+}
+export function calendarioMensal(dados, ordens, mes) {
+  if (
+    typeof mes !== "string" ||
+    !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(mes) ||
+    !dataCivilValida(mes + "-01")
+  )
+    throw new Error("Informe um mês válido.");
+  const eventos = dados.agenda.map((e) => ({
+    ...e,
+    origem: "Agenda da assistência",
+  }));
+  for (const os of ordens) {
+    const coleta = os.entrega?.dataHoraColetaTecnico || os.entrega?.dataHora;
+    if (os.entrega?.servico === "Sim" && dataHora(coleta))
+      eventos.push({
+        id: "coleta-" + os.numero,
+        numero: os.numero,
+        tipo: "Coleta",
+        inicio: coleta,
+        observacao: "Coleta de entrada — confira a confirmação na OS",
+        origem: "Agendamento salvo na OS",
+      });
+    const inicio = os.checkout?.dataHoraAgendamento;
+    if (dataHora(inicio))
+      eventos.push({
+        id: "os-" + os.numero,
+        numero: os.numero,
+        tipo: /coleta/i.test(os.checkout?.tipoEntregaFinal || "")
+          ? "Coleta"
+          : /visita/i.test(os.checkout?.tipoEntregaFinal || "")
+            ? "Visita"
+            : "Entrega",
+        inicio,
+        observacao: os.checkout?.tipoEntregaFinal || "",
+        origem: "Agendamento salvo na OS",
+      });
+  }
+  const dias = Number(
+    new Date(
+      Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0),
+    ).getUTCDate(),
+  );
+  return Array.from({ length: dias }, (_, i) => {
+    const dia = `${mes}-${String(i + 1).padStart(2, "0")}`;
+    return {
+      dia,
+      eventos: eventos
+        .filter((e) => e.inicio.slice(0, 10) === dia)
+        .sort((a, b) => a.inicio.localeCompare(b.inicio)),
+    };
+  });
+}
+export function mensagemManualLocal(os, tipo) {
+  if (!os) throw new Error("Selecione uma OS salva.");
+  const nome = os.cliente?.nome || "cliente";
+  if (tipo === "Pronto") {
+    if (etapaOperacional(os) !== "Pronto")
+      throw new Error("O aviso de pronto exige uma OS na etapa Pronto.");
+    return `Olá, ${nome}! Aqui é da F5 Tec. O atendimento da OS ${os.numero} está pronto para combinar a entrega. Entre em contato para confirmar o horário. Este aviso não confirma pagamento nem entrega.`;
+  }
+  if (tipo !== "Pagamento" || !aptaParaCobranca(os))
+    throw new Error("Esta OS não possui cobrança consolidada disponível.");
+  const saldo = saldoClienteOS(os);
+  if (!saldo.faltaCentavos)
+    throw new Error("Não há saldo definido pendente nesta OS.");
+  return `Olá, ${nome}! Aqui é da F5 Tec. Há um saldo de ${(saldo.faltaCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} na OS ${os.numero}. Fale conosco para conferir e combinar a quitação integral na entrega. Se já efetuou o pagamento, avise a assistência para conferência. Este lembrete não registra pagamento.`;
+}

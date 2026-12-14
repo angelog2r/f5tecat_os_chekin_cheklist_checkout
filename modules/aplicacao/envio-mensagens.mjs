@@ -66,7 +66,8 @@ export function atualizarEnvioTermos() {
 }
 
 export function gerarMensagemTermosCompletos(os) {
-  const termos = obterTermosCompletos();
+  // Reenviar o texto registrado não pode reescrever o termo histórico.
+  const termos = os.termosSnapshot?.texto || obterTermosCompletos();
   if (!termos)
     throw new Error(
       "O texto completo dos termos não está disponível. Recarregue a página.",

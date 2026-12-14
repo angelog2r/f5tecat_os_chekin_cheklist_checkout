@@ -175,7 +175,9 @@ export function salvarRascunho() {
     osSessaoNumero: estado.osSessaoNumero,
     financeiroAprovado: estado.financeiroAprovado,
     preOrcamentoEnviado: estado.preOrcamentoEnviado,
+    preOrcamentoSalvoLocal: estado.preOrcamentoSalvoLocal,
     laudoSaidaEnviado: estado.laudoSaidaEnviado,
+    laudoSaidaSalvoLocal: estado.laudoSaidaSalvoLocal,
     resumoFinalEnviado: estado.resumoFinalEnviado,
     statusOSAtual: estado.statusOSAtual,
     modoAtual: sessao.obterEstado().modoAtual,
@@ -319,7 +321,9 @@ export function carregarRascunho(raw, limparFormulario = false) {
       typeof dados.osSessaoNumero === "string" ? dados.osSessaoNumero : null;
     estado.financeiroAprovado = Boolean(dados.financeiroAprovado);
     estado.preOrcamentoEnviado = Boolean(dados.preOrcamentoEnviado);
+    estado.preOrcamentoSalvoLocal = Boolean(dados.preOrcamentoSalvoLocal);
     estado.laudoSaidaEnviado = Boolean(dados.laudoSaidaEnviado);
+    estado.laudoSaidaSalvoLocal = Boolean(dados.laudoSaidaSalvoLocal);
     estado.resumoFinalEnviado = Boolean(dados.resumoFinalEnviado);
     estado.statusOSAtual =
       (estado.osSessaoNumero &&
@@ -342,6 +346,7 @@ export function carregarRascunho(raw, limparFormulario = false) {
     if (estado.conflitoHistorico) {
       estado.financeiroAprovado = false;
       estado.laudoSaidaEnviado = false;
+      estado.laudoSaidaSalvoLocal = false;
       mostrarConflitoHistorico();
     }
     atualizarSolicitacaoComprovantePDF();
