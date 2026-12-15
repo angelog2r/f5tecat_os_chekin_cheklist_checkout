@@ -103,7 +103,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
       ),
     }));
-    await page.locator("#backupCompletoLocal summary").click();
+    await page.locator("#btnModoBackup").click();
     const download = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const arquivo = await download,
@@ -119,7 +119,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const destino = await contexto.newPage();
       await abrir(destino, ambiente);
       expect(await destino.evaluate(() => getHistorico())).toEqual([]);
-      await destino.locator("#backupCompletoLocal summary").click();
+      await destino.locator("#btnModoBackup").click();
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "completo.json",
         mimeType: "application/json",
@@ -148,13 +148,13 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       }));
       expect(restaurado).toEqual(origem);
       await destino.evaluate(() => alternarModo("historico", true));
-      await destino.locator("#financeiroLocal summary").click();
+      await destino.locator("#btnModoFinanceiro").click();
       await destino.locator("#finMesBR").fill("12/2026");
       await destino.locator("#finMesBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(
         "Saldo do período: R$ 80,00",
       );
-      await destino.locator("#backupCompletoLocal summary").click();
+      await destino.locator("#btnModoBackup").click();
       const alterado = structuredClone(copia);
       alterado.payload.ordens[0].pagamento.total = 1;
       await destino.locator("#backupCompletoArquivo").setInputFiles({

@@ -99,6 +99,7 @@ export function prepararCatalogo(root) {
                   "O catálogo mudou. Recarregue e escolha novamente.",
                 );
               const copia = copiarItemCatalogo(item);
+              d.getElementById("btnModoOS").click();
               d.getElementById("categoriaRegistro").value = copia.categoria;
               d.getElementById("descricaoRegistro").value = copia.descricao;
               d.getElementById("quantidadeRegistro").value = "1";

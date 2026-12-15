@@ -1,3 +1,4 @@
+import { ABAS_GESTAO } from "../sessao.mjs?v=26";
 import { avisoDiaComercial } from "./calendario.mjs?v=26";
 import { REGRAS_FERIADO } from "../expediente-local.mjs?v=26";
 import {
@@ -345,8 +346,7 @@ export function prepararGestaoLocal(root) {
           });
           botao(card, "Detalhes internos", () => {
             numero = os.numero;
-            aba = "OS interna";
-            render();
+            d.querySelector('.mode-btn[data-modo="interna"]').click();
           });
         }
       }
@@ -1509,24 +1509,7 @@ export function prepararGestaoLocal(root) {
     try {
       ler();
       conteudo.replaceChildren();
-      const nav = no("nav", null, conteudo);
-      nav.setAttribute("aria-label", "Gestão local da assistência");
-      for (const nome of [
-        "Quadro",
-        "Calendário",
-        "Clientes e aparelhos",
-        "OS interna",
-        "Lembretes",
-        "Contratos",
-        "Estoque",
-      ]) {
-        const b = botao(nav, nome, () => {
-          aba = nome;
-          render();
-        });
-        b.setAttribute("aria-pressed", String(aba === nome));
-      }
-      botao(nav, "Atualizar dados", () => {
+      botao(conteudo, "Atualizar dados", () => {
         render();
         aviso.textContent = "Dados locais atualizados.";
       });
@@ -1550,6 +1533,12 @@ export function prepararGestaoLocal(root) {
     geracaoAutomaticaExecutada = true;
     root.setTimeout(() => executar(() => gerarContratos(true)), 0);
   }
+  d.addEventListener("f5tec:aba-funcao", (event) => {
+    const nome = ABAS_GESTAO[event.detail?.modo];
+    if (!nome || !permite()) return;
+    aba = nome;
+    render();
+  });
   area.addEventListener("toggle", () => {
     if (area.open) {
       render();

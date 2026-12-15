@@ -26,7 +26,7 @@ async function abrir(page) {
     });
   });
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#flowTitle")).toBeVisible();
   return { erros, externos, popups };
 }
@@ -48,7 +48,10 @@ async function preencher(page, id, valor) {
 }
 async function radio(page, nome, valor) {
   const el = page.locator(`input[name="${nome}"][value="${valor}"]`);
-  if ((await el.isVisible()) && (await el.isEnabled())) await el.check();
+  if ((await el.isVisible()) && (await el.isEnabled())) {
+    await el.locator("..").click();
+    await expect(el).toBeChecked();
+  }
 }
 async function andar(page, responder, rotulo) {
   const passos = [];
@@ -229,7 +232,7 @@ for (const { tipo, mobile } of [
         .filter({ hasText: numero })
         .locator(".btn-os-edit")
         .click();
-      await page.locator("#menuEtapas").selectOption("tecnico");
+      await page.locator("#btnModoTecnico").click();
       const tecnico = await andar(
         page,
         async () => {
@@ -288,8 +291,8 @@ for (const { tipo, mobile } of [
       h = await historico(page);
       expect(h[0].checkout.financeiroAprovado).toBe(true);
       expect(h[0].financeiro).toBeUndefined();
-      await page.locator("#menuEtapas").selectOption("historico");
-      await page.locator("#financeiroLocal > summary").click();
+      await page.locator("#btnModoHistorico").click();
+      await page.locator("#btnModoFinanceiro").click();
       await page.locator("#finOS").selectOption(numero);
       await page
         .locator("#finForma")
@@ -332,12 +335,13 @@ for (const { tipo, mobile } of [
           .toBe(liquido);
       }
 
+      await page.locator("#btnModoHistorico").click();
       await page
         .locator(".os-card")
         .filter({ hasText: numero })
         .locator(".btn-os-edit")
         .click();
-      await page.locator("#menuEtapas").selectOption("checkout");
+      await page.locator("#btnModoCheckout").click();
       let laudoSalvo = false,
         evidenciaSaida;
       const saida = await andar(
@@ -463,8 +467,8 @@ for (const { tipo, mobile } of [
       expect(controle.erros).toEqual([]);
       expect(controle.externos).toEqual([]);
       expect(controle.popups).toEqual([]);
-      await page.locator("#menuEtapas").selectOption("historico");
-      await page.locator("#backupCompletoLocal > summary").click();
+      await page.locator("#btnModoHistorico").click();
+      await page.locator("#btnModoBackup").click();
       const baixando = page.waitForEvent("download");
       await page.locator("#backupCompletoExportar").click();
       const arquivo = await baixando,
@@ -480,7 +484,7 @@ for (const { tipo, mobile } of [
           controleDestino = await abrir(destino);
         expect(await historico(destino)).toBeNull();
         await entrar(destino);
-        await destino.locator("#backupCompletoLocal > summary").click();
+        await destino.locator("#btnModoBackup").click();
         await destino.locator("#backupCompletoArquivo").setInputFiles({
           name: "aceite-ficticio.json",
           mimeType: "application/json",
@@ -496,8 +500,8 @@ for (const { tipo, mobile } of [
         await destino.locator("#backupCompletoRecarregar").click();
         await destino.waitForLoadState("domcontentloaded");
         await expect.poll(() => historico(destino)).toEqual(h);
-        if (await destino.locator("#bootDismiss").isVisible())
-          await destino.locator("#bootDismiss").click();
+        if (await destino.locator("#bootScreen").evaluate((e) => e.open))
+          await destino.keyboard.press("Escape");
         expect(await historico(page)).toEqual(h);
         expect(controleDestino.erros).toEqual([]);
         expect(controleDestino.externos).toEqual([]);

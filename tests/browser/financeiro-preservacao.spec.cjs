@@ -67,7 +67,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
       alternarModo("historico", true);
     });
-    await page.locator("#financeiroLocal summary").click();
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finMesBR").fill("12/2026");
     await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finResumo")).toContainText(

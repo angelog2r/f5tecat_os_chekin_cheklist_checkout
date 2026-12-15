@@ -86,7 +86,7 @@ async function abrir(page, seed = []) {
     { base, seed },
   );
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await page.locator("#acessoTecnico > summary").click();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill(senha);
@@ -107,7 +107,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
   page,
 }) => {
   const c = await abrir(page, ordens());
-  await page.locator("#financeiroLocal > summary").click();
+  await page.locator("#btnModoFinanceiro").click();
   await mes(page, "11/2026");
   await expect(page.locator("#finResumo")).toContainText("100,00");
   await expect(page.locator("#finRelatorio")).toContainText("150,00");
@@ -133,6 +133,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
   const itens = (await baixar(page, "#finItensCSV")).toString();
   expect(itens).toContain("Revisão QA");
   expect(itens).toContain('"200,00"');
+  await page.locator("#btnModoHistorico").click();
   await page
     .locator(".os-card")
     .filter({ hasText: "2026-0003" })
@@ -142,6 +143,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
     .locator("#dialogoBotoes")
     .getByRole("button", { name: "Excluir", exact: true })
     .click();
+  await page.locator("#btnModoFinanceiro").click();
   await expect(page.locator("#finPendentes")).not.toContainText("2026-0003");
   expect(c.erros).toEqual([]);
   expect(c.externos).toEqual([]);
@@ -150,7 +152,7 @@ test("13/17: dinheiro inválido fica junto ao campo e não grava; datas BR rejei
   page,
 }) => {
   const c = await abrir(page, ordens());
-  await page.locator("#financeiroLocal > summary").click();
+  await page.locator("#btnModoFinanceiro").click();
   const antes = await page.evaluate(
     (b) => localStorage.getItem(b + "_financeiro_v1"),
     base,
@@ -187,8 +189,8 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
 }) => {
   test.setTimeout(90000);
   const c = await abrir(page, ordens());
-  await page.locator("#gestaoLocal > summary").click();
-  await page.getByRole("button", { name: "Calendário", exact: true }).click();
+  await page.locator("#btnModoQuadro").click();
+  await page.getByRole("tab", { name: "Calendário", exact: true }).click();
   await page
     .getByText("Feriados e fechamentos locais (offline)", { exact: true })
     .click();
@@ -239,7 +241,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
       base,
     ),
   ).toBe(0);
-  await page.locator("#backupCompletoLocal > summary").click();
+  await page.locator("#btnModoBackup").click();
   const buffer = await baixar(page, "#backupCompletoExportar");
   const contexto = await browser.newContext({
     baseURL: test.info().project.use.baseURL,
@@ -248,7 +250,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
   try {
     const destino = await contexto.newPage();
     await abrir(destino);
-    await destino.locator("#backupCompletoLocal > summary").click();
+    await destino.locator("#btnModoBackup").click();
     await destino.locator("#backupCompletoArquivo").setInputFiles({
       name: "feriados-qa.json",
       mimeType: "application/json",

@@ -26,7 +26,7 @@ async function abrir(page, ambiente) {
     ]);
     alternarModo("historico", true);
   });
-  await page.locator("#financeiroLocal summary").click();
+  await page.locator("#btnModoFinanceiro").click();
   await page.locator("#finMesBR").fill("12/2026");
   await page.locator("#finMesBR").dispatchEvent("change");
 }
@@ -78,6 +78,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const texto = await fs.readFile(await csv.path(), "utf8");
     expect(texto).toContain("'=PESSOA-FICTICIA");
     expect(texto).toContain("190,00");
+    await page.locator("#btnModoHistorico").click();
     const backupPromise = page.waitForEvent("download");
     await page.locator("#btnBackupHistorico").click();
     const backup = await backupPromise;
@@ -89,7 +90,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
     await page.evaluate(() => alternarModo("historico", true));
-    await page.locator("#financeiroLocal summary").click();
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finMesBR").fill("12/2026");
     await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finResumo")).toContainText("190,00");

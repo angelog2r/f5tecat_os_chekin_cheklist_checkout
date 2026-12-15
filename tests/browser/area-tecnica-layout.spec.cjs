@@ -1,89 +1,131 @@
 const {
   configurarAcessoSintetico,
-  entrarAssistenciaSintetica,
 } = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
 const axe = require("axe-core");
 for (const ambiente of ["./", "./dark-tech/"]) {
-  test(`Layout nativo: check-in direto, equipe/agenda somente na Área técnica do rodapé em ${ambiente}`, async ({
+  test(`Navegação nativa: cinco abas originais, funções independentes e financeiro protegido em ${ambiente}`, async ({
     page,
   }) => {
-    const erros = [];
+    const erros = [],
+      externos = [];
     page.on("pageerror", (e) => erros.push(e.message));
+    page.on("request", (r) => {
+      if (r.url().startsWith("https:")) externos.push(r.url());
+    });
     await page.route("https://**/*", (r) => r.abort());
     await configurarAcessoSintetico(page);
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
-    const area = page.locator("footer #acessoTecnico");
-    const acesso = area.locator(":scope > summary");
-    await expect(area).not.toHaveAttribute("open");
+    await page.waitForFunction(() => window.F5TECBoot);
+    await page.keyboard.press("Escape");
     await expect(page.locator("#cliente")).toBeVisible();
-    for (const id of ["nuvemLocal", "clientesLocal"]) {
-      await expect(page.locator(`main #${id}`)).toHaveCount(0);
-      await expect(area.locator(`#${id}`)).toHaveCount(1);
-      await expect(area.locator(`#${id} > summary`)).toBeHidden();
-      await expect(area.locator(`#${id}`)).not.toHaveAttribute("open");
-    }
-    // Tanto fora da primeira dobra quanto fora da árvore visual/foco do cliente.
-    for (const width of [320, 390, 1280]) {
-      await page.setViewportSize({ width, height: 844 });
-      await page.evaluate(() => scrollTo(0, 0));
-      await expect(page.locator("#nuvemLocal > summary")).toBeHidden();
-      await expect(page.locator("#clientesLocal > summary")).toBeHidden();
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-    }
-    await page.setViewportSize({ width: 390, height: 844 });
-    await acesso.focus();
-    await acesso.press("Enter");
-    await expect(page.locator("#menuEtapas")).toBeHidden();
-    await expect(page.locator("#clientesLocal > summary")).toBeHidden();
-    await entrarAssistenciaSintetica(page);
-    await expect(page.locator("#menuEtapas")).toBeVisible();
-    await expect(page.locator("#nuvemLocal")).toBeHidden();
-    for (const [id, campo] of [["clientesLocal", "clientesArquivo"]]) {
-      const resumo = area.locator(`#${id} > summary`);
-      await expect(resumo).toBeVisible();
-      await expect(page.locator("#" + campo)).toBeHidden();
-      await resumo.focus();
-      await resumo.press("Enter");
-      await expect(page.locator("#" + campo)).toBeVisible();
-    }
-    for (const width of [320, 390, 1280]) {
-      await page.setViewportSize({ width, height: 844 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-    }
-    await page.evaluate(axe.source);
+    await expect(
+      page.locator("#bootDismiss, #presentationSkip, .homologacao-local-aviso"),
+    ).toHaveCount(0);
+    const nav = page.locator(".abas-principais");
+    await expect(nav).toBeVisible();
+    await expect(page.locator('[role="tablist"]')).toHaveCount(1);
     expect(
-      await page.evaluate(async () =>
-        (
-          await axe.run(document.getElementById("acessoTecnico"))
-        ).violations.map((v) => v.id),
-      ),
-    ).toEqual([]);
-    // Recolher o pai oculta até ferramentas internas deixadas abertas.
-    await acesso.click();
-    await expect(page.locator("#nuvemEmail")).toBeHidden();
-    await expect(page.locator("#clientesArquivo")).toBeHidden();
+      await nav
+        .locator('[role="tab"]')
+        .evaluateAll((bs) => bs.slice(0, 5).map((b) => b.id)),
+    ).toEqual([
+      "btnModoCliente",
+      "btnModoTecnico",
+      "btnModoOS",
+      "btnModoCheckout",
+      "btnModoHistorico",
+    ]);
+    const rotulos = await nav.locator('[role="tab"]').allTextContents();
+    rotulos.forEach((rotulo, i) =>
+      expect(rotulo).toMatch(new RegExp(`^${i + 1}\\. `)),
+    );
+    await expect(page.locator("#menuEtapas")).toBeHidden();
+    await page.locator("#btnModoFinanceiro").click();
+    await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
+    await expect(page.locator("#finMes")).toBeHidden();
+    await page.locator("#cancelarSenha").click();
+    await expect(page.locator("#btnModoFinanceiro")).toBeFocused();
+    await page.locator("#btnModoFinanceiro").click();
+    await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
+    await page.locator("#formAcessoProtegido button[type=submit]").click();
+    await expect(page.locator("#abaFinanceiro")).toBeVisible();
+    await expect(page.locator("#finAtualizar")).toBeVisible();
+    await expect(page.locator("#formOS")).toBeHidden();
+    for (const [modo, titulo] of [
+      ["quadro", "Quadro"],
+      ["calendario", "Calendário"],
+      ["cadastros", "Clientes e aparelhos"],
+      ["interna", "OS interna"],
+      ["lembretes", "Lembretes"],
+      ["contratos", "Contratos"],
+      ["estoque", "Estoque"],
+    ]) {
+      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      await expect(page.locator("#gestaoConteudo h2").first()).toHaveText(
+        titulo,
+      );
+      await expect(page.locator("#gestaoConteudo nav")).toHaveCount(0);
+      await expect(page.locator("#abaFinanceiro")).toBeHidden();
+    }
+    for (const [modo, painel] of [
+      ["financeiro", "abaFinanceiro"],
+      ["catalogo", "abaCatalogo"],
+      ["importacao", "abaImportacao"],
+      ["assinatura", "abaAssinatura"],
+      ["backup", "abaBackup"],
+      ["recuperacao", "abaRecuperacao"],
+    ]) {
+      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      await expect(page.locator("#" + painel)).toBeVisible();
+      expect(
+        await page
+          .locator("#" + painel)
+          .evaluate((p) => p.parentElement.tagName),
+      ).toBe("MAIN");
+      await expect(page.locator("#formOS")).toBeHidden();
+    }
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      expect(
+        await nav
+          .locator(".mode-btn:not([hidden])")
+          .evaluateAll(
+            (bs) =>
+              new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top)))
+                .size,
+          ),
+      ).toBe(1);
+    }
+    await page.locator("#btnModoFinanceiro").click();
     await page.reload();
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    // A sessão técnica válida é restaurada na recarga; não abre nuvem.
-    await expect(area).toHaveAttribute("open", "");
-    await expect(page.locator("#nuvemLocal > summary")).toBeHidden();
-    await expect(page.locator("#clientesLocal > summary")).toBeVisible();
+    await expect(page.locator("#abaFinanceiro")).toBeVisible();
+    await expect(page.locator("#btnModoFinanceiro")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.evaluate(axe.source);
+    expect(
+      await page.evaluate(async () =>
+        (await axe.run(document.querySelector(".mode-switch"))).violations.map(
+          (v) => v.id,
+        ),
+      ),
+    ).toEqual([]);
     await page.locator("#sairAssistencia").click();
-    await expect(page.locator("#clientesLocal > summary")).toBeHidden();
+    await expect(page.locator("#abaFinanceiro")).toBeHidden();
+    await expect(page.locator("#cliente")).toBeVisible();
+    await page.locator("#btnModoFinanceiro").click();
+    await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     expect(erros).toEqual([]);
+    expect(externos).toEqual([]);
   });
 }

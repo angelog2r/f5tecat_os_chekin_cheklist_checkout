@@ -96,7 +96,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       carregarOSNoFormulario("2026-9801");
       alternarModo("os", true);
     });
-    await page.locator("#catalogoLocal summary").click();
+    await page.locator("#btnModoCatalogo").click();
     await page
       .locator("#catalogoDescricao")
       .fill("Serviço do catálogo sintético");
@@ -169,7 +169,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(aprovado.os.pagamento.total).toBe(190);
     expect(aprovado.os.financeiro).toBeUndefined();
     expect(aprovado.os.evidencias.entrada).toEqual(entrada);
-    await page.locator("#financeiroLocal summary").click();
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finMesBR").fill("12/2026");
     await page.locator("#finMesBR").dispatchEvent("change");
     await expect(page.locator("#finPendentes")).toContainText("190,00");
@@ -240,7 +240,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         calcularDataGarantia(getHistorico()[0]).toISOString(),
       ),
     ).toBe(encerramento.garantia);
-    await page.locator("#assinaturaLocal summary").click();
+    await page.locator("#btnModoAssinatura").click();
     await page.locator("#assinaturaOS").selectOption("2026-9801");
     await page.locator("#assinaturaNome").fill("Signatário sintético");
     await page.locator("#assinaturaTela").scrollIntoViewIfNeeded();
@@ -263,6 +263,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       gerarQRCodeDataURL = async () => null;
     });
     const antesPdf = await page.evaluate(() => JSON.stringify(getHistorico()));
+    await page.locator("#btnModoHistorico").click();
     await page.locator(".btn-os-pdf").click();
     await page.locator('input[name="formatoPDF"][value="a4"]').check();
     const pdfP = page.waitForEvent("download");
@@ -279,13 +280,13 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     expect(mensagem).toContain("HISTÓRICO DE ATENDIMENTO");
     if (!(await page.locator("#financeiroLocal").evaluate((el) => el.open)))
-      await page.locator("#financeiroLocal summary").click();
+      await page.locator("#btnModoFinanceiro").click();
     const csvP = page.waitForEvent("download");
     await page.locator("#finOSCSV").click();
     expect(await fs.readFile(await (await csvP).path(), "utf8")).toContain(
       "'=Pessoa sintética",
     );
-    await page.locator("#backupCompletoLocal summary").click();
+    await page.locator("#btnModoBackup").click();
     const backupP = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const buffer = await fs.readFile(await (await backupP).path());
@@ -302,7 +303,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const destino = await contexto.newPage();
       await abrir(destino, page.url(), externos);
       await destino.evaluate(() => alternarModo("historico", true));
-      await destino.locator("#backupCompletoLocal summary").click();
+      await destino.locator("#btnModoBackup").click();
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "jornada-local.json",
         mimeType: "application/json",
@@ -335,7 +336,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         ),
       ).toBe(encerramento.garantia);
       await destino.evaluate(() => alternarModo("historico", true));
-      await destino.locator("#financeiroLocal summary").click();
+      await destino.locator("#btnModoFinanceiro").click();
       await destino.locator("#finMesBR").fill("12/2026");
       await destino.locator("#finMesBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(

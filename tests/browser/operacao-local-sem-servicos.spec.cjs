@@ -68,7 +68,7 @@ for (const [ambiente, forma] of [
       alternarModo("historico", true);
     });
     await expect(page.locator(".os-card")).toContainText(os.cliente.nome);
-    await page.locator("#financeiroLocal > summary").click();
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finMesBR").fill("12/2026");
     await page.locator("#finMesBR").dispatchEvent("change");
     await page.locator("#finOS").selectOption(os.numero);
@@ -85,6 +85,7 @@ for (const [ambiente, forma] of [
     await expect(page.locator("#finLancamentos li")).toHaveCount(1);
     const salvo = await page.evaluate((key) => localStorage.getItem(key), key);
     // Sem stub de QR, jsPDF, download, foto, rede de banco ou serviço remoto.
+    await page.locator("#btnModoHistorico").click();
     for (const formato of ["a4", "58mm"]) {
       await page.locator(".btn-os-pdf").click();
       await page
@@ -99,12 +100,13 @@ for (const [ambiente, forma] of [
         salvo,
       );
     }
+    await page.locator("#btnModoFinanceiro").click();
     const csv = page.waitForEvent("download");
     await page.locator("#finOSCSV").click();
     expect(await fs.readFile(await (await csv).path(), "utf8")).toContain(
       os.numero,
     );
-    await page.locator("#backupCompletoLocal > summary").click();
+    await page.locator("#btnModoBackup").click();
     const baixa = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const buffer = await fs.readFile(await (await baixa).path()),
@@ -133,7 +135,7 @@ for (const [ambiente, forma] of [
         alternarModo("historico", true);
       });
       await expect(destino.locator(".os-card")).toHaveCount(0);
-      await destino.locator("#backupCompletoLocal > summary").click();
+      await destino.locator("#btnModoBackup").click();
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "operacao-local.json",
         mimeType: "application/json",

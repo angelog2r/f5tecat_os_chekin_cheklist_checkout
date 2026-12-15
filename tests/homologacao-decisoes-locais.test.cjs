@@ -95,7 +95,7 @@ test("10: excluir OS sem movimentação atualiza pendentes no financeiro aberto 
   os.workflow = {};
   os.checkout = {};
   w.setHistorico([os]);
-  doc.getElementById("financeiroLocal").open = true;
+  w.alternarModo("financeiro", true);
   doc.getElementById("finAtualizar").click();
   assert.match(doc.getElementById("finPendentes").textContent, /2026-0001/);
   w.confirmarAcao = async () => true;

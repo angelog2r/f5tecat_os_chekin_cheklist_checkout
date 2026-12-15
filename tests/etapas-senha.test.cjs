@@ -29,7 +29,9 @@ function triagem(doc) {
 test("cinco abas e títulos padronizados mantêm IDs, painéis e proteção técnica", (t) => {
   const { w, doc } = abrir(t);
   assert.deepEqual(
-    [...doc.querySelectorAll(".mode-btn")].map((el) => el.textContent),
+    [...doc.querySelectorAll(".mode-btn")]
+      .slice(0, 5)
+      .map((el) => el.textContent),
     etapas,
   );
   const paineis = [

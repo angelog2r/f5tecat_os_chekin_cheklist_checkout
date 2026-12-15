@@ -71,19 +71,19 @@ async function iniciar(page, ordens = [], extraGestao = {}) {
     { base, ordens, cliente, dados },
   );
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#gestaoLocal")).toBeHidden();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("contratos-estoque-sintetico");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#gestaoLocal > summary").click();
+  await page.locator("#btnModoQuadro").click();
   return { erros, externos };
 }
 const aba = (page, nome) =>
   page
-    .locator("#gestaoConteudo nav")
-    .getByRole("button", { name: nome, exact: true })
+    .locator(".abas-principais")
+    .getByRole("tab", { name: nome, exact: true })
     .click();
 const estado = (page) =>
   page.evaluate(
@@ -121,10 +121,10 @@ test("25 nativo offline: contrato por cliente/aparelho gera período sem duplica
   await page.locator("#gestaoGerarContratos").click();
   await expect(page.locator("#gestaoAviso")).toContainText("Nenhum período");
   await page.reload();
-  if (await page.locator("#bootDismiss").isVisible())
-    await page.locator("#bootDismiss").click();
+  if (await page.locator("#bootScreen").evaluate((e) => e.open))
+    await page.keyboard.press("Escape");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
-  await page.locator("#gestaoLocal > summary").click();
+  await page.locator("#btnModoQuadro").click();
   await aba(page, "Contratos");
   dados = await estado(page);
   expect(dados.h).toHaveLength(1);
@@ -328,10 +328,10 @@ test("25 nativo: geração ao desbloquear a aplicação é idempotente entre abe
   await expect.poll(async () => (await estado(page)).g.geracoes.length).toBe(1);
   expect((await estado(page)).h).toHaveLength(1);
   await page.reload();
-  if (await page.locator("#bootDismiss").isVisible())
-    await page.locator("#bootDismiss").click();
+  if (await page.locator("#bootScreen").evaluate((e) => e.open))
+    await page.keyboard.press("Escape");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
-  await page.locator("#gestaoLocal > summary").click();
+  await page.locator("#btnModoQuadro").click();
   await aba(page, "Contratos");
   await page.locator("#gestaoGerarContratos").click();
   await expect(page.locator("#gestaoAviso")).toContainText("Nenhum período");

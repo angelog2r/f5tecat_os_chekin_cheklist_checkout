@@ -6,7 +6,6 @@
 
   const progress = document.getElementById("bootProgress");
   const status = document.getElementById("bootStatus");
-  const dismissButton = document.getElementById("bootDismiss");
   const MIN_VISIBLE_MS = 5000, STEP_INTERVAL_MS = 1125, READY_HOLD_MS = 500, PRESENTATION_MS = 10000;
   let shownAt = 0;
   let completed = 0, displayed = 0, finished = false, failed = false;
@@ -92,7 +91,6 @@
     error.textContent = message;
     error.hidden = false;
     document.getElementById("bootRetry").hidden = false;
-    dismissButton.hidden = false;
     // O erro nunca recebe aparência de conclusão ou progresso de 100%.
   }
 
@@ -106,8 +104,6 @@
     if (records.some(record => record.target !== dialog && record.target.matches?.("dialog[open]"))) dismiss({ focusPage: false });
   });
   window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(messages.length), fail });
-  dismissButton.addEventListener("click", () => dismiss());
-  document.getElementById("presentationSkip")?.addEventListener("click", () => dismiss());
   document.getElementById("bootRetry").addEventListener("click", () => window.location.reload());
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener("close", () => dismiss());

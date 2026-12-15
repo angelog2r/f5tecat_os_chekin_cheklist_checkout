@@ -1,3 +1,30 @@
+export const MODOS_ATENDIMENTO = Object.freeze([
+  "cliente",
+  "tecnico",
+  "os",
+  "checkout",
+  "historico",
+]);
+export const ABAS_GESTAO = Object.freeze({
+  quadro: "Quadro",
+  calendario: "Calendário",
+  cadastros: "Clientes e aparelhos",
+  interna: "OS interna",
+  lembretes: "Lembretes",
+  contratos: "Contratos",
+  estoque: "Estoque",
+});
+export const MODOS_SISTEMA = Object.freeze([
+  ...MODOS_ATENDIMENTO,
+  "financeiro",
+  "catalogo",
+  ...Object.keys(ABAS_GESTAO),
+  "importacao",
+  "assinatura",
+  "backup",
+  "recuperacao",
+  "equipe",
+]);
 // Estado efêmero por documento. Não importa DOM, storage, rede ou credenciais.
 // As ações não autenticam ninguém: senha e regras de transição seguem no núcleo.
 export function criarSessao() {
@@ -13,12 +40,7 @@ export function criarSessao() {
   return Object.freeze({
     obterEstado: () => estado,
     definirModo(modoAtual) {
-      if (
-        !["cliente", "tecnico", "os", "checkout", "historico"].includes(
-          modoAtual,
-        )
-      )
-        return false;
+      if (!MODOS_SISTEMA.includes(modoAtual)) return false;
       atualizar({ modoAtual });
       return true;
     },

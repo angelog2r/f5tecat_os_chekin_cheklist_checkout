@@ -49,20 +49,20 @@ async function iniciar(page) {
     { base, ordens: [a, b] },
   );
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#gestaoLocal")).toBeHidden();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("fase2-sintetica");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#gestaoLocal > summary").click();
+  await page.locator("#btnModoQuadro").click();
   await expect(page.locator(".gestao-coluna")).toHaveCount(8);
   return { externos, erros };
 }
 const aba = (p, texto) =>
   p
-    .locator("#gestaoConteudo nav")
-    .getByRole("button", { name: texto, exact: true })
+    .locator(".abas-principais")
+    .getByRole("tab", { name: texto, exact: true })
     .click();
 const salvar = (p, id) => p.locator(`#${id} button[type=submit]`).click();
 const gestao = (p) =>
