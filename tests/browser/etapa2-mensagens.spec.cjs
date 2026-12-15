@@ -63,7 +63,7 @@ test("etapa 2: avisos locais de atraso/parada/pronto e prévias manuais sem envi
   await page.locator("#btnModoQuadro").click();
   await page
     .locator(".abas-principais")
-    .getByRole("tab", { name: "Lembretes", exact: true })
+    .getByRole("tab", { name: "12. Lembretes", exact: true })
     .click();
   const conteudo = page.locator("#gestaoConteudo");
   await expect(conteudo).toContainText("Parada: Espera sintética de peça");

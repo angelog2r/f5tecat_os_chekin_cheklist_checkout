@@ -62,7 +62,7 @@ async function iniciar(page) {
 const aba = (p, texto) =>
   p
     .locator(".abas-principais")
-    .getByRole("tab", { name: texto, exact: true })
+    .getByRole("tab", { name: new RegExp(`^\\d+\\. ${texto}$`) })
     .click();
 const salvar = (p, id) => p.locator(`#${id} button[type=submit]`).click();
 const gestao = (p) =>

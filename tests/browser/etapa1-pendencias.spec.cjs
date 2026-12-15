@@ -190,7 +190,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
   test.setTimeout(90000);
   const c = await abrir(page, ordens());
   await page.locator("#btnModoQuadro").click();
-  await page.getByRole("tab", { name: "Calendário", exact: true }).click();
+  await page.getByRole("tab", { name: "9. Calendário", exact: true }).click();
   await page
     .getByText("Feriados e fechamentos locais (offline)", { exact: true })
     .click();

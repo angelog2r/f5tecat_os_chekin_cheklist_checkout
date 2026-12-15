@@ -83,7 +83,7 @@ async function iniciar(page, ordens = [], extraGestao = {}) {
 const aba = (page, nome) =>
   page
     .locator(".abas-principais")
-    .getByRole("tab", { name: nome, exact: true })
+    .getByRole("tab", { name: new RegExp(`^\\d+\\. ${nome}$`) })
     .click();
 const estado = (page) =>
   page.evaluate(

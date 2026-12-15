@@ -157,7 +157,9 @@ export function alternarModo(modo, senhaOk) {
     !senhaOk
   ) {
     estado.ultimoFocoAntesDialog =
-      document.querySelector(`.mode-btn[data-modo="${modo}"]`) ||
+      (document.activeElement?.matches(".mode-btn, #entrarAssistencia")
+        ? document.activeElement
+        : document.querySelector(`.mode-btn[data-modo="${modo}"]`)) ||
       document.activeElement;
     sessao.solicitarModoProtegido(modo);
     document.getElementById("senhaAbas").value = "";

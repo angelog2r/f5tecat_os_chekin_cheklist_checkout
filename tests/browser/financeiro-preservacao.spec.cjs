@@ -84,10 +84,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       .click();
     await expect(page.locator("#finCorrecoes")).toContainText("q1");
     await expect(page.locator("#finPendentes")).toContainText("2026-9901");
+    await page.locator("#btnModoHistorico").click();
     await page.locator("#filtroSituacaoHistorico").selectOption("sem-receber");
     await expect(page.locator("#painelResultadoOS")).toContainText(
       "1 de 1 OS filtradas",
     );
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finOS").selectOption("2026-9901");
     await page.locator("#finForma").selectOption("Dinheiro");
     await page.locator("#finDataBR").fill("03/12/2026");
@@ -96,9 +98,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       .locator("#dialogoBotoes")
       .getByRole("button", { name: "Confirmar quitação", exact: true })
       .click();
+    await page.locator("#btnModoHistorico").click();
     await expect(page.locator("#painelResultadoOS")).toContainText(
       "0 de 0 OS filtradas",
     );
+    await page.locator("#btnModoFinanceiro").click();
     await page.locator("#finCorrecaoRegistro").selectOption("manual:m1");
     await page
       .locator("#finCorrecaoMotivo")
