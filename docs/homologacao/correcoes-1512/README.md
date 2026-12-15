@@ -46,4 +46,3 @@ Uma cláusula isolada maior que a área inteira de uma página A4 é recusada co
 3. **Produção autorizada, condicionada aos gates.** A publicação somente prossegue depois da suíte integral/CI aprovada e ensaio de retorno byte a byte. Os publicadores históricos são preservados; esta entrega usa `publicacao-correcoes-127.cjs`, recuperação `antes-correcoes-127` e origem Pages 49450454320/PR70.
 
 PDFs finais: A4 de **7 páginas** e térmico de **5 páginas**. Todas as sete páginas A4 foram renderizadas e o limite físico dos blocos de texto foi conferido; fotos e assinatura aparecem inteiras, sem redução adicional de fontes. As capturas históricas que outros testes regeneram foram restauradas para não misturar evidências antigas com esta entrega.
-

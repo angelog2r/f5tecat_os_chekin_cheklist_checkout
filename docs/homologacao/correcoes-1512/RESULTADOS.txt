@@ -41,7 +41,7 @@ Regressão ampla de navegador
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    tests/browser/dark-tech-guiado.spec.cjs:672:1 › Comodato: identificação agrupada, fotos e envio separados, disponibilidade sem perder dados 
+    tests/browser/dark-tech-guiado.spec.cjs:672:1 › Comodato: identificação agrupada, fotos e envio separados, disponibilidade sem perder dados
   191 passed (21.5m)
 
 
