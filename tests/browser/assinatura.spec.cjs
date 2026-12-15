@@ -21,7 +21,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ]);
       alternarModo("historico", true);
     });
-    await page.locator("#assinaturaLocal summary").click();
+    await page.locator("#btnModoAssinatura").click();
     await page.locator("#assinaturaOS").selectOption("2026-9901");
     await page.locator("#assinaturaNome").fill("Signatário fictício QA");
     await page.locator("#assinaturaTela").scrollIntoViewIfNeeded();

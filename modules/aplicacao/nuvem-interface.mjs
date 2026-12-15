@@ -28,13 +28,15 @@ export function prepararNuvem(root) {
     area = d.getElementById("nuvemLocal");
   if (!area) return;
   // Somente opt-in de homologação; o uso local e o gate da assistência permanecem.
-  const homologacao =
+  const homologacao = () =>
     new URLSearchParams(root.location.search).get("equipe") === "homologacao";
   const disponibilidade = () => {
     const permitida =
-      homologacao && sessao.obterEstado().abasProtegidasDesbloqueadas;
+      homologacao() && sessao.obterEstado().abasProtegidasDesbloqueadas;
     area.hidden = !permitida;
     area.inert = !permitida;
+    const aba = d.getElementById("btnModoEquipe");
+    if (aba) aba.hidden = !permitida;
   };
   d.addEventListener("f5tec:acesso-local", disponibilidade);
   disponibilidade();

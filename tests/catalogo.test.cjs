@@ -21,6 +21,7 @@ const item = (extra = {}) => ({
 function abrir(t, storage = {}) {
   const a = app({ storage });
   t.after(() => a.dom.window.close());
+  a.w.alternarModo("catalogo", true);
   return a.w || a.dom.window;
 }
 function preencher(w, descricao = "Limpeza sintética", preco = "100,10") {

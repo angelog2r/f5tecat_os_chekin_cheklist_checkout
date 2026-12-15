@@ -29,7 +29,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
     });
   });
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#versaoSistema")).toHaveText("1.26.0");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
@@ -43,13 +43,15 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#blocoHistorico")).toBeVisible();
+  await expect(page.locator("#clientesLocal")).toBeHidden();
+  await page.locator("#btnModoImportacao").click();
   await expect(page.locator("#clientesLocal")).toBeVisible();
   await expect(page.locator("#nuvemLocal")).toBeHidden();
-  await page.locator("#menuEtapas").selectOption("os");
+  await page.locator("#btnModoOS").click();
   await expect(page.locator("#dialogAcessoProtegido")).not.toBeVisible();
   await page.reload();
-  if (await page.locator("#bootDismiss").isVisible())
-    await page.locator("#bootDismiss").click();
+  if (await page.locator("#bootScreen").evaluate((e) => e.open))
+    await page.keyboard.press("Escape");
   await expect(page.locator("#blocoOS")).toBeVisible();
   await expect(page.locator("#dialogAcessoProtegido")).not.toBeVisible();
   await page.locator("#sairAssistencia").click();
@@ -73,7 +75,7 @@ test("4/9/14/16: triagem unida e Salvar OS sem janela/rede, senha não persistid
   page.on("popup", () => popups++);
   page.on("pageerror", (e) => erros.push(e.message));
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#flowTitle")).toBeVisible();
   const valores = {
     cliente: "Cliente fictício homologação",
@@ -130,8 +132,8 @@ test("4/9/14/16: triagem unida e Salvar OS sem janela/rede, senha não persistid
   expect(JSON.parse(raw)[0].checkout.financeiroAprovado).toBe(false);
   expect(popups).toBe(0);
   await page.reload();
-  if (await page.locator("#bootDismiss").isVisible())
-    await page.locator("#bootDismiss").click();
+  if (await page.locator("#bootScreen").evaluate((e) => e.open))
+    await page.keyboard.press("Escape");
   await expect(page.locator("#flowTitle")).toHaveText(titulo);
   await expect(page.locator("#senha")).toHaveValue("");
   fs.mkdirSync(pasta, { recursive: true });
@@ -203,13 +205,13 @@ for (const tipo of ["Smartphone", "PC / Notebook"])
           localStorage.setItem("f5tec_os_history_v1", JSON.stringify([os]));
       }, os);
       await page.goto("./?sem-instrumentacao=1");
-      await page.locator("#bootDismiss").click();
+      await page.keyboard.press("Escape");
       await page.locator("#acessoTecnico > summary").click();
       await page.locator("#entrarAssistencia").click();
       await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
       await page.locator("#formAcessoProtegido button[type=submit]").click();
       await page.locator(".btn-os-edit").click();
-      await page.locator("#menuEtapas").selectOption("checkout");
+      await page.locator("#btnModoCheckout").click();
       await page.locator("#salvarOSLocal").click();
       await expect(page.locator("#salvarOSLocalAviso")).toContainText(
         "salva localmente",

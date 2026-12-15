@@ -1,17 +1,25 @@
-/* global window, document, location */
+/* global window, document, location, history */
 // Navegação real, idempotente: não remove hidden nem força abertura por JavaScript.
 async function abrirFerramentaInterna(page, id) {
-  const area = page.locator("#acessoTecnico");
-  if (!(await area.evaluate((el) => el.open)))
-    await area.locator(":scope > summary").click();
-  const ferramenta = area.locator("#" + id);
-  if (!(await ferramenta.evaluate((el) => el.open)))
-    await ferramenta.locator(":scope > summary").click();
+  const abas = {
+    clientesLocal: "Importacao",
+    nuvemLocal: "Equipe",
+    financeiroLocal: "Financeiro",
+    catalogoLocal: "Catalogo",
+    backupCompletoLocal: "Backup",
+    assinaturaLocal: "Assinatura",
+    unificacaoLocal: "Recuperacao",
+    gestaoLocal: "Quadro",
+  };
+  await page.locator("#btnModo" + abas[id]).click();
 }
 // Harness explícito apenas para regressões de código legado de nuvem, com rede
 // totalmente simulada. Não representa acesso disponível na aplicação publicada.
 async function abrirNuvemLegadaSimulada(page) {
   await page.evaluate(async () => {
+    const url = new URL(location.href);
+    url.searchParams.set("equipe", "homologacao");
+    history.replaceState(null, "", url.href);
     const prefixo =
       document.documentElement.dataset.ambiente === "laboratorio"
         ? "../"
@@ -27,9 +35,6 @@ async function abrirNuvemLegadaSimulada(page) {
       );
       alternarModo("historico", true);
     }
-    const area = document.getElementById("nuvemLocal");
-    area.hidden = false;
-    area.inert = false;
   });
   await abrirFerramentaInterna(page, "nuvemLocal");
 }

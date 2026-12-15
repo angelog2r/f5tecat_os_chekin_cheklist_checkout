@@ -1,3 +1,8 @@
+import {
+  MODOS_ATENDIMENTO,
+  MODOS_SISTEMA,
+  ABAS_GESTAO,
+} from "../sessao.mjs?v=26";
 // acesso-navegacao: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
@@ -83,12 +88,7 @@ export function restaurarSessaoAssistencia() {
     );
     if (!dados || !Number.isFinite(dados.expira) || dados.expira <= Date.now())
       return;
-    if (
-      !["cliente", "tecnico", "os", "checkout", "historico"].includes(
-        dados.modo,
-      )
-    )
-      return;
+    if (!MODOS_SISTEMA.includes(dados.modo)) return;
     sessao.definirAcessoDesbloqueado(true);
     alternarModo(dados.modo);
   } catch {
@@ -149,13 +149,18 @@ export function sincronizarMenuEtapas() {
 }
 
 export function alternarModo(modo, senhaOk) {
+  if (!MODOS_SISTEMA.includes(modo)) return;
   if (
-    ["tecnico", "os", "checkout", "historico"].includes(modo) &&
+    MODOS_SISTEMA.includes(modo) &&
+    modo !== "cliente" &&
     !sessao.obterEstado().abasProtegidasDesbloqueadas &&
     !senhaOk
   ) {
     estado.ultimoFocoAntesDialog =
-      document.getElementById("entrarAssistencia") || document.activeElement;
+      (document.activeElement?.matches(".mode-btn, #entrarAssistencia")
+        ? document.activeElement
+        : document.querySelector(`.mode-btn[data-modo="${modo}"]`)) ||
+      document.activeElement;
     sessao.solicitarModoProtegido(modo);
     document.getElementById("senhaAbas").value = "";
     document.getElementById("erroSenhaAbas").classList.add("hidden");
@@ -169,8 +174,7 @@ export function alternarModo(modo, senhaOk) {
     return;
   if (senhaOk && modo !== "cliente") sessao.definirAcessoDesbloqueado(true);
 
-  if (!["cliente", "tecnico", "os", "checkout", "historico"].includes(modo))
-    return;
+  if (!MODOS_SISTEMA.includes(modo)) return;
   sessao.definirModo(modo);
   guardarSessaoAssistencia();
   if (
@@ -182,13 +186,26 @@ export function alternarModo(modo, senhaOk) {
   const acessoTecnico = document.getElementById("acessoTecnico");
   if (acessoTecnico) acessoTecnico.open = modo !== "cliente";
   estado.validacaoIniciada = false;
-  const botoes = {
-    cliente: document.getElementById("btnModoCliente"),
-    tecnico: document.getElementById("btnModoTecnico"),
-    os: document.getElementById("btnModoOS"),
-    checkout: document.getElementById("btnModoCheckout"),
-    historico: document.getElementById("btnModoHistorico"),
-  };
+  const botoes = Object.fromEntries(
+    [...document.querySelectorAll(".mode-btn[data-modo]")].map((b) => [
+      b.dataset.modo,
+      b,
+    ]),
+  );
+  document.getElementById("formOS").hidden = !MODOS_ATENDIMENTO.includes(modo);
+  for (const painel of document.querySelectorAll("[data-aba-funcao]")) {
+    const ativa = painel.dataset.abaFuncao.split(" ").includes(modo);
+    painel.classList.toggle("hidden", !ativa);
+    painel.inert = !ativa;
+    if (ativa) painel.setAttribute("aria-labelledby", botoes[modo].id);
+    for (const detalhe of painel.querySelectorAll("details[data-aba-direta]"))
+      detalhe.open = ativa;
+  }
+  document.dispatchEvent(
+    new CustomEvent("f5tec:aba-funcao", {
+      detail: { modo, gestao: ABAS_GESTAO[modo] || null },
+    }),
+  );
   Object.values(botoes).forEach((b) => {
     b.classList.remove("active");
     b.setAttribute("aria-selected", "false");
@@ -266,7 +283,7 @@ export function alternarModo(modo, senhaOk) {
       os: "blocoOS",
       checkout: "blocoCheckout",
       historico: "blocoHistorico",
-    }[modo],
+    }[modo] || botoes[modo]?.getAttribute("aria-controls"),
   );
   painelAtivo?.focus({ preventScroll: true });
   sincronizarMenuEtapas();
@@ -559,17 +576,21 @@ export function prepararAcessoNavegacao() {
     alternarModo("cliente");
   });
   document.addEventListener("darktech:reiniciar", guardarSessaoAssistencia);
-  // Impede acionar ferramentas por eventos normais enquanto bloqueadas.
-  document.getElementById("conteudoAssistencia")?.addEventListener(
-    "click",
-    (event) => {
-      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    },
-    true,
-  );
+  // A mudança de posição não retira o bloqueio das ferramentas locais.
+  for (const area of document.querySelectorAll(
+    "#conteudoAssistencia, [data-aba-funcao]",
+  )) {
+    area.addEventListener(
+      "click",
+      (event) => {
+        if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
+  }
   formAcesso = document.getElementById("formAcessoProtegido");
   if (formAcesso)
     formAcesso.addEventListener("submit", async (e) => {

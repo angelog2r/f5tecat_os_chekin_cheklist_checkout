@@ -55,15 +55,15 @@ test("etapa 2: avisos locais de atraso/parada/pronto e prévias manuais sem envi
     { base, ordens: [parada, pronta] },
   );
   await page.goto("./?sem-instrumentacao=1");
-  await page.locator("#bootDismiss").click();
+  await page.keyboard.press("Escape");
   await page.locator("#acessoTecnico > summary").click();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("etapa2-sintetica");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#gestaoLocal > summary").click();
+  await page.locator("#btnModoQuadro").click();
   await page
-    .locator("#gestaoConteudo nav")
-    .getByRole("button", { name: "Lembretes", exact: true })
+    .locator(".abas-principais")
+    .getByRole("tab", { name: "12. Lembretes", exact: true })
     .click();
   const conteudo = page.locator("#gestaoConteudo");
   await expect(conteudo).toContainText("Parada: Espera sintética de peça");

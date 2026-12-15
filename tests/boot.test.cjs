@@ -35,12 +35,13 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura tem loading, boas-vindas e botão visível de pular", (t) => {
+test("abertura tem loading e boas-vindas, sem botões de pular", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
   assert.equal(doc.getElementById("bootSkip"), null);
-  assert.equal(doc.getElementById("bootDismiss").hidden, false);
+  assert.equal(doc.getElementById("bootDismiss"), null);
+  assert.equal(doc.getElementById("presentationSkip"), null);
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {
@@ -100,7 +101,9 @@ test("falha mostra recuperação, não marca pronto e permite sair", (t) => {
   assert.equal(doc.getElementById("bootError").hidden, false);
   assert.equal(doc.getElementById("bootError").textContent, "Falha de teste");
   assert.equal(doc.getElementById("bootRetry").hidden, false);
-  doc.getElementById("bootDismiss").click();
+  doc
+    .getElementById("bootScreen")
+    .dispatchEvent(new w.Event("cancel", { cancelable: true }));
   assert.equal(doc.getElementById("bootScreen").open, false);
 });
 

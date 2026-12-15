@@ -28,7 +28,7 @@ for (const homologacao of [false, true])
     await page.goto(
       "./?sem-instrumentacao=1" + (homologacao ? "&equipe=homologacao" : ""),
     );
-    await page.locator("#bootDismiss").click();
+    await page.keyboard.press("Escape");
     await page.locator("#acessoTecnico > summary").click();
     await expect(page.locator("#nuvemLocal")).toHaveAttribute("hidden", "");
     await page.locator("#entrarAssistencia").click();
@@ -40,7 +40,7 @@ for (const homologacao of [false, true])
         "hidden",
         "",
       );
-      await page.locator("#nuvemLocal > summary").click();
+      await page.locator("#btnModoEquipe").click();
       await expect(page.locator("#nuvemEntrar")).toBeVisible();
     } else
       await expect(page.locator("#nuvemLocal")).toHaveAttribute("hidden", "");

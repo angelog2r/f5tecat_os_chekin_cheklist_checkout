@@ -96,7 +96,7 @@ function ordem(numero, nome) {
       );
       alternarModo("historico", true);
     });
-    await page.locator("#unificacaoLocal > summary").click();
+    await page.locator("#btnModoRecuperacao").click();
     return page;
   }
   async function base(page, key) {

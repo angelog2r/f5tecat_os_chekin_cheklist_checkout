@@ -28,32 +28,35 @@ test("inicializa sem erros, IDs duplicados, referências ARIA quebradas ou event
   assert.equal(doc.querySelectorAll('[role=tab][tabindex="0"]').length, 1);
 });
 
-test("menu suspenso mantém proteção, seleção e foco ao cancelar acesso", (t) => {
+test("abas no mesmo nível mantêm proteção, seleção e foco ao cancelar acesso", (t) => {
   const { dom, w, doc } = app();
   t.after(() => dom.window.close());
-  const acesso = doc.getElementById("acessoTecnico");
-  assert.equal(acesso.open, false);
-  assert.ok(acesso.closest("footer"));
-  acesso.open = true;
-  const menu = doc.getElementById("menuEtapas");
-  menu.focus();
-  assert.equal(menu.options.length, 4);
-  assert.equal(menu.querySelector('[value="cliente"]'), null);
-  assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
-  menu.value = "tecnico";
-  menu.dispatchEvent(new w.Event("change", { bubbles: true }));
+  const botao = doc.getElementById("btnModoFinanceiro");
+  botao.focus();
+  botao.click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
-  assert.equal(menu.value, "");
+  assert.equal(
+    doc.getElementById("btnModoCliente").getAttribute("aria-selected"),
+    "true",
+  );
   doc.getElementById("senhaAbas").value = "teste";
-  doc.getElementById("dialogAcessoProtegido").close();
+  doc.getElementById("cancelarSenha").click();
   assert.equal(doc.getElementById("senhaAbas").value, "");
-  assert.equal(doc.activeElement.id, "entrarAssistencia");
-  assert.equal(menu.value, "");
-  w.alternarModo("os", true);
-  assert.equal(menu.value, "os");
-  assert.equal(menu.querySelector('[value="checkout"]').disabled, true);
-  w.alternarModo("cliente", true);
-  assert.equal(acesso.open, false);
+  assert.equal(doc.activeElement.id, "btnModoFinanceiro");
+  w.alternarModo("financeiro", true);
+  assert.equal(
+    doc.getElementById("abaFinanceiro").classList.contains("hidden"),
+    false,
+  );
+  assert.equal(doc.getElementById("formOS").hidden, true);
+  assert.equal(botao.getAttribute("aria-selected"), "true");
+  assert.equal(doc.getElementById("menuEtapas").hidden, true);
+  w.alternarModo("cliente");
+  assert.equal(doc.getElementById("formOS").hidden, false);
+  assert.equal(
+    doc.getElementById("abaFinanceiro").classList.contains("hidden"),
+    true,
+  );
 });
 
 test("adicionar item executa uma única vez por clique", (t) => {
@@ -307,35 +310,35 @@ test("aba 4 mantém fotos, serviços realizados e checklist nesta ordem, na prod
 });
 
 for (const page of ["index.html", "dark-tech/index.html"])
-  test(`ferramentas de equipe/agenda ficam somente no recolhível do rodapé, inclusive sem JS: ${page}`, () => {
+  test(`funções independentes fora do formulário, ocultas inicialmente: ${page}`, () => {
     const { JSDOM } = require("jsdom");
     const dom = new JSDOM(fs.readFileSync(page, "utf8"));
     try {
       const doc = dom.window.document;
-      const area = doc.querySelector("footer #acessoTecnico");
-      assert.ok(area);
-      assert.equal(area.open, false);
-      for (const id of ["nuvemLocal", "clientesLocal"]) {
+      const nav = doc.querySelector('main [role="tablist"]');
+      assert.ok(nav);
+      assert.equal(nav.closest("[role=tabpanel], details"), null);
+      assert.equal(doc.querySelectorAll('[role="tablist"]').length, 1);
+      for (const id of [
+        "nuvemLocal",
+        "clientesLocal",
+        "financeiroLocal",
+        "catalogoLocal",
+        "gestaoLocal",
+      ]) {
         const ferramenta = doc.getElementById(id);
-        assert.equal(
-          ferramenta.parentElement,
-          doc.getElementById("conteudoAssistencia"),
-        );
-        assert.equal(
-          doc.getElementById("conteudoAssistencia").parentElement,
-          area,
-        );
-        assert.ok(doc.getElementById("conteudoAssistencia").hidden);
-        assert.ok(
-          doc.getElementById("conteudoAssistencia").hasAttribute("inert"),
-        );
+        const painel = ferramenta.closest("[data-aba-funcao]");
+        assert.equal(painel.parentElement.tagName, "MAIN");
+        assert.ok(painel.classList.contains("hidden"));
+        assert.ok(painel.hasAttribute("inert"));
+        assert.equal(ferramenta.closest("form"), null);
         assert.equal(ferramenta.open, false);
         assert.ok(ferramenta.hasAttribute("data-fora-rascunho"));
-        assert.equal(ferramenta.closest("main, form"), null);
         assert.equal(doc.querySelectorAll("#" + id).length, 1);
       }
-      assert.ok(doc.querySelector("main #formOS #cliente"));
-      assert.ok(area.querySelector("#menuEtapas"));
+      assert.equal(doc.getElementById("bootDismiss"), null);
+      assert.equal(doc.getElementById("presentationSkip"), null);
+      assert.equal(doc.querySelector(".homologacao-local-aviso"), null);
     } finally {
       dom.window.close();
     }

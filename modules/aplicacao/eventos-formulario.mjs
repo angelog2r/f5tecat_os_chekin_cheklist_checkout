@@ -400,7 +400,7 @@ export function conectarEventosFormulario() {
     modeSwitch.addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
       const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(
-          (b) => !b.disabled,
+          (b) => !b.disabled && !b.hidden,
         ),
         atual = botoes.indexOf(document.activeElement);
       if (atual < 0) return;
