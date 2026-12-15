@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=7">
-  <link rel="stylesheet" href="./componentes.css?v=7">
+  <link rel="stylesheet" href="./componentes.css?v=8">
 </head>
 <body>
 
@@ -108,8 +108,8 @@
     <small id="diaSemanaRetiradaRascunho" class="field-note" aria-live="polite">Selecione um dia</small>
     <div class="field calendar-time">
       <label for="horarioRetiradaRascunho">Horário *</label>
-      <input type="text" inputmode="numeric" placeholder="09:00" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" id="horarioRetiradaRascunho" aria-describedby="horarioRetiradaAjuda">
-      <small id="horarioRetiradaAjuda" class="field-note">⏰ Atendimento de segunda a sábado, das 09:00 às 17:00. Digite HH:MM (24 horas). Domingos, feriados nacionais e Sexta-feira Santa indisponíveis. Fechamentos estaduais/municipais e Carnaval/Corpus Christi são configurados pela assistência no calendário local.</small>
+      <input type="text" inputmode="numeric" placeholder="09:00" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" autocomplete="off" id="horarioRetiradaRascunho" aria-describedby="horarioRetiradaAjuda">
+      <small id="horarioRetiradaAjuda" class="field-note">⏰ Atendimento mediante agendamento, inclusive domingos e feriados, das 09:00 às 17:00. Digite HH:MM (24 horas).</small>
     </div>
     <small id="erroCalendarioRetirada" class="field-note text-danger hidden" role="alert"></small>
     <div class="date-time-actions">
@@ -280,6 +280,10 @@
         <div class="field"><label for="modelo">Modelo *</label><input type="text" id="modelo" required placeholder="Galaxy A52s"></div>
       </div>
       <div class="field"><label for="cor">Cor *</label><input type="text" id="cor" required placeholder="Preto"></div>
+<div class="field">
+        <label for="defeito">Defeito Relatado *</label>
+        <textarea id="defeito" required minlength="5" placeholder="Descreva o defeito"></textarea>
+      </div>
       <!-- Compatibilidade de OS/links/rascunhos anteriores: sem pergunta ou digitação de IMEI/série. A identificação operacional continua por foto no diagnóstico. -->
       <input type="hidden" id="identificacaoAparelho" value="">
       <div class="field" hidden inert>
@@ -340,10 +344,7 @@
           <button type="button" class="btn-link" id="btnLimparPadrao">Limpar</button>
         </div>
       </div>
-      <div class="field">
-        <label for="defeito">Defeito Relatado *</label>
-        <textarea id="defeito" required minlength="5" placeholder="Descreva o defeito"></textarea>
-      </div>
+
       <div class="field">
         <label for="observacao">Observação Adicional</label>
         <input type="text" id="observacao" placeholder="Avisos importantes">
@@ -418,7 +419,38 @@ Termos completos: *Lidos e aceitos digitalmente*
         <p>Registre os testes para preparar a estimativa. Na etapa 3, escolha os itens com o cliente antes do orçamento final.</p>
       </div>
       <div id="areaAgendamentoColeta" class="surface-box surface-box--warn field hidden">
-        <div id="informacoesAgendamentoColeta">
+        <div id="areaComodato" class="comodato-area hidden">
+          <h3>Aparelho Reserva (Comodato)</h3>
+          <fieldset class="field">
+            <legend>A assistência tem um aparelho reserva disponível para emprestar a este cliente? *</legend>
+            <p class="field-note">Marque Sim se puder emprestar um aparelho durante o reparo. Se não houver, o atendimento segue sem comodato.</p>
+            <div class="radio-group">
+              <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim"> Sim</label>
+              <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não"> Não</label>
+            </div>
+          </fieldset>
+          <div id="avisoComodatoIndisponivel" class="aviso-warn hidden" role="status">
+            <strong>Sem aparelho reserva disponível</strong>
+            <p>Avise o cliente na mensagem de agendamento e comodato. O atendimento seguirá sem comodato.</p>
+          </div>
+          <div id="camposComodato" class="hidden">
+            <div class="grid-2">
+              <div class="field"><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca" placeholder="Ex.: Motorola"></div>
+              <div class="field"><label for="comodatoModelo">Modelo *</label><input type="text" id="comodatoModelo" placeholder="Ex.: Moto G"></div>
+            </div>
+            <div class="field"><label for="comodatoCor">Cor *</label><input type="text" id="comodatoCor" placeholder="Preto"></div>
+            <div class="field"><label for="comodatoObservacao">Observação complementar do aparelho reserva</label><input type="text" id="comodatoObservacao" placeholder="Ex.: marcas de uso na tampa, tela sem trincas"></div>
+            <fieldset class="field">
+              <legend>Fotos * (Frente e Verso obrigatórias)</legend>
+              <div class="grid-2">
+                <div><label for="comodatoFotoFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoFotoFrente" accept="image/*" capture="environment" required></div>
+                <div><label for="comodatoFotoVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoFotoVerso" accept="image/*" capture="environment" required></div>
+                <div><label for="comodatoFotoIMEI" class="field-sub-label">IMEI</label><input type="file" id="comodatoFotoIMEI" accept="image/*" capture="environment"></div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+<div id="informacoesAgendamentoColeta">
           <h3>Agendamento de coleta</h3>
           <div class="laudo-tecnico">
             <strong>Cliente:</strong> <span id="clienteAgendamento">—</span><br>
@@ -444,37 +476,7 @@ Termos completos: *Lidos e aceitos digitalmente*
             <small id="confirmacaoDataHoraColetaTecnico" class="field-note hidden" aria-live="polite"></small>
           </div>
         </div>
-        <div id="areaComodato" class="comodato-area hidden">
-          <h3>Aparelho Reserva (Comodato)</h3>
-          <fieldset class="field">
-            <legend>A assistência tem um aparelho reserva disponível para emprestar a este cliente? *</legend>
-            <p class="field-note">Marque Sim se puder emprestar um aparelho durante o reparo. Se não houver, o atendimento segue sem comodato.</p>
-            <div class="radio-group">
-              <label class="radio-pill option-positive"><input type="radio" name="disponibilidadeComodato" value="Sim"> Sim</label>
-              <label class="radio-pill option-negative"><input type="radio" name="disponibilidadeComodato" value="Não"> Não</label>
-            </div>
-          </fieldset>
-          <div id="avisoComodatoIndisponivel" class="aviso-warn hidden" role="status">
-            <strong>Sem aparelho reserva disponível</strong>
-            <p>Avise o cliente na mensagem de agendamento e comodato. O atendimento seguirá sem comodato.</p>
-          </div>
-          <div id="camposComodato" class="hidden">
-            <div class="grid-2">
-              <div class="field" hidden inert><label for="comodatoMarca">Marca *</label><input type="text" id="comodatoMarca" placeholder="Ex.: Motorola"></div>
-              <div class="field" hidden inert><label for="comodatoModelo">Modelo *</label><input type="text" id="comodatoModelo" placeholder="Ex.: Moto G"></div>
-            </div>
-            <div class="field" hidden inert><label for="comodatoCor">Cor *</label><input type="text" id="comodatoCor" placeholder="Preto"></div>
-            <div class="field"><label for="comodatoObservacao">Descrição do aparelho reserva *</label><input type="text" id="comodatoObservacao" placeholder="Ex.: marcas de uso na tampa, tela sem trincas"></div>
-            <fieldset class="field">
-              <legend>Fotos * (Frente e Verso obrigatórias)</legend>
-              <div class="grid-2">
-                <div><label for="comodatoFotoFrente" class="field-sub-label">Frente *</label><input type="file" id="comodatoFotoFrente" accept="image/*" capture="environment" required></div>
-                <div><label for="comodatoFotoVerso" class="field-sub-label">Verso *</label><input type="file" id="comodatoFotoVerso" accept="image/*" capture="environment" required></div>
-                <div><label for="comodatoFotoIMEI" class="field-sub-label">IMEI</label><input type="file" id="comodatoFotoIMEI" accept="image/*" capture="environment"></div>
-              </div>
-            </fieldset>
-          </div>
-        </div>
+
         <div class="field hidden" id="areaBotaoPropostaAgendamento">
           <button type="button" id="btnEnviarConfirmacaoColeta" class="btn-whatsapp"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg><span>Enviar agendamento e comodato ao cliente</span></button>
           <div class="field hidden" id="campoConfirmacaoCliente">
@@ -531,6 +533,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         </div>
         <div id="areaPreOrcamento" class="hidden diagnostico-area">
           <h2 class="section-title">Laudo técnico e pré-orçamento (Etapa 1)</h2>
+          <p class="field-note">Sugestão inicial: Pix. O cliente pode trocar por dinheiro com troco ou cartão em até 18x no orçamento final. Não é aprovação nem pagamento.</p>
           <div id="conteudoPreOrcamento" class="pre-orcamento"></div>
         </div>
         <div class="field atendimento-subsection">
@@ -640,12 +643,13 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
 
       <h2 class="pagamento-heading">Forma de Pagamento</h2>
+      <p class="field-note">Pix é apenas uma sugestão inicial. O cliente pode escolher dinheiro com troco ou cartão em até 18x. Não representa aprovação nem pagamento.</p>
       <div class="registro-grid">
         <div class="field">
           <label for="formaPagamento">Forma</label>
           <select id="formaPagamento" required>
-            <option value="" selected disabled>Selecione</option>
-            <option>Dinheiro</option><option>PIX</option><option>Cartão de Crédito</option>
+            <option value="" disabled>Selecione</option>
+            <option>Dinheiro</option><option selected>PIX</option><option>Cartão de Crédito</option>
           </select>
         </div>
         <div class="field hidden" id="campoParcelas">
@@ -789,23 +793,9 @@ Termos completos: *Lidos e aceitos digitalmente*
 
       <div id="areaComodatoDevolucao" class="surface-box hidden comodato-devolucao-panel">
         <h3>Recolhimento do aparelho em comodato</h3>
-        <div class="field hidden" id="controleOcorrenciaComodato"><label for="resolucaoAvaria">Conferência de avaria / kit do comodato</label>
-          <select id="resolucaoAvaria"><option value="">Sem ocorrência registrada</option><option value="pendente">Avaria ou kit incompleto — em análise</option><option value="resolvida">Ocorrência resolvida com o cliente</option></select>
-          <label for="motivoResolucaoAvaria">Registro da resolução</label><textarea id="motivoResolucaoAvaria" placeholder="Descreva a ocorrência e a solução acordada; eventual cobrança deve ser aprovada na aba 3."></textarea>
-        </div>
+
         <p id="statusRecolhimentoComodato" role="status" aria-live="polite"></p>
         <div id="camposRecolhimentoComodato" class="hidden">
-        <div id="infoComodatoDevolucao" class="laudo-tecnico"></div>
-        <fieldset class="field" id="grupoEstadoComodatoDevolucao">
-          <legend>Estado do aparelho devolvido *</legend>
-          <div class="radio-group">
-            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="Liga"> Liga</label>
-            <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Não Liga"> Não Liga</label>
-            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="OK"> OK — sem novas avarias</label>
-            <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Defeito"> Defeito</label>
-            <label class="radio-pill option-indecisive"><input type="radio" name="comodatoEstadoDevolucao" value="Não Testado"> Não Testado</label>
-          </div>
-        </fieldset>
         <div class="field" id="linhaChkComodato">
           <fieldset class="field">
           <legend>O aparelho em comodato foi recolhido pela assistência? *</legend>
@@ -817,10 +807,20 @@ Termos completos: *Lidos e aceitos digitalmente*
         </fieldset>
           <span hidden><input type="checkbox" id="chkComodatoRecolhido" aria-label="Recolhimento do comodato (compatibilidade)"></span>
         </div>
-        <div class="field">
-          <label for="comodatoObsDevolucao">Observação</label>
-          <input type="text" id="comodatoObsDevolucao" placeholder="Ex.: devolvido com carregador">
-        </div>
+<div id="infoComodatoDevolucao" class="laudo-tecnico"></div>
+        <div id="detalhesComodatoRecolhido" class="hidden">
+<fieldset class="field" id="grupoEstadoComodatoDevolucao">
+          <legend>Estado do aparelho devolvido *</legend>
+          <div class="radio-group">
+            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="Liga"> Liga</label>
+            <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Não Liga"> Não Liga</label>
+            <label class="radio-pill option-positive"><input type="radio" name="comodatoEstadoDevolucao" value="OK"> OK — sem novas avarias</label>
+            <label class="radio-pill option-negative"><input type="radio" name="comodatoEstadoDevolucao" value="Defeito"> Defeito</label>
+            <label class="radio-pill option-indecisive"><input type="radio" name="comodatoEstadoDevolucao" value="Não Testado"> Não Testado</label>
+          </div>
+        </fieldset>
+
+
         <fieldset class="field">
           <legend>Fotos do comodato devolvido * (Frente, Verso e IMEI obrigatórias)</legend>
           <p class="field-note">Sem novas avarias (OK), você pode selecionar as fotos registradas na entrega. Com defeito, avarias ou estado não confirmado, registre fotos novas.</p>
@@ -830,6 +830,15 @@ Termos completos: *Lidos e aceitos digitalmente*
             <div><label for="comodatoDevIMEI" class="field-sub-label">IMEI *</label><input type="file" id="comodatoDevIMEI" accept="image/*" capture="environment" required><label class="checkbox-row hidden" id="opcaoReutilizar_comodatoDevIMEI"><input type="checkbox" id="reutilizar_comodatoDevIMEI" data-reutilizar-comodato="comodatoDevIMEI"><span>Usar foto de IMEI registrada na entrega</span></label><div class="comodato-reutilizacao-preview hidden" id="previaReutilizar_comodatoDevIMEI"></div></div>
           </div>
         </fieldset>
+<div class="field">
+          <label for="comodatoObsDevolucao">Observação</label>
+          <input type="text" id="comodatoObsDevolucao" placeholder="Ex.: devolvido com carregador">
+        </div>
+<div class="field hidden" id="controleOcorrenciaComodato"><label for="resolucaoAvaria">Conferência de avaria / kit do comodato</label>
+          <select id="resolucaoAvaria"><option value="">Sem ocorrência registrada</option><option value="pendente">Avaria ou kit incompleto — em análise</option><option value="resolvida">Ocorrência resolvida com o cliente</option></select>
+          <label for="motivoResolucaoAvaria">Registro da resolução</label><textarea id="motivoResolucaoAvaria" placeholder="Descreva a ocorrência e a solução acordada; eventual cobrança deve ser aprovada na aba 3."></textarea>
+        </div>
+</div>
         </div>
       </div>
 
@@ -935,11 +944,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       </div>
     </section>
 
-    <div class="surface-box" data-flow-ui data-fora-rascunho>
-      <button type="button" id="salvarOSLocal">Salvar OS</button>
-      <p>Salva somente neste navegador, sem abrir WhatsApp nem enviar arquivos. Compartilhar continua opcional no botão separado. Na saída, salve o laudo, registre a entrega e salve novamente para encerrar.</p>
-      <p id="salvarOSLocalAviso" role="status" aria-live="polite"></p>
-    </div>
+    <p id="salvarOSLocalAviso" class="aviso-danger hidden" role="alert" data-flow-ui data-fora-rascunho></p>
     <button type="submit" class="btn-submit btn-whatsapp">
       <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/></svg>
       <span id="textoBotaoEnvio" aria-live="polite">Enviar para F5 Tec Assistência Técnica</span>

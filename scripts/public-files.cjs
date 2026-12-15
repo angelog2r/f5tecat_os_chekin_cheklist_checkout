@@ -100,6 +100,7 @@ const base = [
   "modules/fotos-upload.mjs",
   "modules/sessao.mjs",
   "modules/fluxo-guiado.mjs",
+  "modules/paginacao-a4.mjs",
   "modules/rascunho-posse.mjs",
   "modules/rascunho-formulario.mjs",
   "modules/rascunhos.mjs",

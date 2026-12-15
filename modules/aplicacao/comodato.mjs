@@ -36,12 +36,16 @@ export function atualizarCamposComodato() {
       "hidden",
       !simCliente || sessao.obterEstado().modoAtual === "tecnico",
     );
-  ["comodatoObservacao", "comodatoFotoFrente", "comodatoFotoVerso"].forEach(
-    (id) => {
-      const el = document.getElementById(id);
-      if (el) el.required = requerDadosComodato;
-    },
-  );
+  [
+    "comodatoMarca",
+    "comodatoModelo",
+    "comodatoCor",
+    "comodatoFotoFrente",
+    "comodatoFotoVerso",
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.required = requerDadosComodato;
+  });
   if (simCliente && sessao.obterEstado().modoAtual === "tecnico") {
     document
       .getElementById("camposComodato")
@@ -87,7 +91,9 @@ export function pendenciasComodatoTecnico() {
       },
     ];
   const campos = {
-    comodatoObservacao: "descrição do aparelho reserva",
+    comodatoMarca: "marca do aparelho reserva",
+    comodatoModelo: "modelo do aparelho reserva",
+    comodatoCor: "cor do aparelho reserva",
   };
   Object.entries(campos).forEach(([id, nome]) => {
     if (!document.getElementById(id).value.trim())
@@ -131,6 +137,9 @@ export function atualizarAreaComodatoDevolucao() {
     .getElementById("camposRecolhimentoComodato")
     .classList.toggle("hidden", !mostrar);
   const recolhido = document.getElementById("chkComodatoRecolhido").checked;
+  document
+    .getElementById("detalhesComodatoRecolhido")
+    .classList.toggle("hidden", !mostrar || !recolhido);
   const solicitado = radioValor("comodato").startsWith("Sim");
   document.getElementById("statusRecolhimentoComodato").textContent = mostrar
     ? recolhido
@@ -146,15 +155,15 @@ export function atualizarAreaComodatoDevolucao() {
   document
     .querySelectorAll('input[name="comodatoEstadoDevolucao"]')
     .forEach((el, idx) => {
-      el.required = mostrar && idx === 0;
+      el.required = mostrar && recolhido && idx === 0;
     });
   const observacao = document.getElementById("comodatoObsDevolucao");
   if (observacao) observacao.required = false;
   ["comodatoDevFrente", "comodatoDevVerso", "comodatoDevIMEI"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.required = mostrar;
+    if (el) el.required = mostrar && recolhido;
   });
-  atualizarFotosReutilizadasComodato(mostrar);
+  atualizarFotosReutilizadasComodato(mostrar && recolhido);
   if (!mostrar) return;
   const info = document.getElementById("infoComodatoDevolucao");
   const marca = document.getElementById("comodatoMarca").value.trim();

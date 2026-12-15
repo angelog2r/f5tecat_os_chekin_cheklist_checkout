@@ -8,11 +8,7 @@ import {
   sessao,
   whatsappValido,
 } from "./contexto.mjs?v=26";
-import {
-  getWhatsappCliente,
-  mostrarAlerta,
-  radioValor,
-} from "./dialogos.mjs?v=26";
+import { getWhatsappCliente, mostrarAlerta } from "./dialogos.mjs?v=26";
 import { atualizarStatusReparo } from "./status-reparo.mjs?v=26";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
@@ -279,10 +275,11 @@ export async function enviarLaudoSaidaAntecipado() {
     atualizarVisibilidadeChecklistFinalizacao();
     atualizarEstadoEnvio();
     notificarCheckout(
-      radioValor("statusReparo") === "Cancelamento"
+      document.getElementById("statusReparo").value === "Cancelamento"
         ? "Relatório de Saída sem Reparo preparado para envio ao cliente."
         : "Relatório de Reparo e Testes e resumo do pagamento preparados para envio. Aguarde a resposta do cliente com a forma de recebimento.",
-      "WhatsApp aberto",
     );
+    document.dispatchEvent(new Event("f5tec:saida-compartilhada"));
+    document.dispatchEvent(new Event("f5tec:salvar-agora"));
   }, false);
 }

@@ -31,6 +31,8 @@ function preparar(t, comIMEI = true) {
     },
   ]);
   w.eval("osSessaoNumero='2026-0001'");
+  doc.getElementById("chkComodatoRecolhido").checked = true;
+  doc.getElementById("confirmacaoComodatoRecolhido").value = "Sim";
   w.alternarModo("checkout", true);
   const escolher = (id) => {
     const el = doc.getElementById(`reutilizar_${id}`);

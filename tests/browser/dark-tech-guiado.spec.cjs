@@ -328,7 +328,7 @@ test("Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário"
   page,
 }) => {
   await abrir(page);
-  await expect(page.locator(".mode-btn").first()).toBeVisible();
+  await expect(page.locator(".mode-btn").first()).toBeHidden();
   await expect(page.locator("#menuEtapas")).toBeHidden();
   await expect(page.locator("#acessoTecnico")).not.toHaveAttribute("open", "");
   await expect(page.locator("footer #acessoTecnico")).toHaveCount(1);
@@ -341,7 +341,16 @@ test("Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário"
   await page.locator("#cancelarSenha").click();
   await expect(page.locator("#entrarAssistencia")).toBeFocused();
   await page.locator("#cliente").fill("Cliente sintético");
-  await expect(page.locator("#avisoRascunho")).toContainText("Rascunho salvo");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("f5tec_os_rascunho_v1"))?.fields
+            ?.cliente,
+      ),
+    )
+    .toBe("Cliente sintético");
+  await expect(page.locator("#avisoRascunho")).toBeHidden();
   expect(
     await page.evaluate(() =>
       Boolean(
@@ -678,7 +687,12 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   await page
     .locator('input[name="disponibilidadeComodato"][value="Sim"]')
     .check();
-  for (const [id, value] of [["comodatoObservacao", "Marcas de uso"]]) {
+  for (const [id, value] of [
+    ["comodatoMarca", "Marca fictícia"],
+    ["comodatoModelo", "Modelo teste"],
+    ["comodatoCor", "Preto"],
+    ["comodatoObservacao", "Marcas de uso"],
+  ]) {
     await expect(page.locator("#" + id)).toBeVisible();
     await page.locator("#" + id).fill(value);
   }
@@ -692,7 +706,7 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   ])
     await expect(page.locator("#" + id)).toBeVisible();
   await expect(page.locator("#comodatoMarca")).toBeHidden();
-  await expect(page.locator("#btnEnviarConfirmacaoColeta")).toBeVisible();
+  await expect(page.locator("#btnEnviarConfirmacaoColeta")).toBeHidden();
   await page.locator("#flowNext").click();
   await expect(page.locator("#flowFeedback")).not.toBeEmpty();
   await page.locator("#flowBack").click();
@@ -706,8 +720,13 @@ test("Comodato: identificação agrupada, fotos e envio separados, disponibilida
   await expect(page.locator("#avisoComodatoIndisponivel")).toBeVisible();
   await page.locator("#flowNext").click();
   await expect(page.locator("#comodatoFotoFrente")).toBeHidden();
+  await revelar(page, "btnEnviarConfirmacaoColeta");
   await expect(page.locator("#btnEnviarConfirmacaoColeta")).toBeVisible();
-  await page.locator("#flowBack").click();
+  await page.evaluate(() =>
+    __f5guia.revelar(
+      document.querySelector('input[name="disponibilidadeComodato"]'),
+    ),
+  );
   await page
     .locator('input[name="disponibilidadeComodato"][value="Sim"]')
     .check();

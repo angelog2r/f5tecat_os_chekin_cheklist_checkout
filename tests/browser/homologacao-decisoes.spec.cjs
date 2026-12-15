@@ -30,7 +30,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   });
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#versaoSistema")).toHaveText("1.26.0");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.27.0");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();
@@ -119,10 +119,13 @@ test("4/9/14/16: triagem unida e Salvar OS sem janela/rede, senha não persistid
   await expect(page.locator("#blocoTermos")).toBeVisible();
   await page.locator("#aceiteTermos").check();
   const titulo = await page.locator("#flowTitle").textContent();
-  await page.locator("#salvarOSLocal").click();
-  await expect(page.locator("#salvarOSLocalAviso")).toContainText(
-    "salva localmente",
-  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => JSON.parse(localStorage.getItem("f5tec_os_history_v1"))?.length,
+      ),
+    )
+    .toBe(1);
   const raw = await page.evaluate(() =>
     localStorage.getItem("f5tec_os_history_v1"),
   );
@@ -212,20 +215,15 @@ for (const tipo of ["Smartphone", "PC / Notebook"])
       await page.locator("#formAcessoProtegido button[type=submit]").click();
       await page.locator(".btn-os-edit").click();
       await page.locator("#btnModoCheckout").click();
-      await page.locator("#salvarOSLocal").click();
-      await expect(page.locator("#salvarOSLocalAviso")).toContainText(
-        "salva localmente",
-      );
-      const parcial = await page.evaluate(
-        () => JSON.parse(localStorage.getItem("f5tec_os_history_v1"))[0],
-      );
-      expect(parcial.checkout.laudoSaidaSalvoLocal).toBe(true);
-      expect(parcial.checkout.laudoSaidaEnviado).toBe(false);
-      await page.locator("#salvarOSLocal").click();
       const esperado = resposta === "Cancelamento" ? "Cancelado" : "Concluído";
-      await expect(page.locator("#salvarOSLocalAviso")).toContainText(
-        "— " + esperado,
-      );
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("f5tec_os_history_v1"))[0].status,
+          ),
+        )
+        .toBe(esperado);
       const final = await page.evaluate(
         () => JSON.parse(localStorage.getItem("f5tec_os_history_v1"))[0],
       );

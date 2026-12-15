@@ -1,10 +1,8 @@
-// Persistência local explícita. Não abre janela, não chama rede e não marca
-// documentos como enviados. A captura/validação de fotos permanece no núcleo.
+// Salvamento automático local. Compartilhar permanece manual e independente.
 import { estado } from "./estado.mjs?v=26";
 import { sessao, validarCPF } from "./contexto.mjs?v=26";
-import { salvarOS } from "./historico-atendimento.mjs?v=26";
+import { salvarOS, coletarDadosOS } from "./historico-atendimento.mjs?v=26";
 import { getHistorico } from "./historico-repositorio.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
 import { registrarAceiteLocal } from "./workflow.mjs?v=26";
 import {
   atualizarEstadoEnvio,
@@ -23,17 +21,44 @@ import { salvarRascunho } from "./rascunho.mjs?v=26";
 
 export function prepararSalvamentoLocal(root) {
   const d = root.document,
-    btn = d.getElementById("salvarOSLocal"),
+    form = d.getElementById("formOS"),
     aviso = d.getElementById("salvarOSLocalAviso");
-  if (!btn) return;
-  let ocupado = false;
+  let ocupado = false,
+    pendente = false,
+    timer,
+    ultima = "";
+  const falha = (mensagem) => {
+    aviso.textContent = mensagem;
+    aviso.classList.remove("hidden");
+  };
   async function salvar() {
-    if (ocupado || sessao.obterEstado().enviando) return;
+    if (estado.carregandoRascunho || estado.rascunhoInvalido) return;
+    const temEdicao =
+      estado.osSessaoNumero ||
+      estado.registrosOS.length ||
+      [
+        "cliente",
+        "cpf",
+        "telefone",
+        "marca",
+        "modelo",
+        "cor",
+        "defeito",
+        "observacao",
+        "enderecoEntrega",
+      ].some((id) => d.getElementById(id).value.trim());
+    if (!temEdicao) return;
+    if (!salvarRascunho()) {
+      falha(
+        "O salvamento automático falhou. Verifique espaço e permissões deste navegador; mantenha esta página aberta para não perder os dados.",
+      );
+      return;
+    }
+    if (ocupado || sessao.obterEstado().enviando) {
+      pendente = true;
+      return;
+    }
     ocupado = true;
-    btn.disabled = true;
-    aviso.textContent = "Salvando neste navegador…";
-    // Somente flags do fluxo podem ser revertidas em falha. O repositório mantém
-    // seus próprios locks, revisões, validação e preservação do registro anterior.
     const flags = {
       financeiroAprovado: estado.financeiroAprovado,
       preOrcamentoSalvoLocal: estado.preOrcamentoSalvoLocal,
@@ -46,13 +71,10 @@ export function prepararSalvamentoLocal(root) {
         modo !== "cliente" &&
         !sessao.obterEstado().abasProtegidasDesbloqueadas
       )
-        throw new Error("Acesse a área da assistência com a senha local.");
-      if (d.querySelector(".registro-edicao [aria-invalid=true]"))
-        throw new Error(
-          "Corrija os valores indicados junto aos itens antes de salvar.",
-        );
-      let status,
-        proximo = null;
+        return;
+      // Dados incompletos ficam no rascunho: não são falha de persistência e
+      // nunca inventam aceite, recebimento, resposta, quitação ou encerramento.
+      if (d.querySelector(".registro-edicao [aria-invalid=true]")) return;
       const atual = getHistorico().find(
         (os) => os.numero === estado.osSessaoNumero,
       );
@@ -62,37 +84,34 @@ export function prepararSalvamentoLocal(root) {
           atual.status,
         )
       )
-        throw new Error(
-          "OS já encerrada. Consulte ou reabra pelo histórico antes de editar.",
-        );
+        return;
+      let status;
       if (modo === "cliente") {
         if (
           !atualizarEstadoEnvio() ||
           !validarCPF(d.getElementById("cpf").value) ||
           !d.getElementById("aceiteTermos").checked
         )
-          throw new Error(
-            "Confira os dados do cliente, o checklist e o aceite dos termos antes de salvar.",
-          );
+          return;
+        // Não retrocede uma OS já em bancada/orçamento ao revisar cadastro.
         registrarAceiteLocal();
-        status = "Pré-Check-in Recebido";
+        status = atual?.status || "Pré-Check-in Recebido";
       } else if (modo === "tecnico") {
-        const pendencias = obterPendenciasDiagnostico();
-        if (pendencias.length)
-          throw new Error(pendencias.map((p) => p.texto).join(" "));
+        if (obterPendenciasDiagnostico().length) return;
         estado.preOrcamentoSalvoLocal = true;
-        status = "Laudo Preliminar Concluído";
-        proximo = "os";
+        status =
+          atual &&
+          !["Pré-Check-in Recebido", "Laudo Preliminar Concluído"].includes(
+            atual.status,
+          )
+            ? atual.status
+            : "Laudo Preliminar Concluído";
       } else if (modo === "os") {
-        if (!statusTecnicoAtualizado() || !orcamentoProntoParaEnvio())
-          throw new Error(
-            "Confira o recebimento na bancada, os valores e a resposta real ao orçamento.",
-          );
+        if (!statusTecnicoAtualizado() || !orcamentoProntoParaEnvio()) return;
         const resposta = d.getElementById("statusReparo").value;
         if (resposta === "Aprovado" || resposta === "Cancelamento") {
-          estado.financeiroAprovado = true; // autoriza execução/devolução, não quitação
+          estado.financeiroAprovado = true;
           status = resposta === "Cancelamento" ? "Reprovado" : "Em Manutenção";
-          proximo = "checkout";
         } else status = "Em Orçamento";
       } else if (modo === "checkout") {
         if (
@@ -100,46 +119,68 @@ export function prepararSalvamentoLocal(root) {
           !checklistSaidaCompleto() ||
           !obterServicosRealizados()
         )
-          throw new Error(
-            "Confira a aprovação e complete o checklist, os serviços realizados e as evidências de saída.",
-          );
-        if (!estado.laudoSaidaSalvoLocal && !estado.laudoSaidaEnviado) {
-          estado.laudoSaidaSalvoLocal = true;
-          status = "Check-out Concluído";
-        } else {
-          if (!atualizarEstadoEnvio())
-            throw new Error(
-              "Registre o aceite da entrega/retirada e conclua as conferências finais antes de encerrar.",
-            );
-          status =
-            d.getElementById("statusReparo").value === "Cancelamento"
-              ? "Cancelado"
-              : "Concluído";
-        }
-      } else
-        throw new Error(
-          "Abra o atendimento para salvar. O histórico é uma consulta.",
-        );
+          return;
+        estado.laudoSaidaSalvoLocal = true;
+        status = atualizarEstadoEnvio()
+          ? d.getElementById("statusReparo").value === "Cancelamento"
+            ? "Cancelado"
+            : "Concluído"
+          : "Check-out Concluído";
+      } else return;
+      const assinatura = JSON.stringify({
+        numero: estado.osSessaoNumero,
+        status,
+        dados: coletarDadosOS(),
+      });
+      if (assinatura === ultima) return;
       const numero = await salvarOS(status);
       persistido = true;
+      ultima = JSON.stringify({
+        numero,
+        status,
+        dados: JSON.parse(assinatura).dados,
+      });
+      if (estado.financeiroAprovado)
+        d.getElementById("btnModoCheckout").disabled = false;
       salvarRascunho();
-      if (proximo) {
-        if (proximo === "checkout")
-          d.getElementById("btnModoCheckout").disabled = false;
-        alternarModo(proximo);
-      }
       atualizarVisibilidadeChecklistFinalizacao();
       atualizarEstadoEnvio();
-      aviso.textContent = `OS ${numero} salva localmente — ${status}. Nenhuma mensagem ou arquivo foi enviado. Faça backup completo para preservar os dados fora deste navegador.`;
-    } catch (e) {
-      if (!persistido) Object.assign(estado, flags);
-      aviso.textContent =
-        e.message ||
-        "Não foi possível salvar. Preserve o atendimento e tente novamente.";
+      aviso.textContent = "";
+      aviso.classList.add("hidden");
+      d.dispatchEvent(
+        new CustomEvent("f5tec:salvo-automaticamente", {
+          detail: { numero, status },
+        }),
+      );
+    } catch (erro) {
+      falha(
+        erro.message ||
+          "O salvamento automático falhou. Mantenha a página aberta e tente novamente.",
+      );
     } finally {
+      if (!persistido) Object.assign(estado, flags);
       ocupado = false;
-      btn.disabled = false;
+      if (pendente) {
+        pendente = false;
+        agendar();
+      }
     }
   }
-  btn.addEventListener("click", salvar);
+  function agendar() {
+    clearTimeout(timer);
+    timer = setTimeout(salvar, 350);
+  }
+  for (const evento of ["input", "change", "focusout"])
+    form.addEventListener(evento, agendar);
+  for (const evento of [
+    "darktech:modo",
+    "f5tec:atendimento-pronto",
+    "f5tec:salvar-agora",
+  ])
+    d.addEventListener(evento, agendar);
+  d.addEventListener("darktech:reiniciar", () => {
+    ultima = "";
+    clearTimeout(timer);
+  });
+  root.addEventListener("pagehide", salvarRascunho);
 }

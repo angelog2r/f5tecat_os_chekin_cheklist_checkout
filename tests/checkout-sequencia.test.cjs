@@ -55,7 +55,7 @@ test("pré-orçamento mantém PIX padrão e oferece até 18 vezes conforme liber
     `registrosOS = [{id:'pre',categoria:'Serviço',descricao:'Limpeza',quantidade:1,valor:100}]`,
   );
   const mensagem = w.gerarMensagemTecnico("2026-0001");
-  assert.match(mensagem, /Forma de pagamento padrão: \*PIX\*/);
+  assert.match(mensagem, /Sugestão de pagamento: \*PIX\*/);
   assert.match(mensagem, /Dinheiro: precisa de troco/);
   assert.match(
     mensagem,
@@ -115,13 +115,15 @@ test("empréstimo confirmado mostra estado, fotos Frente/Verso/IMEI e situação
     false,
   );
   for (const id of ["comodatoDevFrente", "comodatoDevVerso", "comodatoDevIMEI"])
-    assert.equal(doc.getElementById(id).required, true);
+    assert.equal(doc.getElementById(id).required, false);
   assert.match(
     doc.getElementById("statusRecolhimentoComodato").textContent,
     /pendente/,
   );
   doc.getElementById("chkComodatoRecolhido").checked = true;
   w.atualizarEstadoEnvio();
+  for (const id of ["comodatoDevFrente", "comodatoDevVerso", "comodatoDevIMEI"])
+    assert.equal(doc.getElementById(id).required, true);
   assert.match(
     doc.getElementById("statusRecolhimentoComodato").textContent,
     /registrado/,

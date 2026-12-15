@@ -41,7 +41,7 @@ for (const ambiente of ["./", "./dark-tech/"])
       await expect(page.locator(`#${id}`)).not.toHaveAttribute("required", "");
     }
     await expect(page.locator("#identificacaoAparelho")).toBeHidden();
-    await expect(page.locator("#servicoEntrega")).toBeVisible();
+    await expect(page.locator("#defeito")).toBeVisible();
     for (const id of ["cor", "modelo", "marca", "tipo"]) {
       await page.locator("#flowBack").click();
       await expect(page.locator(`#${id}`)).toBeVisible();

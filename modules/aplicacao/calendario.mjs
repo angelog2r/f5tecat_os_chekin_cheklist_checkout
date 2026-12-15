@@ -1,17 +1,32 @@
-import { avisoExpediente } from "../expediente-local.mjs?v=26";
-import { lerGestaoLocal } from "../gestao-local.mjs?v=26";
-import { CFG } from "./contexto.mjs?v=26";
-// Falha de leitura não deve liberar silenciosamente um dia bloqueado.
+import { dataCivil } from "../expediente-local.mjs?v=26";
+// Todos os dias podem ser agendados. Metadados de feriados legados são preservados.
 export function avisoDiaComercial(data) {
-  if (!data) return "";
-  try {
-    const feriados = CFG
-      ? lerGestaoLocal(localStorage, CFG.storageKey).dados.feriados
-      : [];
-    return avisoExpediente(data, feriados);
-  } catch {
-    return "Expediente local indisponível. Confira a base de gestão antes de agendar.";
-  }
+  return data && !dataCivil(data) ? "Data inválida." : "";
+}
+
+export function mascararHorario(valor) {
+  const digitos = String(valor || "")
+    .replace(/\D/g, "")
+    .slice(0, 4);
+  return digitos.length > 2
+    ? digitos.slice(0, 2) + ":" + digitos.slice(2)
+    : digitos;
+}
+export function normalizarHorario(valor) {
+  const d = String(valor || "")
+    .replace(/\D/g, "")
+    .slice(0, 4);
+  if (!d) return "";
+  if (d.length <= 2) return d.padStart(2, "0") + ":00";
+  const completo = d.padStart(4, "0");
+  return completo.slice(0, 2) + ":" + completo.slice(2);
+}
+export function editarHorarioCalendario(finalizar = false) {
+  const campo = document.getElementById("horarioRetiradaRascunho");
+  campo.value = finalizar
+    ? normalizarHorario(campo.value)
+    : mascararHorario(campo.value);
+  atualizarPreviewCalendario();
 }
 
 // calendario: contratos ES explícitos, sem efeitos na importação.
@@ -81,7 +96,7 @@ export function atualizarPreviewCalendario() {
       ? minimo.slice(11, 16)
       : "09:00";
   preview.textContent = diaSemana
-    ? `Dia selecionado: ${diaSemana}${horario ? ` às ${horario}` : ""}`
+    ? `Dia selecionado: ${diaSemana}${horarioComercial(horario) ? ` às ${horario}` : ""}`
     : "Selecione um dia";
   atualizarConfirmacaoCalendario();
 }
@@ -99,7 +114,9 @@ export function atualizarConfirmacaoCalendario() {
   const invalido = Boolean(valor && minimo && valor < minimo),
     foraComercial = Boolean(horario && !horarioComercial(horario));
   let msg = avisoDiaComercial(estado.dataRascunhoCalendario);
-  if (foraComercial)
+  if (horario && !/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(horario))
+    msg = "Horário inválido. Use HH:MM, entre 00:00 e 23:59.";
+  else if (foraComercial)
     msg = `Atendimento apenas das ${HORARIO_MIN}h às ${HORARIO_MAX}h.`;
   else if (invalido) msg = "Escolha um horário futuro.";
   erro.textContent = msg;
@@ -215,6 +232,7 @@ export function abrirCalendario(chave) {
 export const abrirCalendarioRetirada = () => abrirCalendario("retirada");
 
 export function confirmarDataHoraCalendario() {
+  editarHorarioCalendario(true);
   const cfg = cfgCalendario(estado.calendarioAtual),
     horario = document.getElementById("horarioRetiradaRascunho").value;
   if (!estado.dataRascunhoCalendario || !horario) {

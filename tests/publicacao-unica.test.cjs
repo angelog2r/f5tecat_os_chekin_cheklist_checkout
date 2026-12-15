@@ -17,7 +17,10 @@ function bases(t) {
     origem = path.join(dir, "origem"),
     build = path.join(dir, "build"),
     destino = path.join(dir, "destino");
-  const config = fs.readFileSync("config.mjs", "utf8");
+  // Este publicador é histórico e continua fixado na release 1.26.0.
+  const config = fs
+    .readFileSync("config.mjs", "utf8")
+    .replace(/versao: "[0-9.]+"/, 'versao: "1.26.0"');
   function gravar(base, file, texto) {
     fs.mkdirSync(path.dirname(path.join(base, file)), { recursive: true });
     fs.writeFileSync(path.join(base, file), texto);
@@ -38,7 +41,7 @@ function bases(t) {
   antigo.preparar(base, legado, origem);
   const { readPublicFile } = require("../scripts/public-content.cjs");
   for (const f of require("../scripts/public-files.cjs"))
-    gravar(build, f, readPublicFile(f));
+    gravar(build, f, f === "config.mjs" ? config : readPublicFile(f));
   return { dir, origem, build, destino };
 }
 test("sistema único preserva artefato/homologações/recuperações e permite retorno byte a byte", (t) => {

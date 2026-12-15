@@ -23,7 +23,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       page.locator("#bootDismiss, #presentationSkip, .homologacao-local-aviso"),
     ).toHaveCount(0);
     const nav = page.locator(".abas-principais");
-    await expect(nav).toBeVisible();
+    await expect(nav).toBeHidden();
     await expect(page.locator('[role="tablist"]')).toHaveCount(1);
     expect(
       await nav
@@ -41,14 +41,17 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       expect(rotulo).toMatch(new RegExp(`^${i + 1}\\. `)),
     );
     await expect(page.locator("#menuEtapas")).toBeHidden();
-    await page.locator("#btnModoFinanceiro").click();
+    await page.locator("#acessoTecnico > summary").click();
+    await page.locator("#entrarAssistencia").click();
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     await expect(page.locator("#finMes")).toBeHidden();
     await page.locator("#cancelarSenha").click();
-    await expect(page.locator("#btnModoFinanceiro")).toBeFocused();
-    await page.locator("#btnModoFinanceiro").click();
+    await expect(page.locator("#entrarAssistencia")).toBeFocused();
+    await page.locator("#entrarAssistencia").click();
     await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
+    await page.locator("#btnModoFinanceiro").click();
+    await expect(nav).toBeVisible();
     await expect(page.locator("#abaFinanceiro")).toBeVisible();
     await expect(page.locator("#finAtualizar")).toBeVisible();
     await expect(page.locator("#formOS")).toBeHidden();
@@ -123,7 +126,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#sairAssistencia").click();
     await expect(page.locator("#abaFinanceiro")).toBeHidden();
     await expect(page.locator("#cliente")).toBeVisible();
-    await page.locator("#btnModoFinanceiro").click();
+    await expect(nav).toBeHidden();
+    await page.locator("#acessoTecnico > summary").click();
+    await page.locator("#entrarAssistencia").click();
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     expect(erros).toEqual([]);
     expect(externos).toEqual([]);

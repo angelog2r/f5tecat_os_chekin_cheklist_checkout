@@ -9,14 +9,14 @@ function abrir(t) {
   return a;
 }
 async function aguardarSalvamento(doc) {
-  for (let i = 0; i < 200 && doc.getElementById("salvarOSLocal").disabled; i++)
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  await new Promise((resolve) => setTimeout(resolve, 850));
   assert.equal(
-    doc.getElementById("salvarOSLocal").disabled,
-    false,
-    "salvamento termina",
+    doc.getElementById("salvarOSLocalAviso").classList.contains("hidden"),
+    true,
+    doc.getElementById("salvarOSLocalAviso").textContent,
   );
 }
+
 for (const [resposta, cancelada] of [
   ["Aprovado", false],
   ["Cancelamento", true],
@@ -129,13 +129,7 @@ test("13: valores não positivos/desconto inválido têm erro local sem substitu
 });
 test("2/3/7/14/18: formulário novo sem campos removidos visíveis, sem CPF no rodapé e senha mascarada", (t) => {
   const { w, doc } = abrir(t);
-  for (const id of [
-    "estadoEntrada",
-    "acessoriosEntrada",
-    "comodatoMarca",
-    "comodatoModelo",
-    "comodatoCor",
-  ])
+  for (const id of ["estadoEntrada", "acessoriosEntrada"])
     assert.equal(doc.getElementById(id).closest(".field").hidden, true, id);
   assert.equal(doc.getElementById("senha").type, "password");
   assert.doesNotMatch(
@@ -154,11 +148,11 @@ test("2/3/7/14/18: formulário novo sem campos removidos visíveis, sem CPF no r
     /padrão/,
   );
 });
-test("15: domingo e feriados nacionais bloqueados, calendário local usa texto HH:MM", (t) => {
+test("15/12 item 2: domingo e feriados nacionais agendáveis, calendário local usa texto HH:MM", (t) => {
   const { w, doc } = abrir(t);
-  assert.match(w.avisoDiaComercial("2026-12-13"), /Domingo/);
-  assert.match(w.avisoDiaComercial("2026-12-25"), /Natal/);
-  assert.match(w.avisoDiaComercial("2026-11-20"), /Consciência Negra/);
+  assert.equal(w.avisoDiaComercial("2026-12-13"), "");
+  assert.equal(w.avisoDiaComercial("2026-12-25"), "");
+  assert.equal(w.avisoDiaComercial("2026-11-20"), "");
   assert.equal(w.avisoDiaComercial("2026-12-14"), "");
   assert.match(w.avisoDiaComercial("2026-02-30"), /inválida/);
   assert.equal(doc.getElementById("horarioRetiradaRascunho").type, "text");
@@ -186,12 +180,11 @@ test("9: Salvar OS inicial persiste sem WhatsApp/rede, sem inventar envio nem qu
   w.fetch = () => {
     throw new Error("Não pode usar rede");
   };
-  doc.getElementById("salvarOSLocal").click();
+  doc
+    .getElementById("formOS")
+    .dispatchEvent(new w.Event("change", { bubbles: true }));
   await aguardarSalvamento(doc);
-  assert.match(
-    doc.getElementById("salvarOSLocalAviso").textContent,
-    /salva localmente/,
-  );
+  assert.equal(doc.getElementById("salvarOSLocal"), null);
   const raw = w.localStorage.getItem(cfg.storageKey);
   assert.doesNotMatch(raw, /SOMENTE MEMÓRIA/);
   assert.equal(w.getHistorico().length, 1);
@@ -223,22 +216,18 @@ for (const [resposta, esperado] of [
     w.fetch = () => {
       throw new Error("Não pode usar rede");
     };
-    doc.getElementById("salvarOSLocal").click();
+    doc
+      .getElementById("formOS")
+      .dispatchEvent(new w.Event("change", { bubbles: true }));
     await aguardarSalvamento(doc);
-    assert.match(
-      doc.getElementById("salvarOSLocalAviso").textContent,
-      /salva localmente/,
-      "primeiro salva o laudo",
-    );
+    assert.equal(doc.getElementById("salvarOSLocalAviso").textContent, "");
     assert.equal(w.getHistorico()[0].checkout.laudoSaidaSalvoLocal, true);
     assert.equal(w.getHistorico()[0].checkout.laudoSaidaEnviado, false);
-    doc.getElementById("salvarOSLocal").click();
+    doc
+      .getElementById("formOS")
+      .dispatchEvent(new w.Event("change", { bubbles: true }));
     await aguardarSalvamento(doc);
-    assert.match(
-      doc.getElementById("salvarOSLocalAviso").textContent,
-      /salva localmente/,
-      "depois encerra com as conferências reais",
-    );
+    assert.equal(doc.getElementById("salvarOSLocalAviso").textContent, "");
     const final = w.getHistorico()[0];
     assert.equal(final.status, esperado);
     assert.equal(final.checkout.resumoFinalEnviado, false);

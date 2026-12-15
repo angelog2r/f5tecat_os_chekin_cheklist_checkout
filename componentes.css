@@ -677,3 +677,11 @@ body #gestaoAviso:not(:empty) {
 [data-aba-funcao].hidden {
   display: none !important;
 }
+
+/* 15/12: o link do cliente não apresenta a navegação da assistência. */
+body:not([data-acesso-tecnico]) .mode-switch,
+body:not([data-acesso-tecnico]) #flowHeader .flow-meta,
+body:not([data-acesso-tecnico]) #flowProgress,
+body:not([data-acesso-tecnico]) #blocoDadosOS > h2 {
+  display: none !important;
+}

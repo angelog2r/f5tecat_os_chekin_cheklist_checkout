@@ -1,0 +1,61 @@
+F5Tec 1.27.0 — registro local da homologação
+
+Regressão geral de código (antes do ajuste final A4)
+  duration_ms: 376.425724
+  type: 'test'
+  ...
+1..743
+# tests 750
+# suites 0
+# pass 750
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1129601.842701
+
+
+Limites A4/textos extensos após o ajuste
+  duration_ms: 791.297081
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21045.797713
+
+
+Regressão ampla de navegador
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/browser-results/dark-tech-guiado-Comodato--53982-nibilidade-sem-perder-dados/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/browser-results/dark-tech-guiado-Comodato--53982-nibilidade-sem-perder-dados/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/dark-tech-guiado.spec.cjs:672:1 › Comodato: identificação agrupada, fotos e envio separados, disponibilidade sem perder dados 
+  191 passed (21.5m)
+
+
+Reexecução do seletor de disponibilidade corrigido
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/browser/dark-tech-guiado.spec.cjs:672:1 › Comodato: identificação agrupada, fotos e envio separados, disponibilidade sem perder dados (17.7s)
+
+  1 passed (18.9s)
+
+
+Verificações finais: lint PASS; formatação PASS; build PASS; git diff --check PASS.
+
+SHA256 dos PDFs fictícios finais:
+ea3ea642d623d839230101804622210552664a005d6d0b51c51af12625fe43ca  09-os-ficticia-A4.pdf
+57cd306debcd8bdf9cc9b603e71ea872cb5b411ca4cf640e355836ff87aa283a  09-os-ficticia-58mm.pdf
