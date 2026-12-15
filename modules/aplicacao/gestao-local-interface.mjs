@@ -376,7 +376,7 @@ export function prepararGestaoLocal(root) {
     no("summary", "Feriados e fechamentos locais (offline)", expediente);
     no(
       "p",
-      "Domingos, feriados nacionais fixos e Sexta-feira Santa são bloqueados. Cadastre os feriados estaduais/municipais do local de atendimento. Carnaval e Corpus Christi só bloqueiam quando cadastrados; não são presumidos nacionais. O backup completo inclui esta configuração. Não altera agendamentos antigos nem previsões financeiras de repasse.",
+      "Atendimento mediante agendamento, inclusive domingos e feriados, das 09:00 às 17:00. As datas especiais cadastradas são referências locais, não bloqueiam agendamento. O backup completo preserva esta configuração e as previsões financeiras de repasse não mudam.",
       expediente,
     );
     const fe = formulario(

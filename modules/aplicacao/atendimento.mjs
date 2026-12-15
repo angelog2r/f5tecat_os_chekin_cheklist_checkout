@@ -192,7 +192,12 @@ export async function inicializarAtendimento() {
         sessao.obterEstado().modoAtual !== "cliente",
       );
     window.addEventListener("beforeunload", (e) => {
-      if (estado.osSessaoNumero || estado.registrosOS.length) {
+      if (
+        !salvarRascunho() ||
+        !document
+          .getElementById("salvarOSLocalAviso")
+          .classList.contains("hidden")
+      ) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -201,6 +206,7 @@ export async function inicializarAtendimento() {
       if (document.visibilityState === "hidden") salvarRascunho();
     });
     window.addEventListener("pagehide", salvarRascunho);
+    document.dispatchEvent(new Event("f5tec:atendimento-pronto"));
     window.F5TECBoot?.ready();
   } catch {
     window.F5TECBoot?.fail();

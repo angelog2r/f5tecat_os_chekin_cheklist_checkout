@@ -172,7 +172,7 @@ test("comodato é validado na mensagem própria, sem bloquear laudo do aparelho 
     'input[name="disponibilidadeComodato"][value="Sim"]',
   ).checked = true;
   const pendencias = Array.from(w.pendenciasComodatoTecnico(), (p) => p.texto);
-  assert.ok(pendencias.some((p) => /Comodato: preencha descrição/.test(p)));
+  assert.ok(pendencias.some((p) => /Comodato: preencha marca/.test(p)));
   assert.ok(pendencias.some((p) => /Comodato: anexe a foto de frente/.test(p)));
   assert.equal(w.obterPendenciasDiagnostico().length === 0, true);
 });

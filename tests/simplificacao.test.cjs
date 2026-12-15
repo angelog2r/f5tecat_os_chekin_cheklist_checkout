@@ -220,6 +220,7 @@ test("retirar disponibilidade também retira obrigatoriedade dos campos de devol
   doc.querySelector(
     'input[name="disponibilidadeComodato"][value="Sim"]',
   ).checked = true;
+  doc.getElementById("chkComodatoRecolhido").checked = true;
   w.alternarModo("checkout", true);
   w.atualizarAreaComodatoDevolucao();
   assert.equal(doc.getElementById("comodatoDevFrente").required, true);

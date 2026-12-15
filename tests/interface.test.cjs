@@ -42,7 +42,10 @@ test("abas no mesmo nível mantêm proteção, seleção e foco ao cancelar aces
   doc.getElementById("senhaAbas").value = "teste";
   doc.getElementById("cancelarSenha").click();
   assert.equal(doc.getElementById("senhaAbas").value, "");
-  assert.equal(doc.activeElement.id, "btnModoFinanceiro");
+  assert.equal(
+    doc.activeElement,
+    doc.querySelector("#acessoTecnico > summary"),
+  );
   w.alternarModo("financeiro", true);
   assert.equal(
     doc.getElementById("abaFinanceiro").classList.contains("hidden"),

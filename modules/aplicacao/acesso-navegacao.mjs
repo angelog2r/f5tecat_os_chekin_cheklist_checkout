@@ -156,11 +156,11 @@ export function alternarModo(modo, senhaOk) {
     !sessao.obterEstado().abasProtegidasDesbloqueadas &&
     !senhaOk
   ) {
-    estado.ultimoFocoAntesDialog =
-      (document.activeElement?.matches(".mode-btn, #entrarAssistencia")
-        ? document.activeElement
-        : document.querySelector(`.mode-btn[data-modo="${modo}"]`)) ||
-      document.activeElement;
+    estado.ultimoFocoAntesDialog = document.activeElement?.matches(
+      "#entrarAssistencia",
+    )
+      ? document.activeElement
+      : document.querySelector("#acessoTecnico > summary");
     sessao.solicitarModoProtegido(modo);
     document.getElementById("senhaAbas").value = "";
     document.getElementById("erroSenhaAbas").classList.add("hidden");
@@ -176,6 +176,10 @@ export function alternarModo(modo, senhaOk) {
 
   if (!MODOS_SISTEMA.includes(modo)) return;
   sessao.definirModo(modo);
+  document.body.toggleAttribute(
+    "data-acesso-tecnico",
+    sessao.obterEstado().abasProtegidasDesbloqueadas,
+  );
   guardarSessaoAssistencia();
   if (
     modo === "os" &&

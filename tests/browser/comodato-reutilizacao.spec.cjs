@@ -51,6 +51,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.locator("#statusReparo").selectOption("Pendente");
     await page.evaluate(() => {
       alternarModo("checkout", true);
+      document.getElementById("chkComodatoRecolhido").checked = true;
       document.querySelector(
         'input[name="comodatoEstadoDevolucao"][value="OK"]',
       ).checked = true;
@@ -80,6 +81,7 @@ for (const ambiente of ["./", "./dark-tech/"])
       const fotos = await capturarFotosOS();
       const os = getHistorico()[0];
       os.fotos = fotos;
+      os.comodato.recolhido = true;
       os.comodato.devolucao = {
         estado: "OK",
         fotosReutilizadas: fotosReutilizadasComodato(),
@@ -91,6 +93,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.evaluate(() => {
       carregarOSNoFormulario("2026-0001");
       alternarModo("checkout", true);
+      document.getElementById("chkComodatoRecolhido").checked = true;
     });
     await expect(page.locator("#reutilizar_comodatoDevFrente")).toBeChecked();
     await page

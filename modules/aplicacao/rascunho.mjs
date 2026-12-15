@@ -217,18 +217,12 @@ export function agendarSalvamentoRascunho() {
     const aviso = document.getElementById("avisoRascunho");
     if (aviso) {
       aviso.textContent = salvo
-        ? "✓ Rascunho salvo automaticamente"
-        : "Rascunho não salvo: verifique espaço e permissões do navegador.";
+        ? ""
+        : "O salvamento automático falhou: verifique espaço e permissões do navegador.";
       aviso.classList.toggle("text-danger", !salvo);
-      aviso.classList.remove("hidden");
-      if (estado.ocultarAvisoRascunhoId)
-        clearTimeout(estado.ocultarAvisoRascunhoId);
-      estado.ocultarAvisoRascunhoId = setTimeout(
-        () => aviso.classList.add("hidden"),
-        2000,
-      );
+      aviso.classList.toggle("hidden", salvo);
     }
-  }, 1500);
+  }, 200);
 }
 
 export function carregarRascunho(raw, limparFormulario = false) {
@@ -364,7 +358,7 @@ export function carregarRascunho(raw, limparFormulario = false) {
     const aviso = document.getElementById("avisoRascunho");
     if (aviso) {
       aviso.textContent = `✓ Rascunho recuperado (${new Date(dados.salvoEm).toLocaleString("pt-BR")})`;
-      aviso.classList.remove("hidden");
+      aviso.classList.add("hidden");
     }
   } catch {
     avisarFalhaRascunho();

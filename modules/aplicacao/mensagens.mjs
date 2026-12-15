@@ -221,7 +221,7 @@ export function secaoLaudoCompleto(
       const pre = secaoPreOrcamento(registros);
       if (pre) r += `${pre}\n\n`;
       r +=
-        "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Forma de pagamento padrão: *PIX*.\nSe preferir outra forma, informe:\n• Dinheiro: precisa de troco? Para quanto?\n• Cartão de crédito: parcelamento em *até 18 vezes*, conforme a liberação da maquininha. Informe a quantidade de parcelas desejada.\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.";
+        "*PRÓXIMOS PASSOS*\n1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.\n2) Sugestão de pagamento: *PIX* — você pode trocar. Sugestão não é aprovação nem pagamento.\nSe preferir outra forma, informe:\n• Dinheiro: precisa de troco? Para quanto?\n• Cartão de crédito: parcelamento em *até 18 vezes*, conforme a liberação da maquininha. Informe a quantidade de parcelas desejada.\n\nApós sua resposta, ajustaremos os itens e o pagamento e enviaremos o orçamento final para sua aprovação.";
     }
   } else if (tipo === "saida") {
     r += "Aparelho liberado para entrega após conferência dos itens acima.";

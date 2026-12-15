@@ -2,6 +2,17 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.0]
+
+### Correções pontuais de 15/12 — publicação autorizada
+
+- Cliente sem barra técnica; horário com máscara e agendamento em domingos/feriados, limitado a 09:00–17:00.
+- Defeito antes da senha; identificação do comodato com campos existentes e proposta antes do recebimento físico.
+- Salvamento automático local, sem botão manual ou compartilhamento automático; Pix como sugestão substituível.
+- Saída compartilhada com avanço de navegação; recolhimento do comodato antes das conferências condicionais.
+- Paginação A4 por setores/blocos, preservando o caminho térmico e as regras de fotos.
+- Publicação autorizada pelo usuário após apresentação da homologação; promoção condicionada à suíte integral e ensaio de retorno da produção anterior.
+
 ## [1.26.0]
 
 ### Candidato local aceito — itens 1–27

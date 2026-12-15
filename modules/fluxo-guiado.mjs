@@ -139,11 +139,12 @@ export function iniciarFluxoGuiado({
       ],
     },
     {
-      title: "Comodato · fotos, envio e resposta",
-      nodes: () => [
-        $("comodatoFotoFrente")?.closest("fieldset"),
-        $("areaBotaoPropostaAgendamento"),
-      ],
+      title: "Comodato · fotos",
+      nodes: () => [$("comodatoFotoFrente")?.closest("fieldset")],
+    },
+    {
+      title: "Proposta de agendamento e comodato · envio e resposta",
+      nodes: () => [$("areaBotaoPropostaAgendamento")],
     },
     {
       title: "Recebimento do aparelho na bancada",
@@ -174,11 +175,8 @@ export function iniciarFluxoGuiado({
       nodes: () => [field("resolucaoAvaria"), field("motivoResolucaoAvaria")],
     },
     {
-      title: "Recolhimento do comodato e observação",
-      nodes: () => [
-        field("confirmacaoComodatoRecolhido"),
-        field("comodatoObsDevolucao"),
-      ],
+      title: "Recolhimento do comodato",
+      nodes: () => [field("confirmacaoComodatoRecolhido")],
     },
     {
       title: "Fotos do comodato devolvido",
@@ -422,7 +420,7 @@ export function iniciarFluxoGuiado({
       !controls.some((el) => el.required || el.type === "radio") &&
       !active.querySelector(".date-picker-trigger");
     $("flowHint").textContent = state.ready
-      ? "Continue no botão do atendimento."
+      ? "Respostas preservadas automaticamente. Compartilhar é opcional."
       : optional
         ? "Opcional · preencha se precisar."
         : "Suas respostas são mantidas ao voltar.";
@@ -525,6 +523,7 @@ export function iniciarFluxoGuiado({
       state.current = list[Math.max(0, state.index - 1)];
       state.detour = null;
     }
+    document.dispatchEvent(new Event("f5tec:salvar-agora"));
     render(true);
   }
   function revelar(el) {
@@ -579,6 +578,15 @@ export function iniciarFluxoGuiado({
   form.addEventListener("input", schedule);
   form.addEventListener("change", schedule);
   document.addEventListener("darktech:modo", () => render());
+  document.addEventListener("f5tec:saida-compartilhada", () => {
+    // Apenas o sucesso confirmado do adaptador de compartilhamento navega.
+    // Não confirma modalidade, agenda, aceite nem quitação pelo cliente.
+    if (mode() !== "checkout") return;
+    setTimeout(() => {
+      render();
+      revelar($("tipoEntregaFinal"));
+    }, 0);
+  });
   document.addEventListener("darktech:reiniciar", () => {
     states.clear();
     posicoes = {};

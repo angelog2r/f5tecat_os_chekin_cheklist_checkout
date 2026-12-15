@@ -7,6 +7,27 @@ export function adicionarEvidenciasTermosPDF(
   largura,
   margem,
 ) {
+  const linhas = paragrafosEvidenciasPDF(os);
+  if (!linhas.length) return y;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7);
+  const altura = 3.5;
+  for (const paragrafo of linhas)
+    for (const linha of doc.splitTextToSize(
+      paragrafo || " ",
+      largura - 2 * margem,
+    )) {
+      if (y > maxY - altura) {
+        doc.addPage();
+        y = 15;
+      }
+      doc.text(linha, margem, y);
+      y += altura;
+    }
+  return y + 4;
+}
+
+export function paragrafosEvidenciasPDF(os) {
   const linhas = [];
   for (const [etapa, s] of Object.entries(os.evidencias || {})) {
     if (!["entrada", "saida"].includes(etapa)) continue;
@@ -31,21 +52,5 @@ export function adicionarEvidenciasTermosPDF(
     );
     linhas.push(...os.termosSnapshot.texto.split("\n"));
   }
-  if (!linhas.length) return y;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  const altura = 3.5;
-  for (const paragrafo of linhas)
-    for (const linha of doc.splitTextToSize(
-      paragrafo || " ",
-      largura - 2 * margem,
-    )) {
-      if (y > maxY - altura) {
-        doc.addPage();
-        y = 15;
-      }
-      doc.text(linha, margem, y);
-      y += altura;
-    }
-  return y + 4;
+  return linhas;
 }

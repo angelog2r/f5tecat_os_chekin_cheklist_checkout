@@ -77,10 +77,26 @@ async function andar(page, responder, rotulo) {
   throw new Error(`${rotulo}: guia não terminou: ${passos.join(" → ")}`);
 }
 async function salvar(page, trecho) {
-  await page.locator("#salvarOSLocal").click();
-  await expect(page.locator("#salvarOSLocalAviso")).toContainText(trecho);
-  await expect(page.locator("#salvarOSLocal")).toBeEnabled();
+  await expect
+    .poll(async () => (await historico(page))?.[0]?.status)
+    .toBe(trecho);
+  await expect(page.locator("#salvarOSLocal")).toHaveCount(0);
+  await expect(page.locator("#salvarOSLocalAviso")).toBeHidden();
+  if (trecho === "Laudo Preliminar Concluído") {
+    await expect
+      .poll(async () => {
+        const os = (await historico(page))?.[0];
+        return Boolean(
+          os?.preOrcamento?.salvoLocal && os?.workflow?.aparelhoRecebido,
+        );
+      })
+      .toBe(true);
+    await page.locator("#btnModoOS").click();
+  }
+  if (["Em Manutenção", "Reprovado"].includes(trecho))
+    await page.locator("#btnModoCheckout").click();
 }
+
 const historico = (page) =>
   page.evaluate((b) => JSON.parse(localStorage.getItem(b)), base);
 async function escolherData(page) {

@@ -222,9 +222,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
       avisoDiaComercial("2027-03-26"),
     ];
   });
-  expect(avisos[0]).toContain("estadual");
-  expect(avisos[1]).toContain("Carnaval");
-  expect(avisos[2]).toContain("Santa");
+  expect(avisos).toEqual(["", "", ""]);
   const origem = await page.evaluate(
     (b) => JSON.parse(localStorage.getItem(b + "_gestao_local_v1")),
     base,
@@ -233,14 +231,20 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
   await page.locator("#gestao_osSelecionada").selectOption("2026-0001");
   await page.locator("#gestao_inicioBR").fill("20/09/2027 10:00");
   await page.locator("#gestaoAgendaForm button[type=submit]").click();
-  await expect(page.locator("#gestaoAviso")).toContainText("Fechamento local");
+  await expect(page.locator("#gestaoAviso")).toContainText(
+    "salva somente neste navegador",
+  );
   expect(
     await page.evaluate(
       (b) =>
         JSON.parse(localStorage.getItem(b + "_gestao_local_v1")).agenda.length,
       base,
     ),
-  ).toBe(0);
+  ).toBe(1);
+  origem.agenda = await page.evaluate(
+    (b) => JSON.parse(localStorage.getItem(b + "_gestao_local_v1")).agenda,
+    base,
+  );
   await page.locator("#btnModoBackup").click();
   const buffer = await baixar(page, "#backupCompletoExportar");
   const contexto = await browser.newContext({

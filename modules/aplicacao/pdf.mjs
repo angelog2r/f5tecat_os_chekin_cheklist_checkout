@@ -1,4 +1,8 @@
-import { adicionarEvidenciasTermosPDF } from "./documento-evidencias-pdf.mjs?v=26";
+import { paginarSetoresA4 } from "../paginacao-a4.mjs?v=26";
+import {
+  adicionarEvidenciasTermosPDF,
+  paragrafosEvidenciasPDF,
+} from "./documento-evidencias-pdf.mjs?v=26";
 import { adicionarAssinaturaPDF } from "./assinatura-pdf.mjs?v=26";
 import { totalItemOS, descricaoItemOS } from "../itens-orcamento.mjs?v=26";
 import { detalhesEntradaAparelho } from "../atendimento-dados.mjs?v=26";
@@ -231,7 +235,7 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
   const qrUrl = await gerarQRCodeDataURL(CFG.linkAvaliacaoGoogle);
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth(),
-    maxY = 270,
+    maxY = 283,
     maxW = pageW - 28;
   let y = 15;
   doc.setFontSize(14);
@@ -287,71 +291,76 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     });
   }
   y += 8;
-  const secao = (t) => {
-    if (y > maxY - 20) {
-      doc.addPage();
-      y = 15;
-    }
-    doc.setFillColor(235, 235, 235);
-    doc.rect(14, y - 4, maxW, 7, "F");
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "bold");
-    doc.text(t, 16, y + 1);
-    y += 8;
+  const setores = [];
+  let atual;
+  const secao = (titulo) => {
+    atual = { titulo, blocos: [] };
+    setores.push(atual);
   };
-  const campo = (label, valor) => {
-    if (y > maxY - 10) {
-      doc.addPage();
-      y = 15;
+  const bloco = (altura, desenhar) => atual.blocos.push({ altura, desenhar });
+  const texto = (
+    valor,
+    tamanho = 10,
+    estilo = "normal",
+    x = 16,
+    largura = maxW - 4,
+    indivisivel = false,
+  ) => {
+    doc.setFontSize(tamanho);
+    doc.setFont("helvetica", estilo);
+    const linhas = doc.splitTextToSize(String(valor || "—"), largura);
+    const passo = tamanho === 7 ? 3.5 : 5;
+    // Campos extensos podem continuar em blocos; cláusulas permanecem inteiras.
+    const limite = Math.floor((maxY - 15 - 8) / passo);
+    if (indivisivel && linhas.length > limite)
+      throw new Error(
+        "Uma cláusula excede a página A4. Revise o texto antes de gerar; nenhuma cláusula será cortada ou reduzida.",
+      );
+    for (let i = 0; i < linhas.length; i += limite) {
+      const parte = linhas.slice(i, i + limite);
+      bloco(Math.max(1, parte.length) * passo, (cy) => {
+        doc.setFontSize(tamanho);
+        doc.setFont("helvetica", estilo);
+        if (parte.length === 1) doc.text(parte, x, cy);
+        else parte.forEach((linha, i) => doc.text(linha, x, cy + i * passo));
+      });
     }
+  };
+  const campo = (rotulo, valor) => {
     doc.setFontSize(10);
     doc.setFont("helvetica", "bold");
-    const rotulo = label + ":";
-    doc.text(rotulo, 16, y);
-    // O rótulo em negrito pode ultrapassar a antiga coluna fixa de 45 mm.
-    const larguraRotulo = doc.getTextWidth
-      ? doc.getTextWidth(rotulo)
-      : rotulo.length * 2.2;
-    const inicioValor = Math.max(45, 16 + larguraRotulo + 3);
+    const label = rotulo + ":";
+    const larguraLabel = doc.getTextWidth
+      ? doc.getTextWidth(label)
+      : label.length * 2.2;
+    const x = Math.max(45, 16 + larguraLabel + 3);
     doc.setFont("helvetica", "normal");
-    const lines = doc.splitTextToSize(
-      String(valor || "—"),
-      pageW - 14 - inicioValor,
-    );
-    doc.text(lines, inicioValor, y);
-    y += Math.max(1, lines.length) * 5;
+    const linhas = doc.splitTextToSize(String(valor || "—"), pageW - 14 - x);
+    const limite = Math.floor((maxY - 15 - 8) / 5);
+    for (let i = 0; i < linhas.length; i += limite) {
+      const parte = linhas.slice(i, i + limite);
+      bloco(Math.max(1, parte.length) * 5, (cy) => {
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text(label, 16, cy);
+        doc.setFont("helvetica", "normal");
+        if (parte.length === 1) doc.text(parte, x, cy);
+        else parte.forEach((linha, i) => doc.text(linha, x, cy + i * 5));
+      });
+    }
   };
   secao("DADOS DO CLIENTE");
   campo("Nome", cli.nome);
   campo("CPF", cli.cpf || "—");
   campo("Endereço", ent.endereco || "Não informado");
   campo("Telefone", cli.telefone);
-  y += 3;
   secao("INFORMAÇÕES DO PRODUTO");
   campo("Tipo", ap.tipo);
   campo("Marca", ap.marca);
   campo("Modelo", ap.modelo);
   campo("Cor", ap.cor);
-  for (const [rotulo, valor] of detalhesEntradaAparelho(ap)) {
-    if (y > maxY - 10) {
-      doc.addPage();
-      y = 15;
-    }
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text(`${rotulo}:`, 16, y);
-    y += 5;
-    doc.setFont("helvetica", "normal");
-    for (const linha of doc.splitTextToSize(valor, maxW - 4)) {
-      if (y > maxY - 5) {
-        doc.addPage();
-        y = 15;
-      }
-      doc.text(linha, 16, y);
-      y += 5;
-    }
-  }
-  y += 3;
+  for (const [rotulo, valor] of detalhesEntradaAparelho(ap))
+    campo(rotulo, valor);
   secao("DIAGNÓSTICO E SERVIÇO");
   campo("Reclamação", ap.defeito);
   const solucao = os.workflow?.desistenciaSemRecebimento
@@ -364,7 +373,6 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
         .join(", ") ||
       "A definir";
   campo(ehOrcamentoPDF(os) ? "Serviço proposto" : "Itens arrumados", solucao);
-  y += 3;
   const naoReparados = defeitosMantidosPorEscolha(os);
   if (naoReparados.length) {
     secao("DEFEITOS MANTIDOS POR ESCOLHA DO CLIENTE");
@@ -377,160 +385,170 @@ export async function gerarPDFA4(numero, dadosCustom, opcoes = {}) {
     pecas = (os.registros || []).filter(
       (r) => r.selecionado !== false && r.categoria === "Peça",
     );
-  doc.setFont("helvetica", "bold");
-  doc.text("Serviços:", 16, y);
-  y += 5;
-  doc.setFont("helvetica", "normal");
-  servicos.forEach((s) =>
+  texto("Serviços:", 10, "bold");
+  servicos.forEach((r) =>
     campo(
       "-",
-      `${s.quantidade}× ${descricaoItemOS(s)} — ${fmtMoeda(totalItemOS(s))}`,
+      `${r.quantidade}× ${descricaoItemOS(r)} — ${fmtMoeda(totalItemOS(r))}`,
     ),
   );
-  const totServ = servicos.reduce((t, s) => t + totalItemOS(s), 0);
-  doc.setFont("helvetica", "bold");
-  doc.text(`Valor serviços: ${fmtMoeda(totServ)}`, 16, y);
-  y += 7;
-  doc.text("Peças/Produtos:", 16, y);
-  y += 5;
-  doc.setFont("helvetica", "normal");
-  pecas.forEach((p) =>
+  const totServ = servicos.reduce((t, r) => t + totalItemOS(r), 0),
+    totPec = pecas.reduce((t, r) => t + totalItemOS(r), 0);
+  texto(`Valor serviços: ${fmtMoeda(totServ)}`, 10, "bold");
+  texto("Peças/Produtos:", 10, "bold");
+  pecas.forEach((r) =>
     campo(
       "-",
-      `${p.quantidade}× ${descricaoItemOS(p)} — ${fmtMoeda(totalItemOS(p))}`,
+      `${r.quantidade}× ${descricaoItemOS(r)} — ${fmtMoeda(totalItemOS(r))}`,
     ),
   );
-  const totPec = pecas.reduce((t, p) => t + totalItemOS(p), 0);
   const valorFinal =
     typeof pag.total === "number" &&
     Number.isFinite(pag.total) &&
     pag.total >= 0
       ? pag.total
       : totServ + totPec;
-  doc.setFont("helvetica", "bold");
-  doc.text(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 16, y);
-  y += 7;
-  doc.setFontSize(12);
-  doc.text(`Valor Final: ${fmtMoeda(valorFinal)}`, 16, y);
-  y += 6;
+  texto(`Valor peças/produtos: ${fmtMoeda(totPec)}`, 10, "bold");
+  texto(`Valor Final: ${fmtMoeda(valorFinal)}`, 12, "bold");
   const formaTxt =
     pag.forma === "Cartão de Crédito" && pag.parcelas > 1
       ? `Cartão de Crédito (${pag.parcelas}x de ${fmtMoeda(valorFinal / pag.parcelas)})`
       : pag.forma || "Não informada";
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(`Condição de pagamento: ${formaTxt}`, 16, y);
-  y += 8;
-  const incCheckin =
-      !os.workflow?.desistenciaSemRecebimento &&
-      opcaoConteudoPDF("pdfIncluirCheckin", opcoes),
-    incLaudo =
-      !os.workflow?.desistenciaSemRecebimento &&
-      opcaoConteudoPDF("pdfIncluirLaudo", opcoes),
-    incCheckout =
-      !os.workflow?.desistenciaSemRecebimento &&
-      opcaoConteudoPDF("pdfIncluirCheckout", opcoes);
-  if (incCheckin)
-    y = adicionarChecklistPDF(
-      doc,
-      y,
-      maxY,
-      pageW,
-      "CHECKLIST DE ENTRADA (CLIENTE)",
-      os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw,
-      itensHardwareDaOS(os.evidencias?.entrada?.dados || os),
-    );
-  if (incLaudo) {
-    secao("Laudo do Diagnóstico");
-    const diag = os.diagnostico || {};
-    campo("Resultado", diag.statusReparo || "—");
-    campo(
-      "Defeitos Identificados",
-      (diag.defeitos || []).join(", ") || "Nenhum",
-    );
-    campo(
-      "Itens Não Testados",
-      (diag.naoTestados || []).join(", ") || "Nenhum",
-    );
-    y += 3;
+  texto(`Condição de pagamento: ${formaTxt}`);
+  const checklist = (titulo, valores, itens, prefixo) => {
+    secao(titulo);
+    for (let i = 0; i < itens.length; i++) {
+      const v = valores?.[prefixo + i];
+      if (!v || v === "Não informado") continue;
+      // Cada linha de tabela é uma unidade indivisível.
+      bloco(4, (cy) => {
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text(`${itens[i]}:`, 16, cy);
+        doc.setFont("helvetica", "normal");
+        const cor =
+          v === "OK"
+            ? [21, 128, 61]
+            : v === "Defeito"
+              ? [185, 28, 28]
+              : v === "Não Testado"
+                ? [180, 83, 9]
+                : [0, 0, 0];
+        doc.setTextColor(...cor);
+        doc.text(v, 69, cy);
+        doc.setTextColor(0, 0, 0);
+      });
+    }
+    if (!atual.blocos.length) texto("Nenhum item registrado.", 9);
+  };
+  if (!os.workflow?.desistenciaSemRecebimento) {
+    if (opcaoConteudoPDF("pdfIncluirCheckin", opcoes))
+      checklist(
+        "CHECKLIST DE ENTRADA (CLIENTE)",
+        os.evidencias?.entrada?.dados.checklist?.hw || os.checklist?.hw,
+        itensHardwareDaOS(os.evidencias?.entrada?.dados || os),
+        "hw_",
+      );
+    if (opcaoConteudoPDF("pdfIncluirLaudo", opcoes)) {
+      secao("Laudo do Diagnóstico");
+      campo("Resultado", os.diagnostico?.statusReparo);
+      campo(
+        "Defeitos Identificados",
+        (os.diagnostico?.defeitos || []).join(", ") || "Nenhum",
+      );
+      campo(
+        "Itens Não Testados",
+        (os.diagnostico?.naoTestados || []).join(", ") || "Nenhum",
+      );
+    }
+    if (opcaoConteudoPDF("pdfIncluirCheckout", opcoes))
+      checklist(
+        "CHECKLIST DE SAÍDA (CHECKOUT)",
+        os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out,
+        itensHardwareDaOS(os.evidencias?.saida?.dados || os),
+        "out_",
+      );
   }
-  if (incCheckout)
-    y = adicionarChecklistPDF(
-      doc,
-      y,
-      maxY,
-      pageW,
-      "CHECKLIST DE SAÍDA (CHECKOUT)",
-      os.evidencias?.saida?.dados.checklist?.out || os.checklist?.out,
-      itensHardwareDaOS(os.evidencias?.saida?.dados || os),
-    );
   const fotos = obterFotosBase64(os, opcoes);
-  if (fotos.checkin.length)
-    y = adicionarFotosPDF(
-      doc,
-      y,
-      maxY,
-      pageW,
-      "FOTOS DE CHECK-IN (ENTRADA)",
-      fotos.checkin,
-      maxW,
-    );
-  if (fotos.checkout.length)
-    y = adicionarFotosPDF(
-      doc,
-      y,
-      maxY,
-      pageW,
-      "FOTOS DE CHECK-OUT (SAÍDA)",
-      fotos.checkout,
-      maxW,
-    );
+  for (const [titulo, lista] of [
+    ["FOTOS DE CHECK-IN (ENTRADA)", fotos.checkin],
+    ["FOTOS DE CHECK-OUT (SAÍDA)", fotos.checkout],
+  ]) {
+    if (!lista.length) continue;
+    secao(titulo);
+    // Mesmos bytes, ordem, formato e dimensões anteriores; muda só a quebra A4.
+    const imgW = (maxW - 10) / 2,
+      imgH = imgW * 1.2;
+    for (let i = 0; i < lista.length; i += 2) {
+      const linha = lista.slice(i, i + 2);
+      bloco(imgH + 5, (cy) =>
+        linha.forEach((b64, col) =>
+          doc.addImage(b64, "JPEG", 14 + col * (imgW + 10), cy, imgW, imgH),
+        ),
+      );
+    }
+  }
   if (os.observacaoPDF) {
-    if (y > maxY - 15) {
-      doc.addPage();
-      y = 15;
-    }
-    doc.setFont("helvetica", "italic");
-    const lines = doc.splitTextToSize("Obs: " + os.observacaoPDF, maxW);
-    doc.text(lines, 16, y);
-    y += Math.max(1, lines.length) * 5;
+    secao("OBSERVAÇÕES");
+    texto("Obs: " + os.observacaoPDF, 10, "italic");
   }
-  y = adicionarEvidenciasTermosPDF(doc, os, y, maxY, pageW, 14);
-  y = await adicionarAssinaturaPDF(doc, os, y, maxY, pageW, 14);
-  y += 6;
+  const paragrafos = paragrafosEvidenciasPDF(os);
+  if (paragrafos.length) {
+    secao("EVIDÊNCIAS E TERMOS REGISTRADOS");
+    for (const paragrafo of paragrafos)
+      texto(paragrafo || " ", 7, "normal", 14, maxW, true);
+  }
+  if (os.assinatura) {
+    secao("ASSINATURA");
+    // Mede com o mesmo renderizador da assinatura sem desenhar ou inserir página.
+    const comandos = [];
+    const medidor = new Proxy(doc, {
+      get(alvo, prop) {
+        if (["text", "addImage", "setFont", "setFontSize"].includes(prop))
+          return (...args) => {
+            comandos.push([prop, args]);
+            if (prop === "setFont" || prop === "setFontSize")
+              alvo[prop](...args);
+          };
+        if (prop === "addPage")
+          throw new Error("Assinatura maior que o bloco A4.");
+        const v = alvo[prop];
+        return typeof v === "function" ? v.bind(alvo) : v;
+      },
+    });
+    const fim = await adicionarAssinaturaPDF(medidor, os, 15, maxY, pageW, 14);
+    bloco(fim - 15, (cy) => {
+      for (const [metodo, originais] of comandos) {
+        const args = [...originais];
+        if (metodo === "text") args[2] += cy - 15;
+        if (metodo === "addImage") args[3] += cy - 15;
+        doc[metodo](...args);
+      }
+    });
+  }
   if (qrUrl) {
-    if (y > maxY - 40) {
-      doc.addPage();
-      y = 15;
-    }
-    doc.setDrawColor(200, 200, 200);
-    doc.line(14, y, pageW - 14, y);
-    y += 6;
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "bold");
-    doc.text("Avalie nosso atendimento no Google:", 14, y);
-    y += 6;
-    doc.addImage(qrUrl, "PNG", 14, y, 35, 35);
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "normal");
-    const reviewLines = doc.splitTextToSize(
-      "Escaneie o QR code com a câmera do celular para avaliar a F5Tec.\n" +
-        CFG.linkAvaliacaoGoogle,
-      maxW - 45,
-    );
-    doc.text(reviewLines, 52, y + 4);
-    y += 40;
+    secao("AVALIAÇÃO DO ATENDIMENTO");
+    bloco(48, (cy) => {
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.text("Avalie nosso atendimento no Google:", 14, cy);
+      doc.addImage(qrUrl, "PNG", 14, cy + 6, 35, 35);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        doc.splitTextToSize(
+          "Escaneie o QR code com a câmera do celular para avaliar a F5 Tec.\n" +
+            CFG.linkAvaliacaoGoogle,
+          maxW - 45,
+        ),
+        52,
+        cy + 10,
+      );
+    });
   }
-  if (y > maxY - 12) {
-    doc.addPage();
-    y = 15;
-  }
-  y += 3;
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "italic");
-  const notaAceite = textoEvidenciaAceite(os);
-  const lines = doc.splitTextToSize(notaAceite, maxW);
-  doc.text(lines, 14, y);
+  secao("REGISTRO DE ACEITE");
+  texto(textoEvidenciaAceite(os), 9, "italic", 14, maxW);
+  paginarSetoresA4(doc, setores, y, { maxY, largura: pageW });
   const nome = ehOrcamentoPDF(os)
     ? `F5Tec_Orcamento_${os.numero}_A4.pdf`
     : `F5Tec_OS_${os.numero}_A4.pdf`;

@@ -55,7 +55,7 @@ import {
   atualizarDiaSemanaAgendamento,
   atualizarDiaSemanaColeta,
   atualizarDiaSemanaRetirada,
-  atualizarPreviewCalendario,
+  editarHorarioCalendario,
   atualizarResumoAgendamento,
   confirmarDataHoraRetirada,
   limparDataHoraRetirada,
@@ -329,8 +329,12 @@ export function conectarEventosFormulario() {
       renderizarCalendario();
     });
   horarioRascunho = document.getElementById("horarioRetiradaRascunho");
-  if (horarioRascunho)
-    horarioRascunho.addEventListener("input", atualizarPreviewCalendario);
+  if (horarioRascunho) {
+    horarioRascunho.addEventListener("input", () => editarHorarioCalendario());
+    horarioRascunho.addEventListener("blur", () =>
+      editarHorarioCalendario(true),
+    );
+  }
   dialogCalendario = document.getElementById("dialogoDataHoraRetirada");
   if (dialogCalendario)
     dialogCalendario.addEventListener("close", () => {

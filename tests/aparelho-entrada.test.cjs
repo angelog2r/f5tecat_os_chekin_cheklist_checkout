@@ -250,7 +250,8 @@ for (const largura of [210, 58])
       /ESTADO-LONGO-QA|ACESSORIO-LONGO-QA/.test(valor),
     );
     assert.ok(linhas.length > 50);
-    for (const { y } of linhas) assert.ok(y <= (largura === 210 ? 265 : 385));
+    // A4 mantém 14 mm de margem inferior (283 mm), mais 5 mm da linha.
+    for (const { y } of linhas) assert.ok(y <= (largura === 210 ? 278 : 385));
     assert.ok(paginas > 1);
     assert.ok(linhas.some(({ pagina }) => pagina > 1));
   });
