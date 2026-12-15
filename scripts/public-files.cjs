@@ -1,5 +1,7 @@
 // Lista única para desenvolvimento e publicação; não expõe o snapshot legado.
 const base = [
+  "conta.html",
+  "modules/conta-interface.mjs",
   "modules/expediente-local.mjs",
   "modules/datas-ptbr.mjs",
   "modules/validacao-valores.mjs",

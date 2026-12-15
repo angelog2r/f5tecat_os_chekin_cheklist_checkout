@@ -1105,6 +1105,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="field"><label for="nuvemEmail">Email da conta da equipe</label><input type="email" id="nuvemEmail" placeholder="equipe@exemplo.com" autocomplete="username"></div>
         <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" aria-describedby="nuvemCredenciaisAjuda" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
         <p id="nuvemCredenciaisAjuda">Cadastro exige senha com pelo menos 6 caracteres. A senha não é salva: em falha, permanece apenas neste campo para corrigir ou solicitar cadastro; após sucesso ou saída da conta, o campo é limpo.</p>
+        <p>Para recuperar o acesso, use a <a href="./conta.html" target="_blank" rel="noopener noreferrer">recuperação de senha da conta</a>. A confirmação do email e os limites do serviço continuam obrigatórios; não confunda com a senha local da assistência.</p>
         <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemCadastrar">Solicitar cadastro da conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
         <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
         <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>
@@ -1127,6 +1128,14 @@ Termos completos: *Lidos e aceitos digitalmente*
           <label for="nuvemDias">Validade do link em dias (1 a 90)</label><input type="number" id="nuvemDias" placeholder="30" min="1" max="90" value="30">
           <button type="button" id="nuvemCriarLink">Gerar novo link privado</button><button type="button" id="nuvemRevogarLinks">Revogar todos os links desta OS</button>
           <button type="button" id="nuvemArquivar" disabled>Arquivar OS na nuvem sem histórico financeiro (administrador, com backup)</button>
+          <h4>WhatsApp oficial — preparação, sem ativação de envio</h4>
+          <p>O envio automático depende do serviço, número oficial, modelo aprovado e custos confirmados. O site não guarda credenciais Meta. Nesta fase, o único aviso preparado é “OS pronta”, com número da OS, sem fotos, laudo ou comentário interno. Registrar autorização não dispara mensagem retroativa.</p>
+          <label for="nuvemWATelefone">Telefone autorizado desta OS, formato internacional</label><input id="nuvemWATelefone" placeholder="+5551999990000" maxlength="16" autocomplete="off">
+          <label for="nuvemWAReferencia">Referência da autorização ou revogação (não informe senha)</label><input id="nuvemWAReferencia" placeholder="Ex.: autorização recebida no atendimento fictício" maxlength="500">
+          <label><input type="checkbox" id="nuvemWAConsentido"> Cliente autorizou aviso automático de OS pronta para este telefone</label>
+          <button type="button" id="nuvemWASalvar">Registrar autorização/revogação desta OS</button>
+          <button type="button" id="nuvemWAConsultar">Consultar consentimento e fila</button>
+          <p id="nuvemWAEstado" role="status">Envio não ativado nesta preparação. Enfileirado não significa enviado; aceito pela Meta não significa entregue.</p>
           <label for="nuvemLink">Link privado gerado nesta sessão — copie para o cliente</label><textarea id="nuvemLink" placeholder="Gere um link após sincronizar a OS" readonly rows="4"></textarea>
         </details>
         <details><summary>Administração de membros (somente administrador no backend)</summary>

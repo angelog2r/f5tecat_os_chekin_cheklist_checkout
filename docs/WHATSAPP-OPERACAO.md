@@ -1,0 +1,43 @@
+# WhatsApp oficial — preparação segura (item 33)
+
+## Estado e limites
+
+Implementação na branch de trabalho, **não publicada nem aplicada ao projeto remoto**. Nenhuma função, tarefa cron, credencial, conta ou número Meta foi provisionado. Nenhuma mensagem real foi enviada. A última saúde consultada do Supabase F5 Tec indicava Auth/banco/REST indisponíveis; não contornar esse bloqueio.
+
+A primeira automação preparada é **OS pronta**, disparada por mudança remota de status para `Check-out Concluído`, `Agendamento de Entrega` ou `Concluído`, após sincronização explícita. Uso offline sozinho não dispara envio. Não há disparo retroativo ao registrar autorização ou ativar configuração. Não há importação automática de atendimentos. Demais automações exigem definição posterior.
+
+Não muda WhatsApp manual, histórico de atendimento, PDF, pagamento, fotos ou documentos. O modelo automático contém somente **número da OS**, um parâmetro textual no corpo. Não inclui foto, senha, comentário, link de portal, orçamento ou cobrança. O texto final do modelo precisa ser aprovado pelo responsável e pela Meta; o código não cria modelos. Nenhum teste local comprova compatibilidade/entrega no ambiente Meta real.
+
+## Componentes
+
+- `202612030002_whatsapp_outbox.sql`: três tabelas com RLS; configuração por empresa; consentimento por OS/telefone, autor e referência; fila com chave única empresa/OS/tipo; RPCs autenticadas limitadas por papel. Não toca as tabelas de fotos/documentos.
+- Consentimento e consulta operacional ficam na área da equipe, opt-in de homologação, após login e seleção de cache. Administrador/atendente registram autorização explícita ou revogação. Técnico não administra essa fila.
+- `f5_configurar_whatsapp`: somente administrador, sem credenciais, desativado na ausência de configuração. O site não oferece botão de ativação nesta etapa. Alterar modelo/idioma invalida avisos pendentes na próxima reserva.
+- `f5_whatsapp_reservar` / `f5_whatsapp_finalizar`: somente `service_role`, nunca expostas ao cliente publicável. Reserva transacional de até dez avisos com `FOR UPDATE SKIP LOCKED`, lease individual e revalidação de consentimento/telefone/status/configuração.
+- `supabase/functions/whatsapp-worker/`: adaptador servidor para Cloud API oficial, sem SDK e sem logs de dados sensíveis. Arquivos fora da lista de publicação estática. Recebe POST com segredo próprio; rejeita antes de acessar rede quando desativado. O JWT do gateway Supabase, se habilitado, continua sendo uma exigência adicional; não desativar verificações como atalho.
+
+## Estados e prevenção de duplicação
+
+- `pendente`: na fila, **não enviado**.
+- `em_envio`: reservado por um worker; não reservar novamente.
+- `aceito`: Meta retornou identificador; **não comprova entrega/leitura**.
+- `incerto`: timeout, 5xx, resposta de sucesso sem ID ou lease vencido. **Sem retry automático**, pois pode já ter enviado.
+- `falhou`: erro definitivo 4xx (exceto 429), configuração inválida de item ou limite de tentativas atingido.
+- `cancelado`: autorização/configuração revogada ou destino/status deixou de ser válido antes da reserva.
+
+Somente rejeição HTTP 429 admite retry automático, após quinze minutos, máximo cinco tentativas. Falha ao confirmar resultado no banco interrompe o lote; leases restantes expiram para `incerto`. Reiniciar worker não repete mensagem aceita ou ambígua. Chave única impede reenvio por repetir sincronização ou alternar entre etapas prontas. Não há botão de “reenviar” nem alteração automática de status local/laudo/pagamento. Não há webhook de entrega/leitura nesta etapa.
+
+Revogação cancela pendentes; envio já iniciado pode terminar. Antes da reserva, o telefone precisa continuar igual ao do consentimento e ao da OS (aceita telefone brasileiro local com DDI 55). Telefones internacionais devem estar com DDI no cadastro. Mudança de destinatário exige nova autorização; não herdar consentimento por nome. Aviso cancelado não volta à fila automaticamente. Em resultado incerto, consultar o provedor com acesso autorizado antes de qualquer intervenção; não apagar a chave de deduplicação para tentar novamente.
+
+## Antes de qualquer ativação real
+
+1. Restabelecer saúde do projeto F5 Tec existente; conferir migrações, RLS, grants e backups **sem ler atendimentos reais**. Revisar e aplicar migração somente com ambiente saudável e procedimento seguro.
+2. Homologar Auth, recuperação, papéis, isolamento entre empresas, portal e comentários usando somente contas/OS fictícias; comprovar email/HTTP em dois dispositivos. Os testes SQL históricos não substituem isso.
+3. Confirmar com o responsável conta empresarial Meta, número oficial, propriedade/permissões e custos. Não criar compromisso pago automaticamente.
+4. Aprovar modelo utilitário e idioma exatos. Contrato atual: um parâmetro de corpo, o número da OS, sem header/botão parametrizado. Validar a versão Graph suportada na documentação oficial atual antes de configurá-la; não há versão de produção embutida.
+5. Guardar segredos **no cofre do servidor**, nunca no site, chat, Git ou `localStorage`: `SUPABASE_SERVICE_ROLE_KEY`, `META_WHATSAPP_TOKEN`, `META_WHATSAPP_PHONE_NUMBER_ID`, `META_GRAPH_VERSION` e `F5_WHATSAPP_WORKER_SECRET` (aleatório, mínimo 32 caracteres). `SUPABASE_URL` precisa ser a raiz HTTPS do projeto. O teste contém apenas valores fictícios.
+6. Revisar autorização do agendador/gateway e implantar a função no projeto escolhido. Não há agendamento automático neste patch. Configurar execução protegida, sem expor segredo em URL/log.
+7. Com custos e modelo confirmados, configurar a empresa via RPC administrativa e, separadamente, definir `F5_WHATSAPP_ENABLED=CONFIRMADO` no servidor. Sem ambos os gates, não envia. Fazer primeiro teste autorizado com destinatário fictício/controlado, nunca com base real importada.
+8. Registrar evidência sem telefone/token/senha em logs públicos. Aceitação HTTP não é entrega nem aceite do cliente.
+
+Para parar: desativar o worker imediatamente e desabilitar a empresa; pendentes são cancelados. Não apagar fila/auditoria. Não interromper nem limpar a base offline.
