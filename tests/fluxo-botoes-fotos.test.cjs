@@ -34,7 +34,7 @@ test("aba 2 sempre leva à edição na aba 3, com ou sem preços e mesmo com dia
     assert.equal(doc.activeElement.id, "blocoOS");
     assert.equal(w.eval("financeiroAprovado"), false);
     assert.equal(w.eval("preOrcamentoEnviado"), false);
-    assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+    assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   }
 });
 

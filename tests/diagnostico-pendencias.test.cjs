@@ -56,7 +56,7 @@ test("diagnóstico totalmente preenchido continua pronto na aba 3 e envia uma ú
   assert.equal(envios, 1);
   assert.equal(w.eval("preOrcamentoEnviado"), true);
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("retirar peça do orçamento não apaga diagnóstico concluído nem recria a peça na sincronização", (t) => {

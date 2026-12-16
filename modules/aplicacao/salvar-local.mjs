@@ -140,8 +140,6 @@ export function prepararSalvamentoLocal(root) {
         status,
         dados: JSON.parse(assinatura).dados,
       });
-      if (estado.financeiroAprovado)
-        d.getElementById("btnModoCheckout").disabled = false;
       salvarRascunho();
       atualizarVisibilidadeChecklistFinalizacao();
       atualizarEstadoEnvio();

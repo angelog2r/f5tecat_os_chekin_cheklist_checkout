@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.2]
+
+### Acesso direto às abas técnicas — publicação autorizada
+
+- Entrar ou reabrir o menu técnico do rodapé seleciona a aba 2 — Vistoria e Diagnóstico.
+- Aba 4 — Execução e Check-out disponível para navegação sem exigir aprovação apenas para visualizar.
+- Mantém senha local, aprovação e validações das ações, fotos, dados e recuperação integral da versão anterior.
+
 ## [1.27.1]
 
 ### Menu técnico no local correto — publicação autorizada

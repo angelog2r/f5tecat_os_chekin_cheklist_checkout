@@ -572,9 +572,20 @@ export function obterFotosEtapaAtual(
 }
 
 export function prepararAcessoNavegacao() {
+  // Entrar/reabrir o menu começa na aba 2. A aba 4 é navegável;
+  // aprovação e pendências continuam validadas nas ações do atendimento.
   document
     .getElementById("entrarAssistencia")
-    ?.addEventListener("click", () => alternarModo("historico"));
+    ?.addEventListener("click", () => alternarModo("tecnico"));
+  document
+    .querySelector("#acessoTecnico > summary")
+    ?.addEventListener("click", (event) => {
+      const menu = document.getElementById("acessoTecnico");
+      if (!menu.open && sessao.obterEstado().abasProtegidasDesbloqueadas) {
+        event.preventDefault();
+        alternarModo("tecnico");
+      }
+    });
   document.getElementById("sairAssistencia")?.addEventListener("click", () => {
     sessao.definirAcessoDesbloqueado(false);
     guardarSessaoAssistencia();

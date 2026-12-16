@@ -61,7 +61,7 @@ test("botão Preencher valores navega ao topo da aba 3, sem validar telefone, en
   assert.equal(w.eval("financeiroAprovado"), false);
   assert.equal(w.eval("preOrcamentoEnviado"), false);
   assert.equal(w.eval("getHistorico().length"), 0);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("valores podem ser editados na aba 3 sem pré-orçamento enviado e são preservados ao voltar ao diagnóstico", (t) => {

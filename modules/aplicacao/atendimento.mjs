@@ -96,7 +96,6 @@ export function reiniciarFormulario() {
   if (enderecoFinal) enderecoFinal.disabled = false;
   const blocoBancada = document.getElementById("blocoBancada");
   if (blocoBancada) blocoBancada.inert = false;
-  document.getElementById("btnModoCheckout").disabled = true;
   document.getElementById("retornoEnvioTermos").classList.add("hidden");
   document.getElementById("retornoEnvioCheckout").classList.add("hidden");
   document.getElementById("linkWhatsAppCheckout").classList.add("hidden");

@@ -82,7 +82,7 @@ function ordem(numero, nome) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    assert.equal(await page.locator("#versaoSistema").textContent(), "1.27.1");
+    assert.equal(await page.locator("#versaoSistema").textContent(), "1.27.2");
     assert.equal(
       await page.evaluate(
         () => "setHistorico" in window || "__f5guia" in window,
@@ -278,7 +278,7 @@ function ordem(numero, nome) {
     assert.deepEqual(erros, []);
     assert.deepEqual(externos, []);
     console.log(
-      "1.27.1: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
+      "1.27.2: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
     );
   } finally {
     if (browser) await browser.close();

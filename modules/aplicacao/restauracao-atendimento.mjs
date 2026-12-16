@@ -365,8 +365,6 @@ export function carregarOSNoFormulario(numero) {
       os.status,
     ) ||
       estado.laudoSaidaEnviado);
-  document.getElementById("btnModoCheckout").disabled =
-    !estado.financeiroAprovado;
   renderizarRegistrosOS();
   atualizarCamposPagamento();
   atualizarStatusReparo();
