@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
@@ -97,7 +98,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await copiaAntes;
     await expect(page.locator("#clientesContagem")).toContainText("2 clientes");
     await page.evaluate(() => alternarModo("historico", true));
-    await page.locator("#btnModoBackup").click();
+    await irParaAba(page, "backup");
     const download = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const arquivo = await download,
@@ -110,7 +111,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const destino = await context.newPage();
       await abrir(destino, ambiente);
       await destino.evaluate(() => alternarModo("historico", true));
-      await destino.locator("#btnModoBackup").click();
+      await irParaAba(destino, "backup");
       const anterior = destino.waitForEvent("download");
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "completo.json",

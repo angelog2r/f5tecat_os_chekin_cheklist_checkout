@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
 async function abrir(page, ambiente) {
@@ -7,7 +8,7 @@ async function abrir(page, ambiente) {
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
   await page.evaluate(() => alternarModo("os", true));
-  await page.locator("#btnModoCatalogo").click();
+  await irParaAba(page, "catalogo");
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Catálogo: CRUD local, cópia sem alterar aprovação, backup/restauração e acessibilidade em ${ambiente}`, async ({
@@ -42,7 +43,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         historico: localStorage.getItem(CFG.storageKey),
       })),
     ).toEqual(antes);
-    await page.locator("#btnModoCatalogo").click();
+    await irParaAba(page, "catalogo");
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#catalogoExportar").click();
     const download = await downloadPromise;
@@ -80,7 +81,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
     await page.evaluate(() => alternarModo("os", true));
-    await page.locator("#btnModoCatalogo").click();
+    await irParaAba(page, "catalogo");
     await expect(page.locator("#catalogoLista")).toContainText("0,00");
     await page.evaluate(require("axe-core").source);
     const erros = await page.evaluate(async () =>

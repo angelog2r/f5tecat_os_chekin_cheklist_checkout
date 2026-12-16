@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -55,15 +56,23 @@ async function iniciar(page) {
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("fase2-sintetica");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#btnModoQuadro").click();
+  await irParaAba(page, "quadro");
   await expect(page.locator(".gestao-coluna")).toHaveCount(8);
   return { externos, erros };
 }
 const aba = (p, texto) =>
-  p
-    .locator(".abas-principais")
-    .getByRole("tab", { name: new RegExp(`^\\d+\\. ${texto}$`) })
-    .click();
+  irParaAba(
+    p,
+    {
+      Quadro: "quadro",
+      Calendário: "calendario",
+      "Clientes e aparelhos": "cadastros",
+      "OS interna": "interna",
+      Lembretes: "lembretes",
+      Contratos: "contratos",
+      Estoque: "estoque",
+    }[texto],
+  );
 const salvar = (p, id) => p.locator(`#${id} button[type=submit]`).click();
 const gestao = (p) =>
   p.evaluate(
@@ -207,6 +216,7 @@ test("fase 2 nativa: CRUD cliente/aparelho, vínculo imutável, comentário/aval
     path: ".cache/homologacao-local/fase2-lembretes-mobile.png",
     fullPage: true,
   });
+  await page.locator("#voltarMenuAssistencia").click();
   await page.locator("#sairAssistencia").click();
   await expect(page.locator("#gestaoConteudo")).toBeEmpty();
   await expect(page.locator("#gestaoLocal")).toBeHidden();

@@ -800,14 +800,14 @@ body[data-guided] .technical-access .mode-switch {
 .technical-menu-return {
   position: fixed;
   z-index: 100;
-  bottom: 0;
+  top: 0;
   left: 0;
   right: 0;
   display: flex;
   justify-content: center;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   background: #061b15f5;
-  border-top: 1px solid #4b8875;
+  border-bottom: 1px solid #4b8875;
 }
 .technical-menu-return[hidden] {
   display: none;
@@ -822,7 +822,12 @@ body[data-guided] .technical-access .mode-switch {
   font-size: 15px;
 }
 body[data-acesso-tecnico]:not([data-menu-assistencia]) {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  padding-top: calc(64px + env(safe-area-inset-top));
+}
+/* Em uma aba aberta o menu não repete no fim da página; o acesso fixo
+   "Menu" no topo volta para a página própria do menu em grade. */
+body[data-acesso-tecnico]:not([data-menu-assistencia]) #acessoTecnico {
+  display: none !important;
 }
 /* Só a home esconde o conteúdo das abas; os diálogos continuam disponíveis. */
 body[data-menu-assistencia] {

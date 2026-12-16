@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
@@ -76,7 +77,7 @@ async function confirmar(page, nome) {
     .click();
 }
 async function mes(page) {
-  await page.locator("#btnModoFinanceiro").click();
+  await irParaAba(page, "financeiro");
   await page.locator("#finMesBR").fill("12/2026");
   await page.locator("#finMesBR").dispatchEvent("change");
 }
@@ -181,7 +182,7 @@ for (const [ambiente, key, outra] of [
       "Saldo do período: R$ 38,00",
     );
     expect(await bases(reaberta.page)).toEqual(salvo);
-    await reaberta.page.locator("#btnModoBackup").click();
+    await irParaAba(reaberta.page, "backup");
     const backup = JSON.parse((await exportar(reaberta.page)).toString());
     expect(backup.payload.ordens).toHaveLength(1);
     expect(backup.payload.ordens[0].numero).toBe(os.numero);
@@ -207,7 +208,7 @@ for (const [ambiente, key, outra] of [
     const os = ordem("2026-9501", "Origem sintética do backup");
     await semear(context, { [key]: [os] });
     const origem = await iniciar(context, ambiente);
-    await origem.page.locator("#btnModoBackup").click();
+    await irParaAba(origem.page, "backup");
     const buffer = await exportar(origem.page);
     const exportado = JSON.parse(buffer.toString());
     const destinoContext = await browser.newContext();
@@ -222,7 +223,7 @@ for (const [ambiente, key, outra] of [
       const p = destino.page;
       const downloads = [];
       p.on("download", (d) => downloads.push(d.suggestedFilename()));
-      await p.locator("#btnModoBackup").click();
+      await irParaAba(p, "backup");
       const antes = await bases(p);
       const adulterado = structuredClone(exportado);
       adulterado.payload.ordens[0].cliente.nome =

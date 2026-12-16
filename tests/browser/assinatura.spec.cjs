@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ${ambiente}`, async ({
@@ -21,7 +22,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ]);
       alternarModo("historico", true);
     });
-    await page.locator("#btnModoAssinatura").click();
+    await irParaAba(page, "assinatura");
     await page.locator("#assinaturaOS").selectOption("2026-9901");
     await page.locator("#assinaturaNome").fill("Signatário fictício QA");
     await page.locator("#assinaturaTela").scrollIntoViewIfNeeded();

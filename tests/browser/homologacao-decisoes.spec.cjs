@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -30,7 +31,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   });
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#versaoSistema")).toHaveText("1.27.4");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.27.5");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();
@@ -44,18 +45,19 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
   await expect(page.locator("#clientesLocal")).toBeHidden();
-  await page.locator("#btnModoImportacao").click();
+  await irParaAba(page, "importacao");
   await expect(page.locator("#clientesLocal")).toBeVisible();
   await expect(page.locator("#nuvemLocal")).toBeHidden();
-  await page.locator("#btnModoOS").click();
+  await irParaAba(page, "os");
   await expect(page.locator("#dialogAcessoProtegido")).not.toBeVisible();
   await page.reload();
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
   await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
-  await page.locator("#btnModoOS").click();
+  await irParaAba(page, "os");
   await expect(page.locator("#blocoOS")).toBeVisible();
   await expect(page.locator("#dialogAcessoProtegido")).not.toBeVisible();
+  await page.locator("#voltarMenuAssistencia").click();
   await page.locator("#sairAssistencia").click();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();
   await expect(page.locator("#blocoHistorico")).toBeHidden();
@@ -215,9 +217,9 @@ for (const tipo of ["Smartphone", "PC / Notebook"])
       await page.locator("#entrarAssistencia").click();
       await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
       await page.locator("#formAcessoProtegido button[type=submit]").click();
-      await page.locator("#btnModoHistorico").click();
+      await irParaAba(page, "historico");
       await page.locator(".btn-os-edit").click();
-      await page.locator("#btnModoCheckout").click();
+      await irParaAba(page, "checkout");
       const esperado = resposta === "Cancelamento" ? "Cancelado" : "Concluído";
       await expect
         .poll(() =>

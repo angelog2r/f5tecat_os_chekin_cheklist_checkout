@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
 const imagem =
@@ -103,7 +104,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
       ),
     }));
-    await page.locator("#btnModoBackup").click();
+    await irParaAba(page, "backup");
     const download = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const arquivo = await download,
@@ -119,7 +120,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const destino = await contexto.newPage();
       await abrir(destino, ambiente);
       expect(await destino.evaluate(() => getHistorico())).toEqual([]);
-      await destino.locator("#btnModoBackup").click();
+      await irParaAba(destino, "backup");
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "completo.json",
         mimeType: "application/json",
@@ -148,13 +149,13 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       }));
       expect(restaurado).toEqual(origem);
       await destino.evaluate(() => alternarModo("historico", true));
-      await destino.locator("#btnModoFinanceiro").click();
+      await irParaAba(destino, "financeiro");
       await destino.locator("#finMesBR").fill("12/2026");
       await destino.locator("#finMesBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(
         "Saldo do período: R$ 80,00",
       );
-      await destino.locator("#btnModoBackup").click();
+      await irParaAba(destino, "backup");
       const alterado = structuredClone(copia);
       alterado.payload.ordens[0].pagamento.total = 1;
       await destino.locator("#backupCompletoArquivo").setInputFiles({
