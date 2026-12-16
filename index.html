@@ -1107,12 +1107,20 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" aria-describedby="nuvemCredenciaisAjuda" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
         <p id="nuvemCredenciaisAjuda">Cadastro exige senha com pelo menos 6 caracteres. A senha não é salva: em falha, permanece apenas neste campo para corrigir ou solicitar cadastro; após sucesso ou saída da conta, o campo é limpo.</p>
         <p>Para recuperar o acesso, use a <a href="./conta.html" target="_blank" rel="noopener noreferrer">recuperação de senha da conta</a>. A confirmação do email e os limites do serviço continuam obrigatórios; não confunda com a senha local da assistência.</p>
-        <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemCadastrar">Solicitar cadastro da conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
+        <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
         <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
         <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>
         <div class="field"><label for="nuvemEmpresa">Empresa e papel confirmados pelo banco</label><select id="nuvemEmpresa"><option value="">Entre para listar empresas</option></select></div>
         <button type="button" id="nuvemAtivar">Usar cache isolado desta empresa</button><button type="button" id="nuvemVoltarLocal">Voltar à base local original</button>
         <button type="button" id="nuvemMigrar" disabled>Copiar base local salva para cache vazio (com backup)</button><button type="button" id="nuvemSincronizar" disabled>Sincronizar OS e fotos deste cache</button>
+        <fieldset class="field">
+          <legend>Cópia em segundo plano (modo sombra)</legend>
+          <p>A base local continua sendo a verdade: o salvamento automático não muda e nada trava se a nuvem pausar, cair ou faltar internet. As cópias seguem sozinhas, com repetição automática.</p>
+          <button type="button" id="nuvemSombraAtivar">Ativar cópia em segundo plano desta empresa</button><button type="button" id="nuvemSombraParar" hidden>Parar cópia em segundo plano</button>
+          <p id="nuvemSombraEstado" hidden></p>
+          <button type="button" id="nuvemUso">Atualizar uso do plano FREE</button>
+          <p id="nuvemUsoEstado"></p>
+        </fieldset>
         <button type="button" id="nuvemSincronizarBases" disabled>Sincronizar catálogo, agenda e manuais permitidos pelo papel</button>
         <button type="button" id="nuvemRecarregar" hidden>Recarregar cache após cópia</button>
         <p>O botão sincroniza OS e seus itens, checklists, fotos, documentos e pagamentos permitidos pelo papel. Catálogo, agenda de clientes e manuais têm ação separada, com revisão e conflito por base; somente administrador pode enviar alterações, e técnico/atendente apenas recebem catálogo e agenda. Comentários e resposta pública do orçamento são eventos próprios no backend; ainda não aplicam aprovação automaticamente no fluxo local. A numeração de novas OS no cache de nuvem exige login/rede; edições existentes podem permanecer pendentes localmente.</p>
@@ -1166,6 +1174,7 @@ Termos completos: *Lidos e aceitos digitalmente*
       <a id="linkPoliticaPrivacidade" href="#" rel="noopener noreferrer" hidden>Política de Privacidade</a>
       <span class="site-footer-ano">© <span id="anoAtual"></span> F5 Tec. Todos os direitos reservados.</span>
     </p>
+    <p id="nuvemSombraAviso" class="field-note hidden" role="status"></p>
     <details id="acessoTecnico" class="technical-access">
       <summary>Área técnica — assistência</summary>
       <button type="button" id="entrarAssistencia">Acessar com senha local</button>

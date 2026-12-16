@@ -179,9 +179,12 @@ export function criarSincronizadorNuvem({
           throw new Error("Projeto de nuvem inválido.");
         const original = await lerEstado();
         let estado = validarEstadoNuvem(original);
+        // Estado sem contexto (fila enfileirada antes do primeiro envio) é
+        // carimbado agora; só estados já carimbados com outra conta reprovam.
         if (
           original !== null &&
           original !== undefined &&
+          estado.contexto &&
           JSON.stringify(ordenar(estado.contexto)) !==
             JSON.stringify(ordenar(contexto))
         )

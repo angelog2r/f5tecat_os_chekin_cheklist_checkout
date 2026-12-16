@@ -2,6 +2,41 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.28.0]
+
+### Chave Pix no pré-orçamento, máscara de hora e modo sombra Supabase FREE
+
+- **Chave Pix no pré-orçamento**: a mensagem de sugestão de pagamento passa a
+  mostrar `- PIX: *…*` com a mesma chave do orçamento final (`config.mjs`,
+  fonte única), exatamente uma vez, mesmo quando a forma sugerida já é Pix.
+  Demais textos e regras do pré-orçamento preservados.
+- **Campo de hora dos calendários**: nunca mais registra horários inválidos
+  (90:00, 24:60); dígitos únicos 7/8/9 viram 07:00/08:00/09:00; só a hora
+  completa com :00. Domingos e feriados continuam permitidos com agendamento
+  (09:00–17:00); fora da janela o sistema avisa **sem apagar** o valor.
+- **Modo sombra Supabase FREE**: a base local continua sendo a verdade (o
+  autosave não muda e nada trava com a nuvem fora do ar); uma cópia em segundo
+  plano sobe com fila persistente, repetição automática e indicador discreto
+  que só aparece com pendência ou falha real. Migrations versionadas completam
+  clientes, OS (retrato), eventos, financeiro, configurações, links públicos e
+  metadados de fotos com RLS em todas as tabelas (zero leitura sem login;
+  link público só por token validado). Login do técnico por Supabase Auth com
+  sessão persistente e saída no rodapé; cadastro público removido da interface
+  (desligar no projeto — ver roteiro do Angelo). Busca na nuvem com cache
+  local, financeiro vinculado à OS, link público por OS gerado/revogado com
+  validação server-side (comentários internos nunca vazam), fotos comprimidas
+  para bucket privado com URL assinada curta, painel de uso do plano FREE
+  (banco/storage/pendências/alertas) e backup manual com restauração testada.
+- **QA interativo móvel 390 px** com dados fictícios cobrindo máscara de hora
+  (domingo/feriado), ordem do formulário, comodato, autosave, Pix no
+  pré-orçamento, auto-avanço de entrega e PDF A4 sem corte de setor
+  (`docs/homologacao/qa-mobile-1.28.0.md`).
+- **Apresentação (sem código) de cobrança Pix/boleto com baixa automática e
+  NFS-e por OS** em `docs/apresentacao-cobranca-pix-boleto-nfse.md`, com
+  provedores, custos por operação e cadastros necessários — implementação
+  somente após aprovação explícita. Lembretes automáticos e WhatsApp oficial
+  continuam desligados.
+
 ## [1.27.5]
 
 ### Menu da assistência em página própria — correção autorizada

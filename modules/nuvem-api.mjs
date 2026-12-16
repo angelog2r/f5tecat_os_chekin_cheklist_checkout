@@ -22,12 +22,18 @@ const RPCS = new Set([
   "f5_configurar_whatsapp",
   "f5_consentir_whatsapp",
   "f5_ler_whatsapp",
+  "f5_ler_config",
+  "f5_salvar_config",
+  "f5_uso",
+  "f5_registrar_foto",
+  "f5_fotos_portal",
 ]);
 const PUBLICAS = new Set([
   "f5_portal",
   "f5_responder_orcamento",
   "f5_comentar_portal",
   "f5_avaliar",
+  "f5_fotos_portal",
 ]);
 // Lista positiva: nunca exibir message/error_description arbitrários do servidor.
 function diagnosticoAuth(dados, status) {
@@ -149,6 +155,7 @@ export function criarClienteNuvem({
   chave,
   fetch: rede,
   timeout = 20000,
+  aoSessao = null,
 }) {
   const cfg = validarConfiguracaoNuvem(url, chave);
   if (typeof rede !== "function") throw new Error("Rede indisponível.");
@@ -173,6 +180,9 @@ export function criarClienteNuvem({
       refresh: dados.refresh_token,
       usuario: { id: dados.user.id, email: String(dados.user.email || "") },
     };
+    // Sessão persistente do técnico: o chamador decide onde guardar; a senha e
+    // a chave secreta nunca entram aqui.
+    aoSessao?.({ ...sessao });
     return { ...sessao.usuario };
   }
   async function enviar(
@@ -257,7 +267,9 @@ export function criarClienteNuvem({
         mensagens[dados?.code] ||
           (resposta.status === 401
             ? "Login inválido ou sessão expirada."
-            : "A nuvem recusou a operação. Confira campos, permissão e versão do registro."),
+            : resposta.status >= 500 || leituraInvalida
+              ? "Nuvem pausada ou fora do ar. O trabalho local segue funcionando; tente mais tarde."
+              : "A nuvem recusou a operação. Confira campos, permissão e versão do registro."),
       );
       erro.codigo = dados?.code || String(resposta.status);
       throw erro;
@@ -267,6 +279,58 @@ export function criarClienteNuvem({
   return Object.freeze({
     projeto: cfg.url,
     usuario: () => (sessao ? { ...sessao.usuario } : null),
+    // Cópia comprimida para o bucket privado. Blob binário; só a sessão da
+    // conta autenticada alcança o bucket — nunca a chave secreta.
+    async storageEnviar(caminho, blob) {
+      if (!sessao) throw new Error("Entre na conta para copiar fotos à nuvem.");
+      let resposta;
+      try {
+        resposta = await rede(
+          cfg.url + "/storage/v1/object/f5-fotos/" + caminho,
+          {
+            method: "POST",
+            credentials: "omit",
+            redirect: "error",
+            headers: {
+              apikey: cfg.chave,
+              Authorization: "Bearer " + sessao.acesso,
+              "Content-Type": "image/jpeg",
+              "x-upsert": "true",
+            },
+            body: blob,
+          },
+        );
+      } catch {
+        throw new Error(
+          "Falha de rede no envio da foto. A cópia local está preservada; a fila tentará novamente.",
+        );
+      }
+      if (resposta.status === 401)
+        throw new Error(
+          "Sessão expirada. Entre novamente; a fila de fotos mantém as pendências.",
+        );
+      if (!resposta.ok)
+        throw new Error(
+          "O upload da foto foi recusado (" +
+            resposta.status +
+            "). A cópia local está preservada.",
+        );
+      return true;
+    },
+    async storageAssinar(caminho, expira = 3600) {
+      const r = await enviar(
+        "/storage/v1/object/sign/f5-fotos/" + caminho,
+        { expires_in: expira },
+        sessao?.acesso,
+        true,
+        geracao,
+        "POST",
+      );
+      const relativa = r?.signedURL || r?.signedUrl;
+      if (typeof relativa !== "string" || !relativa.startsWith("/"))
+        throw new Error("URL assinada inválida da nuvem.");
+      return cfg.url + "/storage/v1" + relativa;
+    },
     async entrar(email, senha) {
       if (typeof senha !== "string" || !senha.length)
         throw new Error(
@@ -369,6 +433,7 @@ export function criarClienteNuvem({
       const anterior = sessao;
       ++geracao;
       sessao = null;
+      aoSessao?.(null);
       if (anterior) await enviar("/auth/v1/logout", {}, anterior.acesso);
     },
     async rpc(nome, argumentos = {}) {

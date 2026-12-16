@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmacao:
-        description: 'Publicar candidato aceito: PUBLICAR-MENU-PAGINA'
+        description: 'Publicar candidato aceito: PUBLICAR-NUVEM-SOMBRA'
         required: true
         type: string
 
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arena/e5d30b66-f5tecat-os-chekin-cheklist-che')
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arena/84973832-f5tecat-os-chekin-cheklist-che')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -37,7 +37,7 @@ jobs:
       - name: Conferir artefato da produção anterior antes dos testes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/obter-producao-menu-pagina.cjs .cache/producao-publicada
+        run: node scripts/obter-producao-nuvem-sombra.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
@@ -49,12 +49,12 @@ jobs:
           CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          test "$CONFIRMACAO" = "PUBLICAR-MENU-PAGINA"
-          node scripts/conferir-deployment-menu-pagina.cjs
-          node scripts/publicacao-menu-pagina.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          test "$CONFIRMACAO" = "PUBLICAR-NUVEM-SOMBRA"
+          node scripts/conferir-deployment-nuvem-sombra.cjs
+          node scripts/publicacao-nuvem-sombra.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
-          node scripts/publicacao-menu-pagina.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
+          node scripts/publicacao-nuvem-sombra.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
           diff -qr .cache/producao-publicada .cache/retorno-conferido
           node scripts/verificar-principal-unico.cjs dist
           node scripts/verificar-homologacao.cjs dist 1.24.3

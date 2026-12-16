@@ -27,6 +27,8 @@ const base = [
   "modules/nuvem-persistencia.mjs",
   "modules/nuvem-api.mjs",
   "modules/nuvem-sincronizacao.mjs",
+  "modules/nuvem-sombra.mjs",
+  "modules/fotos-nuvem.mjs",
   "modules/evidencias-os.mjs",
   "modules/aplicacao/documento-evidencias-pdf.mjs",
   "modules/backup-completo.mjs",

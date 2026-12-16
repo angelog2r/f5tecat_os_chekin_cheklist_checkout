@@ -11,6 +11,7 @@ import {
   desconectarContaNuvem,
 } from "../nuvem-ambiente.mjs?v=26";
 import { criarPersistenciaNuvem } from "../nuvem-persistencia.mjs?v=26";
+import { criarFilaSombra } from "../nuvem-sombra.mjs?v=26";
 import { criarSincronizadorNuvem } from "../nuvem-sincronizacao.mjs?v=26";
 import {
   criarBackupCompleto,
@@ -38,7 +39,10 @@ export function prepararNuvem(root) {
     const aba = d.getElementById("btnModoEquipe");
     if (aba) aba.hidden = !permitida;
   };
-  d.addEventListener("f5tec:acesso-local", disponibilidade);
+  d.addEventListener("f5tec:acesso-local", () => {
+    disponibilidade();
+    atualizarIndicadorSombra();
+  });
   disponibilidade();
   const el = (id) => d.getElementById("nuvem" + id);
   let api = null,
@@ -60,7 +64,7 @@ export function prepararNuvem(root) {
     el("Arquivar").disabled =
       !conectada || contextoNuvem?.papel !== "administrador";
     el("Contexto").textContent = contextoNuvem
-      ? `Cache isolado de nuvem: empresa ${contextoNuvem.empresa} · papel ${contextoNuvem.papel}. Entre novamente após recarregar. Tokens ficam só na memória; cache não é criptografado.`
+      ? `Cache isolado de nuvem: empresa ${contextoNuvem.empresa} · papel ${contextoNuvem.papel}. A sessão do técnico é lembrada neste dispositivo e encerrada pelo botão de sair; o cache não é criptografado.`
       : "Base local original. Entrar na conta não envia, importa ou apaga esta base. Para sincronizar, selecione um cache isolado.";
     for (const id of ["Sincronizar", "Migrar", "SincronizarBases"])
       el(id).disabled = !conectada;
@@ -130,11 +134,33 @@ export function prepararNuvem(root) {
   el("URL").value =
     contextoNuvem?.url || "https://ddkyxrzepniotaqhnqra.supabase.co";
   el("Chave").value = contextoNuvem?.chave || "";
+  // Sessão persistente do técnico: só os tokens da conta ficam guardados, e
+  // podem ser apagados pelo botão de sair. Senha e chave secreta nunca.
+  const chaveSessao = CFG.storageKey + ":nuvem-sessao",
+    chaveSombra = CFG.storageKey + ":nuvem-sombra-cfg";
+  function guardarSessaoLocal(sessaoAtual) {
+    try {
+      if (sessaoAtual)
+        root.localStorage.setItem(
+          chaveSessao,
+          JSON.stringify({
+            url: el("URL").value.trim(),
+            chave: el("Chave").value.trim(),
+            acesso: sessaoAtual.acesso,
+            refresh: sessaoAtual.refresh,
+          }),
+        );
+      else root.localStorage.removeItem(chaveSessao);
+    } catch {
+      /* Sem armazenamento persistente, vale apenas a sessão da página. */
+    }
+  }
   function novoCliente() {
     return criarClienteNuvem({
       url: el("URL").value.trim(),
       chave: el("Chave").value.trim(),
       fetch: root.fetch.bind(root),
+      aoSessao: guardarSessaoLocal,
     });
   }
   function lerCredenciais(cadastro = false) {
@@ -163,23 +189,8 @@ export function prepararNuvem(root) {
       await carregarEmpresas();
     }),
   );
-  el("Cadastrar").addEventListener("click", () =>
-    executar(async () => {
-      const credenciais = lerCredenciais(true);
-      desconectarContaNuvem();
-      conectada = false;
-      empresas = [];
-      el("Empresa").replaceChildren();
-      api = novoCliente();
-      const r = await api.cadastrar(credenciais.email, credenciais.senha);
-      el("Senha").value = "";
-      if (r.autenticado) await carregarEmpresas();
-      else
-        aviso(
-          "Cadastro solicitado. Confirme o email conforme a configuração do serviço e depois entre. Nenhum histórico local foi enviado.",
-        );
-    }),
-  );
+  // Cadastro público desligado: a conta do técnico é criada pelo administrador
+  // no painel do projeto (ver docs/supabase-roteiro-angelo.md).
   el("CriarEmpresa").addEventListener("click", () =>
     executar(async () => {
       if (!api?.usuario()) throw new Error("Entre primeiro.");
@@ -607,5 +618,131 @@ export function prepararNuvem(root) {
       );
     }),
   );
+  // ---- Modo sombra: a base local continua sendo a verdade; a nuvem recebe
+  // cópias em segundo plano, com fila persistente e repetição automática. ----
+  let filaSombra = null;
+  function atualizarIndicadorSombra() {
+    const info =
+      filaSombra && sessao.obterEstado().abasProtegidasDesbloqueadas
+        ? filaSombra.indicador()
+        : null;
+    for (const no of [el("SombraEstado"), d.getElementById("nuvemSombraAviso")])
+      if (no) {
+        no.hidden = !info;
+        no.textContent = info ? info.texto : "";
+        if (no.setAttribute) no.setAttribute("role", "status");
+      }
+    const parar = el("SombraParar");
+    if (parar) parar.hidden = !filaSombra;
+  }
+  let timerIndicadorSombra = null;
+  function pararSombra() {
+    filaSombra?.parar();
+    filaSombra = null;
+    if (timerIndicadorSombra !== null) {
+      root.clearInterval(timerIndicadorSombra);
+      timerIndicadorSombra = null;
+    }
+    atualizarIndicadorSombra();
+  }
+  function ativarSombra(cfg) {
+    filaSombra = criarFilaSombra({
+      storage: root.localStorage,
+      base: CFG.storageKey,
+      api,
+      empresa: cfg.empresa,
+      papel: cfg.papel,
+      novoId: () => root.crypto.randomUUID(),
+    });
+    filaSombra.iniciar();
+    atualizarIndicadorSombra();
+    timerIndicadorSombra = root.setInterval(atualizarIndicadorSombra, 20000);
+  }
+  d.addEventListener("f5tec:os-salva", (ev) => {
+    if (!filaSombra) return;
+    Promise.resolve(filaSombra.enfileirar(ev.detail?.os))
+      .then(atualizarIndicadorSombra)
+      .catch((e) => aviso(e.message));
+  });
+  el("SombraAtivar").addEventListener("click", () =>
+    executar(async () => {
+      const e = empresas.find((x) => x.id === el("Empresa").value);
+      if (!api?.usuario() || !e)
+        throw new Error(
+          "Entre na conta e selecione uma empresa para ativar a cópia em segundo plano.",
+        );
+      const cfg = {
+        empresa: e.id,
+        usuario: api.usuario().id,
+        papel: e.papel,
+      };
+      try {
+        root.localStorage.setItem(chaveSombra, JSON.stringify(cfg));
+      } catch {
+        throw new Error("Armazenamento local indisponível para a fila sombra.");
+      }
+      pararSombra();
+      ativarSombra(cfg);
+      aviso(
+        "Cópia em segundo plano ativa para esta empresa. O salvamento local não muda; quando houver conexão, as cópias seguem para a nuvem. O indicador só aparece com pendência ou falha real.",
+      );
+    }),
+  );
+  el("SombraParar").addEventListener("click", () =>
+    executar(async () => {
+      pararSombra();
+      try {
+        root.localStorage.removeItem(chaveSombra);
+      } catch {
+        /* sem armazenamento persistente */
+      }
+      aviso(
+        "Cópia em segundo plano parada. As pendências ficam guardadas até a próxima ativação; nada local foi apagado.",
+      );
+    }),
+  );
+  el("Uso").addEventListener("click", () =>
+    executar(async () => {
+      const e = empresas.find((x) => x.id === el("Empresa").value);
+      if (!api?.usuario() || !e)
+        throw new Error("Entre na conta e selecione uma empresa.");
+      const u = await api.rpc("f5_uso", { p_empresa: e.id });
+      const cfgs = await api.rpc("f5_ler_config", { p_empresa: e.id });
+      const mb = (n) => (Number(n || 0) / 1048576).toFixed(1) + " MB";
+      el("UsoEstado").textContent =
+        `Banco: ${mb(u.bancoBytes)} de ${mb(u.limites.bancoBytes)} · Fotos: ${mb(u.fotos.bytes)} de ${mb(u.limites.fotosBytes)} (${u.fotos.objetos} objetos) · Pendências da fila: ${filaSombra?.pendencias() ?? 0} · Configurações na nuvem: ${Object.keys(cfgs || {}).join(", ") || "nenhuma"}. ` +
+        (u.alertas?.length
+          ? u.alertas.join(" ")
+          : "Dentro dos limites do plano FREE.");
+    }),
+  );
+  // Restauração silenciosa da sessão do técnico ao abrir a página.
+  (async () => {
+    try {
+      const raw = root.localStorage.getItem(chaveSessao);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (!s?.acesso || !s?.refresh || !s?.url || !s?.chave) return;
+      el("URL").value = s.url;
+      el("Chave").value = s.chave;
+      api = novoCliente();
+      await api.usarRecuperacao(s.acesso, s.refresh);
+      await carregarEmpresas();
+      const cfgRaw = root.localStorage.getItem(chaveSombra);
+      if (cfgRaw && api?.usuario()) {
+        const cfg = JSON.parse(cfgRaw);
+        const e = empresas.find(
+          (x) => x.id === cfg?.empresa && x.papel === cfg?.papel,
+        );
+        if (e && cfg?.usuario === api.usuario().id) ativarSombra(cfg);
+      }
+      atualizarIndicadorSombra();
+      estado();
+    } catch {
+      /* Sessão expirada ou nuvem fora do ar: o login manual continua e nada local se perde. */
+      estado();
+    }
+  })();
+  atualizarIndicadorSombra();
   estado();
 }

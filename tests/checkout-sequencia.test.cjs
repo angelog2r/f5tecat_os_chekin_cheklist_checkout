@@ -56,6 +56,14 @@ test("pré-orçamento mantém PIX padrão e oferece até 18 vezes conforme liber
   );
   const mensagem = w.gerarMensagemTecnico("2026-0001");
   assert.match(mensagem, /Sugestão de pagamento: \*PIX\*/);
+  // A chave Pix (do config.mjs) sai já no pré-orçamento, uma única vez.
+  const { default: CFG } = require("../config.mjs");
+  assert.ok(mensagem.includes(`- PIX: *${CFG.pix}*`), "chave Pix no pré");
+  assert.equal(
+    mensagem.split(CFG.pix).length - 1,
+    1,
+    "a chave Pix aparece uma única vez na mensagem",
+  );
   assert.match(mensagem, /Dinheiro: precisa de troco/);
   assert.match(
     mensagem,
