@@ -30,7 +30,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   });
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#versaoSistema")).toHaveText("1.27.3");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.27.4");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();
@@ -42,7 +42,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await expect(page.locator("#erroSenhaAbas")).toBeVisible();
   await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await expect(page.locator("#blocoTecnico")).toBeVisible();
+  await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await page.locator("#btnModoImportacao").click();
   await expect(page.locator("#clientesLocal")).toBeVisible();
@@ -52,6 +52,8 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await page.reload();
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
+  await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
+  await page.locator("#btnModoOS").click();
   await expect(page.locator("#blocoOS")).toBeVisible();
   await expect(page.locator("#dialogAcessoProtegido")).not.toBeVisible();
   await page.locator("#sairAssistencia").click();

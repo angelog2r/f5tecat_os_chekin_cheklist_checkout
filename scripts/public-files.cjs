@@ -112,6 +112,8 @@ const base = [
   "vendor/lz-string.min.js",
   "vendor/qrcode.min.js",
   "vendor/bootstrap-icons.LICENSE",
+  "vendor/menu-emoji.woff2",
+  "vendor/menu-emoji.LICENSE",
   "vendor/jspdf.LICENSE",
   "vendor/lz-string.LICENSE",
   "vendor/qrcodejs.LICENSE",

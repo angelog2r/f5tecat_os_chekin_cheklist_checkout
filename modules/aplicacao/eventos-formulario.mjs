@@ -402,7 +402,17 @@ export function conectarEventosFormulario() {
   modeSwitch = document.querySelector(".mode-switch");
   if (modeSwitch)
     modeSwitch.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      if (
+        ![
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowUp",
+          "ArrowDown",
+          "Home",
+          "End",
+        ].includes(e.key)
+      )
+        return;
       const botoes = Array.from(document.querySelectorAll(".mode-btn")).filter(
           (b) => !b.disabled && !b.hidden,
         ),
@@ -413,7 +423,13 @@ export function conectarEventosFormulario() {
       if (e.key === "ArrowRight") proximo = (atual + 1) % botoes.length;
       else if (e.key === "ArrowLeft")
         proximo = (atual - 1 + botoes.length) % botoes.length;
-      else if (e.key === "Home") proximo = 0;
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const grade = document.querySelector(".abas-principais");
+        const colunas =
+          getComputedStyle(grade).gridTemplateColumns.split(" ").length;
+        const passo = e.key === "ArrowDown" ? colunas : -colunas;
+        proximo = (atual + passo + botoes.length) % botoes.length;
+      } else if (e.key === "Home") proximo = 0;
       else proximo = botoes.length - 1;
       botoes.forEach((b) => {
         b.tabIndex = -1;

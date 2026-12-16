@@ -39,7 +39,8 @@ for (const largura of [390, 1280])
       "aria-selected",
       "true",
     );
-    await expect(page.locator("#blocoTecnico")).toBeVisible();
+    await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
+    await expect(page.locator("#blocoTecnico")).toBeHidden();
     await expect(page.locator("#btnModoCheckout")).toBeEnabled();
     await page.locator("#btnModoCheckout").click();
     await expect(page.locator("#blocoCheckout")).toBeVisible();
@@ -80,11 +81,11 @@ for (const largura of [390, 1280])
     });
     await menu.locator(":scope > summary").click();
     await expect(abas).toBeVisible();
-    await expect(page.locator("#btnModoTecnico")).toHaveAttribute(
+    await expect(page.locator("#btnModoCliente")).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    await expect(page.locator("#blocoTecnico")).toBeVisible();
+    await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
     await page.locator("#sairAssistencia").click();
     await expect(menu).not.toHaveAttribute("open", "");
     await expect(page.locator("#conteudoAssistencia")).toBeHidden();

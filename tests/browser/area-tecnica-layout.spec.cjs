@@ -114,6 +114,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
+    await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
+    await page.locator("#btnModoFinanceiro").click();
     await expect(page.locator("#abaFinanceiro")).toBeVisible();
     await expect(page.locator("#btnModoFinanceiro")).toHaveAttribute(
       "aria-selected",

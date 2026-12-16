@@ -54,11 +54,32 @@ import { agendarSalvamentoRascunho } from "./rascunho.mjs?v=26";
 
 // Conveniência por aba, não autenticação de servidor nem proteção contra
 // alguém com acesso ao perfil/DevTools. Não guardar senha/hash na sessão.
+let abrirHomeAposSenha = false;
+function definirPaginaMenu(ativa) {
+  const autorizada = sessao.obterEstado().abasProtegidasDesbloqueadas;
+  document.body.toggleAttribute(
+    "data-menu-assistencia",
+    Boolean(ativa && autorizada),
+  );
+  const retorno = document.getElementById("retornoMenuAssistencia");
+  if (retorno) retorno.hidden = !autorizada || ativa;
+}
+export function abrirMenuAssistencia() {
+  if (!sessao.obterEstado().abasProtegidasDesbloqueadas) return;
+  definirPaginaMenu(true);
+  const menu = document.getElementById("acessoTecnico");
+  if (menu) menu.open = true;
+  document
+    .getElementById("tituloMenuAssistencia")
+    ?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+}
 function chaveSessaoAssistencia() {
   return `${CFG.storageKey}:assistencia:${location.pathname}`;
 }
 function guardarSessaoAssistencia() {
   const autorizada = sessao.obterEstado().abasProtegidasDesbloqueadas;
+  if (!autorizada) definirPaginaMenu(false);
   try {
     if (autorizada)
       sessionStorage.setItem(
@@ -91,6 +112,7 @@ export function restaurarSessaoAssistencia() {
     if (!MODOS_SISTEMA.includes(dados.modo)) return;
     sessao.definirAcessoDesbloqueado(true);
     alternarModo(dados.modo);
+    abrirMenuAssistencia();
   } catch {
     /* Sessão inválida não desbloqueia acesso. */
   }
@@ -175,6 +197,7 @@ export function alternarModo(modo, senhaOk) {
   if (senhaOk && modo !== "cliente") sessao.definirAcessoDesbloqueado(true);
 
   if (!MODOS_SISTEMA.includes(modo)) return;
+  definirPaginaMenu(false);
   sessao.definirModo(modo);
   document.body.toggleAttribute(
     "data-acesso-tecnico",
@@ -572,18 +595,32 @@ export function obterFotosEtapaAtual(
 }
 
 export function prepararAcessoNavegacao() {
-  // Entrar/reabrir o menu começa na aba 2. A aba 4 é navegável;
-  // aprovação e pendências continuam validadas nas ações do atendimento.
+  // A home é apenas navegação: não muda aprovações, dados nem a etapa da OS.
+  document
+    .getElementById("voltarMenuAssistencia")
+    ?.addEventListener("click", abrirMenuAssistencia);
+  document
+    .getElementById("acessoTecnico")
+    ?.addEventListener("toggle", (event) => {
+      if (
+        !event.currentTarget.open &&
+        document.body.hasAttribute("data-menu-assistencia")
+      )
+        definirPaginaMenu(false);
+    });
   document
     .getElementById("entrarAssistencia")
-    ?.addEventListener("click", () => alternarModo("tecnico"));
+    ?.addEventListener("click", () => {
+      abrirHomeAposSenha = true;
+      alternarModo("tecnico");
+    });
   document
     .querySelector("#acessoTecnico > summary")
     ?.addEventListener("click", (event) => {
       const menu = document.getElementById("acessoTecnico");
       if (!menu.open && sessao.obterEstado().abasProtegidasDesbloqueadas) {
         event.preventDefault();
-        alternarModo("tecnico");
+        abrirMenuAssistencia();
       }
     });
   document.getElementById("sairAssistencia")?.addEventListener("click", () => {
@@ -635,6 +672,8 @@ export function prepararAcessoNavegacao() {
       document.getElementById("dialogAcessoProtegido").close();
       erro.hidden = true;
       erro.classList.add("hidden");
+      const abrirHome = abrirHomeAposSenha;
+      abrirHomeAposSenha = false;
       if (m) alternarModo(m, true);
       if (estado.ultimoFocoAntesDialog?.focus)
         try {
@@ -643,10 +682,12 @@ export function prepararAcessoNavegacao() {
           /* Foco anterior pode ter sido removido; não interromper o fechamento. */
         }
       estado.ultimoFocoAntesDialog = null;
+      if (m && abrirHome) abrirMenuAssistencia();
     });
   cancelarSenha = document.getElementById("cancelarSenha");
   if (cancelarSenha)
     cancelarSenha.addEventListener("click", () => {
+      abrirHomeAposSenha = false;
       sessao.cancelarModoProtegido();
       document.getElementById("formAcessoProtegido").reset();
       document.getElementById("dialogAcessoProtegido").close();
@@ -663,6 +704,7 @@ export function prepararAcessoNavegacao() {
   document
     .getElementById("dialogAcessoProtegido")
     .addEventListener("close", () => {
+      abrirHomeAposSenha = false;
       sessao.cancelarModoProtegido();
       formAcesso.reset();
       document.getElementById("erroSenhaAbas").classList.add("hidden");

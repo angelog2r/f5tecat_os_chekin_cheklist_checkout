@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.4]
+
+### Home da assistência em grade — homologada e publicação autorizada
+
+- Mesmos 18 itens do menu protegido do rodapé em cartões com ícones locais; duas colunas no celular e três no desktop.
+- Entrada/reabertura da área técnica mostra a home; botão fixo para voltar à grade de qualquer aba.
+- Numeração, nomes, conteúdo das abas, bloqueio, dados e regras preservados; aba 4 continua navegável para visualizar sem aprovação.
+- Ícones gratuitos Noto Emoji em subconjunto WOFF2 de 9,4 KB, com licença SIL OFL preservada.
+
 ## [1.27.3]
 
 ### Abertura visual — homologada e publicação autorizada

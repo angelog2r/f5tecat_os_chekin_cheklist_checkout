@@ -51,7 +51,7 @@ test("15/12 itens 1/3/5: cliente isolado, recuperação automática e acesso por
     fullPage: true,
   });
   await tecnico(page);
-  await expect(page.locator("#versaoSistema")).toHaveText("1.27.3");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.27.4");
 });
 test("15/12 item 2: três calendários, domingo/feriado, máscara, limites e erros sem resumo inválido", async ({
   page,
