@@ -93,8 +93,15 @@ async function salvar(page, trecho) {
       .toBe(true);
     await page.locator("#btnModoOS").click();
   }
-  if (["Em Manutenção", "Reprovado"].includes(trecho))
+  if (["Em Manutenção", "Reprovado"].includes(trecho)) {
+    // A navegação livre não é mais um sinal de aprovação persistida.
+    await expect
+      .poll(
+        async () => (await historico(page))?.[0]?.checkout?.financeiroAprovado,
+      )
+      .toBe(true);
     await page.locator("#btnModoCheckout").click();
+  }
 }
 
 const historico = (page) =>
