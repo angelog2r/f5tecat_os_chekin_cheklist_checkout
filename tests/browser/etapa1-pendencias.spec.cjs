@@ -91,6 +91,8 @@ async function abrir(page, seed = []) {
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill(senha);
   await page.locator("#formAcessoProtegido button[type=submit]").click();
+  await expect(page.locator("#blocoTecnico")).toBeVisible();
+  await page.locator("#btnModoHistorico").click();
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   return { erros, externos };
 }
