@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmacao:
-        description: 'Publicar candidato aceito: PUBLICAR-CORRECOES-127'
+        description: 'Publicar candidato aceito: PUBLICAR-MENU-RODAPE'
         required: true
         type: string
 
@@ -36,7 +36,7 @@ jobs:
       - name: Conferir artefato da produção anterior antes dos testes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/obter-producao-correcoes-127.cjs .cache/producao-publicada
+        run: node scripts/obter-producao-menu-rodape.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
@@ -48,13 +48,13 @@ jobs:
           CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          test "$CONFIRMACAO" = "PUBLICAR-CORRECOES-127"
+          test "$CONFIRMACAO" = "PUBLICAR-MENU-RODAPE"
           latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "49450454320"
-          node scripts/publicacao-correcoes-127.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          test "$latest" = "49582359815"
+          node scripts/publicacao-menu-rodape.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
-          node scripts/publicacao-correcoes-127.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
+          node scripts/publicacao-menu-rodape.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
           diff -qr .cache/producao-publicada .cache/retorno-conferido
           node scripts/verificar-principal-unico.cjs dist
           node scripts/verificar-homologacao.cjs dist 1.24.3

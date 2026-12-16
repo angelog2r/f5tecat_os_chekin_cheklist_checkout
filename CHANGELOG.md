@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.1]
+
+### Menu técnico no local correto — publicação autorizada
+
+- As abas enumeradas ficam somente no menu oculto da área técnica no rodapé, liberadas pela senha, sem navegação no topo.
+- Mantém um único conjunto de funções no mesmo nível; novas abas usam o próximo número nesse mesmo menu.
+- Menu recolhível após desbloquear, grade sem ocultar opções lateralmente e bloqueio preservado.
+- Preserva as nove correções 1.27.0, fotos, PDFs, dados e namespaces locais; publicação com recuperação da produção anterior.
+
 ## [1.27.0]
 
 ### Correções pontuais de 15/12 — publicação autorizada

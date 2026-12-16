@@ -18,7 +18,7 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
   assert.equal(doc.querySelectorAll('[role="tablist"]').length, 1);
   assert.equal(
     doc.querySelector('[role="tablist"]').closest('details,[role="tabpanel"]'),
-    null,
+    doc.getElementById("acessoTecnico"),
   );
   for (const modo of MODOS_SISTEMA.filter((m) => m !== "checkout")) {
     w.alternarModo(modo, true);
@@ -47,6 +47,9 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
   );
   assert.equal(w.localStorage.getItem("f5tec_os_history_v1"), inicial);
   doc.getElementById("btnModoFinanceiro").click();
+  assert.equal(doc.getElementById("dialogAcessoProtegido").open, false);
+  assert.equal(doc.getElementById("conteudoAssistencia").hidden, true);
+  w.alternarModo("financeiro");
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
   assert.equal(
     doc.querySelector('[role="tab"][aria-selected="true"]').id,

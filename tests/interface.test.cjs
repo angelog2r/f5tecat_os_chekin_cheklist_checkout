@@ -32,8 +32,10 @@ test("abas no mesmo nível mantêm proteção, seleção e foco ao cancelar aces
   const { dom, w, doc } = app();
   t.after(() => dom.window.close());
   const botao = doc.getElementById("btnModoFinanceiro");
-  botao.focus();
-  botao.click();
+  doc.getElementById("acessoTecnico").open = true;
+  const entrar = doc.getElementById("entrarAssistencia");
+  entrar.focus();
+  entrar.click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
   assert.equal(
     doc.getElementById("btnModoCliente").getAttribute("aria-selected"),
@@ -42,10 +44,7 @@ test("abas no mesmo nível mantêm proteção, seleção e foco ao cancelar aces
   doc.getElementById("senhaAbas").value = "teste";
   doc.getElementById("cancelarSenha").click();
   assert.equal(doc.getElementById("senhaAbas").value, "");
-  assert.equal(
-    doc.activeElement,
-    doc.querySelector("#acessoTecnico > summary"),
-  );
+  assert.equal(doc.activeElement, entrar);
   w.alternarModo("financeiro", true);
   assert.equal(
     doc.getElementById("abaFinanceiro").classList.contains("hidden"),
@@ -318,9 +317,13 @@ for (const page of ["index.html", "dark-tech/index.html"])
     const dom = new JSDOM(fs.readFileSync(page, "utf8"));
     try {
       const doc = dom.window.document;
-      const nav = doc.querySelector('main [role="tablist"]');
+      const nav = doc.querySelector(
+        'footer #conteudoAssistencia [role="tablist"]',
+      );
       assert.ok(nav);
-      assert.equal(nav.closest("[role=tabpanel], details"), null);
+      assert.equal(nav.closest("details"), doc.getElementById("acessoTecnico"));
+      assert.equal(nav.closest("[role=tabpanel]"), null);
+      assert.equal(doc.querySelector("main .mode-switch"), null);
       assert.equal(doc.querySelectorAll('[role="tablist"]').length, 1);
       for (const id of [
         "nuvemLocal",

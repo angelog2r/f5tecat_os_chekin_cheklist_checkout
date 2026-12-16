@@ -24,6 +24,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     ).toHaveCount(0);
     const nav = page.locator(".abas-principais");
     await expect(nav).toBeHidden();
+    await expect(page.locator("main .mode-switch")).toHaveCount(0);
+    await expect(
+      page.locator(
+        "footer #acessoTecnico #conteudoAssistencia .abas-principais",
+      ),
+    ).toHaveCount(1);
     await expect(page.locator('[role="tablist"]')).toHaveCount(1);
     expect(
       await nav
@@ -95,15 +101,13 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
+      const acessos = nav.locator(".mode-btn:not([hidden])");
+      await expect(acessos).toHaveCount(18);
+      for (let i = 0; i < (await acessos.count()); i++)
+        await expect(acessos.nth(i)).toBeVisible();
       expect(
-        await nav
-          .locator(".mode-btn:not([hidden])")
-          .evaluateAll(
-            (bs) =>
-              new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top)))
-                .size,
-          ),
-      ).toBe(1);
+        await nav.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      ).toBe(true);
     }
     await page.locator("#btnModoFinanceiro").click();
     await page.reload();
