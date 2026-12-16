@@ -2,6 +2,14 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.3]
+
+### Abertura visual — homologada e publicação autorizada
+
+- Logo com transparência real, preservando os detalhes opacos do rosto e as dimensões/posição anteriores.
+- Título “Sobre a F5 Tec” sem quadro de foco, mantendo foco de leitura, fonte, cores e espaçamento.
+- Textos completos, ordem, temporização, demais telas e regras preservados. PNG original mantido.
+
 ## [1.27.2]
 
 ### Acesso direto às abas técnicas — publicação autorizada

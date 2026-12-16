@@ -107,6 +107,7 @@ const base = [
   "modules/rascunho-fotos.mjs",
   "config.mjs",
   "logo-f5tec.png",
+  "logo-f5tec-transparente.png",
   "vendor/jspdf.umd.min.js",
   "vendor/lz-string.min.js",
   "vendor/qrcode.min.js",

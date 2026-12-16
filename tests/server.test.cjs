@@ -15,6 +15,7 @@ test("servidor publica só arquivos da aplicação e envia cabeçalhos de segura
     "/boot.js",
     "/boot.css",
     "/logo-f5tec.png",
+    "/logo-f5tec-transparente.png",
     "/politica-privacidade.html",
     "/vendor/jspdf.umd.min.js",
     "/dark-tech/",

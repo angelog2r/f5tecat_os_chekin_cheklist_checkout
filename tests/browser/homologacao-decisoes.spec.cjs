@@ -30,7 +30,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   });
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#versaoSistema")).toHaveText("1.27.2");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.27.3");
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();

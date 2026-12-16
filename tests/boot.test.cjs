@@ -208,7 +208,10 @@ test("passar de cinco segundos não dispensa a confirmação real do sistema", (
 
 test("logo existe apenas na apresentação; demais páginas ficam sem a imagem", (t) => {
   const { doc } = boot(t, { initialize: false });
-  assert.equal(doc.querySelectorAll('img[src="./logo-f5tec.png"]').length, 1);
+  assert.equal(
+    doc.querySelectorAll('img[src="./logo-f5tec-transparente.png"]').length,
+    1,
+  );
   assert.ok(
     doc.querySelector(
       '#presentationPanel img[alt="F5 Tec Assistência Técnica"]',

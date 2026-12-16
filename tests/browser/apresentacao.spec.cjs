@@ -16,7 +16,9 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await expect(page.locator("#bootLoadingPanel")).toBeHidden();
   await expect(page.locator("#presentationTitle")).toBeFocused();
-  await expect(page.locator('img[src="./logo-f5tec.png"]')).toHaveCount(1);
+  await expect(
+    page.locator('img[src="./logo-f5tec-transparente.png"]'),
+  ).toHaveCount(1);
   await expect(page.locator("#presentationDescription")).toContainText(
     "emprestamos um celular enquanto o seu está em manutenção.",
   );
