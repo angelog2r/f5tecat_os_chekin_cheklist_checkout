@@ -58,7 +58,7 @@ test("escolhas são registradas só pela seleção, sem texto ou confirmação e
   assert.doesNotMatch(mensagem, /ainda não registrada como autorizada/);
   assert.match(mensagem, /Responda APROVADO/);
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   const salvo = w.getHistorico()[0];
   assert.equal(salvo.pagamento.total, 170);
   assert.deepEqual(

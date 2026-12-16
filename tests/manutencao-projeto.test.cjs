@@ -105,13 +105,13 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   const deploy = fs.readFileSync(".github/workflows/deploy.yml", "utf8");
   assert.match(deploy, /workflow_dispatch:/);
   assert.doesNotMatch(deploy, /\n {2}push:/);
-  assert.match(deploy, /PUBLICAR-MENU-RODAPE/);
-  assert.match(deploy, /node scripts\/conferir-deployment-menu-rodape\.cjs/);
+  assert.match(deploy, /PUBLICAR-ABAS-24/);
+  assert.match(deploy, /node scripts\/conferir-deployment-abas-24\.cjs/);
   assert.doesNotMatch(deploy, /gh run list.*--status success/);
-  assert.match(deploy, /publicacao-menu-rodape\.cjs preparar/);
-  assert.match(deploy, /scripts\/publicacao-menu-rodape\.cjs preparar/);
+  assert.match(deploy, /publicacao-abas-24\.cjs preparar/);
+  assert.match(deploy, /scripts\/publicacao-abas-24\.cjs preparar/);
   assert.match(deploy, /scripts\/verificar-principal-unico\.cjs/);
-  assert.match(deploy, /obter-producao-menu-rodape\.cjs/);
+  assert.match(deploy, /obter-producao-abas-24\.cjs/);
   assert.match(
     deploy,
     /diff -qr \.cache\/producao-publicada \.cache\/retorno-conferido/,

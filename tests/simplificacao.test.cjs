@@ -49,7 +49,7 @@ test("um botão contextual envia orçamento pendente sem aprovar ou liberar chec
   assert.equal(abertos.length, 1);
   assert.match(abertos[0], /ORÇAMENTO FINAL/);
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   assert.equal(w.getHistorico()[0].status, "Orçamento Final Enviado");
 });
 
@@ -102,7 +102,7 @@ test("aprovação com erro de armazenamento não libera checkout nem inventa suc
   };
   await w.enviarWhatsApp();
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   assert.equal(w.eval("sessao.obterEstado().enviando"), false);
 });
 
@@ -139,7 +139,7 @@ test("alteração de valores invalida aprovação também no histórico e após 
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, false);
   w.carregarOSNoFormulario(w.getHistorico()[0].numero);
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("financeiro sem valor/forma ou taxa válida não permite aprovação", (t) => {
@@ -440,7 +440,7 @@ test("remover item por botão também invalida aprovação e bloqueia checkout",
   w.removerRegistroOS(1);
   assert.equal(w.eval("financeiroAprovado"), false);
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("ação principal da aba 2 avança à aba 3; envio e reenvio do diagnóstico usam as fotos de entrada", async (t) => {
@@ -491,7 +491,7 @@ test("pré-orçamento recusado retorna à edição sem exigir pagamento nem envi
   await Promise.resolve();
   assert.equal(w.eval("sessao.obterEstado().modoAtual"), "os");
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   assert.ok(
     doc.activeElement.matches("#descricaoRegistro, .registro-valor-input"),
   );
@@ -509,5 +509,5 @@ test("pré-orçamento recusado retorna à edição sem exigir pagamento nem envi
   assert.equal(w.atualizarEstadoEnvio(), true);
   await w.enviarWhatsApp();
   assert.equal(envios, 1);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });

@@ -348,8 +348,6 @@ export function carregarRascunho(raw, limparFormulario = false) {
     atualizarCamposEntrega();
     atualizarCamposEntregaFinal();
     renderizarRegistrosOS();
-    if (estado.financeiroAprovado)
-      document.getElementById("btnModoCheckout").disabled = false;
     atualizarBloqueioBancada();
     atualizarVisibilidadeEnviarLaudo();
     atualizarVisibilidadeChecklistFinalizacao();

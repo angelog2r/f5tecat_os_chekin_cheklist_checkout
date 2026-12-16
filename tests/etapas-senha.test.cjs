@@ -49,7 +49,7 @@ test("cinco abas e títulos padronizados mantêm IDs, painéis e proteção téc
   doc.getElementById("entrarAssistencia").click();
   assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
   assert.equal(w.eval("sessao.obterEstado().modoAtual"), "cliente");
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("senha obrigatória rejeita vazio e espaços, aceita texto, sem senha e padrão; limpar invalida", (t) => {
@@ -267,7 +267,7 @@ test("falha ao abrir orçamento final preserva status anterior e não libera che
   assert.equal(await w.processarOrcamentoCliente(), false);
   assert.equal(w.getHistorico()[0].status, statusAnterior);
   assert.equal(w.eval("financeiroAprovado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
 });
 
 test("abrir e restaurar OS com novo status não regride nem exige senha de cliente na área técnica", (t) => {

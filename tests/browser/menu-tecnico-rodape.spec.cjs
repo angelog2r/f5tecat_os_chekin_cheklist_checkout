@@ -35,6 +35,24 @@ for (const largura of [390, 1280])
     await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
     await expect(abas).toBeVisible();
+    await expect(page.locator("#btnModoTecnico")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.locator("#blocoTecnico")).toBeVisible();
+    await expect(page.locator("#btnModoCheckout")).toBeEnabled();
+    await page.locator("#btnModoCheckout").click();
+    await expect(page.locator("#blocoCheckout")).toBeVisible();
+    expect(
+      await page.evaluate(async () => {
+        const { estado } = await import("./modules/aplicacao/estado.mjs?v=26");
+        return estado.financeiroAprovado;
+      }),
+    ).toBe(false);
+    await expect(page.locator("#btnModoCheckout")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     const botoes = abas.locator('[role="tab"]:not([hidden])');
     await expect(botoes).toHaveCount(18);
     const rotulos = await botoes.allTextContents();
@@ -62,6 +80,11 @@ for (const largura of [390, 1280])
     });
     await menu.locator(":scope > summary").click();
     await expect(abas).toBeVisible();
+    await expect(page.locator("#btnModoTecnico")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.locator("#blocoTecnico")).toBeVisible();
     await page.locator("#sairAssistencia").click();
     await expect(menu).not.toHaveAttribute("open", "");
     await expect(page.locator("#conteudoAssistencia")).toBeHidden();

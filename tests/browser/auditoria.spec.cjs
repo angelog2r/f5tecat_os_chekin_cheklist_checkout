@@ -92,7 +92,7 @@ test("QC-01/QC-06: aprovação e laudo revogados pelas edições individuais e e
   await carregarAprovada(page);
   await page.locator("input[name=hw_3][value=OK]").check();
   expect(await page.evaluate(() => financeiroAprovado)).toBe(false);
-  await expect(page.locator("#btnModoCheckout")).toBeDisabled();
+  await expect(page.locator("#btnModoCheckout")).toBeEnabled();
   await page.evaluate(() => {
     financeiroAprovado = true;
     alternarModo("checkout", true);

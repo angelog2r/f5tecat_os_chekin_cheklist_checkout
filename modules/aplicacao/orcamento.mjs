@@ -51,7 +51,6 @@ export function invalidarAprovacaoFinanceira() {
   if (!estado.financeiroAprovado) return;
   estado.financeiroAprovado = false;
   invalidarLaudoSaida();
-  document.getElementById("btnModoCheckout").disabled = true;
   if (estado.osSessaoNumero && !estado.conflitoHistorico) {
     const h = getHistorico(),
       os = h.find((item) => item.numero === estado.osSessaoNumero);
@@ -187,13 +186,11 @@ export async function processarOrcamentoCliente(waWin) {
         await salvarOS(statusAnterior);
         return false;
       }
-      document.getElementById("btnModoCheckout").disabled = false;
       salvarRascunho();
       alternarModo("checkout", true);
       return true;
     } catch (erro) {
       estado.financeiroAprovado = false;
-      document.getElementById("btnModoCheckout").disabled = true;
       throw erro;
     }
   }
@@ -215,7 +212,6 @@ export async function processarOrcamentoCliente(waWin) {
           await salvarOS("Reprovado");
           return false;
         }
-        document.getElementById("btnModoCheckout").disabled = false;
         alternarModo("checkout", true);
         salvarRascunho();
         return true;
@@ -238,13 +234,11 @@ export async function processarOrcamentoCliente(waWin) {
         await salvarOS("Reprovado");
         return false;
       }
-      document.getElementById("btnModoCheckout").disabled = false;
       salvarRascunho();
       alternarModo("checkout", true);
       return true;
     } catch (erro) {
       estado.financeiroAprovado = false;
-      document.getElementById("btnModoCheckout").disabled = true;
       throw erro;
     }
   }

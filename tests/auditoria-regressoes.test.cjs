@@ -43,7 +43,7 @@ test("QC-01: retirar defeito no checklist revoga aprovação e laudo, sem apagar
   campo.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.equal(w.eval("financeiroAprovado"), false);
   assert.equal(w.eval("laudoSaidaEnviado"), false);
-  assert.equal(doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(doc.getElementById("btnModoCheckout").disabled, false);
   assert.equal(w.getHistorico()[0].checkout.financeiroAprovado, false);
 });
 test("QC-01: sincronização idempotente não revoga aprovação", (t) => {
@@ -254,7 +254,7 @@ test("QC-02: refresh não permite que rascunho antigo restaure aprovação contr
   });
   assert.equal(outro.w.eval("conflitoHistorico"), true);
   assert.equal(outro.w.eval("financeiroAprovado"), false);
-  assert.equal(outro.doc.getElementById("btnModoCheckout").disabled, true);
+  assert.equal(outro.doc.getElementById("btnModoCheckout").disabled, false);
   assert.equal(
     outro.doc
       .getElementById("avisoConflitoHistorico")
