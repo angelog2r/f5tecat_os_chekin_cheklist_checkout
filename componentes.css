@@ -701,3 +701,181 @@ body:not([data-acesso-tecnico]) #blocoDadosOS > h2 {
   white-space: normal;
   text-align: left;
 }
+
+/* Subconjunto local de Noto Emoji (SIL OFL), somente os ícones deste menu. */
+@font-face {
+  font-family: "F5TecMenuEmoji";
+  src: url("./vendor/menu-emoji.woff2") format("woff2");
+  font-display: swap;
+}
+/* Home da assistência: mesma navegação do rodapé, em cartões compactos. */
+.technical-menu-title {
+  margin: 0 0 16px;
+  color: #e6f5ec;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.2;
+  text-align: center;
+}
+.technical-menu-title:focus {
+  outline: none;
+}
+.technical-access .mode-switch,
+body[data-guided] .technical-access .mode-switch {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.technical-access .abas-principais {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.technical-access .abas-principais .mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 70px;
+  padding: 6px;
+  border: 1px solid #4b8875;
+  border-radius: 10px;
+  background: #103629;
+  color: #e2f2e9;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: normal;
+  white-space: normal;
+  box-shadow: none;
+}
+.technical-menu-icon::before {
+  content: attr(data-icone);
+}
+.technical-menu-icon {
+  display: block;
+  font-family:
+    "F5TecMenuEmoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
+    sans-serif;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.technical-menu-label {
+  display: block;
+  max-width: 100%;
+}
+.technical-access .abas-principais .mode-btn.active,
+.technical-access .abas-principais .mode-btn:not(:disabled):hover {
+  background: #10533a;
+  border-color: #89f6bd;
+  color: #edf8f1;
+}
+.technical-access .abas-principais .mode-btn:focus-visible,
+#voltarMenuAssistencia:focus-visible,
+#sairAssistencia:focus-visible {
+  outline: 2px solid #b3ffcf;
+  outline-offset: 2px;
+}
+.technical-access .abas-principais .mode-btn:disabled {
+  opacity: 0.55;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.technical-access .abas-principais .mode-btn:disabled::after {
+  content: "Indisponível";
+  font-size: 10px;
+  font-weight: 400;
+}
+#sairAssistencia {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid #4b8875;
+  border-radius: 7px;
+  background: transparent;
+  color: #b7d5c6;
+  font-size: 14px;
+}
+.technical-menu-return {
+  position: fixed;
+  z-index: 100;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: #061b15f5;
+  border-top: 1px solid #4b8875;
+}
+.technical-menu-return[hidden] {
+  display: none;
+}
+#voltarMenuAssistencia {
+  min-height: 44px;
+  padding: 8px 24px;
+  border: 1px solid #89f6bd;
+  border-radius: 8px;
+  color: #e6f5ec;
+  background: #103629;
+  font-size: 15px;
+}
+body[data-acesso-tecnico]:not([data-menu-assistencia]) {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+/* Só a home esconde o conteúdo das abas; os diálogos continuam disponíveis. */
+body[data-menu-assistencia] {
+  background: linear-gradient(155deg, #031710, #06271d);
+  min-height: 100dvh;
+}
+body[data-menu-assistencia] > .tech-header,
+body[data-menu-assistencia] #main > :not(dialog),
+body[data-menu-assistencia] .site-footer-content > :not(#acessoTecnico) {
+  display: none !important;
+}
+body[data-menu-assistencia] #main {
+  padding: 0;
+  margin: 0;
+}
+body[data-menu-assistencia] .site-footer {
+  margin: 0;
+  padding: 12px 16px 20px;
+  border: 0;
+  background: transparent;
+}
+body[data-menu-assistencia] .site-footer-content {
+  max-width: 740px;
+  margin: auto;
+}
+body[data-menu-assistencia] .technical-access {
+  margin: 0 auto;
+}
+body[data-menu-assistencia] .technical-access > summary {
+  list-style: none;
+  padding: 8px 0;
+  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  color: #a6cebc;
+  text-align: center;
+}
+body[data-menu-assistencia]
+  .technical-access
+  > summary::-webkit-details-marker {
+  display: none;
+}
+@media (min-width: 850px) {
+  .technical-access .abas-principais {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .technical-access .abas-principais .mode-btn {
+    min-height: 90px;
+  }
+}
+@media print {
+  .technical-menu-return {
+    display: none !important;
+  }
+}

@@ -1,0 +1,173 @@
+const { test, expect } = require("@playwright/test");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
+
+for (const width of [320, 390, 1280]) {
+  test(`home técnica em grade, 18 destinos, retorno e bloqueio — ${width}px`, async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    const erros = [];
+    page.on("pageerror", (e) => erros.push(e.message));
+    await page.setViewportSize({ width, height: 844 });
+    await page.route("https://**/*", (r) => r.abort());
+    await configurarAcessoSintetico(page);
+    await page.goto("./?sem-instrumentacao=1");
+    await page.waitForFunction(() => window.F5TECBoot);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".abas-principais")).toBeHidden();
+    await expect(page.locator("#retornoMenuAssistencia")).toBeHidden();
+    await page.locator("#cliente").fill("Cliente fictício da grade");
+    await entrarAssistenciaSintetica(page);
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-menu-assistencia",
+      "",
+    );
+    await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
+    await expect(page.locator("#blocoTecnico")).toBeHidden();
+    const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
+    await expect(cards).toHaveCount(18);
+    const labels = await cards
+      .locator(".technical-menu-label")
+      .allTextContents();
+    labels.forEach((label, i) =>
+      expect(label.startsWith(`${i + 1}. `)).toBe(true),
+    );
+    const medidas = await page.locator(".abas-principais").evaluate((el) => ({
+      colunas: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+      largura: el.scrollWidth <= el.clientWidth,
+      nomesInteiros: [...el.querySelectorAll(".mode-btn:not([hidden])")].every(
+        (b) =>
+          b.scrollHeight <= b.clientHeight + 1 &&
+          b.scrollWidth <= b.clientWidth + 1,
+      ),
+    }));
+    expect(medidas.colunas).toBe(width < 850 ? 2 : 3);
+    expect(medidas.largura).toBe(true);
+    expect(medidas.nomesInteiros).toBe(true);
+    const pasta = path.resolve("docs/homologacao/menu-grade");
+    await fs.mkdir(pasta, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await page.screenshot({
+      path: path.join(pasta, `grade-${width}.png`),
+      fullPage: true,
+    });
+    const modos = await cards.evaluateAll((es) =>
+      es.map((e) => e.dataset.modo),
+    );
+    for (const modo of modos) {
+      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      await expect(page.locator("body")).not.toHaveAttribute(
+        "data-menu-assistencia",
+        "",
+      );
+      await expect(
+        page.locator(`.mode-btn[data-modo="${modo}"]`),
+      ).toHaveAttribute("aria-selected", "true");
+      const retorno = page.locator("#voltarMenuAssistencia");
+      await expect(retorno).toBeVisible();
+      expect(
+        await retorno.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight;
+        }),
+      ).toBe(true);
+      await retorno.click();
+      await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
+      await expect(cards).toHaveCount(18);
+    }
+    // Só a navegação mudou: a aba 4 não aprova nem envia o atendimento.
+    expect(
+      await page.evaluate(
+        async () =>
+          (await import("./modules/aplicacao/estado.mjs?v=26")).estado
+            .financeiroAprovado,
+      ),
+    ).toBe(false);
+    await page.locator("#btnModoCheckout").evaluate((e) => {
+      e.disabled = true;
+    });
+    await expect(cards).toHaveCount(18);
+    await expect(page.locator("#btnModoCheckout")).toBeVisible();
+    await expect(page.locator("#btnModoCheckout")).toBeDisabled();
+    await page.locator("#btnModoCheckout").evaluate((e) => {
+      e.disabled = false;
+    });
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-menu-assistencia",
+      "",
+    );
+    await page.locator("#btnModoCliente").click();
+    await expect(page.locator("#cliente")).toHaveValue(
+      "Cliente fictício da grade",
+    );
+    await page.locator("#voltarMenuAssistencia").click();
+    await page.locator("#sairAssistencia").click();
+    await expect(page.locator("#conteudoAssistencia")).toBeHidden();
+    await expect(page.locator("#retornoMenuAssistencia")).toBeHidden();
+    await expect(page.locator("body")).not.toHaveAttribute(
+      "data-acesso-tecnico",
+      "",
+    );
+    await expect(page.locator("#acessoTecnico")).not.toHaveAttribute(
+      "open",
+      "",
+    );
+    await page.locator("#acessoTecnico > summary").click();
+    await page.locator("#entrarAssistencia").click();
+    await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
+    expect(erros).toEqual([]);
+  });
+}
+
+test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (r) => r.abort());
+  await configurarAcessoSintetico(page);
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await page.locator("#voltarMenuAssistencia").evaluate((e) => e.click());
+  await expect(page.locator("body")).not.toHaveAttribute(
+    "data-menu-assistencia",
+    "",
+  );
+  await page.locator("#acessoTecnico > summary").click();
+  await page.locator("#entrarAssistencia").click();
+  await page.locator("#senhaAbas").fill("senha-incorreta-ficticia");
+  await page.locator("#formAcessoProtegido button[type=submit]").click();
+  await expect(page.locator("#erroSenhaAbas")).toBeVisible();
+  await expect(page.locator(".abas-principais")).toBeHidden();
+  await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
+  await page.locator("#formAcessoProtegido button[type=submit]").click();
+  await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
+  await page.locator("#btnModoTecnico").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#btnModoCheckout")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#blocoCheckout")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator("#voltarMenuAssistencia")).toBeInViewport();
+  await page.locator("#voltarMenuAssistencia").click();
+  await expect(page.locator("#btnModoCheckout")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.locator("#acessoTecnico > summary").click();
+  await expect(page.locator("body")).not.toHaveAttribute(
+    "data-menu-assistencia",
+    "",
+  );
+  await page.locator("#voltarMenuAssistencia").click();
+  await expect(page.locator(".abas-principais")).toBeVisible();
+});
