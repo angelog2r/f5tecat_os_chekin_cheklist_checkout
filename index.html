@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./style.css?v=40">
   <link rel="stylesheet" href="./boot.css?v=11">
   <link rel="stylesheet" href="./dark-tech.css?v=7">
-  <link rel="stylesheet" href="./componentes.css?v=8">
+  <link rel="stylesheet" href="./componentes.css?v=9">
 </head>
 <body>
 
@@ -192,39 +192,7 @@
 
 <!-- #region [BLOCO 02: FORMULÁRIO E ABA 1 (CADASTRO)] - INÍCIO -->
   <!-- Ícone WhatsApp: Bootstrap Icons (MIT), licença em vendor/bootstrap-icons.LICENSE. -->
-      <nav class="mode-switch" aria-label="Funções do sistema">
-        <label for="menuEtapas" hidden>Função do sistema</label>
-        <select id="menuEtapas" hidden aria-describedby="ajudaMenuEtapas">
-          <option value="cliente">1. Triagem e Check-in</option>
-          <option value="tecnico">2. Vistoria e Diagnóstico</option>
-          <option value="os">3. Orçamento e Aprovação</option>
-          <option value="checkout" disabled>4. Execução e Check-out</option>
-          <option value="historico">5. Histórico e Encerramento</option>
-<option value="financeiro">6. Financeiro</option><option value="catalogo">7. Catálogo</option><option value="quadro">8. Quadro de serviços</option><option value="calendario">9. Calendário</option><option value="cadastros">10. Clientes e aparelhos</option><option value="interna">11. OS interna e comentários</option><option value="lembretes">12. Lembretes</option><option value="contratos">13. Contratos</option><option value="estoque">14. Estoque</option><option value="importacao">15. Importar clientes</option><option value="assinatura">16. Assinaturas</option><option value="backup">17. Backup completo</option><option value="recuperacao">18. Base anterior</option><option value="equipe">19. Equipe e nuvem</option>
-        </select>
-        <small hidden id="ajudaMenuEtapas" class="field-note">Uso da assistência. As etapas técnicas pedem senha de acesso.</small>
-        <div role="tablist" aria-label="Funções do sistema" class="abas-principais">
-        <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
-        <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
-        <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
-        <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
-        <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
-<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro">6. Financeiro</button>
-<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo">7. Catálogo</button>
-<button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao">8. Quadro</button>
-<button type="button" class="mode-btn" id="btnModoCalendario" role="tab" data-modo="calendario" tabindex="-1" aria-selected="false" aria-controls="abaGestao">9. Calendário</button>
-<button type="button" class="mode-btn" id="btnModoCadastros" role="tab" data-modo="cadastros" tabindex="-1" aria-selected="false" aria-controls="abaGestao">10. Clientes e aparelhos</button>
-<button type="button" class="mode-btn" id="btnModoInterna" role="tab" data-modo="interna" tabindex="-1" aria-selected="false" aria-controls="abaGestao">11. OS interna</button>
-<button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao">12. Lembretes</button>
-<button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao">13. Contratos</button>
-<button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao">14. Estoque</button>
-<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao">15. Importar clientes</button>
-<button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura">16. Assinaturas</button>
-<button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup">17. Backup completo</button>
-<button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao">18. Base anterior</button>
-<button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden>19. Equipe e nuvem</button>
-        </div>
-      </nav>
+
   <form id="formOS" novalidate tabindex="-1">
     <div id="avisoPrivacidadeCliente">
     <details class="flow-privacy"><summary>Privacidade e armazenamento dos dados</summary>
@@ -1199,6 +1167,39 @@ Termos completos: *Lidos e aceitos digitalmente*
       <summary>Área técnica — assistência</summary>
       <button type="button" id="entrarAssistencia">Acessar com senha local</button>
       <div id="conteudoAssistencia" hidden inert>
+      <nav class="mode-switch" aria-label="Funções do sistema">
+        <label for="menuEtapas" hidden>Função do sistema</label>
+        <select id="menuEtapas" hidden aria-describedby="ajudaMenuEtapas">
+          <option value="cliente">1. Triagem e Check-in</option>
+          <option value="tecnico">2. Vistoria e Diagnóstico</option>
+          <option value="os">3. Orçamento e Aprovação</option>
+          <option value="checkout" disabled>4. Execução e Check-out</option>
+          <option value="historico">5. Histórico e Encerramento</option>
+<option value="financeiro">6. Financeiro</option><option value="catalogo">7. Catálogo</option><option value="quadro">8. Quadro de serviços</option><option value="calendario">9. Calendário</option><option value="cadastros">10. Clientes e aparelhos</option><option value="interna">11. OS interna e comentários</option><option value="lembretes">12. Lembretes</option><option value="contratos">13. Contratos</option><option value="estoque">14. Estoque</option><option value="importacao">15. Importar clientes</option><option value="assinatura">16. Assinaturas</option><option value="backup">17. Backup completo</option><option value="recuperacao">18. Base anterior</option><option value="equipe">19. Equipe e nuvem</option>
+        </select>
+        <small hidden id="ajudaMenuEtapas" class="field-note">Uso da assistência. As etapas técnicas pedem senha de acesso.</small>
+        <div role="tablist" aria-label="Funções do sistema" class="abas-principais">
+        <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente">1. Triagem e Check-in</button>
+        <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico">2. Vistoria e Diagnóstico</button>
+        <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS">3. Orçamento e Aprovação</button>
+        <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout" disabled>4. Execução e Check-out</button>
+        <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico">5. Histórico e Encerramento</button>
+<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro">6. Financeiro</button>
+<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo">7. Catálogo</button>
+<button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao">8. Quadro</button>
+<button type="button" class="mode-btn" id="btnModoCalendario" role="tab" data-modo="calendario" tabindex="-1" aria-selected="false" aria-controls="abaGestao">9. Calendário</button>
+<button type="button" class="mode-btn" id="btnModoCadastros" role="tab" data-modo="cadastros" tabindex="-1" aria-selected="false" aria-controls="abaGestao">10. Clientes e aparelhos</button>
+<button type="button" class="mode-btn" id="btnModoInterna" role="tab" data-modo="interna" tabindex="-1" aria-selected="false" aria-controls="abaGestao">11. OS interna</button>
+<button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao">12. Lembretes</button>
+<button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao">13. Contratos</button>
+<button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao">14. Estoque</button>
+<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao">15. Importar clientes</button>
+<button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura">16. Assinaturas</button>
+<button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup">17. Backup completo</button>
+<button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao">18. Base anterior</button>
+<button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden>19. Equipe e nuvem</button>
+        </div>
+      </nav>
       <button type="button" id="sairAssistencia">Bloquear área técnica</button>
 
 

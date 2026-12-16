@@ -188,7 +188,8 @@ export function alternarModo(modo, senhaOk) {
   )
     document.getElementById("statusReparo").value = "Pendente";
   const acessoTecnico = document.getElementById("acessoTecnico");
-  if (acessoTecnico) acessoTecnico.open = modo !== "cliente";
+  if (acessoTecnico)
+    acessoTecnico.open = sessao.obterEstado().abasProtegidasDesbloqueadas;
   estado.validacaoIniciada = false;
   const botoes = Object.fromEntries(
     [...document.querySelectorAll(".mode-btn[data-modo]")].map((b) => [

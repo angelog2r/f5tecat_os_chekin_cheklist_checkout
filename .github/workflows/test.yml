@@ -20,7 +20,7 @@ jobs:
       - name: Conferir artefato da produção anterior antes dos testes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/obter-producao-correcoes-127.cjs .cache/producao-publicada
+        run: node scripts/obter-producao-menu-rodape.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
@@ -30,8 +30,8 @@ jobs:
       - name: Ensaiar publicação e retorno preservando a produção atual
         run: |
           set -euo pipefail
-          node scripts/publicacao-correcoes-127.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
-          node scripts/publicacao-correcoes-127.cjs restaurar .cache/publicacao-combinada .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
+          node scripts/publicacao-menu-rodape.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/publicacao-menu-rodape.cjs restaurar .cache/publicacao-combinada .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
           diff -qr .cache/producao-publicada .cache/retorno-conferido
           node scripts/verificar-principal-unico.cjs .cache/publicacao-combinada
           node scripts/verificar-homologacao.cjs .cache/publicacao-combinada 1.24.3

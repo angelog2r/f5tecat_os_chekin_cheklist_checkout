@@ -685,3 +685,19 @@ body:not([data-acesso-tecnico]) #flowProgress,
 body:not([data-acesso-tecnico]) #blocoDadosOS > h2 {
   display: none !important;
 }
+
+/* As funções numeradas pertencem ao menu recolhível do rodapé, não ao topo. */
+.technical-access .abas-principais {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+.technical-access .abas-principais .mode-btn {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+}
