@@ -49,8 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$CONFIRMACAO" = "PUBLICAR-MENU-RODAPE"
-          latest=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          test "$latest" = "49582359815"
+          node scripts/conferir-deployment-menu-rodape.cjs
           node scripts/publicacao-menu-rodape.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist

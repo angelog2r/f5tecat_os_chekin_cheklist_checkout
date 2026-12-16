@@ -106,7 +106,8 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   assert.match(deploy, /workflow_dispatch:/);
   assert.doesNotMatch(deploy, /\n {2}push:/);
   assert.match(deploy, /PUBLICAR-MENU-RODAPE/);
-  assert.match(deploy, /test "\$latest" = "49582359815"/);
+  assert.match(deploy, /node scripts\/conferir-deployment-menu-rodape\.cjs/);
+  assert.doesNotMatch(deploy, /gh run list.*--status success/);
   assert.match(deploy, /publicacao-menu-rodape\.cjs preparar/);
   assert.match(deploy, /scripts\/publicacao-menu-rodape\.cjs preparar/);
   assert.match(deploy, /scripts\/verificar-principal-unico\.cjs/);
