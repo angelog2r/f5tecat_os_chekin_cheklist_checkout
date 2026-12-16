@@ -42,7 +42,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await expect(page.locator("#erroSenhaAbas")).toBeVisible();
   await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await expect(page.locator("#blocoHistorico")).toBeVisible();
+  await expect(page.locator("#blocoTecnico")).toBeVisible();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await page.locator("#btnModoImportacao").click();
   await expect(page.locator("#clientesLocal")).toBeVisible();
