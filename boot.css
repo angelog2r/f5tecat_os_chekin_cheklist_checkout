@@ -395,6 +395,11 @@ dialog.boot-screen {
   letter-spacing: -0.035em;
   line-height: 1.2;
 }
+/* Foco de leitura continua no título, sem desenhar quadro na abertura.
+   Não altera os indicadores dos controles interativos nem a geometria. */
+#presentationTitle:focus {
+  outline: none;
+}
 .presentation-tagline {
   margin: 16px 0;
   color: #edf8f1;
