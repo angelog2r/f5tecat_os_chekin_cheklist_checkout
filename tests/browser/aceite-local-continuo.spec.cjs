@@ -243,6 +243,7 @@ for (const { tipo, mobile } of [
       const termosRegistrados = h[0].termosSnapshot;
       expect(h[0].workflow.aparelhoRecebido).toBe(false);
       await entrar(page);
+      await page.locator("#btnModoHistorico").click();
       await page
         .locator(`.os-card`)
         .filter({ hasText: numero })
