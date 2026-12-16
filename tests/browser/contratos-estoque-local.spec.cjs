@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -77,14 +78,14 @@ async function iniciar(page, ordens = [], extraGestao = {}) {
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("contratos-estoque-sintetico");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#btnModoQuadro").click();
+  await irParaAba(page, "quadro");
   return { erros, externos };
 }
 const aba = (page, nome) =>
-  page
-    .locator(".abas-principais")
-    .getByRole("tab", { name: new RegExp(`^\\d+\\. ${nome}$`) })
-    .click();
+  irParaAba(
+    page,
+    { Contratos: "contratos", Estoque: "estoque", Quadro: "quadro" }[nome],
+  );
 const estado = (page) =>
   page.evaluate(
     (base) => ({
@@ -124,7 +125,7 @@ test("25 nativo offline: contrato por cliente/aparelho gera período sem duplica
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
-  await page.locator("#btnModoQuadro").click();
+  await irParaAba(page, "quadro");
   await aba(page, "Contratos");
   dados = await estado(page);
   expect(dados.h).toHaveLength(1);
@@ -331,7 +332,7 @@ test("25 nativo: geração ao desbloquear a aplicação é idempotente entre abe
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
-  await page.locator("#btnModoQuadro").click();
+  await irParaAba(page, "quadro");
   await aba(page, "Contratos");
   await page.locator("#gestaoGerarContratos").click();
   await expect(page.locator("#gestaoAviso")).toContainText("Nenhum período");

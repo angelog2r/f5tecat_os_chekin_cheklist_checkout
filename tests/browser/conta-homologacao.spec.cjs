@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const senha = "equipe-homologacao-sintetica";
@@ -40,7 +41,7 @@ for (const homologacao of [false, true])
         "hidden",
         "",
       );
-      await page.locator("#btnModoEquipe").click();
+      await irParaAba(page, "equipe");
       await expect(page.locator("#nuvemEntrar")).toBeVisible();
     } else
       await expect(page.locator("#nuvemLocal")).toHaveAttribute("hidden", "");

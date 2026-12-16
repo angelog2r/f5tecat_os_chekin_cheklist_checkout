@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const {
   configurarAcessoSintetico,
 } = require("../helpers/acesso-sintetico.cjs");
@@ -56,8 +57,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#entrarAssistencia").click();
     await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
-    await page.locator("#btnModoFinanceiro").click();
-    await expect(nav).toBeVisible();
+    await irParaAba(page, "financeiro");
+    await expect(nav).toBeHidden();
+    await expect(page.locator("#acessoTecnico")).toBeHidden();
     await expect(page.locator("#abaFinanceiro")).toBeVisible();
     await expect(page.locator("#finAtualizar")).toBeVisible();
     await expect(page.locator("#formOS")).toBeHidden();
@@ -70,7 +72,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ["contratos", "Contratos"],
       ["estoque", "Estoque"],
     ]) {
-      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      await irParaAba(page, modo);
       await expect(page.locator("#gestaoConteudo h2").first()).toHaveText(
         titulo,
       );
@@ -85,7 +87,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ["backup", "abaBackup"],
       ["recuperacao", "abaRecuperacao"],
     ]) {
-      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      await irParaAba(page, modo);
       await expect(page.locator("#" + painel)).toBeVisible();
       expect(
         await page
@@ -94,6 +96,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toBe("MAIN");
       await expect(page.locator("#formOS")).toBeHidden();
     }
+    await page.locator("#voltarMenuAssistencia").click();
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       expect(
@@ -109,18 +112,20 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         await nav.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
       ).toBe(true);
     }
-    await page.locator("#btnModoFinanceiro").click();
+    await irParaAba(page, "financeiro");
     await page.reload();
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
     await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
-    await page.locator("#btnModoFinanceiro").click();
+    await irParaAba(page, "financeiro");
     await expect(page.locator("#abaFinanceiro")).toBeVisible();
     await expect(page.locator("#btnModoFinanceiro")).toHaveAttribute(
       "aria-selected",
       "true",
     );
+    await page.locator("#voltarMenuAssistencia").click();
+    await expect(nav).toBeVisible();
     await page.evaluate(axe.source);
     expect(
       await page.evaluate(async () =>

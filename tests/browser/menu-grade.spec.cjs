@@ -69,6 +69,9 @@ for (const width of [320, 390, 1280]) {
       await expect(
         page.locator(`.mode-btn[data-modo="${modo}"]`),
       ).toHaveAttribute("aria-selected", "true");
+      // Nenhuma aba repete o menu embaixo do conteúdo.
+      await expect(page.locator("#acessoTecnico")).toBeHidden();
+      await expect(page.locator(".abas-principais")).toBeHidden();
       const retorno = page.locator("#voltarMenuAssistencia");
       await expect(retorno).toBeVisible();
       expect(
@@ -76,6 +79,14 @@ for (const width of [320, 390, 1280]) {
           const r = e.getBoundingClientRect();
           return r.top >= 0 && r.bottom <= innerHeight;
         }),
+      ).toBe(true);
+      // Acesso fixo no topo da aba: um toque sem rolar até o fim.
+      expect(
+        await retorno.evaluate(
+          (e) =>
+            getComputedStyle(e.parentElement).position === "fixed" &&
+            e.parentElement.getBoundingClientRect().top <= 1,
+        ),
       ).toBe(true);
       await retorno.click();
       await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
@@ -164,10 +175,14 @@ test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
     "true",
   );
   await page.locator("#acessoTecnico > summary").click();
-  await expect(page.locator("body")).not.toHaveAttribute(
+  await expect(page.locator("body")).toHaveAttribute(
     "data-menu-assistencia",
     "",
   );
+  await expect(page.locator(".abas-principais")).toBeVisible();
+  await page.locator("#btnModoHistorico").click();
+  await expect(page.locator("#blocoHistorico")).toBeVisible();
+  await expect(page.locator("#acessoTecnico")).toBeHidden();
   await page.locator("#voltarMenuAssistencia").click();
   await expect(page.locator(".abas-principais")).toBeVisible();
 });

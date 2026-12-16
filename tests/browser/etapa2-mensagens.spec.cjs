@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
@@ -60,11 +61,8 @@ test("etapa 2: avisos locais de atraso/parada/pronto e prévias manuais sem envi
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("etapa2-sintetica");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
-  await page.locator("#btnModoQuadro").click();
-  await page
-    .locator(".abas-principais")
-    .getByRole("tab", { name: "12. Lembretes", exact: true })
-    .click();
+  await irParaAba(page, "quadro");
+  await irParaAba(page, "lembretes");
   const conteudo = page.locator("#gestaoConteudo");
   await expect(conteudo).toContainText("Parada: Espera sintética de peça");
   await expect(conteudo).toContainText("Atrasada");

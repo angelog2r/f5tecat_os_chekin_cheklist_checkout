@@ -4,9 +4,10 @@ const path = require("node:path");
 const {
   configurarAcessoSintetico,
 } = require("../helpers/acesso-sintetico.cjs");
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 
 for (const largura of [390, 1280])
-  test(`menu técnico fica somente no rodapé, enumerado e protegido — ${largura}px`, async ({
+  test(`menu técnico em página própria, enumerado e protegido — ${largura}px`, async ({
     page,
   }) => {
     const erros = [];
@@ -19,7 +20,7 @@ for (const largura of [390, 1280])
     await page.keyboard.press("Escape");
     const menu = page.locator("#acessoTecnico");
     const abas = menu.locator("#conteudoAssistencia .abas-principais");
-    const pasta = path.resolve("docs/homologacao/menu-tecnico-rodape");
+    const pasta = path.resolve("docs/homologacao/menu-pagina");
     await fs.mkdir(pasta, { recursive: true });
     await expect(page.locator("main .mode-switch")).toHaveCount(0);
     await expect(page.locator("footer .mode-switch")).toHaveCount(1);
@@ -34,6 +35,11 @@ for (const largura of [390, 1280])
     await expect(abas).toBeHidden();
     await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
+    // Desbloquear cai direto na página do menu, sozinha na tela.
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-menu-assistencia",
+      "",
+    );
     await expect(abas).toBeVisible();
     await expect(page.locator("#btnModoTecnico")).toHaveAttribute(
       "aria-selected",
@@ -41,7 +47,24 @@ for (const largura of [390, 1280])
     );
     await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
     await expect(page.locator("#blocoTecnico")).toBeHidden();
+    await expect(page.locator(".tech-header")).toBeHidden();
     await expect(page.locator("#btnModoCheckout")).toBeEnabled();
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await page.screenshot({
+      path: path.join(pasta, `menu-pagina-${largura}.png`),
+      fullPage: true,
+    });
+    const botoes = abas.locator('[role="tab"]:not([hidden])');
+    await expect(botoes).toHaveCount(18);
+    const rotulos = await botoes.allTextContents();
+    rotulos.forEach((rotulo, i) =>
+      expect(rotulo.trim().startsWith(`${i + 1}. `)).toBe(true),
+    );
+    expect(
+      await abas.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    // Tocar em um bloco abre a aba sozinha, sem o menu embaixo do conteúdo.
     await page.locator("#btnModoCheckout").click();
     await expect(page.locator("#blocoCheckout")).toBeVisible();
     expect(
@@ -54,32 +77,33 @@ for (const largura of [390, 1280])
       "aria-selected",
       "true",
     );
-    const botoes = abas.locator('[role="tab"]:not([hidden])');
-    await expect(botoes).toHaveCount(18);
-    const rotulos = await botoes.allTextContents();
-    rotulos.forEach((rotulo, i) =>
-      expect(rotulo.trim().startsWith(`${i + 1}. `)).toBe(true),
-    );
-    expect(
-      await abas.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-    ).toBe(true);
-    await menu.screenshot({
-      path: path.join(pasta, `menu-desbloqueado-${largura}.png`),
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(abas).toBeHidden();
+    await expect(menu).toBeHidden();
+    await expect(page.locator("#voltarMenuAssistencia")).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(0, 0);
+    await page.screenshot({
+      path: path.join(pasta, `aba-sem-menu-${largura}.png`),
+      fullPage: true,
     });
-    await page.locator("#btnModoFinanceiro").click();
+    // O acesso rápido volta para a página do menu e destaca a aba atual.
+    await page.locator("#voltarMenuAssistencia").click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-menu-assistencia",
+      "",
+    );
+    await expect(page.locator("#btnModoCheckout")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await irParaAba(page, "financeiro");
     await expect(page.locator("#abaFinanceiro")).toBeVisible();
-    await page.locator("#btnModoCliente").click();
+    await irParaAba(page, "cliente");
     await expect(page.locator("#cliente")).toHaveValue(
       "Cliente fictício do menu",
     );
-    await expect(menu).toHaveAttribute("open", "");
-    await menu.locator(":scope > summary").click();
-    await expect(abas).toBeHidden();
-    await page.screenshot({
-      path: path.join(pasta, `menu-recolhido-${largura}.png`),
-      fullPage: true,
-    });
-    await menu.locator(":scope > summary").click();
+    await page.locator("#voltarMenuAssistencia").click();
     await expect(abas).toBeVisible();
     await expect(page.locator("#btnModoCliente")).toHaveAttribute(
       "aria-selected",

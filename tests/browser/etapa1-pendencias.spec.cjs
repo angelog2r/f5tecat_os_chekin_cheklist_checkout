@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto"),
   fs = require("node:fs/promises");
@@ -92,7 +93,7 @@ async function abrir(page, seed = []) {
   await page.locator("#senhaAbas").fill(senha);
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
-  await page.locator("#btnModoHistorico").click();
+  await irParaAba(page, "historico");
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   return { erros, externos };
 }
@@ -109,7 +110,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
   page,
 }) => {
   const c = await abrir(page, ordens());
-  await page.locator("#btnModoFinanceiro").click();
+  await irParaAba(page, "financeiro");
   await mes(page, "11/2026");
   await expect(page.locator("#finResumo")).toContainText("100,00");
   await expect(page.locator("#finRelatorio")).toContainText("150,00");
@@ -135,7 +136,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
   const itens = (await baixar(page, "#finItensCSV")).toString();
   expect(itens).toContain("Revisão QA");
   expect(itens).toContain('"200,00"');
-  await page.locator("#btnModoHistorico").click();
+  await irParaAba(page, "historico");
   await page
     .locator(".os-card")
     .filter({ hasText: "2026-0003" })
@@ -145,7 +146,7 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
     .locator("#dialogoBotoes")
     .getByRole("button", { name: "Excluir", exact: true })
     .click();
-  await page.locator("#btnModoFinanceiro").click();
+  await irParaAba(page, "financeiro");
   await expect(page.locator("#finPendentes")).not.toContainText("2026-0003");
   expect(c.erros).toEqual([]);
   expect(c.externos).toEqual([]);
@@ -154,7 +155,7 @@ test("13/17: dinheiro inválido fica junto ao campo e não grava; datas BR rejei
   page,
 }) => {
   const c = await abrir(page, ordens());
-  await page.locator("#btnModoFinanceiro").click();
+  await irParaAba(page, "financeiro");
   const antes = await page.evaluate(
     (b) => localStorage.getItem(b + "_financeiro_v1"),
     base,
@@ -191,8 +192,8 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
 }) => {
   test.setTimeout(90000);
   const c = await abrir(page, ordens());
-  await page.locator("#btnModoQuadro").click();
-  await page.getByRole("tab", { name: "9. Calendário", exact: true }).click();
+  await irParaAba(page, "quadro");
+  await irParaAba(page, "calendario");
   await page
     .getByText("Feriados e fechamentos locais (offline)", { exact: true })
     .click();
@@ -247,7 +248,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
     (b) => JSON.parse(localStorage.getItem(b + "_gestao_local_v1")).agenda,
     base,
   );
-  await page.locator("#btnModoBackup").click();
+  await irParaAba(page, "backup");
   const buffer = await baixar(page, "#backupCompletoExportar");
   const contexto = await browser.newContext({
     baseURL: test.info().project.use.baseURL,
@@ -256,7 +257,7 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
   try {
     const destino = await contexto.newPage();
     await abrir(destino);
-    await destino.locator("#btnModoBackup").click();
+    await irParaAba(destino, "backup");
     await destino.locator("#backupCompletoArquivo").setInputFiles({
       name: "feriados-qa.json",
       mimeType: "application/json",

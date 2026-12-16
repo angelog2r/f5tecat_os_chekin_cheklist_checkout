@@ -617,11 +617,10 @@ export function prepararAcessoNavegacao() {
   document
     .querySelector("#acessoTecnico > summary")
     ?.addEventListener("click", (event) => {
-      const menu = document.getElementById("acessoTecnico");
-      if (!menu.open && sessao.obterEstado().abasProtegidasDesbloqueadas) {
-        event.preventDefault();
-        abrirMenuAssistencia();
-      }
+      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) return;
+      // A página do menu é estável: o cabeçalho não a recolhe nem sai dela.
+      event.preventDefault();
+      abrirMenuAssistencia();
     });
   document.getElementById("sairAssistencia")?.addEventListener("click", () => {
     sessao.definirAcessoDesbloqueado(false);

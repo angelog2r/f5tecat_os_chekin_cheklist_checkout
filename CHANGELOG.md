@@ -2,6 +2,15 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.27.5]
+
+### Menu da assistência em página própria — correção autorizada
+
+- O menu em grade passa a ser a página própria da área técnica: desbloquear com a senha cai direto nele, sozinho na tela, sem conteúdo de aba acima ou abaixo e sem rolar para achá-lo.
+- A grade sai do fim da página das abas: dentro de uma aba, o menu inteiro não repete embaixo do conteúdo.
+- Acesso fixo "Menu" no topo de cada aba, alcançável com um toque de qualquer ponto, sem rolar até o fim; tocar volta para a página do menu, com o item da aba atual destacado na grade.
+- "Bloquear área técnica" continua no fim da grade, funcionando como antes. Nomes, numeração e ordem dos 18 itens, conteúdo das abas e regras preservados; aba 4 segue navegável para visualizar sem aprovação.
+
 ## [1.27.4]
 
 ### Home da assistência em grade — homologada e publicação autorizada

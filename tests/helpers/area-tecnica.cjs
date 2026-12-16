@@ -1,17 +1,18 @@
 /* global window, document, location, history */
+const { irParaAba } = require("./menu-navegacao.cjs");
 // Navegação real, idempotente: não remove hidden nem força abertura por JavaScript.
 async function abrirFerramentaInterna(page, id) {
   const abas = {
-    clientesLocal: "Importacao",
-    nuvemLocal: "Equipe",
-    financeiroLocal: "Financeiro",
-    catalogoLocal: "Catalogo",
-    backupCompletoLocal: "Backup",
-    assinaturaLocal: "Assinatura",
-    unificacaoLocal: "Recuperacao",
-    gestaoLocal: "Quadro",
+    clientesLocal: "importacao",
+    nuvemLocal: "equipe",
+    financeiroLocal: "financeiro",
+    catalogoLocal: "catalogo",
+    backupCompletoLocal: "backup",
+    assinaturaLocal: "assinatura",
+    unificacaoLocal: "recuperacao",
+    gestaoLocal: "quadro",
   };
-  await page.locator("#btnModo" + abas[id]).click();
+  await irParaAba(page, abas[id]);
 }
 // Harness explícito apenas para regressões de código legado de nuvem, com rede
 // totalmente simulada. Não representa acesso disponível na aplicação publicada.

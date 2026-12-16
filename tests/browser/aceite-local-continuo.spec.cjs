@@ -1,3 +1,4 @@
+const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
@@ -91,7 +92,7 @@ async function salvar(page, trecho) {
         );
       })
       .toBe(true);
-    await page.locator("#btnModoOS").click();
+    await irParaAba(page, "os");
   }
   if (["Em Manutenção", "Reprovado"].includes(trecho)) {
     // A navegação livre não é mais um sinal de aprovação persistida.
@@ -100,7 +101,7 @@ async function salvar(page, trecho) {
         async () => (await historico(page))?.[0]?.checkout?.financeiroAprovado,
       )
       .toBe(true);
-    await page.locator("#btnModoCheckout").click();
+    await irParaAba(page, "checkout");
   }
 }
 
@@ -250,13 +251,13 @@ for (const { tipo, mobile } of [
       const termosRegistrados = h[0].termosSnapshot;
       expect(h[0].workflow.aparelhoRecebido).toBe(false);
       await entrar(page);
-      await page.locator("#btnModoHistorico").click();
+      await irParaAba(page, "historico");
       await page
         .locator(`.os-card`)
         .filter({ hasText: numero })
         .locator(".btn-os-edit")
         .click();
-      await page.locator("#btnModoTecnico").click();
+      await irParaAba(page, "tecnico");
       const tecnico = await andar(
         page,
         async () => {
@@ -315,8 +316,8 @@ for (const { tipo, mobile } of [
       h = await historico(page);
       expect(h[0].checkout.financeiroAprovado).toBe(true);
       expect(h[0].financeiro).toBeUndefined();
-      await page.locator("#btnModoHistorico").click();
-      await page.locator("#btnModoFinanceiro").click();
+      await irParaAba(page, "historico");
+      await irParaAba(page, "financeiro");
       await page.locator("#finOS").selectOption(numero);
       await page
         .locator("#finForma")
@@ -359,13 +360,13 @@ for (const { tipo, mobile } of [
           .toBe(liquido);
       }
 
-      await page.locator("#btnModoHistorico").click();
+      await irParaAba(page, "historico");
       await page
         .locator(".os-card")
         .filter({ hasText: numero })
         .locator(".btn-os-edit")
         .click();
-      await page.locator("#btnModoCheckout").click();
+      await irParaAba(page, "checkout");
       let laudoSalvo = false,
         evidenciaSaida;
       const saida = await andar(
@@ -491,8 +492,8 @@ for (const { tipo, mobile } of [
       expect(controle.erros).toEqual([]);
       expect(controle.externos).toEqual([]);
       expect(controle.popups).toEqual([]);
-      await page.locator("#btnModoHistorico").click();
-      await page.locator("#btnModoBackup").click();
+      await irParaAba(page, "historico");
+      await irParaAba(page, "backup");
       const baixando = page.waitForEvent("download");
       await page.locator("#backupCompletoExportar").click();
       const arquivo = await baixando,
@@ -508,7 +509,7 @@ for (const { tipo, mobile } of [
           controleDestino = await abrir(destino);
         expect(await historico(destino)).toBeNull();
         await entrar(destino);
-        await destino.locator("#btnModoBackup").click();
+        await irParaAba(destino, "backup");
         await destino.locator("#backupCompletoArquivo").setInputFiles({
           name: "aceite-ficticio.json",
           mimeType: "application/json",
