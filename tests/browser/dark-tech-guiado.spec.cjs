@@ -321,7 +321,7 @@ test("Orçamento em página única: taxas, pagamento e resposta aparecem juntos;
   await expect(page.locator("#menuEtapas")).toHaveValue("os");
   await expect(
     page.locator('#menuEtapas option[value="checkout"]'),
-  ).toBeDisabled();
+  ).toBeEnabled();
 });
 
 test("Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário", async ({

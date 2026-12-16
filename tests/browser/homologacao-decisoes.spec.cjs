@@ -213,6 +213,7 @@ for (const tipo of ["Smartphone", "PC / Notebook"])
       await page.locator("#entrarAssistencia").click();
       await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
       await page.locator("#formAcessoProtegido button[type=submit]").click();
+      await page.locator("#btnModoHistorico").click();
       await page.locator(".btn-os-edit").click();
       await page.locator("#btnModoCheckout").click();
       const esperado = resposta === "Cancelamento" ? "Cancelado" : "Concluído";
