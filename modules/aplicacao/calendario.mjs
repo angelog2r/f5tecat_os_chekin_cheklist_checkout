@@ -4,22 +4,41 @@ export function avisoDiaComercial(data) {
   return data && !dataCivil(data) ? "Data inválida." : "";
 }
 
+// Máscara HH:MM (24 horas) para o campo de horário dos agendamentos.
+// Hora de um dígito 3–9 já vira 0H (digitou 7, é 07); hora acima de 23 e
+// minuto acima de 59 são corrigidos na hora; o campo nunca guarda 90:00.
 export function mascararHorario(valor) {
-  const digitos = String(valor || "")
+  let digitos = String(valor || "")
     .replace(/\D/g, "")
     .slice(0, 4);
-  return digitos.length > 2
-    ? digitos.slice(0, 2) + ":" + digitos.slice(2)
-    : digitos;
+  if (!digitos) return "";
+  if (digitos[0] >= "3") digitos = ("0" + digitos).slice(0, 4);
+  const hora = String(Math.min(Number(digitos.slice(0, 2)), 23)).padStart(
+    2,
+    "0",
+  );
+  if (digitos.length <= 2) return hora;
+  const digitosMinuto = digitos.slice(2);
+  const minuto = String(Math.min(Number(digitosMinuto), 59)).padStart(
+    digitosMinuto.length,
+    "0",
+  );
+  return `${hora}:${minuto}`;
 }
+// Ao concluir (blur): "7" → 07:00, "930" → 09:30, "12" → 12:00 e o minuto
+// incompleto é completado ("07:3" → 07:30), sempre dentro de 00:00–23:59.
 export function normalizarHorario(valor) {
-  const d = String(valor || "")
+  let d = String(valor || "")
     .replace(/\D/g, "")
     .slice(0, 4);
   if (!d) return "";
-  if (d.length <= 2) return d.padStart(2, "0") + ":00";
-  const completo = d.padStart(4, "0");
-  return completo.slice(0, 2) + ":" + completo.slice(2);
+  if (d[0] >= "3") d = ("0" + d).slice(0, 4);
+  const hora = String(Math.min(Number(d.slice(0, 2)), 23)).padStart(2, "0");
+  if (d.length <= 2) return `${hora}:00`;
+  const minuto = String(
+    Math.min(Number((d.slice(2) + "0").slice(0, 2)), 59),
+  ).padStart(2, "0");
+  return `${hora}:${minuto}`;
 }
 export function editarHorarioCalendario(finalizar = false) {
   const campo = document.getElementById("horarioRetiradaRascunho");

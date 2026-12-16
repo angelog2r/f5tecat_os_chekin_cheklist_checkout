@@ -400,6 +400,15 @@ export async function salvarOS(status, encerramentoISO = null) {
     estado.statusOSAtual = dados.status;
     sincronizarStatusEtapas(estado.statusOSAtual);
     return dados.numero;
+  }).then((numero) => {
+    // Modo sombra: a cópia para a nuvem roda em segundo plano e nunca atrasa
+    // nem bloqueia o salvamento local. O evento leva a OS exatamente como foi
+    // gravada, para a fila reproduzir o mesmo documento.
+    const os = getHistorico().find((o) => o.numero === numero) || dados;
+    document.dispatchEvent(
+      new CustomEvent("f5tec:os-salva", { detail: { numero, os } }),
+    );
+    return numero;
   });
 }
 

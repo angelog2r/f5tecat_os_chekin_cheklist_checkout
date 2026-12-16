@@ -7,16 +7,39 @@ const {
 } = require("../modules/aplicacao/calendario.mjs");
 const { paginarSetoresA4 } = require("../modules/paginacao-a4.mjs");
 
-test("2: máscara e reconhecimento HH:MM não aceitam mais de quatro dígitos", () => {
+test("2: máscara e normalização HH:MM completam sozinhas e nunca guardam hora inválida", () => {
   for (const [entrada, esperado] of [
     ["9", "09:00"],
+    ["7", "07:00"],
     ["930", "09:30"],
     ["0930", "09:30"],
     ["17", "17:00"],
+    ["13", "13:00"],
+    ["12", "12:00"],
+    ["073", "07:30"],
+    ["25", "23:00"],
   ])
     assert.equal(normalizarHorario(entrada), esperado);
-  assert.equal(mascararHorario("9000000000"), "90:00");
-  assert.equal(mascararHorario("ab09c30xyz"), "09:30");
+  for (const [entrada, esperado] of [
+    ["9", "09"],
+    ["730", "07:30"],
+    ["0930", "09:30"],
+    ["13", "13"],
+    ["25", "23"],
+    ["9000000000", "09:00"],
+    ["ab09c30xyz", "09:30"],
+    ["2460", "23:59"],
+    ["0785", "07:59"],
+    ["075", "07:5"],
+  ])
+    assert.equal(mascararHorario(entrada), esperado);
+  // Nunca pode restar um horário fora de 00:00–23:59 no campo.
+  for (const entrada of ["90:00", "9000", "2460", "0785", "9999", "3", "2530"])
+    assert.match(
+      mascararHorario(entrada),
+      /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$|^[0-2][0-9]$/,
+      `mascarar(${entrada})`,
+    );
 });
 test("1/3/4/5/6/7/8: estrutura preserva IDs e ordem aprovada, sem botão de salvar", (t) => {
   const { doc, w } = app();

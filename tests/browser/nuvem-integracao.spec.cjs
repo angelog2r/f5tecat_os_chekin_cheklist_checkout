@@ -245,10 +245,21 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await p.locator("#nuvemLerAtividade").click();
       await expect(p.locator("#nuvemAtividade")).toContainText("aprovado");
       expect(
+        await p.evaluate(() => {
+          const semSessao = Object.fromEntries(
+            Object.entries({ ...localStorage, ...sessionStorage }).filter(
+              ([k]) => !k.endsWith(":nuvem-sessao"),
+            ),
+          );
+          return JSON.stringify(semSessao);
+        }),
+      ).not.toContain("acesso-ficticio-QA");
+      // Sessão persistente: os tokens ficam somente na chave dedicada.
+      expect(
         await p.evaluate(() =>
           JSON.stringify({ ...localStorage, ...sessionStorage }),
         ),
-      ).not.toContain("acesso-ficticio-QA");
+      ).toContain("acesso-ficticio-QA");
       expect(
         await p.evaluate(() =>
           JSON.stringify({ ...localStorage, ...sessionStorage }),

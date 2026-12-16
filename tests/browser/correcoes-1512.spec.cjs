@@ -51,7 +51,7 @@ test("15/12 itens 1/3/5: cliente isolado, recuperação automática e acesso por
     fullPage: true,
   });
   await tecnico(page);
-  await expect(page.locator("#versaoSistema")).toHaveText("1.27.5");
+  await expect(page.locator("#versaoSistema")).toHaveText("1.28.0");
 });
 test("15/12 item 2: três calendários, domingo/feriado, máscara, limites e erros sem resumo inválido", async ({
   page,
@@ -90,7 +90,9 @@ test("15/12 item 2: três calendários, domingo/feriado, máscara, limites e err
     expect(
       (await hora.inputValue()).replace(/\D/g, "").length,
     ).toBeLessThanOrEqual(4);
-    await expect(confirmar).toBeDisabled();
+    // Digitar 9 seguido de zeros completa 09:00 — nunca sobra 90:00.
+    await expect(hora).toHaveValue("09:00");
+    await expect(confirmar).toBeEnabled();
     await hora.fill("0930");
     await hora.blur();
     await page.locator('[data-data="2027-12-26"]').click();

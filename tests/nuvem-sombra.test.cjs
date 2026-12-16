@@ -1,0 +1,305 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
+const {
+  criarFilaSombra,
+  criarPersistenciaSombra,
+  validarFilaFotos,
+  recuperarJournalSombra,
+} = require("../modules/nuvem-sombra.mjs");
+const { validarHistorico } = require("../utils.mjs");
+const USUARIO = randomUUID(),
+  EMPRESA = randomUUID();
+function memstorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    chaves: () => [...m.keys()],
+  };
+}
+const ordem = (numero = "2026-9901") =>
+  validarHistorico([
+    {
+      numero,
+      status: "Em Diagnóstico",
+      cliente: { nome: "Pessoa fictícia" },
+      aparelho: { tipo: "Smartphone", modelo: "QA" },
+      registros: [],
+      pagamento: { total: 100 },
+      workflow: { aparelhoRecebido: true },
+    },
+  ])[0];
+function fakeRemoto() {
+  const remotas = new Map(),
+    mutacoes = new Map();
+  let fora = false,
+    falharFoto = false;
+  return {
+    remotas,
+    mutacoes,
+    get fora() {
+      return fora;
+    },
+    set fora(v) {
+      fora = v;
+    },
+    get falharFoto() {
+      return falharFoto;
+    },
+    set falharFoto(v) {
+      falharFoto = v;
+    },
+    api: {
+      projeto: "https://fake.supabase.co",
+      usuario: () => ({ id: USUARIO }),
+      async rpc(nome, args) {
+        if (fora) throw new Error("Nuvem fora do ar (simulado).");
+        if (nome === "f5_registrar_foto" && falharFoto)
+          throw new Error("Storage fora do ar (simulado).");
+        if (nome === "f5_salvar_os") {
+          if (mutacoes.has(args.p_mutacao)) return mutacoes.get(args.p_mutacao);
+          const numero = args.p_dados.numero,
+            atual = remotas.get(numero);
+          if (atual && atual.revisao !== args.p_revisao)
+            throw new Error("Revisão divergente (simulado).");
+          const r = atual
+            ? { ...atual, revisao: atual.revisao + 1, dados: args.p_dados }
+            : {
+                id: randomUUID(),
+                revisao: 1,
+                excluida: false,
+                dados: args.p_dados,
+              };
+          remotas.set(numero, r);
+          const confirmacao = { id: r.id, revisao: r.revisao, numero };
+          mutacoes.set(args.p_mutacao, confirmacao);
+          return confirmacao;
+        }
+        if (nome === "f5_ler_ordens")
+          return [...remotas.values()].map((r) => ({
+            id: r.id,
+            revisao: r.revisao,
+            excluida: r.excluida,
+            dados: r.dados,
+          }));
+        if (nome === "f5_registrar_foto") return null;
+        throw new Error("RPC inesperada: " + nome);
+      },
+    },
+  };
+}
+function criar(storage, remoto) {
+  return criarFilaSombra({
+    storage,
+    base: "f5tec_os_history_v1",
+    api: remoto.api,
+    empresa: EMPRESA,
+    papel: "administrador",
+    novoId: randomUUID,
+  });
+}
+test("modo sombra salva offline primeiro e sincroniza depois sem perder nada", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto();
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([ordem()]));
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(ordem());
+  assert.equal(fila.pendencias(), 1);
+  assert.match(fila.indicador().texto, /cópia pendente/);
+  // Nuvem fora do ar: a tentativa falha sem tocar na base local nem na fila.
+  remoto.fora = true;
+  const antes = storage.getItem("f5tec_os_history_v1");
+  const tentativa = await fila.sincronizarAgora();
+  assert.equal(tentativa.ok, false);
+  assert.equal(storage.getItem("f5tec_os_history_v1"), antes);
+  assert.equal(fila.pendencias(), 1);
+  assert.equal(fila.indicador().tipo, "falha");
+  assert.match(fila.indicador().texto, /base local está inteira/);
+  // A fila persiste entre "recargas" (novo objeto sobre o mesmo storage).
+  const recarregada = criar(storage, remoto);
+  assert.equal(recarregada.pendencias(), 1);
+  // Conexão volta: a cópia sobe e o indicador some sozinho.
+  remoto.fora = false;
+  const ok = await recarregada.sincronizarAgora();
+  assert.equal(ok.ok, true);
+  assert.equal(recarregada.pendencias(), 0);
+  assert.equal(recarregada.indicador(), null);
+  assert.equal(remoto.remotas.size, 1);
+  assert.equal(
+    remoto.remotas.get("2026-9901").dados.cliente.nome,
+    "Pessoa fictícia",
+  );
+});
+test("fila por número substitui a entrada anterior com nova operação", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto();
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([ordem()]));
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(ordem());
+  const primeira = JSON.parse(
+    storage.getItem("f5tec_os_history_v1:nuvem-sombra"),
+  ).fila[0];
+  const editada = ordem();
+  editada.aparelho.modelo = "Modelo novo";
+  // O autosave local grava primeiro; o modo sombra só espelha o que foi salvo.
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([editada]));
+  await fila.enfileirar(editada);
+  const estado = JSON.parse(
+    storage.getItem("f5tec_os_history_v1:nuvem-sombra"),
+  );
+  assert.equal(estado.fila.length, 1);
+  assert.notEqual(estado.fila[0].operacao, primeira.operacao);
+  assert.equal(estado.fila[0].dados.aparelho.modelo, "Modelo novo");
+  await fila.sincronizarAgora();
+  assert.equal(
+    remoto.remotas.get("2026-9901").dados.aparelho.modelo,
+    "Modelo novo",
+  );
+});
+test("conflito de dois dispositivos não apaga a fila nem a base local", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto();
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([ordem()]));
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(ordem());
+  // Outro dispositivo sincroniza a mesma OS primeiro (revisão remota avança).
+  remoto.remotas.set("2026-9901", {
+    id: randomUUID(),
+    revisao: 7,
+    excluida: false,
+    dados: ordem(),
+  });
+  const antes = storage.getItem("f5tec_os_history_v1");
+  const r = await fila.sincronizarAgora();
+  assert.equal(r.ok, false);
+  assert.equal(storage.getItem("f5tec_os_history_v1"), antes);
+  assert.equal(fila.pendencias(), 1);
+});
+test("journal atômico aplica a cópia remota e recusa carimbo inesperado", async () => {
+  const storage = memstorage();
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([ordem()]));
+  const persistencia = criarPersistenciaSombra(storage, "f5tec_os_history_v1");
+  const local = persistencia.lerLocal();
+  const { carimboNuvem } = require("../modules/nuvem-sincronizacao.mjs");
+  const esperado = await carimboNuvem(local);
+  const baixada = [ordem("2026-9902")];
+  await assert.rejects(
+    () =>
+      persistencia.aplicarLocal(
+        baixada,
+        { versao: 1, bases: {}, fila: [] },
+        "0".repeat(64),
+      ),
+    /mudou antes da aplicação/,
+  );
+  assert.equal(
+    JSON.parse(storage.getItem("f5tec_os_history_v1"))[0].numero,
+    "2026-9901",
+  );
+  await persistencia.aplicarLocal(
+    baixada,
+    {
+      versao: 1,
+      bases: {
+        "2026-9902": {
+          id: randomUUID(),
+          revisao: 1,
+          hash: "a".repeat(64),
+        },
+      },
+      fila: [],
+    },
+    esperado,
+  );
+  assert.equal(
+    JSON.parse(storage.getItem("f5tec_os_history_v1"))[0].numero,
+    "2026-9902",
+  );
+  const seq = JSON.parse(storage.getItem("f5tec_os_history_v1:sequencias"));
+  assert.equal(seq["2026"], 9902);
+  // Journal órfão (queda no meio da gravação) restaura os originais.
+  storage.setItem(
+    "f5tec_os_history_v1:nuvem-sombra-journal",
+    JSON.stringify({
+      versao: 1,
+      antes: ['[{"numero":"2026-9901"}]', null, null],
+    }),
+  );
+  assert.equal(recuperarJournalSombra(storage, "f5tec_os_history_v1"), true);
+  assert.equal(
+    storage.getItem("f5tec_os_history_v1:nuvem-sombra-journal"),
+    null,
+  );
+  assert.equal(
+    JSON.parse(storage.getItem("f5tec_os_history_v1"))[0].numero,
+    "2026-9901",
+  );
+});
+test("fotos vão por cópia comprimida ao bucket privado, com reenvio idempotente", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto();
+  const enviadas = [];
+  remoto.api.storageEnviar = async (caminho, blob) => {
+    enviadas.push({ caminho, bytes: blob.size });
+  };
+  const os = ordem();
+  os.fotos = { checkin: ["data:image/jpeg;base64,QUJDRA=="] };
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([os]));
+  const fila = criarFilaSombra({
+    storage,
+    base: "f5tec_os_history_v1",
+    api: remoto.api,
+    empresa: EMPRESA,
+    papel: "administrador",
+    novoId: randomUUID,
+    comprimir: async (dataURL) => ({
+      blob: new Blob([dataURL], { type: "image/jpeg" }),
+      largura: 1280,
+      altura: 960,
+    }),
+  });
+  await fila.enfileirar(os);
+  await fila.sincronizarAgora();
+  assert.equal(fila.pendencias(), 0);
+  assert.equal(enviadas.length, 1);
+  assert.match(
+    enviadas[0].caminho,
+    /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f]{64}\.jpg$/,
+  );
+  assert.equal(fila.indicador(), null);
+  // Reprocessar não reenvia o mesmo arquivo.
+  await fila.processarFotos();
+  assert.equal(enviadas.length, 1);
+  // Falha do storage na foto: a pendência permanece e nada local se perde.
+  const os2 = ordem("2026-9903");
+  os2.fotos = { checkin: ["data:image/jpeg;base64,RUZHSg=="] };
+  storage.setItem("f5tec_os_history_v1", JSON.stringify([os, os2]));
+  await fila.enfileirar(os2);
+  remoto.falharFoto = true;
+  await fila.sincronizarAgora();
+  assert.equal(fila.pendencias() >= 1, true);
+  assert.equal(fila.indicador().tipo, "falha");
+  assert.match(fila.indicador().texto, /base local está inteira/);
+  // Storage volta: a foto sobe e o indicador some. O reenvio usa o MESMO
+  // caminho do bucket (idempotência por caminho; nunca duplica objeto).
+  remoto.falharFoto = false;
+  await fila.sincronizarAgora();
+  assert.equal(fila.pendencias(), 0);
+  assert.equal(fila.indicador(), null);
+  assert.equal(new Set(enviadas.map((e) => e.caminho)).size, 2);
+  assert.equal(enviadas[1].caminho, enviadas[2].caminho);
+});
+test("fila de fotos inválida nunca é aplicada silenciosamente", () => {
+  assert.throws(() => validarFilaFotos('{"versao":2}'), /inválida/);
+  assert.throws(
+    () => validarFilaFotos('{"versao":1,"pendentes":["x"],"enviadas":{}}'),
+    /inválida/,
+  );
+  assert.deepEqual(validarFilaFotos(null), {
+    versao: 1,
+    pendentes: [],
+    enviadas: {},
+  });
+});

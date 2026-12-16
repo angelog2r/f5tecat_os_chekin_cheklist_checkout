@@ -1,0 +1,356 @@
+// Modo sombra: cópia da base local para a nuvem em segundo plano.
+// A base local é sempre a verdade: autosave imediato como sempre; a nuvem
+// recebe cópias por uma fila persistente com repetição automática. Se a nuvem
+// pausar, cair ou faltar internet, nada trava e nada local se perde — o
+// indicador só aparece com pendência real ou falha confirmada.
+import {
+  carimboNuvem,
+  criarSincronizadorNuvem,
+  dadosParaNuvem,
+  validarEstadoNuvem,
+} from "./nuvem-sincronizacao.mjs?v=26";
+import { validarHistorico } from "../utils.mjs?v=26";
+import {
+  comprimirFotoNuvem,
+  hashBytesFoto,
+  montarCaminhoFotoNuvem,
+} from "./fotos-nuvem.mjs?v=26";
+
+const uuid = (s) =>
+  typeof s === "string" &&
+  /^[a-f0-9]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+const chavesSombra = (base) => [
+  base,
+  base + ":nuvem-sombra",
+  base + ":sequencias",
+];
+
+export function recuperarJournalSombra(storage, base) {
+  const chave = base + ":nuvem-sombra-journal",
+    raw = storage.getItem(chave);
+  if (raw === null) return false;
+  const j = JSON.parse(raw);
+  if (
+    j?.versao !== 1 ||
+    !Array.isArray(j.antes) ||
+    j.antes.length !== 3 ||
+    j.antes.some((v) => v !== null && typeof v !== "string")
+  )
+    throw new Error("Journal do modo sombra inválido. Preserve os originais.");
+  chavesSombra(base).forEach((k, i) => {
+    if (j.antes[i] === null) storage.removeItem(k);
+    else storage.setItem(k, j.antes[i]);
+  });
+  storage.removeItem(chave);
+  return true;
+}
+
+// Persistência do modo sombra sobre a base LOCAL (sem cache isolado):
+// histórico completo + metadados de revisão + contador de numeração.
+export function criarPersistenciaSombra(storage, base) {
+  function lerLocal() {
+    return validarHistorico(JSON.parse(storage.getItem(base) || "[]"));
+  }
+  return Object.freeze({
+    lerLocal,
+    lerEstado() {
+      const raw = storage.getItem(base + ":nuvem-sombra");
+      return raw === null ? null : validarEstadoNuvem(JSON.parse(raw));
+    },
+    gravarEstado(s) {
+      storage.setItem(
+        base + ":nuvem-sombra",
+        JSON.stringify(validarEstadoNuvem(s)),
+      );
+    },
+    async aplicarLocal(dados, s, esperado) {
+      const antes = chavesSombra(base).map((k) => storage.getItem(k)),
+        raw = antes[0];
+      if (
+        (await carimboNuvem(validarHistorico(JSON.parse(raw || "[]")))) !==
+          esperado ||
+        storage.getItem(base) !== raw
+      )
+        throw new Error(
+          "A base local mudou antes da aplicação. Cópia atual preservada.",
+        );
+      const validos = validarHistorico(dados),
+        estado = validarEstadoNuvem(s),
+        seq = JSON.parse(antes[2] || "{}");
+      if (
+        !seq ||
+        Array.isArray(seq) ||
+        typeof seq !== "object" ||
+        Object.entries(seq).some(
+          ([ano, n]) =>
+            !/^\d{4}$/.test(ano) ||
+            !Number.isSafeInteger(n) ||
+            n < 0 ||
+            n > 9999999999,
+        )
+      )
+        throw new Error("Contador local inválido.");
+      for (const os of [...validos, ...JSON.parse(raw || "[]")]) {
+        const [ano, n] = os.numero.split("-");
+        seq[ano] = Math.max(seq[ano] || 0, Number(n));
+      }
+      if (chavesSombra(base).some((k, i) => storage.getItem(k) !== antes[i]))
+        throw new Error("Base mudou em outra aba. Nada foi aplicado.");
+      const journal = base + ":nuvem-sombra-journal";
+      if (storage.getItem(journal) !== null)
+        throw new Error(
+          "Existe uma aplicação interrompida; recarregue para recuperar.",
+        );
+      storage.setItem(journal, JSON.stringify({ versao: 1, antes }));
+      try {
+        chavesSombra(base).forEach((k, i) => {
+          const valor = [
+            JSON.stringify(validos),
+            JSON.stringify(estado),
+            JSON.stringify(seq),
+          ][i];
+          storage.setItem(k, valor);
+        });
+        storage.removeItem(journal);
+      } catch {
+        try {
+          recuperarJournalSombra(storage, base);
+        } catch {
+          throw new Error(
+            "Aplicação interrompida. Recarregue para recuperar; journal preservado.",
+          );
+        }
+        throw new Error(
+          "Falha de gravação. Base anterior recuperada; originais preservados.",
+        );
+      }
+    },
+  });
+}
+
+export function validarFilaFotos(raw) {
+  if (raw === null) return { versao: 1, pendentes: [], enviadas: {} };
+  const f = JSON.parse(raw);
+  if (
+    f?.versao !== 1 ||
+    !Array.isArray(f.pendentes) ||
+    f.pendentes.length > 5000 ||
+    f.pendentes.some((n) => !/^\d{4}-\d{4,10}$/.test(n)) ||
+    !f.enviadas ||
+    typeof f.enviadas !== "object" ||
+    Array.isArray(f.enviadas) ||
+    Object.keys(f.enviadas).some((k) => !/^[0-9a-f]{64}$/.test(k))
+  )
+    throw new Error("Fila de fotos inválida. Preserve os originais.");
+  return {
+    versao: 1,
+    pendentes: [...f.pendentes],
+    enviadas: { ...f.enviadas },
+  };
+}
+
+function fotosDataURL(os) {
+  const achadas = [];
+  const andar = (v) => {
+    if (typeof v === "string" && v.startsWith("data:image/")) achadas.push(v);
+    else if (Array.isArray(v)) v.forEach(andar);
+    else if (v && typeof v === "object") Object.values(v).forEach(andar);
+  };
+  andar(os?.fotos);
+  return achadas;
+}
+
+export function criarFilaSombra({
+  storage,
+  base,
+  api,
+  empresa,
+  papel,
+  novoId,
+  crypto = globalThis.crypto,
+  comprimir = comprimirFotoNuvem,
+}) {
+  if (!uuid(empresa)) throw new Error("Empresa de nuvem inválida.");
+  if (!["administrador", "tecnico", "atendente"].includes(papel))
+    throw new Error("Papel de nuvem inválido.");
+  const persistencia = criarPersistenciaSombra(storage, base);
+  const sincronizador = criarSincronizadorNuvem({
+    api,
+    empresa,
+    papel,
+    ...persistencia,
+    novoId,
+  });
+  const lerFila = () =>
+    validarFilaFotos(storage.getItem(base + ":nuvem-fotos"));
+  const gravarFila = (f) =>
+    storage.setItem(base + ":nuvem-fotos", JSON.stringify(f));
+  let ultimoErro = null,
+    timer = null,
+    aoOnline = null,
+    ocupado = false;
+
+  function enfileirar(os) {
+    const [valido] = validarHistorico([os]);
+    const dados = dadosParaNuvem(valido, papel);
+    const numero = dados.numero;
+    const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
+    const conhecida = estado.bases[numero];
+    const entrada = {
+      operacao: novoId(),
+      id: conhecida?.id || null,
+      revisao: conhecida?.revisao || 0,
+      hash: null,
+      dados,
+    };
+    return carimboNuvem(dados).then((hash) => {
+      entrada.hash = hash;
+      const fila = estado.fila.filter((m) => m.dados.numero !== numero);
+      fila.push(entrada);
+      const usuario = api.usuario()?.id;
+      persistencia.gravarEstado({
+        ...estado,
+        ...(estado.contexto || !uuid(usuario)
+          ? {}
+          : {
+              contexto: {
+                empresa,
+                usuario,
+                papel,
+                projeto: api.projeto,
+              },
+            }),
+        fila,
+      });
+      const fotos = lerFila();
+      if (fotosDataURL(valido).length && !fotos.pendentes.includes(numero)) {
+        fotos.pendentes.push(numero);
+        gravarFila(fotos);
+      }
+    });
+  }
+
+  async function processarFotos() {
+    const fotos = lerFila();
+    if (!fotos.pendentes.length) return 0;
+    if (typeof api.storageEnviar !== "function") return 0;
+    const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
+    const locais = persistencia.lerLocal();
+    let enviadas = 0;
+    for (const numero of [...fotos.pendentes]) {
+      const os = locais.find((o) => o.numero === numero),
+        baseOS = estado.bases[numero];
+      if (!os || !baseOS?.id) continue;
+      let falhou = false;
+      for (const dataURL of fotosDataURL(os)) {
+        const resumo = await hashBytesFoto(
+          new TextEncoder().encode(dataURL),
+          crypto,
+        );
+        if (fotos.enviadas[resumo]) continue;
+        try {
+          const { blob, largura, altura } = await comprimir(dataURL, {
+            createImageBitmap: globalThis.createImageBitmap,
+            criarCanvasBlob: async (bitmap, w, h, q) => {
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+              return new Promise((ok) => canvas.toBlob(ok, "image/jpeg", q));
+            },
+          });
+          const caminho = montarCaminhoFotoNuvem(empresa, baseOS.id, resumo);
+          await api.storageEnviar(caminho, blob);
+          await api.rpc("f5_registrar_foto", {
+            p_empresa: empresa,
+            p_os: baseOS.id,
+            p_caminho: caminho,
+            p_bytes: blob.size,
+            p_largura: largura,
+            p_altura: altura,
+          });
+          fotos.enviadas[resumo] = true;
+          gravarFila(fotos);
+          enviadas++;
+        } catch (e) {
+          ultimoErro = e.message;
+          falhou = true;
+          break;
+        }
+      }
+      if (!falhou) {
+        fotos.pendentes = fotos.pendentes.filter((n) => n !== numero);
+        gravarFila(fotos);
+      }
+    }
+    return enviadas;
+  }
+
+  async function rodar() {
+    if (ocupado) return { ok: true, adiado: true };
+    ocupado = true;
+    try {
+      const resultado = await sincronizador.sincronizar();
+      await processarFotos();
+      // Falha real (rede/storage) só sai do indicador quando não resta nada.
+      if (pendencias() === 0) ultimoErro = null;
+      return { ok: true, ...resultado };
+    } catch (e) {
+      ultimoErro = e.message;
+      return { ok: false, erro: e.message };
+    } finally {
+      ocupado = false;
+    }
+  }
+
+  function pendencias() {
+    try {
+      const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined),
+        fotos = lerFila();
+      return estado.fila.length + fotos.pendentes.length;
+    } catch {
+      return 0;
+    }
+  }
+
+  return Object.freeze({
+    enfileirar,
+    pendencias,
+    sincronizarAgora: rodar,
+    processarFotos,
+    // O indicador só aparece com pendência real ou falha confirmada.
+    indicador() {
+      const n = pendencias();
+      if (ultimoErro)
+        return {
+          tipo: "falha",
+          texto: `Nuvem: última cópia falhou — ${String(ultimoErro).split("\n")[0].slice(0, 120)} A base local está inteira.`,
+        };
+      if (n > 0)
+        return {
+          tipo: "pendente",
+          texto: `Nuvem: ${n} ${n === 1 ? "cópia pendente" : "cópias pendentes"} em segundo plano.`,
+        };
+      return null;
+    },
+    iniciar(intervalo = 45000) {
+      if (timer !== null) return;
+      const disparar = () => {
+        if (pendencias() > 0 || ultimoErro) rodar();
+      };
+      timer = setInterval(disparar, intervalo);
+      if (typeof globalThis.addEventListener === "function") {
+        aoOnline = () => rodar();
+        globalThis.addEventListener("online", aoOnline);
+      }
+    },
+    parar() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      if (aoOnline && typeof globalThis.removeEventListener === "function")
+        globalThis.removeEventListener("online", aoOnline);
+      aoOnline = null;
+    },
+  });
+}

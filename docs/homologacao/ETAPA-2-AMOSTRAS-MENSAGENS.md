@@ -115,6 +115,7 @@ Este é um pré-orçamento. O valor final depende dos itens que você autorizar 
 *PRÓXIMOS PASSOS*
 1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.
 2) Sugestão de pagamento: *PIX* — você pode trocar. Sugestão não é aprovação nem pagamento.
+- PIX: *[configuração da assistência omitida]*
 Se preferir outra forma, informe:
 • Dinheiro: precisa de troco? Para quanto?
 • Cartão de crédito: parcelamento em *até 18 vezes*, conforme a liberação da maquininha. Informe a quantidade de parcelas desejada.
@@ -858,6 +859,7 @@ Este é um pré-orçamento. O valor final depende dos itens que você autorizar 
 *PRÓXIMOS PASSOS*
 1) Quais itens do *pré-orçamento acima* você autoriza? Você pode escolher apenas a solução prioritária ou outros itens.
 2) Sugestão de pagamento: *PIX* — você pode trocar. Sugestão não é aprovação nem pagamento.
+- PIX: *[configuração da assistência omitida]*
 Se preferir outra forma, informe:
 • Dinheiro: precisa de troco? Para quanto?
 • Cartão de crédito: parcelamento em *até 18 vezes*, conforme a liberação da maquininha. Informe a quantidade de parcelas desejada.
