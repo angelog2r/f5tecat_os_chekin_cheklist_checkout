@@ -20,6 +20,21 @@ existe no repositório (se os status "Vercel" aparecerem nos commits, eles vêm
 da integração instalada na conta do GitHub — desconectar é ajuste fora do
 repositório, ver relatório da entrega 1.29.1).
 
+## Renovação do baseline após cada publicação
+
+O baseline (`scripts/producao-base.json` + pins de
+`scripts/obter-producao.cjs` e `scripts/conferir-deployment.cjs`) descreve **a
+produção viva que está sendo substituída** e autentica a origem antes de
+publicar. Após cada publicação bem-sucedida — e **antes** da seguinte — renovar
+os pins para a produção recém-publicada: `ARTEFATO`, `DIGEST` e `RUN` do
+artefato `github-pages` do run publicador (`gh api repos/…/actions/runs/<run>/artifacts`),
+`DEPLOYMENT` do Pages (`gh api repos/…/deployments?environment=github-pages&per_page=1`),
+e `commit`/`run`/`atuais` (hashes SHA-256 dos arquivos públicos do build daquele
+commit) em `producao-base.json`. Sem essa renovação o workflow de publicação
+trava com "Produção atual divergente" — é o comportamento esperado. O check do
+PR (etapa "Ensaiar publicação") valida o baseline renovado contra o artefato
+real antes do merge.
+
 ## Configuração externa do Pages — regularizada e verificada
 
 O responsável alterou a origem para **GitHub Actions**. A consulta autenticada da API confirmou **`build_type: workflow`**, com `status: built`. As tentativas anteriores da integração retornaram 403; isso é histórico, não uma pendência atual. Não houve contorno de permissão nem nova escrita após a confirmação.

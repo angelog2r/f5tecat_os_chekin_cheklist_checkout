@@ -1,6 +1,6 @@
 {
-  "commit": "13512f0d1a7ffbe90b2b2f9a75d8e87ce4de1b4e",
-  "run": 49896151799,
+  "commit": "35766806958f30e77bfb198b17eb48f5f3c0da8b",
+  "run": 49949503662,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -128,7 +128,7 @@
     },
     {
       "arquivo": "modules/backup-completo.mjs",
-      "sha256": "b3ffd8980d214125654e63e8e0956d002e557b157e3dd3c3a2388ca6a2d778d4"
+      "sha256": "3a3a758a7cd41338789b0f974b2d0ae65fc772ed00d083fd3bd36d364c7bb164"
     },
     {
       "arquivo": "modules/aplicacao/backup-completo-interface.mjs",
@@ -148,7 +148,15 @@
     },
     {
       "arquivo": "modules/aplicacao/financeiro-interface.mjs",
-      "sha256": "be2e2665e2b7771f6873e6db26eea8129209ffe8ca0ae9421db171b878f96ef6"
+      "sha256": "476061ef26363f4fa1e5050c4d951859bc61d1b264471e45c1647a55039c0b1a"
+    },
+    {
+      "arquivo": "modules/aplicacao/grafico-financeiro.mjs",
+      "sha256": "ca030d84de8a1e16bfd98a39135b506a882ab3ac5aeeb8c1ea944fe1a718d42f"
+    },
+    {
+      "arquivo": "modules/aplicacao/revenda-interface.mjs",
+      "sha256": "2c95dc2dbc13ed6b50bba6adb1a9b21ff7a4a00434d767b4542f934cfc86f8ac"
     },
     {
       "arquivo": "modules/exportacao-planilha.mjs",
@@ -156,7 +164,15 @@
     },
     {
       "arquivo": "modules/financeiro.mjs",
-      "sha256": "e16fd3af1dff9c88f797c727616f3a752a424727673cad2116359ec2dc0e91ce"
+      "sha256": "77375895271b5a1295d6b0c93ab29dfad334a1fcfd1b972501e654c7760d495a"
+    },
+    {
+      "arquivo": "modules/financeiro-vendas.mjs",
+      "sha256": "aa191922cac2efafd216cce0b670fa24abab6be8b5e68f5e2d919f4d421d3973"
+    },
+    {
+      "arquivo": "modules/revenda.mjs",
+      "sha256": "f2a772bdae8b351c1dcacba125c46245758d6d7e97b8611818914cb348af487f"
     },
     {
       "arquivo": "modules/itens-orcamento.mjs",
@@ -172,7 +188,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "1de7522a174561a46d310f19cb53ef000113c9439bcb943bc60d38010dc7bc8c"
+      "sha256": "5b321fd3cc766b92b5d79bc46baca6e568ff3709822a23f055487ca972350616"
     },
     {
       "arquivo": "politica-privacidade.html",
@@ -192,7 +208,7 @@
     },
     {
       "arquivo": "componentes.css",
-      "sha256": "d72c94af1d22afc73125c3979dd6fc1cb688d289052b288c41b66553816d7713"
+      "sha256": "849fd659fa7844fe3f3b86ec272f9bdc47e89da098fe2208852c3563a12d5d1e"
     },
     {
       "arquivo": "privacidade.css",
@@ -200,7 +216,7 @@
     },
     {
       "arquivo": "utils.mjs",
-      "sha256": "b911cd4a1b418ce74733386ad0916ad98ca6d6ccbaa98bcf13cf591609d2c758"
+      "sha256": "b2e34cf15344236e857bd102c7b59bc220771ff5372cd30b5ddc3c784bedb3d9"
     },
     {
       "arquivo": "app-entry.mjs",
@@ -272,7 +288,7 @@
     },
     {
       "arquivo": "modules/aplicacao/estado.mjs",
-      "sha256": "630f5e41471f8a7f1349b8a9fc2ad0f702ad8a2afae9f38ffdc895b7da66cb01"
+      "sha256": "0a01c26177ca71d5d9b23049973502aa98da6fb3c429a040c83729f1ff4de791"
     },
     {
       "arquivo": "modules/aplicacao/escolhas-servicos.mjs",
@@ -280,7 +296,7 @@
     },
     {
       "arquivo": "modules/aplicacao/eventos-formulario.mjs",
-      "sha256": "95620acd715942897b2dd75c3f6ce834a6db7bb614e5590ab29df229b5da8963"
+      "sha256": "b7787573ace33514142ce0fdef39681691e75a69772f0284e8cf9000a8692548"
     },
     {
       "arquivo": "modules/aplicacao/fotos-interface.mjs",
@@ -296,7 +312,7 @@
     },
     {
       "arquivo": "modules/aplicacao/historico-atendimento.mjs",
-      "sha256": "306d4e51cb144600d26fca1e84f85a428512316718ceb3ce21a982d781cb3623"
+      "sha256": "de130db5a0561714d65f7c99316b5bdb9e190ed6f12adf1d06b569c242fa5a03"
     },
     {
       "arquivo": "modules/aplicacao/historico-interface.mjs",
@@ -316,7 +332,7 @@
     },
     {
       "arquivo": "modules/aplicacao/orcamento.mjs",
-      "sha256": "e15fcfde0a019757f9f682786bff3d9af6f20da0d3ab8547103d5baf1cbb3b8b"
+      "sha256": "4de90d7752db7657cbf71f9ebc3acdc56901e9df583b0c6fca954f55a640d8de"
     },
     {
       "arquivo": "modules/aplicacao/pagamento.mjs",
@@ -336,7 +352,7 @@
     },
     {
       "arquivo": "modules/aplicacao/registros.mjs",
-      "sha256": "917c01cac0edcbae08e9118b57ea7b3e80dcf98adc38ff305c30964573fb22b6"
+      "sha256": "435ea17b0594eeb3a7b348d0911ba1ca1e3b2d398d7d0422a03add8c2f939fa3"
     },
     {
       "arquivo": "modules/aplicacao/restauracao-atendimento.mjs",
@@ -432,7 +448,7 @@
     },
     {
       "arquivo": "config.mjs",
-      "sha256": "a558ea5769951d0af5a311c62caeeffa8d50c32e7a380f1326aecd1251ae3c76"
+      "sha256": "d3b44e4e23dc2ea8ba1f273efbbf948c924b22d8b9e593d9065c25ce6a6478a7"
     },
     {
       "arquivo": "logo-f5tec.png",

@@ -1,10 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { validarDeployment } = require("../scripts/conferir-deployment.cjs");
+const {
+  validarDeployment,
+  DEPLOYMENT,
+} = require("../scripts/conferir-deployment.cjs");
 const baseline = require("../scripts/producao-base.json");
 const fixture = () => ({
   atuais: [
-    { id: 8612882173, sha: baseline.commit, environment: "github-pages" },
+    { id: DEPLOYMENT, sha: baseline.commit, environment: "github-pages" },
   ],
   estados: [
     {

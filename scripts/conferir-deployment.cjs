@@ -1,10 +1,11 @@
 "use strict";
 // A trava usa o deployment efetivo do Pages e seu status, sem afrouxar o
-// baseline fixado da produção 1.28.0.
+// baseline fixado da produção 1.29.0 (renovar baseline + artefato + deployment
+// após cada publicação, antes da seguinte).
 const { execFileSync } = require("node:child_process");
 const baseline = require("./producao-base.json");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const DEPLOYMENT = 8612882173;
+const DEPLOYMENT = 8619107387;
 const URL = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/";
 function validarDeployment(atuais, estados, run) {
   if (
@@ -51,4 +52,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { validarDeployment, conferir };
+module.exports = { validarDeployment, conferir, DEPLOYMENT };
