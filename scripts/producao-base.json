@@ -1,6 +1,6 @@
 {
-  "commit": "e93ee27231a3bf9194e2e1f1857282a0d4042bdc",
-  "run": 49974678916,
+  "commit": "152bf6560cddf3d1ac47de82e6fa9d3e96a7ad11",
+  "run": 50043437537,
   "atuais": [
     {
       "arquivo": "app-entry.mjs",
@@ -20,7 +20,7 @@
     },
     {
       "arquivo": "config.mjs",
-      "sha256": "fc317007a806bc1ead51b75b3728a9c15191594981fba5068de0574d4faa8328"
+      "sha256": "2f40285536450ae3debd2795d638479c6ce3d1365985a7c23ec4a71efaad8bf3"
     },
     {
       "arquivo": "conta.html",
@@ -40,7 +40,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "5b321fd3cc766b92b5d79bc46baca6e568ff3709822a23f055487ca972350616"
+      "sha256": "71c38d3307f70d844e5d84020bbfd38c825d97d95d499d49510905dcef07cd6b"
     },
     {
       "arquivo": "logo-f5tec-transparente.png",
@@ -208,7 +208,7 @@
     },
     {
       "arquivo": "modules/aplicacao/nuvem-interface.mjs",
-      "sha256": "b972d3683b1a5790ff384ec4989e3564916126cbc78f80d1a72fd380cd4cbc2d"
+      "sha256": "0ae379c86c173fc21a6c3a04794b1910296c03b2a01f7154bf438eae5958e71b"
     },
     {
       "arquivo": "modules/aplicacao/operacao-atendimento.mjs",
