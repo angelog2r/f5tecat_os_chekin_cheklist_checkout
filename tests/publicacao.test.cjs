@@ -8,7 +8,7 @@ const { preparar, conferirProducao } = require("../scripts/publicacao.cjs");
 const { validarArtefato } = require("../scripts/obter-producao.cjs");
 const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const CONFIG =
-  'export const CFG = { versao: "1.29.0", storageKey: "f5tec_os_history_v1", rascunhoKey: "f5tec_os_rascunho_v1", fotosRascunhoKey: "f5tec_fotos_rascunho_v1" };\n';
+  'export const CFG = { versao: "1.29.1", storageKey: "f5tec_os_history_v1", rascunhoKey: "f5tec_os_rascunho_v1", fotosRascunhoKey: "f5tec_fotos_rascunho_v1" };\n';
 const HTML_DARK =
   '<script type="module" src="endereco-principal.mjs?v=26"></script>\n';
 function area(t) {
@@ -74,7 +74,7 @@ test("publicador recusa lista pública divergente, versão errada e origem adult
   fs.unlinkSync(path.join(build, "extra.html"));
   fs.writeFileSync(
     path.join(build, "config.mjs"),
-    CONFIG.replace("1.29.0", "0.0.1"),
+    CONFIG.replace("1.29.1", "0.0.1"),
   );
   assert.throws(() => preparar(origem, build, destino, { baseline }), /Versão/);
   fs.writeFileSync(path.join(build, "config.mjs"), CONFIG);

@@ -9,7 +9,7 @@ Node 22.22.3 é ferramenta local/CI, não runtime publicado.
 - `npm run format`: Prettier nos módulos `.mjs` da raiz/aplicação, arquivos `.cjs` de ferramentas/testes, CSS e JSON da raiz; `format:check` apenas verifica.
 - `npm run check`: consistência release/Node, lint, formato, sintaxe e testes Node. Os workflows existentes já executam este comando; Chromium é etapa seguinte, obrigatória, inclusive no deploy.
 
-A configuração separa browser e Node. `require` é permitido na aplicação somente no fallback SHA-256 de `utils.mjs`, protegido por `typeof require`. LZString/QRCode são bibliotecas locais já declaradas no HTML. Os testes instrumentados usam nomes derivados dos exports/estado reais pelo AST, com substituição permitida apenas nesse harness. Produção não recebe esses globals nem instrumentação. O benchmark importa o mesmo grafo nativo na página.
+A configuração separa browser e Node. `require` é permitido na aplicação somente no fallback SHA-256 de `utils.mjs`, protegido por `typeof require`. LZString/QRCode são bibliotecas locais já declaradas no HTML. Os testes instrumentados usam nomes derivados dos exports/estado reais pelo AST, com substituição permitida apenas nesse harness. Produção não recebe esses globals nem instrumentação.
 
 `vendor/`, dependências, `dist/` e caches não são formatados/lintados. Lockfile permanece gerado pelo npm, sem reformatação. HTML e Markdown ficam fora da formatação automática para preservar marcadores literais do gerador, termos e histórico. `boot.js` é lintado e coberto pela sintaxe/testes, mas não entra no comando inicial de formatação. Expandir este escopo deliberadamente e com diff separado; não adicionar ignores/desligar regras para esconder diagnósticos.
 
