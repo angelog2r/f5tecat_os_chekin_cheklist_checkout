@@ -318,6 +318,24 @@ export function aptaParaCobranca(os) {
 export function calcularFinanceiro(ordens, manuais, mes) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))
     throw new Error("Período inválido.");
+  const [ano, m] = mes.split("-").map(Number);
+  const fim = new Date(Date.UTC(ano, m, 1)).toISOString().slice(0, 10);
+  return calcularFinanceiroFaixa(ordens, manuais, {
+    inicio: `${mes}-01`,
+    fim,
+  });
+}
+
+// Período por faixa [inicio, fim): segue a seleção dia/semana/mês/ano.
+export function calcularFinanceiroFaixa(ordens, manuais, faixa) {
+  if (
+    !faixa ||
+    typeof faixa.inicio !== "string" ||
+    typeof faixa.fim !== "string" ||
+    faixa.inicio >= faixa.fim
+  )
+    throw new Error("Período inválido.");
+  const dentro = (data) => data >= faixa.inicio && data < faixa.fim;
   const lancamentos = validarLancamentos(manuais)
     .filter((l) => !l.correcao)
     .map((l) => ({
@@ -396,7 +414,7 @@ export function calcularFinanceiro(ordens, manuais, mes) {
         centavos: f.quitacao.centavos - f.quitacao.taxaOperadoraCentavos,
       });
   }
-  const periodo = lancamentos.filter((l) => l.data.startsWith(mes));
+  const periodo = lancamentos.filter((l) => dentro(l.data));
   const somar = (tipo) =>
     periodo
       .filter((l) => l.tipo === tipo)
@@ -414,7 +432,7 @@ export function calcularFinanceiro(ordens, manuais, mes) {
       .reduce((s, l) => s + l.centavos, 0),
   }));
   const quitadas = ordens.filter((os) =>
-    os.financeiro?.quitacao?.data.startsWith(mes),
+    os.financeiro?.quitacao?.data ? dentro(os.financeiro.quitacao.data) : false,
   );
   const totaisQuitados = quitadas.map((os) => os.financeiro.quitacao.centavos);
   const ticketQuitacoesCentavos = totaisQuitados.length

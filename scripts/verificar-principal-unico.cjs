@@ -2,15 +2,11 @@
 /* global window, document, location, indexedDB */
 const fs = require("node:fs"),
   path = require("node:path"),
-  os = require("node:os"),
   http = require("node:http"),
   assert = require("node:assert/strict");
 const { chromium } = require("@playwright/test");
-const { restaurar } = require("./publicacao-unica.cjs");
-const { arquivos } = require("./publicacao-local.cjs");
 const { fixture } = require("../tests/helpers/qaqc-fixture.cjs");
-const raiz = path.resolve(process.argv[2] || "dist"),
-  origem = process.argv[3] && path.resolve(process.argv[3]);
+const raiz = path.resolve(process.argv[2] || "dist");
 const mime = {
   ".html": "text/html",
   ".mjs": "text/javascript",
@@ -48,24 +44,6 @@ function ordem(numero, nome) {
   return o;
 }
 (async () => {
-  if (origem) {
-    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "f5tec-retorno-unico-"));
-    try {
-      const retorno = path.join(temp, "retorno");
-      restaurar(raiz, retorno, "ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE");
-      for (const f of arquivos(origem))
-        assert.deepEqual(
-          fs.readFileSync(path.join(origem, f)),
-          fs.readFileSync(path.join(retorno, f)),
-          f,
-        );
-      console.log(
-        "Artefato anterior, homologações e recuperação conferidos byte a byte: PASS.",
-      );
-    } finally {
-      fs.rmSync(temp, { recursive: true, force: true });
-    }
-  }
   let browser;
   await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + servidor.address().port + "/";
@@ -82,7 +60,7 @@ function ordem(numero, nome) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    assert.equal(await page.locator("#versaoSistema").textContent(), "1.28.0");
+    assert.equal(await page.locator("#versaoSistema").textContent(), "1.29.0");
     assert.equal(
       await page.evaluate(
         () => "setHistorico" in window || "__f5guia" in window,
@@ -278,7 +256,7 @@ function ordem(numero, nome) {
     assert.deepEqual(erros, []);
     assert.deepEqual(externos, []);
     console.log(
-      "1.28.0: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
+      "1.29.0: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
     );
   } finally {
     if (browser) await browser.close();

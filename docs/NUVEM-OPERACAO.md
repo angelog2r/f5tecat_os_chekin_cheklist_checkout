@@ -1,10 +1,14 @@
 # Nuvem 1.24 — contrato e cuidados de operação
 
-> **Reteste de cadastro/login:** usar a [homologação 1.24.1](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.24.1/), que corrige a senha apagada após login recusado. A 1.24.0 permanece como snapshot anterior. Na correção, senha válida é enviada exatamente como digitada; vazia/curta é bloqueada sem HTTP, erro mantém o campo apenas em memória, sucesso/logout o limpa. [Evidências e retificação do diagnóstico anterior](auditorias/1.24.1-auth/RESULTADOS.md).
+> **Estado da nuvem (conferido em 2026-12-16 com evidência):** projeto "F5 Tec" FREE ativo em São Paulo; 23 tabelas `f5_*` (18 da multiempresa + fila WhatsApp + modo sombra), helpers `f5_papel`/`f5_e_membro`/`f5_exigir`, políticas RLS ativas, bucket `f5-fotos` privado, fila vazia e leitura sem login recusada pelo PostgreSQL (42501). Cadastro público desligado; conta do técnico e login real ainda dependem do assistente do Angelo. As homologações públicas antigas (`/homologacao/…`) e as evidências/auditorias antigas foram aposentadas na limpeza de 1.29.0.
 
 ## Estado
 
-Implementação em validação. **Migração aplicada ao projeto remoto**, com 18 tabelas/RLS e 26 funções; nenhum histórico real foi enviado. O aceite SQL transacional passou no banco real e reverteu todas as fixtures; ver [evidência](auditorias/1.24.0-consolidacao/NUVEM-REMOTA.md). Login real e sincronização no serviço publicado ainda não foram comprovados. A homologação 1.24.0 foi publicada e conferida; o smoke do gateway HTTP remoto passou no CI sem login. A produção 1.18.4 e a homologação pública 1.20.0 foram preservadas byte a byte.
+Ativação aplicada e conferida em 2026-12-16 pelo arquivo único
+`supabase/migrations/202612160002_nuvem_ativacao.sql` (idempotente; ordem
+exata em [supabase-roteiro-angelo](supabase-roteiro-angelo.md)). Nenhum
+histórico real foi enviado; a fila de mensagens nasceu vazia e segue sem
+envio automático (decisão do Angelo: WhatsApp oficial fora do escopo).
 
 Os testes usam PostgreSQL real em WASM (PGlite), com papéis `anon`/`authenticated` e usuários fictícios; no Chromium, a rede REST/Auth é adaptada para esse banco local. Isso exercita o frontend, as funções SQL e as restrições de banco, mas não comprova entrega de email nem substitui o teste do gateway remoto. O aceite SQL real é adicional; não transforma o teste Chromium adaptado em login HTTP real.
 

@@ -179,7 +179,8 @@ async function conferirChecklistPC(page, prefixo, mobile, capturar) {
     ),
   ).toBe(true);
   if (capturar) {
-    const pasta = "docs/homologacao/evidencias-etapa-2";
+    const pasta =
+      require("node:os").tmpdir() + "/f5tec-evidencias/etapa-2";
     await fs.mkdir(pasta, { recursive: true });
     const path = `${pasta}/pc-${prefixo === "hw" ? "entrada" : "saida"}-${mobile ? "mobile" : "desktop"}.png`;
     await lista.screenshot({ path });

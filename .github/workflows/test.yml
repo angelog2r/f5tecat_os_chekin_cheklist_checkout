@@ -20,18 +20,15 @@ jobs:
       - name: Conferir artefato da produção anterior antes dos testes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/obter-producao-nuvem-sombra.cjs .cache/producao-publicada
+        run: node scripts/obter-producao.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: node scripts/verificar-principal-unico.cjs dist
-      - name: Ensaiar publicação e retorno preservando a produção atual
+      - name: Ensaiar publicação preservando a produção atual
         run: |
           set -euo pipefail
-          node scripts/publicacao-nuvem-sombra.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
-          node scripts/publicacao-nuvem-sombra.cjs restaurar .cache/publicacao-combinada .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
-          diff -qr .cache/producao-publicada .cache/retorno-conferido
+          node scripts/publicacao.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           node scripts/verificar-principal-unico.cjs .cache/publicacao-combinada
-          node scripts/verificar-homologacao.cjs .cache/publicacao-combinada 1.24.3

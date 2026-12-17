@@ -5,7 +5,10 @@ const {
   configurarAcessoSintetico,
 } = require("../helpers/acesso-sintetico.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
-const evidencias = path.resolve("docs/homologacao/qa-mobile-1.28.0");
+const evidencias = path.resolve(
+  require("node:os").tmpdir(),
+  "f5tec-evidencias/qa-mobile",
+);
 // QA interativo do item 4: largura móvel (390 px), dados fictícios, ponta a ponta.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 async function abrir(page) {

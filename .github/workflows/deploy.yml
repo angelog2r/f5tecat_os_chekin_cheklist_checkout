@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmacao:
-        description: 'Publicar candidato aceito: PUBLICAR-NUVEM-SOMBRA'
+        description: 'Publicar candidato aceito: PUBLICAR-PRODUCAO'
         required: true
         type: string
 
@@ -37,27 +37,24 @@ jobs:
       - name: Conferir artefato da produção anterior antes dos testes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/obter-producao-nuvem-sombra.cjs .cache/producao-publicada
+        run: node scripts/obter-producao.cjs .cache/producao-publicada
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm audit --audit-level=high
       - run: npm run build
-      - name: Preparar produção local com recuperação e homologações preservadas
+      - name: Preparar produção (publicador único)
         env:
           GH_TOKEN: ${{ github.token }}
           CONFIRMACAO: ${{ inputs.confirmacao }}
         run: |
           set -euo pipefail
-          test "$CONFIRMACAO" = "PUBLICAR-NUVEM-SOMBRA"
-          node scripts/conferir-deployment-nuvem-sombra.cjs
-          node scripts/publicacao-nuvem-sombra.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          test "$CONFIRMACAO" = "PUBLICAR-PRODUCAO"
+          node scripts/conferir-deployment.cjs
+          node scripts/publicacao.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
-          node scripts/publicacao-nuvem-sombra.cjs restaurar dist .cache/retorno-conferido ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE
-          diff -qr .cache/producao-publicada .cache/retorno-conferido
           node scripts/verificar-principal-unico.cjs dist
-          node scripts/verificar-homologacao.cjs dist 1.24.3
       - name: Enviar apenas os arquivos públicos
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

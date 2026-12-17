@@ -2,6 +2,39 @@
 
 Versionamento semântico a partir de 1.5.0. Este arquivo não tenta reconstruir releases antigas sem verificação. As versões abaixo não recebem datas retroativas.
 
+## [1.29.0]
+
+### Financeiro automático com vendido/recebido, revenda, gráfico e limpeza do repositório
+
+- **Financeiro zero-manual**: o fechamento do orçamento final grava data/hora da
+  venda na OS e espelha os itens autorizados e a forma (Pix/dinheiro/cartão 1–18x)
+  no Financeiro sem lançamento manual. Peça, serviço terceirizado e frete entram
+  como custo repassado; mão de obra entra como lucro (`naturezaRegistro` nos
+  serviços). Cartão conta como vendido na aprovação e como recebido no repasse
+  líquido da taxa conhecida; Pix/dinheiro são recebidos no fechamento (registro
+  contrário salvo).
+- **Visões e gráfico**: período por dia/semana/mês/âncora (`finUnidade` +
+  `finAncora`) com visão vendido/recebido e quebra custo/lucro/total; gráfico de
+  barras empilhadas em SVG (dia/semana/mês/ano), clicável, com resumo do período
+  selecionado. Falta a pagar, ticket médio e ranking de OS preservados. Formulário
+  manual reduzido a despesa avulsa efetiva (o sistema já conhece a receita de OS
+  e revenda).
+- **Revenda separada da OS** (na aba Financeiro): aparelho comprado (nome, valor,
+  data), custos de manutenção/peça/terceirizado/frete, preço de mercado e
+  pretendido; venda com data e forma. Lucro = venda − (compra + custos); não
+  vendida entra como estoque com custo acumulado; vendida entra no mesmo gráfico
+  como revenda.
+- **Backup completo** inclui as revendas (`_revendas_v1`), compatível com
+  backups antigos.
+- **Limpeza do repositório**: um único publicador (`scripts/publicacao.cjs`,
+  token `PUBLICAR-PRODUCAO`), sem a cadeia de snapshots `recuperacao/` (rollback
+  byte a byte aposentado — volta atrás pelo GitHub). Publicadores, baselines e
+  evidências antigas de publicação removidos; documentos vivos de `docs/`
+  preservados.
+- **Nuvem Supabase**: arquivo único de ativação idempotente da fila de envio
+  (outbox) para a base real, roteiro com a ordem exata e conferência por
+  evidência — nunca se afirma nuvem ativada sem evidência.
+
 ## [1.28.0]
 
 ### Chave Pix no pré-orçamento, máscara de hora e modo sombra Supabase FREE

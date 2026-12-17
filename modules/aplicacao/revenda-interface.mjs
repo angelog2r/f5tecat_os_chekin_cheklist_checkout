@@ -1,0 +1,282 @@
+// Revenda de aparelhos: compra, custos, teto de venda e lucro. Persistência
+// local própria (base local é a verdade; nada aqui trava sem nuvem).
+import { CFG } from "./contexto.mjs?v=26";
+import {
+  validarRevendas,
+  custoTotalCentavos,
+  estaVendida,
+  lucroRevenda,
+  TIPOS_CUSTO_REVENDA,
+} from "../revenda.mjs?v=26";
+
+const parseMoeda = (valor) => {
+  const texto = String(valor || "").trim();
+  if (!texto) return NaN;
+  const normalizado = texto.includes(",")
+    ? texto.replace(/\./g, "").replace(",", ".")
+    : texto;
+  const n = Number(normalizado);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
+};
+const moeda = (c) =>
+  (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export function lerRevendasLocal(root) {
+  const chave = CFG.storageKey + "_revendas_v1";
+  const raw = root.localStorage.getItem(chave);
+  if (raw && raw.length > 2000000)
+    throw new Error("Base de revendas acima do limite.");
+  const dados = raw ? JSON.parse(raw) : { formato: 1, itens: [] };
+  if (dados.formato !== 1) throw new Error("Formato de revendas desconhecido.");
+  return validarRevendas(dados.itens);
+}
+
+export function prepararRevenda(root, { aoMudar } = {}) {
+  const d = root.document,
+    area = d.getElementById("revendaLocal");
+  if (!area) return;
+  const chave = CFG.storageKey + "_revendas_v1";
+  const el = (id) => d.getElementById(id);
+  let editandoId = null,
+    custosEdicao = [],
+    ocupado = false;
+
+  const ler = () => lerRevendasLocal(root);
+  const salvar = (lista) => {
+    root.localStorage.setItem(
+      chave,
+      JSON.stringify({ formato: 1, itens: validarRevendas(lista) }),
+    );
+  };
+  function aviso(texto) {
+    el("RevAviso").textContent = texto;
+  }
+  async function executar(acao) {
+    if (ocupado) return;
+    ocupado = true;
+    try {
+      await acao();
+      render();
+      aoMudar?.();
+    } catch (e) {
+      aviso(e.message);
+    } finally {
+      ocupado = false;
+    }
+  }
+
+  function limparFormulario() {
+    editandoId = null;
+    custosEdicao = [];
+    for (const id of [
+      "RevNome",
+      "RevCompraData",
+      "RevCompraValor",
+      "RevMercado",
+      "RevPretendido",
+      "RevObs",
+    ])
+      el(id).value = "";
+    el("RevCustoTipo").value = "peca";
+    el("RevCustoDesc").value = "";
+    el("RevCustoValor").value = "";
+    el("RevCustoData").value = "";
+    renderCustos();
+  }
+
+  function renderCustos() {
+    const lista = el("RevCustos");
+    lista.replaceChildren();
+    for (const c of custosEdicao) {
+      const li = d.createElement("li");
+      li.textContent = `${{ peca: "Peça", terceirizado: "Terceirizado", frete: "Frete" }[c.tipo]} · ${c.descricao} · ${moeda(c.centavos)} · ${c.data}`;
+      const remover = d.createElement("button");
+      remover.type = "button";
+      remover.textContent = "Remover custo";
+      remover.addEventListener("click", () => {
+        custosEdicao = custosEdicao.filter((x) => x.id !== c.id);
+        renderCustos();
+      });
+      li.append(remover);
+      lista.append(li);
+    }
+  }
+
+  function coletarFormulario() {
+    const nome = el("RevNome").value.trim();
+    const compra = {
+      data: el("RevCompraData").value,
+      centavos: parseMoeda(el("RevCompraValor").value),
+    };
+    if (
+      !nome ||
+      !compra.data ||
+      !Number.isSafeInteger(compra.centavos) ||
+      compra.centavos === 0
+    )
+      throw new Error("Informe aparelho, data e valor da compra.");
+    const revenda = {
+      id:
+        editandoId ||
+        `rev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      nome,
+      compra,
+      custos: custosEdicao,
+    };
+    const mercado = parseMoeda(el("RevMercado").value);
+    if (Number.isSafeInteger(mercado) && mercado > 0)
+      revenda.mercadoCentavos = mercado;
+    const pretendido = parseMoeda(el("RevPretendido").value);
+    if (Number.isSafeInteger(pretendido) && pretendido > 0)
+      revenda.pretendidoCentavos = pretendido;
+    const obs = el("RevObs").value.trim();
+    if (obs) revenda.observacao = obs;
+    return revenda;
+  }
+
+  function linhaAcoes(r, ul) {
+    const li = d.createElement("li");
+    li.className = "revenda-item";
+    const resumo = d.createElement("div");
+    resumo.textContent = estaVendida(r)
+      ? `${r.nome} — vendida em ${r.venda.data} por ${moeda(r.venda.centavos)} (${r.venda.forma}). Lucro: ${moeda(lucroRevenda(r))}. Custo total: ${moeda(custoTotalCentavos(r))}.`
+      : `${r.nome} — comprada em ${r.compra.data}. Custo acumulado: ${moeda(custoTotalCentavos(r))}${r.mercadoCentavos ? ` · mercado: ${moeda(r.mercadoCentavos)}` : ""}${r.pretendidoCentavos ? ` · teto pretendido: ${moeda(r.pretendidoCentavos)}` : ""}.`;
+    li.append(resumo);
+    const editar = d.createElement("button");
+    editar.type = "button";
+    editar.textContent = "Editar";
+    editar.addEventListener("click", () => {
+      editandoId = r.id;
+      custosEdicao = r.custos.map((c) => ({ ...c }));
+      el("RevNome").value = r.nome;
+      el("RevCompraData").value = r.compra.data;
+      el("RevCompraValor").value = (r.compra.centavos / 100)
+        .toFixed(2)
+        .replace(".", ",");
+      el("RevMercado").value = r.mercadoCentavos
+        ? (r.mercadoCentavos / 100).toFixed(2).replace(".", ",")
+        : "";
+      el("RevPretendido").value = r.pretendidoCentavos
+        ? (r.pretendidoCentavos / 100).toFixed(2).replace(".", ",")
+        : "";
+      el("RevObs").value = r.observacao || "";
+      renderCustos();
+      aviso(`Editando ${r.nome}.`);
+    });
+    const excluir = d.createElement("button");
+    excluir.type = "button";
+    excluir.textContent = "Excluir";
+    excluir.addEventListener("click", () =>
+      executar(async () => {
+        salvar(ler().filter((x) => x.id !== r.id));
+        if (editandoId === r.id) limparFormulario();
+        aviso("Aparelho removido.");
+      }),
+    );
+    li.append(editar, excluir);
+    if (!estaVendida(r)) {
+      const vender = d.createElement("button");
+      vender.type = "button";
+      vender.textContent = "Registrar venda";
+      vender.addEventListener("click", () => {
+        el("RevVendaId").value = r.id;
+        el("RevVendaForm").hidden = false;
+        el("RevVendaNome").textContent = r.nome;
+        el("RevVendaData").value = "";
+        el("RevVendaValor").value = "";
+        el("RevVendaRecebData").value = "";
+        el("RevVendaRecebValor").value = "";
+      });
+      li.append(vender);
+    }
+    ul.append(li);
+  }
+
+  function render() {
+    const lista = ler();
+    const estoque = d.getElementById("RevEstoque"),
+      vendidas = d.getElementById("RevVendidas");
+    estoque.replaceChildren();
+    vendidas.replaceChildren();
+    for (const r of lista) linhaAcoes(r, estaVendida(r) ? vendidas : estoque);
+    if (!estoque.children.length) {
+      const vazio = d.createElement("li");
+      vazio.textContent = "Nenhum aparelho em estoque.";
+      estoque.append(vazio);
+    }
+    if (!vendidas.children.length) {
+      const vazio = d.createElement("li");
+      vazio.textContent = "Nenhuma revenda vendida ainda.";
+      vendidas.append(vazio);
+    }
+    if (!editandoId && !el("RevNome").value) renderCustos();
+  }
+
+  el("RevCustoAdicionar").addEventListener("click", () => {
+    const tipo = el("RevCustoTipo").value,
+      descricao = el("RevCustoDesc").value.trim(),
+      centavos = parseMoeda(el("RevCustoValor").value),
+      data = el("RevCustoData").value;
+    if (
+      !TIPOS_CUSTO_REVENDA.includes(tipo) ||
+      !descricao ||
+      !data ||
+      !Number.isSafeInteger(centavos) ||
+      centavos === 0
+    ) {
+      aviso("Preencha tipo, descrição, valor e data do custo.");
+      return;
+    }
+    custosEdicao.push({
+      id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      tipo,
+      descricao,
+      centavos,
+      data,
+    });
+    el("RevCustoDesc").value = "";
+    el("RevCustoValor").value = "";
+    renderCustos();
+    aviso("Custo adicionado ao formulário.");
+  });
+  el("RevSalvar").addEventListener("click", () =>
+    executar(async () => {
+      const revenda = coletarFormulario();
+      const lista = ler().filter((r) => r.id !== revenda.id);
+      lista.push(revenda);
+      salvar(lista);
+      limparFormulario();
+      aviso("Aparelho registrado.");
+    }),
+  );
+  el("RevVendaSalvar").addEventListener("click", () =>
+    executar(async () => {
+      const id = el("RevVendaId").value;
+      const lista = ler();
+      const r = lista.find((x) => x.id === id);
+      if (!r) throw new Error("Aparelho não encontrado.");
+      const centavos = parseMoeda(el("RevVendaValor").value);
+      if (
+        !el("RevVendaData").value ||
+        !Number.isSafeInteger(centavos) ||
+        centavos === 0
+      )
+        throw new Error("Informe data e valor da venda.");
+      const venda = {
+        data: el("RevVendaData").value,
+        forma: el("RevVendaForma").value,
+        centavos,
+        parcelas: Number(el("RevVendaParcelas").value) || 1,
+      };
+      const recData = el("RevVendaRecebData").value,
+        recValor = parseMoeda(el("RevVendaRecebValor").value);
+      if (recData && Number.isSafeInteger(recValor) && recValor > 0)
+        venda.recebimento = { data: recData, centavos: recValor };
+      r.venda = venda;
+      salvar(lista);
+      el("RevVendaForm").hidden = true;
+      aviso(`Venda registrada. Lucro: ${moeda(lucroRevenda(r))}.`);
+    }),
+  );
+  render();
+}

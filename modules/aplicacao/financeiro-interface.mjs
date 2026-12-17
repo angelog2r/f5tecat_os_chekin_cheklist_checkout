@@ -7,7 +7,7 @@ import {
 } from "../exportacao-planilha.mjs?v=26";
 import { CFG } from "./contexto.mjs?v=26";
 import {
-  calcularFinanceiro,
+  calcularFinanceiroFaixa,
   corrigirQuitacaoOS,
   corrigirLancamentoManual,
   registrarQuitacaoOS,
@@ -15,6 +15,18 @@ import {
   registrarRepasseLegadoOS,
   validarLancamentos,
 } from "../financeiro.mjs?v=26";
+import {
+  faixaPeriodo,
+  vendasDoHistorico,
+  serieGrafico,
+  resumoVendas,
+} from "../financeiro-vendas.mjs?v=26";
+import { revendasVendidas } from "../revenda.mjs?v=26";
+import { renderizarGraficoVendas } from "./grafico-financeiro.mjs?v=26";
+import {
+  prepararRevenda,
+  lerRevendasLocal,
+} from "./revenda-interface.mjs?v=26";
 import { precoCatalogoCentavos } from "../catalogo.mjs?v=26";
 import {
   getHistorico,
@@ -42,7 +54,8 @@ export function prepararFinanceiro(root) {
     (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   let leitura = null,
     ordens = [],
-    resumo;
+    resumo,
+    leituraSelecionada = null;
   let ocupado = false;
   function aviso(texto) {
     el("Aviso").textContent = texto;
@@ -94,11 +107,52 @@ export function prepararFinanceiro(root) {
     try {
       leitura = lerManuais();
       ordens = repositorioHistorico.ler();
-      resumo = calcularFinanceiro(ordens, leitura.itens, el("Mes").value);
+      const ancora = el("Ancora").value || hoje();
+      el("Ancora").value = ancora;
+      const faixa = faixaPeriodo(el("Unidade").value, ancora);
+      resumo = calcularFinanceiroFaixa(ordens, leitura.itens, faixa);
       el("Resumo").textContent =
         `Entradas efetivas: ${moeda(resumo.recebidoCentavos)} · Despesas/estornos: ${moeda(resumo.despesasCentavos)} · Saldo do período: ${moeda(resumo.saldoCentavos)}. Não inclui previsão de cartão.`;
       el("Relatorio").textContent =
-        `Entradas efetivas por forma: ${resumo.formas.map((f) => `${f.forma}: ${moeda(f.recebidoCentavos)}`).join(" · ")}. Ticket dos saldos quitados: ${resumo.ticketQuitacoesCentavos === null ? "sem quitações no mês" : moeda(resumo.ticketQuitacoesCentavos)}.`;
+        `Entradas efetivas por forma: ${resumo.formas.map((f) => `${f.forma}: ${moeda(f.recebidoCentavos)}`).join(" · ")}. Ticket dos saldos quitados: ${resumo.ticketQuitacoesCentavos === null ? "sem quitações no período" : moeda(resumo.ticketQuitacoesCentavos)}.`;
+      // Vendas e serviços prestados: espelho automático da OS e da revenda.
+      const vendas = vendasDoHistorico(ordens);
+      const revendas = revendasVendidas(
+        lerRevendasLocal(root),
+        CFG.taxasParcelamento,
+      );
+      const resumoPeriodo = resumoVendas(vendas, revendas, faixa);
+      const serieRecebido = serieGrafico(
+        vendas,
+        revendas,
+        faixa,
+        "recebido",
+        CFG.taxasParcelamento,
+      );
+      const recebidoPrevisto = serieRecebido.reduce(
+        (s, b) => s + b.totalCentavos,
+        0,
+      );
+      el("ResumoVendas").textContent =
+        `Vendido no período: ${moeda(resumoPeriodo.totalVendidoCentavos)} em ${resumoPeriodo.quantidade} venda(s) · custo repassado ${moeda(resumoPeriodo.custoRepassadoCentavos)} · lucro de mão de obra ${moeda(resumoPeriodo.lucroMaoDeObraCentavos)} · revenda ${moeda(resumoPeriodo.revendaCentavos)} (lucro ${moeda(resumoPeriodo.revendaLucroCentavos)}). Recebido no período: ${moeda(recebidoPrevisto)} (cartão sem repasse confirmado conta pela previsão líquida).`;
+      renderizarGraficoVendas(
+        el("Grafico"),
+        serieGrafico(
+          vendas,
+          revendas,
+          faixa,
+          el("Visao").value,
+          CFG.taxasParcelamento,
+        ),
+        {
+          selecionado: leituraSelecionada,
+          rotuloPeriodo: el("Unidade").value,
+          rotuloBucket: (chave) => chave,
+          aoSelecionar: (chave) => {
+            leituraSelecionada = chave;
+          },
+        },
+      );
       el("Ranking").replaceChildren();
       for (const r of resumo.ranking.slice(0, 50)) {
         const li = d.createElement("li");
@@ -123,6 +177,7 @@ export function prepararFinanceiro(root) {
         el("Pendentes").append(li);
       }
       select.value = escolhido;
+      const correcaoEscolhido = el("CorrecaoRegistro").value;
       el("CorrecaoRegistro").replaceChildren();
       el("Correcoes").replaceChildren();
       const escolha = d.createElement("option");
@@ -162,6 +217,7 @@ export function prepararFinanceiro(root) {
             `${l.correcao.registradoEm} · Manual ${l.id} · ${moeda(l.centavos)} · ${l.correcao.motivo}`,
           );
       }
+      if (correcaoEscolhido) el("CorrecaoRegistro").value = correcaoEscolhido;
       el("Repasses").replaceChildren();
       for (const p of resumo.repasses) {
         const li = d.createElement("li");
@@ -209,7 +265,7 @@ export function prepararFinanceiro(root) {
         el("Lancamentos").append(li);
       }
       el("Contagem").textContent =
-        `${resumo.lancamentos.length} lançamentos no período; exibidos os últimos 100. Pendências e repasses listam toda a base, independentemente do mês.`;
+        `${resumo.lancamentos.length} lançamentos no período; exibidos os últimos 100. Pendências e repasses listam toda a base, independentemente do período.`;
     } catch (erro) {
       leitura = null;
       resumo = null;
@@ -230,10 +286,18 @@ export function prepararFinanceiro(root) {
       aviso(erro.message + " Nenhum original foi sobrescrito.");
     }
   }
-  el("Mes").value = el("Mes").defaultValue = hoje().slice(0, 7);
+  el("Ancora").value = el("Ancora").defaultValue = hoje();
   for (const nome of ["Data", "RepasseData", "ManualData"])
     el(nome).value = el(nome).defaultValue = hoje();
-  el("Mes").addEventListener("change", render);
+  el("Unidade").addEventListener("change", () => {
+    leituraSelecionada = null;
+    render();
+  });
+  el("Ancora").addEventListener("change", () => {
+    leituraSelecionada = null;
+    render();
+  });
+  el("Visao").addEventListener("change", render);
   el("Atualizar").addEventListener("click", render);
   el("Quitar").addEventListener("click", () =>
     executar(async () => {
@@ -468,7 +532,10 @@ export function prepararFinanceiro(root) {
       "ResumoCSV",
       () => {
         if (!resumo) throw new Error("Atualize o Financeiro.");
-        return planilhaResumoFinanceiro(resumo, el("Mes").value);
+        return planilhaResumoFinanceiro(
+          resumo,
+          `${el("Ancora").value} (${el("Unidade").value})`,
+        );
       },
       "resumo_financeiro",
     ],
@@ -513,6 +580,11 @@ export function prepararFinanceiro(root) {
   });
   area.addEventListener("toggle", () => {
     if (area.open) render();
+  });
+  prepararRevenda(root, {
+    aoMudar: () => {
+      if (area.open) render();
+    },
   });
   // O catálogo financeiro só é lido ao abrir a seção; não inventar saldos no boot.
 }

@@ -1,0 +1,128 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"),
+  os = require("node:os"),
+  path = require("node:path"),
+  crypto = require("node:crypto");
+const { preparar, conferirProducao } = require("../scripts/publicacao.cjs");
+const { validarArtefato } = require("../scripts/obter-producao.cjs");
+const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
+const CONFIG =
+  'export const CFG = { versao: "1.29.0", storageKey: "f5tec_os_history_v1", rascunhoKey: "f5tec_os_rascunho_v1", fotosRascunhoKey: "f5tec_fotos_rascunho_v1" };\n';
+const HTML_DARK =
+  '<script type="module" src="endereco-principal.mjs?v=26"></script>\n';
+function area(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "f5tec-publicacao-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+function montar(dir, { conteudoOrigem = "producao-antiga" } = {}) {
+  const lista = require("../scripts/public-files.cjs");
+  const origem = path.join(dir, "origem"),
+    build = path.join(dir, "build");
+  for (const f of lista) {
+    for (const [raiz, texto] of [
+      [origem, conteudoOrigem + ":" + f],
+      [build, "build-novo:" + f],
+    ]) {
+      fs.mkdirSync(path.dirname(path.join(raiz, f)), { recursive: true });
+      fs.writeFileSync(
+        path.join(raiz, f),
+        f === "config.mjs"
+          ? CONFIG
+          : f === "dark-tech/index.html"
+            ? HTML_DARK
+            : texto,
+      );
+    }
+  }
+  const baseline = {
+    commit: "f".repeat(40),
+    run: 1,
+    atuais: lista.map((arquivo) => ({
+      arquivo,
+      sha256: hash(fs.readFileSync(path.join(origem, arquivo))),
+    })),
+  };
+  return { origem, build, baseline };
+}
+test("publicador único gera candidato limpo somente com os arquivos públicos", (t) => {
+  const dir = area(t),
+    { origem, build, baseline } = montar(dir),
+    destino = path.join(dir, "candidato");
+  const r = preparar(origem, build, destino, { baseline });
+  assert.equal(r.entrega, "unica");
+  assert.equal(r.arquivos, require("../scripts/public-files.cjs").length);
+  const gerados = [];
+  for (const f of require("../scripts/public-files.cjs")) {
+    assert.ok(fs.existsSync(path.join(destino, f)), f);
+    gerados.push(f);
+  }
+  // Sem cadeia de snapshots: a volta atrás é pelo GitHub.
+  assert.equal(fs.existsSync(path.join(destino, "recuperacao")), false);
+  assert.deepEqual(
+    gerados.sort(),
+    [...require("../scripts/public-files.cjs")].sort(),
+  );
+});
+test("publicador recusa lista pública divergente, versão errada e origem adulterada", (t) => {
+  const dir = area(t),
+    { origem, build, baseline } = montar(dir),
+    destino = path.join(dir, "candidato");
+  fs.writeFileSync(path.join(build, "extra.html"), "x");
+  assert.throws(() => preparar(origem, build, destino, { baseline }), /Lista/);
+  fs.unlinkSync(path.join(build, "extra.html"));
+  fs.writeFileSync(
+    path.join(build, "config.mjs"),
+    CONFIG.replace("1.29.0", "0.0.1"),
+  );
+  assert.throws(() => preparar(origem, build, destino, { baseline }), /Versão/);
+  fs.writeFileSync(path.join(build, "config.mjs"), CONFIG);
+  fs.writeFileSync(path.join(origem, "index.html"), "ADULTERADO");
+  assert.throws(
+    () => preparar(origem, build, destino, { baseline }),
+    /divergente do baseline/,
+  );
+  assert.equal(fs.existsSync(destino), false);
+});
+test("conferência de produção aceita baseline íntegro e recusa arquivo faltando", (t) => {
+  const dir = area(t),
+    { origem, baseline } = montar(dir);
+  assert.equal(
+    conferirProducao(origem, baseline).conferidos,
+    baseline.atuais.length,
+  );
+  fs.unlinkSync(path.join(origem, "index.html"));
+  assert.throws(() => conferirProducao(origem, baseline), /index\.html/);
+});
+test("destino destrutivo e artefato Pages adulterado são recusados", (t) => {
+  const dir = area(t),
+    { origem, build, baseline } = montar(dir);
+  assert.throws(
+    () => preparar(origem, build, origem, { baseline }),
+    /destrutivo/,
+  );
+  const meta = {
+    id: 17046393150,
+    name: "github-pages",
+    expired: false,
+    workflow_run: { id: 49896151799 },
+    digest:
+      "sha256:341788debba72cc8efd391bab2343d2854972e1fe64f642c8f91af07a4cf578a",
+  };
+  for (const alteracao of [
+    {},
+    { expired: true },
+    { id: 1 },
+    { workflow_run: { id: 1 } },
+    { digest: "sha256:" + "0".repeat(64) },
+  ])
+    assert.throws(
+      () =>
+        validarArtefato(
+          { ...meta, ...alteracao },
+          Buffer.from("ARTEFATO-FALSO"),
+        ),
+      /divergente/,
+    );
+});

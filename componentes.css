@@ -884,3 +884,55 @@ body[data-menu-assistencia]
     display: none !important;
   }
 }
+
+/* ===== Financeiro: gráfico de vendas e revenda ===== */
+.grafico-vendas {
+  margin: 0.75rem 0 1rem;
+}
+.grafico-vendas-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.grafico-barra {
+  cursor: pointer;
+}
+.grafico-legenda {
+  font-size: 0.85rem;
+  margin: 0.35rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.grafico-ponto {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  display: inline-block;
+}
+.grafico-detalhe,
+.grafico-vazio {
+  font-size: 0.9rem;
+}
+.revenda-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.revenda-item > div {
+  flex: 1 1 220px;
+}
+.grafico-ponto-custo {
+  background: #7c5cff;
+}
+.grafico-ponto-lucro {
+  background: #2bb673;
+}
+.grafico-ponto-revenda {
+  background: #f2a93b;
+}

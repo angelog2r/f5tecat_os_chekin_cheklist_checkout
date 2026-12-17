@@ -78,8 +78,9 @@ async function confirmar(page, nome) {
 }
 async function mes(page) {
   await irParaAba(page, "financeiro");
-  await page.locator("#finMesBR").fill("12/2026");
-  await page.locator("#finMesBR").dispatchEvent("change");
+  await page.locator("#finUnidade").selectOption("mes");
+  await page.locator("#finAncoraBR").fill("01/12/2026");
+  await page.locator("#finAncoraBR").dispatchEvent("change");
 }
 async function despesa(page) {
   await page.locator("#finManualTipo").selectOption("despesa");
@@ -168,8 +169,9 @@ for (const [ambiente, key, outra] of [
       "Saldo do período: R$ 38,00",
     );
     const salvo = await bases(page);
-    await page.locator("#finMesBR").fill("11/2026");
-    await page.locator("#finMesBR").dispatchEvent("change");
+    await page.locator("#finUnidade").selectOption("mes");
+    await page.locator("#finAncoraBR").fill("01/11/2026");
+    await page.locator("#finAncoraBR").dispatchEvent("change");
     await expect(page.locator("#finLancamentos li")).toHaveCount(0);
     await expect(page.locator("#finResumo")).toContainText(
       "Saldo do período: R$ 0,00",

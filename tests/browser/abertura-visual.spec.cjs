@@ -76,7 +76,10 @@ for (const [width, height] of [
         .locator("#bootScreen")
         .evaluate((el) => el.scrollWidth <= innerWidth),
     ).toBe(true);
-    const pasta = path.resolve("docs/homologacao/abertura-visual");
+    const pasta = path.resolve(
+      require("node:os").tmpdir(),
+      "f5tec-evidencias/abertura-visual",
+    );
     await fs.mkdir(pasta, { recursive: true });
     await page.screenshot({ path: path.join(pasta, `abertura-${width}.png`) });
     await page.clock.runFor(10000);

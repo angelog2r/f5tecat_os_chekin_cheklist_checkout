@@ -510,6 +510,17 @@ export function conectarEventosFormulario() {
   document
     .getElementById("btnAdicionarRegistro")
     ?.addEventListener("click", adicionarRegistroOS);
+  // Natureza do item só se aplica a Serviço (mão de obra × terceirizado/frete).
+  const categoriaRegistro = document.getElementById("categoriaRegistro"),
+    naturezaRegistro = document.getElementById("naturezaRegistro");
+  const atualizarNaturezaRegistro = () => {
+    if (!categoriaRegistro || !naturezaRegistro) return;
+    naturezaRegistro
+      .closest(".field")
+      .classList.toggle("hidden", categoriaRegistro.value !== "Serviço");
+  };
+  categoriaRegistro?.addEventListener("change", atualizarNaturezaRegistro);
+  atualizarNaturezaRegistro();
   document
     .getElementById("chkTaxaDeslocamento")
     ?.addEventListener("change", toggleTaxaDeslocamento);

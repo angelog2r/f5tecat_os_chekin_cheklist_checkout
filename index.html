@@ -548,6 +548,11 @@ Termos completos: *Lidos e aceitos digitalmente*
           <select id="categoriaRegistro"><option>Peça</option><option>Serviço</option></select>
         </div>
         <div class="field">
+          <label for="naturezaRegistro">Natureza do serviço</label>
+          <select id="naturezaRegistro"><option value="mao-de-obra">Mão de obra (lucro)</option><option value="custo-repassado">Terceirizado/frete (custo repassado)</option></select>
+          <small>Vale para Serviço. Peça sempre é custo repassado pelo valor real.</small>
+        </div>
+        <div class="field">
           <label for="quantidadeRegistro">Qtd.</label>
           <input type="number" id="quantidadeRegistro" min="1" step="1" value="1" placeholder="Ex.: 1">
         </div>
@@ -952,11 +957,62 @@ Termos completos: *Lidos e aceitos digitalmente*
         <summary hidden>Financeiro local — quitação, repasse e caixa</summary>
         <p>Aprovação não é pagamento. Quite o saldo integral somente após conferir Pix/dinheiro ou aprovação na maquininha. Cartão aprovado quita o cliente; o caixa só aumenta ao confirmar o repasse real. Não há cobrança automática nem trava nova de entrega.</p>
         <div class="registro-grid">
-          <div class="field"><label for="finMes">Período do caixa</label><input type="month" id="finMes"></div>
+          <div class="field"><label for="finUnidade">Período</label><select id="finUnidade"><option value="dia">Dia</option><option value="semana">Semana</option><option value="mes" selected>Mês</option><option value="ano">Ano</option></select></div>
+          <div class="field"><label for="finAncora">Data de referência</label><input type="date" id="finAncora"></div>
           <div class="field"><button type="button" id="finAtualizar">Atualizar Financeiro</button></div>
         </div>
         <p id="finResumo" role="status" aria-live="polite">Abra para calcular os saldos.</p>
-        <p id="finRelatorio"></p><h3>Itens das OS quitadas no período</h3><ul id="finRanking" class="catalogo-lista"></ul>
+        <p id="finRelatorio"></p>
+        <h3>Vendas e serviços prestados</h3>
+        <p>Espelho automático: a venda nasce quando o orçamento final fecha, sem lançamento manual. Peça, serviço terceirizado e frete são custo repassado pelo preço real pago; a mão de obra do técnico é o lucro. Vendido conta pela data do fechamento; recebido, pela data em que o dinheiro cai (cartão no repasse, já líquido da taxa conhecida).</p>
+        <div class="registro-grid">
+          <div class="field"><label for="finVisao">Visão do gráfico</label><select id="finVisao"><option value="vendido">Vendido</option><option value="recebido">Recebido</option></select></div>
+        </div>
+        <p id="finResumoVendas" role="status" aria-live="polite"></p>
+        <div id="finGrafico" class="grafico-vendas"></div>
+        <h3>Itens das OS quitadas no período</h3><ul id="finRanking" class="catalogo-lista"></ul>
+        <h3>Revenda de aparelhos</h3>
+        <div id="revendaLocal" class="surface-box catalogo-local">
+          <p>Compra de aparelho para consertar e revender: custo do aparelho = compra + peças + serviço terceirizado + frete. Sua mão de obra de manutenção não é custo — é lucro. Aparelho não vendido fica em estoque, sem contar como venda.</p>
+          <div class="registro-grid">
+            <div class="field"><label for="RevNome">Nome/modelo do aparelho</label><input type="text" id="RevNome" maxlength="200" placeholder="Ex.: Moto G84 sucata"></div>
+            <div class="field"><label for="RevCompraData">Data da compra</label><input type="date" id="RevCompraData"></div>
+            <div class="field"><label for="RevCompraValor">Valor pago na compra (R$)</label><input type="text" id="RevCompraValor" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label for="RevMercado">Valor de mercado usado (R$, opcional)</label><input type="text" id="RevMercado" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label for="RevPretendido">Preço de venda pretendido (R$, teto)</label><input type="text" id="RevPretendido" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label for="RevObs">Observação (opcional)</label><input type="text" id="RevObs" maxlength="1000" placeholder="Detalhes do aparelho"></div>
+          </div>
+          <fieldset>
+            <legend>Custos do aparelho (peça, terceirizado, frete)</legend>
+            <div class="registro-grid">
+              <div class="field"><label for="RevCustoTipo">Tipo</label><select id="RevCustoTipo"><option value="peca">Peça</option><option value="terceirizado">Serviço terceirizado</option><option value="frete">Frete</option></select></div>
+              <div class="field"><label for="RevCustoDesc">Descrição</label><input type="text" id="RevCustoDesc" maxlength="200" placeholder="Ex.: placa, BGA, frete"></div>
+              <div class="field"><label for="RevCustoValor">Valor (R$)</label><input type="text" id="RevCustoValor" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="RevCustoData">Data</label><input type="date" id="RevCustoData"></div>
+              <div class="field"><label for="RevCustoAdicionar">Adicionar</label><button type="button" id="RevCustoAdicionar">Adicionar custo</button></div>
+            </div>
+            <ul id="RevCustos" class="catalogo-lista"></ul>
+          </fieldset>
+          <button type="button" id="RevSalvar">Salvar aparelho</button>
+          <h4>Estoque (comprado e ainda não vendido)</h4>
+          <ul id="RevEstoque" class="catalogo-lista"></ul>
+          <h4>Revendas vendidas</h4>
+          <ul id="RevVendidas" class="catalogo-lista"></ul>
+          <fieldset id="RevVendaForm" hidden>
+            <legend>Registrar venda — <span id="RevVendaNome"></span></legend>
+            <input type="hidden" id="RevVendaId">
+            <div class="registro-grid">
+              <div class="field"><label for="RevVendaData">Data da venda</label><input type="date" id="RevVendaData"></div>
+              <div class="field"><label for="RevVendaForma">Forma de pagamento</label><select id="RevVendaForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>
+              <div class="field"><label for="RevVendaValor">Valor da venda (R$)</label><input type="text" id="RevVendaValor" inputmode="decimal" placeholder="0,00"></div>
+              <div class="field"><label for="RevVendaParcelas">Parcelas (cartão)</label><select id="RevVendaParcelas"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option></select></div>
+              <div class="field"><label for="RevVendaRecebData">Data do recebimento (se diferente)</label><input type="date" id="RevVendaRecebData"></div>
+              <div class="field"><label for="RevVendaRecebValor">Valor recebido (R$)</label><input type="text" id="RevVendaRecebValor" inputmode="decimal" placeholder="0,00"></div>
+            </div>
+            <button type="button" id="RevVendaSalvar">Confirmar venda</button>
+          </fieldset>
+          <p id="RevAviso" role="status" aria-live="polite"></p>
+        </div>
         <p>Ranking usa os itens atualmente registrados nas OS com nova quitação no mês; não é receita de caixa e não reconstrói documentos antigos. Ticket é a média dos saldos quitados registrados, sem misturar lançamentos manuais ou repasses.</p>
         <h3>Quem falta pagar</h3><p>Aprovada sem quitação integral: falta pagar. Quitada: sai desta lista. Aprovação de orçamento não é recebimento. No cartão, o cliente quita o total; o crédito da operadora entra no caixa separadamente.</p><ul id="finPendentes" class="catalogo-lista"></ul>
         <h3>Registrar quitação na entrega</h3>
@@ -977,10 +1033,10 @@ Termos completos: *Lidos e aceitos digitalmente*
           <div class="field"><label for="finRepasseValor">Valor líquido que entrou (R$)</label><input type="text" id="finRepasseValor" inputmode="decimal" placeholder="0,00"></div>
         </div>
         <button type="button" id="finRepasseSalvar">Conferir crédito em conta</button>
-        <h3>Receita ou despesa manual efetiva</h3>
-        <p>Use somente valores já recebidos/pagos, sem duplicar uma OS. Se selecionar cartão para receita manual, registre somente o líquido já creditado, não a autorização da maquininha.</p>
+        <h3>Despesa avulsa efetiva</h3>
+        <p>Só para o que o sistema não tem como saber sozinho (aluguel, contas, insumos avulsos). Vendas de OS e revendas entram no Financeiro automaticamente; não registre aqui nada que venha de uma OS ou revenda.</p>
         <div class="registro-grid">
-          <div class="field"><label for="finManualTipo">Tipo do lançamento</label><select id="finManualTipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
+          <div class="field"><label for="finManualTipo">Tipo do lançamento</label><select id="finManualTipo"><option value="despesa">Despesa</option></select></div>
           <div class="field"><label for="finManualValor">Valor efetivo (R$)</label><input type="text" id="finManualValor" inputmode="decimal" placeholder="0,00"></div>
           <div class="field"><label for="finManualData">Data efetiva</label><input type="date" id="finManualData"></div>
           <div class="field"><label for="finManualForma">Forma do lançamento</label><select id="finManualForma"><option>PIX</option><option>Dinheiro</option><option>Cartão de Crédito</option></select></div>

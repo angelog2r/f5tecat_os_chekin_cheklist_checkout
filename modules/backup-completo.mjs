@@ -15,6 +15,7 @@ import {
 } from "../utils.mjs?v=26";
 import { validarCatalogo } from "./catalogo.mjs?v=26";
 import { validarLancamentos } from "./financeiro.mjs?v=26";
+import { validarRevendas } from "./revenda.mjs?v=26";
 
 export function chavesBackupCompleto(base) {
   return [
@@ -24,6 +25,7 @@ export function chavesBackupCompleto(base) {
     base + ":sequencias",
     base + "_clientes_v1",
     chaveGestaoLocal(base),
+    base + "_revendas_v1",
   ];
 }
 export function lerBaseCompleta(storage, base) {
@@ -95,6 +97,7 @@ function validarPayload(p) {
     clientes,
     sequencias: sequencias(p.sequencias),
     gestaoLocal,
+    revendas: validarRevendas(p.revendas ?? []),
   };
 }
 export async function criarBackupCompleto(raws, versao) {
@@ -105,6 +108,7 @@ export async function criarBackupCompleto(raws, versao) {
     sequencias: raws[3] === null ? {} : JSON.parse(raws[3]),
     clientes: lista(raws[4] ?? null, validarClientes),
     gestaoLocal: raws[5] == null ? gestaoVazia() : JSON.parse(raws[5]),
+    revendas: lista(raws[6] ?? null, validarRevendas),
   });
   const resultado = {
     formato: "f5tec-completo",
@@ -147,9 +151,9 @@ export async function validarBackupCompleto(entrada) {
   return payload;
 }
 function normalizarEsperado(esperado) {
-  if (!Array.isArray(esperado) || ![4, 5, 6].includes(esperado.length))
+  if (!Array.isArray(esperado) || esperado.length < 4 || esperado.length > 7)
     throw new Error("Snapshot de restauração inválido.");
-  return [...esperado, ...Array(6 - esperado.length).fill(null)];
+  return [...esperado, ...Array(7 - esperado.length).fill(null)];
 }
 export function exigirBaseInalterada(storage, base, esperado) {
   if (
@@ -176,7 +180,8 @@ export function recuperarRestauracaoCompleta(storage, base) {
   if (
     ![1, 2, 3, 4].includes(dados?.versao) ||
     !Array.isArray(dados.antes) ||
-    ![4, 5, 6].includes(dados.antes.length) ||
+    dados.antes.length < 4 ||
+    dados.antes.length > 7 ||
     dados.antes.some((v) => v !== null && typeof v !== "string")
   )
     throw new Error(
@@ -219,6 +224,7 @@ export function restaurarBaseCompleta(storage, base, payload, esperado) {
     JSON.stringify(contadores),
     JSON.stringify({ formato: 1, itens: p.clientes }),
     JSON.stringify(p.gestaoLocal),
+    JSON.stringify({ formato: 1, itens: p.revendas }),
   ];
   storage.setItem(chave, JSON.stringify({ versao: 4, antes: esperado }));
   try {

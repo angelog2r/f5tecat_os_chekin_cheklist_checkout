@@ -1,4 +1,4 @@
-> **Sistema único local 1.26.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Sem login/nuvem nesta etapa.
+> **Sistema único 1.29.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase em preparação (modo sombra), sem login obrigatório para o cliente.
 
 # F5Tec — Sistema de Gestão de OS
 
@@ -6,25 +6,15 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.23.0 em consolidação
+## Estado deste código — 1.29.0 publicada
 
-**Entrega única solicitada, ainda não concluída. Sem nova publicação.** Além do catálogo, descontos, Financeiro local e CSV, o código inclui assinatura desenhada opcional vinculada ao conteúdo da OS, backup unificado dos dados salvos, evidências congeladas/termos versionados, proteção de histórico financeiro, correções auditáveis de escrituração, conciliação explícita de cartões legados e filtro “sem receber” integrado. Isso **não implementa nuvem/login/RLS/sincronização/perfis/portal** nem equivale à homologação integrada. [Estado e pendências reais](docs/CONSOLIDACAO-UNICA.md).
+Entrega única publicada: Financeiro automático zero-manual (fechamento do orçamento espelha a venda, peças/terceirizado/frete = custo repassado, mão de obra = lucro), visões vendido/recebido com gráfico de barras por dia/semana/mês/ano, revenda separada da OS dentro da aba Financeiro, formulário manual reduzido a despesa, backup completo incluindo revendas e a limpeza do repositório (um único publicador, sem a cadeia de snapshots de versões antigas — a volta atrás é pelo GitHub). Nuvem: arquivo único de ativação idempotente aplicado e conferido; login técnico e cópia em segundo plano seguem dependendo da criação da conta do técnico. Ver o [CHANGELOG](CHANGELOG.md) e o [roteiro do Supabase](docs/supabase-roteiro-angelo.md).
 
-A regressão anterior de 1.22.0 (**552 Node/JSDOM e 131 Chromium**) está preservada no [registro histórico](docs/auditorias/1.22.0-consolidacao/RESULTADOS.md). A validação 1.23.0 registrou **574 Node/JSDOM, 139 Chromium completos e 18 retestes finais aprovados**, build/lint/formatação aprovados e zero vulnerabilidades reportadas; [cenários e limites](docs/auditorias/1.23.0-consolidacao/RESULTADOS.md), sem atribuir os números antigos às mudanças novas.
+As evidências/auditorias antigas de `docs/` e os publicadores/snapshots históricos de publicação foram apagados na limpeza de 1.29.0 (os registros das versões passadas permanecem no [CHANGELOG](CHANGELOG.md)); documentos vivos como [ARQUITETURA-MODULOS](docs/ARQUITETURA-MODULOS.md), [QUALIDADE-ESTILOS](docs/QUALIDADE-ESTILOS.md), [PLANO-MANUTENCAO](docs/PLANO-MANUTENCAO.md), [PUBLICACAO](docs/PUBLICACAO.md) e [OPERACAO-LOCAL](docs/OPERACAO-LOCAL.md) seguem em uso.
 
-O backup completo inclui fotos incorporadas nas OS e evidências, assinatura, termos, catálogo, quitações/repasses, lançamentos manuais e contador, com teste de restauração em contexto isolado. **Não inclui rascunhos/anexos ainda não salvos nem os bytes remotos de fotos do catálogo por URL.** Hash é conferência de integridade, não prova de autoria. O navegador precisa de espaço para o journal e de Web Locks para restaurar; falhas não devem ser apresentadas como sucesso. A assinatura desenhada não é autenticação digital. As correções financeiras novas são de erro de registro, não de devolução real ou chargeback. Não usar essa consolidação como controle de produção antes do aceite integrado.
+O backup completo inclui fotos incorporadas nas OS e evidências, assinatura, termos, catálogo, quitações/repasses, lançamentos manuais, revendas e contador, com teste de restauração em contexto isolado. **Não inclui rascunhos/anexos ainda não salvos nem os bytes remotos de fotos do catálogo por URL.** Hash é conferência de integridade, não prova de autoria.
 
-Catálogo local: serviços/peças, preço padrão, foto por URL HTTPS e ativo/inativo, sem estoque. Alteração do catálogo não reescreve OS. O backup antigo de OS e os arquivos separados continuam disponíveis, mas só o backup completo agrega as bases locais salvas. [Validação histórica do catálogo 1.21.0](docs/auditorias/1.21.0-catalogo/RESULTADOS.md).
-
-**Homologação publicada:** [testar 1.20.0](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/homologacao/1.20.0/). Deploy `48979785998` e qualidade `48979786695` aprovados; conferência pública confirmou a versão e a separação de chaves de teste. A raiz de produção continua 1.18.4. [Registro da publicação](docs/homologacao/PUBLICACAO-TESTE.md).
-
-Blocos locais da Fase 1: etapa/parada/prazo no histórico, estado e acessórios declarados na entrada; identificação do IMEI/série pela foto já existente no diagnóstico, **sem campo para digitar**. Esta numeração identifica o código, não comprova publicação. O último deploy confirmado antes deste bloco foi 1.18.4. O [registro inicial](docs/auditorias/1.19.0-aparelho/RESULTADOS.md) antecede a correção do IMEI; o [registro do ajuste](docs/auditorias/1.19.0-aparelho/ajuste-foto/RESULTADOS.md) separa os retestes posteriores.
-
-**Etapas 3 e 4 concluídas:** módulos ES nativos, ESLint/Prettier no CI e estilos inline extraídos por componente, inclusive conteúdo dinâmico. Sem `script.js` nem ponte de funções/estado globais. Veja o [mapa técnico](docs/ARQUITETURA-MODULOS.md), o [guia de qualidade e estilos](docs/QUALIDADE-ESTILOS.md) e o [plano de manutenção](docs/PLANO-MANUTENCAO.md).
-
-O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. Os testes Chromium também exercitam o grafo de produção sem instrumentação.
-
-A configuração externa do Pages foi regularizada pelo responsável e confirmada pela API como `build_type: workflow`. A publicação usa o artefato validado de `dist/`; o antigo 403 permanece apenas no histórico. Evidências e procedimento de verificação: [Publicação](docs/PUBLICACAO.md).
+O site continua estático e sem framework. Acorn/esbuild são usados **somente pela instrumentação de testes**, fora da allowlist: não há bundle de produção, backend ou runtime Node publicado. A publicação usa o artefato validado de `dist/` pelo publicador único (`scripts/publicacao.cjs`). Evidências e procedimento: [Publicação](docs/PUBLICACAO.md).
 
 ## Correções cadastrais e encerramento sem reparo
 
@@ -44,11 +34,11 @@ Este bloco não cria cadastro central de aparelhos, imutabilidade completa das e
 
 ## Testar sem alterar o site público
 
-O [guia de homologação](docs/homologacao/COMO-TESTAR.md) explica as prévias temporárias estáveis **1.20.0 com painel (porta 5185)** e **1.19.0 anterior (porta 5184)**, mais o arquivo com três OS fictícias, sem telefone/senha/fotos reais. São cópias congeladas e separadas; testar numa não sincroniza dados com outra ou com produção. Não usar prévia como única cópia de dados. O [plano consolidado](docs/EVOLUCAO-EM-EXECUCAO.md) registra a autorização para avançar sem aprovação bloco a bloco e as pendências reais.
+Use `npm start` para servir a raiz local e `npm run test:browser` para a regressão Chromium; `npm run preview:dark-tech` mostra o encaminhamento do antigo Dark Tech. Dados de teste ficam em perfil de navegador separado; nunca use a prévia como única cópia de dados. As prévias congeladas e o guia de homologação antigos foram aposentados na limpeza de 1.29.0.
 
 ## Painel do histórico — 1.20.0
 
-Validação local: **532 Node/JSDOM + 123 Chromium aprovados**, build, lint, formato e auditoria aprovados. [Evidências e limitações](docs/auditorias/1.20.0-painel/RESULTADOS.md).
+Validação local: **532 Node/JSDOM + 123 Chromium aprovados**, build, lint, formato e auditoria aprovados. As evidências antigas dessa validação foram apagadas na limpeza de 1.29.0.
 
 Mostra contagem e valor registrado por etapa. Busca e status formam a base inteira (inclusive páginas ainda não montadas); etapa e situação refinam a lista. Filtros: em andamento, parada ativa, prazo atrasado, em andamento sem prazo e encerradas. Os conjuntos se sobrepõem: uma OS pode estar parada e atrasada. O quadro de etapas fica em seção expansível; clicar numa etapa aplica o filtro e clicar novamente o remove. Limpar busca/filtros não altera registros.
 
@@ -62,7 +52,7 @@ Abra **Prazo, parada e eventos** para definir um prazo opcional de conclusão, r
 
 O registro acompanha a OS e o backup. Datas antigas não são reconstruídas; eventos começam nas transições observadas, sem migrar dados na leitura/importação. Os controles operacionais de OS encerradas ficam desabilitados. Motivos são internos e não foram adicionados automaticamente a links públicos, mensagens ao cliente ou PDFs. Não há sincronização ou notificações automáticas.
 
-Validação local do snapshot **1.19.0 anterior ao painel**: **516 testes Node/JSDOM e 119 Chromium aprovados**, build e auditoria aprovados. Veja o [registro deste bloco e limites do aceite](docs/auditorias/1.19.0-operacao/RESULTADOS.md). O painel foi validado no código 1.20.0, com evidências separadas do snapshot anterior.
+Validação local do snapshot **1.19.0 anterior ao painel**: **516 testes Node/JSDOM e 119 Chromium aprovados**, build e auditoria aprovados. O registro deste bloco foi consolidado no CHANGELOG (evidências antigas apagadas na limpeza de 1.29.0). O painel foi validado no código 1.20.0, com evidências separadas do snapshot anterior.
 
 ## Comprovante PDF solicitado pelo cliente
 
@@ -82,7 +72,7 @@ Escopo: testes funcionais de bancada conforme protocolo V4.6; componentes soldad
 
 ## Evolução planejada e aceite
 
-O [checklist de aceite da evolução F5 Tec](docs/CHECKLIST-ACEITE-EVOLUCAO.md) consolida o escopo futuro, as regras de quitação na entrega e a distinção entre aprovação do orçamento, pagamento do cliente e repasse da operadora. Seus itens só podem ser marcados após teste com evidências. Painel, catálogo, Financeiro completo e nuvem descritos nesse documento são requisitos de evolução, não funcionalidades declaradas como entregues nesta versão.
+O checklist de aceite antigo foi consolidado no [CHANGELOG](CHANGELOG.md) e apagado na limpeza de 1.29.0. As regras de quitação na entrega e a distinção entre aprovação do orçamento, pagamento do cliente e repasse da operadora continuam valendo; painel, catálogo, Financeiro completo e nuvem só podem ser tratados como entregues com teste e evidências.
 
 ## Executar e validar
 
@@ -125,7 +115,6 @@ Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfi
 | `.github/workflows/deploy.yml` | Validação e publicação a partir da `main` |
 | `package.json`, `package-lock.json` | Dependências e versões reproduzíveis para desenvolvimento/CI; não exigem Node no site publicado |
 | `docs/INICIALIZACAO.md` | Contrato técnico do boot |
-| `docs/DESEMPENHO-HISTORICO.md`, `docs/benchmarks/` | Decisões da otimização, método e resultados antes/depois, sem dados reais |
 | `eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore` | Escopo/regras de qualidade, fora da publicação; ver `docs/QUALIDADE-ESTILOS.md` |
 | `.gitignore` | Evita versionar dependências instaladas, builds, caches, logs e arquivos de ambiente |
 
@@ -156,7 +145,7 @@ jsPDF e QRCode carregam somente quando usados no PDF. LZString permanece na inic
 
 **Agendas e comodato:** proposta, autoria e aceite/recusa são registrados separadamente; mudar a proposta revoga a confirmação anterior. A assistência registra a resposta recebida — o app não lê respostas do WhatsApp. Dados/fotos do reserva ficam separados do laudo do aparelho do cliente. Não há controle por unidade única/sincronização de estoque entre dispositivos. Dados legados inativos continuam compatíveis, sem exigir seus campos antigos na interface.
 
-O histórico usa um filtro de status único, busca com debounce e **Carregar mais** em blocos de 30. Cache e cards reutilizados não dispensam cópias profundas nem a validação dos dados. [Método, benchmarks e limitações da otimização](docs/DESEMPENHO-HISTORICO.md).
+O histórico usa um filtro de status único, busca com debounce e **Carregar mais** em blocos de 30. Cache e cards reutilizados não dispensam cópias profundas nem a validação dos dados. O registro de método e limitações dessa otimização foi consolidado no CHANGELOG (benchmarks antigos apagados na limpeza de 1.29.0).
 
 ## Dados, fotos e limites de segurança
 

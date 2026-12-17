@@ -390,6 +390,13 @@ export function adicionarRegistroOS() {
     quantidade: qtd,
     valor: val,
     ...(desconto > 0 ? { desconto } : {}),
+    ...(cat === "Serviço"
+      ? {
+          custoRepassado:
+            document.getElementById("naturezaRegistro").value ===
+            "custo-repassado",
+        }
+      : {}),
   });
   document.getElementById("descricaoRegistro").value = "";
   document.getElementById("quantidadeRegistro").value = "1";

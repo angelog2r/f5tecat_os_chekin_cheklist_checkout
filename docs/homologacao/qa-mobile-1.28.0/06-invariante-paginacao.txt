@@ -1,2 +1,0 @@
-QA móvel 390 px — invariante de paginação A4 (setores nunca cortados):
-titulo:A | titulo:B | titulo:C | pagina-nova | titulo:C (continuação)

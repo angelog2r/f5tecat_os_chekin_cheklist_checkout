@@ -8,6 +8,7 @@ export const estado = Object.seal({
   sequenciaPadrao: undefined,
   validacaoIniciada: undefined,
   financeiroAprovado: undefined,
+  aprovadoEm: undefined,
   osSessaoNumero: undefined,
   filtroHistoricoAtual: undefined,
   preOrcamentoEnviado: undefined,
