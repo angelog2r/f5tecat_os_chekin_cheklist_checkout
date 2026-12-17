@@ -2,6 +2,24 @@
 
 O site é estático e deve publicar **somente `dist/`**, gerado pela allowlist em `scripts/public-files.cjs`. Não publicar a raiz do checkout nem ferramentas/testes/dependências.
 
+## Regra de entrega — PR só mergeia com CI verde
+
+Mesmo com merge e publicação autorizados pelo responsável, **um PR só é
+mergeado depois de todos os checks do GitHub Actions estarem verdes**
+(workflow "Qualidade e segurança": `npm run check`, suíte Chromium, auditoria,
+build e conferência do publicador). Se qualquer check falhar, a correção
+acontece **na mesma entrega**, antes do merge — nada de PR seguinte corrigindo
+o anterior. Esta regra vale para todas as rodadas futuras sem repetição da
+ordem. Publicação (workflow "Publicar sistema no GitHub Pages") só depois do
+merge, com o disparo manual autorizado (`confirmacao=PUBLICAR-PRODUCAO`) e
+conferência da produção viva ao final.
+
+A hospedagem é exclusivamente o **GitHub Pages** via GitHub Actions. A Vercel
+não faz parte do projeto: nenhuma configuração, arquivo ou referência dela
+existe no repositório (se os status "Vercel" aparecerem nos commits, eles vêm
+da integração instalada na conta do GitHub — desconectar é ajuste fora do
+repositório, ver relatório da entrega 1.29.1).
+
 ## Configuração externa do Pages — regularizada e verificada
 
 O responsável alterou a origem para **GitHub Actions**. A consulta autenticada da API confirmou **`build_type: workflow`**, com `status: built`. As tentativas anteriores da integração retornaram 403; isso é histórico, não uma pendência atual. Não houve contorno de permissão nem nova escrita após a confirmação.

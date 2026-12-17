@@ -9,7 +9,7 @@ const { renderLaboratorio } = require("../scripts/laboratorio.cjs");
 const files = require("../scripts/public-files.cjs");
 
 test("endereço legado não mantém outra aplicação nem cópias de assets", () => {
-  assert.deepEqual(fs.readdirSync("dark-tech"), ["README.md"]);
+  assert.equal(fs.existsSync("dark-tech"), false);
   assert.deepEqual(
     files.filter((file) => file.startsWith("dark-tech/")),
     [...generated],

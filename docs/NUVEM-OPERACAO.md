@@ -12,12 +12,16 @@ envio automático (decisão do Angelo: WhatsApp oficial fora do escopo).
 
 Os testes usam PostgreSQL real em WASM (PGlite), com papéis `anon`/`authenticated` e usuários fictícios; no Chromium, a rede REST/Auth é adaptada para esse banco local. Isso exercita o frontend, as funções SQL e as restrições de banco, mas não comprova entrega de email nem substitui o teste do gateway remoto. O aceite SQL real é adicional; não transforma o teste Chromium adaptado em login HTTP real.
 
-## Conexão da homologação
+## Conexão (produção)
 
-Na área Nuvem do teste 1.24, informar:
+Na área Nuvem (Área técnica → aba Equipe → Nuvem), informar:
 
 - Projeto: `https://ddkyxrzepniotaqhnqra.supabase.co`
-- Chave **publicável**, própria para navegador: `sb_publishable_Qx0BAEPd1ukcw6RmpNVsYA_caWhx9Rk`
+- Chave **publicável**, própria para navegador: a **padrão de produção**
+  (`default`, `sb_publishable_w8Ho8…`). No painel existem duas chaves
+  publicáveis: a padrão é a de produção e **`f5tec_homologacao_1240` é só de
+  homologação — nunca colar no sistema de produção** (a chave de homologação não
+  é citada aqui de propósito). Nunca usar `service_role`/`sb_secret_`.
 
 A chave não identifica administrador nem permite ler tabelas anonimamente. Cada pessoa cria sua conta de email/senha, confirma o email e entra; o primeiro administrador cria explicitamente sua empresa e adiciona outros usuários pelo UUID apresentado após login. Nenhuma conta real/senha foi inventada para o operador. Email/telefone não são usados para adivinhar associações. Não compartilhar senha nem substituir a chave por `service_role`/`sb_secret_`.
 
