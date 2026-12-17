@@ -404,7 +404,7 @@ test("25/26: interrupção conserva journal e recovery restaura bytes anteriores
   s.setItem = set;
   assert.equal(recuperarTransacaoLocal(s, base), true);
   assert.equal(s.getItem(base + "_gestao_local_v1"), null);
-  assert.equal(lerBaseCompleta(s, base).length, 6);
+  assert.equal(lerBaseCompleta(s, base).length, 7);
 });
 test("25/26: backup v4 e restauração preservam contratos, períodos, custo e movimentos; versão 3 continua legível", async () => {
   const p = gerar(gbase());

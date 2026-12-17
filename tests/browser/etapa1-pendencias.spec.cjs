@@ -103,7 +103,10 @@ async function baixar(page, id) {
   return fs.readFile(await (await p).path());
 }
 async function mes(page, valor) {
-  await page.locator("#finMesBR").fill(valor);
+  await page.locator("#finUnidade").selectOption("mes");
+  // Âncora é data (DD/MM/AAAA); "MM/AAAA" vira o dia 1º do mês.
+  const ancora = /^\d{2}\/\d{4}$/.test(valor) ? "01/" + valor : valor;
+  await page.locator("#finAncoraBR").fill(ancora);
   await page.locator("#finAtualizar").click();
 }
 test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com navegador inglês", async ({
@@ -122,13 +125,13 @@ test("10/17: caixa mensal, ticket, ranking, CSVs e exclusão ao vivo, mesmo com 
   await mes(page, "12/2026");
   await expect(page.locator("#finResumo")).toContainText("190,00");
   await expect(page.locator("#finRelatorio")).toContainText(
-    "sem quitações no mês",
+    "sem quitações no período",
   );
   const dez = (await baixar(page, "#finCSV")).toString();
   expect(dez).toContain('"190,00"');
   expect(dez).not.toContain("2026-11-30");
   const resumo = (await baixar(page, "#finResumoCSV")).toString();
-  expect(resumo).toContain('"2026-12"');
+  expect(resumo).toContain('"2026-12-01 (mes)"');
   expect(resumo).toContain("Pendências — toda a base");
   const todas = (await baixar(page, "#finOSCSV")).toString();
   expect(todas).toContain("Pix fictício");

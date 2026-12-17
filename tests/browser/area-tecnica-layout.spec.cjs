@@ -51,7 +51,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#acessoTecnico > summary").click();
     await page.locator("#entrarAssistencia").click();
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
-    await expect(page.locator("#finMes")).toBeHidden();
+    await expect(page.locator("#finAncora")).toBeHidden();
     await page.locator("#cancelarSenha").click();
     await expect(page.locator("#entrarAssistencia")).toBeFocused();
     await page.locator("#entrarAssistencia").click();

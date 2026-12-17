@@ -50,12 +50,15 @@ export function invalidarLaudoSaida() {
 export function invalidarAprovacaoFinanceira() {
   if (!estado.financeiroAprovado) return;
   estado.financeiroAprovado = false;
+  estado.aprovadoEm = undefined;
   invalidarLaudoSaida();
   if (estado.osSessaoNumero && !estado.conflitoHistorico) {
     const h = getHistorico(),
       os = h.find((item) => item.numero === estado.osSessaoNumero);
     if (os) {
       os.checkout = { ...os.checkout, financeiroAprovado: false };
+      // O fechamento foi desfeito: a venda deixa de existir até reaprovar.
+      delete os.venda;
       setHistorico(h);
     }
   }
@@ -173,6 +176,9 @@ export async function processarOrcamentoCliente(waWin) {
   if (aprovado) {
     const statusAnterior = estado.statusOSAtual;
     estado.financeiroAprovado = true;
+    // Fechamento do orçamento final: a data/hora da venda nasce aqui e a
+    // venda é espelhada no Financeiro sem lançamento manual.
+    estado.aprovadoEm = new Date().toISOString();
     try {
       // A numeração da mensagem é a efetivamente gravada sob a trava, nunca
       // uma previsão que outra aba possa consumir durante a captura de fotos.

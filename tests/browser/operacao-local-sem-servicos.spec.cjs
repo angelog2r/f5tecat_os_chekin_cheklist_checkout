@@ -70,8 +70,9 @@ for (const [ambiente, forma] of [
     });
     await expect(page.locator(".os-card")).toContainText(os.cliente.nome);
     await irParaAba(page, "financeiro");
-    await page.locator("#finMesBR").fill("12/2026");
-    await page.locator("#finMesBR").dispatchEvent("change");
+    await page.locator("#finUnidade").selectOption("mes");
+    await page.locator("#finAncoraBR").fill("01/12/2026");
+    await page.locator("#finAncoraBR").dispatchEvent("change");
     await page.locator("#finOS").selectOption(os.numero);
     await page.locator("#finForma").selectOption(forma);
     await page.locator("#finDataBR").fill("03/12/2026");

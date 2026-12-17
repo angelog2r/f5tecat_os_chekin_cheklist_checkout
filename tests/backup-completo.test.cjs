@@ -196,7 +196,50 @@ test("recuperação de interrupção usa somente chaves do ambiente e mantém jo
   assert.ok(storage.getItem(base + ":restauracao-completa"));
   storage.setItem = set;
   assert.equal(recuperarRestauracaoCompleta(storage, base), true);
-  assert.deepEqual(lerBaseCompleta(storage, base), [...raws, null]);
+  assert.deepEqual(lerBaseCompleta(storage, base), [...raws, null, null]);
   assert.equal(storage.getItem("outro-ambiente"), "preservado");
   assert.equal(recuperarRestauracaoCompleta(storage, base), false);
+});
+test("revendas entram no backup completo e voltam na restauração", async () => {
+  const raws = await fixture();
+  raws.push(null); // gestão local (vazia)
+  raws.push(
+    JSON.stringify({
+      formato: 1,
+      itens: [
+        {
+          id: "rev-qa",
+          nome: "Aparelho QA",
+          compra: { data: "2026-11-02", centavos: 35000 },
+          custos: [
+            {
+              id: "c-qa",
+              tipo: "peca",
+              descricao: "Placa",
+              centavos: 12000,
+              data: "2026-11-05",
+            },
+          ],
+          venda: {
+            data: "2026-12-01",
+            forma: "PIX",
+            centavos: 90000,
+            parcelas: 1,
+          },
+        },
+      ],
+    }),
+  );
+  const backup = await criarBackupCompleto(raws, "QA");
+  assert.equal(backup.payload.revendas.length, 1);
+  assert.equal(backup.payload.revendas[0].id, "rev-qa");
+  const destino = armazenamento();
+  restaurarBaseCompleta(
+    destino,
+    base,
+    await validarBackupCompleto(JSON.parse(JSON.stringify(backup))),
+    [null, null, null, null],
+  );
+  const restaurado = JSON.parse(destino.getItem(base + "_revendas_v1"));
+  assert.equal(restaurado.itens[0].venda.centavos, 90000);
 });

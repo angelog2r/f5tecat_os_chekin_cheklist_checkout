@@ -20,7 +20,10 @@ for (const largura of [390, 1280])
     await page.keyboard.press("Escape");
     const menu = page.locator("#acessoTecnico");
     const abas = menu.locator("#conteudoAssistencia .abas-principais");
-    const pasta = path.resolve("docs/homologacao/menu-pagina");
+    const pasta = path.resolve(
+      require("node:os").tmpdir(),
+      "f5tec-evidencias/menu-pagina",
+    );
     await fs.mkdir(pasta, { recursive: true });
     await expect(page.locator("main .mode-switch")).toHaveCount(0);
     await expect(page.locator("footer .mode-switch")).toHaveCount(1);

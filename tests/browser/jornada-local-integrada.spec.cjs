@@ -171,8 +171,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(aprovado.os.financeiro).toBeUndefined();
     expect(aprovado.os.evidencias.entrada).toEqual(entrada);
     await irParaAba(page, "financeiro");
-    await page.locator("#finMesBR").fill("12/2026");
-    await page.locator("#finMesBR").dispatchEvent("change");
+    await page.locator("#finUnidade").selectOption("mes");
+    await page.locator("#finAncoraBR").fill("01/12/2026");
+    await page.locator("#finAncoraBR").dispatchEvent("change");
     await expect(page.locator("#finPendentes")).toContainText("190,00");
     await page.locator("#finOS").selectOption("2026-9801");
     await page.locator("#finForma").selectOption("Cartão de Crédito");
@@ -338,8 +339,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toBe(encerramento.garantia);
       await destino.evaluate(() => alternarModo("historico", true));
       await irParaAba(destino, "financeiro");
-      await destino.locator("#finMesBR").fill("12/2026");
-      await destino.locator("#finMesBR").dispatchEvent("change");
+      await destino.locator("#finUnidade").selectOption("mes");
+      await destino.locator("#finAncoraBR").fill("01/12/2026");
+      await destino.locator("#finAncoraBR").dispatchEvent("change");
       await expect(destino.locator("#finResumo")).toContainText(
         "Saldo do período: R$ 160,00",
       );

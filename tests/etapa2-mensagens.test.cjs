@@ -250,9 +250,10 @@ test("mensagem de pré-orçamento não transforma preço A definir em total parc
   guardar(w, "Pré-orçamento — preço ainda indefinido", texto);
 });
 test.after(() => {
-  fs.mkdirSync("docs/homologacao", { recursive: true });
+  const pastaAmostras = require("node:os").tmpdir() + "/f5tec-evidencias";
+  fs.mkdirSync(pastaAmostras, { recursive: true });
   fs.writeFileSync(
-    "docs/homologacao/ETAPA-2-AMOSTRAS-MENSAGENS.md",
+    pastaAmostras + "/ETAPA-2-AMOSTRAS-MENSAGENS.md",
     [
       "# F5 Tec — amostras sintéticas dos modelos de mensagens",
       "Geradas pelos módulos reais em fixture instrumentada de teste. Não são mensagens enviadas nem prova de aceite, pagamento ou atendimento real. Dados fictícios; senha transitória e configuração da assistência omitidas. As amostras de agendamento representam os estados indicados, não promessas de confirmação automática. Fotos/links/anexos não integram esta revisão.",

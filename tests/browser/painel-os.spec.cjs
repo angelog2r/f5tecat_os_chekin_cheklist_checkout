@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const demo = require("../../docs/homologacao/OS-DEMO-1190.json");
+const demo = require("../fixtures/OS-DEMO-1190.json");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);

@@ -41,6 +41,42 @@ import { fotosReutilizadasComodato } from "./comodato.mjs?v=26";
 import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 import { rotuloStatusOS } from "./mensagens.mjs?v=26";
+import { resumoItens } from "../financeiro-vendas.mjs?v=26";
+
+// Venda do orçamento final fechado: nasce uma única vez, com a data/hora do
+// fechamento, os itens autorizados e a forma de pagamento escolhida. Depois
+// é preservada; a invalidação da aprovação apaga junto.
+function registrarVendaFechamento(dados, anterior) {
+  if (anterior?.venda) {
+    dados.venda = JSON.parse(JSON.stringify(anterior.venda));
+    return;
+  }
+  if (!estado.financeiroAprovado || !estado.aprovadoEm) return;
+  const itens = (dados.registros || [])
+    .filter((r) => r.selecionado !== false)
+    .map((r) => ({
+      id: r.id,
+      categoria: r.categoria,
+      descricao: r.descricao,
+      quantidade: r.quantidade,
+      valor: r.valor,
+      ...(r.desconto != null ? { desconto: r.desconto } : {}),
+      ...(typeof r.custoRepassado === "boolean"
+        ? { custoRepassado: r.custoRepassado }
+        : {}),
+    }));
+  const { custoRepassadoCentavos, lucroMaoDeObraCentavos, totalCentavos } =
+    resumoItens(itens);
+  dados.venda = {
+    dataVenda: estado.aprovadoEm,
+    forma: dados.pagamento?.forma || "",
+    parcelas: dados.pagamento?.parcelas || 1,
+    itens,
+    custoRepassadoCentavos,
+    lucroMaoDeObraCentavos,
+    totalCentavos,
+  };
+}
 import {
   coletarEscolhasCliente,
   coletarPrioridadesChecklist,
@@ -375,6 +411,7 @@ export async function salvarOS(status, encerramentoISO = null) {
         }
         registrarEtapaOperacional(dados, anterior, dados.atualizadoEm);
         preservarEncerramentoOS(dados, anterior);
+        registrarVendaFechamento(dados, anterior);
         h[idx] = dados;
         setHistorico(h);
         estado.statusOSAtual = dados.status;
@@ -391,6 +428,7 @@ export async function salvarOS(status, encerramentoISO = null) {
     dados.criadoEm = new Date().toISOString();
     registrarEtapaOperacional(dados, undefined, dados.atualizadoEm);
     preservarEncerramentoOS(dados);
+    registrarVendaFechamento(dados);
     h.push(dados);
     setHistorico(h);
     estado.osSessaoNumero = dados.numero;

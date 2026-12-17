@@ -50,15 +50,25 @@ Se em algum lugar pedirem a chave secreta para "fazer o sistema funcionar",
 não forneça: o sistema inteiro (login, cópias, fotos, portal) funciona só com
 a chave publicável + o login do técnico.
 
-## 6. Aplicar as migrations (uma vez)
+## 6. Aplicar as migrations (uma vez — estado conferido em 2026-12-16)
 
-1. **SQL Editor** → abra e execute, nesta ordem:
-   1. `supabase/migrations/202612030001_nuvem_multiempresa.sql`
-   2. `supabase/migrations/202612030002_whatsapp_outbox.sql`
-   3. `supabase/migrations/202612160001_nuvem_sombra.sql`
-2. Depois execute `scripts/aceite-nuvem-transacional.sql` (tudo dentro de uma
-   transação que reverte sozinha — não deixa nada para trás). Se ele rodar sem
-   erro, a segurança está confirmada: sem login, nenhuma leitura.
+A base real já tem as 18 tabelas da multiempresa (registro histórico
+`f5tec_nuvem_multiempresa_1240`) e os helpers `f5_papel`/`f5_exigir`. O que
+faltava (fila WhatsApp, modo sombra, bucket e helper `f5_e_membro`) foi criado
+pelo arquivo ÚNICO de ativação abaixo, aplicado e conferido em 2026-12-16:
+
+1. **SQL Editor** → execute (uma única vez; repetir é inofensivo — o arquivo é
+   idempotente e não apaga nada):
+   1. `supabase/migrations/202612160002_nuvem_ativacao.sql`
+2. Depois, se quiser a prova completa de segurança, execute
+   `scripts/aceite-nuvem-transacional.sql` (tudo dentro de uma transação que
+   reverte sozinha — não deixa nada para trás). Se ele rodar sem erro, a
+   segurança está confirmada: sem login, nenhuma leitura.
+3. Estado conferido em 2026-12-16 com evidência: 23 tabelas `f5_*`
+   (18 + 5 novas), 3 helpers (`f5_papel`, `f5_e_membro`, `f5_exigir`),
+   políticas RLS ativas, gatilho `f5_whatsapp_pronto`, bucket `f5-fotos`
+   privado, fila vazia e leitura sem login recusada pelo próprio PostgreSQL
+   (erro 42501).
 
 ## 7. Fotos privadas (Storage)
 

@@ -49,7 +49,10 @@ for (const width of [320, 390, 1280]) {
     expect(medidas.colunas).toBe(width < 850 ? 2 : 3);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
-    const pasta = path.resolve("docs/homologacao/menu-grade");
+    const pasta = path.resolve(
+      require("node:os").tmpdir(),
+      "f5tec-evidencias/menu-grade",
+    );
     await fs.mkdir(pasta, { recursive: true });
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(0, 0);

@@ -285,7 +285,7 @@ test("fase 2: backup v2 continua legível e journal v3 desfaz seis chaves", asyn
   b.sha256 = await sha256(JSON.stringify(b.payload));
   assert.deepEqual((await validarBackupCompleto(b)).gestaoLocal, gestaoVazia());
   const s = storage(),
-    antes = ["[]", null, null, "{}", null, JSON.stringify(dados())];
+    antes = ["[]", null, null, "{}", null, JSON.stringify(dados()), null];
   s.setItem("qa:restauracao-completa", JSON.stringify({ versao: 3, antes }));
   assert.equal(recuperarRestauracaoCompleta(s, "qa"), true);
   assert.deepEqual(lerBaseCompleta(s, "qa"), antes);

@@ -47,20 +47,17 @@ Essas verificações físicas não são serviços novos e não exigem compartilh
 
 Anote versão, navegador/equipamento, ação feita, resultado esperado e o que apareceu. Use uma OS fictícia; remova nome, telefone, CPF, fotos e valores de clientes das capturas. Não envie backup real nem extrato completo pelo chat. Para impressão, informe formato A4/58 mm, escala selecionada e onde ocorreu o corte; para mensagens, diferencie “abriu o WhatsApp” de “o destinatário recebeu”.
 
-Backup SHA-256 verifica integridade, não identidade de quem forneceu o arquivo. Importe somente arquivos de origem conhecida e teste primeiro num perfil vazio. A proteção contra alteração em outra aba durante a confirmação não autoriza editar a mesma base simultaneamente: finalize/feche a edição em outras abas antes de restaurar. [Conferência técnica dessa proteção](auditorias/1.25.0-local/CONTINUIDADE.md).
+Backup SHA-256 verifica integridade, não identidade de quem forneceu o arquivo. Importe somente arquivos de origem conhecida e teste primeiro num perfil vazio. A proteção contra alteração em outra aba durante a confirmação não autoriza editar a mesma base simultaneamente: finalize/feche a edição em outras abas antes de restaurar..
 
 ## Recuperação dos arquivos do site (administrativo)
 
 A publicação guarda os arquivos públicos da produção anterior em `recuperacao/antes-1.26.0/site/` (cópia da 1.25.0; recuperação mais antiga também preservada), com extensão neutra `.snapshot` e manifesto SHA-256. Eles não são outra aplicação navegável nem backup das bases dos usuários. Todas as homologações são preservadas.
 
-O procedimento automatizado de retorno é ensaiado em diretório separado, antes do deploy, contra o artefato anterior real. Em necessidade de retorno:
+O procedimento de retorno foi simplificado junto com o publicador único (1.29.0): o retorno byte a byte por snapshots ficou aposentado. Em necessidade de retorno:
 
 1. Interromper edições, exportar e preservar os backups completos da versão atual em todos os dispositivos envolvidos.
-2. Obter o artefato público atual e executar, em diretório administrativo separado:
-
-   `node scripts/publicacao-unica.cjs restaurar publicacao-atual destino-novo ARQUIVOS-APENAS-DADOS-SALVOS-A-PARTE`
-
-3. Conferir a integridade/arquivos, validar o conjunto e só então republicar o destino. O script recusa caminhos indevidos, cópias alteradas e raiz diferente da manifestada.
+2. No GitHub, reverter o merge da versão problemática e republicar pelo workflow (`PUBLICAR-PRODUCAO`). O baseline fixo autentica a produção antes de qualquer publicação.
+3. **Não converter nem restaurar dados para versão antiga por suposição.** Retorno de código não garante que a versão antiga saiba editar campos novos (Financeiro/evidências/assinaturas). Se houver dados novos, preserve-os e avalie compatibilidade antes de liberar escrita na versão antiga.
 4. **Não converter nem restaurar dados para versão antiga por suposição.** Retorno de código não garante que a versão antiga saiba editar campos novos (Financeiro/evidências/assinaturas). Se houver dados novos, preserve-os e avalie compatibilidade antes de liberar escrita na versão antiga.
 
 O agente não tem acesso ao armazenamento local dos seus aparelhos; nenhum deploy baixa ou apaga essas bases por conta própria.
@@ -83,4 +80,6 @@ Alteração concorrente em qualquer base invalida a prévia. A escrita usa locks
 
 ### Publicação administrativa da unificação
 
-O workflow manual exige `UNIFICAR-LOCAL-1.26.0`, parte do artefato real 1.25.0 de Pages `49067668911` e confere sua integridade/recuperação. `scripts/publicacao-unica.cjs` preserva todas as homologações e recuperações, arquiva a raiz anterior em extensão neutra e publica o sistema único. Antes do deploy, o smoke testa retorno dos arquivos, encaminhamento, ausência de segundo app, backups/integração/cancelamento/conflito e recarga com dados sintéticos. Resultado do merge/deploy deve ser conferido no run e PR; arquivos do site não são backup das bases dos usuários.
+### Publicação administrativa
+
+O workflow manual exige a confirmação `PUBLICAR-PRODUCAO` e usa o publicador único `scripts/publicacao.cjs`, que autentica a produção pelo baseline fixo e gera o candidato somente com os arquivos públicos do build. Antes do deploy, o smoke testa retorno dos arquivos, encaminhamento, ausência de segundo app, backups/integração/cancelamento/conflito e recarga com dados sintéticos. Resultado do merge/deploy deve ser conferido no run e PR; arquivos do site não são backup das bases dos usuários.

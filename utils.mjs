@@ -577,6 +577,7 @@ function validarHistorico(valor) {
         r,
         {
           selecionado: (v) => typeof v === "boolean",
+          custoRepassado: (v) => typeof v === "boolean",
           origem: texto,
           chave: texto,
           id: (v) => texto(v) || numero(v),
@@ -714,6 +715,28 @@ function validarHistorico(valor) {
       os.assinatura = validarAssinaturaOS(os.assinatura);
     if (os.financeiro != null)
       os.financeiro = validarFinanceiroOS(os.financeiro, os);
+    if (os.venda != null) {
+      const v = os.venda;
+      exigir(
+        objeto(v) &&
+          typeof v.dataVenda === "string" &&
+          Number.isFinite(Date.parse(v.dataVenda)) &&
+          typeof v.forma === "string" &&
+          Number.isInteger(v.parcelas) &&
+          v.parcelas >= 1 &&
+          v.parcelas <= 18 &&
+          Array.isArray(v.itens) &&
+          Number.isSafeInteger(v.custoRepassadoCentavos) &&
+          v.custoRepassadoCentavos >= 0 &&
+          Number.isSafeInteger(v.lucroMaoDeObraCentavos) &&
+          v.lucroMaoDeObraCentavos >= 0 &&
+          Number.isSafeInteger(v.totalCentavos) &&
+          v.totalCentavos ===
+            v.custoRepassadoCentavos + v.lucroMaoDeObraCentavos,
+        "venda",
+      );
+      itens(v.itens, "venda.itens");
+    }
     if (os.registros == null) os.registros = [];
     itens(os.registros, "registros");
     if (os.preOrcamento.registrosOriginais != null)
