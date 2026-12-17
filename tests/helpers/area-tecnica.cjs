@@ -1,4 +1,4 @@
-/* global window, document, location, history */
+/* global window, document, location */
 const { irParaAba } = require("./menu-navegacao.cjs");
 // Navegação real, idempotente: não remove hidden nem força abertura por JavaScript.
 async function abrirFerramentaInterna(page, id) {
@@ -14,13 +14,11 @@ async function abrirFerramentaInterna(page, id) {
   };
   await irParaAba(page, abas[id]);
 }
-// Harness explícito apenas para regressões de código legado de nuvem, com rede
-// totalmente simulada. Não representa acesso disponível na aplicação publicada.
+// Harness para regressões da área da equipe com rede totalmente simulada: o
+// desbloqueio local libera a aba no endereço normal (sem parâmetro de URL) e os
+// pedidos à nuvem são respondidos pelos próprios testes.
 async function abrirNuvemLegadaSimulada(page) {
   await page.evaluate(async () => {
-    const url = new URL(location.href);
-    url.searchParams.set("equipe", "homologacao");
-    history.replaceState(null, "", url.href);
     const prefixo =
       document.documentElement.dataset.ambiente === "laboratorio"
         ? "../"

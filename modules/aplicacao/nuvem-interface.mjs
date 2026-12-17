@@ -28,12 +28,10 @@ export function prepararNuvem(root) {
   const d = root.document,
     area = d.getElementById("nuvemLocal");
   if (!area) return;
-  // Somente opt-in de homologação; o uso local e o gate da assistência permanecem.
-  const homologacao = () =>
-    new URLSearchParams(root.location.search).get("equipe") === "homologacao";
+  // Uso real: a aba Equipe acompanha o desbloqueio local da Área técnica;
+  // sem desbloqueio permanece invisível para o cliente (sem parâmetro de URL).
   const disponibilidade = () => {
-    const permitida =
-      homologacao() && sessao.obterEstado().abasProtegidasDesbloqueadas;
+    const permitida = sessao.obterEstado().abasProtegidasDesbloqueadas;
     area.hidden = !permitida;
     area.inert = !permitida;
     const aba = d.getElementById("btnModoEquipe");
@@ -128,16 +126,24 @@ export function prepararNuvem(root) {
     aviso(
       conectada
         ? "Conta e papel confirmados pelo backend. Sincronize explicitamente; sem envio automático da base local."
-        : "Login confirmado. Selecione a empresa e use um cache isolado. Na primeira ativação será necessário entrar de novo após recarregar.",
+        : "Login confirmado. Selecione a empresa e use um cache isolado. A sessão continua guardada neste aparelho até você clicar em Sair; a cópia em segundo plano ativa volta sozinha ao recarregar.",
     );
+    try {
+      retomarSombraSeAplicavel();
+    } catch {
+      /* Sem retomada automática, a cópia fica para ativação manual. */
+    }
   }
   el("URL").value =
     contextoNuvem?.url || "https://ddkyxrzepniotaqhnqra.supabase.co";
   el("Chave").value = contextoNuvem?.chave || "";
   // Sessão persistente do técnico: só os tokens da conta ficam guardados, e
   // podem ser apagados pelo botão de sair. Senha e chave secreta nunca.
-  const chaveSessao = CFG.storageKey + ":nuvem-sessao",
-    chaveSombra = CFG.storageKey + ":nuvem-sombra-cfg";
+  // Chaves da base original (sem o sufixo do cache isolado): sessão e cópia em
+  // segundo plano pertencem à conta/empresa neste dispositivo e continuam
+  // válidas ao recarregar e ao trocar entre base local e cache isolado.
+  const chaveSessao = (configuracaoLegada ?? CFG).storageKey + ":nuvem-sessao",
+    chaveSombra = (configuracaoLegada ?? CFG).storageKey + ":nuvem-sombra-cfg";
   function guardarSessaoLocal(sessaoAtual) {
     try {
       if (sessaoAtual)
@@ -207,7 +213,7 @@ export function prepararNuvem(root) {
         throw new Error("Entre e selecione uma empresa.");
       if (
         !(await confirmarAcao(
-          "Abrir cache separado desta conta/empresa/papel? A base local original e seus rascunhos não serão substituídos. A página recarregará e será necessário entrar novamente; senha e tokens não são guardados.",
+          "Abrir cache separado desta conta/empresa/papel? A base local original e seus rascunhos não serão substituídos. A página recarregará e a sessão continua guardada neste aparelho até você clicar em Sair; a senha nunca é guardada.",
           "Cache isolado de nuvem",
           "Abrir cache",
           "Cancelar",
@@ -232,12 +238,15 @@ export function prepararNuvem(root) {
         await api?.sair();
       } finally {
         api = null;
+        // Sair encerra a cópia em segundo plano neste aparelho, mas guarda a
+        // configuração para que ela volte sozinha num novo login da mesma conta.
+        pararSombra();
         el("Link").value = "";
         el("Atividade").replaceChildren();
         el("Membros").replaceChildren();
         el("Senha").value = "";
         aviso(
-          "Sessão encerrada na memória. O cache e as pendências continuam no navegador para não perder edições. Use perfil de navegador protegido; não é armazenamento criptografado.",
+          "Sessão encerrada neste aparelho. O cache e as pendências continuam no navegador para não perder edições. Use perfil de navegador protegido; não é armazenamento criptografado.",
         );
       }
     }),
@@ -257,6 +266,7 @@ export function prepararNuvem(root) {
       try {
         await api?.sair();
       } finally {
+        pararSombra();
         voltarCacheLocal(root);
         root.location.reload();
       }
@@ -622,18 +632,58 @@ export function prepararNuvem(root) {
   // cópias em segundo plano, com fila persistente e repetição automática. ----
   let filaSombra = null;
   function atualizarIndicadorSombra() {
-    const info =
-      filaSombra && sessao.obterEstado().abasProtegidasDesbloqueadas
-        ? filaSombra.indicador()
-        : null;
-    for (const no of [el("SombraEstado"), d.getElementById("nuvemSombraAviso")])
-      if (no) {
-        no.hidden = !info;
-        no.textContent = info ? info.texto : "";
-        if (no.setAttribute) no.setAttribute("role", "status");
-      }
+    const ativa = Boolean(filaSombra),
+      info =
+        ativa && sessao.obterEstado().abasProtegidasDesbloqueadas
+          ? filaSombra.indicador()
+          : null;
+    // O painel mostra o estado ativo de forma permanente (para o técnico poder
+    // confirmar que a cópia continua ativa após recarregar); o aviso discreto
+    // do rodapé só aparece com pendência ou falha real.
+    const painel = el("SombraEstado");
+    if (painel) {
+      painel.hidden = !ativa;
+      painel.textContent = ativa
+        ? "Cópia em segundo plano ativa para esta empresa neste aparelho." +
+          (info ? " " + info.texto : "")
+        : "";
+      painel.setAttribute("role", "status");
+    }
+    const avisoRodape = d.getElementById("nuvemSombraAviso");
+    if (avisoRodape) {
+      avisoRodape.hidden = !info;
+      avisoRodape.textContent = info ? info.texto : "";
+      avisoRodape.setAttribute("role", "status");
+    }
     const parar = el("SombraParar");
-    if (parar) parar.hidden = !filaSombra;
+    if (parar) parar.hidden = !ativa;
+    const ativar = el("SombraAtivar");
+    if (ativar) ativar.hidden = ativa;
+  }
+  // Retomada silenciosa da cópia em segundo plano salva: mesma conta/empresa/
+  // papel neste dispositivo, sem novo clique. Nunca reativa cópia de outra
+  // empresa/papel, nem depois de sair da conta (que limpa a sessão aqui).
+  function retomarSombraSeAplicavel() {
+    if (filaSombra) return;
+    const usuario = api?.usuario();
+    if (!usuario) return;
+    let cfg = null;
+    try {
+      cfg = JSON.parse(root.localStorage.getItem(chaveSombra) || "null");
+    } catch {
+      cfg = null;
+    }
+    if (!cfg || cfg.usuario !== usuario.id) return;
+    if (!empresas.some((x) => x.id === cfg.empresa && x.papel === cfg.papel))
+      return;
+    if (
+      contextoNuvem &&
+      (contextoNuvem.empresa !== cfg.empresa ||
+        contextoNuvem.papel !== cfg.papel ||
+        contextoNuvem.usuario !== cfg.usuario)
+    )
+      return;
+    ativarSombra(cfg);
   }
   let timerIndicadorSombra = null;
   function pararSombra() {
@@ -684,7 +734,7 @@ export function prepararNuvem(root) {
       pararSombra();
       ativarSombra(cfg);
       aviso(
-        "Cópia em segundo plano ativa para esta empresa. O salvamento local não muda; quando houver conexão, as cópias seguem para a nuvem. O indicador só aparece com pendência ou falha real.",
+        "Cópia em segundo plano ativa para esta empresa. O salvamento local não muda; quando houver conexão, as cópias seguem para a nuvem. O painel mostra que está ativa; o aviso do rodapé só aparece com pendência ou falha real.",
       );
     }),
   );
@@ -728,14 +778,7 @@ export function prepararNuvem(root) {
       api = novoCliente();
       await api.usarRecuperacao(s.acesso, s.refresh);
       await carregarEmpresas();
-      const cfgRaw = root.localStorage.getItem(chaveSombra);
-      if (cfgRaw && api?.usuario()) {
-        const cfg = JSON.parse(cfgRaw);
-        const e = empresas.find(
-          (x) => x.id === cfg?.empresa && x.papel === cfg?.papel,
-        );
-        if (e && cfg?.usuario === api.usuario().id) ativarSombra(cfg);
-      }
+      // A cópia em segundo plano salva é retomada sozinha em carregarEmpresas.
       atualizarIndicadorSombra();
       estado();
     } catch {

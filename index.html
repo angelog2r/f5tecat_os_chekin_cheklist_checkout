@@ -1154,8 +1154,8 @@ Termos completos: *Lidos e aceitos digitalmente*
 </section>
 <section id="abaEquipe" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="equipe" aria-labelledby="btnModoEquipe"><h2>Equipe e nuvem</h2>
 <details data-aba-direta hidden inert id="nuvemLocal" class="card" data-fora-rascunho>
-        <summary hidden>Área da equipe — conta e cache de nuvem (em validação)</summary>
-        <p>Não substitui o histórico local ao entrar. A integração exige o esquema F5 Tec instalado no projeto; sem ele, a conexão será recusada. Não use dados reais antes do aceite integrado. Chave publicável não é senha; nunca informe chave secreta/service_role.</p>
+        <summary hidden>Área da equipe — conta e cache de nuvem</summary>
+        <p>Não substitui o histórico local ao entrar. A integração exige o esquema F5 Tec instalado no projeto; sem ele, a conexão será recusada. Chave publicável não é senha; nunca informe chave secreta/service_role.</p>
         <p id="nuvemContexto"></p><p id="nuvemIdentidade"></p>
         <div class="field"><label for="nuvemURL">URL HTTPS do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
         <div class="field"><label for="nuvemChave">Chave publicável do projeto (sb_publishable_)</label><input type="text" id="nuvemChave" placeholder="sb_publishable_… (nunca chave secreta)" autocomplete="off"></div>
@@ -1180,7 +1180,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <button type="button" id="nuvemSincronizarBases" disabled>Sincronizar catálogo, agenda e manuais permitidos pelo papel</button>
         <button type="button" id="nuvemRecarregar" hidden>Recarregar cache após cópia</button>
         <p>O botão sincroniza OS e seus itens, checklists, fotos, documentos e pagamentos permitidos pelo papel. Catálogo, agenda de clientes e manuais têm ação separada, com revisão e conflito por base; somente administrador pode enviar alterações, e técnico/atendente apenas recebem catálogo e agenda. Comentários e resposta pública do orçamento são eventos próprios no backend; ainda não aplicam aprovação automaticamente no fluxo local. A numeração de novas OS no cache de nuvem exige login/rede; edições existentes podem permanecer pendentes localmente.</p>
-        <p>Login e tokens ficam só na memória: recarregar exige nova entrada. Cache, fotos e pendências continuam no dispositivo, sem criptografia; sair não apaga edições não enviadas. Não use perfil de navegador compartilhado. O papel guardado no cache não concede permissão no servidor.</p>
+        <p>Sessão persistente neste aparelho: os tokens da conta ficam guardados neste dispositivo e recarregar a página mantém o login. O botão Sair encerra a sessão neste aparelho. Cache, fotos e pendências continuam no dispositivo, sem criptografia; sair não apaga edições não enviadas. Não use perfil de navegador compartilhado. O papel guardado no cache não concede permissão no servidor.</p>
         <details><summary>Conversa e link de acompanhamento da OS sincronizada</summary>
           <label for="nuvemOS">Número da OS neste cache</label><input id="nuvemOS" placeholder="2026-0001" maxlength="15">
           <button type="button" id="nuvemLerAtividade">Consultar conversa e respostas</button>

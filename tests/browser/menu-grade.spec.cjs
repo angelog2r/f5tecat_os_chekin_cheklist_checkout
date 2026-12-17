@@ -7,7 +7,7 @@ const {
 } = require("../helpers/acesso-sintetico.cjs");
 
 for (const width of [320, 390, 1280]) {
-  test(`home técnica em grade, 18 destinos, retorno e bloqueio — ${width}px`, async ({
+  test(`home técnica em grade, 19 destinos, retorno e bloqueio — ${width}px`, async ({
     page,
   }) => {
     test.setTimeout(90000);
@@ -30,7 +30,7 @@ for (const width of [320, 390, 1280]) {
     await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
     await expect(page.locator("#blocoTecnico")).toBeHidden();
     const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
-    await expect(cards).toHaveCount(18);
+    await expect(cards).toHaveCount(19);
     const labels = await cards
       .locator(".technical-menu-label")
       .allTextContents();
@@ -93,7 +93,7 @@ for (const width of [320, 390, 1280]) {
       ).toBe(true);
       await retorno.click();
       await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
-      await expect(cards).toHaveCount(18);
+      await expect(cards).toHaveCount(19);
     }
     // Só a navegação mudou: a aba 4 não aprova nem envia o atendimento.
     expect(
@@ -106,7 +106,7 @@ for (const width of [320, 390, 1280]) {
     await page.locator("#btnModoCheckout").evaluate((e) => {
       e.disabled = true;
     });
-    await expect(cards).toHaveCount(18);
+    await expect(cards).toHaveCount(19);
     await expect(page.locator("#btnModoCheckout")).toBeVisible();
     await expect(page.locator("#btnModoCheckout")).toBeDisabled();
     await page.locator("#btnModoCheckout").evaluate((e) => {

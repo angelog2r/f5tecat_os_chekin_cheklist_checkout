@@ -1,6 +1,6 @@
 # Nuvem 1.24 — contrato e cuidados de operação
 
-> **Estado da nuvem (conferido em 2026-12-16 com evidência):** projeto "F5 Tec" FREE ativo em São Paulo; 23 tabelas `f5_*` (18 da multiempresa + fila WhatsApp + modo sombra), helpers `f5_papel`/`f5_e_membro`/`f5_exigir`, políticas RLS ativas, bucket `f5-fotos` privado, fila vazia e leitura sem login recusada pelo PostgreSQL (42501). Cadastro público desligado; conta do técnico e login real ainda dependem do assistente do Angelo. As homologações públicas antigas (`/homologacao/…`) e as evidências/auditorias antigas foram aposentadas na limpeza de 1.29.0.
+> **Estado da nuvem (conferido em 2026-12-16 com evidência):** projeto "F5 Tec" FREE ativo em São Paulo; 23 tabelas `f5_*` (18 da multiempresa + fila WhatsApp + modo sombra), helpers `f5_papel`/`f5_e_membro`/`f5_exigir`, políticas RLS ativas, bucket `f5-fotos` privado, fila vazia e leitura sem login recusada pelo PostgreSQL (42501). Cadastro público desligado; a conta do técnico foi criada pelo administrador e a ativação real foi feita em 2026-12-16: empresa “F5 Tec” criada uma única vez (administrador confirmado no banco), aparelho vinculado ao cache isolado e cópia em segundo plano ativa, com pendências em zero. Não criar a empresa de novo. Restam somente: backup completo antes de qualquer importação; importar catálogo+ordens só no aparelho com dados reais mantendo o backup; testar no segundo dispositivo (login, cópia da fila e link público de foto). As homologações públicas antigas (`/homologacao/…`) e as evidências/auditorias antigas foram aposentadas na limpeza de 1.29.0.
 
 ## Estado
 
@@ -29,10 +29,10 @@ Auth redireciona apenas aos caminhos 1.24 autorizados. O remetente SMTP próprio
 
 ## Persistência e autenticação
 
-- `modules/nuvem-api.mjs`: REST HTTPS somente em raiz de projeto Supabase, chave `sb_publishable_`, tokens só em memória, erros sem eco de respostas sensíveis, timeout também no corpo, refresh 401 e bloqueio de respostas da conta anterior. Nenhuma chave secreta/service_role é aceita no frontend.
-- Entrar não migra a base nem troca o histórico. O usuário precisa selecionar explicitamente um cache isolado e recarregar/entrar novamente.
+- `modules/nuvem-api.mjs`: REST HTTPS somente em raiz de projeto Supabase, chave `sb_publishable_`, tokens só em memória durante a página (a sessão persistente do aparelho guarda os tokens — nunca a senha — e **Sair** os apaga), erros sem eco de respostas sensíveis, timeout também no corpo, refresh 401 e bloqueio de respostas da conta anterior. Nenhuma chave secreta/service_role é aceita no frontend.
+- Entrar não migra a base nem troca o histórico. O usuário precisa selecionar explicitamente um cache isolado e recarregar; a sessão da conta continua guardada neste aparelho.
 - `modules/nuvem-ambiente.mjs`: namespace de histórico/rascunhos/IndexedDB por projeto + empresa + usuário + papel, separado também por ambiente visual. O papel persistido serve para cache/apresentação, nunca para autorização do servidor.
-- Sair remove tokens da memória, mas não apaga fotos/pendências locais. Cache e backups não são criptografados. Use perfil de navegador protegido. Mudança de papel não apaga cópias existentes no dispositivo.
+- Sair limpa a sessão deste aparelho (tokens guardados são apagados; a configuração da cópia em segundo plano fica guardada e volta sozinha num novo login da mesma conta), mas não apaga fotos/pendências locais. Cache e backups não são criptografados. Use perfil de navegador protegido. Mudança de papel não apaga cópias existentes no dispositivo.
 - Nova OS no cache de nuvem exige reserva autenticada de número no backend. Pode haver lacunas após cancelamento/falha de resposta; números reservados não são reaproveitados automaticamente. Edições existentes podem permanecer offline até o envio explícito.
 
 ## Modelo e autorização
@@ -86,11 +86,11 @@ Backup completo formato 2 acrescenta a agenda e aceita formato 1. Journals antig
 
 Se houver problema após ativação, interromper novos envios e manter caches/backups/tabelas para recuperação. Voltar ao modo local não apaga o servidor; não executar limpeza destrutiva de schema como rollback.
 
-## Preparação seguinte — recuperação e homologação explícita
+## Recuperação de conta e uso real da área da equipe
 
-A autorização posterior contempla os itens 28–30 no **projeto F5 Tec existente** (`ddkyxrzepniotaqhnqra`). O último diagnóstico de serviços indicou Auth, banco e REST **UNHEALTHY**, e a consulta de migrações falhou por timeout. Não houve novas mudanças remotas nem leitura de atendimentos reais nesta preparação. A evidência SQL anterior não comprova login/email/portal remoto atuais.
+O projeto **F5 Tec** (`ddkyxrzepniotaqhnqra`) está ativo e saudável (Auth, banco e REST operacionais; conferido em 2026-12-16). A ativação real já foi feita — ver o estado registrado em `supabase-roteiro-angelo.md` (seção 1) — e o que resta é somente: backup completo antes de qualquer importação; importar catálogo+ordens só no aparelho com dados reais mantendo o backup; testar no segundo dispositivo. Não criar a empresa de novo.
 
-A área da equipe só aparece com `?equipe=homologacao` **e** desbloqueio local da assistência. Isso é organização de interface, não autorização de servidor: JWT, vínculo ativo, empresa e papel continuam obrigatórios no banco. Sem esse opt-in, o fluxo local permanece como publicado. Não importar dados reais para testar.
+A área da equipe aparece com o desbloqueio local da assistência no endereço normal, sem parâmetro de URL. Isso é organização de interface, não autorização de servidor: JWT, vínculo ativo, empresa e papel continuam obrigatórios no banco. Sem desbloqueio, o cliente não vê a aba Equipe.
 
 `conta.html` prepara recuperação por email no projeto F5 Tec escolhido. Solicita somente email e chave publicável (jamais secret/service_role). O retorno HTTPS precisa ser cadastrado de forma **exata** na allowlist de redirects do Auth para o endereço final `/conta.html`, sem wildcard amplo. Conferir SMTP, limites, confirmação e política de senha sem enfraquecê-los.
 

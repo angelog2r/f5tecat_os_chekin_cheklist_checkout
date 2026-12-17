@@ -105,7 +105,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         ),
       ).toBe(true);
       const acessos = nav.locator(".mode-btn:not([hidden])");
-      await expect(acessos).toHaveCount(18);
+      await expect(acessos).toHaveCount(19);
       for (let i = 0; i < (await acessos.count()); i++)
         await expect(acessos.nth(i)).toBeVisible();
       expect(

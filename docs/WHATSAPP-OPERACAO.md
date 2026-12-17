@@ -11,7 +11,7 @@ Não muda WhatsApp manual, histórico de atendimento, PDF, pagamento, fotos ou d
 ## Componentes
 
 - `202612030002_whatsapp_outbox.sql`: três tabelas com RLS; configuração por empresa; consentimento por OS/telefone, autor e referência; fila com chave única empresa/OS/tipo; RPCs autenticadas limitadas por papel. Não toca as tabelas de fotos/documentos.
-- Consentimento e consulta operacional ficam na área da equipe, opt-in de homologação, após login e seleção de cache. Administrador/atendente registram autorização explícita ou revogação. Técnico não administra essa fila.
+- Consentimento e consulta operacional ficam na área da equipe (desbloqueio local da Área técnica, no endereço normal), após login e seleção de cache. Administrador/atendente registram autorização explícita ou revogação. Técnico não administra essa fila.
 - `f5_configurar_whatsapp`: somente administrador, sem credenciais, desativado na ausência de configuração. O site não oferece botão de ativação nesta etapa. Alterar modelo/idioma invalida avisos pendentes na próxima reserva.
 - `f5_whatsapp_reservar` / `f5_whatsapp_finalizar`: somente `service_role`, nunca expostas ao cliente publicável. Reserva transacional de até dez avisos com `FOR UPDATE SKIP LOCKED`, lease individual e revalidação de consentimento/telefone/status/configuração.
 - `supabase/functions/whatsapp-worker/`: adaptador servidor para Cloud API oficial, sem SDK e sem logs de dados sensíveis. Arquivos fora da lista de publicação estática. Recebe POST com segredo próprio; rejeita antes de acessar rede quando desativado. O JWT do gateway Supabase, se habilitado, continua sendo uma exigência adicional; não desativar verificações como atalho.
