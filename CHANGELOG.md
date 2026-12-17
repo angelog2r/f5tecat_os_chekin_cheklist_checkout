@@ -5,6 +5,33 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.29.2]
+
+### Correções acumuladas da ativação real: área da equipe para uso real, sessão coerente, cópia em segundo plano que volta sozinha e roteiro pós-ativação
+
+- **Aba Equipe para uso real, sem parâmetro**: com o desbloqueio local da Área
+  técnica, a aba Equipe e a seção Nuvem aparecem no endereço normal (o opt-in
+  `?equipe=homologacao` foi removido; o parâmetro antigo não muda nada). Sem
+  desbloqueio, o cliente não vê a aba. Testes reescritos cobrem os dois casos.
+- **Sessão persistente com textos coerentes**: recarregar mantém o login neste
+  aparelho e **Sair** limpa a sessão deste aparelho; os textos da tela e do
+  roteiro que diziam "tokens só na memória/recarregar exige nova entrada" foram
+  corrigidos. A sessão e a configuração da cópia são guardadas pela chave da
+  base original, válidas ao trocar entre base local e cache isolado.
+- **Cópia em segundo plano (modo sombra) que volta sozinha**: ativa para uma
+  empresa, ela é retomada sem clique após recarregar e após novo login da mesma
+  conta; o painel mostra o estado ativo (o aviso discreto do rodapé continua só
+  com pendência/falha real). **Sair** encerra a cópia aqui (a configuração fica
+  guardada); nunca reativa para outra empresa nem depois de sair.
+- **Roteiro/operação no estado pós-ativação**: a ativação real ficou registrada
+  como concluída (usuário técnico, chave de produção, login, empresa "F5 Tec"
+  criada uma única vez, administrador confirmado, aparelho vinculado, cópia
+  ativa, pendências zero) com "não criar a empresa de novo"; restam somente
+  backup completo antes de qualquer importação, importar catálogo+ordens no
+  aparelho com dados reais mantendo o backup e testar no segundo dispositivo.
+  Alegações obsoletas removidas (projeto UNHEALTHY, opt-in de homologação,
+  "não importar dados reais").
+
 ## [1.29.1]
 
 ### Correções pós-entrega: roteiro no estado real, chave de produção sem

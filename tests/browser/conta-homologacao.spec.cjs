@@ -21,30 +21,33 @@ async function preparar(page) {
   });
   return externos;
 }
-for (const homologacao of [false, true])
-  test(`área da equipe: opt-in ${homologacao}, desbloqueio local obrigatório e nenhum pedido externo`, async ({
+for (const parametroAntigo of [false, true])
+  test(`área da equipe: uso real no endereço normal (sem opt-in)${parametroAntigo ? " e parâmetro antigo irrelevante" : ""}, desbloqueio local obrigatório e nenhum pedido externo`, async ({
     page,
   }) => {
     const externos = await preparar(page);
     await page.goto(
-      "./?sem-instrumentacao=1" + (homologacao ? "&equipe=homologacao" : ""),
+      "./?sem-instrumentacao=1" +
+        (parametroAntigo ? "&equipe=homologacao" : ""),
     );
     await page.keyboard.press("Escape");
     await page.locator("#acessoTecnico > summary").click();
+    // Sem desbloqueio local, o cliente não vê a aba Equipe nem a área da equipe.
     await expect(page.locator("#nuvemLocal")).toHaveAttribute("hidden", "");
+    await expect(page.locator("#btnModoEquipe")).toHaveAttribute("hidden", "");
     await page.locator("#entrarAssistencia").click();
     await page.locator("#senhaAbas").fill(senha);
     await page.locator("#formAcessoProtegido button[type=submit]").click();
     await expect(page.locator("#conteudoAssistencia")).toBeVisible();
-    if (homologacao) {
-      await expect(page.locator("#nuvemLocal")).not.toHaveAttribute(
-        "hidden",
-        "",
-      );
-      await irParaAba(page, "equipe");
-      await expect(page.locator("#nuvemEntrar")).toBeVisible();
-    } else
-      await expect(page.locator("#nuvemLocal")).toHaveAttribute("hidden", "");
+    // Uso real: com o desbloqueio local, a aba Equipe aparece no endereço
+    // normal, sem parâmetro de URL (o parâmetro antigo não muda nada).
+    await expect(page.locator("#nuvemLocal")).not.toHaveAttribute("hidden", "");
+    await expect(page.locator("#btnModoEquipe")).not.toHaveAttribute(
+      "hidden",
+      "",
+    );
+    await irParaAba(page, "equipe");
+    await expect(page.locator("#nuvemEntrar")).toBeVisible();
     expect(externos).toEqual([]);
   });
 test("recuperação real no navegador com Auth simulado, fragmento retirado e sem tokens em storage", async ({

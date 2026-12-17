@@ -26,7 +26,7 @@ Uma única barra de abas no conteúdo principal, com rolagem horizontal em telas
 16. Assinaturas.
 17. Backup completo.
 18. Base anterior.
-19. Equipe e nuvem — continua exigindo opt-in de homologação e desbloqueio local; não ativa serviços.
+19. Equipe e nuvem — aparece com o desbloqueio local da Área técnica no endereço normal (sem parâmetro); sem desbloqueio, invisível para o cliente; não ativa serviços sozinho.
 
 As funções adicionais saem de dentro do Histórico, Orçamento ou recolhível da Área técnica. Os componentes existentes são reaproveitados; a gestão mostra uma função por vez, sem suas abas internas anteriores. O rodapé mantém somente os controles de acesso/bloqueio da assistência.
 

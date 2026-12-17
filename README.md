@@ -1,4 +1,4 @@
-> **Sistema único 1.29.1:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
+> **Sistema único 1.29.2:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
 
 # F5Tec — Sistema de Gestão de OS
 
@@ -6,11 +6,11 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.29.1 publicada
+## Estado deste código — 1.29.2 publicada
 
-Correções pós-entrega da 1.29.0: roteiro da nuvem no estado real (projeto Healthy/FREE, cadastro público desligado, migration aplicada — ver [roteiro do Supabase](docs/supabase-roteiro-angelo.md)), chave pública de produção identificada sem ambiguidade, regra de merge somente com CI verde ([Publicação](docs/PUBLICACAO.md)), limpeza residual (pasta `dark-tech/` órfã e scripts de benchmark/preview removidos) e este README/CHANGELOG enxutos (detalhe histórico antigo consolidado no [CHANGELOG](CHANGELOG.md)).
+Correções acumuladas da ativação real da nuvem: aba Equipe para uso real no endereço normal com o desbloqueio local (sem parâmetro de homologação), sessão persistente deste aparelho com textos coerentes (recarregar mantém o login; **Sair** limpa a sessão aqui), cópia em segundo plano que volta sozinha após recarregar/novo login da mesma conta (nunca para outra empresa, nem depois de sair) e roteiro no estado pós-ativação (restam somente backup antes da importação, importar catálogo+ordens no aparelho com dados reais mantendo o backup e testar no segundo dispositivo — ver [roteiro do Supabase](docs/supabase-roteiro-angelo.md)).
 
-A 1.29.0 entregou: Financeiro automático zero-manual (fechamento do orçamento espelha a venda, peças/terceirizado/frete = custo repassado, mão de obra = lucro), visões vendido/recebido com gráfico por dia/semana/mês/ano, revenda separada da OS, backup completo incluindo revendas e a limpeza do repositório (um único publicador; volta atrás pelo GitHub). Nuvem: arquivo único de ativação idempotente aplicado e conferido; login técnico depende da criação da conta pelo assistente do Angelo.
+A 1.29.1 consolidou o roteiro da nuvem no estado real (projeto Healthy/FREE, cadastro público desligado, migration aplicada), a chave pública de produção sem ambiguidade, a regra de merge somente com CI verde ([Publicação](docs/PUBLICACAO.md)) e a limpeza residual. A 1.29.0 entregou: Financeiro automático zero-manual (fechamento do orçamento espelha a venda, peças/terceirizado/frete = custo repassado, mão de obra = lucro), visões vendido/recebido com gráfico por dia/semana/mês/ano, revenda separada da OS, backup completo incluindo revendas e a limpeza do repositório (um único publicador; volta atrás pelo GitHub).
 
 O backup completo inclui fotos incorporadas nas OS e evidências, assinatura, termos, catálogo, quitações/repasses, lançamentos manuais, revendas e contador, com teste de restauração em contexto isolado. **Não inclui rascunhos/anexos ainda não salvos nem os bytes remotos de fotos do catálogo por URL.** Hash é conferência de integridade, não prova de autoria.
 
