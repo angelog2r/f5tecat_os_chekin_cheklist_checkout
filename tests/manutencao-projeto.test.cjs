@@ -112,7 +112,10 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   assert.match(deploy, /scripts\/verificar-principal-unico\.cjs/);
   assert.match(deploy, /obter-producao\.cjs/);
   // Rollback byte a byte aposentado: sem restauração/cadeia de snapshots.
-  assert.doesNotMatch(deploy, /restaurar|recuperacao|diff -qr|verificar-homologacao/);
+  assert.doesNotMatch(
+    deploy,
+    /restaurar|recuperacao|diff -qr|verificar-homologacao/,
+  );
   assert.doesNotMatch(deploy, /verificar-nuvem-remota/);
   assert.match(deploy, /if: github.ref == 'refs\/heads\/main'/);
   assert.match(deploy, /cancel-in-progress: false/);
