@@ -16,12 +16,14 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await expect(page.locator("#bootLoadingPanel")).toBeHidden();
   await expect(page.locator("#presentationTitle")).toBeFocused();
-  // Identidade visual (1.30.0): o logo aparece na apresentação e na abertura.
+  // Identidade visual (1.31.0): o logo aparece na apresentação e na abertura.
   await expect(
-    page.locator('img[src="./logo-f5tec-transparente.png"]'),
+    page.locator('img[src^="./logo-f5tec-transparente.png"]'),
   ).toHaveCount(2);
   await expect(
-    page.locator('#presentationPanel img[src="./logo-f5tec-transparente.png"]'),
+    page.locator(
+      '#presentationPanel img[src^="./logo-f5tec-transparente.png"]',
+    ),
   ).toHaveCount(1);
   await expect(page.locator("#presentationDescription")).toContainText(
     "emprestamos um celular enquanto o seu está em manutenção.",
@@ -65,7 +67,7 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await page.clock.runFor(4000);
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
-  // Identidade visual (1.30.0): a abertura do cliente mostra o logo do hero.
+  // Identidade visual (1.31.0): a abertura do cliente mostra o logo do hero.
   await expect(page.locator(".tech-header img")).toHaveCount(1);
   await expect(page.locator(".tech-header img.abertura-neon-logo")).toHaveCount(
     1,

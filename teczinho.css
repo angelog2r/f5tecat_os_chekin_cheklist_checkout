@@ -6,6 +6,10 @@ body:has(.teczinho) {
   padding-bottom: 8.5rem;
 }
 
+body[data-guided]:has(.teczinho) {
+  padding-bottom: 11rem;
+}
+
 .teczinho {
   position: fixed;
   z-index: 40;
@@ -18,6 +22,10 @@ body:has(.teczinho) {
   pointer-events: none;
 }
 
+body[data-guided] .teczinho {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
 /* Área técnica / menu do técnico: mascote ausente. */
 body:has(#formOS[hidden]) .teczinho,
 body[data-menu-assistencia] .teczinho {
@@ -27,13 +35,17 @@ body[data-menu-assistencia] .teczinho {
 .teczinho-avatar {
   pointer-events: auto;
   padding: 0;
-  border: 1px solid var(--f5-borda);
-  border-radius: 1.15rem;
-  background: var(--f5-carta);
-  box-shadow: var(--f5-sombra-alta);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
-  overflow: hidden;
+  overflow: visible;
   flex: 0 0 auto;
+}
+
+.teczinho-inativo {
+  display: none !important;
 }
 
 .teczinho-avatar:focus-visible {
@@ -43,9 +55,10 @@ body[data-menu-assistencia] .teczinho {
 
 .teczinho-foto {
   display: block;
-  width: 4.6rem;
-  height: 4.6rem;
-  object-fit: cover;
+  width: 3.45rem;
+  height: 4.35rem;
+  object-fit: contain;
+  background: transparent;
 }
 
 .teczinho-fala {

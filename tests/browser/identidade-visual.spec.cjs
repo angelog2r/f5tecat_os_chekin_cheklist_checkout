@@ -156,10 +156,15 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   page,
 }) => {
   await abrirIndex(page);
+  await expect(page.locator("#bootError")).toBeHidden();
+  await expect(page.locator(".app-startup-error")).toHaveCount(0);
+  await expect(page.locator("#flowStage")).toBeHidden();
+  await expect(page.locator("#flowProgress")).toBeHidden();
   await expect(page.locator("#teczinho")).toBeVisible();
   await expect(page.locator("#teczinhoFala")).toHaveText(
-    "Oi! Eu sou o Teczinho. Me conta o que aconteceu com teu aparelho",
+    "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
   );
+  await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
   );
@@ -192,6 +197,52 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
+});
+
+test("logo e Teczinho usam exatamente PNGs com transparência, sem moldura branca", async ({
+  page,
+}) => {
+  await abrirIndex(page);
+  const transparencia = await page.evaluate(async () => {
+    const imagens = [
+      document.querySelector(".abertura-neon-logo"),
+      document.querySelector("#presentationPanel .presentation-logo"),
+      document.querySelector("#teczinhoFoto"),
+    ];
+    const analisar = async (img) => {
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(img, 0, 0);
+      const pixels = context.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      ).data;
+      let transparente = false;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] === 0) {
+          transparente = true;
+          break;
+        }
+      }
+      const bytes = new Uint8Array(
+        await (await fetch(img.currentSrc)).arrayBuffer(),
+      );
+      return { transparente, rgba: bytes[25] === 6 };
+    };
+    return Promise.all(imagens.map(analisar));
+  });
+  for (const imagem of transparencia) {
+    expect(imagem.rgba).toBe(true);
+    expect(imagem.transparente).toBe(true);
+  }
+  const avatar = page.locator(".teczinho-avatar");
+  await expect(avatar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(avatar).toHaveCSS("border-top-width", "0px");
 });
 
 test("menu técnico Painel Orbital: 19 cartões com título curto e descrição, sem numeração", async ({
@@ -239,7 +290,15 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     2,
     "Seu aparelho está no diagnóstico.",
     "ver detalhes do atendimento",
-    "Achei o problema. Confere o laudo e escolhe como quer pagar.",
+    "Teu aparelho tá no diagnóstico. Assim que fechar, te mostro tudo por aqui.",
+    "teczinho-pensando.png",
+  ],
+  [
+    "Aprovado",
+    4,
+    "Seu aparelho está no reparo.",
+    "escolher pagamento",
+    "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
     "teczinho-pensando.png",
   ],
   [
@@ -247,7 +306,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     3,
     "Seu orçamento está pronto para você.",
     "ver laudo e orçamento",
-    "Escolhe como quer pagar e aprova o orçamento, combinado?",
+    "Confere os valores com calma. Peça pelo preço que eu paguei, sem margem escondida.",
     "teczinho-pensando.png",
   ],
   [

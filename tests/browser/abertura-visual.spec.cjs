@@ -43,34 +43,34 @@ for (const [width, height] of [
         ctx.drawImage(imagem, 0, 0);
         return (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data);
       };
-      const original = new Image();
-      original.src = "./logo-f5tec.png";
-      await original.decode();
-      const novo = ler(el),
-        antigo = ler(original);
+      const canvas = document.createElement("canvas");
+      canvas.width = el.naturalWidth;
+      canvas.height = el.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(el, 0, 0);
+      const dados = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparentes = 0;
+      let opacos = 0;
+      for (let i = 3; i < dados.length; i += 4) {
+        if (dados[i] === 0) transparentes++;
+        if (dados[i] === 255) opacos++;
+      }
       return {
         tamanho: [el.naturalWidth, el.naturalHeight],
-        original: [original.naturalWidth, original.naturalHeight],
-        fundo: [
+        cantos: [
           [0, 0],
-          [1523, 703],
-          [400, 350],
-          [720, 200],
-        ].map(([x, y]) => novo(x, y)[3]),
-        detalhes: [
-          [575, 447],
-          [499, 291],
-          [582, 200],
-        ].map(([x, y]) => ({ novo: novo(x, y), antigo: antigo(x, y) })),
+          [el.naturalWidth - 1, 0],
+          [0, el.naturalHeight - 1],
+          [el.naturalWidth - 1, el.naturalHeight - 1],
+        ].map(([x, y]) => ler(el)(x, y)[3]),
+        transparentes,
+        opacos,
       };
     });
-    expect(prova.tamanho).toEqual([1524, 704]);
-    expect(prova.tamanho).toEqual(prova.original);
-    expect(prova.fundo).toEqual([0, 0, 0, 0]);
-    for (const detalhe of prova.detalhes) {
-      expect(detalhe.novo).toEqual(detalhe.antigo);
-      expect(detalhe.novo[3]).toBe(255);
-    }
+    expect(prova.tamanho).toEqual([869, 344]);
+    expect(prova.cantos).toEqual([0, 0, 0, 0]);
+    expect(prova.transparentes).toBeGreaterThan(0);
+    expect(prova.opacos).toBeGreaterThan(0);
     expect(
       await page
         .locator("#bootScreen")

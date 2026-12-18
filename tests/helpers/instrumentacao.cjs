@@ -61,7 +61,10 @@ const app = iniciarAplicacao(window);
   return navegador ? marcarImports(source) : source;
 }
 function marcarImports(source) {
-  return source.replace(/(\.mjs\?v=\d+)(['"])/g, "$1&instrumentado=1$2");
+  return source.replace(
+    /(\.mjs\?v=\d+(?:\.\d+)?)(['"])/g,
+    "$1&instrumentado=1$2",
+  );
 }
 let cache;
 function bundle() {

@@ -1,5 +1,5 @@
 import { criarClienteNuvem } from "./nuvem-api.mjs?v=26";
-import { iniciarTeczinho } from "./teczinho.mjs";
+import { iniciarTeczinho } from "./teczinho.mjs?v=31.0";
 
 /* Estados do acompanhamento em linguagem do cliente: ponto da linha do
    tempo, texto do momento, fala do Teczinho e ação principal do momento. */

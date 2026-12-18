@@ -208,14 +208,15 @@ test("passar de cinco segundos não dispensa a confirmação real do sistema", (
 
 test("logo existe apenas na apresentação; demais páginas ficam sem a imagem", (t) => {
   const { doc } = boot(t, { initialize: false });
-  // A identidade visual (1.30.0) mostra o logo também na abertura do cliente.
+  // A identidade visual (1.31.0) mostra o logo também na abertura do cliente.
   assert.equal(
-    doc.querySelectorAll('img[src="./logo-f5tec-transparente.png"]').length,
+    doc.querySelectorAll('img[src="./logo-f5tec-transparente.png?v=31.0"]')
+      .length,
     2,
   );
   assert.ok(
     doc.querySelector(
-      '#presentationPanel img[alt="F5 Tec Assistência Técnica"]',
+      '#presentationPanel img[alt="F5 Tec — Atualização Tecnológica"]',
     ),
   );
   assert.ok(doc.querySelector(".tech-hero img.abertura-neon-logo"));
@@ -274,7 +275,7 @@ test("falha de recurso ES durante a abertura mostra erro sem inventar conclusão
   const { w, doc } = boot(t, { initialize: false });
   const module = doc.createElement("script");
   module.type = "module";
-  module.src = "./app-entry.mjs?v=26";
+  module.src = "./app-entry.mjs?v=31.0";
   doc.head.appendChild(module);
   module.dispatchEvent(new w.Event("error"));
   assert.equal(doc.getElementById("bootScreen").dataset.state, "error");

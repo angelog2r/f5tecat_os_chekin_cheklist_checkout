@@ -1,4 +1,4 @@
-# Identidade visual — F5 Tec (1.30.0)
+# Identidade visual — F5 Tec (1.31.0)
 
 Identidade visual única, simples, imersiva e futurista para todo o sistema.
 A camada visual mudou; nenhuma regra de negócio mudou com ela.
@@ -36,9 +36,10 @@ laudo) usam `--f5-mono` só quando necessário.
 
 ## As três frentes
 
-1. **Abertura do cliente ("Vidro Neon", `index.html`)** — logo F5 Tec
-   transparente, slogan "Tecnologia em foco. Cuidado em cada etapa." como
-   título grande, um único botão de ação principal "novo atendimento" e três
+1. **Abertura do cliente ("Vidro Neon", `index.html`)** — logo original F5 Tec
+   (somente o lettering e “Atualização Tecnológica”, sem rosto e transparente),
+   slogan "Tecnologia em foco. Cuidado em cada etapa." como título grande, um
+   único botão de ação principal "novo atendimento" e três
    atalhos discretos (Triagem → `#blocoTriagem`, Diagnóstico → `#defeito`,
    Entrega → `#servicoEntrega`). Brilho ciano suave e cartões translúcidos de
    borda fina. A apresentação de carregamento (boot) continua igual.
@@ -57,8 +58,9 @@ laudo) usam `--f5-mono` só quando necessário.
 
 ## Teczinho (mascote)
 
-Base: `assets/teczinho/teczinho-{acenando,pensando,comemorando}.png` (o mesmo
-personagem em três poses: acenando, pensando e comemorando).
+Base: a imagem original recortada enviada pelo Angelo, copiada sem alterações
+para `assets/teczinho/teczinho-{acenando,pensando,comemorando}.png`; todas as
+poses usam o mesmo personagem e a mesma transparência, sem moldura ou fundo.
 
 **Onde aparece**: somente na área do cliente — na abertura (`index.html`) e no
 acompanhamento (`portal.html`). Nunca na área técnica: o CSS esconde o mascote
@@ -68,13 +70,11 @@ quando o formulário do cliente está oculto ou o menu do técnico está aberto.
 
 - Pequeno, fixo num canto da tela, com a fala ao lado; o `body` reserva espaço
   para que ele nunca cubra botões, campos ou preços em qualquer largura.
-- Uma fala curta e divertida por momento, atualizada a cada ponto da linha do
-  tempo (chegada, triagem, diagnóstico, orçamento, reparo, entrega,
-  encerramento) — por exemplo, no diagnóstico: "Achei o problema. Confere o
-  laudo e escolhe como quer pagar"; na entrega: "Pronto! Teu aparelho tá de
-  volta, com garantia de 90 dias".
-- A pose muda com a emoção: acenando na chegada, pensando durante a análise,
-  comemorando na entrega.
+- Na entrada, uma dica curta e prática muda junto com cada pergunta (nome,
+  dados de contato, modelo, defeito e demais campos); no acompanhamento, a fala
+  acompanha orçamento, pagamento e entrega em linguagem do cliente.
+- O rosto, as roupas, a cicatriz, os óculos e a corrente nunca são redesenhados
+  nem substituídos por outro personagem entre telas.
 - Tocar no avatar esconde ou mostra a fala (nada de modal, texto longo ou
   risada forçada).
 

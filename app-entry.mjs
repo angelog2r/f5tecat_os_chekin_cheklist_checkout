@@ -1,6 +1,6 @@
 import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
 import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=26";
-import { iniciarTeczinho } from "./modules/teczinho.mjs";
+import { iniciarTeczinho } from "./modules/teczinho.mjs?v=31.0";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 try {
@@ -11,7 +11,7 @@ try {
     iniciarTeczinho(window.document, { momento: "chegada" });
   try {
     const { iniciarFluxoGuiado } =
-      await import("./modules/fluxo-guiado.mjs?v=26");
+      await import("./modules/fluxo-guiado.mjs?v=31.0");
     aplicacao.iniciarGuia(iniciarFluxoGuiado);
   } catch {
     console.warn("Guia indisponível; formulário completo mantido.");

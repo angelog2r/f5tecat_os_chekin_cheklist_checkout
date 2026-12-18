@@ -58,7 +58,7 @@ function preparar(origem, build, destino, { baseline = BASELINE } = {}) {
     throw new Error("Lista pública divergente.");
   const cfg = fs.readFileSync(path.join(build, "config.mjs"), "utf8");
   for (const texto of [
-    'versao: "1.30.0"',
+    'versao: "1.31.0"',
     '"f5tec_os_history_v1"',
     '"f5tec_os_rascunho_v1"',
     '"f5tec_fotos_rascunho_v1"',

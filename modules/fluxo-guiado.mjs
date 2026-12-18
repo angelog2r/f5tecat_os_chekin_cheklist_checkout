@@ -296,6 +296,45 @@ export function iniciarFluxoGuiado({
       .replace(/\s*\*\s*$/, "")
       .slice(0, 140);
   }
+  function falaDaPergunta(unit, key) {
+    if (!unit || key !== "cliente") return "";
+    const ids = controlsOf(unit).map((control) => control.id);
+    const falas = {
+      cliente:
+        "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
+      cpf: "Pode informar teu CPF. Se preferir não passar, digita zero.",
+      telefone:
+        "Qual WhatsApp fica melhor pra gente falar contigo? Confere o DDD também.",
+      telefoneAdicional:
+        "Tem outro telefone pra contato? É opcional, mas pode ajudar se não te encontrarmos.",
+      tipo: "Que tipo de aparelho trouxe? Assim já separo o caminho certo por aqui.",
+      marca:
+        "Qual é a marca dele? Dá uma olhadinha na parte de trás ou na tela inicial.",
+      modelo:
+        "Qual é o modelo do teu celular? Na maioria tá escrito em letras miúdas na parte de trás, embaixo. Ou nas Configurações, em Sobre o aparelho.",
+      cor: "Qual é a cor do aparelho? Ajuda a gente a identificar sem confusão.",
+      defeito:
+        "Me conta o que aconteceu com ele. Quanto mais detalhe, mais rápido eu acho o problema.",
+      senha:
+        "Qual é a senha que desbloqueia a tela? É só pra testar depois do conserto.",
+      preOrcamentoObs:
+        "Confere os valores com calma. Peça pelo preço que eu paguei, sem margem escondida.",
+      formaPagamento:
+        "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
+      tipoEntregaFinal:
+        "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
+      servicoEntrega:
+        "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
+    };
+    const id = ids.find((value) => falas[value]);
+    if (id) return falas[id];
+    if (unit.querySelector('input[type="file"]'))
+      return "Manda fotos dele de frente e de trás. É a prova de como ele chegou aqui.";
+    const label = title(unit)
+      .replace(/[?.!]+$/, "")
+      .toLocaleLowerCase("pt-BR");
+    return `Me conta ${label}. Uma resposta curtinha já ajuda a gente a seguir.`;
+  }
   function clearProjection() {
     form
       .querySelectorAll("[data-flow-off], [data-flow-current]")
@@ -345,6 +384,7 @@ export function iniciarFluxoGuiado({
     }
     clearProjection();
     if (!panel || key === "os") {
+      $("teczinho")?.classList.add("teczinho-inativo");
       header.hidden = true;
       nav.hidden = true;
       document.body.removeAttribute("data-guided");
@@ -383,6 +423,7 @@ export function iniciarFluxoGuiado({
         ] || null;
     }
     state.index = Math.max(0, list.indexOf(state.current));
+    document.body.dataset.flowIndex = String(state.index);
     posicoes[key] = state.index;
     try {
       root.sessionStorage.setItem(chavePosicao, JSON.stringify(posicoes));
@@ -390,6 +431,11 @@ export function iniciarFluxoGuiado({
       /* Navegação continua sem persistência da posição. */
     }
     const active = state.current;
+    const mascote = $("teczinho");
+    mascote?.classList.toggle("teczinho-inativo", key !== "cliente");
+    const falaMascote = $("teczinhoFala");
+    if (falaMascote && key === "cliente")
+      falaMascote.textContent = falaDaPergunta(active, key);
     state.ready =
       !list.length ||
       (state.index === list.length - 1 && !state.pending.size && !state.detour);

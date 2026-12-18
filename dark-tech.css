@@ -948,6 +948,9 @@ body[data-guided] #btnNovoAtendimento {
   border-style: solid;
   font-size: 11px;
 }
+body[data-guided][data-flow-index="0"] #btnNovoAtendimento {
+  display: none;
+}
 
 /* Navegação compacta: os botões legados continuam como âncoras internas de
    permissões/IDs, mas só o seletor nativo é apresentado ao operador. */

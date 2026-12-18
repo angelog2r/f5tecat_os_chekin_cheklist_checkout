@@ -1,4 +1,4 @@
-> **Sistema único 1.30.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
+> **Sistema único 1.31.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
 
 # F5Tec — Sistema de Gestão de OS
 
@@ -6,12 +6,13 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.30.0 publicada
+## Estado deste código — 1.31.0 publicada
 
 Identidade visual única, simples, imersiva e futurista: paleta consolidada em
-`paleta.css`, abertura do cliente "Vidro Neon" (logo, slogan e uma única ação
-principal), acompanhamento em "Linha do Tempo Viva" no portal do link privado
-(cinco pontos luminosos em linguagem do cliente, ação do momento e atalhos
+`paleta.css`, abertura do cliente "Vidro Neon" (logo lettering transparente,
+slogan e uma única ação principal), Teczinho recortado acompanhando cada
+pergunta com uma dica prática e acompanhamento em "Linha do Tempo Viva" no
+portal do link privado (cinco pontos luminosos em linguagem do cliente, ação do momento e atalhos
 Fotos/Pagamento/Garantia), menu técnico "Painel Orbital" (19 cartões com título
 curto e descrição) e o mascote Teczinho na área do cliente. Nenhuma regra de
 negócio mudou. Detalhes: [Identidade visual](docs/IDENTIDADE-VISUAL.md).
