@@ -82,6 +82,12 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.locator("#cancelarSenha").click();
     await expect(page.locator("#entrarAssistencia")).toBeFocused();
     await entrarAssistenciaSintetica(page);
+    if (
+      !(await page
+        .locator("body")
+        .evaluate((el) => el.hasAttribute("data-menu-assistencia")))
+    )
+      await page.locator("#voltarMenuAssistencia").click();
     await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
     await page.locator("#btnNovoAtendimento").click();
     await page.locator('#dialogoBotoes button[value="ok"]').click();

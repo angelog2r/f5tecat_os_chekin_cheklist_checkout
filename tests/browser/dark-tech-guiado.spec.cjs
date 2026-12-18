@@ -1,5 +1,9 @@
 const { test, expect } = require("@playwright/test");
 const axe = require("axe-core");
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
 async function abrir(page) {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto("./");
@@ -108,6 +112,7 @@ test("Guiado: condicionais, preservação ao voltar, calendário e neon por opç
 test("Guiado: check-in sem revisão extra valida campos escondidos, revela pendência e reinicia", async ({
   page,
 }) => {
+  await configurarAcessoSintetico(page);
   await abrir(page);
   await revelar(page, "aceiteTermos");
   await page.locator("#aceiteTermos").check();
@@ -123,6 +128,7 @@ test("Guiado: check-in sem revisão extra valida campos escondidos, revela pend�
   await expect(page.locator("#cliente")).toBeVisible();
   await page.locator("#cliente").fill("Não perder");
   await page.locator("#flowNext").click();
+  await entrarAssistenciaSintetica(page);
   await page.locator("#btnNovoAtendimento").click();
   await page
     .locator("#dialogoBotoes button")

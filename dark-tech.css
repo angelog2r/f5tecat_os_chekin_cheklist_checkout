@@ -949,7 +949,8 @@ body[data-guided] #btnNovoAtendimento {
   border-style: solid;
   font-size: 11px;
 }
-body[data-guided][data-flow-index="0"] #btnNovoAtendimento {
+body[data-guided]:not([data-menu-assistencia])[data-flow-index="0"]
+  #btnNovoAtendimento {
   display: none;
 }
 
