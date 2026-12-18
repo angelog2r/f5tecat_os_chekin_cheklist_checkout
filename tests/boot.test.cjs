@@ -208,15 +208,17 @@ test("passar de cinco segundos não dispensa a confirmação real do sistema", (
 
 test("logo existe apenas na apresentação; demais páginas ficam sem a imagem", (t) => {
   const { doc } = boot(t, { initialize: false });
+  // A identidade visual (1.30.0) mostra o logo também na abertura do cliente.
   assert.equal(
     doc.querySelectorAll('img[src="./logo-f5tec-transparente.png"]').length,
-    1,
+    2,
   );
   assert.ok(
     doc.querySelector(
       '#presentationPanel img[alt="F5 Tec Assistência Técnica"]',
     ),
   );
+  assert.ok(doc.querySelector(".tech-hero img.abertura-neon-logo"));
   assert.match(
     doc.getElementById("presentationTitle").textContent,
     /Sobre a F5 Tec/,

@@ -5,8 +5,8 @@
 
 body .app-no-javascript {
   padding: 24px;
-  background: #450a0a;
-  color: #fca5a5;
+  background: var(--f5-alerta-erro-fundo);
+  color: var(--f5-alerta-erro-texto);
   text-align: center;
   font-family: sans-serif;
 }
@@ -22,7 +22,7 @@ body .coleta-field-label {
 body .terms-heading {
   text-align: center;
   font-weight: bold;
-  color: #fff;
+  color: var(--f5-texto);
 }
 
 body .diagnostico-area {
@@ -102,22 +102,22 @@ body .limpeza-section {
 }
 
 body .limpeza-button {
-  background: #7f1d1d;
+  background: var(--f5-alerta-erro-borda);
 }
 
 body .diagnostico-empty {
-  background: #1f2937;
-  border: 1px dashed #374151;
+  background: var(--f5-superficie-2);
+  border: 1px dashed var(--f5-borda);
   border-radius: 6px;
   padding: 16px;
   font-size: 0.85rem;
-  color: #9ca3af;
+  color: var(--f5-texto-suave);
   text-align: center;
 }
 
 body .diagnostico-header {
-  background: #1f2937;
-  border-left: 4px solid #3b82f6;
+  background: var(--f5-superficie-2);
+  border-left: 4px solid var(--f5-alerta-info-borda);
   border-radius: 4px;
   padding: 14px;
   margin-bottom: 10px;
@@ -126,120 +126,120 @@ body .diagnostico-header {
 body .diagnostico-heading {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--f5-texto);
   margin-bottom: 10px;
 }
 
 body .diagnostico-aparelho {
   font-size: 0.85rem;
-  color: #d1d5db;
+  color: var(--f5-texto);
   line-height: 1.7;
 }
 
 body .diagnostico-label {
-  color: #93c5fd;
+  color: var(--f5-acao);
 }
 
 body .diagnostico-intro {
   font-size: 0.82rem;
-  color: #9ca3af;
+  color: var(--f5-texto-suave);
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #374151;
+  border-top: 1px solid var(--f5-borda);
   font-style: italic;
 }
 
 body .diagnostico-danger {
-  background: #450a0a;
-  border: 1px solid #7f1d1d;
+  background: var(--f5-alerta-erro-fundo);
+  border: 1px solid var(--f5-alerta-erro-borda);
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 10px;
 }
 
 body .diagnostico-danger-heading {
-  color: #fca5a5;
+  color: var(--f5-alerta-erro-texto);
   font-size: 0.9rem;
 }
 
 body .diagnostico-danger-list {
   margin: 6px 0 0;
   padding-left: 20px;
-  color: #f87171;
+  color: var(--f5-erro);
   font-size: 0.85rem;
   line-height: 1.6;
 }
 
 body .diagnostico-warn {
-  background: #451a03;
-  border: 1px solid #78350f;
+  background: var(--f5-alerta-aviso-fundo);
+  border: 1px solid var(--f5-alerta-aviso-borda);
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 10px;
 }
 
 body .diagnostico-warn-heading {
-  color: #fcd34d;
+  color: var(--f5-alerta-aviso-texto);
   font-size: 0.9rem;
 }
 
 body .diagnostico-warn-list {
   margin: 6px 0 0;
   padding-left: 20px;
-  color: #fbbf24;
+  color: var(--f5-aviso);
   font-size: 0.85rem;
   line-height: 1.6;
 }
 
 body .diagnostico-success {
-  background: #064e3b;
-  border: 1px solid #047857;
+  background: var(--f5-alerta-ok-fundo);
+  border: 1px solid var(--f5-alerta-ok-borda);
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 10px;
 }
 
 body .diagnostico-success-heading {
-  color: #6ee7b7;
+  color: var(--f5-alerta-ok-texto);
   font-size: 0.9rem;
 }
 
 body .diagnostico-success-content {
   margin-top: 6px;
-  color: #a7f3d0;
+  color: var(--f5-alerta-ok-texto);
   font-size: 0.85rem;
   line-height: 1.6;
 }
 
 body .diagnostico-summary {
-  background: #1f2937;
+  background: var(--f5-superficie-2);
   border-radius: 6px;
   padding: 12px;
   font-size: 0.85rem;
-  color: #d1d5db;
+  color: var(--f5-texto);
   line-height: 1.7;
 }
 
 body .diagnostico-summary-heading {
-  color: #fff;
+  color: var(--f5-texto);
 }
 
 body .diagnostico-count-success {
-  color: #6ee7b7;
+  color: var(--f5-alerta-ok-texto);
 }
 
 body .diagnostico-count-danger {
-  color: #f87171;
+  color: var(--f5-erro);
 }
 
 body .diagnostico-count-warn {
-  color: #fbbf24;
+  color: var(--f5-aviso);
 }
 
 body .app-startup-error {
   padding: 16px;
-  background: #450a0a;
-  color: #fca5a5;
+  background: var(--f5-alerta-erro-fundo);
+  color: var(--f5-alerta-erro-texto);
   text-align: center;
   font-family: sans-serif;
 }
@@ -253,18 +253,18 @@ body .pdf-qr-staging {
 
 body .aparelho-resumo-modelo {
   margin-top: 4px;
-  color: #fff;
+  color: var(--f5-texto);
   font-weight: 700;
 }
 
 body .aparelho-resumo-defeito {
   margin-top: 6px;
   font-size: 0.82rem;
-  color: #d1d5db;
+  color: var(--f5-texto);
 }
 
 body .historico-total {
-  color: #d1d5db;
+  color: var(--f5-texto);
 }
 
 body .registro-valor {
@@ -285,7 +285,7 @@ body .comodato-reutilizacao-preview img {
 
 /* Operação local no histórico: sem estilos inline ou alteração do tema. */
 body .os-operacao {
-  border-top: 1px solid var(--border, #64748b);
+  border-top: 1px solid var(--border);
   margin-top: 0.75rem;
   padding-top: 0.5rem;
   overflow-wrap: anywhere;
@@ -296,7 +296,7 @@ body .os-operacao summary {
 }
 body .os-operacao button {
   background: transparent;
-  border: 1px solid var(--border, #64748b);
+  border: 1px solid var(--border);
   color: inherit;
   border-radius: 5px;
   padding: 8px;
@@ -324,7 +324,7 @@ body .os-operacao button:disabled {
 
 /* Painel deriva somente a visão do histórico; não altera fluxo ou dados. */
 body .painel-historico {
-  border: 1px solid var(--border, #64748b);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.75rem;
   margin: 1rem 0;
@@ -339,14 +339,14 @@ body .painel-etapas {
 }
 body .painel-indicadores > div,
 body .painel-etapa {
-  border: 1px solid var(--border, #64748b);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.6rem;
   min-width: 0;
 }
 body .painel-indicadores dt {
   font-size: 0.8rem;
-  color: var(--text-muted, #cbd5e1);
+  color: var(--text-muted);
 }
 body .painel-indicadores dd {
   margin: 0.35rem 0 0;
@@ -369,7 +369,7 @@ body .painel-etapa[aria-pressed="true"] {
   border-color: var(--accent, #22d3ee);
 }
 body .btn-detalhes-painel {
-  border: 1px solid var(--border, #64748b);
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 0.5rem;
   width: 100%;
@@ -411,7 +411,7 @@ body .painel-quadro summary:focus-visible {
   padding: 0;
 }
 .catalogo-lista li {
-  border: 1px solid #44545f;
+  border: 1px solid var(--f5-borda);
   border-radius: 8px;
   padding: 12px;
   margin-block: 8px;
@@ -423,7 +423,7 @@ body .painel-quadro summary:focus-visible {
   max-width: 100%;
 }
 .catalogo-local :focus-visible {
-  outline: 3px solid #ffcc66;
+  outline: 3px solid var(--f5-aviso);
   outline-offset: 3px;
 }
 
@@ -433,18 +433,18 @@ body .painel-quadro summary:focus-visible {
   width: 100%;
   min-height: 44px;
   padding: 12px;
-  color: #f2f6f7;
-  background: #080f13;
-  border: 1px solid #526874;
+  color: var(--f5-texto);
+  background: var(--f5-superficie-3);
+  border: 1px solid var(--f5-borda);
   border-radius: 8px;
   font: inherit;
 }
 .catalogo-local button {
   min-height: 44px;
   padding: 10px 12px;
-  color: #f2f6f7;
-  background: #15232b;
-  border: 1px solid #526874;
+  color: var(--f5-texto);
+  background: var(--f5-superficie-2);
+  border: 1px solid var(--f5-borda);
   border-radius: 8px;
   font: inherit;
   cursor: pointer;
@@ -468,8 +468,8 @@ body .painel-quadro summary:focus-visible {
   max-width: 600px;
   height: auto;
   aspect-ratio: 3 / 1;
-  background: #fff;
-  border: 2px solid #526874;
+  background: var(--f5-texto);
+  border: 2px solid var(--f5-borda);
   border-radius: 8px;
   touch-action: none;
   margin-block: 12px;
@@ -618,7 +618,7 @@ body #gestaoLocal button[aria-pressed="true"],
 body #gestaoLocal button[type="submit"] {
   background: var(--accent-btn);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--f5-acao-texto);
 }
 body #gestaoLocal nav {
   margin-block: 1rem;
@@ -711,7 +711,7 @@ body:not([data-acesso-tecnico]) #blocoDadosOS > h2 {
 /* Home da assistência: mesma navegação do rodapé, em cartões compactos. */
 .technical-menu-title {
   margin: 0 0 16px;
-  color: #e6f5ec;
+  color: var(--f5-alerta-ok-texto);
   font-size: clamp(24px, 4vw, 32px);
   line-height: 1.2;
   text-align: center;
@@ -737,10 +737,10 @@ body[data-guided] .technical-access .mode-switch {
   gap: 3px;
   min-height: 70px;
   padding: 6px;
-  border: 1px solid #4b8875;
+  border: 1px solid var(--f5-alerta-ok-borda);
   border-radius: 10px;
-  background: #103629;
-  color: #e2f2e9;
+  background: var(--f5-alerta-ok-fundo);
+  color: var(--f5-alerta-ok-texto);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -767,14 +767,14 @@ body[data-guided] .technical-access .mode-switch {
 }
 .technical-access .abas-principais .mode-btn.active,
 .technical-access .abas-principais .mode-btn:not(:disabled):hover {
-  background: #10533a;
-  border-color: #89f6bd;
-  color: #edf8f1;
+  background: var(--f5-alerta-ok-fundo);
+  border-color: var(--f5-sucesso);
+  color: var(--f5-alerta-ok-texto);
 }
 .technical-access .abas-principais .mode-btn:focus-visible,
 #voltarMenuAssistencia:focus-visible,
 #sairAssistencia:focus-visible {
-  outline: 2px solid #b3ffcf;
+  outline: 2px solid var(--f5-sucesso);
   outline-offset: 2px;
 }
 .technical-access .abas-principais .mode-btn:disabled {
@@ -791,10 +791,10 @@ body[data-guided] .technical-access .mode-switch {
   width: 100%;
   min-height: 44px;
   margin-top: 10px;
-  border: 1px solid #4b8875;
+  border: 1px solid var(--f5-alerta-ok-borda);
   border-radius: 7px;
   background: transparent;
-  color: #b7d5c6;
+  color: var(--f5-alerta-ok-texto);
   font-size: 14px;
 }
 .technical-menu-return {
@@ -807,7 +807,7 @@ body[data-guided] .technical-access .mode-switch {
   justify-content: center;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   background: #061b15f5;
-  border-bottom: 1px solid #4b8875;
+  border-bottom: 1px solid var(--f5-alerta-ok-borda);
 }
 .technical-menu-return[hidden] {
   display: none;
@@ -815,10 +815,10 @@ body[data-guided] .technical-access .mode-switch {
 #voltarMenuAssistencia {
   min-height: 44px;
   padding: 8px 24px;
-  border: 1px solid #89f6bd;
+  border: 1px solid var(--f5-sucesso);
   border-radius: 8px;
-  color: #e6f5ec;
-  background: #103629;
+  color: var(--f5-alerta-ok-texto);
+  background: var(--f5-alerta-ok-fundo);
   font-size: 15px;
 }
 body[data-acesso-tecnico]:not([data-menu-assistencia]) {
@@ -831,7 +831,11 @@ body[data-acesso-tecnico]:not([data-menu-assistencia]) #acessoTecnico {
 }
 /* Só a home esconde o conteúdo das abas; os diálogos continuam disponíveis. */
 body[data-menu-assistencia] {
-  background: linear-gradient(155deg, #031710, #06271d);
+  background: linear-gradient(
+    155deg,
+    var(--f5-alerta-ok-fundo),
+    var(--f5-superficie-2)
+  );
   min-height: 100dvh;
 }
 body[data-menu-assistencia] > .tech-header,
@@ -863,7 +867,7 @@ body[data-menu-assistencia] .technical-access > summary {
   font-size: 12px;
   line-height: 1.4;
   letter-spacing: 0.2em;
-  color: #a6cebc;
+  color: var(--f5-texto-suave);
   text-align: center;
 }
 body[data-menu-assistencia]
@@ -928,11 +932,11 @@ body[data-menu-assistencia]
   flex: 1 1 220px;
 }
 .grafico-ponto-custo {
-  background: #7c5cff;
+  background: var(--f5-acao);
 }
 .grafico-ponto-lucro {
-  background: #2bb673;
+  background: var(--f5-sucesso);
 }
 .grafico-ponto-revenda {
-  background: #f2a93b;
+  background: var(--f5-aviso);
 }

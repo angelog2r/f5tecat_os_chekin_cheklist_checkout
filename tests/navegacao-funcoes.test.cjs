@@ -12,8 +12,32 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     botoes.map((b) => b.dataset.modo),
     [...MODOS_SISTEMA],
   );
+  const rotulos = [
+    "Triagem",
+    "Diagnóstico",
+    "Orçamento",
+    "Execução",
+    "Histórico",
+    "Financeiro",
+    "Catálogo",
+    "Quadro",
+    "Calendário",
+    "Clientes",
+    "OS interna",
+    "Lembretes",
+    "Contratos",
+    "Estoque",
+    "Importar clientes",
+    "Assinaturas",
+    "Backup completo",
+    "Base anterior",
+    "Nuvem e equipe",
+  ];
   botoes.forEach((b, i) =>
-    assert.match(b.textContent.trim(), new RegExp(`^${i + 1}\\. `)),
+    assert.equal(
+      b.querySelector(".technical-menu-label").textContent,
+      rotulos[i],
+    ),
   );
   assert.equal(doc.querySelectorAll('[role="tablist"]').length, 1);
   assert.equal(

@@ -14,8 +14,8 @@ dialog.boot-screen {
   padding: clamp(10px, 3vh, 40px);
   border: 0;
   border-radius: 0;
-  background: #000;
-  color: #f5f5f5;
+  background: var(--f5-fundo);
+  color: var(--f5-texto);
   box-shadow: none;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -30,7 +30,7 @@ dialog.boot-screen {
   gap: clamp(8px, 2.5vh, 24px);
 }
 .boot-screen::backdrop {
-  background: #000;
+  background: var(--f5-fundo);
   backdrop-filter: none;
 }
 .boot-content {
@@ -47,7 +47,7 @@ dialog.boot-screen {
 }
 .boot-brand-name {
   display: block;
-  color: #f5f5f5;
+  color: var(--f5-texto);
   font-family: Georgia, "Times New Roman", Times, serif;
   font-style: italic;
   font-weight: 400;
@@ -60,11 +60,11 @@ dialog.boot-screen {
   width: min(100%, 260px);
   height: 1px;
   margin: 16px auto 14px;
-  background: #404040;
+  background: var(--f5-superficie-4);
 }
 .boot-brand-sub {
   display: block;
-  color: #e5e5e5;
+  color: var(--f5-texto);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.34em;
@@ -74,7 +74,7 @@ dialog.boot-screen {
 .boot-brand-tag {
   display: block;
   margin-top: 8px;
-  color: #a3a3a3;
+  color: var(--f5-texto-suave);
   font-family: Georgia, "Times New Roman", Times, serif;
   font-style: italic;
   font-size: clamp(17px, 2.8vh, 21px);
@@ -82,7 +82,7 @@ dialog.boot-screen {
 }
 .boot-screen h2.boot-title {
   margin: 0 0 12px;
-  color: #f5f5f5;
+  color: var(--f5-texto);
   font-size: clamp(23px, 2.4vw, 29px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -90,7 +90,7 @@ dialog.boot-screen {
 }
 .boot-screen .boot-description {
   margin: 0;
-  color: #a3a3a3;
+  color: var(--f5-texto-suave);
   font-size: 14px;
   line-height: 1.65;
   white-space: normal;
@@ -105,25 +105,25 @@ dialog.boot-screen {
   height: 2px;
   border: 0;
   border-radius: 2px;
-  background: #292929;
-  color: #e5e5e5;
-  accent-color: #e5e5e5;
+  background: var(--f5-superficie-2);
+  color: var(--f5-texto);
+  accent-color: var(--f5-texto);
   overflow: hidden;
 }
 .boot-progress::-webkit-progress-bar {
-  background: #292929;
+  background: var(--f5-superficie-2);
 }
 .boot-progress::-webkit-progress-value {
-  background: #e5e5e5;
+  background: var(--f5-texto);
   transition: width 200ms ease-out;
 }
 .boot-progress::-moz-progress-bar {
-  background: #e5e5e5;
+  background: var(--f5-texto);
 }
 .boot-screen .boot-status {
   min-height: 40px;
   margin: 17px 0 0;
-  color: #a3a3a3;
+  color: var(--f5-texto-suave);
   font-size: 12px;
   line-height: 1.65;
   white-space: normal;
@@ -139,10 +139,10 @@ dialog.boot-screen {
 .boot-screen .boot-retry {
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid #525252;
+  border: 1px solid var(--f5-superficie-4);
   border-radius: 24px;
   background: transparent;
-  color: #d4d4d4;
+  color: var(--f5-texto-suave);
   font-family: inherit;
   font-size: 12px;
   line-height: 1.5;
@@ -153,36 +153,36 @@ dialog.boot-screen {
 }
 .boot-screen .boot-dismiss:hover,
 .boot-screen .boot-retry:hover {
-  border-color: #d4d4d4;
-  background: #141414;
+  border-color: var(--f5-texto-suave);
+  background: var(--f5-superficie-3);
 }
 .boot-screen .boot-retry {
-  background: #f5f5f5;
-  border-color: #f5f5f5;
-  color: #171717;
+  background: var(--f5-texto);
+  border-color: var(--f5-texto);
+  color: var(--f5-superficie-3);
 }
 .boot-screen .boot-retry:hover {
-  background: #d4d4d4;
-  color: #171717;
+  background: var(--f5-texto-suave);
+  color: var(--f5-superficie-3);
 }
 .boot-screen :focus-visible {
-  outline: 2px solid #f5f5f5;
+  outline: 2px solid var(--f5-texto);
   outline-offset: 5px;
 }
 .boot-screen .boot-error {
   max-width: 420px;
   margin: 12px auto 0;
   padding: 12px 16px;
-  border: 1px solid #835858;
+  border: 1px solid var(--f5-alerta-erro-borda);
   border-radius: 8px;
-  color: #ffcece;
+  color: var(--f5-alerta-erro-texto);
   font-size: 13px;
   line-height: 1.7;
   white-space: normal;
 }
 .boot-screen .boot-footer {
   margin: 0;
-  color: #929292;
+  color: var(--f5-texto-suave);
   font-size: 11px;
   line-height: 1.7;
   letter-spacing: 0.025em;
@@ -340,8 +340,8 @@ dialog.boot-screen {
   width: 24px;
   height: 24px;
   margin: 0 auto 20px;
-  border: 2px solid #3f3f3f;
-  border-top-color: #ededed;
+  border: 2px solid var(--f5-superficie-4);
+  border-top-color: var(--f5-texto);
   border-radius: 50%;
   animation: boot-spin 900ms linear infinite;
 }
@@ -352,7 +352,7 @@ dialog.boot-screen {
 }
 .boot-screen[data-state="error"] .boot-spinner {
   animation: none;
-  border-color: #a3a3a3;
+  border-color: var(--f5-texto-suave);
 }
 @media (forced-colors: active) {
   .boot-spinner {
@@ -367,7 +367,8 @@ dialog.boot-screen {
 }
 .boot-screen[data-phase="presentation"] {
   background:
-    radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%), #080d11;
+    radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%),
+    var(--f5-fundo);
   overflow-y: auto;
 }
 .presentation-content {
@@ -384,13 +385,13 @@ dialog.boot-screen {
   margin: 0 auto 24px;
 }
 .presentation-eyebrow {
-  color: #b7d5c6;
+  color: var(--f5-alerta-ok-borda);
   font: 10px/1.6 monospace;
   letter-spacing: 0.18em;
 }
 .boot-screen .presentation-content h2 {
   margin: 12px 0;
-  color: #e6f5ec;
+  color: var(--f5-alerta-ok-texto);
   font-size: clamp(24px, 4vw, 36px);
   letter-spacing: -0.035em;
   line-height: 1.2;
@@ -402,19 +403,19 @@ dialog.boot-screen {
 }
 .presentation-tagline {
   margin: 16px 0;
-  color: #edf8f1;
+  color: var(--f5-alerta-ok-texto);
   font-size: clamp(20px, 3.5vw, 28px);
   line-height: 1.3;
   letter-spacing: -0.035em;
 }
 .presentation-tagline strong {
-  color: #89f6bd;
+  color: var(--f5-sucesso);
   font-weight: 600;
 }
 .presentation-about {
   max-width: 590px;
   margin: 20px auto;
-  color: #c0d1cd;
+  color: var(--f5-texto-suave);
   font-size: clamp(15px, 2vw, 18px);
   line-height: 1.7;
 }
@@ -425,7 +426,7 @@ dialog.boot-screen {
   margin: 20px 0 0;
 }
 .presentation-next {
-  color: #a5bcb2;
+  color: var(--f5-texto-suave);
   font-size: 12px;
   margin: 24px 0 14px;
 }
@@ -434,7 +435,7 @@ dialog.boot-screen {
   width: min(70%, 220px);
   height: 2px;
   margin: auto;
-  background: #89f6bd;
+  background: var(--f5-sucesso);
   transform-origin: left;
   animation: presentation-time 10s linear forwards;
 }
@@ -503,5 +504,5 @@ dialog.boot-screen {
 }
 
 .boot-screen[data-phase="presentation"] :focus-visible {
-  outline-color: #89f6bd;
+  outline-color: var(--f5-sucesso);
 }

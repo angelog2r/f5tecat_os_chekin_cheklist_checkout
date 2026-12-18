@@ -1,10 +1,14 @@
 import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
 import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=26";
+import { iniciarTeczinho } from "./modules/teczinho.mjs";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 try {
   await recuperarBackupNoInicio(window);
   const aplicacao = iniciarAplicacao(window);
+  // Teczinho acompanha só a área do cliente (a página do formulário).
+  if (window.document.getElementById("formOS"))
+    iniciarTeczinho(window.document, { momento: "chegada" });
   try {
     const { iniciarFluxoGuiado } =
       await import("./modules/fluxo-guiado.mjs?v=26");

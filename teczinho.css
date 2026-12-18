@@ -1,0 +1,96 @@
+/* Teczinho — mascote de acompanhamento da F5 Tec.
+   Aparece só para o cliente (nunca na área técnica), em um canto da tela,
+   sem cobrir botões, campos ou preços (o body reserva espaço abaixo). */
+
+body:has(.teczinho) {
+  padding-bottom: 8.5rem;
+}
+
+.teczinho {
+  position: fixed;
+  z-index: 40;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  max-width: min(15.5rem, calc(100vw - 1.5rem));
+  pointer-events: none;
+}
+
+/* Área técnica / menu do técnico: mascote ausente. */
+body:has(#formOS[hidden]) .teczinho,
+body[data-menu-assistencia] .teczinho {
+  display: none;
+}
+
+.teczinho-avatar {
+  pointer-events: auto;
+  padding: 0;
+  border: 1px solid var(--f5-borda);
+  border-radius: 1.15rem;
+  background: var(--f5-carta);
+  box-shadow: var(--f5-sombra-alta);
+  cursor: pointer;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.teczinho-avatar:focus-visible {
+  outline: 3px solid var(--f5-acao);
+  outline-offset: 2px;
+}
+
+.teczinho-foto {
+  display: block;
+  width: 4.6rem;
+  height: 4.6rem;
+  object-fit: cover;
+}
+
+.teczinho-fala {
+  pointer-events: auto;
+  margin: 0;
+  padding: 0.62rem 0.85rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: color-mix(in srgb, var(--f5-carta) 88%, transparent);
+  color: var(--f5-texto);
+  font-family: var(--f5-fonte);
+  font-size: 0.8rem;
+  line-height: 1.38;
+  box-shadow: var(--f5-sombra);
+}
+
+.teczinho-silencioso .teczinho-fala {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .teczinho-fala {
+    animation: teczinho-fala-entra 320ms ease-out;
+  }
+  .teczinho-avatar:hover {
+    transform: translateY(-2px);
+    transition: var(--f5-transicao);
+  }
+}
+
+@keyframes teczinho-fala-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .teczinho-fala,
+  .teczinho-avatar {
+    background: var(--f5-fundo);
+    border-color: var(--f5-texto-suave);
+  }
+}

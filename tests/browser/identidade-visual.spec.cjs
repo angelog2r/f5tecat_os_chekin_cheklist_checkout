@@ -1,0 +1,329 @@
+const { test, expect } = require("@playwright/test");
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
+
+const TOKEN = "a".repeat(64);
+const PROJETO = "https://abcdefghijklmnopqrst.supabase.co";
+const CHAVE = "sb_publishable_qa_ficticia_123456";
+
+function portalUrl() {
+  return `./portal.html#token=${TOKEN}&projeto=${encodeURIComponent(PROJETO)}&chave=${CHAVE}`;
+}
+
+function payload(status, extra = {}) {
+  return {
+    numero: "2026-9001",
+    revisao: 3,
+    status,
+    aparelho: {
+      tipo: "Celular",
+      marca: "Marca QA",
+      modelo: "Modelo QA",
+      cor: "Preto",
+    },
+    itens: [
+      { descricao: "Troca de tela", quantidade: 1, valor: 180, desconto: 0 },
+    ],
+    total: 180,
+    termos: {
+      versao: "v1",
+      capturadoEm: "2026-12-16",
+      texto: "Termos fictícios QA.",
+    },
+    resposta: null,
+    comentarios: [],
+    avaliacao: null,
+    ...extra,
+  };
+}
+
+async function abrirPortal(page, corpo, opcoes = {}) {
+  if (opcoes.reducedMotion)
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/rest/v1/rpc/f5_portal", (r) =>
+    r.fulfill({ json: corpo }),
+  );
+  await page.goto(portalUrl());
+  await expect(page.locator("#portalDados")).toBeVisible();
+}
+
+test("paleta única: os nove valores canônicos vêm de paleta.css", async ({
+  page,
+}) => {
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  const valores = await page.evaluate(() => {
+    const s = getComputedStyle(document.documentElement);
+    const p = (n) => s.getPropertyValue(n).trim();
+    return {
+      fundo: p("--f5-fundo"),
+      carta: p("--f5-carta"),
+      borda: p("--f5-borda"),
+      texto: p("--f5-texto"),
+      textoSuave: p("--f5-texto-suave"),
+      acao: p("--f5-acao"),
+      sucesso: p("--f5-sucesso"),
+      aviso: p("--f5-aviso"),
+      erro: p("--f5-erro"),
+    };
+  });
+  expect(valores).toEqual({
+    fundo: "#080d11",
+    carta: "#10191f",
+    borda: "#31464f",
+    texto: "#e0ecef",
+    textoSuave: "#9fb3ba",
+    acao: "#7fe4ee",
+    sucesso: "#89f6bd",
+    aviso: "#efcf86",
+    erro: "#ff979f",
+  });
+  const fundoBody = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor,
+  );
+  expect(fundoBody).toBe("rgb(8, 13, 17)");
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [1280, 900],
+]) {
+  test(`abertura Vidro Neon: logo, slogan, uma ação principal e três atalhos — ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.route("https://**/*", (r) => r.abort());
+    await page.goto("./?sem-instrumentacao=1");
+    await page.waitForFunction(
+      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    );
+    await expect(page.locator(".tech-hero h1")).toContainText(
+      "Tecnologia em foco",
+    );
+    await expect(page.locator(".tech-hero h1")).toContainText(
+      "Cuidado em cada etapa",
+    );
+    const logo = page.locator(".abertura-neon-logo");
+    await expect(logo).toBeVisible();
+    expect(await logo.evaluate((el) => el.naturalWidth > 0)).toBe(true);
+    const acao = page.locator("a.acao-neon");
+    await expect(acao).toHaveCount(1);
+    await expect(acao).toBeVisible();
+    await expect(acao).toHaveText("novo atendimento");
+    await expect(acao).toHaveAttribute("href", "#formOS");
+    const atalhos = page.locator(".atalhos-neon .atalho-neon");
+    await expect(atalhos).toHaveCount(3);
+    await expect(atalhos).toHaveText(["Triagem", "Diagnóstico", "Entrega"]);
+    expect(
+      await atalhos.evaluateAll((els) =>
+        els.map((e) => e.getAttribute("href")),
+      ),
+    ).toEqual(["#blocoTriagem", "#defeito", "#servicoEntrega"]);
+    const [tAcao, tAtalho] = await Promise.all([
+      acao.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+      atalhos
+        .first()
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+    ]);
+    expect(tAcao).toBeGreaterThan(tAtalho);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
+test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobrir ações", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (r) => r.abort());
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await expect(page.locator("#teczinho")).toBeVisible();
+  await expect(page.locator("#teczinhoFala")).toHaveText(
+    "Oi! Eu sou o Teczinho. Me conta o que aconteceu com teu aparelho",
+  );
+  expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
+    "teczinho-acenando.png",
+  );
+  const sobrepos = await page.evaluate(() => {
+    const semColisao = (a, b) =>
+      a.right <= b.left ||
+      b.right <= a.left ||
+      a.bottom <= b.top ||
+      b.bottom <= a.top;
+    const alvos = ["a.acao-neon", "#cliente", "#defeito"].map((s) =>
+      document.querySelector(s),
+    );
+    const t = document.getElementById("teczinho").getBoundingClientRect();
+    return alvos.every(
+      (el) => !el || semColisao(t, el.getBoundingClientRect()),
+    );
+  });
+  expect(sobrepos).toBe(true);
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+});
+
+test("menu técnico Painel Orbital: 19 cartões com título curto e descrição, sem numeração", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (r) => r.abort());
+  await configurarAcessoSintetico(page);
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("#cliente").fill("Cliente fictício da identidade");
+  await entrarAssistenciaSintetica(page);
+  const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
+  await expect(cards).toHaveCount(19);
+  const rotulos = await cards
+    .locator(".technical-menu-label")
+    .allTextContents();
+  for (const rotulo of rotulos) {
+    expect(rotulo.trim()).not.toBe("");
+    expect(/^\d+\./.test(rotulo.trim())).toBe(false);
+  }
+  await expect(cards.locator(".technical-menu-desc")).toHaveCount(19);
+  const colunas = await page
+    .locator(".abas-principais")
+    .evaluate(
+      (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+    );
+  expect(colunas).toBe(2);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const colunasGrande = await page
+    .locator(".abas-principais")
+    .evaluate(
+      (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+    );
+  expect(colunasGrande).toBe(3);
+  await expect(page.locator("#teczinho")).toBeHidden();
+});
+
+for (const [status, ponto, estado, acao, fala, pose] of [
+  [
+    "Em Diagnóstico",
+    2,
+    "Seu aparelho está no diagnóstico.",
+    "ver detalhes do atendimento",
+    "Achei o problema. Confere o laudo e escolhe como quer pagar.",
+    "teczinho-pensando.png",
+  ],
+  [
+    "Orçamento Final Enviado",
+    3,
+    "Seu orçamento está pronto para você.",
+    "ver laudo e orçamento",
+    "Escolhe como quer pagar e aprova o orçamento, combinado?",
+    "teczinho-pensando.png",
+  ],
+  [
+    "Pronto para Entrega",
+    5,
+    "Seu aparelho está pronto para a entrega.",
+    "confirmar coleta",
+    "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
+    "teczinho-comemorando.png",
+  ],
+]) {
+  test(`Linha do Tempo Viva: ${status} acende os pontos e muda a ação do momento`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await abrirPortal(page, payload(status));
+    await expect(page.locator("#portalEstadoAtual")).toHaveText(estado);
+    const pontos = page.locator("#portalLinhaTempo .ponto-tempo");
+    await expect(pontos).toHaveCount(5);
+    for (let n = 1; n <= 5; n++) {
+      const p = pontos.nth(n - 1);
+      await expect(p).toHaveAttribute("data-ponto", String(n));
+      const atual = await p.evaluate((el) => el.classList.contains("atual"));
+      const concluida = await p.evaluate((el) =>
+        el.classList.contains("concluida"),
+      );
+      expect(atual).toBe(n === ponto);
+      expect(concluida).toBe(n < ponto);
+    }
+    await expect(page.locator("#portalAcaoMomento")).toHaveText(acao);
+    await expect(page.locator(".atalhos-acompanhamento a")).toHaveText([
+      "Fotos",
+      "Pagamento",
+      "Garantia",
+    ]);
+    await expect(page.locator("#teczinhoFala")).toHaveText(fala);
+    expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
+      pose,
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
+test("ação do momento leva ao orçamento; fotos e garantia respeitam o que existe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirPortal(page, payload("Orçamento Final Enviado"));
+  await expect(page.locator("#portalFotosNota")).toBeVisible();
+  await expect(page.locator("#portalListaFotos img")).toHaveCount(0);
+  await expect(page.locator("#portalGarantia")).toContainText("90 dias");
+  const semCobrir = await page.evaluate(() => {
+    const semColisao = (a, b) =>
+      a.right <= b.left ||
+      b.right <= a.left ||
+      a.bottom <= b.top ||
+      b.bottom <= a.top;
+    const t = document.getElementById("teczinho").getBoundingClientRect();
+    return ["#portalAcaoMomento", "#portalAtualizar"].every((s) =>
+      semColisao(t, document.querySelector(s).getBoundingClientRect()),
+    );
+  });
+  expect(semCobrir).toBe(true);
+  await page.locator("#portalAcaoMomento").click();
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const alvo = document.getElementById("portalOrcamento");
+        const r = alvo.getBoundingClientRect();
+        return r.top >= 0 && r.top < innerHeight;
+      }),
+    )
+    .toBe(true);
+  // Fotos aparecem quando o acompanhamento traz imagens.
+  await abrirPortal(
+    page,
+    payload("Em Diagnóstico", {
+      fotos: [{ url: "./logo-f5tec.png", legenda: "Foto QA" }],
+    }),
+  );
+  await expect(page.locator("#portalListaFotos img")).toHaveCount(1);
+  await expect(page.locator("#portalFotosNota")).toBeHidden();
+});
+
+test("movimento reduzido: os pontos não pulsam", async ({ page }) => {
+  await abrirPortal(page, payload("Em Reparo"), { reducedMotion: true });
+  const animacao = await page
+    .locator(".ponto-tempo.atual .ponto-luz")
+    .evaluate((el) => getComputedStyle(el).animationName);
+  expect(animacao).toBe("none");
+});

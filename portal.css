@@ -1,73 +1,320 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+/* Acompanhamento da OS — "Linha do Tempo Viva".
+   Paleta e tipografia canônicas em paleta.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
+
 body {
   margin: 0;
-  background: #111b2b;
-  color: #eef3ff;
+  background: var(--f5-fundo);
+  color: var(--f5-texto);
+  font-family: var(--f5-fonte);
+  line-height: 1.55;
 }
+
 main {
   max-width: 46rem;
-  padding: 1.25rem;
-  margin: auto;
+  margin: 0 auto;
+  padding: 1.4rem 1.15rem 3.5rem;
 }
-section,
-form,
-details {
-  padding: 1rem;
-  margin: 1rem 0;
-  border: 1px solid #8697b3;
-  border-radius: 0.5rem;
+
+h1 {
+  font-size: clamp(1.55rem, 5vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0.6rem 0 0.9rem;
 }
-label {
-  display: block;
-  margin-top: 0.75rem;
+
+h2 {
+  font-size: 1.35rem;
+  margin: 1.4rem 0 0.45rem;
 }
-input:not([type="checkbox"]),
+
+h3 {
+  font-size: 1.06rem;
+  margin: 1.55rem 0 0.55rem;
+}
+
+p {
+  margin: 0.55rem 0;
+}
+
+a {
+  color: var(--f5-acao);
+}
+
+button,
 select,
+input,
 textarea {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 2.75rem;
-  background: #17263e;
-  color: #fff;
-  border: 1px solid #acbdd6;
-  border-radius: 0.3rem;
-  padding: 0.6rem;
   font: inherit;
 }
+
+button {
+  min-height: var(--f5-alvo-toque);
+  padding: 0.72rem 1.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--f5-raio);
+  background: var(--f5-acao);
+  color: var(--f5-acao-texto);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--f5-transicao);
+}
+
+button:hover {
+  background: var(--f5-acao-claro);
+}
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  width: 100%;
+  margin: 0.35rem 0 0.85rem;
+  padding: 0.62rem 0.75rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: var(--f5-superficie-2);
+  color: var(--f5-texto);
+}
+
 input[type="checkbox"] {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0.45rem 0 0;
   vertical-align: middle;
 }
-button {
-  font: inherit;
-  padding: 0.7rem 1rem;
-  min-height: 2.75rem;
-  margin: 0.75rem 0;
-  background: #9fddff;
-  color: #101b2b;
-  border: 0;
-  border-radius: 0.3rem;
-  cursor: pointer;
-}
+
 button:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: not-allowed;
 }
-:focus-visible {
-  outline: 3px solid #ffd479;
-  outline-offset: 3px;
+
+label {
+  display: block;
+  margin-top: 0.55rem;
+  color: var(--f5-texto-suave);
 }
-.multilinha,
-li {
+
+label:has(input[type="checkbox"]) {
+  color: var(--f5-texto);
+}
+
+.portal-aviso-privado {
+  color: var(--f5-texto-suave);
+  font-size: 0.88rem;
+}
+
+#portalAviso {
+  border-left: 3px solid var(--f5-acao);
+  padding: 0.55rem 0.85rem;
+  background: var(--f5-superficie-2);
+  border-radius: var(--f5-raio);
+}
+
+.portal-chamada {
+  margin: 1.15rem 0;
+}
+
+/* Estado atual em linguagem do cliente. */
+.estado-atual {
+  margin: 1.25rem 0 0.85rem;
+  font-size: clamp(1.18rem, 3.6vw, 1.62rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--f5-texto);
+}
+
+.detalhe-tecnico {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Linha do Tempo Viva — cinco pontos luminosos. */
+.linha-tempo {
+  list-style: none;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.9rem 0 1.25rem;
+  padding: 0.95rem 0.85rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: color-mix(in srgb, var(--f5-carta) 82%, transparent);
+}
+
+.ponto-tempo {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: center;
+}
+
+/* trilho entre os pontos */
+.ponto-tempo:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0.52rem;
+  left: calc(50% + 0.72rem);
+  right: calc(-50% + 0.72rem);
+  height: 2px;
+  background: var(--f5-superficie-4);
+}
+
+.ponto-tempo.concluida:not(:last-child)::after {
+  background: var(--f5-sucesso);
+}
+
+.ponto-luz {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  border: 2px solid var(--f5-borda);
+  background: var(--f5-superficie-3);
+  transition: var(--f5-transicao);
+}
+
+.ponto-tempo.concluida .ponto-luz {
+  border-color: var(--f5-sucesso);
+  background: var(--f5-sucesso);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--f5-sucesso) 55%, transparent);
+}
+
+.ponto-tempo.atual .ponto-luz {
+  border-color: var(--f5-sucesso);
+  background: var(--f5-sucesso);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--f5-sucesso) 75%, transparent);
+}
+
+.ponto-rotulo {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--f5-texto-suave);
+}
+
+.ponto-tempo.concluida .ponto-rotulo,
+.ponto-tempo.atual .ponto-rotulo {
+  color: var(--f5-texto);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ponto-tempo.atual .ponto-luz {
+    animation: ponto-pulsa 2.4s ease-in-out infinite;
+  }
+  .ponto-luz,
+  .ponto-tempo:not(:last-child)::after {
+    transition:
+      background 600ms ease,
+      border-color 600ms ease,
+      box-shadow 600ms ease;
+  }
+}
+
+@keyframes ponto-pulsa {
+  0%,
+  100% {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--f5-sucesso) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 22px color-mix(in srgb, var(--f5-sucesso) 85%, transparent);
+  }
+}
+
+/* Ação do momento + atalhos discretos. */
+.acao-momento {
+  margin: 0.35rem 0 0.95rem;
+}
+
+#portalAcaoMomento {
+  width: 100%;
+  font-size: 1.08rem;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--f5-acao) 30%, transparent);
+}
+
+.atalhos-acompanhamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.15rem;
+  margin: 0 0 1.15rem;
+}
+
+.atalhos-acompanhamento a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--f5-alvo-toque);
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  color: var(--f5-texto-suave);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.atalhos-acompanhamento a:hover,
+.atalhos-acompanhamento a:focus-visible {
+  color: var(--f5-acao);
+  border-color: var(--f5-acao);
+}
+
+.cartao-acompanhamento {
+  margin: 1.15rem 0;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: color-mix(in srgb, var(--f5-carta) 78%, transparent);
+}
+
+.cartao-acompanhamento h3 {
+  margin-top: 0;
+}
+
+#portalListaFotos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+}
+
+#portalListaFotos img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+}
+
+#portalFotosNota {
+  color: var(--f5-texto-suave);
+  font-size: 0.88rem;
+}
+
+#portalComentarios {
+  padding-left: 1.15rem;
+}
+
+#portalComentarios li {
+  margin-bottom: 0.65rem;
+}
+
+.multilinha {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
-[hidden] {
-  display: none !important;
+
+@media (prefers-contrast: more) {
+  .cartao-acompanhamento,
+  .linha-tempo,
+  #portalAviso {
+    background: var(--f5-fundo);
+    border-color: var(--f5-texto-suave);
+  }
 }

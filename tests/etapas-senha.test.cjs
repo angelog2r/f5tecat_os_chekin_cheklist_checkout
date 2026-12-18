@@ -9,6 +9,13 @@ const etapas = [
   "4. Execução e Check-out",
   "5. Histórico e Encerramento",
 ];
+const rotulosMenu = [
+  "Triagem",
+  "Diagnóstico",
+  "Orçamento",
+  "Execução",
+  "Histórico",
+];
 function abrir(t, options) {
   const a = app(options);
   t.after(() => a.dom.window.close());
@@ -29,10 +36,10 @@ function triagem(doc) {
 test("cinco abas e títulos padronizados mantêm IDs, painéis e proteção técnica", (t) => {
   const { w, doc } = abrir(t);
   assert.deepEqual(
-    [...doc.querySelectorAll(".mode-btn")]
+    [...doc.querySelectorAll(".mode-btn .technical-menu-label")]
       .slice(0, 5)
       .map((el) => el.textContent),
-    etapas,
+    rotulosMenu,
   );
   const paineis = [
     "blocoDadosOS",
