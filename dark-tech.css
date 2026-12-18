@@ -1112,34 +1112,6 @@ body[data-guided] #fotosSaida {
   transform: translateY(-1px);
 }
 
-.atalhos-neon {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
-  margin-bottom: 1.2rem;
-}
-
-.atalho-neon {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--f5-alvo-toque);
-  padding: 0.55rem 1.15rem;
-  border: 1px solid var(--f5-borda);
-  border-radius: var(--f5-raio);
-  background: color-mix(in srgb, var(--f5-carta) 72%, transparent);
-  color: var(--f5-texto-suave);
-  text-decoration: none;
-  font-size: 0.95rem;
-  transition: var(--f5-transicao);
-}
-
-.atalho-neon:hover,
-.atalho-neon:focus-visible {
-  color: var(--f5-acao);
-  border-color: var(--f5-acao);
-}
-
 /* Cartões do menu técnico: grandes, dois por linha no celular. */
 .abas-principais {
   display: grid;
@@ -1201,8 +1173,7 @@ body[data-guided] #fotosSaida {
   .acao-neon {
     border-color: var(--f5-acao-texto);
   }
-  .abas-principais .mode-btn,
-  .atalho-neon {
+  .abas-principais .mode-btn {
     background: var(--f5-fundo);
     border-color: var(--f5-texto-suave);
   }

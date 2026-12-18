@@ -298,6 +298,10 @@ export function iniciarFluxoGuiado({
   }
   function falaDaPergunta(unit, key) {
     if (!unit || key !== "cliente") return "";
+    if (unit.id === "blocoTermos")
+      return "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.";
+    if (unit.id === "perguntasTriagem")
+      return "Responda esse checklist rapidinho para a gente fazer a entrada do aparelho (check-in).";
     const ids = controlsOf(unit).map((control) => control.id);
     const falas = {
       cliente:
