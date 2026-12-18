@@ -1,16 +1,16 @@
 "use strict";
-// Artefato da última publicação bem-sucedida (1.30.0), sem acessar dados de
-// usuários. A extração valida digest e caminhos antes de qualquer cópia.
+// Artefato da última publicação bem-sucedida, sem acessar dados de usuários.
+// A extração valida digest e caminhos antes de qualquer cópia.
 const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const { hash, conferirProducao } = require("./publicacao.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17192609641;
+const ARTEFATO = 17226234327;
 const DIGEST =
-  "859425508f76a06bfa25896516ffb62d4e4d0729ded46d69baafbd1e41b5afe0";
-const RUN = 50218992551;
+  "c312aaeb798def789e9205a501099d4aec41ed610807578715e7a790c272bccb";
+const RUN = 50296400460;
 function validarArtefato(meta, bytes) {
   if (
     meta.id !== ARTEFATO ||
