@@ -29,8 +29,13 @@ for (const width of [320, 390, 1280]) {
     );
     await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
     await expect(page.locator("#blocoTecnico")).toBeHidden();
-    const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
+    const cards = page.locator(
+      '.technical-menu-tabs [role="tab"]:not([hidden])',
+    );
+    const acaoNovo = page.locator("#btnNovoAtendimento");
     await expect(cards).toHaveCount(19);
+    await expect(acaoNovo).toBeVisible();
+    await expect(acaoNovo).not.toHaveAttribute("role", "tab");
     const labels = await cards
       .locator(".technical-menu-label")
       .allTextContents();

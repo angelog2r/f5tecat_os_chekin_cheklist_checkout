@@ -27,6 +27,9 @@ async function recuperarComRetry() {
 try {
   await recuperarComRetry();
   const aplicacao = iniciarAplicacao(window);
+  // A restauração e a montagem do formulário devem terminar antes que o guia
+  // altere a apresentação dos campos, evitando a corrida da abertura sem cache.
+  await aplicacao.pronto;
   // Teczinho acompanha só a área do cliente (a página do formulário).
   if (window.document.getElementById("formOS"))
     iniciarTeczinho(window.document, { momento: "chegada" });
@@ -37,7 +40,6 @@ try {
   } catch (error) {
     console.warn("Guia indisponível; formulário completo mantido.", error);
   }
-  await aplicacao.pronto;
 } catch (error) {
   console.error("Falha ao iniciar o sistema.", error);
   window.F5TECBoot?.fail(

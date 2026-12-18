@@ -1,4 +1,8 @@
 const { test, expect } = require("@playwright/test");
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
 
 for (const ambiente of ["./", "./dark-tech/"])
   test(`Produção ES sem instrumentação: navegação, rascunho, bloqueio e reinício em ${ambiente}`, async ({
@@ -9,6 +13,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     page.on("pageerror", (error) => erros.push(error.message));
     page.on("response", (response) => carregados.push(response.url()));
     await page.route("https://**/*", (route) => route.abort());
+    await configurarAcessoSintetico(page);
     await page.goto(ambiente + "?sem-instrumentacao=1");
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
@@ -76,6 +81,8 @@ for (const ambiente of ["./", "./dark-tech/"])
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     await page.locator("#cancelarSenha").click();
     await expect(page.locator("#entrarAssistencia")).toBeFocused();
+    await entrarAssistenciaSintetica(page);
+    await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
     await page.locator("#btnNovoAtendimento").click();
     await page.locator('#dialogoBotoes button[value="ok"]').click();
     await expect(page.locator("#cliente")).toHaveValue("");

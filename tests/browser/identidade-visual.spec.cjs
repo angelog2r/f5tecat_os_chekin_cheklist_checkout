@@ -232,7 +232,7 @@ test("logo e Teczinho usam exatamente PNGs com transparência, sem moldura branc
   await expect(avatar).toHaveCSS("border-top-width", "0px");
 });
 
-test("menu técnico Painel Orbital: 19 cartões com título curto e descrição, sem numeração", async ({
+test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da tablist", async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -245,8 +245,9 @@ test("menu técnico Painel Orbital: 19 cartões com título curto e descrição,
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await page.locator("#cliente").fill("Cliente fictício da identidade");
   await entrarAssistenciaSintetica(page);
-  const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
+  const cards = page.locator('.technical-menu-tabs [role="tab"]:not([hidden])');
   await expect(cards).toHaveCount(19);
+  await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
   const rotulos = await cards
     .locator(".technical-menu-label")
     .allTextContents();
