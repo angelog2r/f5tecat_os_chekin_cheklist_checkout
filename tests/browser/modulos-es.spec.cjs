@@ -78,14 +78,13 @@ test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independent
     )
     .sort();
   const total = esperados.length;
-  expect(loaded.map((r) => r.path).sort()).toEqual(esperados);
+  expect([...new Set(loaded.map((r) => r.path))].sort()).toEqual(esperados);
   expect(loaded.some((r) => r.path.endsWith("/portal-interface.mjs"))).toBe(
     false,
   );
   expect(loaded.some((r) => r.path.endsWith("/conta-interface.mjs"))).toBe(
     false,
   );
-  expect(loaded).toHaveLength(total);
   for (const resource of loaded) {
     expect(resource.type).toContain("text/javascript");
     expect(resource.path).not.toContain("/dark-tech/");

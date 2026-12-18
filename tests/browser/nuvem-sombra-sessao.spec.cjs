@@ -145,7 +145,7 @@ test("sair limpa a sessão neste aparelho e encerra a cópia; novo login da mesm
   // Sair: limpa a sessão deste aparelho e encerra a cópia aqui.
   await page.locator("#nuvemSair").click();
   await expect(page.locator("#nuvemIdentidade")).toContainText(
-    "Nenhuma conta autenticada",
+    "Você ainda não entrou",
   );
   await expect(page.locator("#nuvemSombraEstado")).toHaveAttribute(
     "hidden",

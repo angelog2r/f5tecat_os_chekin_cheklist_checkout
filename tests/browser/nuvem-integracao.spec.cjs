@@ -199,7 +199,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const salvo = (
         await banco.api.rpc("f5_ler_ordens", { p_empresa: banco.empresa })
       )[0];
-      await p.locator("#nuvemLocal details").first().locator("summary").click();
+      await p
+        .locator("#nuvemLocal summary")
+        .filter({
+          hasText: "Conversa e link de acompanhamento da OS sincronizada",
+        })
+        .click();
       await p.locator("#nuvemOS").fill("2026-9901");
       await p.locator("#nuvemComentario").fill("INTERNO-EQUIPE-QA");
       await p.locator("#nuvemComentar").click();
