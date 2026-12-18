@@ -27,7 +27,7 @@ import {
   renderizarFiltroStatus,
   sincronizarStatusEtapas,
 } from "./historico-atendimento.mjs?v=26";
-import { rotuloStatusOS } from "./mensagens.mjs?v=26";
+import { rotuloStatusOS } from "./mensagens.mjs?v=31.1";
 
 import { abrirMenuPDF } from "./pdf-editor.mjs?v=26";
 import {

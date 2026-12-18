@@ -31,7 +31,7 @@ import {
 import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=26";
 import { salvarOS } from "./historico-atendimento.mjs?v=26";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";
-import { secaoStatusAtendimento } from "./mensagens.mjs?v=26";
+import { secaoStatusAtendimento } from "./mensagens.mjs?v=31.1";
 
 import { notificarCheckout } from "./envio-mensagens.mjs?v=26";
 import { executarEnvioWhatsApp } from "./envio-formulario.mjs?v=26";

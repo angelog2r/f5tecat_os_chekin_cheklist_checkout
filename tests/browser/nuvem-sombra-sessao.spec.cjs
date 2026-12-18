@@ -68,7 +68,7 @@ async function entrar(page) {
   await page.locator("#nuvemSenha").fill(senhaFicticia);
   await page.locator("#nuvemEntrar").click();
   await expect(page.locator("#nuvemIdentidade")).toContainText(
-    "Conta autenticada",
+    "Conectado como",
   );
 }
 test("sessão e cópia em segundo plano continuam ativas após recarregar, sem novo clique", async ({
@@ -76,6 +76,9 @@ test("sessão e cópia em segundo plano continuam ativas após recarregar, sem n
 }) => {
   const contadores = await simularNuvem(page, [EMPRESA_A]);
   await abrirAreaDaEquipe(page);
+  await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
   await page
     .locator("#nuvemURL")
     .fill("https://abcdefghijklmnopqrst.supabase.co");
@@ -103,7 +106,7 @@ test("sessão e cópia em segundo plano continuam ativas após recarregar, sem n
   );
   await abrirNuvemLegadaSimulada(page);
   await expect(page.locator("#nuvemIdentidade")).toContainText(
-    "Conta autenticada",
+    "Conectado como",
   );
   await expect(page.locator("#nuvemSombraEstado")).toContainText(
     "Cópia em segundo plano ativa",
@@ -125,6 +128,9 @@ test("sair limpa a sessão neste aparelho e encerra a cópia; novo login da mesm
 }) => {
   const contadores = await simularNuvem(page, [EMPRESA_A]);
   await abrirAreaDaEquipe(page);
+  await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
   await page
     .locator("#nuvemURL")
     .fill("https://abcdefghijklmnopqrst.supabase.co");
@@ -179,6 +185,9 @@ test("trocar para outra empresa não reativa a cópia da empresa anterior", asyn
   await simularNuvem(page, [EMPRESA_A, EMPRESA_B]);
   await abrirAreaDaEquipe(page);
   await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
+  await page
     .locator("#nuvemURL")
     .fill("https://abcdefghijklmnopqrst.supabase.co");
   await page
@@ -201,7 +210,7 @@ test("trocar para outra empresa não reativa a cópia da empresa anterior", asyn
   );
   await abrirNuvemLegadaSimulada(page);
   await expect(page.locator("#nuvemIdentidade")).toContainText(
-    "Conta autenticada",
+    "Conectado como",
   );
   await expect(page.locator("#nuvemContexto")).toContainText("Cache isolado");
   // A cópia da empresa A NÃO reativa neste contexto da empresa B.

@@ -36,7 +36,7 @@ import { atualizarStatusOS } from "./historico-interface.mjs?v=26";
 import {
   gerarMensagemLaudoSaida,
   gerarMensagemTecnico,
-} from "./mensagens.mjs?v=26";
+} from "./mensagens.mjs?v=31.1";
 import {
   obterServicosRealizados,
   obterSolucaoRecomendada,

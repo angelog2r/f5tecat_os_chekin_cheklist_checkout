@@ -58,6 +58,28 @@ async function iniciar(page) {
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await irParaAba(page, "quadro");
   await expect(page.locator(".gestao-coluna")).toHaveCount(8);
+  const quadro = await page.locator(".gestao-kanban").evaluate((el) => ({
+    display: getComputedStyle(el).display,
+    largura: el.clientWidth,
+    rolagem: el.scrollWidth,
+    colunas: [...el.children].map((coluna) => {
+      const { x, y, width } = coluna.getBoundingClientRect();
+      return { x, y, width };
+    }),
+  }));
+  expect(quadro.display).toBe("grid");
+  expect(quadro.rolagem).toBeLessThanOrEqual(quadro.largura + 1);
+  expect(
+    quadro.colunas.every((c) => Math.abs(c.x - quadro.colunas[0].x) < 1),
+  ).toBe(true);
+  expect(
+    quadro.colunas.every(
+      (c) => Math.abs(c.width - quadro.colunas[0].width) < 1,
+    ),
+  ).toBe(true);
+  expect(
+    quadro.colunas.every((c, i) => i === 0 || c.y > quadro.colunas[i - 1].y),
+  ).toBe(true);
   return { externos, erros };
 }
 const aba = (p, texto) =>

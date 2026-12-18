@@ -159,7 +159,7 @@ for (const tipo of ["Smartphone", "PC / Notebook"]) {
         assert.doesNotMatch(texto, /comodato|aparelho reserva/i);
       guardar(w, `${tipo} — ${nome}`, texto);
     }
-    assert.match(modelos[2][1], /responda.*APROVADO/);
+    assert.match(modelos[2][1], /responda.*POSITIVAMENTE/);
     assert.doesNotMatch(
       modelos[3][1],
       /pagamento recebido|quitado|recebemos seu pagamento/i,

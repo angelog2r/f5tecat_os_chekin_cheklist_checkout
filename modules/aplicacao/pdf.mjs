@@ -26,7 +26,7 @@ import {
   comTravaHistorico,
   exigirRevisaoOS,
 } from "./historico-atendimento.mjs?v=26";
-import { calcularDataGarantia } from "./mensagens.mjs?v=26";
+import { calcularDataGarantia } from "./mensagens.mjs?v=31.1";
 
 import { carregarJSPDF, gerarQRCodeDataURL } from "./bibliotecas.mjs?v=26";
 

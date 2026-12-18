@@ -38,6 +38,9 @@ async function abrir(page, ambiente) {
   await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
+  await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
   await page.locator("#nuvemChave").fill(chave);
   await page
     .locator("#nuvemURL")
@@ -46,7 +49,7 @@ async function login(page) {
   await page.locator("#nuvemSenha").fill("SENHA-FICTICIA-QA");
   await page.locator("#nuvemEntrar").click();
   await expect(page.locator("#nuvemAviso")).toContainText(
-    /Login confirmado|Conta e papel confirmados/,
+    /Login feito|acesso à empresa foi confirmado/,
   );
 }
 async function ativar(page) {

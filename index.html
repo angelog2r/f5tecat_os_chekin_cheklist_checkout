@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./style.css?v=41">
   <link rel="stylesheet" href="./boot.css?v=13">
   <link rel="stylesheet" href="./dark-tech.css?v=9">
-  <link rel="stylesheet" href="./componentes.css?v=12">
+  <link rel="stylesheet" href="./componentes.css?v=13">
   <link rel="stylesheet" href="./teczinho.css?v=2">
 </head>
 <body>
@@ -1160,17 +1160,24 @@ Termos completos: *Lidos e aceitos digitalmente*
 <section id="abaEquipe" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="equipe" aria-labelledby="btnModoEquipe"><h2>Equipe e nuvem</h2>
 <details data-aba-direta hidden inert id="nuvemLocal" class="card" data-fora-rascunho>
         <summary hidden>Área da equipe — conta e cache de nuvem</summary>
-        <p>Não substitui o histórico local ao entrar. A integração exige o esquema F5 Tec instalado no projeto; sem ele, a conexão será recusada. Chave publicável não é senha; nunca informe chave secreta/service_role.</p>
-        <p id="nuvemContexto"></p><p id="nuvemIdentidade"></p>
-        <div class="field"><label for="nuvemURL">URL HTTPS do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
-        <div class="field"><label for="nuvemChave">Chave publicável do projeto (sb_publishable_)</label><input type="text" id="nuvemChave" placeholder="sb_publishable_… (nunca chave secreta)" autocomplete="off"></div>
-        <div class="field"><label for="nuvemEmail">Email da conta da equipe</label><input type="email" id="nuvemEmail" placeholder="equipe@exemplo.com" autocomplete="username"></div>
-        <div class="field"><label for="nuvemSenha">Senha da conta da equipe</label><input type="password" id="nuvemSenha" aria-describedby="nuvemCredenciaisAjuda" placeholder="Senha da sua conta (não do aparelho)" autocomplete="current-password"></div>
-        <p id="nuvemCredenciaisAjuda">Cadastro exige senha com pelo menos 6 caracteres. A senha não é salva: em falha, permanece apenas neste campo para corrigir ou solicitar cadastro; após sucesso ou saída da conta, o campo é limpo.</p>
-        <p>Para recuperar o acesso, use a <a href="./conta.html" target="_blank" rel="noopener noreferrer">recuperação de senha da conta</a>. A confirmação do email e os limites do serviço continuam obrigatórios; não confunda com a senha local da assistência.</p>
-        <button type="button" id="nuvemEntrar">Entrar na conta</button><button type="button" id="nuvemSair">Sair da conta (manter pendências locais)</button>
-        <div class="field"><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
-        <button type="button" id="nuvemCriarEmpresa">Criar empresa da conta autenticada</button>
+        <p id="nuvemIdentidade" role="status" aria-live="polite">Você ainda não entrou.</p>
+        <form id="nuvemLoginForm" novalidate>
+          <div class="field"><label for="nuvemEmail">E-mail</label><input type="email" id="nuvemEmail" placeholder="seuemail@exemplo.com" autocomplete="username" required></div>
+          <div class="field"><label for="nuvemSenha">Senha</label><input type="password" id="nuvemSenha" placeholder="Sua senha" autocomplete="current-password" required></div>
+          <button type="submit" id="nuvemEntrar">Entrar</button>
+        </form>
+        <button type="button" id="nuvemSair" hidden>Sair</button>
+        <p id="nuvemAviso" role="status" aria-live="polite"></p>
+        <details id="nuvemConfiguracaoConexao">
+          <summary>Configuração avançada da conexão</summary>
+          <p>Já está pronta para a empresa F5 Tec. Altere somente se o projeto de conexão mudar. <a href="./conta.html" target="_blank" rel="noopener noreferrer">Esqueci minha senha</a></p>
+          <div class="field"><label for="nuvemURL">Endereço do projeto</label><input type="url" id="nuvemURL" placeholder="https://projeto.supabase.co" autocomplete="off"></div>
+          <div class="field"><label for="nuvemChave">Chave publicável</label><input type="text" id="nuvemChave" placeholder="sb_publishable_…" autocomplete="off"></div>
+        </details>
+        <div id="nuvemAcoesEquipe" hidden>
+        <p id="nuvemContexto"></p>
+        <div class="field" hidden><label for="nuvemNomeEmpresa">Nome para criar uma empresa</label><input type="text" id="nuvemNomeEmpresa" placeholder="Nome da assistência" maxlength="120" value="F5 Tec"></div>
+        <button type="button" id="nuvemCriarEmpresa" hidden>Criar empresa da conta autenticada</button>
         <div class="field"><label for="nuvemEmpresa">Empresa e papel confirmados pelo banco</label><select id="nuvemEmpresa"><option value="">Entre para listar empresas</option></select></div>
         <button type="button" id="nuvemAtivar">Usar cache isolado desta empresa</button><button type="button" id="nuvemVoltarLocal">Voltar à base local original</button>
         <button type="button" id="nuvemMigrar" disabled>Copiar base local salva para cache vazio (com backup)</button><button type="button" id="nuvemSincronizar" disabled>Sincronizar OS e fotos deste cache</button>
@@ -1215,7 +1222,7 @@ Termos completos: *Lidos e aceitos digitalmente*
           <label for="nuvemPapelMembro">Papel</label><select id="nuvemPapelMembro"><option value="tecnico">Técnico</option><option value="atendente">Atendente</option><option value="administrador">Administrador</option></select>
           <label><input type="checkbox" id="nuvemMembroAtivo" checked> Membro ativo</label><button type="button" id="nuvemSalvarMembro">Aplicar papel/atividade</button>
         </details>
-        <p id="nuvemAviso" role="status" aria-live="polite"></p>
+        </div>
       </details>
 </section>
 </main>
@@ -1286,7 +1293,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=31.0"></script>
+<script type="module" src="./app-entry.mjs?v=31.1"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

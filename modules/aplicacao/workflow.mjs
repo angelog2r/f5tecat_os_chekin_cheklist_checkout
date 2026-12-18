@@ -28,7 +28,7 @@ import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
 import { obterFotoSalva } from "./acesso-navegacao.mjs?v=26";
 import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
 import { comTravaHistorico } from "./historico-atendimento.mjs?v=26";
-import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=26";
+import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=31.1";
 
 import { salvarRascunho } from "./rascunho.mjs?v=26";
 import { executarAcao } from "./historico-acoes.mjs?v=26";

@@ -77,6 +77,16 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
     await abrirNuvemLegadaSimulada(page);
+    await expect(page.locator("#nuvemLoginForm")).toBeVisible();
+    await expect(page.locator("#nuvemConfiguracaoConexao")).not.toHaveAttribute(
+      "open",
+      "",
+    );
+    await expect(page.getByRole("textbox", { name: "E-mail" })).toBeVisible();
+    await expect(page.getByLabel("Senha", { exact: true })).toBeVisible();
+    await page
+      .locator("#nuvemConfiguracaoConexao")
+      .evaluate((e) => (e.open = true));
     await page
       .locator("#nuvemURL")
       .fill("https://abcdefghijklmnopqrst.supabase.co");
@@ -90,14 +100,17 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#nuvemSenha").fill(senhaFicticia);
     await page.locator("#nuvemEntrar").click();
     await expect(page.locator("#nuvemAviso")).toContainText(
-      "Email ou senha inválidos",
+      "E-mail ou senha não conferem",
     );
     await expect(page.locator("#nuvemSenha")).toHaveValue(senhaFicticia);
     // Nova tentativa com a mesma senha exata autentica.
     await page.locator("#nuvemEntrar").click();
     await expect(page.locator("#nuvemIdentidade")).toContainText(
-      "Conta autenticada",
+      "Conectado como qa@example.invalid",
     );
+    await expect(page.locator("#nuvemSair")).toBeVisible();
+    await expect(page.locator("#nuvemLoginForm")).toBeHidden();
+    await expect(page.locator("#nuvemAcoesEquipe")).toBeVisible();
     await expect(page.locator("#nuvemSenha")).toHaveValue("");
     expect(pedidos.filter((p) => p.caminho === "/auth/v1/token")).toEqual([
       {
@@ -129,7 +142,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await abrirNuvemLegadaSimulada(page);
     await expect(page.locator("#nuvemIdentidade")).toContainText(
-      "Conta autenticada",
+      "Conectado como",
     );
     expect(pedidos.filter((p) => p.caminho === "/auth/v1/user")).toHaveLength(
       1,
@@ -140,7 +153,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     // Botão de sair encerra a sessão e apaga os tokens guardados.
     await page.locator("#nuvemSair").click();
     await expect(page.locator("#nuvemIdentidade")).toContainText(
-      "Nenhuma conta autenticada",
+      "Você ainda não entrou",
     );
     expect(
       await page.evaluate(() =>

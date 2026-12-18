@@ -24,6 +24,9 @@ import { conferirImagensBackup } from "./backup-completo-interface.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 
+const CHAVE_PUBLICAVEL_PRODUCAO =
+  "sb_publishable_w8Ho8CrXH7cgPvpMqBXTQw_Ihcatly2";
+
 export function prepararNuvem(root) {
   const d = root.document,
     area = d.getElementById("nuvemLocal");
@@ -53,8 +56,11 @@ export function prepararNuvem(root) {
   function estado() {
     const usuario = api?.usuario();
     el("Identidade").textContent = usuario
-      ? `Conta autenticada: ${usuario.email} · UUID ${usuario.id}. Para ser adicionado a outra empresa, compartilhe apenas este UUID com seu administrador, nunca a senha.`
-      : "Nenhuma conta autenticada nesta página. O cache continua no dispositivo.";
+      ? `Conectado como ${usuario.email}.`
+      : "Você ainda não entrou.";
+    el("LoginForm").hidden = Boolean(usuario);
+    el("Sair").hidden = !usuario;
+    el("AcoesEquipe").hidden = !usuario;
     if (conectada && usuario?.id !== contextoNuvem?.usuario) {
       conectada = false;
       desconectarContaNuvem();
@@ -125,8 +131,10 @@ export function prepararNuvem(root) {
     }
     aviso(
       conectada
-        ? "Conta e papel confirmados pelo backend. Sincronize explicitamente; sem envio automático da base local."
-        : "Login confirmado. Selecione a empresa e use um cache isolado. A sessão continua guardada neste aparelho até você clicar em Sair; a cópia em segundo plano ativa volta sozinha ao recarregar.",
+        ? "Você entrou e o acesso à empresa foi confirmado."
+        : empresas.length
+          ? "Login feito. Escolha sua empresa para abrir o espaço da equipe. Seu histórico local continua preservado."
+          : "Login feito, mas sua conta ainda não está ligada a uma empresa. Peça ao administrador para adicionar você.",
     );
     try {
       retomarSombraSeAplicavel();
@@ -136,7 +144,7 @@ export function prepararNuvem(root) {
   }
   el("URL").value =
     contextoNuvem?.url || "https://ddkyxrzepniotaqhnqra.supabase.co";
-  el("Chave").value = contextoNuvem?.chave || "";
+  el("Chave").value = contextoNuvem?.chave || CHAVE_PUBLICAVEL_PRODUCAO;
   // Sessão persistente do técnico: só os tokens da conta ficam guardados, e
   // podem ser apagados pelo botão de sair. Senha e chave secreta nunca.
   // Chaves da base original (sem o sufixo do cache isolado): sessão e cópia em
@@ -169,20 +177,47 @@ export function prepararNuvem(root) {
       aoSessao: guardarSessaoLocal,
     });
   }
-  function lerCredenciais(cadastro = false) {
-    const campo = el("Senha");
-    const senha = campo.value; // Preservar exatamente; não aparar nem normalizar senha.
-    if (!senha || (cadastro && Array.from(senha).length < 6)) {
-      campo.focus();
-      throw new Error(
-        cadastro
-          ? "Digite uma senha com pelo menos 6 caracteres para solicitar o cadastro. Nada foi enviado."
-          : "Digite a senha da sua conta antes de entrar. Nada foi enviado.",
-      );
+  function lerCredenciais() {
+    const campoEmail = el("Email"),
+      email = campoEmail.value.trim(),
+      campoSenha = el("Senha"),
+      senha = campoSenha.value; // Preservar exatamente; não aparar nem normalizar senha.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      campoEmail.focus();
+      throw new Error("Digite um e-mail válido para entrar.");
     }
-    return { email: el("Email").value, senha };
+    if (!senha) {
+      campoSenha.focus();
+      throw new Error("Digite sua senha para entrar.");
+    }
+    return { email, senha };
   }
-  el("Entrar").addEventListener("click", () =>
+  function erroDeEntrada(erro) {
+    if (
+      erro.codigo === "invalid_credentials" ||
+      erro.codigo === "invalid_grant"
+    )
+      return new Error(
+        "E-mail ou senha não conferem. Confira os dados e tente de novo.",
+      );
+    if (erro.codigo === "email_not_confirmed")
+      return new Error(
+        "Confirme seu e-mail pelo link enviado e tente entrar de novo.",
+      );
+    if (erro.codigo === "over_request_rate_limit")
+      return new Error(
+        "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.",
+      );
+    if (/Falha de rede|Tempo esgotado/i.test(erro.message))
+      return new Error(
+        "Não foi possível conectar agora. Confira a internet e tente de novo.",
+      );
+    return new Error(
+      "Não foi possível entrar. Confira seu e-mail e sua senha e tente de novo.",
+    );
+  }
+  el("LoginForm").addEventListener("submit", (evento) => {
+    evento.preventDefault();
     executar(async () => {
       const credenciais = lerCredenciais();
       desconectarContaNuvem();
@@ -190,11 +225,15 @@ export function prepararNuvem(root) {
       empresas = [];
       el("Empresa").replaceChildren();
       api = novoCliente();
-      await api.entrar(credenciais.email, credenciais.senha);
+      try {
+        await api.entrar(credenciais.email, credenciais.senha);
+      } catch (erro) {
+        throw erroDeEntrada(erro);
+      }
       el("Senha").value = "";
       await carregarEmpresas();
-    }),
-  );
+    });
+  });
   // Cadastro público desligado: a conta do técnico é criada pelo administrador
   // no painel do projeto (ver docs/supabase-roteiro-angelo.md).
   el("CriarEmpresa").addEventListener("click", () =>
