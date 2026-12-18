@@ -1,7 +1,106 @@
 import { criarClienteNuvem } from "./nuvem-api.mjs?v=26";
+import { iniciarTeczinho } from "./teczinho.mjs";
+
+/* Estados do acompanhamento em linguagem do cliente: ponto da linha do
+   tempo, texto do momento, fala do Teczinho e ação principal do momento. */
+const ESTADOS_PORTAL = {
+  "Check-in": {
+    ponto: 1,
+    estado: "Recebemos seu aparelho e fizemos o check-in.",
+    momento: "triagem",
+    acao: ["ver detalhes do atendimento", "dados"],
+  },
+  "Em Diagnóstico": {
+    ponto: 2,
+    estado: "Seu aparelho está no diagnóstico.",
+    momento: "diagnostico",
+    acao: ["ver detalhes do atendimento", "dados"],
+  },
+  "Em Orçamento": {
+    ponto: 3,
+    estado: "Seu orçamento está pronto para você.",
+    momento: "orcamento",
+    acao: ["ver laudo e orçamento", "orcamento"],
+  },
+  "Orçamento Final Enviado": {
+    ponto: 3,
+    estado: "Seu orçamento está pronto para você.",
+    momento: "orcamento",
+    acao: ["ver laudo e orçamento", "orcamento"],
+  },
+  "Aguardando Aprovação": {
+    ponto: 3,
+    estado: "Seu orçamento está pronto para você.",
+    momento: "orcamento",
+    acao: ["ver laudo e orçamento", "orcamento"],
+  },
+  Aprovado: {
+    ponto: 4,
+    estado: "Seu aparelho está no reparo.",
+    momento: "reparo",
+    acao: ["escolher pagamento", "orcamento"],
+  },
+  "Em Reparo": {
+    ponto: 4,
+    estado: "Seu aparelho está no reparo.",
+    momento: "reparo",
+    acao: ["escolher pagamento", "orcamento"],
+  },
+  "Pronto para Entrega": {
+    ponto: 5,
+    estado: "Seu aparelho está pronto para a entrega.",
+    momento: "entrega",
+    acao: ["confirmar coleta", "comentar"],
+  },
+  Entregue: {
+    ponto: 5,
+    estado: "Pronto! Seu aparelho foi entregue.",
+    momento: "encerrado",
+    acao: ["avaliar atendimento", "avaliar"],
+  },
+  Concluído: {
+    ponto: 5,
+    estado: "Atendimento concluído. Obrigado por confiar na F5 Tec.",
+    momento: "encerrado",
+    acao: ["avaliar atendimento", "avaliar"],
+  },
+  Cancelado: {
+    ponto: 0,
+    estado: "Este atendimento foi cancelado.",
+    momento: "duvida",
+    acao: ["falar com a assistência", "comentar"],
+  },
+  "Sem Reparo": {
+    ponto: 2,
+    estado: "O diagnóstico apontou que não há reparo para este aparelho.",
+    momento: "duvida",
+    acao: ["falar com a assistência", "comentar"],
+  },
+};
+
 export function iniciarPortal(root) {
   const d = root.document,
     el = (id) => d.getElementById("portal" + id);
+  const teczinho = iniciarTeczinho(d);
+  const alvosAcao = {
+    dados: () => el("Dados"),
+    orcamento: () =>
+      el("Orcamento").hidden ? el("Pagamento") : el("Orcamento"),
+    comentar: () => el("Comentar"),
+    avaliar: () => (el("Avaliar").hidden ? el("Dados") : el("Avaliar")),
+  };
+  let alvoAcaoMomento = "dados";
+  el("AcaoMomento").addEventListener("click", () => {
+    const alvo = (alvosAcao[alvoAcaoMomento] || alvosAcao.dados)();
+    alvo?.scrollIntoView({
+      behavior: root.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+    const foco = alvo?.querySelector?.("input, select, textarea, button, a");
+    if (foco) foco.focus({ preventScroll: true });
+  });
   let api,
     token,
     os = null,
@@ -37,7 +136,7 @@ export function iniciarPortal(root) {
       throw new Error("Resposta do acompanhamento inválida.");
     os = r;
     texto("Numero", "OS " + r.numero);
-    texto("Status", "Situação: " + (r.status || "não informada"));
+    texto("Status", r.status || "não informada");
     texto(
       "Aparelho",
       [r.aparelho?.tipo, r.aparelho?.marca, r.aparelho?.modelo, r.aparelho?.cor]
@@ -89,7 +188,43 @@ export function iniciarPortal(root) {
     el("Avaliar").hidden =
       Boolean(r.avaliacao) ||
       !["Concluído", "Entregue", "Cancelado", "Sem Reparo"].includes(r.status);
+    renderizarMomento(r);
+    renderizarFotos(r);
     el("Dados").hidden = false;
+  }
+  function renderizarMomento(r) {
+    const e = ESTADOS_PORTAL[r.status] || {
+      ponto: 1,
+      estado: "Acompanhe aqui o andamento do seu atendimento.",
+      momento: "triagem",
+      acao: ["ver detalhes do atendimento", "dados"],
+    };
+    texto("EstadoAtual", e.estado);
+    for (const ponto of d.querySelectorAll("#portalLinhaTempo .ponto-tempo")) {
+      const n = Number(ponto.dataset.ponto);
+      ponto.classList.toggle("concluida", e.ponto > 0 && n < e.ponto);
+      ponto.classList.toggle("atual", n === e.ponto);
+    }
+    el("AcaoMomento").textContent = e.acao[0];
+    alvoAcaoMomento = e.acao[1];
+    teczinho.definirMomento(e.momento);
+  }
+  function renderizarFotos(r) {
+    const fotos = Array.isArray(r.fotos) ? r.fotos : [];
+    const lista = el("ListaFotos");
+    lista.replaceChildren();
+    for (const foto of fotos) {
+      const url = typeof foto === "string" ? foto : foto?.url;
+      if (typeof url !== "string" || !url) continue;
+      const li = d.createElement("li");
+      const img = d.createElement("img");
+      img.src = url;
+      img.alt =
+        (typeof foto === "object" && foto?.legenda) || "Foto do atendimento";
+      li.append(img);
+      lista.append(li);
+    }
+    el("FotosNota").hidden = fotos.length > 0;
   }
   async function carregar() {
     if (!api || !token)

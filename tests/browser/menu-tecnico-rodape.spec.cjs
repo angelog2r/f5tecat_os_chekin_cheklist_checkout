@@ -60,10 +60,13 @@ for (const largura of [390, 1280])
     });
     const botoes = abas.locator('[role="tab"]:not([hidden])');
     await expect(botoes).toHaveCount(19);
-    const rotulos = await botoes.allTextContents();
-    rotulos.forEach((rotulo, i) =>
-      expect(rotulo.trim().startsWith(`${i + 1}. `)).toBe(true),
-    );
+    const rotulos = await botoes
+      .locator(".technical-menu-label")
+      .allTextContents();
+    rotulos.forEach((rotulo) => {
+      expect(rotulo.trim()).not.toBe("");
+      expect(/^\d+\./.test(rotulo.trim())).toBe(false);
+    });
     expect(
       await abas.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     ).toBe(true);

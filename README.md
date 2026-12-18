@@ -1,4 +1,4 @@
-> **Sistema único 1.29.2:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
+> **Sistema único 1.30.0:** somente [endereço principal](https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/). O antigo Dark Tech encaminha para ele. [Operação e recuperação segura de dados anteriores](docs/OPERACAO-LOCAL.md). Financeiro automático com vendido/recebido e revenda local; nuvem Supabase FREE em modo sombra, sem login obrigatório para o cliente.
 
 # F5Tec — Sistema de Gestão de OS
 
@@ -6,9 +6,17 @@ Aplicação **100% client-side** para check-in, diagnóstico, orçamento, checko
 
 **Não há backend, autenticação real, sincronização entre dispositivos ou criptografia do armazenamento local.** O bloqueio das abas é apenas visual; não serve para separar dados confidenciais entre operadores. Use perfil de navegador protegido, acesso restrito ao dispositivo e backups controlados.
 
-## Estado deste código — 1.29.2 publicada
+## Estado deste código — 1.30.0 publicada
 
-Correções acumuladas da ativação real da nuvem: aba Equipe para uso real no endereço normal com o desbloqueio local (sem parâmetro de homologação), sessão persistente deste aparelho com textos coerentes (recarregar mantém o login; **Sair** limpa a sessão aqui), cópia em segundo plano que volta sozinha após recarregar/novo login da mesma conta (nunca para outra empresa, nem depois de sair) e roteiro no estado pós-ativação (restam somente backup antes da importação, importar catálogo+ordens no aparelho com dados reais mantendo o backup e testar no segundo dispositivo — ver [roteiro do Supabase](docs/supabase-roteiro-angelo.md)).
+Identidade visual única, simples, imersiva e futurista: paleta consolidada em
+`paleta.css`, abertura do cliente "Vidro Neon" (logo, slogan e uma única ação
+principal), acompanhamento em "Linha do Tempo Viva" no portal do link privado
+(cinco pontos luminosos em linguagem do cliente, ação do momento e atalhos
+Fotos/Pagamento/Garantia), menu técnico "Painel Orbital" (19 cartões com título
+curto e descrição) e o mascote Teczinho na área do cliente. Nenhuma regra de
+negócio mudou. Detalhes: [Identidade visual](docs/IDENTIDADE-VISUAL.md).
+
+A 1.29.2 consolidou as correções acumuladas da ativação real da nuvem: aba Equipe para uso real no endereço normal com o desbloqueio local (sem parâmetro de homologação), sessão persistente deste aparelho com textos coerentes (recarregar mantém o login; **Sair** limpa a sessão aqui), cópia em segundo plano que volta sozinha após recarregar/novo login da mesma conta (nunca para outra empresa, nem depois de sair) e roteiro no estado pós-ativação (restam somente backup antes da importação, importar catálogo+ordens no aparelho com dados reais mantendo o backup e testar no segundo dispositivo — ver [roteiro do Supabase](docs/supabase-roteiro-angelo.md)).
 
 A 1.29.1 consolidou o roteiro da nuvem no estado real (projeto Healthy/FREE, cadastro público desligado, migration aplicada), a chave pública de produção sem ambiguidade, a regra de merge somente com CI verde ([Publicação](docs/PUBLICACAO.md)) e a limpeza residual. A 1.29.0 entregou: Financeiro automático zero-manual (fechamento do orçamento espelha a venda, peças/terceirizado/frete = custo repassado, mão de obra = lucro), visões vendido/recebido com gráfico por dia/semana/mês/ano, revenda separada da OS, backup completo incluindo revendas e a limpeza do repositório (um único publicador; volta atrás pelo GitHub).
 

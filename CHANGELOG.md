@@ -5,6 +5,47 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.30.0]
+
+### Identidade visual única e imersiva: paleta consolidada, abertura "Vidro Neon", acompanhamento em Linha do Tempo Viva, menu técnico "Painel Orbital" e o mascote Teczinho
+
+- **Paleta única em `paleta.css`**: os nove valores canônicos (fundo `#080d11`,
+  cartão `#10191f`, borda `#31464f`, texto `#e0ecef`, texto secundário
+  `#9fb3ba`, ação/destaque `#7fe4ee`, progresso/sucesso `#89f6bd`, aviso
+  `#efcf86`, erro `#ff979f`) viraram tokens `--f5-*`; `style.css` guarda só os
+  aliases legados e os demais CSS passaram a referenciar os tokens, sem
+  duplicidades de valores entre arquivos. Botões de ação usam ciano com texto
+  escuro (contraste alto); componentes, alertas, PDF e etiqueta continuam
+  funcionando.
+- **Frente 1 — abertura "Vidro Neon"**: primeira tela com logo F5 Tec, o
+  slogan "Tecnologia em foco. Cuidado em cada etapa.", um único botão grande de
+  ação principal ("novo atendimento") e três atalhos discretos
+  (Triagem/Diagnóstico/Entrega) para os blocos existentes do formulário.
+  Brilho ciano suave, cartões translúcidos de borda fina e título grande com
+  pouco texto por tela. A apresentação de carregamento (boot) e as regras do
+  formulário não mudaram.
+- **Frente 2 — acompanhamento "Linha do Tempo Viva"** no portal do link
+  privado: cinco pontos luminosos numa linha acendem em menta conforme a OS
+  avança, com estados em linguagem do cliente (ex.: "Seu aparelho está no
+  diagnóstico"), um botão de ação do momento (ver laudo e orçamento / escolher
+  pagamento / confirmar coleta / avaliar atendimento) e atalhos discretos para
+  Fotos, Pagamento e Garantia (90 dias). Transições suaves respeitam
+  `prefers-reduced-motion`. O backend, o RPC e as regras de resposta/avaliação
+  seguem intactos; o estado técnico sai da vista do cliente.
+- **Frente 3 — menu técnico "Painel Orbital"**: os 19 destinos viraram cartões
+  grandes de toque (dois por linha no celular, três no desktop), com título
+  curto e uma linha dizendo o que há dentro, sem numeração. Os painéis, IDs,
+  funções e a senha da área técnica não mudaram.
+- **Teczinho, o mascote**: presente só na área do cliente (abertura e
+  acompanhamento), num canto da tela, sem cobrir botões, campos ou preços; fala
+  curta e divertida por momento (chegada, diagnóstico, orçamento, reparo,
+  entrega), pose muda com a emoção (acenando, pensando, comemorando), toque no
+  avatar esconde/mostra a fala e a fala acompanha cada ponto da linha do tempo.
+  A área técnica segue sem mascote.
+- **Documentação**: `docs/IDENTIDADE-VISUAL.md` registra a paleta, a tipografia
+  e onde o Teczinho aparece; as specs de visual (menu, abertura e a nova
+  `identidade-visual.spec.cjs`) cobrem as três frentes em 390px e 1280px.
+
 ## [1.29.2]
 
 ### Correções acumuladas da ativação real: área da equipe para uso real, sessão coerente, cópia em segundo plano que volta sozinha e roteiro pós-ativação

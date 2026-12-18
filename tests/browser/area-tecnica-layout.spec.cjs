@@ -43,10 +43,19 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       "btnModoCheckout",
       "btnModoHistorico",
     ]);
-    const rotulos = await nav.locator('[role="tab"]').allTextContents();
-    rotulos.forEach((rotulo, i) =>
-      expect(rotulo).toMatch(new RegExp(`^${i + 1}\\. `)),
-    );
+    const rotulos = await nav
+      .locator('[role="tab"] .technical-menu-label')
+      .allTextContents();
+    const esperados = [
+      "Triagem",
+      "Diagnóstico",
+      "Orçamento",
+      "Execução",
+      "Histórico",
+    ];
+    rotulos
+      .slice(0, 5)
+      .forEach((rotulo, i) => expect(rotulo).toBe(esperados[i]));
     await expect(page.locator("#menuEtapas")).toBeHidden();
     await page.locator("#acessoTecnico > summary").click();
     await page.locator("#entrarAssistencia").click();

@@ -1,0 +1,46 @@
+/* Paleta única F5 Tec — valores canônicos do site inteiro (docs/IDENTIDADE-VISUAL.md).
+ * Nenhum outro arquivo define cores por valor: tudo referencia estes tokens.
+ * Frentes Vidro Neon (abertura), Linha do Tempo Viva (acompanhamento) e
+ * Painel Orbital (menu técnico) usam exatamente esta paleta. */
+:root {
+  color-scheme: dark;
+  /* Base */
+  --f5-fundo: #080d11;
+  --f5-carta: #10191f;
+  --f5-borda: #31464f;
+  --f5-texto: #e0ecef;
+  --f5-texto-suave: #9fb3ba;
+  --f5-acao: #7fe4ee;
+  --f5-sucesso: #89f6bd;
+  --f5-aviso: #efcf86;
+  --f5-erro: #ff979f;
+  /* Ação sobre cor cheia (botão primário) usa texto escuro para contraste */
+  --f5-acao-claro: #a8f1f8;
+  --f5-acao-texto: #080d11;
+  /* Superfícies derivadas (uma única definição para todos os componentes) */
+  --f5-superficie-2: #122329;
+  --f5-superficie-3: #0a1217;
+  --f5-superficie-4: #21343b;
+  --f5-alerta-info-fundo: #0d2b32;
+  --f5-alerta-info-borda: #35616a;
+  --f5-alerta-info-texto: #b9eaf0;
+  --f5-alerta-ok-fundo: #0d2c23;
+  --f5-alerta-ok-borda: #366c53;
+  --f5-alerta-ok-texto: #a7efc4;
+  --f5-alerta-aviso-fundo: #302719;
+  --f5-alerta-aviso-borda: #695733;
+  --f5-alerta-aviso-texto: #efcf86;
+  --f5-alerta-erro-fundo: #321d23;
+  --f5-alerta-erro-borda: #76414c;
+  --f5-alerta-erro-texto: #ffc2c7;
+  /* Forma, movimento e tipografia únicos */
+  --f5-sombra: 0 8px 32px #00000020;
+  --f5-sombra-alta: 0 12px 40px #00000059;
+  --f5-raio: 12px;
+  --f5-transicao: 0.2s ease;
+  --f5-alvo-toque: 44px;
+  --f5-fonte:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    sans-serif;
+  --f5-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
