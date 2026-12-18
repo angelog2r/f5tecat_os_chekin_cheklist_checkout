@@ -50,6 +50,25 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas
   }
 });
 
+test("Teczinho orienta com falas práticas nos termos e no checklist do cliente", (t) => {
+  const { doc, guia } = abrir(t);
+  const falas = [
+    [
+      "perguntasTriagem",
+      "Responda esse checklist rapidinho para a gente fazer a entrada do aparelho (check-in).",
+    ],
+    [
+      "blocoTermos",
+      "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.",
+    ],
+  ];
+
+  for (const [id, fala] of falas) {
+    assert.equal(guia.revelar(doc.getElementById(id)), true, id);
+    assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
+  }
+});
+
 test("Teczinho some em todas as telas da área técnica e volta ao cliente", (t) => {
   const { doc, w, estado } = abrir(t);
   const mascote = doc.getElementById("teczinho");

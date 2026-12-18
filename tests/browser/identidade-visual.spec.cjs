@@ -109,7 +109,7 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
     .toBe(true);
 });
 
-test("abertura Vidro Neon: uma ação principal e três atalhos discretos", async ({
+test("abertura Vidro Neon: uma ação principal sem atalhos que não funcionam", async ({
   page,
 }) => {
   await abrirIndex(page);
@@ -118,15 +118,10 @@ test("abertura Vidro Neon: uma ação principal e três atalhos discretos", asyn
   await expect(acao).toBeVisible();
   await expect(acao).toHaveText("novo atendimento");
   await expect(acao).toHaveAttribute("href", "#formOS");
-  const atalhos = page.locator(".atalhos-neon .atalho-neon");
-  await expect(atalhos).toHaveCount(3);
-  await expect(atalhos).toHaveText(["Triagem", "Diagnóstico", "Entrega"]);
-  expect(
-    await atalhos.evaluateAll((els) => els.map((e) => e.getAttribute("href"))),
-  ).toEqual(["#blocoTriagem", "#defeito", "#servicoEntrega"]);
+  await expect(page.locator(".atalhos-neon, .atalho-neon")).toHaveCount(0);
 });
 
-test("abertura Vidro Neon: ação maior que atalhos e sem corte horizontal", async ({
+test("abertura Vidro Neon: ação principal sem corte horizontal", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -134,16 +129,8 @@ test("abertura Vidro Neon: ação maior que atalhos e sem corte horizontal", asy
     [1280, 900],
   ]) {
     await abrirIndex(page, { width, height });
-    const [tAcao, tAtalho] = await Promise.all([
-      page
-        .locator("a.acao-neon")
-        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-      page
-        .locator(".atalhos-neon .atalho-neon")
-        .first()
-        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-    ]);
-    expect(tAcao).toBeGreaterThan(tAtalho);
+    await expect(page.locator("a.acao-neon")).toBeVisible();
+    await expect(page.locator(".atalhos-neon, .atalho-neon")).toHaveCount(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
