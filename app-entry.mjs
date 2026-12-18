@@ -1,34 +1,19 @@
+import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
+import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=26&interface=1";
+import { iniciarTeczinho } from "./modules/teczinho.mjs?v=31.0";
+
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
-// Uma falha transitória ao abrir a página pela primeira vez não deve obrigar
-// a pessoa a descobrir e acionar uma recarga manual.
+// Repetir a recuperação transacional evita recarga manual em falha transitória
+// de armazenamento na primeira abertura; os journals e Web Locks tornam isso seguro.
 const aguardar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function importarComRetry(url) {
+async function recuperarComRetry() {
   try {
-    return await import(url);
+    await recuperarBackupNoInicio(window);
   } catch (primeiraFalha) {
     await aguardar(180);
     try {
-      // A query nova contorna entradas de erro transitório do mapa de módulos.
-      return await import(`${url}&tentativa=2`);
-    } catch (segundaFalha) {
-      throw new AggregateError(
-        [primeiraFalha, segundaFalha],
-        `Falha ao carregar ${url} após nova tentativa.`,
-        { cause: segundaFalha },
-      );
-    }
-  }
-}
-
-async function recuperarComRetry(recuperar) {
-  try {
-    await recuperar(window);
-  } catch (primeiraFalha) {
-    await aguardar(180);
-    try {
-      // A recuperação local é idempotente e protegida por Web Locks/journal.
-      await recuperar(window);
+      await recuperarBackupNoInicio(window);
     } catch (segundaFalha) {
       throw new AggregateError(
         [primeiraFalha, segundaFalha],
@@ -40,22 +25,18 @@ async function recuperarComRetry(recuperar) {
 }
 
 try {
-  const [backup, app, teczinho] = await Promise.all([
-    importarComRetry("./modules/aplicacao/backup-completo-interface.mjs?v=26"),
-    importarComRetry("./modules/aplicacao.mjs?v=26&interface=1"),
-    importarComRetry("./modules/teczinho.mjs?v=31.0"),
-  ]);
-  await recuperarComRetry(backup.recuperarBackupNoInicio);
-  const aplicacao = app.iniciarAplicacao(window);
+  await recuperarComRetry();
+  const aplicacao = iniciarAplicacao(window);
   // Termine a restauração e a montagem do formulário antes do guia alterar a
   // apresentação dos campos. Isso elimina a corrida da abertura sem cache.
   await aplicacao.pronto;
   // Teczinho acompanha só a área do cliente (a página do formulário).
   if (window.document.getElementById("formOS"))
-    teczinho.iniciarTeczinho(window.document, { momento: "chegada" });
+    iniciarTeczinho(window.document, { momento: "chegada" });
   try {
-    const guia = await importarComRetry("./modules/fluxo-guiado.mjs?v=31.2");
-    aplicacao.iniciarGuia(guia.iniciarFluxoGuiado);
+    const { iniciarFluxoGuiado } =
+      await import("./modules/fluxo-guiado.mjs?v=31.2");
+    aplicacao.iniciarGuia(iniciarFluxoGuiado);
   } catch (error) {
     console.warn("Guia indisponível; formulário completo mantido.", error);
   }

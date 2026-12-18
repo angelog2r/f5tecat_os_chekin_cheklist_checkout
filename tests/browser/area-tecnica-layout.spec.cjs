@@ -113,7 +113,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      const acessos = nav.locator(".mode-btn:not([hidden])");
+      const acessos = nav.locator('.mode-btn[role="tab"]:not([hidden])');
       await expect(acessos).toHaveCount(19);
       for (let i = 0; i < (await acessos.count()); i++)
         await expect(acessos.nth(i)).toBeVisible();
