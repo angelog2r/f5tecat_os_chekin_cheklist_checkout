@@ -423,6 +423,7 @@ export function iniciarFluxoGuiado({
         ] || null;
     }
     state.index = Math.max(0, list.indexOf(state.current));
+    document.body.dataset.flowIndex = String(state.index);
     posicoes[key] = state.index;
     try {
       root.sessionStorage.setItem(chavePosicao, JSON.stringify(posicoes));
