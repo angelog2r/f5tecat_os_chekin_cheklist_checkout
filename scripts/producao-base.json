@@ -1,14 +1,26 @@
 {
-  "commit": "152bf6560cddf3d1ac47de82e6fa9d3e96a7ad11",
-  "run": 50043437537,
+  "commit": "f0a2466ce37654e11fabde107061c2f02fcbe688",
+  "run": 50218992551,
   "atuais": [
     {
       "arquivo": "app-entry.mjs",
-      "sha256": "02dd19a21b93d6458778082598e24844b3f158b43ca8d28109e18ea2cc1e4424"
+      "sha256": "cb3c7cb1db4eeb1b6c58970a606ed1c168317f290131f1bce629471416ddff06"
+    },
+    {
+      "arquivo": "assets/teczinho/teczinho-acenando.png",
+      "sha256": "3f9d2944434366b9711d800f193d757c49cc70ac8daa0a37e50ea4ec80dcd50b"
+    },
+    {
+      "arquivo": "assets/teczinho/teczinho-comemorando.png",
+      "sha256": "05e9a46084c2e4e88a7d5bd44c173e152b664a71382e3bbfad54a2aadb6a7191"
+    },
+    {
+      "arquivo": "assets/teczinho/teczinho-pensando.png",
+      "sha256": "d18b7c41ecd27988439a3848b0ada385a1cea4110a69d16ed65cce5552decce2"
     },
     {
       "arquivo": "boot.css",
-      "sha256": "d4a945fcab0b674dca52e90d050588bd57dd3e205fc0bc69eb543199528f10e2"
+      "sha256": "04af7c38b1b6b764b18f42adc2b0d02825c46d994a39f24b4fdf3a6782959ae7"
     },
     {
       "arquivo": "boot.js",
@@ -16,19 +28,19 @@
     },
     {
       "arquivo": "componentes.css",
-      "sha256": "849fd659fa7844fe3f3b86ec272f9bdc47e89da098fe2208852c3563a12d5d1e"
+      "sha256": "fde5332ddd5cbd5bf51b5a09ae91d3c651fccf9c30f9d720b9794c2853e11b4b"
     },
     {
       "arquivo": "config.mjs",
-      "sha256": "2f40285536450ae3debd2795d638479c6ce3d1365985a7c23ec4a71efaad8bf3"
+      "sha256": "34a53e7ac23d45614c8f7ce9085ecaa602ed66e179a52cb6d2528b81db859c4d"
     },
     {
       "arquivo": "conta.html",
-      "sha256": "8a5cc7bc4b5247f37b2a51a6b5175090dd45d15714761a732c6894fd2de72667"
+      "sha256": "46031ed76d2f19ab6add29ac1388db12bef3b998f6313b0474be1df9a44be0b4"
     },
     {
       "arquivo": "dark-tech.css",
-      "sha256": "ed734120a1c16369263e1e97612d35d77b0fc9b2aa103bac1b229da112832105"
+      "sha256": "def7fcf30f074e89625cbc17bd6ef688440758c7df9444e216762814ba7b5ab3"
     },
     {
       "arquivo": "dark-tech/index.html",
@@ -40,7 +52,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "71c38d3307f70d844e5d84020bbfd38c825d97d95d499d49510905dcef07cd6b"
+      "sha256": "388dd80b07ae521fb5ac1c4b6c368da53b94ca03a736f778143ad89cc58b37ae"
     },
     {
       "arquivo": "logo-f5tec-transparente.png",
@@ -392,7 +404,7 @@
     },
     {
       "arquivo": "modules/portal-interface.mjs",
-      "sha256": "fe344f5e07e2918c2e7b4a3c968380f5adced91e299c5170509e2f2f8fcb4e6e"
+      "sha256": "0d43227579aaf3e6d1c0b97aa36d4ece058204e855d6ba8c2a9fe73766aa0d9b"
     },
     {
       "arquivo": "modules/rascunho-formulario.mjs",
@@ -423,6 +435,10 @@
       "sha256": "41c7fc243549c955bc5f8a5db6ddd7c0389d6abdc83d02fbc5e817d3b57c795d"
     },
     {
+      "arquivo": "modules/teczinho.mjs",
+      "sha256": "aef431fa72255461b4ac036f0b27273fe2fb71c017885b57daf335a5a83e6514"
+    },
+    {
       "arquivo": "modules/transacao-local.mjs",
       "sha256": "faaefd328580a8e23c4cc93e1d69680a349f327b93fd3f6219c93d8a55300e33"
     },
@@ -439,24 +455,32 @@
       "sha256": "d829d5f98eca2b731311a1e6865dfe0a0ca86ef681f47cb37fd1bd7186c04897"
     },
     {
+      "arquivo": "paleta.css",
+      "sha256": "043a950e99b862fddd7d0a0474f9ace9b3b2c611722575471a261b429d9a8089"
+    },
+    {
       "arquivo": "politica-privacidade.html",
-      "sha256": "c5c3ae060ad8e313c82405d414bda20f5d135695ee04b30227327d741629001a"
+      "sha256": "d5f6857cd7ff0262fc0f1fa230329d0b4b857e02b45a4f82b2344a82782ec958"
     },
     {
       "arquivo": "portal.css",
-      "sha256": "44ddf2eaedaa0874a1757e712155b9ec48ec6d8549e8118ce498e874024f20c6"
+      "sha256": "018f05e3a4ac45d3a7d359c9128cbc64ee0da028f9791ab5baa51747cec99a2b"
     },
     {
       "arquivo": "portal.html",
-      "sha256": "18a797e168558eb5d104340b002683195cf4a6bf267e699e06b74fa493a8ab78"
+      "sha256": "227eb13f32d020efdaede022b6219a16893c84a3f18b042d949604c462d54e78"
     },
     {
       "arquivo": "privacidade.css",
-      "sha256": "86907902026a8e14a8f57dae5ab0ef14601bc93491bfc7c5b82680216e7b76ae"
+      "sha256": "2e183bc0ef0aed5a8ca3500acf2d1e87e4078e82723edb109c373c98ae23606b"
     },
     {
       "arquivo": "style.css",
-      "sha256": "56c2e7d3692ba42acabddc51f5ac78df79b4729fcc820d92dc67d6fbe84e07e0"
+      "sha256": "15093f2f10777bbe3bdf83606c3588b504e6f8f94557a74a515c37836d5e8598"
+    },
+    {
+      "arquivo": "teczinho.css",
+      "sha256": "2fdd98c0cfbe55aeeb6f793cbab9835647a3d3db2fa78ba52b0b2a1610c9192c"
     },
     {
       "arquivo": "utils.mjs",
