@@ -45,7 +45,7 @@ http
     ) {
       const html = readPublicFile(file, { compatibilidade: true })
         .toString()
-        .replace(/app-entry\.mjs\?v=\d+/, "test-entry.mjs");
+        .replace(/app-entry\.mjs\?v=\d+(?:\.\d+)?/, "test-entry.mjs");
       res.writeHead(200, { "content-type": "text/html" });
       res.end(html);
       return;
