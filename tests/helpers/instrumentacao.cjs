@@ -36,6 +36,8 @@ function instrumentar(source) {
 }
 function entrada({ navegador = false } = {}) {
   let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=26';\n`;
+  // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
+  source += `import './modules/teczinho.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
     source += `import * as modulo${i} from './${f}?v=26';\n`;
   });

@@ -121,7 +121,7 @@ label:has(input[type="checkbox"]) {
 
 /* Estado atual em linguagem do cliente. */
 .estado-atual {
-  margin: 1.25rem 0 0.85rem;
+  margin: 0.95rem 0 0.6rem;
   font-size: clamp(1.18rem, 3.6vw, 1.62rem);
   font-weight: 700;
   line-height: 1.25;

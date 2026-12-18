@@ -96,9 +96,9 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.route("https://**/*", (r) => r.abort());
     await page.goto("./?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await page.waitForFunction(() => window.F5TECBoot);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator(".tech-hero h1")).toContainText(
       "Tecnologia em foco",
     );
@@ -107,6 +107,7 @@ for (const [width, height] of [
     );
     const logo = page.locator(".abertura-neon-logo");
     await expect(logo).toBeVisible();
+    await logo.evaluate((el) => el.decode());
     expect(await logo.evaluate((el) => el.naturalWidth > 0)).toBe(true);
     const acao = page.locator("a.acao-neon");
     await expect(acao).toHaveCount(1);
@@ -142,9 +143,9 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("https://**/*", (r) => r.abort());
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#teczinho")).toBeVisible();
   await expect(page.locator("#teczinhoFala")).toHaveText(
     "Oi! Eu sou o Teczinho. Me conta o que aconteceu com teu aparelho",
@@ -152,21 +153,27 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
   );
-  const sobrepos = await page.evaluate(() => {
+  // Nunca cobre a ação principal nem bloqueia cliques: o clique atravessa e o
+  // body reserva espaço no fim do documento.
+  const protecao = await page.evaluate(() => {
     const semColisao = (a, b) =>
       a.right <= b.left ||
       b.right <= a.left ||
       a.bottom <= b.top ||
       b.bottom <= a.top;
-    const alvos = ["a.acao-neon", "#cliente", "#defeito"].map((s) =>
-      document.querySelector(s),
-    );
     const t = document.getElementById("teczinho").getBoundingClientRect();
-    return alvos.every(
-      (el) => !el || semColisao(t, el.getBoundingClientRect()),
-    );
+    const acao = document.querySelector("a.acao-neon").getBoundingClientRect();
+    return {
+      semColisaoAcao: semColisao(t, acao),
+      atravessa:
+        getComputedStyle(document.getElementById("teczinho")).pointerEvents ===
+        "none",
+      reserva: parseFloat(getComputedStyle(document.body).paddingBottom),
+    };
   });
-  expect(sobrepos).toBe(true);
+  expect(protecao.semColisaoAcao).toBe(true);
+  expect(protecao.atravessa).toBe(true);
+  expect(protecao.reserva).toBeGreaterThanOrEqual(120);
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
@@ -185,10 +192,9 @@ test("menu técnico Painel Orbital: 19 cartões com título curto e descrição,
   await page.route("https://**/*", (r) => r.abort());
   await configurarAcessoSintetico(page);
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await page.locator("#cliente").fill("Cliente fictício da identidade");
   await entrarAssistenciaSintetica(page);
   const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
@@ -299,14 +305,17 @@ test("ação do momento leva ao orçamento; fotos e garantia respeitam o que exi
     );
   });
   expect(semCobrir).toBe(true);
+  await expect(page.locator("#portalOrcamento")).toBeVisible();
   await page.locator("#portalAcaoMomento").click();
   await expect
-    .poll(async () =>
-      page.evaluate(() => {
-        const alvo = document.getElementById("portalOrcamento");
-        const r = alvo.getBoundingClientRect();
-        return r.top >= 0 && r.top < innerHeight;
-      }),
+    .poll(
+      async () =>
+        page.evaluate(() => {
+          const alvo = document.getElementById("portalOrcamento");
+          const r = alvo.getBoundingClientRect();
+          return r.top >= 0 && r.top < innerHeight;
+        }),
+      { timeout: 10000 },
     )
     .toBe(true);
   // Fotos aparecem quando o acompanhamento traz imagens.

@@ -459,6 +459,7 @@ textarea[aria-invalid="true"],
 }
 .btn-quick.ok {
   background: var(--f5-sucesso);
+  color: var(--f5-acao-texto);
 }
 .btn-quick:hover {
   opacity: 0.9;
