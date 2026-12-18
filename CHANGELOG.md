@@ -5,6 +5,27 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.31.0]
+
+### Ajustes do redesenho após uso no celular
+
+- **Um só novo atendimento**: o botão de reinício dentro do formulário não
+  aparece durante a jornada do cliente; o CTA grande da abertura permanece como
+  a única ação para começar.
+- **Marca fiel**: logo anexado pelo Angelo é usado byte a byte em todos os
+  pontos, somente com “F5 Tec” e “Atualização Tecnológica”, sem rosto ou fundo.
+- **Teczinho recortado**: a imagem transparente anexada é usada sem alterações
+  em todos os nomes de pose, sem quadrado branco, borda ou moldura. O balão é
+  menor e muda com cada pergunta do cliente, trazendo uma dica prática; o
+  personagem continua ausente da área técnica.
+- **Jornada e menu**: mantidos a abertura imersiva, os pontos de acompanhamento
+  em verde menta e os cartões técnicos tocáveis; a navegação do cliente não
+  mostra barra nem rótulos de etapa técnica.
+- **Primeira abertura**: URLs das folhas de estilo, do módulo de entrada, do
+  fluxo guiado e das imagens foram invalidadas para evitar mistura de arquivos
+  antigos em cache após o redesenho. Salvamento automático, fotos, financeiros,
+  nuvem, PDF A4 e etiqueta térmica permanecem sem alteração funcional.
+
 ## [1.30.0]
 
 ### Identidade visual única e imersiva: paleta consolidada, abertura "Vidro Neon", acompanhamento em Linha do Tempo Viva, menu técnico "Painel Orbital" e o mascote Teczinho

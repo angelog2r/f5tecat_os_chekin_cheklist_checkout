@@ -12,15 +12,15 @@ const MOMENTOS = {
     pose: "acenando",
   },
   diagnostico: {
-    fala: "Achei o problema. Confere o laudo e escolhe como quer pagar.",
+    fala: "Teu aparelho tá no diagnóstico. Assim que fechar, te mostro tudo por aqui.",
     pose: "pensando",
   },
   orcamento: {
-    fala: "Escolhe como quer pagar e aprova o orçamento, combinado?",
+    fala: "Confere os valores com calma. Peça pelo preço que eu paguei, sem margem escondida.",
     pose: "pensando",
   },
   reparo: {
-    fala: "Tá quase! Finalizando o reparo e os testes finais.",
+    fala: "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
     pose: "pensando",
   },
   entrega: {
@@ -39,9 +39,9 @@ const MOMENTOS = {
 
 const URL_ATIVOS = new URL("../assets/teczinho/", import.meta.url);
 const POSES = {
-  acenando: new URL("teczinho-acenando.png", URL_ATIVOS).href,
-  pensando: new URL("teczinho-pensando.png", URL_ATIVOS).href,
-  comemorando: new URL("teczinho-comemorando.png", URL_ATIVOS).href,
+  acenando: new URL("teczinho-acenando.png?v=31.0", URL_ATIVOS).href,
+  pensando: new URL("teczinho-pensando.png?v=31.0", URL_ATIVOS).href,
+  comemorando: new URL("teczinho-comemorando.png?v=31.0", URL_ATIVOS).href,
 };
 
 export function iniciarTeczinho(doc, opcoes = {}) {
@@ -63,8 +63,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   foto.className = "teczinho-foto";
   foto.id = "teczinhoFoto";
   foto.alt = "";
-  foto.width = 74;
-  foto.height = 74;
+  foto.width = 55;
+  foto.height = 70;
 
   const fala = doc.createElement("p");
   fala.className = "teczinho-fala";
