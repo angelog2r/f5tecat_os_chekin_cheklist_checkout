@@ -941,6 +941,7 @@ body[data-guided] .terms-box {
   margin-block: 8px;
 }
 body[data-guided] #btnNovoAtendimento {
+  display: none;
   width: auto;
   margin: 0 0 14px auto;
   min-height: 38px;
