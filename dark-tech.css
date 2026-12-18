@@ -635,6 +635,7 @@ body[data-guided] #avisoPrivacidadeCliente p {
   font-size: 11px;
 }
 .flow-header {
+  position: relative;
   padding: 12px 4px 20px;
   scroll-margin-top: 18px;
 }

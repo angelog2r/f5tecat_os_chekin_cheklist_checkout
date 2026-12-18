@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="./paleta.css">
   <link rel="stylesheet" href="./style.css?v=41">
   <link rel="stylesheet" href="./boot.css?v=13">
-  <link rel="stylesheet" href="./dark-tech.css?v=9">
-  <link rel="stylesheet" href="./componentes.css?v=13">
-  <link rel="stylesheet" href="./teczinho.css?v=2">
+  <link rel="stylesheet" href="./dark-tech.css?v=10">
+  <link rel="stylesheet" href="./componentes.css?v=14">
+  <link rel="stylesheet" href="./teczinho.css?v=3">
 </head>
 <body>
 
@@ -67,15 +67,12 @@
     <div class="tech-eyebrow"><span aria-hidden="true">//</span> ASSISTÊNCIA TÉCNICA · F5 Tec</div>
     <img src="./logo-f5tec-transparente.png?v=31.0" alt="F5 Tec — Atualização Tecnológica" class="abertura-neon-logo" />
     <h1>Tecnologia em foco.<br><span>Cuidado em cada etapa.</span></h1>
-    <div class="abertura-neon-chamada">
-      <a class="acao-neon" href="#formOS">novo atendimento</a>
-    </div>
     <div class="tech-hero-bottom"><span>GESTÃO DE ORDENS DE SERVIÇO</span><span class="tech-coordinate" aria-hidden="true">[ CHECK-IN → CHECK-OUT ]</span></div>
   </div>
 </header>
 
 <div id="retornoMenuAssistencia" class="technical-menu-return" hidden>
-  <button type="button" id="voltarMenuAssistencia"><span aria-hidden="true">↩</span> Menu</button>
+  <button type="button" id="voltarMenuAssistencia"><span aria-hidden="true">☰</span> Menu</button>
 </div>
 <main class="container" id="main">
   <!-- MODAIS -->
@@ -223,7 +220,6 @@
 
     <!-- ABA 1: CLIENTE -->
     <div id="painelCliente" role="tabpanel" aria-labelledby="btnModoCliente" tabindex="0">
-    <button type="button" id="btnNovoAtendimento" class="btn-novo">＋ Novo Atendimento</button>
     <section class="card" id="blocoDadosOS">
       <h2>1. Triagem e Check-in</h2>
       <div class="field">
@@ -1249,36 +1245,30 @@ Termos completos: *Lidos e aceitos digitalmente*
       <div id="conteudoAssistencia" hidden inert>
       <h2 id="tituloMenuAssistencia" class="technical-menu-title" tabindex="-1">Menu da assistência</h2>
       <nav class="mode-switch" aria-label="Funções do sistema">
-        <label for="menuEtapas" hidden>Função do sistema</label>
-        <select id="menuEtapas" hidden aria-describedby="ajudaMenuEtapas">
-          <option value="cliente">Triagem</option>
-          <option value="tecnico">Diagnóstico</option>
-          <option value="os">Orçamento</option>
-          <option value="checkout" disabled>Execução</option>
-          <option value="historico">Histórico</option>
-<option value="financeiro">Financeiro</option><option value="catalogo">Catálogo</option><option value="quadro">Quadro</option><option value="calendario">Calendário</option><option value="cadastros">Clientes</option><option value="interna">OS interna</option><option value="lembretes">Lembretes</option><option value="contratos">Contratos</option><option value="estoque">Estoque</option><option value="importacao">Importar clientes</option><option value="assinatura">Assinaturas</option><option value="backup">Backup completo</option><option value="recuperacao">Base anterior</option><option value="equipe">Nuvem e equipe</option>
+        <select id="menuEtapas" hidden aria-hidden="true" tabindex="-1">
+          <option value="cliente">Triagem</option><option value="tecnico">Diagnóstico</option><option value="os">Orçamento</option><option value="checkout" disabled>Execução</option><option value="historico">Histórico</option><option value="financeiro">Financeiro</option><option value="catalogo">Catálogo</option><option value="quadro">Quadro</option><option value="calendario">Calendário</option><option value="cadastros">Clientes</option><option value="interna">OS interna</option><option value="lembretes">Lembretes</option><option value="contratos">Contratos</option><option value="estoque">Estoque</option><option value="importacao">Importar clientes</option><option value="assinatura">Assinaturas</option><option value="backup">Backup completo</option><option value="recuperacao">Base anterior</option><option value="equipe">Nuvem e equipe</option>
         </select>
-        <small hidden id="ajudaMenuEtapas" class="field-note">Uso da assistência. As etapas técnicas pedem senha de acesso.</small>
         <div role="tablist" aria-label="Funções do sistema" class="abas-principais">
-        <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente"><span class="technical-menu-icon" aria-hidden="true" data-icone="📋"></span><span class="technical-menu-label">Triagem</span><span class="technical-menu-desc">Check-in do cliente, aparelho e defeito.</span></button>
-        <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔍"></span><span class="technical-menu-label">Diagnóstico</span><span class="technical-menu-desc">Vistoria técnica, fotos e laudo.</span></button>
-        <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS"><span class="technical-menu-icon" aria-hidden="true" data-icone="🧾"></span><span class="technical-menu-label">Orçamento</span><span class="technical-menu-desc">Preços, aprovação e pagamento.</span></button>
-        <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout"><span class="technical-menu-icon" aria-hidden="true" data-icone="🛠️"></span><span class="technical-menu-label">Execução</span><span class="technical-menu-desc">Reparo, testes e check-out.</span></button>
-        <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗂️"></span><span class="technical-menu-label">Histórico</span><span class="technical-menu-desc">OS encerradas e garantia.</span></button>
-<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro"><span class="technical-menu-icon" aria-hidden="true" data-icone="📊"></span><span class="technical-menu-label">Financeiro</span><span class="technical-menu-desc">Caixa, despesas, lucro e gráficos.</span></button>
-<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏷️"></span><span class="technical-menu-label">Catálogo</span><span class="technical-menu-desc">Modelos, serviços e preços.</span></button>
-<button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📌"></span><span class="technical-menu-label">Quadro</span><span class="technical-menu-desc">OS em cartões por status.</span></button>
-<button type="button" class="mode-btn" id="btnModoCalendario" role="tab" data-modo="calendario" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📅"></span><span class="technical-menu-label">Calendário</span><span class="technical-menu-desc">Agenda de prazos e visitas.</span></button>
-<button type="button" class="mode-btn" id="btnModoCadastros" role="tab" data-modo="cadastros" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="👥"></span><span class="technical-menu-label">Clientes</span><span class="technical-menu-desc">Clientes e aparelhos cadastrados.</span></button>
-<button type="button" class="mode-btn" id="btnModoInterna" role="tab" data-modo="interna" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗄️"></span><span class="technical-menu-label">OS interna</span><span class="technical-menu-desc">Anotações internas da equipe.</span></button>
-<button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔔"></span><span class="technical-menu-label">Lembretes</span><span class="technical-menu-desc">Avisos de revisão e retorno.</span></button>
-<button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📄"></span><span class="technical-menu-label">Contratos</span><span class="technical-menu-desc">Contratos e condições de serviço.</span></button>
-<button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📦"></span><span class="technical-menu-label">Estoque</span><span class="technical-menu-desc">Peças, saldo e movimentações.</span></button>
-<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="⬇️"></span><span class="technical-menu-label">Importar clientes</span><span class="technical-menu-desc">Planilha de clientes em lote.</span></button>
-<button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura"><span class="technical-menu-icon" aria-hidden="true" data-icone="✒️"></span><span class="technical-menu-label">Assinaturas</span><span class="technical-menu-desc">Planos e recorrências de clientes.</span></button>
-<button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span><span class="technical-menu-desc">Exportar e proteger a base.</span></button>
-<button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🕘"></span><span class="technical-menu-label">Base anterior</span><span class="technical-menu-desc">Recuperar um backup salvo.</span></button>
-<button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span><span class="technical-menu-desc">Sincronizar, usuários e empresas.</span></button>
+        <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente"><span class="technical-menu-icon" aria-hidden="true" data-icone="📋"></span><span class="technical-menu-label">Triagem</span></button>
+        <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔍"></span><span class="technical-menu-label">Diagnóstico</span></button>
+        <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS"><span class="technical-menu-icon" aria-hidden="true" data-icone="🧾"></span><span class="technical-menu-label">Orçamento</span></button>
+        <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout"><span class="technical-menu-icon" aria-hidden="true" data-icone="🛠️"></span><span class="technical-menu-label">Execução</span></button>
+        <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗂️"></span><span class="technical-menu-label">Histórico</span></button>
+<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro"><span class="technical-menu-icon" aria-hidden="true" data-icone="📊"></span><span class="technical-menu-label">Financeiro</span></button>
+<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏷️"></span><span class="technical-menu-label">Catálogo</span></button>
+<button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📌"></span><span class="technical-menu-label">Quadro</span></button>
+<button type="button" class="mode-btn" id="btnModoCalendario" role="tab" data-modo="calendario" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📅"></span><span class="technical-menu-label">Calendário</span></button>
+<button type="button" class="mode-btn" id="btnModoCadastros" role="tab" data-modo="cadastros" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="👥"></span><span class="technical-menu-label">Clientes</span></button>
+<button type="button" class="mode-btn" id="btnModoInterna" role="tab" data-modo="interna" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗄️"></span><span class="technical-menu-label">OS interna</span></button>
+<button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔔"></span><span class="technical-menu-label">Lembretes</span></button>
+<button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📄"></span><span class="technical-menu-label">Contratos</span></button>
+<button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📦"></span><span class="technical-menu-label">Estoque</span></button>
+<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="⬇️"></span><span class="technical-menu-label">Importar clientes</span></button>
+<button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura"><span class="technical-menu-icon" aria-hidden="true" data-icone="✒️"></span><span class="technical-menu-label">Assinaturas</span></button>
+<button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span></button>
+<button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🕘"></span><span class="technical-menu-label">Base anterior</span></button>
+<button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span></button>
+<button type="button" id="btnNovoAtendimento" class="mode-btn technical-menu-action"><span class="technical-menu-icon" aria-hidden="true" data-icone="＋"></span><span class="technical-menu-label">Novo Atendimento</span></button>
         </div>
       </nav>
       <button type="button" id="sairAssistencia">Bloquear área técnica</button>
@@ -1293,7 +1283,7 @@ Termos completos: *Lidos e aceitos digitalmente*
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=31.1"></script>
+<script type="module" src="./app-entry.mjs?v=31.2"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

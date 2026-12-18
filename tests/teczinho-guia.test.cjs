@@ -34,10 +34,7 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas
       "defeito",
       "Me conta o que aconteceu com ele. Quanto mais detalhe, mais rápido eu acho o problema.",
     ],
-    [
-      "senha",
-      "Qual é a senha que desbloqueia a tela? É só pra testar depois do conserto.",
-    ],
+    ["senha", null],
     [
       "servicoEntrega",
       "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
@@ -46,7 +43,11 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas
 
   for (const [id, fala] of falas) {
     assert.equal(guia.revelar(doc.getElementById(id)), true, id);
-    assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
+    const esperada =
+      id === "senha"
+        ? doc.getElementById("ajudaSenhaDispositivo").textContent
+        : fala;
+    assert.equal(doc.getElementById("teczinhoFala").textContent, esperada, id);
   }
 });
 
@@ -67,6 +68,36 @@ test("Teczinho orienta com falas práticas nos termos e no checklist do cliente"
     assert.equal(guia.revelar(doc.getElementById(id)), true, id);
     assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
   }
+});
+
+test("ajuda técnica abre e fecha a explicação associada à pergunta sem mascote", (t) => {
+  const { doc, w, estado } = abrir(t);
+  const mascote = doc.getElementById("teczinho");
+  estado.modoAtual = "tecnico";
+  doc.dispatchEvent(new w.Event("darktech:modo"));
+  const botao = doc.getElementById("flowTechHelpButton");
+  assert.equal(botao.hidden, false);
+  assert.equal(mascote.classList.contains("teczinho-inativo"), true);
+  botao.click();
+  assert.equal(botao.getAttribute("aria-expanded"), "true");
+  assert.equal(doc.getElementById("flowHelp").hidden, false);
+  botao.click();
+  assert.equal(botao.getAttribute("aria-expanded"), "false");
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
+});
+
+test("explicações longas ficam sob Ajuda, mas seguem no DOM para acesso sob demanda", (t) => {
+  const { doc, guia } = abrir(t);
+  assert.equal(guia.revelar(doc.getElementById("senha")), true);
+  const explicacao = doc.getElementById("ajudaSenhaDispositivo");
+  const detalhes = explicacao.closest("details[data-help-details]");
+  assert.ok(detalhes);
+  assert.equal(detalhes.querySelector("summary").textContent, "Ajuda");
+  assert.equal(detalhes.open, false);
+  assert.match(
+    detalhes.textContent,
+    /Uso somente no check-in enviado à assistência/,
+  );
 });
 
 test("Teczinho some em todas as telas da área técnica e volta ao cliente", (t) => {

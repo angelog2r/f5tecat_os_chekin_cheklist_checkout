@@ -10,8 +10,8 @@ function boot(t, options = {}) {
   return result;
 }
 
-test("boot inicia aberto, acompanha checkpoints reais e sai automaticamente", async (t) => {
-  const { doc, errors } = boot(t);
+test("primeira abertura sem dados locais inicia completa sem pedir recarga", async (t) => {
+  const { doc, errors } = boot(t, { storage: {} });
   assert.equal(doc.getElementById("bootScreen").open, true);
   assert.equal(doc.getElementById("bootProgress").value, 0);
   const deadline = Date.now() + 20000;
@@ -20,6 +20,8 @@ test("boot inicia aberto, acompanha checkpoints reais e sai automaticamente", as
   assert.equal(doc.getElementById("bootProgress").value, 4);
   assert.equal(doc.getElementById("bootScreen").open, false);
   assert.equal(doc.body.classList.contains("boot-active"), false);
+  assert.equal(doc.getElementById("bootError").hidden, true);
+  assert.equal(doc.querySelector(".app-startup-error"), null);
   assert.deepEqual(errors, []);
 });
 

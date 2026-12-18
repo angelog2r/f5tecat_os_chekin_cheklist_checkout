@@ -8,27 +8,33 @@ function abrir(t, options) {
 }
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-test("Novo Atendimento fica no início do painel da primeira aba, sem cópia no rodapé", (t) => {
+test("Novo Atendimento fica como cartão único na grade técnica", (t) => {
   const { w, doc } = abrir(t);
   const btn = doc.getElementById("btnNovoAtendimento");
   assert.equal(doc.querySelectorAll("#btnNovoAtendimento").length, 1);
-  assert.equal(btn.parentElement.id, "painelCliente");
-  assert.equal(doc.getElementById("painelCliente").firstElementChild, btn);
+  assert.equal(btn.parentElement.classList.contains("abas-principais"), true);
+  assert.equal(btn.closest("#painelCliente"), null);
   assert.equal(btn.classList.contains("hidden"), false);
+  assert.equal(
+    doc.getElementById("voltarMenuAssistencia").textContent.trim(),
+    "☰ Menu",
+  );
+  assert.equal(doc.querySelectorAll(".technical-menu-desc").length, 0);
   for (const modo of ["tecnico", "os", "checkout", "historico"]) {
     w.alternarModo(modo, true);
-    assert.equal(btn.classList.contains("hidden"), true, modo);
+    assert.equal(btn.classList.contains("hidden"), false, modo);
     assert.equal(
       doc.getElementById("painelCliente").classList.contains("hidden"),
       true,
       modo,
     );
+    assert.equal(doc.getElementById("retornoMenuAssistencia").hidden, false);
   }
   w.alternarModo("cliente", true);
   assert.equal(btn.classList.contains("hidden"), false);
 });
 
-test("Novo Atendimento preserva confirmação de reset e não pode ser acionado fora da primeira aba", async (t) => {
+test("Novo Atendimento preserva confirmação e inicia novo atendimento após acesso técnico", async (t) => {
   const { w, doc } = abrir(t);
   let perguntas = 0;
   w.mostrarOpcoesDialogo = async () => {
@@ -37,14 +43,15 @@ test("Novo Atendimento preserva confirmação de reset e não pode ser acionado 
   };
   doc.getElementById("cliente").value = "Atendimento em andamento";
   w.alternarModo("tecnico", true);
-  await w.resetarAtendimento();
-  assert.equal(perguntas, 0);
-  assert.equal(doc.getElementById("cliente").value, "Atendimento em andamento");
-  w.alternarModo("cliente", true);
   doc.getElementById("btnNovoAtendimento").click();
+  await tick();
   await tick();
   assert.equal(perguntas, 1);
   assert.equal(doc.getElementById("cliente").value, "");
+  assert.equal(
+    doc.getElementById("painelCliente").classList.contains("hidden"),
+    false,
+  );
 });
 
 test("Catbox permanece como alternativa; não há requisição ao 0x0.st que desativou uploads", async (t) => {

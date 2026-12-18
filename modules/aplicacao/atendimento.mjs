@@ -54,18 +54,20 @@ import {
 
 export async function resetarAtendimento() {
   if (
-    sessao.obterEstado().modoAtual !== "cliente" ||
+    (sessao.obterEstado().modoAtual !== "cliente" &&
+      !sessao.obterEstado().abasProtegidasDesbloqueadas) ||
     sessao.obterEstado().enviando
   )
-    return;
+    return false;
   const ok = await confirmarAcao(
     "Reiniciar todos os dados do atendimento atual?",
     "Novo Atendimento",
     "Sim, reiniciar",
     "Cancelar",
   );
-  if (!ok) return;
+  if (!ok) return false;
   reiniciarFormulario();
+  return true;
 }
 
 export function reiniciarFormulario() {
@@ -184,12 +186,6 @@ export async function inicializarAtendimento() {
     atualizarVisibilidadeChecklistFinalizacao();
     atualizarAreaComodatoDevolucao();
     atualizarVisibilidadeReenvioPreOrcamento();
-    document
-      .getElementById("btnNovoAtendimento")
-      ?.classList.toggle(
-        "hidden",
-        sessao.obterEstado().modoAtual !== "cliente",
-      );
     window.addEventListener("beforeunload", (e) => {
       if (
         !salvarRascunho() ||

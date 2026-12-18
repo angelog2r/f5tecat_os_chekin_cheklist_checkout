@@ -583,9 +583,12 @@ export function conectarEventosFormulario() {
   document
     .getElementById("btnRecuperarRascunho")
     ?.addEventListener("click", () => executarAcao(recuperarOutroRascunho));
-  document
-    .getElementById("btnNovoAtendimento")
-    ?.addEventListener("click", () => executarAcao(resetarAtendimento));
+  document.getElementById("btnNovoAtendimento")?.addEventListener("click", () =>
+    executarAcao(async () => {
+      if (await resetarAtendimento())
+        document.getElementById("btnModoCliente")?.click();
+    }),
+  );
   document.querySelectorAll(".dot-btn").forEach((btn) => {
     btn.addEventListener("click", function (e) {
       e.preventDefault();
