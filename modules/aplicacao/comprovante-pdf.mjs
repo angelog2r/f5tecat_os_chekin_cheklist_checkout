@@ -7,7 +7,7 @@ import {
   getHistorico,
 } from "./historico-repositorio.mjs?v=26";
 import { gerarPDFA4, gerarPDFTermico } from "./pdf.mjs?v=26";
-import { abrirWhatsApp } from "./acesso-navegacao.mjs?v=26";
+import { abrirWhatsApp } from "./acesso-navegacao.mjs?v=27";
 
 let preparado = null;
 let numeroAlvo = null;

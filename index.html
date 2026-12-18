@@ -1248,7 +1248,8 @@ Termos completos: *Lidos e aceitos digitalmente*
         <select id="menuEtapas" hidden aria-hidden="true" tabindex="-1">
           <option value="cliente">Triagem</option><option value="tecnico">Diagnóstico</option><option value="os">Orçamento</option><option value="checkout" disabled>Execução</option><option value="historico">Histórico</option><option value="financeiro">Financeiro</option><option value="catalogo">Catálogo</option><option value="quadro">Quadro</option><option value="calendario">Calendário</option><option value="cadastros">Clientes</option><option value="interna">OS interna</option><option value="lembretes">Lembretes</option><option value="contratos">Contratos</option><option value="estoque">Estoque</option><option value="importacao">Importar clientes</option><option value="assinatura">Assinaturas</option><option value="backup">Backup completo</option><option value="recuperacao">Base anterior</option><option value="equipe">Nuvem e equipe</option>
         </select>
-        <div role="tablist" aria-label="Funções do sistema" class="abas-principais">
+        <div class="abas-principais">
+          <div role="tablist" aria-label="Funções do sistema" class="technical-menu-tabs">
         <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente"><span class="technical-menu-icon" aria-hidden="true" data-icone="📋"></span><span class="technical-menu-label">Triagem</span></button>
         <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔍"></span><span class="technical-menu-label">Diagnóstico</span></button>
         <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS"><span class="technical-menu-icon" aria-hidden="true" data-icone="🧾"></span><span class="technical-menu-label">Orçamento</span></button>
@@ -1268,6 +1269,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 <button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span></button>
 <button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🕘"></span><span class="technical-menu-label">Base anterior</span></button>
 <button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span></button>
+          </div>
 <button type="button" id="btnNovoAtendimento" class="mode-btn technical-menu-action"><span class="technical-menu-icon" aria-hidden="true" data-icone="＋"></span><span class="technical-menu-label">Novo Atendimento</span></button>
         </div>
       </nav>

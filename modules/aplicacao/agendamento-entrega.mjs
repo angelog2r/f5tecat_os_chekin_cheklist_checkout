@@ -27,7 +27,7 @@ import {
 import {
   abrirWhatsApp,
   obterFotosComodatoEntrada,
-} from "./acesso-navegacao.mjs?v=26";
+} from "./acesso-navegacao.mjs?v=27";
 import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=26";
 import { salvarOS } from "./historico-atendimento.mjs?v=26";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";

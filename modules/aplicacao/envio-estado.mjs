@@ -43,7 +43,7 @@ import {
   resumoFinalJaEnviado,
   sincronizarConfirmacoesSimNao,
   sincronizarMenuEtapas,
-} from "./acesso-navegacao.mjs?v=26";
+} from "./acesso-navegacao.mjs?v=27";
 import {
   atualizarServicosAutomaticos,
   obterServicosRealizados,

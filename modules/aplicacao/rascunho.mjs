@@ -36,7 +36,7 @@ import {
 } from "./diagnostico.mjs?v=26";
 import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
 import { campoWorkflow } from "./workflow.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { restaurarFotosRascunho } from "./fotos-interface.mjs?v=26";
 import {
   assinaturaRevisaoOS,

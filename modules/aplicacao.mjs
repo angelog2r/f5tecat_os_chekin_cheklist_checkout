@@ -15,18 +15,18 @@ import {
   sessaoDocumento,
   conectarGuia,
 } from "./ambiente.mjs?v=26";
-import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=26&interface=1";
+import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=27";
 import { validarCPF } from "../utils.mjs?v=26";
 import { prepararContexto } from "./aplicacao/contexto.mjs?v=26";
 import { prepararChecklists } from "./aplicacao/checklists.mjs?v=26";
-import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=26&interface=1";
-import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=26&interface=1";
+import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=27";
+import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=27";
 import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=26";
 import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=26";
 import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=26";
 import { prepararHistoricoInterface } from "./aplicacao/historico-interface.mjs?v=26";
 import { prepararRascunho } from "./aplicacao/rascunho.mjs?v=26";
-import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=26&interface=1";
+import { inicializarAtendimento } from "./aplicacao/atendimento.mjs?v=27";
 
 // Composição explícita. Os módulos importam seus contratos diretamente: não há
 // registro/ponte global de ações. Inicializações que tocam DOM/storage são adiadas.

@@ -25,7 +25,7 @@ import {
 } from "./pagamento.mjs?v=26";
 import { gerarResumoRegistrosOS } from "./registros.mjs?v=26";
 import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=26";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=27";
 import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
 import { comTravaHistorico } from "./historico-atendimento.mjs?v=26";
 import { secaoAparelho, secaoCliente } from "./mensagens.mjs?v=31.1";

@@ -1,4 +1,4 @@
-import { restaurarSessaoAssistencia } from "./acesso-navegacao.mjs?v=26";
+import { restaurarSessaoAssistencia } from "./acesso-navegacao.mjs?v=27";
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
@@ -34,7 +34,7 @@ import {
 } from "./diagnostico.mjs?v=26";
 import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
 import { restaurarWorkflow } from "./workflow.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { carregarDadosDaURL } from "./links-atendimento.mjs?v=26";
 import {
   configurarPreviewsFotos,

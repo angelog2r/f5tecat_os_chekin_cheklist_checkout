@@ -5,10 +5,10 @@ import {
   validarHistorico,
 } from "./contexto.mjs?v=26";
 import { confirmarAcao, mostrarAlerta } from "./dialogos.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
-import { reiniciarFormulario } from "./atendimento.mjs?v=26";
+import { reiniciarFormulario } from "./atendimento.mjs?v=27";
 
 export function baixarJSON(obj, nome) {
   baixarTextoJSON(JSON.stringify(obj, null, 2), nome);

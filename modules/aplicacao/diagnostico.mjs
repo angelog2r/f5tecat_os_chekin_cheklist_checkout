@@ -16,7 +16,7 @@ import {
 } from "./agendamento-entrega.mjs?v=26";
 import { invalidarLaudoSaida } from "./orcamento.mjs?v=26";
 import { desistenciaAdministrativa } from "./workflow.mjs?v=26";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=26";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=27";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";
 import {
   obterServicosRealizados,

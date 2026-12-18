@@ -38,7 +38,7 @@ import {
   coordenadorRascunho,
   outrosRascunhos,
 } from "./rascunho.mjs?v=26";
-import { reiniciarFormulario } from "./atendimento.mjs?v=26";
+import { reiniciarFormulario } from "./atendimento.mjs?v=27";
 import { fotosRascunho } from "../ambiente.mjs?v=26";
 
 export function executarAcao(acao) {

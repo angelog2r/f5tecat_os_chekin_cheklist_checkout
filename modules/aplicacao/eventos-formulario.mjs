@@ -78,7 +78,7 @@ import {
   limparPadrao,
   marcarTodosNaoTestados,
   marcarTodosOK,
-} from "./acesso-navegacao.mjs?v=26";
+} from "./acesso-navegacao.mjs?v=27";
 import { getHistorico } from "./historico-repositorio.mjs?v=26";
 import {
   atualizarStatusOS,
@@ -106,7 +106,7 @@ import {
 } from "./pdf-editor.mjs?v=26";
 import { executarAcao, limparHistorico } from "./historico-acoes.mjs?v=26";
 import { exportarBackup, importarBackup } from "./backup.mjs?v=26";
-import { resetarAtendimento } from "./atendimento.mjs?v=26";
+import { resetarAtendimento } from "./atendimento.mjs?v=27";
 
 export let formularioOS;
 

@@ -35,11 +35,18 @@ function instrumentar(source) {
   );
 }
 function entrada({ navegador = false } = {}) {
-  let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=26';\n`;
+  let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=27';\n`;
   // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
   source += `import './modules/teczinho.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
-    source += `import * as modulo${i} from './${f}?v=26';\n`;
+    const versão = [
+      "modules/aplicacao/acesso-navegacao.mjs",
+      "modules/aplicacao/eventos-formulario.mjs",
+      "modules/aplicacao/atendimento.mjs",
+    ].includes(f)
+      ? 27
+      : 26;
+    source += `import * as modulo${i} from './${f}?v=${versão}';\n`;
   });
   source += `import * as dados from './modules/atendimento-dados.mjs?v=26';\nimport * as utils from './utils.mjs?v=26';\n`;
   source += `const modulos = [${arquivos.map((_, i) => "modulo" + i).join(",")}];

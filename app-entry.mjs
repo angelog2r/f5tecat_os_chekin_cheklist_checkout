@@ -1,5 +1,5 @@
 import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
-import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=26&interface=1";
+import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=27";
 import { iniciarTeczinho } from "./modules/teczinho.mjs?v=31.0";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
@@ -27,9 +27,6 @@ async function recuperarComRetry() {
 try {
   await recuperarComRetry();
   const aplicacao = iniciarAplicacao(window);
-  // Termine a restauração e a montagem do formulário antes do guia alterar a
-  // apresentação dos campos. Isso elimina a corrida da abertura sem cache.
-  await aplicacao.pronto;
   // Teczinho acompanha só a área do cliente (a página do formulário).
   if (window.document.getElementById("formOS"))
     iniciarTeczinho(window.document, { momento: "chegada" });
@@ -40,6 +37,7 @@ try {
   } catch (error) {
     console.warn("Guia indisponível; formulário completo mantido.", error);
   }
+  await aplicacao.pronto;
 } catch (error) {
   console.error("Falha ao iniciar o sistema.", error);
   window.F5TECBoot?.fail(

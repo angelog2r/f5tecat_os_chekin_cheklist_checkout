@@ -30,7 +30,7 @@ import {
   obterFotosAtendimentoPorCategoria,
   reservarJanelaWhatsApp,
   resumoFinalJaEnviado,
-} from "./acesso-navegacao.mjs?v=26";
+} from "./acesso-navegacao.mjs?v=27";
 import { gerarLinkCheckin } from "./links-atendimento.mjs?v=26";
 import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=26";
 import {
