@@ -1,6 +1,6 @@
 {
-  "commit": "15350df9f9ad42b4efa074bbd19491dd75309fcb",
-  "run": 50296400460,
+  "commit": "27360d92b191f2580b577102291bf5bb0cee6d25",
+  "run": 50328749630,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -188,7 +188,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "52ca197d348a9c3163b509051bc1e1715ce75b4cfda78059b5c41a89ab20cb70"
+      "sha256": "2cdd64710f783d7ac1b76b22880b637eab7e02479a0891e570903072062ae01e"
     },
     {
       "arquivo": "politica-privacidade.html",
@@ -424,7 +424,7 @@
     },
     {
       "arquivo": "modules/fluxo-guiado.mjs",
-      "sha256": "0c0e224fd2fe551da40f93d6aeddb237a9418ae9627af5c67024393b444db46d"
+      "sha256": "41f88bc7c7eb8dde4726ea28492d975a3d004c0358b8c7f69339c774d94a45ec"
     },
     {
       "arquivo": "modules/paginacao-a4.mjs",
@@ -520,7 +520,7 @@
     },
     {
       "arquivo": "dark-tech.css",
-      "sha256": "1948339bbaf0f462f991cfd8f7a68db1ad36982e2e0bf3296c42a7303bca640e"
+      "sha256": "51d3d261e514acc16a932547bb8d8490614bf0637d3e72ea95a47cf5e66e1695"
     },
     {
       "arquivo": "dark-tech/index.html",
