@@ -45,9 +45,9 @@ for (const ambiente of ["./", "./dark-tech/"])
         pdfMargin: "6px",
         hiddenFile: "none",
         laudo: "4px",
-        danger: "rgb(252, 165, 165)",
-        warning: "rgb(252, 211, 77)",
-        success: "rgb(110, 231, 183)",
+        danger: "rgb(255, 194, 199)",
+        warning: "rgb(239, 207, 134)",
+        success: "rgb(167, 239, 196)",
         erro: "1px",
         fora: false,
       });
