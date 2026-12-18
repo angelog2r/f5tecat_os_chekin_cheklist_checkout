@@ -41,7 +41,7 @@ import { salvarOS } from "./historico-atendimento.mjs?v=26";
 import {
   gerarMensagemCheckin,
   gerarMensagemCheckout,
-} from "./mensagens.mjs?v=26";
+} from "./mensagens.mjs?v=31.1";
 
 import {
   atualizarEnvioTermos,

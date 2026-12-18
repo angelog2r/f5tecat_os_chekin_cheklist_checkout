@@ -226,7 +226,7 @@ test("escolher apenas prioridade recalcula sem apagar diagnóstico e registra pa
   );
   assert.match(mensagem, /Forma de pagamento escolhida: \*Dinheiro\*/);
   assert.doesNotMatch(w.gerarResumoRegistrosOS(), /Bateria adicional/);
-  assert.match(mensagem, /Responda APROVADO/);
+  assert.match(mensagem, /responda \*POSITIVAMENTE\*/);
   assert.equal(w.eval("financeiroAprovado"), false);
   await w.salvarOS("Orçamento Final Enviado");
   const os = w.getHistorico()[0];

@@ -273,11 +273,10 @@ export function prepararGestaoLocal(root) {
       "Prontas",
     ]);
     const colunas = no("div", null, pai, "gestao-kanban");
-    colunas.tabIndex = 0;
     colunas.setAttribute("role", "region");
     colunas.setAttribute(
       "aria-label",
-      "Quadro de OS, role horizontalmente para mais etapas",
+      "Etapas do quadro de OS, uma abaixo da outra",
     );
     function listar() {
       colunas.replaceChildren();

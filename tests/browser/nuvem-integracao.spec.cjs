@@ -38,6 +38,9 @@ async function abrir(page, ambiente) {
   await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
+  await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
   await page.locator("#nuvemChave").fill(chave);
   await page
     .locator("#nuvemURL")
@@ -46,7 +49,7 @@ async function login(page) {
   await page.locator("#nuvemSenha").fill("SENHA-FICTICIA-QA");
   await page.locator("#nuvemEntrar").click();
   await expect(page.locator("#nuvemAviso")).toContainText(
-    /Login confirmado|Conta e papel confirmados/,
+    /Login feito|acesso à empresa foi confirmado/,
   );
 }
 async function ativar(page) {
@@ -196,7 +199,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const salvo = (
         await banco.api.rpc("f5_ler_ordens", { p_empresa: banco.empresa })
       )[0];
-      await p.locator("#nuvemLocal details").first().locator("summary").click();
+      await p
+        .locator("#nuvemLocal summary")
+        .filter({
+          hasText: "Conversa e link de acompanhamento da OS sincronizada",
+        })
+        .click();
       await p.locator("#nuvemOS").fill("2026-9901");
       await p.locator("#nuvemComentario").fill("INTERNO-EQUIPE-QA");
       await p.locator("#nuvemComentar").click();

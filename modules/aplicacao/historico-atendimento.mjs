@@ -40,7 +40,7 @@ import {
 import { fotosReutilizadasComodato } from "./comodato.mjs?v=26";
 import { capturarFotosEtapa } from "./fotos-processamento.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
-import { rotuloStatusOS } from "./mensagens.mjs?v=26";
+import { rotuloStatusOS } from "./mensagens.mjs?v=31.1";
 import { resumoItens } from "../financeiro-vendas.mjs?v=26";
 
 // Venda do orçamento final fechado: nasce uma única vez, com a data/hora do

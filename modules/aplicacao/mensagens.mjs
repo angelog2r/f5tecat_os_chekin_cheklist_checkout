@@ -362,7 +362,7 @@ export function gerarMensagemOrcamento(numeroOS) {
     secaoSolucaoEscolhida(),
     gerarResumoRegistrosOS(),
     gerarResumoPagamento(),
-    "Confira os itens e valores acima e responda *APROVADO* para confirmarmos o serviço.",
+    "Confira os itens e valores acima e responda *POSITIVAMENTE* para confirmarmos o serviço.",
   ];
   return formatarMensagemWhatsApp(partes.filter(Boolean).join("\n\n"));
 }

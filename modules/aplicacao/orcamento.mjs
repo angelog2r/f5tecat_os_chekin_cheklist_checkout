@@ -26,7 +26,7 @@ import {
   gerarMensagemAprovacao,
   gerarMensagemCancelamento,
   gerarMensagemOrcamento,
-} from "./mensagens.mjs?v=26";
+} from "./mensagens.mjs?v=31.1";
 
 import { enviarDiagnosticoCliente } from "./envio-mensagens.mjs?v=26";
 import { salvarRascunho } from "./rascunho.mjs?v=26";

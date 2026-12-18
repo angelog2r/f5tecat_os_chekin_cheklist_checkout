@@ -97,7 +97,7 @@ test("HTML principal usa entrada ES única e endereço antigo não inicializa ou
     const html = readPublicFile(file).toString();
     assert.match(
       html,
-      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=31\.0"><\/script>/,
+      /<script type="module" src="(?:\.\/|\.\.\/)app-entry\.mjs\?v=31\.1"><\/script>/,
     );
     assert.doesNotMatch(
       html,
