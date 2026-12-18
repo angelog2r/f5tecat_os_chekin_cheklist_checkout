@@ -103,6 +103,7 @@ body .limpeza-section {
 
 body .limpeza-button {
   background: var(--f5-alerta-erro-borda);
+  color: var(--f5-alerta-erro-texto);
 }
 
 body .diagnostico-empty {

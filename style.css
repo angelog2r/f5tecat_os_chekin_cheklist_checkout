@@ -847,6 +847,9 @@ dialog p {
   color: var(--f5-texto);
   min-height: var(--touch-target);
 }
+.historico-toolbar button.btn-backup {
+  color: var(--f5-acao-texto);
+}
 .busca-historico {
   flex: 2 1 180px;
   min-width: 180px;
