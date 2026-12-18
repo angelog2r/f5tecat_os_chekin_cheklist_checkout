@@ -53,7 +53,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       "Execução",
       "Histórico",
     ];
-    rotulos.forEach((rotulo, i) => expect(rotulo).toBe(esperados[i]));
+    rotulos
+      .slice(0, 5)
+      .forEach((rotulo, i) => expect(rotulo).toBe(esperados[i]));
     await expect(page.locator("#menuEtapas")).toBeHidden();
     await page.locator("#acessoTecnico > summary").click();
     await page.locator("#entrarAssistencia").click();

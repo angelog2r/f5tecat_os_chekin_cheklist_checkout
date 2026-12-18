@@ -65,5 +65,9 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await page.clock.runFor(4000);
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
-  await expect(page.locator(".tech-header img")).toHaveCount(0);
+  // Identidade visual (1.30.0): a abertura do cliente mostra o logo do hero.
+  await expect(page.locator(".tech-header img")).toHaveCount(1);
+  await expect(page.locator(".tech-header img.abertura-neon-logo")).toHaveCount(
+    1,
+  );
 });

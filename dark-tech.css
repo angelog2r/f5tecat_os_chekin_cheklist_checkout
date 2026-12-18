@@ -360,7 +360,7 @@ textarea:focus-visible,
 .btn-backup,
 .dialog-actions button.btn-primary {
   background: var(--f5-acao);
-  color: var(--f5-alerta-ok-texto);
+  color: var(--f5-acao-texto);
   border: 1px solid var(--f5-alerta-ok-borda);
 }
 .btn-submit,
@@ -472,7 +472,7 @@ dialog.boot-screen {
 }
 .politica-container .voltar {
   background: var(--f5-acao);
-  color: var(--f5-texto);
+  color: var(--f5-acao-texto);
 }
 @media (min-width: 760px) {
   #blocoDadosOS {

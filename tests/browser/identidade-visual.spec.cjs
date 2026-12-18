@@ -49,6 +49,15 @@ async function abrirPortal(page, corpo, opcoes = {}) {
   await expect(page.locator("#portalDados")).toBeVisible();
 }
 
+async function abrirIndex(page, { width = 390, height = 844 } = {}) {
+  await page.setViewportSize({ width, height });
+  await page.route("https://**/*", (r) => r.abort());
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+}
+
 test("paleta única: os nove valores canônicos vêm de paleta.css", async ({
   page,
 }) => {
@@ -86,45 +95,51 @@ test("paleta única: os nove valores canônicos vêm de paleta.css", async ({
   expect(fundoBody).toBe("rgb(8, 13, 17)");
 });
 
-for (const [width, height] of [
-  [390, 844],
-  [1280, 900],
-]) {
-  test(`abertura Vidro Neon: logo, slogan, uma ação principal e três atalhos — ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    await page.route("https://**/*", (r) => r.abort());
-    await page.goto("./?sem-instrumentacao=1");
-    await page.waitForFunction(() => window.F5TECBoot);
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
-    await expect(page.locator(".tech-hero h1")).toContainText(
-      "Tecnologia em foco",
-    );
-    await expect(page.locator(".tech-hero h1")).toContainText(
-      "Cuidado em cada etapa",
-    );
-    const logo = page.locator(".abertura-neon-logo");
-    await expect(logo).toBeVisible();
-    await logo.evaluate((el) => el.decode());
-    expect(await logo.evaluate((el) => el.naturalWidth > 0)).toBe(true);
-    const acao = page.locator("a.acao-neon");
-    await expect(acao).toHaveCount(1);
-    await expect(acao).toBeVisible();
-    await expect(acao).toHaveText("novo atendimento");
-    await expect(acao).toHaveAttribute("href", "#formOS");
-    const atalhos = page.locator(".atalhos-neon .atalho-neon");
-    await expect(atalhos).toHaveCount(3);
-    await expect(atalhos).toHaveText(["Triagem", "Diagnóstico", "Entrega"]);
-    expect(
-      await atalhos.evaluateAll((els) =>
-        els.map((e) => e.getAttribute("href")),
-      ),
-    ).toEqual(["#blocoTriagem", "#defeito", "#servicoEntrega"]);
+test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
+  page,
+}) => {
+  await abrirIndex(page);
+  const h1 = page.locator(".tech-hero h1");
+  await expect(h1).toContainText("Tecnologia em foco");
+  await expect(h1).toContainText("Cuidado em cada etapa");
+  const logo = page.locator(".abertura-neon-logo");
+  await expect(logo).toBeVisible();
+  await expect
+    .poll(() => logo.evaluate((el) => el.naturalWidth > 0), { timeout: 10000 })
+    .toBe(true);
+});
+
+test("abertura Vidro Neon: uma ação principal e três atalhos discretos", async ({
+  page,
+}) => {
+  await abrirIndex(page);
+  const acao = page.locator("a.acao-neon");
+  await expect(acao).toHaveCount(1);
+  await expect(acao).toBeVisible();
+  await expect(acao).toHaveText("novo atendimento");
+  await expect(acao).toHaveAttribute("href", "#formOS");
+  const atalhos = page.locator(".atalhos-neon .atalho-neon");
+  await expect(atalhos).toHaveCount(3);
+  await expect(atalhos).toHaveText(["Triagem", "Diagnóstico", "Entrega"]);
+  expect(
+    await atalhos.evaluateAll((els) => els.map((e) => e.getAttribute("href"))),
+  ).toEqual(["#blocoTriagem", "#defeito", "#servicoEntrega"]);
+});
+
+test("abertura Vidro Neon: ação maior que atalhos e sem corte horizontal", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 900],
+  ]) {
+    await abrirIndex(page, { width, height });
     const [tAcao, tAtalho] = await Promise.all([
-      acao.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-      atalhos
+      page
+        .locator("a.acao-neon")
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+      page
+        .locator(".atalhos-neon .atalho-neon")
         .first()
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
     ]);
@@ -134,18 +149,13 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-  });
-}
+  }
+});
 
 test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobrir ações", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("https://**/*", (r) => r.abort());
-  await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(() => window.F5TECBoot);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await abrirIndex(page);
   await expect(page.locator("#teczinho")).toBeVisible();
   await expect(page.locator("#teczinhoFala")).toHaveText(
     "Oi! Eu sou o Teczinho. Me conta o que aconteceu com teu aparelho",
@@ -285,7 +295,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
   });
 }
 
-test("ação do momento leva ao orçamento; fotos e garantia respeitam o que existe", async ({
+test("acompanhamento: fotos, garantia e o mascote sem cobrir a ação do momento", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -305,6 +315,11 @@ test("ação do momento leva ao orçamento; fotos e garantia respeitam o que exi
     );
   });
   expect(semCobrir).toBe(true);
+});
+
+test("ação do momento leva ao orçamento", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirPortal(page, payload("Orçamento Final Enviado"));
   await expect(page.locator("#portalOrcamento")).toBeVisible();
   await page.locator("#portalAcaoMomento").click();
   await expect
@@ -318,7 +333,12 @@ test("ação do momento leva ao orçamento; fotos e garantia respeitam o que exi
       { timeout: 10000 },
     )
     .toBe(true);
-  // Fotos aparecem quando o acompanhamento traz imagens.
+});
+
+test("fotos aparecem quando o acompanhamento traz imagens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await abrirPortal(
     page,
     payload("Em Diagnóstico", {
