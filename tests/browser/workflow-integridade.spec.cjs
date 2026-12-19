@@ -407,8 +407,7 @@ test("termos completos em botão separado abaixo do histórico: somente checkout
     // A mensagem usa o snapshot dos termos da OS (ou o texto canônico atual);
     // a região HTML pode conter marcadores de apresentação que não são conteúdo.
     window.textoIntegralTermos =
-      getHistorico()[0].termosSnapshot?.texto ||
-      window.obtenerTermosCompletos();
+      getHistorico()[0].termosSnapshot?.texto || window.obterTermosCompletos();
     enviarMensagemComFotos = async () => {
       throw Error("termos não podem enviar fotos");
     };
