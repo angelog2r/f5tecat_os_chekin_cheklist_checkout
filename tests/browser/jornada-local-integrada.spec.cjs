@@ -15,6 +15,9 @@ async function abrir(page, ambiente, externos) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
+  await page.addStyleTag({
+    content: "#teczinho, #teczinho * { pointer-events: none !important; }",
+  });
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Jornada LOCAL integrada: evidências → orçamento/aprovação → cartão/caixa → encerramento/assinatura/PDF → restauração em ${ambiente}`, async ({
