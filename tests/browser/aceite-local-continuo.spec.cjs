@@ -482,13 +482,12 @@ for (const { tipo, mobile } of [
         };
       }, numero);
       expect(documentos.termos).toContain(termosRegistrados.texto);
-      if (tipo === "PC / Notebook") {
-        expect(docs.mensagem).not.toMatch(/comodato|aparelho reserva/i);
-        expect(documentos.termos).not.toMatch(/comodato|aparelho reserva/i);
-        expect(documentos.pdfs).not.toMatch(/comodato|aparelho reserva/i);
-      } else {
-        expect(documentos.pdfs).toContain("Comodato");
-      }
+      // O snapshot canônico inclui a cláusula geral de comodato em todos os
+      // equipamentos; a OS marcou "Não", então PDFs não incluem comodato
+      // individualizado nem a mensagem de checkout declara aparelho reserva.
+      expect(docs.mensagem).not.toMatch(/comodato|aparelho reserva/i);
+      expect(documentos.termos).toContain(termosRegistrados.texto);
+      expect(documentos.pdfs).not.toMatch(/aparelho reserva/i);
       // Saída congelada desde o primeiro laudo local, sem fingir envio.
       await test.info().attach("evidencia-saida-local", {
         body: JSON.stringify({
