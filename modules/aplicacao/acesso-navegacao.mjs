@@ -614,7 +614,14 @@ export function prepararAcessoNavegacao() {
   document
     .querySelector("#acessoTecnico > summary")
     ?.addEventListener("click", (event) => {
-      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) return;
+      const menu = document.getElementById("acessoTecnico");
+      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
+        // A abertura do disclosure é explícita: scripts de fluxo/teclado não
+        // podem cancelar o toggle nativo nem deixar o acesso impossível.
+        event.preventDefault();
+        if (menu) menu.open = !menu.open;
+        return;
+      }
       // A página do menu é estável: o cabeçalho não a recolhe nem sai dela.
       event.preventDefault();
       abrirMenuAssistencia();

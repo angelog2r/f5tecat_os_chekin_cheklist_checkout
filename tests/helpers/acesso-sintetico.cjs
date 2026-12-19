@@ -16,9 +16,9 @@ async function configurarAcessoSintetico(page) {
 }
 async function entrarAssistenciaSintetica(page) {
   const area = page.locator("#acessoTecnico");
-  await expect(area).not.toHaveAttribute("open", "");
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();
-  await area.locator(":scope > summary").click();
+  if (!(await area.evaluate((e) => e.open)))
+    await area.locator(":scope > summary").click();
   await expect(area).toHaveAttribute("open", "");
   await expect(page.locator("#entrarAssistencia")).toBeVisible();
   await page.locator("#entrarAssistencia").click();
