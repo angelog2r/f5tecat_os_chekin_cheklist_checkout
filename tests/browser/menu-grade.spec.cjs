@@ -18,6 +18,9 @@ for (const width of [320, 390, 1280]) {
     await configurarAcessoSintetico(page);
     await page.goto("./?sem-instrumentacao=1");
     await page.waitForFunction(() => window.F5TECBoot);
+    await page.addStyleTag({
+      content: "#teczinho { pointer-events: none !important; }",
+    });
     await page.keyboard.press("Escape");
     await expect(page.locator(".abas-principais")).toBeHidden();
     await expect(page.locator("#retornoMenuAssistencia")).toBeHidden();
