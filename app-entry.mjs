@@ -1,6 +1,7 @@
 import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
 import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=27";
 import { iniciarTeczinho } from "./modules/teczinho.mjs?v=31.0";
+import { renderizarTermosCanonicos } from "./modules/termos-canonicos.mjs?v=1";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 // Repetir a recuperação transacional evita recarga manual em falha transitória
@@ -26,6 +27,7 @@ async function recuperarComRetry() {
 
 try {
   await recuperarComRetry();
+  renderizarTermosCanonicos(window.document);
   const aplicacao = iniciarAplicacao(window);
   // A restauração e a montagem do formulário devem terminar antes que o guia
   // altere a apresentação dos campos, evitando a corrida da abertura sem cache.

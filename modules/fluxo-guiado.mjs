@@ -37,6 +37,8 @@ export function iniciarFluxoGuiado({
     lastMode = null,
     lastUnit = null,
     techHelpOpen = false;
+  let activeHelpDetails = null;
+  let activeTitleLabel = null;
   const $ = (id) => document.getElementById(id);
   const mode = () => obterEstado().modoAtual;
   const isBusy = () => obterEstado().enviando;
@@ -128,7 +130,7 @@ export function iniciarFluxoGuiado({
   header.setAttribute("aria-label", "Progresso do atendimento");
   header.dataset.flowUi = "";
   header.innerHTML =
-    '<div class="flow-meta"><span id="flowStage"></span><span id="flowCount"></span></div><progress id="flowProgress" max="1" value="0" aria-label="Posição nesta etapa"></progress><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div><span class="flow-orbit" aria-hidden="true">✧</span></div>';
+    '<div class="flow-meta"><span id="flowStage"></span><span id="flowCount"></span></div><progress id="flowProgress" max="1" value="0" aria-label="Posição nesta etapa"></progress><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div></div>';
   form.before(header);
   const nav = document.createElement("nav");
   nav.id = "flowNavigation";
@@ -154,21 +156,16 @@ export function iniciarFluxoGuiado({
   techHelpButton.setAttribute("aria-expanded", "false");
   techHelpButton.setAttribute("aria-controls", "flowHelp");
   techHelpButton.hidden = true;
-  header.appendChild(techHelpButton);
+  header.querySelector(".flow-meta").appendChild(techHelpButton);
   const mascot = $("teczinho");
   if (mascot) header.appendChild(mascot);
   techHelpButton.addEventListener("click", () => {
     techHelpOpen = !techHelpOpen;
     help.hidden = !techHelpOpen;
+    if (activeHelpDetails)
+      activeHelpDetails.hidden = techHelpOpen && Boolean(help.textContent);
     techHelpButton.setAttribute("aria-expanded", String(techHelpOpen));
   });
-  // Uma orientação curta só onde ajuda; os detalhes ficam junto aos campos.
-  const guidance = {
-    cliente: "Vamos começar pelos seus dados. Você pode voltar para corrigir.",
-    tecnico: "Registre a chegada do aparelho para iniciar a conferência.",
-    checkout: "Confira os testes e combine a devolução com o cliente.",
-  };
-
   // Blocos por tarefa, sem mover controles para fora dos containers de negócio.
   const groups = new WeakMap();
   const field = (id) => $(id)?.closest(".field");
@@ -359,7 +356,7 @@ export function iniciarFluxoGuiado({
         "Qual WhatsApp fica melhor pra gente falar contigo? Confere o DDD também.",
       telefoneAdicional:
         "Tem outro telefone pra contato? É opcional, mas pode ajudar se não te encontrarmos.",
-      tipo: "Que tipo de aparelho trouxe? Assim já separo o caminho certo por aqui.",
+      tipo: "Qual aparelho você trouxe hoje: celular, tablet ou computador?",
       marca:
         "Qual é a marca dele? Dá uma olhadinha na parte de trás ou na tela inicial.",
       modelo:
@@ -372,7 +369,7 @@ export function iniciarFluxoGuiado({
       preOrcamentoObs:
         "Confere os valores com calma. Peça pelo preço que eu paguei, sem margem escondida.",
       formaPagamento:
-        "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
+        "Escolha a forma que funciona melhor para você; ainda dá para revisar antes de aprovar.",
       tipoEntregaFinal:
         "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
       servicoEntrega:
@@ -486,12 +483,10 @@ export function iniciarFluxoGuiado({
     const mascote = $("teczinho");
     mascote?.classList.toggle("teczinho-inativo", key !== "cliente");
     const falaMascote = $("teczinhoFala");
-    const fieldNote = active?.querySelector(".field-note");
-    const noteText = fieldNote?.textContent.trim();
     if (falaMascote && key === "cliente")
-      falaMascote.textContent = active?.querySelector("#cpf")
-        ? "Preencher o CPF é importante para validar a garantia."
-        : noteText || falaDaPergunta(active, key);
+      falaMascote.textContent =
+        falaDaPergunta(active, key) ||
+        "Vamos por partes; se precisar, você pode voltar.";
     state.ready =
       !list.length ||
       (state.index === list.length - 1 && !state.pending.size && !state.detour);
@@ -502,30 +497,75 @@ export function iniciarFluxoGuiado({
         $(id).dataset.flowCard = "";
       else $(id).removeAttribute("data-flow-card");
     }
-    const ajudaTecnica =
-      key !== "cliente" &&
-      (noteText || guidance[key] || falaDaPergunta(active, key));
-    $("flowHelp").textContent =
-      key === "cliente"
-        ? state.index === 0
-          ? guidance[key] || ""
-          : ""
-        : ajudaTecnica || "";
     if (lastMode !== key || lastUnit !== active) techHelpOpen = false;
-    techHelpButton.hidden = key === "cliente";
+    const nextHelpDetails =
+      active?.querySelector("details[data-help-details]") || null;
+    if (
+      activeHelpDetails &&
+      activeHelpDetails !== nextHelpDetails &&
+      activeHelpDetails.hidden
+    )
+      activeHelpDetails.hidden = false;
+    activeHelpDetails = nextHelpDetails;
+    const helpContent = activeHelpDetails
+      ? [...activeHelpDetails.childNodes]
+          .filter((node) => !node.matches?.("summary"))
+          .map((node) => node.textContent.trim())
+          .filter(Boolean)
+          .join("\n\n")
+      : "";
+    const hideInlineHelp = Boolean(helpContent) && techHelpOpen;
+    if (activeHelpDetails && activeHelpDetails.hidden !== hideInlineHelp)
+      activeHelpDetails.hidden = hideInlineHelp;
+    $("flowHelp").textContent = helpContent;
+    techHelpButton.hidden =
+      (key === "cliente" && state.index === 0) || !helpContent;
     techHelpButton.setAttribute(
       "aria-expanded",
-      String(key !== "cliente" && techHelpOpen),
+      String(Boolean(helpContent) && techHelpOpen),
     );
-    $("flowHelp").hidden =
-      key === "cliente"
-        ? !$("flowHelp").textContent
-        : !techHelpOpen || !$("flowHelp").textContent;
+    $("flowHelp").hidden = !helpContent || !techHelpOpen;
+    const privacy = $("avisoPrivacidadeCliente");
+    if (privacy) {
+      const primeiraPerguntaCliente = key === "cliente" && state.index === 0;
+      if (privacy.hidden !== !primeiraPerguntaCliente)
+        privacy.hidden = !primeiraPerguntaCliente;
+      const privacyDetails = privacy.querySelector("details");
+      if (
+        privacyDetails?.open &&
+        (!primeiraPerguntaCliente || lastMode !== key || lastUnit !== active)
+      )
+        privacyDetails.removeAttribute("open");
+    }
     $("flowStage").textContent = names[key];
     $("flowCount").textContent = list.length
       ? `Pergunta ${state.index + 1} de ${list.length}`
       : "";
-    $("flowTitle").textContent = active ? title(active) : names[key];
+    const flowTitle = active ? title(active) : names[key];
+    $("flowTitle").textContent = flowTitle;
+    const nextTitleLabel =
+      active?.querySelector("legend, label[for], h2, h3") || null;
+    if (
+      activeTitleLabel &&
+      activeTitleLabel !== nextTitleLabel &&
+      activeTitleLabel.classList.contains("flow-redundant-label")
+    )
+      activeTitleLabel.classList.remove("flow-redundant-label");
+    activeTitleLabel = nextTitleLabel;
+    const labelRepeatsHeading =
+      activeTitleLabel?.textContent
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/\s*\*\s*$/, "") === flowTitle;
+    if (
+      activeTitleLabel &&
+      activeTitleLabel.classList.contains("flow-redundant-label") !==
+        labelRepeatsHeading
+    )
+      activeTitleLabel.classList.toggle(
+        "flow-redundant-label",
+        labelRepeatsHeading,
+      );
     $("flowProgress").max = Math.max(1, list.length);
     $("flowProgress").value = list.length ? state.index + 1 : 1;
     $("flowBack").disabled = isBusy() || state.index === 0;

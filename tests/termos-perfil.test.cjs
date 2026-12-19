@@ -19,40 +19,32 @@ function abrir(t, laboratorio = false) {
   return a;
 }
 for (const laboratorio of [false, true]) {
-  test(`termos de PC excluem somente cláusula de comodato; retorno ao celular é reversível (lab=${laboratorio})`, (t) => {
-    const { w, doc, tipo } = abrir(t, laboratorio);
-    const clausula = doc.querySelector('[data-termos-perfil="movel"]');
+  test(`termos canônicos são idênticos para celular, PC e tablet (lab=${laboratorio})`, async (t) => {
+    const { w, tipo } = abrir(t, laboratorio);
+    const { TERMOS_CANONICOS } =
+      await import("../modules/termos-canonicos.mjs");
     const original = w.obterTermosCompletos();
-    assert.match(original, /1\.9 Aparelho Reserva \(Comodato\)/);
-    tipo("PC / Notebook");
-    assert.equal(clausula.hidden, true);
-    const pc = w.obterTermosCompletos();
-    assert.doesNotMatch(pc, /comodato|aparelho reserva/i);
-    assert.match(pc, /1\.8 Logística/);
-    assert.match(pc, /2 TERMO DE GARANTIA/);
-    assert.match(pc, /4 DECLARAÇÃO DE ACEITE LEGAL/);
-    const copia = doc.querySelector(".terms-box").cloneNode(true);
-    copia.querySelector('[data-termos-perfil="movel"]').remove();
-    assert.equal(
-      pc.replace(/\s+/g, " "),
-      copia.textContent.replace(/\s+/g, " ").trim(),
+    assert.equal(original, TERMOS_CANONICOS);
+    assert.match(original, /\*\*📝 2 CONDIÇÕES GERAIS DE SERVIÇO\*\*/);
+    assert.match(original, /\*\*🛡️ 3 TERMO DE GARANTIA\*\*/);
+    assert.match(
+      original,
+      /\*\*✅ 4 DECLARAÇÃO DE RECEBIMENTO E ACEITE LEGAL\*\*/,
     );
-    w.alternarModo("tecnico", true);
-    assert.equal(
-      w.obterTermosCompletos(),
-      pc,
-      "ocultar a caixa inteira não remove os termos",
-    );
-    const mensagem = w.gerarMensagemTermosCompletos({ numero: "2026-0001" });
-    assert.ok(mensagem.endsWith(pc));
-    tipo("Smartphone");
-    assert.equal(clausula.hidden, false);
-    assert.equal(w.obterTermosCompletos(), original);
-    tipo("Tablet");
-    assert.equal(w.obterTermosCompletos(), original);
+    assert.match(original, /\n---\n$/);
+    for (const perfil of ["PC / Notebook", "Smartphone", "Tablet"]) {
+      tipo(perfil);
+      assert.equal(w.obterTermosCompletos(), original);
+      assert.equal(
+        w
+          .gerarMensagemTermosCompletos({ numero: "2026-0001" })
+          .endsWith(original),
+        true,
+      );
+    }
   });
 
-  test(`snapshot legado de termos não é filtrado nem reescrito ao salvar PC ou preparar reenvio (lab=${laboratorio})`, async (t) => {
+  test(`snapshot legado de termos permanece imutável ao salvar ou preparar reenvio (lab=${laboratorio})`, async (t) => {
     const { w, tipo } = abrir(t, laboratorio);
     const os = fixture("Em Diagnóstico");
     os.aparelho.tipo = "PC / Notebook";
@@ -65,8 +57,6 @@ for (const laboratorio of [false, true]) {
     };
     w.setHistorico([os]);
     w.carregarOSNoFormulario(os.numero);
-    assert.equal(w.ehPCAtual(), true);
-    assert.doesNotMatch(w.obterTermosCompletos(), /comodato/i);
     const antes = JSON.stringify(w.getHistorico());
     assert.ok(
       w.gerarMensagemTermosCompletos(os).endsWith(os.termosSnapshot.texto),

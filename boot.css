@@ -430,6 +430,31 @@ dialog.boot-screen {
   font-size: 12px;
   margin: 24px 0 14px;
 }
+.presentation-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.presentation-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--f5-alerta-ok-borda);
+  border-radius: 8px;
+  background: #10251b;
+  color: var(--f5-alerta-ok-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.presentation-actions button:hover {
+  border-color: var(--f5-sucesso);
+  background: #173a2a;
+}
+.presentation-actions button:focus-visible {
+  outline: 2px solid var(--f5-sucesso);
+  outline-offset: 3px;
+}
 .presentation-timer {
   display: block;
   width: min(70%, 220px);

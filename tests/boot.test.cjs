@@ -37,13 +37,19 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura tem loading e boas-vindas, sem botões de pular", (t) => {
+test("abertura inicia com loading e oferece começar ou pular na apresentação", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
-  assert.equal(doc.getElementById("bootSkip"), null);
-  assert.equal(doc.getElementById("bootDismiss"), null);
-  assert.equal(doc.getElementById("presentationSkip"), null);
+  assert.equal(doc.getElementById("presentationPanel").hidden, true);
+  assert.equal(
+    doc.getElementById("startPresentation").textContent,
+    "Começar atendimento",
+  );
+  assert.equal(
+    doc.getElementById("skipPresentation").textContent,
+    "Pular abertura",
+  );
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {
@@ -197,6 +203,37 @@ function timedBoot(t, { reducedMotion = false } = {}) {
     },
   };
 }
+
+test("começar ou pular encerra a apresentação e evita repetição após recarga", (t) => {
+  const { w, doc, advance } = timedBoot(t);
+  w.F5TECBoot.ready();
+  advance(5000);
+  assert.equal(doc.getElementById("presentationPanel").hidden, false);
+  doc.getElementById("skipPresentation").click();
+  assert.equal(doc.getElementById("bootScreen").open, false);
+  assert.equal(w.localStorage.getItem("f5tec:abertura-assistida"), "1");
+  const recarga = boot(t, {
+    initialize: false,
+    configure(w) {
+      w.localStorage.setItem("f5tec:abertura-assistida", "1");
+    },
+  });
+  assert.equal(recarga.doc.getElementById("bootScreen").open, false);
+});
+
+test("atendimento já salvo não repete a abertura automática", (t) => {
+  const { doc } = boot(t, {
+    initialize: false,
+    configure(w) {
+      w.localStorage.setItem(
+        "f5tec_os_history_v1",
+        JSON.stringify([{ numero: "2026-0001" }]),
+      );
+    },
+  });
+  assert.equal(doc.getElementById("bootScreen").open, false);
+  assert.equal(doc.body.classList.contains("boot-active"), false);
+});
 
 test("passar de cinco segundos não dispensa a confirmação real do sistema", (t) => {
   const { w, doc, advance } = timedBoot(t);

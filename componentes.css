@@ -828,12 +828,6 @@ body[data-guided] .technical-access .mode-switch {
   font-weight: 750;
   box-shadow: 0 4px 18px #0004;
 }
-.technical-menu-action {
-  cursor: pointer;
-}
-.technical-access .abas-principais .technical-menu-action {
-  border-style: dashed;
-}
 body[data-acesso-tecnico]:not([data-menu-assistencia]) {
   padding-top: calc(64px + env(safe-area-inset-top));
 }
@@ -903,9 +897,8 @@ body[data-menu-assistencia]
 }
 
 .flow-help-button {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  position: static;
+  flex: 0 0 32px;
   width: 32px;
   min-height: 32px;
   padding: 0;

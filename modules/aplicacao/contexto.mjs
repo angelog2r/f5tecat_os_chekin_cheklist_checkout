@@ -1,10 +1,10 @@
 // contexto: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
-import { textoEvidenciaAceite } from "./workflow.mjs?v=26";
 import { getHistorico } from "./historico-repositorio.mjs?v=26";
 import { configuracao } from "../ambiente.mjs?v=26";
 import * as utilitarios from "../../utils.mjs?v=26";
 import { sessaoDocumento } from "../ambiente.mjs?v=26";
+import { TERMOS_CANONICOS } from "../termos-canonicos.mjs?v=1";
 import * as dadosAtendimento from "../atendimento-dados.mjs?v=26";
 
 export let CFG;
@@ -42,42 +42,12 @@ export const HORARIO_MIN = 9;
 
 export const HORARIO_MAX = 17;
 
-export const obterResumoTermos = () => {
-  const tpl = document.getElementById("resumoTermosWhatsapp");
-  if (!tpl) return "";
-  return tpl.content.textContent
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join("\n")
-    .replace(
-      "Termos completos: *Lidos e aceitos digitalmente*",
-      textoEvidenciaAceite(),
-    );
-};
+// Compatibilidade com consumidores legados: nunca cria um resumo divergente.
+export const obterResumoTermos = () => TERMOS_CANONICOS;
 
+// A mesma string canônica é exibida no check-in e enviada no encerramento.
 export function obterTermosCompletos() {
-  const box = document.querySelector(".terms-box");
-  if (!box) return "";
-  // Independente de layout: a caixa está oculta nas abas técnicas. Preserve
-  // parágrafos e quebras sem resumir, recortar ou depender de innerText.
-  const copia = box.cloneNode(true);
-  if (ehPCAtual())
-    copia
-      .querySelectorAll('[data-termos-perfil="movel"]')
-      .forEach((el) => el.remove());
-  copia.querySelectorAll("br").forEach((el) => el.replaceWith("\n"));
-  copia.querySelectorAll("p").forEach((el) => {
-    el.prepend("\n");
-    el.append("\n");
-  });
-  return copia.textContent
-    .replace(/\r/g, "")
-    .split("\n")
-    .map((linha) => linha.trim())
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return TERMOS_CANONICOS;
 }
 
 export function primeiroNomeCliente() {

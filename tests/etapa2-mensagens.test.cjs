@@ -155,7 +155,7 @@ for (const tipo of ["Smartphone", "PC / Notebook"]) {
     ];
     for (const [nome, texto, tecnico] of modelos) {
       conferir(texto, tecnico);
-      if (tipo !== "Smartphone")
+      if (tipo !== "Smartphone" && nome !== "Termos separados")
         assert.doesNotMatch(texto, /comodato|aparelho reserva/i);
       guardar(w, `${tipo} — ${nome}`, texto);
     }

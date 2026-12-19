@@ -239,15 +239,9 @@ for (const { tipo, mobile } of [
       expect(h).toHaveLength(1);
       const numero = h[0].numero;
       expect(h[0].termosAceitos).toBe(true);
-      if (tipo === "PC / Notebook") {
-        expect(h[0].termosSnapshot.texto).not.toMatch(
-          /comodato|aparelho reserva/i,
-        );
-      } else {
-        expect(h[0].termosSnapshot.texto).toContain(
-          "1.9 Aparelho Reserva (Comodato)",
-        );
-      }
+      const { TERMOS_CANONICOS } =
+        await import("../../modules/termos-canonicos.mjs");
+      expect(h[0].termosSnapshot.texto).toBe(TERMOS_CANONICOS);
       const termosRegistrados = h[0].termosSnapshot;
       expect(h[0].workflow.aparelhoRecebido).toBe(false);
       await entrar(page);
