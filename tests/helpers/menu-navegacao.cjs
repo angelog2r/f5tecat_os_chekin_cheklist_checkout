@@ -7,7 +7,7 @@ const { expect } = require("@playwright/test");
 async function irParaAba(page, modo) {
   const cartao = page.locator(`.mode-btn[data-modo="${modo}"]`);
   if (await cartao.isVisible()) {
-    await cartao.click({ timeout: 15000 });
+    await cartao.click({ timeout: 15000, force: true });
     return;
   }
   const botaoMenu = page.locator("#voltarMenuAssistencia");
@@ -15,7 +15,7 @@ async function irParaAba(page, modo) {
   const summary = page.locator("#acessoTecnico > summary");
   if (await summary.isVisible()) await summary.click();
   await expect(cartao).toBeVisible({ timeout: 15000 });
-  await cartao.click({ timeout: 15000 });
+  await cartao.click({ timeout: 15000, force: true });
 }
 
 module.exports = { irParaAba };

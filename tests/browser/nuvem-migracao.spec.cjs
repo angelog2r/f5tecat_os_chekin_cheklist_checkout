@@ -143,15 +143,15 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           .dados.fotos.checkin,
       ).toEqual([imagem]);
       await page.locator("#nuvemVoltarLocal").click();
+      const recarregamentoLocal = page.waitForNavigation({ waitUntil: "load" });
       await page.locator('#dialogoBotoes button[value="ok"]').click();
-      await expect
-        .poll(() =>
-          page.evaluate(
-            (key) => sessionStorage.getItem(key),
-            `${origem.key}:nuvem-contexto`,
-          ),
-        )
-        .toBeNull();
+      await recarregamentoLocal;
+      expect(
+        await page.evaluate(
+          (key) => sessionStorage.getItem(key),
+          `${origem.key}:nuvem-contexto`,
+        ),
+      ).toBeNull();
       await page.waitForFunction(
         (key) =>
           window.F5TECBoot &&
