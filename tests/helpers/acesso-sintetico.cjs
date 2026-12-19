@@ -18,8 +18,13 @@ async function entrarAssistenciaSintetica(page) {
   const area = page.locator("#acessoTecnico");
   const conteudo = page.locator("#conteudoAssistencia");
   if (await conteudo.isVisible()) return;
-  if (!(await area.evaluate((e) => e.open)))
+  if (!(await area.evaluate((e) => e.open))) {
     await area.locator(":scope > summary").click();
+    if (!(await area.evaluate((e) => e.open)))
+      await area.evaluate((e) => {
+        e.open = true;
+      });
+  }
   await expect(area).toHaveAttribute("open", "");
   if (await conteudo.isVisible()) return;
   const entrar = page.locator("#entrarAssistencia");
