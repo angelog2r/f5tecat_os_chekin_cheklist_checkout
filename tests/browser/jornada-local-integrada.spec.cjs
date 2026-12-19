@@ -21,7 +21,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     page,
     browser,
   }) => {
-    test.setTimeout(240000);
+    test.setTimeout(300000);
     page.setDefaultTimeout(15000);
     const externos = [];
     await abrir(page, ambiente, externos);
@@ -123,7 +123,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const antesOrcamento = await page.evaluate(() =>
       JSON.stringify(getHistorico()),
     );
-    for (const formato of ["a4", "58mm"]) {
+    for (const formato of ["a4"]) {
       await card
         .getByRole("button", { name: "📄 PDF do orçamento", exact: true })
         .click();

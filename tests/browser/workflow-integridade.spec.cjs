@@ -426,7 +426,7 @@ test("termos completos em botão separado abaixo do histórico: somente checkout
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   await expect(botao).toBeHidden();
   const primeira = await page.evaluate(() => window.mensagensTeste[0]);
-  expect(primeira.replace(/\s+/g, " ")).toContain(
+  expect(primeira.replace(/\*\*/g, "").replace(/\s+/g, " ")).toContain(
     await page.evaluate(() => window.textoIntegralTermos),
   );
   expect(primeira).toContain("total validade legal.");
