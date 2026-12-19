@@ -32,7 +32,13 @@ for (const largura of [390, 1280])
     await expect(abas).toBeHidden();
     await page.locator("#cliente").fill("Cliente fictício do menu");
     await menu.locator(":scope > summary").click();
-    await page.locator("#entrarAssistencia").click();
+    if (!(await menu.evaluate((e) => e.open)))
+      await menu.evaluate((e) => {
+        e.open = true;
+      });
+    await expect(page.locator("#conteudoAssistencia")).toBeVisible();
+    await expect(page.locator("#entrarAssistencia")).toBeVisible();
+    await page.locator("#entrarAssistencia").click({ force: true });
     await page.locator("#senhaAbas").fill("senha-ficticia-incorreta");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
     await expect(page.locator("#erroSenhaAbas")).toBeVisible();

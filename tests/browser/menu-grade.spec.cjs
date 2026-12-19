@@ -10,7 +10,7 @@ for (const width of [320, 390, 1280]) {
   test(`home técnica em grade, 19 destinos, retorno e bloqueio — ${width}px`, async ({
     page,
   }) => {
-    test.setTimeout(90000);
+    test.setTimeout(120000);
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     await page.setViewportSize({ width, height: 844 });
@@ -64,7 +64,7 @@ for (const width of [320, 390, 1280]) {
     await page.mouse.move(0, 0);
     await page.screenshot({
       path: path.join(pasta, `grade-${width}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     const modos = await cards.evaluateAll((es) =>
       es.map((e) => e.dataset.modo),

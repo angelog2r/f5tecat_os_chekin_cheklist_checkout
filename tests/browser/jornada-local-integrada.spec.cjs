@@ -334,7 +334,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toEqual(backup.payload.catalogo);
       const restaurado = await destino.evaluate(async () =>
         (
-          await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26")
+          await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
         ).getHistorico(),
       );
       expect(restaurado.map((os) => os.numero)).toEqual(
@@ -348,7 +348,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       expect(
         await destino.evaluate(async () => {
           const { getHistorico } =
-            await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26");
+            await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1");
           const { calcularDataGarantia } =
             await import("/f5tec-pages/modules/aplicacao/mensagens.mjs?v=26");
           return calcularDataGarantia(getHistorico()[0]).toISOString();
