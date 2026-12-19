@@ -27,13 +27,18 @@ async function abrirNuvemLegadaSimulada(page) {
       document.documentElement.dataset.ambiente === "laboratorio"
         ? "../"
         : "./";
+    const instrumentacao = new URLSearchParams(location.search).has(
+      "sem-instrumentacao",
+    )
+      ? ""
+      : "&instrumentado=1";
     if (typeof window.alternarModo === "function")
       window.alternarModo("historico", true);
     else {
       const { alternarModo } = await import(
         new URL(
           prefixo +
-            "modules/aplicacao/acesso-navegacao.mjs?v=27&instrumentado=1",
+            `modules/aplicacao/acesso-navegacao.mjs?v=27${instrumentacao}`,
           location.href,
         ).href
       );

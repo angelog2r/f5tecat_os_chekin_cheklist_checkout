@@ -32,7 +32,7 @@ async function entrarAssistenciaSintetica(page) {
     await expect(conteudo).toBeVisible();
     return;
   }
-  await entrar.click();
+  await entrar.evaluate((elemento) => elemento.click());
   await page.locator("#senhaAbas").fill(senha);
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
