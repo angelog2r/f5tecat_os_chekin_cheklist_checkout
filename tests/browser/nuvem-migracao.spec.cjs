@@ -38,6 +38,21 @@ async function abrir(page, ambiente) {
   );
   await abrirNuvemLegadaSimulada(page);
 }
+async function storageKeyAtual(page) {
+  return page.evaluate(async () => {
+    const prefixo =
+      document.documentElement.dataset.ambiente === "laboratorio"
+        ? "../"
+        : "./";
+    const { CFG } = await import(
+      new URL(
+        prefixo + "modules/aplicacao/contexto.mjs?v=26&instrumentado=1",
+        location.href,
+      ).href
+    );
+    return CFG.storageKey;
+  });
+}
 async function login(page) {
   await page
     .locator("#nuvemConfiguracaoConexao")
@@ -98,13 +113,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
       await login(page);
       await ativar(page);
-      const cache = await page.evaluate(
-        (key) =>
-          Object.keys(localStorage).find((item) =>
-            item.startsWith(key + ":cloud:"),
-          ) || key,
-        origem.key,
-      );
+      const cache = await storageKeyAtual(page);
       expect(cache).not.toBe(origem.key);
       const antes = page.waitForEvent("download");
       await page.locator("#nuvemMigrar").click();
@@ -150,6 +159,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toEqual([imagem]);
       await page.locator("#nuvemVoltarLocal").click();
       await page.locator('#dialogoBotoes button[value="ok"]').click();
+      await expect.poll(() => storageKeyAtual(page)).toBe(origem.key);
       await page.waitForFunction(
         (key) =>
           window.F5TECBoot &&

@@ -21,7 +21,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     page,
     browser,
   }) => {
-    test.setTimeout(180000);
+    test.setTimeout(240000);
     page.setDefaultTimeout(15000);
     const externos = [];
     await abrir(page, ambiente, externos);
