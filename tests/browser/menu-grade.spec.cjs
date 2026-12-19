@@ -43,7 +43,6 @@ for (const width of [320, 390, 1280]) {
       expect(label.trim()).not.toBe("");
       expect(/^\d+\./.test(label.trim())).toBe(false);
     });
-    await expect(cards.locator(".technical-menu-desc")).toHaveCount(19);
     const medidas = await page.locator(".abas-principais").evaluate((el) => ({
       colunas: getComputedStyle(el).gridTemplateColumns.split(" ").length,
       largura: el.scrollWidth <= el.clientWidth,

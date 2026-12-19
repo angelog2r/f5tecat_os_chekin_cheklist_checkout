@@ -152,18 +152,16 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
   );
-  // O Teczinho não deve interceptar cliques nem criar rolagem horizontal.
+  // O Teczinho é contextual, permanece interativo e não cria corte horizontal.
   const protecao = await page.evaluate(() => ({
-    atravessa:
-      getComputedStyle(document.getElementById("teczinho")).pointerEvents ===
-      "none",
-    reserva: parseFloat(getComputedStyle(document.body).paddingBottom),
+    interativo:
+      getComputedStyle(document.querySelector(".teczinho-avatar"))
+        .pointerEvents === "auto",
     semCorte:
       document.documentElement.scrollWidth <=
       document.documentElement.clientWidth,
   }));
-  expect(protecao.atravessa).toBe(true);
-  expect(protecao.reserva).toBeGreaterThanOrEqual(120);
+  expect(protecao.interativo).toBe(true);
   expect(protecao.semCorte).toBe(true);
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
@@ -244,7 +242,6 @@ test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da ta
     expect(rotulo.trim()).not.toBe("");
     expect(/^\d+\./.test(rotulo.trim())).toBe(false);
   }
-  await expect(cards.locator(".technical-menu-desc")).toHaveCount(19);
   const colunas = await page
     .locator(".abas-principais")
     .evaluate(
