@@ -373,7 +373,6 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           return calcularDataGarantia(getHistorico()[0]).toISOString();
         }),
       ).toBe(encerramento.garantia);
-      await destino.evaluate(() => alternarModo("historico", true));
       await test.step("Restauração: validar financeiro", () =>
         irParaAba(destino, "financeiro"));
       await destino.locator("#finUnidade").selectOption("mes");
