@@ -260,7 +260,20 @@ test("Guiado: check-in completo percorre perguntas e só compartilha no envio ex
       )
       .all()) {
       const id = await input.getAttribute("id");
-      if (values[id]) await input.fill(values[id]);
+      if (values[id]) {
+        await input.fill(values[id]);
+      } else if (await input.getAttribute("required")) {
+        const type = await input.getAttribute("type");
+        const fallback =
+          type === "number"
+            ? "1"
+            : type === "email"
+              ? "qa@example.test"
+              : type === "date"
+                ? "2026-12-10"
+                : "Dado sintético";
+        await input.fill(fallback);
+      }
     }
     for (const select of await current.locator("select").all()) {
       const id = await select.getAttribute("id");

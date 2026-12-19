@@ -427,7 +427,7 @@ dialog::backdrop {
 }
 .site-footer {
   border-top: 1px solid #293d43;
-  padding-top: 28px;
+  padding-top: 10px;
   color: var(--f5-texto-suave);
 }
 .site-footer-links a {
@@ -590,21 +590,9 @@ dialog.boot-screen {
 [data-flow-action-off] {
   display: none !important;
 }
-body[data-guided] .tech-hero {
-  padding-top: 20px;
-}
-body[data-guided] .tech-hero h1 {
-  font-size: clamp(24px, 3vw, 36px);
-  margin: 12px 0;
-}
-body[data-guided] .tech-hero > p,
-body[data-guided] .tech-hero-bottom,
-body[data-guided] .tech-isolation,
+body[data-guided] .tech-hero,
 body[data-guided] .tech-header-note {
   display: none;
-}
-body[data-guided] .tech-hero {
-  padding-bottom: 24px;
 }
 body[data-guided] .tech-header-inner {
   padding-block: 15px;
@@ -623,7 +611,9 @@ body[data-guided] .mode-btn {
   border-radius: 6px;
 }
 body[data-guided] .mode-btn.active {
-  background: #122b21;
+  background: #173a2a;
+  border-color: var(--f5-sucesso);
+  color: var(--f5-alerta-ok-texto);
   box-shadow: none;
 }
 body[data-guided] #avisoPrivacidadeCliente {
@@ -708,10 +698,16 @@ body[data-guided] #avisoPrivacidadeCliente p {
   outline-offset: 6px;
   border-radius: 4px;
 }
-.flow-orbit {
-  color: var(--f5-sucesso);
-  font: 42px var(--f5-mono);
-  text-shadow: 0 0 25px #89f6bd45;
+.flow-redundant-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 body[data-guided] #formOS {
   min-height: 210px;
@@ -788,40 +784,55 @@ body[data-guided] .radio-pill:hover {
   background: #142820;
 }
 body[data-guided] .radio-pill:has(input:checked) {
-  box-shadow:
-    0 0 0 1px var(--f5-sucesso),
-    0 0 25px #89f6bd1a;
   background: #173a2a;
-  color: var(--f5-alerta-ok-texto);
-}
-body[data-guided] .option-positive:has(input:checked) {
   border-color: var(--f5-sucesso);
-  box-shadow:
-    0 0 0 1px var(--f5-sucesso),
-    0 0 25px #89f6bd1a;
+  color: var(--f5-alerta-ok-texto);
+  box-shadow: none;
 }
-body[data-guided] .option-negative:has(input:checked) {
+body[data-guided] .radio-pill.option-positive:has(input:checked) {
+  background: #153c2c;
+  border-color: var(--f5-sucesso);
+  color: var(--f5-alerta-ok-texto);
+  box-shadow:
+    0 0 0 3px #89f6bd12,
+    0 0 25px #89f6bd0f;
+}
+body[data-guided] .radio-pill.option-negative:has(input:checked) {
   background: var(--f5-alerta-erro-borda);
-  border-color: var(--f5-erro);
+  border-color: var(--f5-alerta-erro-borda);
   color: var(--f5-alerta-erro-texto);
   box-shadow:
-    0 0 0 1px var(--f5-erro),
-    0 0 25px #ff979f16;
+    0 0 0 3px #ff849012,
+    0 0 25px #ff84900f;
 }
-body[data-guided] .option-indecisive:has(input:checked) {
-  background: var(--f5-alerta-aviso-borda);
-  border-color: var(--f5-aviso);
-  color: var(--f5-alerta-aviso-texto);
+body[data-guided] .radio-pill.option-indecisive:has(input:checked) {
+  background: #15313a;
+  border-color: var(--f5-alerta-info-texto);
+  color: var(--f5-alerta-info-texto);
   box-shadow:
-    0 0 0 1px var(--f5-aviso),
-    0 0 25px #efcf8616;
+    0 0 0 3px #8ce5f412,
+    0 0 25px #8ce5f40f;
+}
+body[data-guided] .btn-submit.awaiting-completion,
+body[data-guided] .btn-submit[aria-disabled="true"] {
+  opacity: 0.45;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+  box-shadow: none;
 }
 body[data-guided] .checkbox-row:has(input:checked) {
   color: var(--f5-alerta-ok-texto);
-  text-shadow: 0 0 16px #89f6bd22;
+  text-shadow: none;
 }
 .flow-navigation {
-  padding: 14px 0 30px;
+  padding: 14px 0 6rem;
+}
+body[data-guided]:has(#formOS :is(input, select, textarea):focus)
+  .flow-navigation {
+  padding-bottom: 1rem;
+}
+body[data-guided]:has(#formOS :is(input, select, textarea):focus) .teczinho {
+  display: none;
 }
 .flow-controls {
   display: flex;
@@ -895,9 +906,6 @@ body[data-guided] .terms-box {
   .flow-header {
     padding-top: 2px;
   }
-  .flow-orbit {
-    font-size: 28px;
-  }
   #flowHint {
     display: none;
   }
@@ -941,14 +949,6 @@ body[data-guided] .terms-box {
 .flow-privacy p {
   margin-block: 8px;
 }
-body[data-guided] #btnNovoAtendimento {
-  width: auto;
-  margin: 0 0 14px auto;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-style: solid;
-  font-size: 11px;
-}
 body[data-guided]:not([data-menu-assistencia])[data-flow-index="0"]
   #btnNovoAtendimento {
   display: none;
@@ -984,6 +984,17 @@ body[data-guided] .mode-switch {
 #flowHelp {
   margin-top: 14px;
   line-height: 1.7;
+}
+
+/* `hidden` precisa prevalecer até sobre seletores de ID com display. */
+[hidden] {
+  display: none !important;
+}
+
+body[data-guided]
+  .flow-header:has(#flowTechHelpButton:not([hidden]))
+  #flowProgress {
+  width: calc(100% - 48px);
 }
 .draft-status {
   margin: 8px 0 20px;

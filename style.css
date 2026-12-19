@@ -127,6 +127,18 @@ header {
   object-fit: contain;
   margin: 0 auto 8px;
 }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 header h1 {
   font-size: 1.25rem;
 }
@@ -435,8 +447,9 @@ textarea[aria-invalid="true"],
   color: var(--f5-acao-texto);
 }
 .btn-whatsapp:disabled {
-  opacity: 0.7;
-  cursor: wait;
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
 }
 .btn-whatsapp span {
   min-width: 0;
@@ -1317,8 +1330,8 @@ dialog p {
 /* ================= FOOTER ================= */
 .site-footer {
   max-width: 700px;
-  margin: 24px auto 0;
-  padding: 16px 12px 24px;
+  margin: 10px auto 0;
+  padding: 10px 8px 12px;
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--text-muted);
@@ -1388,7 +1401,7 @@ dialog p {
 .site-footer-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
 }
 .site-footer-sobre {
   font-size: 0.78rem;

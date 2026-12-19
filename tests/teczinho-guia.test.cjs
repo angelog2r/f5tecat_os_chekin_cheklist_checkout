@@ -19,7 +19,7 @@ function abrir(t) {
   return { doc, w, estado, guia };
 }
 
-test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas", (t) => {
+test("Teczinho acompanha nome, modelo, defeito, senha e entrega com falas curtas", (t) => {
   const { doc, guia } = abrir(t);
   const falas = [
     [
@@ -34,29 +34,29 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas
       "defeito",
       "Me conta o que aconteceu com ele. Quanto mais detalhe, mais rápido eu acho o problema.",
     ],
-    ["senha", null],
+    [
+      "senha",
+      "Qual é a senha que desbloqueia a tela? É só pra testar depois do conserto.",
+    ],
     [
       "servicoEntrega",
       "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
     ],
   ];
-
   for (const [id, fala] of falas) {
     assert.equal(guia.revelar(doc.getElementById(id)), true, id);
-    const esperada =
-      id === "senha"
-        ? doc.getElementById("ajudaSenhaDispositivo").textContent
-        : fala;
-    assert.equal(doc.getElementById("teczinhoFala").textContent, esperada, id);
+    assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
   }
 });
 
-test("Teczinho explica de forma curta por que informar o CPF ajuda a validar a garantia", (t) => {
+test("nome tem apenas balão; CPF usa uma fala própria sem repetir a nota", (t) => {
   const { doc, guia } = abrir(t);
+  assert.equal(doc.getElementById("flowTechHelpButton").hidden, true);
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(guia.revelar(doc.getElementById("cpf")), true);
   assert.equal(
     doc.getElementById("teczinhoFala").textContent,
-    "Preencher o CPF é importante para validar a garantia.",
+    "Pode informar teu CPF. Se preferir não passar, digita zero.",
   );
   assert.equal(
     doc.getElementById("ajudaCPF").textContent,
@@ -76,30 +76,39 @@ test("Teczinho orienta com falas práticas nos termos e no checklist do cliente"
       "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.",
     ],
   ];
-
   for (const [id, fala] of falas) {
     assert.equal(guia.revelar(doc.getElementById(id)), true, id);
     assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
   }
 });
 
-test("ajuda técnica abre e fecha a explicação associada à pergunta sem mascote", (t) => {
-  const { doc, w, estado } = abrir(t);
-  const mascote = doc.getElementById("teczinho");
-  estado.modoAtual = "tecnico";
-  doc.dispatchEvent(new w.Event("darktech:modo"));
+test("Ajuda substitui a explicação longa por um painel contextual, sem caixa vazia ou duplicada", (t) => {
+  const { doc, guia } = abrir(t);
   const botao = doc.getElementById("flowTechHelpButton");
+  const mascote = doc.getElementById("teczinho");
+  assert.equal(botao.hidden, true, "primeira pergunta não exibe Ajuda vazia");
+  assert.equal(guia.revelar(doc.getElementById("senha")), true);
+  const detalhes = doc
+    .getElementById("ajudaSenhaDispositivo")
+    .closest("details[data-help-details]");
+  assert.ok(detalhes);
   assert.equal(botao.hidden, false);
-  assert.equal(mascote.classList.contains("teczinho-inativo"), true);
+  assert.equal(mascote.classList.contains("teczinho-inativo"), false);
   botao.click();
   assert.equal(botao.getAttribute("aria-expanded"), "true");
   assert.equal(doc.getElementById("flowHelp").hidden, false);
+  assert.equal(detalhes.hidden, true);
+  assert.match(
+    doc.getElementById("flowHelp").textContent,
+    /Uso somente no check-in/,
+  );
   botao.click();
   assert.equal(botao.getAttribute("aria-expanded"), "false");
   assert.equal(doc.getElementById("flowHelp").hidden, true);
+  assert.equal(detalhes.hidden, false);
 });
 
-test("explicações longas ficam sob Ajuda, mas seguem no DOM para acesso sob demanda", (t) => {
+test("explicações longas ficam sob Ajuda e continuam no DOM para acesso sob demanda", (t) => {
   const { doc, guia } = abrir(t);
   assert.equal(guia.revelar(doc.getElementById("senha")), true);
   const explicacao = doc.getElementById("ajudaSenhaDispositivo");

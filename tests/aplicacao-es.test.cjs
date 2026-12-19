@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { readPublicFile } = require("../scripts/public-content.cjs");
 const publicos = require("../scripts/public-files.cjs");
+const { entrada } = require("./helpers/instrumentacao.cjs");
 
 test("grafo completo ES importa sem DOM, armazenamento, rede ou instalação de globais", async () => {
   assert.equal(typeof window, "undefined");
@@ -43,6 +44,12 @@ test("produção publica imports diretos, sem núcleo clássico, ponte ou instru
     assert.equal((html.match(/type="module"/g) || []).length, 1);
     assert.doesNotMatch(html, /(?:config|utils|script)\.js|test-entry\.mjs/);
   }
+});
+
+test("entrada de navegador para testes renderiza Termos canônicos como app-entry", () => {
+  const source = entrada({ navegador: true });
+  assert.match(source, /renderizarTermosCanonicos\(window\.document\)/);
+  assert.match(source, /modules\/termos-canonicos\.mjs\?v=1/);
 });
 
 test("configuração ES é pura, explícita e mantém destinos/namespaces em subdiretório", () => {

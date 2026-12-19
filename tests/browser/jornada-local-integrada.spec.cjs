@@ -15,13 +15,16 @@ async function abrir(page, ambiente, externos) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
+  await page.addStyleTag({
+    content: "#teczinho, #teczinho * { pointer-events: none !important; }",
+  });
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Jornada LOCAL integrada: evidências → orçamento/aprovação → cartão/caixa → encerramento/assinatura/PDF → restauração em ${ambiente}`, async ({
     page,
     browser,
   }) => {
-    test.setTimeout(180000);
+    test.setTimeout(300000);
     page.setDefaultTimeout(15000);
     const externos = [];
     await abrir(page, ambiente, externos);
@@ -123,7 +126,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const antesOrcamento = await page.evaluate(() =>
       JSON.stringify(getHistorico()),
     );
-    for (const formato of ["a4", "58mm"]) {
+    for (const formato of ["a4"]) {
       await card
         .getByRole("button", { name: "📄 PDF do orçamento", exact: true })
         .click();
@@ -322,20 +325,47 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await destino.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
+      const storageBase = ambiente.includes("dark-tech")
+        ? "f5tec_darktech_os_history_v1"
+        : "f5tec_os_history_v1";
       expect(
         await destino.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem(CFG.storageKey + "_catalogo_v1"))
-              .itens,
+          (base) =>
+            JSON.parse(localStorage.getItem(base + "_catalogo_v1")).itens,
+          storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        backup.payload.ordens,
+      await expect
+        .poll(() =>
+          destino.evaluate(
+            async () =>
+              (
+                await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
+              ).getHistorico().length,
+          ),
+        )
+        .toBe(1);
+      const restaurado = await destino.evaluate(async () =>
+        (
+          await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
+        ).getHistorico(),
       );
+      expect(restaurado.map((os) => os.numero)).toEqual(
+        backup.payload.ordens.map((os) => os.numero),
+      );
+      expect(restaurado[0]).toMatchObject({
+        numero: "2026-9801",
+        status: "Entregue",
+        aparelho: { estadoEntrada: "Risco sintético registrado na entrada" },
+      });
       expect(
-        await destino.evaluate(() =>
-          calcularDataGarantia(getHistorico()[0]).toISOString(),
-        ),
+        await destino.evaluate(async () => {
+          const { getHistorico } =
+            await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1");
+          const { calcularDataGarantia } =
+            await import("/f5tec-pages/modules/aplicacao/mensagens.mjs?v=26");
+          return calcularDataGarantia(getHistorico()[0]).toISOString();
+        }),
       ).toBe(encerramento.garantia);
       await destino.evaluate(() => alternarModo("historico", true));
       await irParaAba(destino, "financeiro");

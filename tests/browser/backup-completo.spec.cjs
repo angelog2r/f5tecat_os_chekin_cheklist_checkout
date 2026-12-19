@@ -1,15 +1,22 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
+const {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs/promises");
+const { createHash } = require("node:crypto");
 const imagem =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==";
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (r) => r.abort());
-  await page.goto(ambiente);
+  await configurarAcessoSintetico(page);
+  await page.goto(ambiente + "?sem-instrumentacao=1");
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
-  await page.evaluate(() => alternarModo("historico", true));
+  await entrarAssistenciaSintetica(page);
+  await irParaAba(page, "historico");
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Backup completo: download e restauração isolada de fotos/assinatura/caixa/catálogo em ${ambiente}`, async ({
@@ -19,6 +26,21 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     test.setTimeout(120000);
     await abrir(page, ambiente);
     await page.evaluate(async (foto) => {
+      const storage =
+        document.documentElement.dataset.ambiente === "laboratorio"
+          ? "f5tec_darktech_os_history_v1"
+          : "f5tec_os_history_v1";
+      function ambienteBase() {
+        return document.documentElement.dataset.ambiente === "laboratorio"
+          ? "../"
+          : "./";
+      }
+      const { setHistorico } = await import(
+        new URL(
+          "modules/aplicacao/historico-repositorio.mjs?v=26",
+          new URL(ambienteBase(), location.href),
+        ).href
+      );
       setHistorico([
         {
           numero: "2026-9901",
@@ -40,28 +62,32 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           },
         },
       ]);
-      const os = getHistorico()[0];
+      const os = JSON.parse(localStorage.getItem(storage) || "[]")[0];
       const { contextoDocumentoOS } = await import(
         new URL(
           "modules/assinatura-os.mjs?v=26",
           new URL(ambienteBase(), location.href),
         ).href
       );
-      function ambienteBase() {
-        return document.documentElement.dataset.ambiente === "laboratorio"
-          ? "../"
-          : "./";
+      async function hashSHA256(texto) {
+        const bytes = new TextEncoder().encode(texto);
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return [...new Uint8Array(digest)]
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
       }
       os.assinatura = {
         versao: 1,
         nome: "Signatário fictício",
         data: "2026-12-03T12:00:00Z",
         imagem: foto,
-        contextoSHA256: await sha256(contextoDocumentoOS(os)),
+        contextoSHA256: await hashSHA256(contextoDocumentoOS(os)),
       };
       setHistorico([os]);
       localStorage.setItem(
-        CFG.storageKey + "_catalogo_v1",
+        (document.documentElement.dataset.ambiente === "laboratorio"
+          ? "f5tec_darktech_os_history_v1"
+          : "f5tec_os_history_v1") + "_catalogo_v1",
         JSON.stringify({
           formato: 1,
           itens: [
@@ -77,7 +103,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         }),
       );
       localStorage.setItem(
-        CFG.storageKey + "_financeiro_v1",
+        (document.documentElement.dataset.ambiente === "laboratorio"
+          ? "f5tec_darktech_os_history_v1"
+          : "f5tec_os_history_v1") + "_financeiro_v1",
         JSON.stringify({
           formato: 1,
           itens: [
@@ -96,12 +124,26 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
     }, imagem);
     const origem = await page.evaluate(() => ({
-      ordens: getHistorico(),
+      ordens: JSON.parse(
+        localStorage.getItem(
+          document.documentElement.dataset.ambiente === "laboratorio"
+            ? "f5tec_darktech_os_history_v1"
+            : "f5tec_os_history_v1",
+        ) || "[]",
+      ),
       catalogo: JSON.parse(
-        localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
+        localStorage.getItem(
+          (document.documentElement.dataset.ambiente === "laboratorio"
+            ? "f5tec_darktech_os_history_v1"
+            : "f5tec_os_history_v1") + "_catalogo_v1",
+        ),
       ),
       manuais: JSON.parse(
-        localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+        localStorage.getItem(
+          (document.documentElement.dataset.ambiente === "laboratorio"
+            ? "f5tec_darktech_os_history_v1"
+            : "f5tec_os_history_v1") + "_financeiro_v1",
+        ),
       ),
     }));
     await irParaAba(page, "backup");
@@ -119,7 +161,17 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     try {
       const destino = await contexto.newPage();
       await abrir(destino, ambiente);
-      expect(await destino.evaluate(() => getHistorico())).toEqual([]);
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem(
+              document.documentElement.dataset.ambiente === "laboratorio"
+                ? "f5tec_darktech_os_history_v1"
+                : "f5tec_os_history_v1",
+            ) || "[]",
+          ),
+        ),
+      ).toEqual([]);
       await irParaAba(destino, "backup");
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "completo.json",
@@ -139,16 +191,31 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
       const restaurado = await destino.evaluate(() => ({
-        ordens: getHistorico(),
+        ordens: JSON.parse(
+          localStorage.getItem(
+            document.documentElement.dataset.ambiente === "laboratorio"
+              ? "f5tec_darktech_os_history_v1"
+              : "f5tec_os_history_v1",
+          ) || "[]",
+        ),
         catalogo: JSON.parse(
-          localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
+          localStorage.getItem(
+            (document.documentElement.dataset.ambiente === "laboratorio"
+              ? "f5tec_darktech_os_history_v1"
+              : "f5tec_os_history_v1") + "_catalogo_v1",
+          ),
         ),
         manuais: JSON.parse(
-          localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+          localStorage.getItem(
+            (document.documentElement.dataset.ambiente === "laboratorio"
+              ? "f5tec_darktech_os_history_v1"
+              : "f5tec_os_history_v1") + "_financeiro_v1",
+          ),
         ),
       }));
       expect(restaurado).toEqual(origem);
-      await destino.evaluate(() => alternarModo("historico", true));
+      await entrarAssistenciaSintetica(destino);
+      await irParaAba(destino, "historico");
       await irParaAba(destino, "financeiro");
       await destino.locator("#finUnidade").selectOption("mes");
       await destino.locator("#finAncoraBR").fill("01/12/2026");
@@ -167,9 +234,17 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "Integridade do backup inválida",
       );
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        origem.ordens,
-      );
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem(
+              document.documentElement.dataset.ambiente === "laboratorio"
+                ? "f5tec_darktech_os_history_v1"
+                : "f5tec_os_history_v1",
+            ) || "[]",
+          ),
+        ),
+      ).toEqual(origem.ordens);
       await destino.evaluate(require("axe-core").source);
       expect(
         await destino.evaluate(async () =>
@@ -184,10 +259,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         Buffer.from(imagem.split(",")[1], "base64")
           .subarray(0, 33)
           .toString("base64");
-      truncado.sha256 = await destino.evaluate(
-        async (payload) => sha256(JSON.stringify(payload)),
-        truncado.payload,
-      );
+      truncado.sha256 = createHash("sha256")
+        .update(JSON.stringify(truncado.payload))
+        .digest("hex");
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "foto-incompleta.json",
         mimeType: "application/json",
@@ -196,12 +270,23 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "não pôde ser decodificada",
       );
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        origem.ordens,
-      );
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem(
+              document.documentElement.dataset.ambiente === "laboratorio"
+                ? "f5tec_darktech_os_history_v1"
+                : "f5tec_os_history_v1",
+            ) || "[]",
+          ),
+        ),
+      ).toEqual(origem.ordens);
       // Simula queda entre escritas e testa o boot REAL, sem instrumentação.
       const recuperacao = await destino.evaluate(() => {
-        const base = CFG.storageKey;
+        const base =
+          document.documentElement.dataset.ambiente === "laboratorio"
+            ? "f5tec_darktech_os_history_v1"
+            : "f5tec_os_history_v1";
         const chaves = [
           base,
           base + "_catalogo_v1",

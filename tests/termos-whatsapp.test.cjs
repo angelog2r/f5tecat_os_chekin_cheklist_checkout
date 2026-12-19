@@ -67,8 +67,11 @@ test("botão exclusivo está abaixo do histórico final e só aparece na aba 4",
   assert.equal(area.classList.contains("hidden"), false);
 });
 
-test("mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé de evidência, mesmo com termos ocultos", async (t) => {
+test("mensagem dedicada envia exatamente a fonte canônica, mesmo com termos ocultos", async (t) => {
   const { w, doc } = preparar(t);
+  const { TERMOS_CANONICOS, renderizarTermosCanonicos } =
+    await import("../modules/termos-canonicos.mjs");
+  renderizarTermosCanonicos(doc);
   let url;
   w.abrirWhatsApp = (destino) => {
     url = destino;
@@ -83,15 +86,14 @@ test("mensagem dedicada contém cada palavra de todas as cláusulas sem rodapé 
   const antes = JSON.stringify(w.getHistorico());
   assert.equal(await w.enviarTermosCompletosWhatsApp(), true);
   const mensagem = new URL(url).searchParams.get("text");
-  const original = doc
-    .querySelector(".terms-box")
-    .textContent.replace(/\s+/g, " ")
-    .trim();
   assert.ok(
-    mensagem.replace(/\s+/g, " ").includes(original),
-    "nenhuma cláusula pode ser truncada ou resumida",
+    mensagem.endsWith(TERMOS_CANONICOS),
+    "texto transmitido é integral e byte a byte idêntico à fonte canônica",
   );
-  assert.match(mensagem, /4\.1[\s\S]*total validade legal\./);
+  assert.match(
+    doc.querySelector(".terms-box").textContent,
+    /DECLARAÇÃO DE RECEBIMENTO E ACEITE LEGAL/,
+  );
   assert.doesNotMatch(
     mensagem,
     /aceite-um|Termos: declaração|Termos: aceite|Não é assinatura autenticada/,
@@ -129,7 +131,7 @@ test("abrir termos avança à aba 5 e oculta o botão, bloqueando novo envio nes
   assert.equal(abertos, 1);
 });
 
-test("sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem declara envio", async (t) => {
+test("o envio exige OS e telefone válido, sem depender da renderização visual dos termos", async (t) => {
   const a = abrir(t);
   a.w.alternarModo("checkout", true);
   a.w.abrirWhatsApp = () => {
@@ -151,11 +153,11 @@ test("sem OS, telefone válido ou texto dos termos, não abre WhatsApp nem decla
   assert.equal(abertos, 0);
   doc.getElementById("telefone").value = "(51) 99999-0000";
   doc.querySelector(".terms-box").textContent = "";
-  assert.equal(await w.enviarTermosCompletosWhatsApp(), false);
-  assert.equal(abertos, 0);
-  assert.match(
-    doc.getElementById("retornoEnvioTermos").textContent,
-    /não está disponível/,
+  assert.equal(await w.enviarTermosCompletosWhatsApp(), true);
+  assert.equal(
+    abertos,
+    1,
+    "a fonte canônica não depende do HTML já ter renderizado",
   );
 });
 

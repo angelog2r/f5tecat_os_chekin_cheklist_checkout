@@ -123,11 +123,12 @@ test("QC-03: referência de aceite atravessa C2 sem senha nem autorização impl
   assert.equal(b.doc.getElementById("aceiteTermos").checked, false);
   assert.equal(b.doc.getElementById("senha").value, "");
   assert.match(b.w.textoEvidenciaAceite(), /declaração.*link/);
-  assert.match(b.w.eval("obterResumoTermos()"), /Não é assinatura autenticada/);
-  assert.doesNotMatch(
+  assert.equal(
     b.w.eval("obterResumoTermos()"),
-    /Lidos e aceitos digitalmente/,
+    b.w.eval("obterTermosCompletos()"),
+    "a API de compatibilidade não produz um resumo divergente",
   );
+  assert.match(b.w.textoEvidenciaAceite(), /declaração.*link/i);
   const dados = b.w.coletarDadosOS();
   assert.equal(dados.termosAceitos, false);
   assert.equal(
@@ -137,7 +138,11 @@ test("QC-03: referência de aceite atravessa C2 sem senha nem autorização impl
 });
 test("QC-03: sem evidência, mensagem não afirma aceite; novo atendimento não herda referência", (t) => {
   const a = abrir(t);
-  assert.match(a.w.eval("obterResumoTermos()"), /ainda não registrado/);
+  assert.equal(
+    a.w.eval("obterResumoTermos()"),
+    a.w.eval("obterTermosCompletos()"),
+    "nenhuma mensagem resumida pode divergir da fonte canônica",
+  );
   a.doc.getElementById("aceiteTermos").checked = true;
   a.w.registrarAceiteLocal();
   a.w.reiniciarFormulario();

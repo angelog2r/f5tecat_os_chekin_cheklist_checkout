@@ -168,7 +168,7 @@ export function atualizarEstadoEnvio() {
     btn.classList.toggle("awaiting-completion", !liberada);
     txt.textContent = liberada
       ? "Preencher ou revisar valores do pré-orçamento"
-      : "Confirme o recebimento do aparelho na bancada";
+      : "Continuar";
     return liberada; // Ação principal navega; o botão dedicado da aba 2 envia o diagnóstico.
   }
   if (sessao.obterEstado().modoAtual === "os") {

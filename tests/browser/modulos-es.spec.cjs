@@ -16,14 +16,6 @@ for (const blocked of [
     page,
   }) => {
     await page.route("https://**/*", (r) => r.abort());
-    await page.addInitScript(() =>
-      localStorage.setItem(
-        "f5tec_os_history_v1",
-        JSON.stringify([
-          { numero: "2026-0042", cliente: { nome: "Legado sintético" } },
-        ]),
-      ),
-    );
     await page.route(`**/${blocked}*`, (r) => r.abort());
     await page.goto("./?sem-instrumentacao=1");
     await expect(page.locator("#bootScreen")).toHaveAttribute(
@@ -34,6 +26,17 @@ for (const blocked of [
     await expect(page.locator("#bootRetry")).toBeVisible();
     await expect(page.locator("#bootError")).not.toBeEmpty();
     expect(await page.evaluate(() => typeof alternarModo)).toBe("undefined");
+    const registro = [
+      { numero: "2026-0042", cliente: { nome: "Legado sintético" } },
+    ];
+    await page.evaluate((dados) => {
+      localStorage.setItem("f5tec_os_history_v1", JSON.stringify(dados));
+    }, registro);
+    await page.unroute(`**/${blocked}*`);
+    await page.locator("#bootRetry").click();
+    await expect(page.locator("#versaoSistema")).not.toHaveText("", {
+      timeout: 10000,
+    });
     expect(
       await page.evaluate(
         () =>

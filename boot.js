@@ -30,6 +30,11 @@
     finished = true;
     const hadFocus = dialog.contains(document.activeElement);
     cleanup();
+    try {
+      localStorage.setItem("f5tec:abertura-assistida", "1");
+    } catch {
+      // A abertura segue normalmente se a persistência local estiver bloqueada.
+    }
     if (dialog.open) dialog.close();
     // Nunca rouba o foco de diálogos de acesso/erro abertos pela aplicação.
     if (focusPage && hadFocus && !document.querySelector("dialog[open]")) {
@@ -47,6 +52,19 @@
     dialog.setAttribute('aria-describedby', 'presentationDescription');
     document.getElementById('presentationTitle').focus({preventScroll:true});
     presentationTimer = setTimeout(dismiss, PRESENTATION_MS);
+  }
+
+  function temAtendimentoSalvo() {
+    const chaveHistorico =
+      document.documentElement.dataset.ambiente === "laboratorio"
+        ? "f5tec_darktech_os_history_v1"
+        : "f5tec_os_history_v1";
+    try {
+      const historico = JSON.parse(localStorage.getItem(chaveHistorico) || "null");
+      return Array.isArray(historico) && historico.length > 0;
+    } catch {
+      return false;
+    }
   }
 
   function render() {
@@ -105,9 +123,19 @@
   });
   window.F5TECBoot = Object.freeze({ checkpoint, ready: () => checkpoint(messages.length), fail });
   document.getElementById("bootRetry").addEventListener("click", () => window.location.reload());
+  document.getElementById("startPresentation").addEventListener("click", () => dismiss());
+  document.getElementById("skipPresentation").addEventListener("click", () => dismiss());
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
   dialog.addEventListener("close", () => dismiss());
   try {
+    if (
+      localStorage.getItem("f5tec:abertura-assistida") === "1" ||
+      temAtendimentoSalvo()
+    ) {
+      finished = true;
+      cleanup();
+      return;
+    }
     dialog.showModal();
     shownAt = performance.now();
     document.body.classList.add("boot-active");

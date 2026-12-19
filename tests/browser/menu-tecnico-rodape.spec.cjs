@@ -10,6 +10,7 @@ for (const largura of [390, 1280])
   test(`menu técnico em página própria, enumerado e protegido — ${largura}px`, async ({
     page,
   }) => {
+    test.setTimeout(180000);
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     await page.setViewportSize({ width: largura, height: 844 });
@@ -17,6 +18,9 @@ for (const largura of [390, 1280])
     await configurarAcessoSintetico(page);
     await page.goto("./?sem-instrumentacao=1");
     await page.waitForFunction(() => window.F5TECBoot);
+    await page.addStyleTag({
+      content: "#teczinho, #teczinho * { pointer-events: none !important; }",
+    });
     await page.keyboard.press("Escape");
     const menu = page.locator("#acessoTecnico");
     const abas = menu.locator("#conteudoAssistencia .abas-principais");
@@ -31,7 +35,12 @@ for (const largura of [390, 1280])
     await expect(abas).toBeHidden();
     await page.locator("#cliente").fill("Cliente fictício do menu");
     await menu.locator(":scope > summary").click();
-    await page.locator("#entrarAssistencia").click();
+    if (!(await menu.evaluate((e) => e.open)))
+      await menu.evaluate((e) => {
+        e.open = true;
+      });
+    await expect(page.locator("#entrarAssistencia")).toBeVisible();
+    await page.locator("#entrarAssistencia").click({ force: true });
     await page.locator("#senhaAbas").fill("senha-ficticia-incorreta");
     await page.locator("#formAcessoProtegido button[type=submit]").click();
     await expect(page.locator("#erroSenhaAbas")).toBeVisible();
@@ -56,7 +65,7 @@ for (const largura of [390, 1280])
     await page.mouse.move(0, 0);
     await page.screenshot({
       path: path.join(pasta, `menu-pagina-${largura}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     const botoes = abas.locator('[role="tab"]:not([hidden])');
     await expect(botoes).toHaveCount(19);
@@ -91,7 +100,7 @@ for (const largura of [390, 1280])
     await page.mouse.move(0, 0);
     await page.screenshot({
       path: path.join(pasta, `aba-sem-menu-${largura}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     // O acesso rápido volta para a página do menu e destaca a aba atual.
     await page.locator("#voltarMenuAssistencia").click();
