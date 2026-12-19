@@ -56,7 +56,7 @@ for (const largura of [390, 1280])
     await page.mouse.move(0, 0);
     await page.screenshot({
       path: path.join(pasta, `menu-pagina-${largura}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     const botoes = abas.locator('[role="tab"]:not([hidden])');
     await expect(botoes).toHaveCount(19);
@@ -91,7 +91,7 @@ for (const largura of [390, 1280])
     await page.mouse.move(0, 0);
     await page.screenshot({
       path: path.join(pasta, `aba-sem-menu-${largura}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     // O acesso rápido volta para a página do menu e destaca a aba atual.
     await page.locator("#voltarMenuAssistencia").click();

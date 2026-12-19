@@ -322,11 +322,14 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await destino.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
+      const storageBase = ambiente.includes("dark-tech")
+        ? "f5tec_darktech_os_history_v1"
+        : "f5tec_os_history_v1";
       expect(
         await destino.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem(CFG.storageKey + "_catalogo_v1"))
-              .itens,
+          (base) =>
+            JSON.parse(localStorage.getItem(base + "_catalogo_v1")).itens,
+          storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
       expect(await destino.evaluate(() => getHistorico())).toEqual(
