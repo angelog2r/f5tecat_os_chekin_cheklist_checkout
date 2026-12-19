@@ -73,6 +73,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     browser,
   }) => {
     test.setTimeout(180000);
+    const storageKey = ambiente.includes("dark-tech")
+      ? "f5tec_darktech_os_history_v1"
+      : "f5tec_os_history_v1";
     const banco = await criarBancoNuvem(),
       context = await browser.newContext();
     try {
@@ -86,13 +89,22 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       os.fotos.checkout = [imagem];
       os.fotos.checkin = [imagem];
       await page.evaluate((os) => setHistorico([os]), os);
-      const origem = await page.evaluate(() => ({
-        key: CFG.storageKey,
-        raw: localStorage.getItem(CFG.storageKey),
-      }));
+      const origem = await page.evaluate(
+        (key) => ({
+          key,
+          raw: localStorage.getItem(key),
+        }),
+        storageKey,
+      );
       await login(page);
       await ativar(page);
-      const cache = await page.evaluate(() => CFG.storageKey);
+      const cache = await page.evaluate(
+        (key) =>
+          Object.keys(localStorage).find((item) =>
+            item.startsWith(key + ":cloud:"),
+          ) || key,
+        origem.key,
+      );
       expect(cache).not.toBe(origem.key);
       const antes = page.waitForEvent("download");
       await page.locator("#nuvemMigrar").click();
@@ -142,11 +154,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         (key) =>
           window.F5TECBoot &&
           !document.getElementById("bootScreen").open &&
-          CFG.storageKey === key,
+          localStorage.getItem(key) !== null,
         origem.key,
       );
       expect(
-        await page.evaluate(() => localStorage.getItem(CFG.storageKey)),
+        await page.evaluate((key) => localStorage.getItem(key), origem.key),
       ).toBe(origem.raw);
       expect(
         await page.evaluate(

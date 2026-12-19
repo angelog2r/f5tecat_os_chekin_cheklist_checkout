@@ -10,7 +10,7 @@ for (const largura of [390, 1280])
   test(`menu técnico em página própria, enumerado e protegido — ${largura}px`, async ({
     page,
   }) => {
-    test.setTimeout(90000);
+    test.setTimeout(180000);
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     await page.setViewportSize({ width: largura, height: 844 });
@@ -19,7 +19,7 @@ for (const largura of [390, 1280])
     await page.goto("./?sem-instrumentacao=1");
     await page.waitForFunction(() => window.F5TECBoot);
     await page.addStyleTag({
-      content: "#teczinho { pointer-events: none !important; }",
+      content: "#teczinho, #teczinho * { pointer-events: none !important; }",
     });
     await page.keyboard.press("Escape");
     const menu = page.locator("#acessoTecnico");

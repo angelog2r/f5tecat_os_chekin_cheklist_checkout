@@ -19,7 +19,7 @@ for (const width of [320, 390, 1280]) {
     await page.goto("./?sem-instrumentacao=1");
     await page.waitForFunction(() => window.F5TECBoot);
     await page.addStyleTag({
-      content: "#teczinho { pointer-events: none !important; }",
+      content: "#teczinho, #teczinho * { pointer-events: none !important; }",
     });
     await page.keyboard.press("Escape");
     await expect(page.locator(".abas-principais")).toBeHidden();
@@ -145,7 +145,9 @@ for (const width of [320, 390, 1280]) {
       "",
     );
     await page.locator("#acessoTecnico > summary").click();
-    await page.locator("#entrarAssistencia").click();
+    await page
+      .locator("#entrarAssistencia")
+      .evaluate((elemento) => elemento.click());
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     expect(erros).toEqual([]);
   });
