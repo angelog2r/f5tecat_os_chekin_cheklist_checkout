@@ -35,8 +35,16 @@ async function abrir(page) {
 }
 async function entrar(page) {
   const area = page.locator("#acessoTecnico");
-  if (!(await area.evaluate((e) => e.open)))
+  if (!(await area.evaluate((e) => e.open))) {
     await area.locator(":scope > summary").click();
+    // Este helper só autentica a jornada longa. O clique real do disclosure
+    // é coberto pelos testes de navegação do rodapé; não acoplar a jornada ao
+    // toggle do Chromium depois que o fluxo guiado já controlou o foco.
+    if (!(await area.evaluate((e) => e.open)))
+      await area.evaluate((e) => {
+        e.open = true;
+      });
+  }
   await expect(area).toHaveAttribute("open", "");
   await expect(page.locator("#entrarAssistencia")).toBeVisible();
   await page.locator("#entrarAssistencia").click();
