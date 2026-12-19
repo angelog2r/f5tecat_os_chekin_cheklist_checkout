@@ -611,25 +611,14 @@ export function prepararAcessoNavegacao() {
       abrirHomeAposSenha = true;
       alternarModo("tecnico");
     });
-  document.querySelector("#acessoTecnico > summary")?.addEventListener(
-    "click",
-    (event) => {
-      const menu = document.getElementById("acessoTecnico");
-      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
-        // A abertura do disclosure é explícita: scripts de fluxo/teclado não
-        // podem cancelar o toggle nativo nem deixar o acesso impossível.
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (menu) menu.open = !menu.open;
-        return;
-      }
+  document
+    .querySelector("#acessoTecnico > summary")
+    ?.addEventListener("click", (event) => {
+      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) return;
       // A página do menu é estável: o cabeçalho não a recolhe nem sai dela.
       event.preventDefault();
-      event.stopImmediatePropagation();
       abrirMenuAssistencia();
-    },
-    { capture: true },
-  );
+    });
   document.getElementById("sairAssistencia")?.addEventListener("click", () => {
     sessao.definirAcessoDesbloqueado(false);
     guardarSessaoAssistencia();
