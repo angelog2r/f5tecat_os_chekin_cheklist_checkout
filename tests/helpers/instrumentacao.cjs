@@ -43,6 +43,7 @@ function entrada({ navegador = false } = {}) {
       "modules/aplicacao/acesso-navegacao.mjs",
       "modules/aplicacao/eventos-formulario.mjs",
       "modules/aplicacao/atendimento.mjs",
+      "modules/aplicacao/praticos-interface.mjs",
     ].includes(f)
       ? 27
       : 26;

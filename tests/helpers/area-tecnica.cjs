@@ -4,6 +4,7 @@ const { irParaAba } = require("./menu-navegacao.cjs");
 async function abrirFerramentaInterna(page, id) {
   const abas = {
     clientesLocal: "importacao",
+    praticosImportacao: "importacao",
     nuvemLocal: "equipe",
     financeiroLocal: "financeiro",
     catalogoLocal: "catalogo",

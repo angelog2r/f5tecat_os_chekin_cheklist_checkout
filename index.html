@@ -1101,7 +1101,7 @@ Termos completos: *Lidos e aceitos digitalmente*
         <p id="gestaoAviso" role="status" aria-live="polite"></p>
       </details>
 </section>
-<section id="abaImportacao" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="importacao" aria-labelledby="btnModoImportacao"><h2>Importar clientes</h2>
+<section id="abaImportacao" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="importacao" aria-labelledby="btnModoImportacao"><h2>Importações técnicas</h2>
 <details data-aba-direta id="clientesLocal" class="card" data-fora-rascunho>
         <summary hidden>Agenda e importação de clientes CSV/XLSX</summary>
         <p>Importação local com prévia e mapeamento. Aceita CSV UTF-8 ou a primeira planilha de XLSX, sem fórmulas/macros, até 5 MB, 5.000 clientes e 100 colunas. CPF é opcional (vazio vira 0); CPF numérico com zeros perdidos deve ser corrigido na origem, sem adivinhação. Cadastros duplicados/invalidos são ignorados e listados, nunca mesclados por nome nem aplicados a OS antigas.</p>
@@ -1110,6 +1110,21 @@ Termos completos: *Lidos e aceitos digitalmente*
         <div id="clientesMapeamento"></div><button type="button" id="clientesPrever">Conferir mapeamento e gerar prévia</button><button type="button" id="clientesAplicar" disabled>Adicionar clientes da prévia</button><ul id="clientesPrevia"></ul>
         <button type="button" id="clientesExportar">Exportar agenda em JSON</button><p>O backup completo inclui esta agenda. No cache da nuvem, somente administrador importa/grava; a ação separada de bases sincroniza os cadastros. Usar um cadastro copia campos para um novo atendimento e não cria OS nem altera os registros antigos.</p>
         <label for="clientesBusca">Buscar cadastro (nome, CPF ou telefone)</label><input type="search" id="clientesBusca" placeholder="Nome, CPF ou telefone"><p id="clientesContagem"></p><ul id="clientesLista"></ul><p id="clientesAviso" role="status" aria-live="polite"></p>
+      </details>
+      <details data-aba-direta id="praticosImportacao" class="card" data-fora-rascunho>
+        <summary hidden>Importador técnico de ordens de serviço PraticOS</summary>
+        <h3>Importar ordens de serviço · PraticOS</h3>
+        <p>Ferramenta técnica local para CSV UTF-8 ou XLSX (primeira planilha), até 5 MB. Não importe dados fictícios. A prévia não grava nada. Mapeie campos explicitamente; colunas não mapeadas são listadas. Referências PraticOS fora do padrão local recebem número F5 Tec novo, mantendo a referência original. OS repetidas no histórico ou no arquivo são ignoradas, nunca substituídas. CSV/XLSX não importa fotos.</p>
+        <label for="praticosSeparador">Separador CSV</label><select id="praticosSeparador"><option value="">Detectar vírgula/ponto e vírgula</option><option value=",">Vírgula</option><option value=";">Ponto e vírgula</option><option value="&#9;">Tabulação</option></select>
+        <label for="praticosArquivo">Arquivo CSV ou XLSX</label><input type="file" id="praticosArquivo" accept=".csv,.xlsx">
+        <div id="praticosMapeamento"></div>
+        <button type="button" id="praticosPrever">Conferir e gerar prévia</button>
+        <ul id="praticosPrevia"></ul>
+        <button type="button" id="praticosBackup" disabled>Gerar backup completo obrigatório</button>
+        <label><input id="praticosConfirmacaoBackup" type="checkbox" disabled> Confirmei que o arquivo de backup completo foi salvo e está acessível antes de gravar.</label>
+        <button type="button" id="praticosAplicar" disabled>Gravar OS novas</button>
+        <div id="praticosRelatorio" aria-live="polite"></div>
+        <p id="praticosAviso" role="status" aria-live="polite"></p>
       </details>
 </section>
 <section id="abaAssinatura" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="assinatura" aria-labelledby="btnModoAssinatura"><h2>Assinaturas</h2>
@@ -1264,7 +1279,7 @@ Termos completos: *Lidos e aceitos digitalmente*
 <button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔔"></span><span class="technical-menu-label">Lembretes</span></button>
 <button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📄"></span><span class="technical-menu-label">Contratos</span></button>
 <button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📦"></span><span class="technical-menu-label">Estoque</span></button>
-<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="⬇️"></span><span class="technical-menu-label">Importar clientes</span></button>
+<button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="⬇️"></span><span class="technical-menu-label">Importações técnicas</span></button>
 <button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura"><span class="technical-menu-icon" aria-hidden="true" data-icone="✒️"></span><span class="technical-menu-label">Assinaturas</span></button>
 <button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span></button>
 <button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🕘"></span><span class="technical-menu-label">Base anterior</span></button>

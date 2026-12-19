@@ -27,7 +27,7 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     "Lembretes",
     "Contratos",
     "Estoque",
-    "Importar clientes",
+    "Importações técnicas",
     "Assinaturas",
     "Backup completo",
     "Base anterior",
