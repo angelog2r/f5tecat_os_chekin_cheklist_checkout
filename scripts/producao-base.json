@@ -1,6 +1,6 @@
 {
-  "commit": "c29e22e7a087f397ee3dbd6d06ba21763d1cc68a",
-  "run": 50423809805,
+  "commit": "795b2f81c2676bf18eeb23911d7965b3e493b0be",
+  "run": 50438495078,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -57,6 +57,14 @@
     {
       "arquivo": "modules/aplicacao/clientes-interface.mjs",
       "sha256": "6041cb455e9f3ac86504f35bd7c6e35ec307c804e153846e37dfbf9ab18fd5ae"
+    },
+    {
+      "arquivo": "modules/aplicacao/praticos-interface.mjs",
+      "sha256": "61cf1646cded4b329fea0ce59e91ac72d8c7c3646747675ea93f6cbd54f36f12"
+    },
+    {
+      "arquivo": "modules/praticos-importacao.mjs",
+      "sha256": "dcf5924ca38a9050cedf47ee8104f3598e2957782d6d5daadda4421bc40454e4"
     },
     {
       "arquivo": "modules/clientes-importacao.mjs",
@@ -188,7 +196,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "95681750dd47aa924a2ee320a82b1638140b259aeb810cd2d8819b4c8870ccf0"
+      "sha256": "148ced851985af65e1a489e94cc2a86694ca7a3067d38d6d63ffa0dba7d0d6e1"
     },
     {
       "arquivo": "politica-privacidade.html",
@@ -368,7 +376,7 @@
     },
     {
       "arquivo": "modules/aplicacao.mjs",
-      "sha256": "99897472c027758e8d6ce467ac59d64d5506b7a264aedbf4dec7446cfe222960"
+      "sha256": "6b17bea4b355db7796719919617dec99a037b905bd603357dd932b31e5c578bc"
     },
     {
       "arquivo": "modules/aplicacao/salvar-local.mjs",
@@ -424,7 +432,7 @@
     },
     {
       "arquivo": "modules/fluxo-guiado.mjs",
-      "sha256": "55b3015b4f3e5eeab71ee2dfaad6d5e5803e687887dc2d8c286bc35828821103"
+      "sha256": "878acd37f9c67156b59536ac610de9ec2efb528ca5ad1e68a866b7818d4a07ae"
     },
     {
       "arquivo": "modules/paginacao-a4.mjs",

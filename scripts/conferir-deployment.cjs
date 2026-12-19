@@ -5,7 +5,7 @@
 const { execFileSync } = require("node:child_process");
 const baseline = require("./producao-base.json");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const DEPLOYMENT = 8679256031;
+const DEPLOYMENT = 8681005513;
 const URL = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/";
 function validarDeployment(atuais, estados, run) {
   if (
