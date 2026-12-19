@@ -34,7 +34,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(page.locator("#praticosPrevia")).toContainText("Cliente QA");
     await expect(page.locator("#praticosPrevia")).toContainText("Coluna extra");
     await expect(page.locator("#praticosPrevia")).toContainText(
-      "número duplicado no próprio arquivo",
+      "número original duplicado no próprio arquivo",
     );
     await expect(page.locator("#praticosAplicar")).toBeDisabled();
     expect(
