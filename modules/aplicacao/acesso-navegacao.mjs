@@ -622,10 +622,15 @@ export function prepararAcessoNavegacao() {
       const menu = document.getElementById("acessoTecnico");
       if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
         // Controla o disclosure no capture para que listeners do fluxo não
-        // cancelem a abertura do acesso técnico recolhido.
+        // cancelem nem revertam o estado nativo ao fim da ativação.
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (menu) menu.open = !menu.open;
+        if (menu) {
+          const abrir = !menu.open;
+          queueMicrotask(() => {
+            menu.open = abrir;
+          });
+        }
         return;
       }
       // A página do menu é estável: o cabeçalho não a recolhe nem sai dela.
