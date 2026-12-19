@@ -28,7 +28,7 @@ async function abrirNuvemLegadaSimulada(page) {
     else {
       const { alternarModo } = await import(
         new URL(
-          prefixo + "modules/aplicacao/acesso-navegacao.mjs?v=26",
+          prefixo + "modules/aplicacao/acesso-navegacao.mjs?v=27",
           location.href,
         ).href
       );

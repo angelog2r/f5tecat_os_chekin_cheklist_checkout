@@ -18,7 +18,7 @@ import {
   mensagemDesistencia,
   pendenciaDesistencia,
 } from "./workflow.mjs?v=26";
-import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { abrirWhatsApp, alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { getHistorico, setHistorico } from "./historico-repositorio.mjs?v=26";
 import { salvarOS } from "./historico-atendimento.mjs?v=26";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";

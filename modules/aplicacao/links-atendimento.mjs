@@ -16,7 +16,7 @@ import {
 } from "./checklists.mjs?v=26";
 import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
 import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { avisarFotosRascunho } from "./fotos-interface.mjs?v=26";
 import { getHistorico } from "./historico-repositorio.mjs?v=26";
 import { processarFotoArquivo } from "./fotos-processamento.mjs?v=26";

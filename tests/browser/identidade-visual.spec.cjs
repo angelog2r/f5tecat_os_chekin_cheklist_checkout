@@ -109,19 +109,16 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
     .toBe(true);
 });
 
-test("abertura Vidro Neon: uma ação principal sem atalhos que não funcionam", async ({
+test("abertura Vidro Neon: ação de novo atendimento fica no menu técnico", async ({
   page,
 }) => {
   await abrirIndex(page);
-  const acao = page.locator("a.acao-neon");
-  await expect(acao).toHaveCount(1);
-  await expect(acao).toBeVisible();
-  await expect(acao).toHaveText("novo atendimento");
-  await expect(acao).toHaveAttribute("href", "#formOS");
+  await expect(page.locator("a.acao-neon")).toHaveCount(0);
   await expect(page.locator(".atalhos-neon, .atalho-neon")).toHaveCount(0);
+  await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
 });
 
-test("abertura Vidro Neon: ação principal sem corte horizontal", async ({
+test("abertura Vidro Neon: apresentação sem corte horizontal e sem ação fora do menu", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -129,7 +126,7 @@ test("abertura Vidro Neon: ação principal sem corte horizontal", async ({
     [1280, 900],
   ]) {
     await abrirIndex(page, { width, height });
-    await expect(page.locator("a.acao-neon")).toBeVisible();
+    await expect(page.locator("a.acao-neon")).toHaveCount(0);
     await expect(page.locator(".atalhos-neon, .atalho-neon")).toHaveCount(0);
     expect(
       await page.evaluate(
@@ -155,27 +152,17 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
   );
-  // Nunca cobre a ação principal nem bloqueia cliques: o clique atravessa e o
-  // body reserva espaço no fim do documento.
-  const protecao = await page.evaluate(() => {
-    const semColisao = (a, b) =>
-      a.right <= b.left ||
-      b.right <= a.left ||
-      a.bottom <= b.top ||
-      b.bottom <= a.top;
-    const t = document.getElementById("teczinho").getBoundingClientRect();
-    const acao = document.querySelector("a.acao-neon").getBoundingClientRect();
-    return {
-      semColisaoAcao: semColisao(t, acao),
-      atravessa:
-        getComputedStyle(document.getElementById("teczinho")).pointerEvents ===
-        "none",
-      reserva: parseFloat(getComputedStyle(document.body).paddingBottom),
-    };
-  });
-  expect(protecao.semColisaoAcao).toBe(true);
-  expect(protecao.atravessa).toBe(true);
-  expect(protecao.reserva).toBeGreaterThanOrEqual(120);
+  // O Teczinho é contextual, permanece interativo e não cria corte horizontal.
+  const protecao = await page.evaluate(() => ({
+    interativo:
+      getComputedStyle(document.querySelector(".teczinho-avatar"))
+        .pointerEvents === "auto",
+    semCorte:
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  }));
+  expect(protecao.interativo).toBe(true);
+  expect(protecao.semCorte).toBe(true);
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
@@ -232,7 +219,7 @@ test("logo e Teczinho usam exatamente PNGs com transparência, sem moldura branc
   await expect(avatar).toHaveCSS("border-top-width", "0px");
 });
 
-test("menu técnico Painel Orbital: 19 cartões com título curto e descrição, sem numeração", async ({
+test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da tablist", async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -245,8 +232,9 @@ test("menu técnico Painel Orbital: 19 cartões com título curto e descrição,
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await page.locator("#cliente").fill("Cliente fictício da identidade");
   await entrarAssistenciaSintetica(page);
-  const cards = page.locator(".abas-principais .mode-btn:not([hidden])");
+  const cards = page.locator('.technical-menu-tabs [role="tab"]:not([hidden])');
   await expect(cards).toHaveCount(19);
+  await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
   const rotulos = await cards
     .locator(".technical-menu-label")
     .allTextContents();
@@ -254,7 +242,6 @@ test("menu técnico Painel Orbital: 19 cartões com título curto e descrição,
     expect(rotulo.trim()).not.toBe("");
     expect(/^\d+\./.test(rotulo.trim())).toBe(false);
   }
-  await expect(cards.locator(".technical-menu-desc")).toHaveCount(19);
   const colunas = await page
     .locator(".abas-principais")
     .evaluate(

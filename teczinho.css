@@ -1,32 +1,15 @@
-/* Teczinho — mascote de acompanhamento da F5 Tec.
-   Aparece só para o cliente (nunca na área técnica), em um canto da tela,
-   sem cobrir botões, campos ou preços (o body reserva espaço abaixo). */
-
-body:has(.teczinho) {
-  padding-bottom: 8.5rem;
-}
-
-body[data-guided]:has(.teczinho) {
-  padding-bottom: 11rem;
-}
-
+/* Teczinho contextual: acompanha a pergunta do cliente sem ficar flutuando na tela. */
 .teczinho {
-  position: fixed;
-  z-index: 40;
-  right: max(0.75rem, env(safe-area-inset-right));
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  position: static;
   display: flex;
-  align-items: flex-end;
-  gap: 0.55rem;
-  max-width: min(15.5rem, calc(100vw - 1.5rem));
-  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  max-width: min(100%, 30rem);
+  margin: 0.35rem auto 0;
 }
 
-body[data-guided] .teczinho {
-  bottom: calc(5rem + env(safe-area-inset-bottom));
-}
-
-/* Área técnica / menu do técnico: mascote ausente. */
+/* O Teczinho não aparece nas telas técnicas. */
 body:has(#formOS[hidden]) .teczinho,
 body[data-menu-assistencia] .teczinho {
   display: none;
@@ -55,8 +38,8 @@ body[data-menu-assistencia] .teczinho {
 
 .teczinho-foto {
   display: block;
-  width: 3.45rem;
-  height: 4.35rem;
+  width: 2.55rem;
+  height: 3.25rem;
   object-fit: contain;
   background: transparent;
 }

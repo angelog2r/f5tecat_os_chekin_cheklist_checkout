@@ -254,9 +254,6 @@ export function alternarModo(modo, senhaOk) {
     document.getElementById(id).classList.toggle("hidden", modo !== "cliente"),
   );
   document
-    .getElementById("btnNovoAtendimento")
-    ?.classList.toggle("hidden", modo !== "cliente");
-  document
     .getElementById("blocoTecnico")
     .classList.toggle("hidden", modo !== "tecnico");
   document.getElementById("blocoOS").classList.toggle("hidden", modo !== "os");

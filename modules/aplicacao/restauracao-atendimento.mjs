@@ -47,7 +47,7 @@ import {
   fotoDaOS,
   restaurarWorkflow,
 } from "./workflow.mjs?v=26";
-import { alternarModo } from "./acesso-navegacao.mjs?v=26";
+import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { descartarFotosRascunho } from "./fotos-interface.mjs?v=26";
 import {
   assinaturaRevisaoOS,

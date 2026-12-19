@@ -24,7 +24,7 @@ import {
   abrirWhatsApp,
   obterFotoSalva,
   obterFotosEtapaAtual,
-} from "./acesso-navegacao.mjs?v=26";
+} from "./acesso-navegacao.mjs?v=27";
 import { enviarMensagemComFotos } from "./fotos-interface.mjs?v=26";
 import {
   getHistorico,

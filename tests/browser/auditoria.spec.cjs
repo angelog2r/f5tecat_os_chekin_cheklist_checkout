@@ -183,6 +183,7 @@ test("QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
     "recuperadas",
   );
   await page.evaluate(() => alternarModo("cliente", true));
+  await page.locator("#voltarMenuAssistencia").click();
   await page.locator("#btnNovoAtendimento").click();
   await page.locator("#dialogoBotoes button[value=ok]").click();
   await expect(page.locator("#cliente")).toHaveValue("");

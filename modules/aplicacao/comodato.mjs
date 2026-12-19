@@ -3,7 +3,7 @@ import { ehPCAtual, esc, sessao } from "./contexto.mjs?v=26";
 import { radioValor } from "./dialogos.mjs?v=26";
 import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=26";
 import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=26";
-import { obterFotoSalva } from "./acesso-navegacao.mjs?v=26";
+import { obterFotoSalva } from "./acesso-navegacao.mjs?v=27";
 
 export function atualizarCamposComodato() {
   const simCliente = radioValor("comodato").startsWith("Sim");

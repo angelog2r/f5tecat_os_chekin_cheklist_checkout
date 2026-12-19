@@ -5,7 +5,7 @@ import {
   novaChaveFotosRascunho,
 } from "./contexto.mjs?v=26";
 import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
-import { abrirWhatsApp, arquivoDeFotoSalva } from "./acesso-navegacao.mjs?v=26";
+import { abrirWhatsApp, arquivoDeFotoSalva } from "./acesso-navegacao.mjs?v=27";
 import { mostrarPreviaFoto } from "./links-atendimento.mjs?v=26";
 import { processarFotoArquivo } from "./fotos-processamento.mjs?v=26";
 import {
