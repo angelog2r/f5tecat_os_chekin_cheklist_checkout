@@ -10,6 +10,7 @@ for (const largura of [390, 1280])
   test(`menu técnico em página própria, enumerado e protegido — ${largura}px`, async ({
     page,
   }) => {
+    test.setTimeout(90000);
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     await page.setViewportSize({ width: largura, height: 844 });

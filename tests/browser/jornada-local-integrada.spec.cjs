@@ -332,13 +332,21 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        backup.payload.ordens,
-      );
       expect(
-        await destino.evaluate(() =>
-          calcularDataGarantia(getHistorico()[0]).toISOString(),
+        await destino.evaluate(async () =>
+          (
+            await import("./modules/aplicacao/historico-repositorio.mjs?v=26")
+          ).getHistorico(),
         ),
+      ).toEqual(backup.payload.ordens);
+      expect(
+        await destino.evaluate(async () => {
+          const { getHistorico } =
+            await import("./modules/aplicacao/historico-repositorio.mjs?v=26");
+          const { calcularDataGarantia } =
+            await import("./modules/aplicacao/mensagens.mjs?v=26");
+          return calcularDataGarantia(getHistorico()[0]).toISOString();
+        }),
       ).toBe(encerramento.garantia);
       await destino.evaluate(() => alternarModo("historico", true));
       await irParaAba(destino, "financeiro");

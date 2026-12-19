@@ -24,7 +24,9 @@ for (const blocked of [
         ]),
       ),
     );
-    await page.route(`**/${blocked}*`, (r) => r.abort());
+    const recursoBloqueado =
+      blocked === "app-entry.mjs" ? "test-entry.mjs" : blocked;
+    await page.route(`**/${recursoBloqueado}*`, (r) => r.abort());
     await page.goto("./?sem-instrumentacao=1");
     await expect(page.locator("#bootScreen")).toHaveAttribute(
       "data-state",

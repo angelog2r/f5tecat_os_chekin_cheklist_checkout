@@ -100,9 +100,12 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("https://**/*", (r) => r.abort());
+  await configurarAcessoSintetico(page);
   await page.goto("./?sem-instrumentacao=1");
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
+  await entrarAssistenciaSintetica(page);
+  await page.locator("#btnModoCheckout").click();
   const h1 = page.locator(".tech-hero h1");
   await expect(h1).toContainText("Tecnologia em foco");
   await expect(h1).toContainText("Cuidado em cada etapa");
