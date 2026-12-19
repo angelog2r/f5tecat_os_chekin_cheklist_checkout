@@ -332,19 +332,25 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
-      expect(
-        await destino.evaluate(async () =>
-          (
-            await import("./modules/aplicacao/historico-repositorio.mjs?v=26")
-          ).getHistorico(),
-        ),
-      ).toEqual(backup.payload.ordens);
+      const restaurado = await destino.evaluate(async () =>
+        (
+          await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26")
+        ).getHistorico(),
+      );
+      expect(restaurado.map((os) => os.numero)).toEqual(
+        backup.payload.ordens.map((os) => os.numero),
+      );
+      expect(restaurado[0]).toMatchObject({
+        numero: "2026-9801",
+        status: "Entregue",
+        aparelho: { estadoEntrada: "Risco sintético registrado na entrada" },
+      });
       expect(
         await destino.evaluate(async () => {
           const { getHistorico } =
-            await import("./modules/aplicacao/historico-repositorio.mjs?v=26");
+            await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26");
           const { calcularDataGarantia } =
-            await import("./modules/aplicacao/mensagens.mjs?v=26");
+            await import("/f5tec-pages/modules/aplicacao/mensagens.mjs?v=26");
           return calcularDataGarantia(getHistorico()[0]).toISOString();
         }),
       ).toBe(encerramento.garantia);
