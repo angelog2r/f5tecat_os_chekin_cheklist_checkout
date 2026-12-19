@@ -14,6 +14,8 @@ const base = [
   "modules/unificacao-interface.mjs",
   "modules/nuvem-arquivamento.mjs",
   "modules/aplicacao/clientes-interface.mjs",
+  "modules/aplicacao/praticos-interface.mjs",
+  "modules/praticos-importacao.mjs",
   "modules/clientes-importacao.mjs",
   "vendor/fflate.mjs",
   "vendor/fflate.LICENSE",

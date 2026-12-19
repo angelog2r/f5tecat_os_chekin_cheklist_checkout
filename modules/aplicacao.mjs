@@ -4,6 +4,7 @@ import { prepararGestaoLocal } from "./aplicacao/gestao-local-interface.mjs?v=31
 import { prepararSalvamentoLocal } from "./aplicacao/salvar-local.mjs?v=26";
 import { prepararUnificacao } from "./unificacao-interface.mjs?v=26";
 import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=26";
+import { prepararImportacaoPraticOS } from "./aplicacao/praticos-interface.mjs?v=27";
 import { prepararNuvem } from "./aplicacao/nuvem-interface.mjs?v=31.1";
 import { prepararBackupCompleto } from "./aplicacao/backup-completo-interface.mjs?v=26";
 import { prepararAssinatura } from "./aplicacao/assinatura-interface.mjs?v=26";
@@ -49,6 +50,7 @@ export function iniciarAplicacao(root) {
   conectarEdicaoCadastro();
   prepararNuvem(root);
   prepararClientes(root);
+  prepararImportacaoPraticOS(root);
   prepararSalvamentoLocal(root);
   prepararGestaoLocal(root);
   const pronto = inicializarAtendimento();

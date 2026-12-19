@@ -51,6 +51,19 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com dicas curtas
   }
 });
 
+test("Teczinho explica de forma curta por que informar o CPF ajuda a validar a garantia", (t) => {
+  const { doc, guia } = abrir(t);
+  assert.equal(guia.revelar(doc.getElementById("cpf")), true);
+  assert.equal(
+    doc.getElementById("teczinhoFala").textContent,
+    "Preencher o CPF é importante para validar a garantia.",
+  );
+  assert.equal(
+    doc.getElementById("ajudaCPF").textContent,
+    "Se não quiser informar o CPF, digite 0.",
+  );
+});
+
 test("Teczinho orienta com falas práticas nos termos e no checklist do cliente", (t) => {
   const { doc, guia } = abrir(t);
   const falas = [

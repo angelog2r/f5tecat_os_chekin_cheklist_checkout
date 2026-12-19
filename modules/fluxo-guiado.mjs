@@ -489,7 +489,9 @@ export function iniciarFluxoGuiado({
     const fieldNote = active?.querySelector(".field-note");
     const noteText = fieldNote?.textContent.trim();
     if (falaMascote && key === "cliente")
-      falaMascote.textContent = noteText || falaDaPergunta(active, key);
+      falaMascote.textContent = active?.querySelector("#cpf")
+        ? "Preencher o CPF é importante para validar a garantia."
+        : noteText || falaDaPergunta(active, key);
     state.ready =
       !list.length ||
       (state.index === list.length - 1 && !state.pending.size && !state.detour);
