@@ -332,6 +332,16 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
+      await expect
+        .poll(() =>
+          destino.evaluate(
+            async () =>
+              (
+                await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
+              ).getHistorico().length,
+          ),
+        )
+        .toBe(1);
       const restaurado = await destino.evaluate(async () =>
         (
           await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")

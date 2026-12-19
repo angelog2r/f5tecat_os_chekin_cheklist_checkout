@@ -19,6 +19,9 @@ async function abrirFerramentaInterna(page, id) {
 // desbloqueio local libera a aba no endereço normal (sem parâmetro de URL) e os
 // pedidos à nuvem são respondidos pelos próprios testes.
 async function abrirNuvemLegadaSimulada(page) {
+  await page.waitForFunction(
+    () => document.getElementById("versaoSistema")?.textContent,
+  );
   await page.evaluate(async () => {
     const prefixo =
       document.documentElement.dataset.ambiente === "laboratorio"
@@ -29,7 +32,8 @@ async function abrirNuvemLegadaSimulada(page) {
     else {
       const { alternarModo } = await import(
         new URL(
-          prefixo + "modules/aplicacao/acesso-navegacao.mjs?v=27",
+          prefixo +
+            "modules/aplicacao/acesso-navegacao.mjs?v=27&instrumentado=1",
           location.href,
         ).href
       );
