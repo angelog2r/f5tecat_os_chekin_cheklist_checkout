@@ -1,6 +1,6 @@
 {
-  "commit": "27360d92b191f2580b577102291bf5bb0cee6d25",
-  "run": 50328749630,
+  "commit": "a001cd926a88bf64cf85474717ba447cc95b4c61",
+  "run": 50360206710,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -36,7 +36,7 @@
     },
     {
       "arquivo": "modules/aplicacao/gestao-local-interface.mjs",
-      "sha256": "e2126f0e933d9c71c04ec94057bfe0004827f1f096b6c6f4f402cb7383220090"
+      "sha256": "16c7bacbc4adf08d91ee760c9a342ea543933dc6c2e07921b9dd4ae5bf06e1cc"
     },
     {
       "arquivo": "modules/endereco-principal.mjs",
@@ -92,7 +92,7 @@
     },
     {
       "arquivo": "modules/aplicacao/nuvem-interface.mjs",
-      "sha256": "0ae379c86c173fc21a6c3a04794b1910296c03b2a01f7154bf438eae5958e71b"
+      "sha256": "f31cf72b39a4bb5a9478e528bdf9f7b91470d2ef0fa5f77066babb14463eacaf"
     },
     {
       "arquivo": "modules/nuvem-ambiente.mjs",
@@ -188,7 +188,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "2cdd64710f783d7ac1b76b22880b637eab7e02479a0891e570903072062ae01e"
+      "sha256": "cf5ef85247f699c1badd7e8331634171794aae144a35e6cee814e6b30ccda238"
     },
     {
       "arquivo": "politica-privacidade.html",
@@ -208,7 +208,7 @@
     },
     {
       "arquivo": "componentes.css",
-      "sha256": "fde5332ddd5cbd5bf51b5a09ae91d3c651fccf9c30f9d720b9794c2853e11b4b"
+      "sha256": "260aa1b505147afcaae41e02268d81f3fdbd8e8a4f17df7c738d11640c18e144"
     },
     {
       "arquivo": "privacidade.css",
@@ -228,7 +228,7 @@
     },
     {
       "arquivo": "modules/aplicacao/agendamento-entrega.mjs",
-      "sha256": "8c0324ac00673ddf8705df09bb2cdc0aadbe56b38f55dab55a32c1ae2e4006af"
+      "sha256": "9047f006f58bd7948adb0b2a95e741ebde8dfdec1ff19f613f6752061d951acf"
     },
     {
       "arquivo": "modules/aplicacao/atendimento.mjs",
@@ -280,11 +280,11 @@
     },
     {
       "arquivo": "modules/aplicacao/envio-formulario.mjs",
-      "sha256": "3f37632786067cd0fb35d02a99d653c3ae8d458f537459751a200e9c823fb4f9"
+      "sha256": "817231ba71bf1cfa7bc1c7323c85ed29f873c19a850cad5cc2b4b526fcfe51a6"
     },
     {
       "arquivo": "modules/aplicacao/envio-mensagens.mjs",
-      "sha256": "5b5573eda7b8c89362b754d743705122682d54b0eacd3de1a438d62ec0087246"
+      "sha256": "7b7582d99099a935d54e6f437c68905a812719c1e6910d421073c65bc31e6bc9"
     },
     {
       "arquivo": "modules/aplicacao/estado.mjs",
@@ -312,11 +312,11 @@
     },
     {
       "arquivo": "modules/aplicacao/historico-atendimento.mjs",
-      "sha256": "de130db5a0561714d65f7c99316b5bdb9e190ed6f12adf1d06b569c242fa5a03"
+      "sha256": "91059c0495280e62ff3457379098329b9b52602766c82aad68b5bf934c15c2a5"
     },
     {
       "arquivo": "modules/aplicacao/historico-interface.mjs",
-      "sha256": "2ca72e764095a3dc95aa26ed3b8657e766c56d3f2f6c7f46f075b712ba0c28e5"
+      "sha256": "0e904c8692a167cf266e90b704a9fddb771f49bac854b655e56f525069b844e2"
     },
     {
       "arquivo": "modules/aplicacao/historico-repositorio.mjs",
@@ -328,11 +328,11 @@
     },
     {
       "arquivo": "modules/aplicacao/mensagens.mjs",
-      "sha256": "d593f892bf19d20d7d81f3212f40aaa27a3a3059e3c8f5afa45e1331ec5284fd"
+      "sha256": "9afef0a1fe7d66c8dc02b9ff72efeeac8084b10c9a1859fb054e83e43b65043e"
     },
     {
       "arquivo": "modules/aplicacao/orcamento.mjs",
-      "sha256": "4de90d7752db7657cbf71f9ebc3acdc56901e9df583b0c6fca954f55a640d8de"
+      "sha256": "5287db1359b616cc4e4877b050c139d7db260327b0c5547a7437fee6db7d3eb4"
     },
     {
       "arquivo": "modules/aplicacao/pagamento.mjs",
@@ -344,7 +344,7 @@
     },
     {
       "arquivo": "modules/aplicacao/pdf.mjs",
-      "sha256": "7a8509aafd09a3846957fb4406cadf7fd3ec1ab11d4e76ba8e6ae20577381e4e"
+      "sha256": "774e17d12cf6e2bac5ff7fe2befc61a327f0cd0d639b8360531581dd30db9298"
     },
     {
       "arquivo": "modules/aplicacao/rascunho.mjs",
@@ -364,11 +364,11 @@
     },
     {
       "arquivo": "modules/aplicacao/workflow.mjs",
-      "sha256": "c6977a6554db7ab646f51d283e7225e989912953dd1e3ee5bf808192fa028597"
+      "sha256": "63e5549279b8168b393f0ac721e1b0694012c44fa1d0cb326e5642a13ed29336"
     },
     {
       "arquivo": "modules/aplicacao.mjs",
-      "sha256": "90931af770129aec48944708d8eaef6daa9e5d76714281a7bf44f7c19c18d071"
+      "sha256": "7a624ec89c5a3b4e8f8e39660923cf6dda302c58dbb4d33a737c5be807fea4b5"
     },
     {
       "arquivo": "modules/aplicacao/salvar-local.mjs",
