@@ -49,6 +49,8 @@ gh api repos/angelog2r/f5tecat_os_chekin_cheklist_checkout/pages --jq '{build_ty
 
 O último deploy validado verificado na revisão inicial pertence ao commit `a04496d1f206866f5ae9b4f074c31fd1d48c0e09` (app **1.15.0**): workflow [48373172968](https://github.com/angelog2r/f5tecat_os_chekin_cheklist_checkout/actions/runs/48373172968), deployment **8419680796**, ambos `success`. Build e deploy com as novas actions concluídos, sem annotations de runtime antigo nos respectivos jobs. O artefato `github-pages` desse workflow está associado ao mesmo SHA. A mudança de configuração ocorreu depois desse deploy; a revisão deve confirmar também uma execução posterior, sem novo workflow dinâmico legado para o mesmo commit. Resultados posteriores devem ser registrados no PR da revisão, sem reescrever estas evidências históricas.
 
+Atualização verificada após o merge do PR #95: o Pages servia o commit `a001cd926a88bf64cf85474717ba447cc95b4c61`; workflow `50360206710`, artefato Pages `17256353537` (digest `sha256:d263bad2f3e7571220c3bd33567d4dc253076b3f8cb27632b7af73faf4234b7f`) e deployment `8671824233` estavam concluídos com sucesso para o mesmo SHA. O baseline e os pins foram alinhados a essa publicação antes da nova tentativa; o check de publicação do PR valida os hashes calculados contra o artefato original no runner GitHub.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
