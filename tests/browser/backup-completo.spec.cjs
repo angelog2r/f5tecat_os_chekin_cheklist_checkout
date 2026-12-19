@@ -40,7 +40,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           },
         },
       ]);
-      const os = getHistorico()[0];
+      const os = JSON.parse(localStorage.getItem(CFG.storageKey) || "[]")[0];
       const { contextoDocumentoOS } = await import(
         new URL(
           "modules/assinatura-os.mjs?v=26",
@@ -96,7 +96,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
     }, imagem);
     const origem = await page.evaluate(() => ({
-      ordens: getHistorico(),
+      ordens: JSON.parse(localStorage.getItem(CFG.storageKey) || "[]"),
       catalogo: JSON.parse(
         localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
       ),
@@ -119,7 +119,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     try {
       const destino = await contexto.newPage();
       await abrir(destino, ambiente);
-      expect(await destino.evaluate(() => getHistorico())).toEqual([]);
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(localStorage.getItem(CFG.storageKey) || "[]"),
+        ),
+      ).toEqual([]);
       await irParaAba(destino, "backup");
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "completo.json",
@@ -139,7 +143,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
       const restaurado = await destino.evaluate(() => ({
-        ordens: getHistorico(),
+        ordens: JSON.parse(localStorage.getItem(CFG.storageKey) || "[]"),
         catalogo: JSON.parse(
           localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
         ),
@@ -167,9 +171,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "Integridade do backup inválida",
       );
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        origem.ordens,
-      );
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(localStorage.getItem(CFG.storageKey) || "[]"),
+        ),
+      ).toEqual(origem.ordens);
       await destino.evaluate(require("axe-core").source);
       expect(
         await destino.evaluate(async () =>
@@ -196,9 +202,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "não pôde ser decodificada",
       );
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        origem.ordens,
-      );
+      expect(
+        await destino.evaluate(() =>
+          JSON.parse(localStorage.getItem(CFG.storageKey) || "[]"),
+        ),
+      ).toEqual(origem.ordens);
       // Simula queda entre escritas e testa o boot REAL, sem instrumentação.
       const recuperacao = await destino.evaluate(() => {
         const base = CFG.storageKey;

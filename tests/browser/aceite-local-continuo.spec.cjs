@@ -29,11 +29,16 @@ async function abrir(page) {
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
   await expect(page.locator("#flowTitle")).toBeVisible();
+  await expect(page.locator("#acessoTecnico")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#conteudoAssistencia")).toBeHidden();
   return { erros, externos, popups };
 }
 async function entrar(page) {
-  if (!(await page.locator("#acessoTecnico").evaluate((e) => e.open)))
-    await page.locator("#acessoTecnico > summary").click();
+  const area = page.locator("#acessoTecnico");
+  if (!(await area.evaluate((e) => e.open)))
+    await area.locator(":scope > summary").click();
+  await expect(area).toHaveAttribute("open", "");
+  await expect(page.locator("#entrarAssistencia")).toBeVisible();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill(senha);
   await page.locator("#formAcessoProtegido button[type=submit]").click();
@@ -244,6 +249,11 @@ for (const { tipo, mobile } of [
       expect(h[0].termosSnapshot.texto).toBe(TERMOS_CANONICOS);
       const termosRegistrados = h[0].termosSnapshot;
       expect(h[0].workflow.aparelhoRecebido).toBe(false);
+      await expect(page.locator("body")).not.toHaveAttribute(
+        "data-acesso-tecnico",
+        "",
+      );
+      await expect(page.locator("#conteudoAssistencia")).toBeHidden();
       await entrar(page);
       await irParaAba(page, "historico");
       await page
