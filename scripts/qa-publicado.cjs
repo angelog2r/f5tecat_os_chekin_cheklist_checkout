@@ -436,13 +436,15 @@ async function verificarPosicaoInvalida(page) {
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "false",
   );
-  assert.equal(
-    await page.evaluate(() =>
-      sessionStorage.getItem("f5tec:teczinho:posicao:v1"),
-    ),
-    null,
-    "posição inválida removida da sessão para ancorar novamente no título",
+  const salvo = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
   );
+  assert.ok(
+    Number.isFinite(salvo?.x) && Number.isFinite(salvo?.y),
+    "a posição inválida é substituída pela âncora válida da sessão",
+  );
+  assert.ok(Math.abs(salvo.x - box.x) <= 1);
+  assert.ok(Math.abs(salvo.y - box.y) <= 1);
 }
 
 async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
