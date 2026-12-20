@@ -114,8 +114,16 @@ test("manifesto da produção é gerado somente com a lista pública exata", (t)
   const gerado = manifestarProducao(origem, metadata);
   assert.equal(gerado.commit, metadata.commit);
   assert.equal(gerado.run, metadata.run);
+  assert.equal(
+    gerado.bytesTotal,
+    baseline.atuais.reduce(
+      (total, arquivo) =>
+        total + fs.statSync(path.join(origem, arquivo.arquivo)).size,
+      0,
+    ),
+  );
   assert.deepEqual(
-    gerado.atuais,
+    gerado.atuais.map(({ arquivo, sha256 }) => ({ arquivo, sha256 })),
     baseline.atuais.sort((a, b) => a.arquivo.localeCompare(b.arquivo)),
   );
   fs.writeFileSync(path.join(origem, "extra.txt"), "arquivo não publicado");

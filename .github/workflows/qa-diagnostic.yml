@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   qa-live:
@@ -20,6 +21,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Medir peso do artefato Pages atual
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/obter-producao.cjs .cache/producao-publicada
       - run: npx playwright install --with-deps chromium
       - name: Conferir publicação viva sem alterar dados de visitantes
         env:
