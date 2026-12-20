@@ -61,6 +61,8 @@ Na publicação corretiva do commit `ea14496fca617c37c0cabc35843048bc7c440bea`, 
 
 A publicação final após o PR #106 foi concluída no run `50581220729` para o commit `0717aaa500bb415c3d9b73fdbfe3ca36f24b9c20`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8699139597` e o artefato `github-pages` `17347379600` (digest `sha256:90d070268383d73e2e7bb25ee47822d7e0509cab894d6d914ef0d4998994da7b`) correspondem ao mesmo SHA. O baseline/pins deste repositório foram alinhados a essa produção final para que a próxima publicação valide a origem atual.
 
+A publicação do Teczinho arrastável foi concluída após o PR #108 no run `50631076741` para o commit `7c5de391025d6b44edd07a660f47e55a0e2de88d`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8705398987` e o artefato `github-pages` `17369225369` (digest `sha256:5940ab7bb6d378ec02d58bf6eaaafefd878c8b37de4021a9a66d173da7e08aad`) correspondem ao mesmo SHA. O baseline e os pins foram renovados a partir da árvore `dist/` publicada.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
