@@ -285,6 +285,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     () => posicionarInicialNoTitulo(true),
     { once: true },
   );
+  doc
+    .getElementById("bootScreen")
+    ?.addEventListener("close", () => posicionarInicialNoTitulo(true), {
+      once: true,
+    });
 
   let gesto = null;
   let toqueProcessado = false;
