@@ -831,9 +831,6 @@ body[data-guided]:has(#formOS :is(input, select, textarea):focus)
   .flow-navigation {
   padding-bottom: 1rem;
 }
-body[data-guided]:has(#formOS :is(input, select, textarea):focus) .teczinho {
-  display: none;
-}
 .flow-controls {
   display: flex;
   align-items: center;

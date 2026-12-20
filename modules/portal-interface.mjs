@@ -82,6 +82,16 @@ export function iniciarPortal(root) {
   const d = root.document,
     el = (id) => d.getElementById("portal" + id);
   const teczinho = iniciarTeczinho(d);
+  let portalHelpOpen = false;
+  d.addEventListener("teczinho:ajuda", () => {
+    portalHelpOpen = !portalHelpOpen;
+    const avatar = teczinho.elemento.querySelector(".teczinho-avatar");
+    avatar?.setAttribute("aria-expanded", String(portalHelpOpen));
+    teczinho.elemento.classList.toggle("teczinho-silencioso", !portalHelpOpen);
+    if (portalHelpOpen)
+      d.getElementById("teczinhoFala").textContent =
+        "Aqui você acompanha o atendimento, confere o orçamento e envia sua resposta.";
+  });
   const alvosAcao = {
     dados: () => el("Dados"),
     orcamento: () =>
