@@ -199,6 +199,16 @@ async function verificarTermosAjudaETeczinho(page) {
 }
 
 main().catch((error) => {
-  console.error(error);
+  const detalle = error?.stack || String(error);
+  console.error(detalle);
+  if (process.env.GITHUB_ACTIONS) {
+    const anotacion = detalle
+      .replaceAll("%", "%25")
+      .replaceAll("\r", "%0D")
+      .replaceAll("\n", "%0A")
+      .replaceAll(":", "%3A")
+      .replaceAll(",", "%2C");
+    console.log(`::error title=QA público detalhado::${anotacion}`);
+  }
   process.exitCode = 1;
 });

@@ -24,6 +24,11 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Diagnosticar QA público atual em contexto sintético
+        continue-on-error: true
+        env:
+          F5TEC_PUBLIC_URL: https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/
+        run: node scripts/qa-publicado.cjs
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: node scripts/verificar-principal-unico.cjs dist
