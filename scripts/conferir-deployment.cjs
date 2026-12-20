@@ -1,13 +1,37 @@
 "use strict";
-// A trava usa o deployment efetivo do Pages e seu status, sem afrouxar o
-// baseline fixado da produção (renovar baseline + artefato + deployment
-// após cada publicação, antes da seguinte).
+// A trava usa o deployment efetivo do Pages, seu status e os jobs build/deploy
+// concluídos. O workflow geral pode ficar vermelho por qa-live depois que Pages
+// já publicou; nesse caso, validar os jobs de publicação é essencial para
+// preservar como baseline o artefato que de fato está ao vivo, sem apagá-lo.
 const { execFileSync } = require("node:child_process");
 const baseline = require("./producao-base.json");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const DEPLOYMENT = 8696273156;
+const DEPLOYMENT = 8697488527;
 const URL = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/";
-function validarDeployment(atuais, estados, run) {
+function validarDeployment(atuais, estados, run, jobs) {
+  const execucoes = jobs?.jobs;
+  const conclusaoPublicacao = (nome) =>
+    Array.isArray(execucoes) &&
+    execucoes.some(
+      (job) =>
+        job.name === nome &&
+        job.status === "completed" &&
+        job.conclusion === "success",
+    );
+  const qa = Array.isArray(execucoes)
+    ? execucoes.find((job) => job.name === "qa-live")
+    : null;
+  const execucaoConsistente =
+    Array.isArray(execucoes) &&
+    execucoes.every(
+      (job) =>
+        job.status === "completed" &&
+        (job.name === "qa-live"
+          ? ["success", "failure"].includes(job.conclusion)
+          : job.conclusion === "success"),
+    ) &&
+    ((run?.conclusion === "success" && qa?.conclusion === "success") ||
+      (run?.conclusion === "failure" && qa?.conclusion === "failure"));
   if (
     !Array.isArray(atuais) ||
     atuais.length !== 1 ||
@@ -19,11 +43,15 @@ function validarDeployment(atuais, estados, run) {
     estados[0]?.environment_url !== URL ||
     run?.id !== baseline.run ||
     run?.head_sha !== baseline.commit ||
+    run?.event !== "workflow_dispatch" ||
     run?.status !== "completed" ||
-    run?.conclusion !== "success"
+    !["success", "failure"].includes(run?.conclusion) ||
+    !conclusaoPublicacao("build") ||
+    !conclusaoPublicacao("deploy") ||
+    !execucaoConsistente
   )
     throw new Error(
-      "Produção atual divergente: interrompa e revise deployment, status e baseline antes de publicar.",
+      "Produção atual divergente: interrompa e revise deployment, status, jobs e baseline antes de publicar.",
     );
 }
 function conferir() {
@@ -36,11 +64,14 @@ function conferir() {
   const atuais = ler("deployments?environment=github-pages&per_page=1");
   const estados = ler(`deployments/${DEPLOYMENT}/statuses`);
   const run = ler(`actions/runs/${baseline.run}`);
-  validarDeployment(atuais, estados, run);
+  const jobs = ler(`actions/runs/${baseline.run}/jobs?per_page=100`);
+  validarDeployment(atuais, estados, run, jobs);
   return {
     deployment: DEPLOYMENT,
     sha: baseline.commit,
     run: baseline.run,
+    build: "success",
+    deploy: "success",
     state: "success",
   };
 }

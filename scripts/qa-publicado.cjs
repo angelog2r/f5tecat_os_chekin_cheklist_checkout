@@ -1,5 +1,5 @@
 "use strict";
-/* global window, document, getComputedStyle, innerWidth, innerHeight */
+/* global window, document, getComputedStyle, innerWidth, innerHeight, location */
 const assert = require("node:assert/strict");
 const { chromium } = require("@playwright/test");
 const { fixture } = require("../tests/helpers/qaqc-fixture.cjs");
@@ -62,11 +62,25 @@ async function main() {
     destino.searchParams.set("qa-live", String(Date.now()));
     await page.goto(destino.href, { waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
-    await verificarVisitaRetornante(page, chaveHistorico, atendimento.numero);
+    const buildId = urlsScripts
+      .find((asset) => asset.pathname.endsWith("app-entry.mjs"))
+      ?.searchParams.get("build");
+    assert.ok(buildId, "o app-entry local precisa identificar o build");
+    await verificarVisitaRetornante(
+      page,
+      chaveHistorico,
+      atendimento.numero,
+      buildId,
+    );
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
-    await verificarVisitaRetornante(page, chaveHistorico, atendimento.numero);
+    await verificarVisitaRetornante(
+      page,
+      chaveHistorico,
+      atendimento.numero,
+      buildId,
+    );
 
     assert.equal(errosPagina.length, 0, errosPagina.join("\n"));
     assert.ok(
@@ -82,7 +96,9 @@ async function main() {
       "toda a página precisa carregar um único grafo de build",
     );
 
-    await verificarTermosAjudaETeczinho(page);
+    const { TERMOS_CANONICOS } =
+      await import("../modules/termos-canonicos.mjs");
+    await verificarTermosAjudaETeczinho(page, TERMOS_CANONICOS);
     await context.close();
     console.log(
       `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; termos, ajuda e Teczinho conferidos.`,
@@ -102,29 +118,113 @@ async function esperarInicializacao(page) {
   );
 }
 
-async function verificarVisitaRetornante(page, chave, numero) {
+async function verificarVisitaRetornante(page, chave, numero, buildId) {
   assert.equal(await page.locator("#bootScreen").getAttribute("open"), null);
   assert.equal(await page.locator("#bootError").isVisible(), false);
   assert.equal(await page.locator(".app-startup-error").count(), 0);
-  const dados = await page.evaluate((key) => {
-    const raw = localStorage.getItem(key);
-    return raw === null ? null : JSON.parse(raw).map((item) => item.numero);
-  }, chave);
-  assert.ok(dados?.includes(numero), "o atendimento salvo foi preservado");
+  const dados = await page.evaluate(
+    async ({ key, build }) => {
+      const raw = localStorage.getItem(key);
+      const armazenados =
+        raw === null ? [] : JSON.parse(raw).map((item) => item.numero);
+      const url = new URL(
+        "./modules/aplicacao/historico-repositorio.mjs?v=26",
+        location.href,
+      );
+      url.searchParams.set("build", build);
+      const { getHistorico } = await import(url.href);
+      return {
+        armazenados,
+        restaurados: getHistorico().map((item) => item.numero),
+      };
+    },
+    { key: chave, build: buildId },
+  );
+  assert.ok(
+    dados.armazenados.includes(numero),
+    "o atendimento salvo foi preservado no armazenamento",
+  );
+  assert.ok(
+    dados.restaurados.includes(numero),
+    "o atendimento salvo foi restaurado pelo repositório da aplicação",
+  );
 }
 
-async function verificarTermosAjudaETeczinho(page) {
-  assert.equal(await page.locator(".terms-box").isVisible(), true);
-  const termos = await page.locator(".terms-box").textContent();
-  for (const trecho of [
-    "TERMOS DE SERVIÇO E GARANTIA",
-    "2.1 Pré-Orçamento e Avaliação Técnica",
-    "2.9 Aparelho Reserva (Comodato)",
-    "3.1 Cobertura e Prazos",
-    "4.1",
-    "total validade legal.",
-  ])
-    assert.ok(termos.includes(trecho), `termos incompletos; faltou: ${trecho}`);
+async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
+  assert.equal(await page.locator("#formOS").isVisible(), true);
+  assert.equal(
+    await page.locator("#acessoTecnico").evaluate((area) => area.open),
+    false,
+    "a área técnica não abre nem exige login para o cliente",
+  );
+  assert.equal(
+    await page.locator(".technical-menu-tabs").isVisible(),
+    false,
+    "as abas de etapas técnicas não aparecem ao cliente",
+  );
+  const progresso = await page.locator("#flowProgress").evaluate((el) => ({
+    valor: Number(el.value),
+    maximo: Number(el.max),
+  }));
+  assert.ok(
+    progresso.valor > 0 && progresso.maximo > 0,
+    "a barra de progresso não pode nascer vazia",
+  );
+
+  const canonicos = textoTermosCanonicos
+    .trimEnd()
+    .split("\n")
+    .filter((linha) => linha.trim() && !/^-{3,}$/.test(linha.trim()))
+    .map((linha) => linha.replace(/^• /, "").replace(/\*\*/g, ""));
+  const termos = await page.evaluate((canonicos) => {
+    const caixa = document.querySelector("#blocoTermos .terms-box");
+    const renderizados = [...caixa.children].flatMap((el) =>
+      el.tagName === "UL"
+        ? [...el.children].map((item) => item.textContent)
+        : el.tagName === "P"
+          ? [el.textContent]
+          : [],
+    );
+    return {
+      dentroDoCheckin:
+        caixa.closest("#blocoTermos")?.closest("#painelCliente") ===
+        document.querySelector("#painelCliente"),
+      correspondem: JSON.stringify(renderizados) === JSON.stringify(canonicos),
+      linhas: renderizados.length,
+      camposRestritosVisiveis: [
+        ...document.querySelectorAll(
+          "#painelCliente input, #painelCliente select, #painelCliente textarea",
+        ),
+      ].some((campo) => {
+        if (
+          campo.hidden ||
+          campo.disabled ||
+          campo.closest("[hidden], [inert], .hidden, dialog:not([open])")
+        )
+          return false;
+        const estilo = getComputedStyle(campo);
+        if (estilo.display === "none" || estilo.visibility === "hidden")
+          return false;
+        const rotulo = [...(campo.labels || [])]
+          .map((label) => label.textContent)
+          .join(" ");
+        return /e-?mail|imei/i.test(
+          `${campo.id} ${campo.name} ${campo.placeholder} ${rotulo}`,
+        );
+      }),
+    };
+  }, canonicos);
+  assert.equal(termos.dentroDoCheckin, true);
+  assert.equal(
+    termos.correspondem,
+    true,
+    `termos do check-in diferem do texto canônico (${termos.linhas} blocos)`,
+  );
+  assert.equal(
+    termos.camposRestritosVisiveis,
+    false,
+    "check-in não expõe campo de e-mail nem IMEI",
+  );
 
   const ajuda = await page.evaluate(() => {
     const botao = document.getElementById("flowTechHelpButton");

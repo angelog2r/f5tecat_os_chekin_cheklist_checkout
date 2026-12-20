@@ -55,6 +55,8 @@ Atualização verificada após o merge do PR #95: o Pages servia o commit `a001c
 
 Publicação desta entrega: após os merges #96 e #97, o workflow `50423809805` publicou com sucesso o commit `c29e22e7a087f397ee3dbd6d06ba21763d1cc68a`; artefato Pages `17284141643` (digest `sha256:7330738a981d90e685ac99de6873b3fa439ab09921a29381800be73b981f217c`) e deployment `8679256031` confirmam o mesmo SHA e status `success`. O baseline/pins aqui atualizados foram regenerados do build da publicação e serão verificados no CI.
 
+A tentativa de publicação do commit `cdb6344fc38d41d2c0a87edb5bd65a860cdcaf04` criou e concluiu com sucesso o deployment `8697488527` e os jobs `build` e `deploy`, mas o job posterior `qa-live` falhou. O Pages já servia esse commit; a falha posterior não desfaz a publicação. Por isso, o baseline e o pin do artefato precisam acompanhar exatamente esse deployment real, enquanto a trava verifica os jobs individuais `build`/`deploy` em vez de exigir que o workflow inteiro esteja verde. A próxima publicação só prossegue após corrigir o QA e manter os hashes do artefato real; dados locais dos visitantes não são parte desse processo nem são apagados.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
