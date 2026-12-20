@@ -36,7 +36,8 @@ export function iniciarFluxoGuiado({
   let scheduled = false,
     lastMode = null,
     lastUnit = null,
-    techHelpOpen = false;
+    techHelpOpen = false,
+    contextualSpeechAllowed = false;
   let activeHelpDetails = null;
   let activeTitleLabel = null;
   const $ = (id) => document.getElementById(id);
@@ -159,12 +160,32 @@ export function iniciarFluxoGuiado({
   header.querySelector(".flow-meta").appendChild(techHelpButton);
   const mascot = $("teczinho");
   if (mascot) header.appendChild(mascot);
-  techHelpButton.addEventListener("click", () => {
-    techHelpOpen = !techHelpOpen;
+  function atualizarAjuda() {
     help.hidden = !techHelpOpen;
     if (activeHelpDetails)
       activeHelpDetails.hidden = techHelpOpen && Boolean(help.textContent);
     techHelpButton.setAttribute("aria-expanded", String(techHelpOpen));
+    mascot
+      ?.querySelector(".teczinho-avatar")
+      ?.setAttribute("aria-expanded", String(techHelpOpen));
+  }
+  techHelpButton.addEventListener("click", () => {
+    techHelpOpen = !techHelpOpen;
+    atualizarAjuda();
+  });
+  document.addEventListener("teczinho:ajuda", () => {
+    if (header.hidden) {
+      const mascote = $("teczinho");
+      mascote?.classList.remove("teczinho-silencioso");
+      $("teczinhoFala").textContent =
+        "Abra um atendimento para receber ajuda por etapa.";
+      mascote
+        ?.querySelector(".teczinho-avatar")
+        ?.setAttribute("aria-expanded", "false");
+      return;
+    }
+    techHelpOpen = !techHelpOpen;
+    atualizarAjuda();
   });
   // Blocos por tarefa, sem mover controles para fora dos containers de negócio.
   const groups = new WeakMap();
@@ -483,7 +504,7 @@ export function iniciarFluxoGuiado({
     const mascote = $("teczinho");
     mascote?.classList.toggle("teczinho-inativo", key !== "cliente");
     const falaMascote = $("teczinhoFala");
-    if (falaMascote && key === "cliente")
+    if (falaMascote && key === "cliente" && contextualSpeechAllowed)
       falaMascote.textContent =
         falaDaPergunta(active, key) ||
         "Vamos por partes; se precisar, você pode voltar.";
@@ -514,17 +535,21 @@ export function iniciarFluxoGuiado({
           .filter(Boolean)
           .join("\n\n")
       : "";
+    const contextualHelp =
+      helpContent ||
+      falaDaPergunta(active, key) ||
+      (active ? title(active) : "");
     const hideInlineHelp = Boolean(helpContent) && techHelpOpen;
     if (activeHelpDetails && activeHelpDetails.hidden !== hideInlineHelp)
       activeHelpDetails.hidden = hideInlineHelp;
-    $("flowHelp").textContent = helpContent;
+    $("flowHelp").textContent = contextualHelp;
     techHelpButton.hidden =
       (key === "cliente" && state.index === 0) || !helpContent;
     techHelpButton.setAttribute(
       "aria-expanded",
       String(Boolean(helpContent) && techHelpOpen),
     );
-    $("flowHelp").hidden = !helpContent || !techHelpOpen;
+    $("flowHelp").hidden = !contextualHelp || !techHelpOpen;
     const privacy = $("avisoPrivacidadeCliente");
     if (privacy) {
       const primeiraPerguntaCliente = key === "cliente" && state.index === 0;
@@ -683,6 +708,7 @@ export function iniciarFluxoGuiado({
       state.detour = null;
     }
     document.dispatchEvent(new Event("f5tec:salvar-agora"));
+    contextualSpeechAllowed = true;
     render(true);
   }
   function revelar(el) {
@@ -697,6 +723,7 @@ export function iniciarFluxoGuiado({
     const state = stateFor(mode());
     state.current = unit;
     state.detour = null;
+    contextualSpeechAllowed = true;
     render(true);
     return true;
   }

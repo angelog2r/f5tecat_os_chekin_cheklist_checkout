@@ -152,9 +152,7 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await expect(page.locator("#flowStage")).toBeHidden();
   await expect(page.locator("#flowProgress")).toBeHidden();
   await expect(page.locator("#teczinho")).toBeVisible();
-  await expect(page.locator("#teczinhoFala")).toHaveText(
-    "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
-  );
+  await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
   await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
@@ -173,11 +171,10 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
-    "false",
+    "true",
   );
   await expect(page.locator("#teczinhoFala")).toBeHidden();
-  await page.locator("#teczinhoAvatar").click();
-  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await expect(page.locator("#flowHelp")).toBeVisible();
 });
 
 test("logo e Teczinho usam exatamente PNGs com transparência, sem moldura branca", async ({

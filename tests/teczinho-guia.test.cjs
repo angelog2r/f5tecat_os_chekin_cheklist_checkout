@@ -19,6 +19,93 @@ function abrir(t) {
   return { doc, w, estado, guia };
 }
 
+test("Teczinho começa com convite curto e toque abre ajuda contextual da etapa", (t) => {
+  const { doc } = abrir(t);
+  const avatar = doc.getElementById("teczinhoAvatar");
+  assert.equal(doc.getElementById("teczinhoFala").textContent, "Ajuda?");
+  avatar.dispatchEvent(
+    new doc.defaultView.MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: 10,
+      clientY: 10,
+    }),
+  );
+  avatar.dispatchEvent(
+    new doc.defaultView.MouseEvent("pointerup", {
+      bubbles: true,
+      clientX: 10,
+      clientY: 10,
+    }),
+  );
+  assert.equal(doc.getElementById("flowHelp").hidden, false);
+  assert.match(
+    doc.getElementById("flowHelp").textContent,
+    /Qual é teu nome completo/,
+  );
+  assert.equal(doc.getElementById("teczinhoFala").hidden, false);
+  assert.equal(
+    doc.getElementById("teczinho").classList.contains("teczinho-silencioso"),
+    true,
+  );
+});
+
+test("arrastar move o mascote dentro da tela, persiste na sessão e não abre ajuda", (t) => {
+  const { doc, w } = abrir(t);
+  let chamadasAjuda = 0;
+  doc.addEventListener("teczinho:ajuda", () => chamadasAjuda++);
+  const avatar = doc.getElementById("teczinhoAvatar");
+  const inicio = { x: 20, y: 20 };
+  const fim = { x: 90, y: 70 };
+  const ponteiro = (tipo, ponto) =>
+    avatar.dispatchEvent(
+      new w.MouseEvent(tipo, {
+        bubbles: true,
+        cancelable: true,
+        clientX: ponto.x,
+        clientY: ponto.y,
+      }),
+    );
+  ponteiro("pointerdown", inicio);
+  ponteiro("pointermove", fim);
+  ponteiro("pointerup", fim);
+  assert.equal(avatar.parentElement.dataset.moved, "");
+  assert.equal(avatar.parentElement.dataset.x, "70");
+  assert.equal(avatar.parentElement.dataset.y, "50");
+  assert.equal(chamadasAjuda, 0);
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
+  assert.deepEqual(
+    JSON.parse(w.sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+    {
+      x: 70,
+      y: 50,
+    },
+  );
+});
+
+test("um toque longo sem movimento é classificado como gesto, não abre ajuda", async (t) => {
+  const { doc } = abrir(t);
+  const avatar = doc.getElementById("teczinhoAvatar");
+  let chamadasAjuda = 0;
+  doc.addEventListener("teczinho:ajuda", () => chamadasAjuda++);
+  avatar.dispatchEvent(
+    new doc.defaultView.MouseEvent("pointerdown", {
+      bubbles: true,
+      clientX: 10,
+      clientY: 10,
+    }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 510));
+  avatar.dispatchEvent(
+    new doc.defaultView.MouseEvent("pointerup", {
+      bubbles: true,
+      clientX: 10,
+      clientY: 10,
+    }),
+  );
+  assert.equal(chamadasAjuda, 0);
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
+});
+
 test("Teczinho acompanha nome, modelo, defeito, senha e entrega com falas curtas", (t) => {
   const { doc, guia } = abrir(t);
   const falas = [
@@ -51,7 +138,8 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com falas curtas
 
 test("nome tem apenas balão; CPF usa uma fala própria sem repetir a nota", (t) => {
   const { doc, guia } = abrir(t);
-  assert.equal(doc.getElementById("flowTechHelpButton").hidden, true);
+  const botao = doc.getElementById("flowTechHelpButton");
+  assert.equal(botao.hidden, true);
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(guia.revelar(doc.getElementById("cpf")), true);
   assert.equal(
@@ -84,28 +172,35 @@ test("Teczinho orienta com falas práticas nos termos e no checklist do cliente"
 
 test("Ajuda substitui a explicação longa por um painel contextual, sem caixa vazia ou duplicada", (t) => {
   const { doc, guia } = abrir(t);
-  const botao = doc.getElementById("flowTechHelpButton");
   const mascote = doc.getElementById("teczinho");
-  assert.equal(botao.hidden, true, "primeira pergunta não exibe Ajuda vazia");
+  const avatar = doc.getElementById("teczinhoAvatar");
   assert.equal(guia.revelar(doc.getElementById("senha")), true);
   const detalhes = doc
     .getElementById("ajudaSenhaDispositivo")
     .closest("details[data-help-details]");
   assert.ok(detalhes);
-  assert.equal(botao.hidden, false);
-  assert.equal(mascote.classList.contains("teczinho-inativo"), false);
-  botao.click();
-  assert.equal(botao.getAttribute("aria-expanded"), "true");
+  const event = (type) =>
+    avatar.dispatchEvent(
+      new doc.defaultView.MouseEvent(type, {
+        bubbles: true,
+        clientX: 10,
+        clientY: 10,
+      }),
+    );
+  event("pointerdown");
+  event("pointerup");
+  assert.equal(avatar.getAttribute("aria-expanded"), "true");
   assert.equal(doc.getElementById("flowHelp").hidden, false);
   assert.equal(detalhes.hidden, true);
   assert.match(
     doc.getElementById("flowHelp").textContent,
     /Uso somente no check-in/,
   );
-  botao.click();
-  assert.equal(botao.getAttribute("aria-expanded"), "false");
+  doc.getElementById("flowTechHelpButton").click();
+  assert.equal(avatar.getAttribute("aria-expanded"), "false");
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(detalhes.hidden, false);
+  assert.equal(mascote.classList.contains("teczinho-inativo"), false);
 });
 
 test("explicações longas ficam sob Ajuda e continuam no DOM para acesso sob demanda", (t) => {
