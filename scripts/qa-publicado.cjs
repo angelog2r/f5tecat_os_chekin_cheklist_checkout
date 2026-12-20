@@ -259,7 +259,12 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
       ...document.querySelectorAll("input,select,textarea,button"),
     ]
       .filter((el) => !widget.contains(el))
-      .filter((el) => !el.closest("[hidden], [inert], dialog:not([open])"))
+      .filter(
+        (el) =>
+          !el.closest(
+            "[hidden], [inert], details:not([open]), dialog:not([open])",
+          ),
+      )
       .filter((el) => {
         const css = getComputedStyle(el);
         const b = el.getBoundingClientRect();

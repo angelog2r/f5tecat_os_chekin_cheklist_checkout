@@ -57,6 +57,8 @@ Publicação desta entrega: após os merges #96 e #97, o workflow `50423809805` 
 
 A tentativa de publicação do commit `cdb6344fc38d41d2c0a87edb5bd65a860cdcaf04` criou e concluiu com sucesso o deployment `8697488527` e os jobs `build` e `deploy`, mas o job posterior `qa-live` falhou. O Pages já servia esse commit; a falha posterior não desfaz a publicação. Por isso, o baseline e o pin do artefato precisam acompanhar exatamente esse deployment real, enquanto a trava verifica os jobs individuais `build`/`deploy` em vez de exigir que o workflow inteiro esteja verde. A próxima publicação só prossegue após corrigir o QA e manter os hashes do artefato real; dados locais dos visitantes não são parte desse processo nem são apagados.
 
+Na publicação corretiva do commit `ea14496fca617c37c0cabc35843048bc7c440bea`, `build` e `deploy` também foram sucesso; o QA detalhado reportou sobreposição do Teczinho com `entrarAssistencia`. A evidência identificou uma falsa sobreposição: o cálculo de geometria incluía o botão descendente de `details` fechado no rodapé técnico, portanto invisível ao visitante. O próximo ajuste exclui os descendentes recolhidos do cálculo, sem abrir o menu nem modificar o layout visível. Novo baseline/pins acompanham o deployment efetivo `8698707362` e artefato `17347175804`.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
