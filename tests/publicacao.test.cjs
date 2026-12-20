@@ -5,7 +5,10 @@ const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
 const { preparar, conferirProducao } = require("../scripts/publicacao.cjs");
-const { validarArtefato } = require("../scripts/obter-producao.cjs");
+const {
+  validarArtefato,
+  manifestarProducao,
+} = require("../scripts/obter-producao.cjs");
 const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const CONFIG =
   'export const CFG = { versao: "1.31.0", storageKey: "f5tec_os_history_v1", rascunhoKey: "f5tec_os_rascunho_v1", fotosRascunhoKey: "f5tec_fotos_rascunho_v1" };\n';
@@ -92,8 +95,34 @@ test("conferência de produção aceita baseline íntegro e recusa arquivo falta
     conferirProducao(origem, baseline).conferidos,
     baseline.atuais.length,
   );
+  assert.throws(
+    () =>
+      conferirProducao(origem, {
+        commit: baseline.commit,
+        run: baseline.run,
+        atuais: [],
+      }),
+    /Baseline ausente ou incompleto/,
+  );
   fs.unlinkSync(path.join(origem, "index.html"));
   assert.throws(() => conferirProducao(origem, baseline), /index\.html/);
+});
+test("manifesto da produção é gerado somente com a lista pública exata", (t) => {
+  const dir = area(t),
+    { origem, baseline } = montar(dir),
+    metadata = { commit: "a".repeat(40), run: 42 };
+  const gerado = manifestarProducao(origem, metadata);
+  assert.equal(gerado.commit, metadata.commit);
+  assert.equal(gerado.run, metadata.run);
+  assert.deepEqual(
+    gerado.atuais,
+    baseline.atuais.sort((a, b) => a.arquivo.localeCompare(b.arquivo)),
+  );
+  fs.writeFileSync(path.join(origem, "extra.txt"), "arquivo não publicado");
+  assert.throws(() => manifestarProducao(origem, metadata), /lista pública/);
+  fs.unlinkSync(path.join(origem, "extra.txt"));
+  fs.unlinkSync(path.join(origem, "index.html"));
+  assert.throws(() => manifestarProducao(origem, metadata), /lista pública/);
 });
 test("destino destrutivo e artefato Pages adulterado são recusados", (t) => {
   const dir = area(t),

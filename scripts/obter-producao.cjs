@@ -5,12 +5,13 @@ const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
 const { execFileSync } = require("node:child_process");
-const { hash, conferirProducao } = require("./publicacao.cjs");
+const { hash, arquivos } = require("./publicacao.cjs");
+const ARQUIVOS_PUBLICOS = require("./public-files.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17371209882;
+const ARTEFATO = 17384403196;
 const DIGEST =
-  "28a81ed0189a5d96baa902304b5569c575788e868de3cca3d29a8865ba3c94b6";
-const RUN = 50638647102;
+  "fb397bc27726a554c35aba780f816b18cf074853a3e909a1aba086db91525340";
+const RUN = 50671239060;
 function validarArtefato(meta, bytes) {
   if (
     meta.id !== ARTEFATO ||
@@ -24,9 +25,37 @@ function validarArtefato(meta, bytes) {
       "Artefato Pages anterior divergente ou expirado; revisar origem antes de publicar.",
     );
 }
+function manifestarProducao(origem, metadata, lista = ARQUIVOS_PUBLICOS) {
+  if (
+    !metadata ||
+    !/^[a-f0-9]{40}$/.test(metadata.commit) ||
+    !Number.isSafeInteger(metadata.run)
+  )
+    throw new Error("Identidade de produção esperada inválida.");
+  if (!Array.isArray(lista))
+    throw new Error("Lista pública esperada inválida.");
+  const publicados = arquivos(origem).sort();
+  const esperados = [...lista].sort();
+  if (JSON.stringify(publicados) !== JSON.stringify(esperados))
+    throw new Error("Conteúdo publicado divergente da lista pública esperada.");
+  return {
+    commit: metadata.commit,
+    run: metadata.run,
+    atuais: esperados.map((arquivo) => ({
+      arquivo,
+      sha256: hash(fs.readFileSync(path.join(origem, arquivo))),
+    })),
+  };
+}
 function obter(destino) {
   if (!destino || fs.existsSync(destino))
     throw new Error("Destino inválido ou já existe.");
+  const caminhoBaseline = path.join(
+    path.dirname(destino),
+    "producao-base.json",
+  );
+  if (fs.existsSync(caminhoBaseline))
+    throw new Error("Baseline temporário já existe.");
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "f5tec-pages-"));
   try {
     const endpoint = `repos/${REPO}/actions/artifacts/${ARTEFATO}`;
@@ -63,9 +92,20 @@ with tarfile.open(sys.argv[1]) as t:
       path.join(temp, "artifact.tar"),
       origem,
     ]);
-    conferirProducao(origem);
+    const baseline = manifestarProducao(origem, {
+      commit: require("./producao-base.json").commit,
+      run: RUN,
+    });
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.writeFileSync(caminhoBaseline, `${JSON.stringify(baseline, null, 2)}\n`);
     fs.cpSync(origem, destino, { recursive: true });
-    return { run: RUN, artefato: ARTEFATO, digest: DIGEST };
+    return {
+      run: RUN,
+      artefato: ARTEFATO,
+      digest: DIGEST,
+      baseline: caminhoBaseline,
+      arquivos: baseline.atuais.length,
+    };
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
@@ -78,4 +118,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { obter, validarArtefato };
+module.exports = { obter, validarArtefato, manifestarProducao };
