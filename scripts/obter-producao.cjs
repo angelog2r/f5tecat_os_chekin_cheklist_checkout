@@ -7,10 +7,10 @@ const fs = require("node:fs"),
 const { execFileSync } = require("node:child_process");
 const { hash, conferirProducao } = require("./publicacao.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17290745115;
+const ARTEFATO = 17338068475;
 const DIGEST =
-  "b9413ccfdd610715b996eb8d639e01fe9595a4e5c0d303513c16fbd2498de80b";
-const RUN = 50438495078;
+  "be521d01916caa08c85b87b8666f354af0dceb68879f6708ec08f3d83f8e98c4";
+const RUN = 50557593904;
 function validarArtefato(meta, bytes) {
   if (
     meta.id !== ARTEFATO ||

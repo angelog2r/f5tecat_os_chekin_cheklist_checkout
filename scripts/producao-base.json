@@ -1,6 +1,6 @@
 {
-  "commit": "795b2f81c2676bf18eeb23911d7965b3e493b0be",
-  "run": 50438495078,
+  "commit": "bf9343ac81c45e10dd70c2887d4d3bad8ef22df6",
+  "run": 50557593904,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -196,7 +196,7 @@
     },
     {
       "arquivo": "index.html",
-      "sha256": "148ced851985af65e1a489e94cc2a86694ca7a3067d38d6d63ffa0dba7d0d6e1"
+      "sha256": "9022f558e274afdbbaff7616bdeb21eac07f1fdff1ae0751534f2556416e8792"
     },
     {
       "arquivo": "politica-privacidade.html",
@@ -204,19 +204,19 @@
     },
     {
       "arquivo": "boot.js",
-      "sha256": "f88fa179e0d73ec5e98ced61f8db64568f24b99aa070589bfbaa0d1f3910167b"
+      "sha256": "118fee23ad19959f6cc49c7d04a8a4044480beb7b4649e5c6afa20f666b874e2"
     },
     {
       "arquivo": "boot.css",
-      "sha256": "04af7c38b1b6b764b18f42adc2b0d02825c46d994a39f24b4fdf3a6782959ae7"
+      "sha256": "cf0b92677bfc63f61327b4457e388cfe9805f2a275099408906f4e0fa6e5891e"
     },
     {
       "arquivo": "style.css",
-      "sha256": "15093f2f10777bbe3bdf83606c3588b504e6f8f94557a74a515c37836d5e8598"
+      "sha256": "3ce52203b37da315e3d26d8fa9745ff68669cdfb7459a7599b9db356af6a8904"
     },
     {
       "arquivo": "componentes.css",
-      "sha256": "f1782f0e2cd71abefd9f4585d441bf6802b361e5a214b410507e75d0dcbfd2d1"
+      "sha256": "19b9543bfa77acd5ae5107a1f89d87a628cc4d11ed040880600da71ba3c1a6dc"
     },
     {
       "arquivo": "privacidade.css",
@@ -228,15 +228,15 @@
     },
     {
       "arquivo": "app-entry.mjs",
-      "sha256": "8e1b044594b768b962dc6516e10cc3bc70862278c379593ac3b79ab1b5492e72"
+      "sha256": "ecb4cb7233ec601741604aeec86639320bf05c22152f467b2e9cfb34888244ab"
     },
     {
       "arquivo": "modules/aplicacao/acesso-navegacao.mjs",
-      "sha256": "7a22c3794736dd38d313ba58a42e8bc4eb2d416b6ce7d3d8d39999096d7929ae"
+      "sha256": "e1132010eb98df69a696bcd661c5d22cfcc94948583d50343976554fd6f950f8"
     },
     {
       "arquivo": "modules/aplicacao/agendamento-entrega.mjs",
-      "sha256": "0160470d9fc19b9b20e9fbf718d25bb5e0354d70e79a9392cd785f7d2e1f9051"
+      "sha256": "c69ceb2857db6bae0666d4c081bd455e5c9cde0c94d5ab863575cff8341e364a"
     },
     {
       "arquivo": "modules/aplicacao/atendimento.mjs",
@@ -272,7 +272,7 @@
     },
     {
       "arquivo": "modules/aplicacao/contexto.mjs",
-      "sha256": "a1c550283337994cc606c37cadce39cfd7577dfcc7809e09c86cc3079372cf49"
+      "sha256": "28f7b08081def8be5d815c988ded0fe8ee79da18516dc73442360f895e12c8c9"
     },
     {
       "arquivo": "modules/aplicacao/diagnostico.mjs",
@@ -284,7 +284,7 @@
     },
     {
       "arquivo": "modules/aplicacao/envio-estado.mjs",
-      "sha256": "b37e9c734e86e9c06f1f96f35635b0d8857da4c51d0ba7bad391f0bbfa3bba6a"
+      "sha256": "f7c81bc7bfab46895b7fd0488c31146f4224244ab4396c953dc16260bc23573d"
     },
     {
       "arquivo": "modules/aplicacao/envio-formulario.mjs",
@@ -432,7 +432,7 @@
     },
     {
       "arquivo": "modules/fluxo-guiado.mjs",
-      "sha256": "878acd37f9c67156b59536ac610de9ec2efb528ca5ad1e68a866b7818d4a07ae"
+      "sha256": "2a6e238eff65f782ebb7cc2d0bcadb0fa1ae69a828dcca2eb59a442c0d579946"
     },
     {
       "arquivo": "modules/paginacao-a4.mjs",
@@ -464,11 +464,15 @@
     },
     {
       "arquivo": "teczinho.css",
-      "sha256": "0750cbda28349425d72b13d88c1a634bf37cc91e724b6383ce3b362c7c071afd"
+      "sha256": "35a18e2617f904da194af3067e54e3d5f6165674d480f4fdd614a762038e559d"
     },
     {
       "arquivo": "modules/teczinho.mjs",
-      "sha256": "682d06ad17704e05e08c8d697957e417d3d4a5aba5abc95e83848171f610b5f6"
+      "sha256": "b44fa9e645b37cf587f23e87ee60b6fe19076863ff1aa7365d3121b0eb48ff99"
+    },
+    {
+      "arquivo": "modules/termos-canonicos.mjs",
+      "sha256": "21409705fc868a2902489dea0ffa01f0b712e452750263d5878154e88a350e3b"
     },
     {
       "arquivo": "assets/teczinho/teczinho-acenando.png",
@@ -528,7 +532,7 @@
     },
     {
       "arquivo": "dark-tech.css",
-      "sha256": "a74c9015eafecc6553b36ffc9f0bf7f9ffa2b1127de00730761ac9ed17fa7534"
+      "sha256": "90ca8c777ff23318abca69c6d2d1ef0b8ae896edb0017a8482e322baf4e2b1ce"
     },
     {
       "arquivo": "dark-tech/index.html",
