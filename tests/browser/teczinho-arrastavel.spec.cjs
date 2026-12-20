@@ -171,3 +171,208 @@ test("portal do cliente: CSS protegido não impede arrasto nem ajuda contextual"
     "Aqui você acompanha o atendimento, confere o orçamento e envia sua resposta.",
   );
 });
+
+async function verificarDentroDaTela(page) {
+  const box = await page.locator("#teczinho").boundingBox();
+  const viewport = page.viewportSize();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 0.5);
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 0.5);
+  return box;
+}
+
+async function aguardarDentroDaTela(page) {
+  await expect
+    .poll(async () => {
+      const box = await page.locator("#teczinho").boundingBox();
+      const viewport = page.viewportSize();
+      return (
+        box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= viewport.width + 0.5 &&
+        box.y + box.height <= viewport.height + 0.5
+      );
+    })
+    .toBe(true);
+  return verificarDentroDaTela(page);
+}
+
+function canto(viewport, box, nome) {
+  const margem = 4;
+  return {
+    x: nome.endsWith("direita")
+      ? Math.max(margem, viewport.width - box.width - margem)
+      : margem,
+    y: nome.startsWith("inferior")
+      ? Math.max(margem, viewport.height - box.height - margem)
+      : margem,
+  };
+}
+
+test("mouse: quatro cantos e redimensionamento mantêm o Teczinho inteiro na tela", async ({
+  page,
+}) => {
+  await abrirCliente(page, { width: 1280, height: 900 });
+  const avatar = page.locator("#teczinhoAvatar");
+  const root = page.locator("#teczinho");
+  for (const nome of [
+    "superior esquerda",
+    "superior direita",
+    "inferior direita",
+    "inferior esquerda",
+  ]) {
+    const inicio = await avatar.boundingBox();
+    const antes = await root.boundingBox();
+    const alvo = canto(page.viewportSize(), antes, nome);
+    const dx = alvo.x - antes.x;
+    const dy = alvo.y - antes.y;
+    await page.mouse.move(
+      inicio.x + inicio.width / 2,
+      inicio.y + inicio.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      inicio.x + inicio.width / 2 + dx,
+      inicio.y + inicio.height / 2 + dy,
+      { steps: 6 },
+    );
+    await page.mouse.up();
+    const depois = await verificarDentroDaTela(page);
+    expect(Math.abs(depois.x - alvo.x)).toBeLessThanOrEqual(3);
+    expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(3);
+    await expect(page.locator("#flowHelp")).toBeHidden();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+  await page.setViewportSize({ width: 720, height: 520 });
+  await aguardarDentroDaTela(page);
+  const salvo = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+  );
+  expect(salvo).toBeTruthy();
+});
+
+test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente visíveis", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  try {
+    await abrirCliente(page);
+    const nomes = [
+      "superior esquerda",
+      "superior direita",
+      "inferior direita",
+      "inferior esquerda",
+    ];
+    for (let i = 0; i < nomes.length; i++) {
+      const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+      const antes = await page.locator("#teczinho").boundingBox();
+      const alvo = canto(page.viewportSize(), antes, nomes[i]);
+      const x = avatar.x + avatar.width / 2;
+      const y = avatar.y + avatar.height / 2;
+      await page.evaluate(
+        ({ x, y, dx, dy, pointerId }) => {
+          const avatar = document.querySelector("#teczinhoAvatar");
+          const enviar = (target, type, clientX, clientY) =>
+            target.dispatchEvent(
+              new PointerEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                pointerId,
+                pointerType: "touch",
+                clientX,
+                clientY,
+              }),
+            );
+          enviar(avatar, "pointerdown", x, y);
+          enviar(document, "pointermove", x + dx, y + dy);
+          enviar(document, "pointerup", x + dx, y + dy);
+        },
+        { x, y, dx: alvo.x - antes.x, dy: alvo.y - antes.y, pointerId: i + 1 },
+      );
+      const depois = await verificarDentroDaTela(page);
+      expect(Math.abs(depois.x - alvo.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(1);
+      await expect(page.locator("#flowHelp")).toBeHidden();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    }
+
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    await verificarDentroDaTela(page);
+    await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+    await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    const redimensionado = await aguardarDentroDaTela(page);
+    const salvo = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+    );
+    expect(salvo.x).toBeCloseTo(redimensionado.x, 0);
+    expect(salvo.y).toBeCloseTo(redimensionado.y, 0);
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    await verificarDentroDaTela(page);
+
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "f5tec:teczinho:posicao:v1",
+        JSON.stringify({ x: 99999, y: 99999 }),
+      ),
+    );
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    const normalizada = await verificarDentroDaTela(page);
+    const normalizadaSalva = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+    );
+    expect(normalizadaSalva.x).toBeCloseTo(normalizada.x, 0);
+    expect(normalizadaSalva.y).toBeCloseTo(normalizada.y, 0);
+
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "f5tec:teczinho:posicao:v1",
+        JSON.stringify({ x: "inválido", y: 12 }),
+      ),
+    );
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    const cantoInicial = await verificarDentroDaTela(page);
+    const dimensoes = page.viewportSize();
+    expect(cantoInicial.x + cantoInicial.width).toBeGreaterThan(
+      dimensoes.width / 2,
+    );
+    expect(cantoInicial.y + cantoInicial.height).toBeGreaterThan(
+      dimensoes.height / 2,
+    );
+    await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+    await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+test("avançar de etapa recolhe o estado expandido do Teczinho", async ({
+  page,
+}) => {
+  await abrirCliente(page, { width: 1280, height: 900 });
+  const avatar = page.locator("#teczinhoAvatar");
+  await avatar.click();
+  await expect(page.locator("#flowHelp")).toBeVisible();
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await page.locator("#cliente").fill("Cliente teste de etapa");
+  await page.locator("#flowNext").click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#flowHelp")).toBeHidden();
+});

@@ -93,6 +93,23 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   });
   let positionRuleIndex = -1;
   let posicaoAtual = null;
+  const MARGEM_VISIVEL = 4;
+
+  function limitesVisiveis() {
+    const rect = raiz.getBoundingClientRect();
+    const largura = rect.width || raiz.offsetWidth;
+    const altura = rect.height || raiz.offsetHeight;
+    const maxLeft = Math.max(0, win.innerWidth - largura);
+    const maxTop = Math.max(0, win.innerHeight - altura);
+    const margemX = Math.min(MARGEM_VISIVEL, maxLeft);
+    const margemY = Math.min(MARGEM_VISIVEL, maxTop);
+    return {
+      minLeft: margemX,
+      maxLeft: Math.max(margemX, maxLeft - margemX),
+      minTop: margemY,
+      maxTop: Math.max(margemY, maxTop - margemY),
+    };
+  }
 
   function definirMomento(nome, inicial = false) {
     const m = MOMENTOS[nome] || MOMENTOS.chegada;
@@ -101,15 +118,24 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
 
   function aplicarPosicao(left, top) {
-    const maxLeft = Math.max(0, win.innerWidth - raiz.offsetWidth);
-    const maxTop = Math.max(0, win.innerHeight - raiz.offsetHeight);
-    const x = Math.round(Math.min(maxLeft, Math.max(0, left)));
-    const y = Math.round(Math.min(maxTop, Math.max(0, top)));
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
+    const limites = limitesVisiveis();
+    const x = Math.round(
+      Math.min(limites.maxLeft, Math.max(limites.minLeft, left)),
+    );
+    const y = Math.round(
+      Math.min(limites.maxTop, Math.max(limites.minTop, top)),
+    );
+    const mudou =
+      !posicaoAtual ||
+      posicaoAtual.x !== x ||
+      posicaoAtual.y !== y ||
+      !raiz.hasAttribute("data-moved");
     posicaoAtual = { x, y };
     raiz.dataset.moved = "";
     raiz.dataset.x = String(x);
     raiz.dataset.y = String(y);
-    if (stylesheet) {
+    if (mudou && stylesheet) {
       try {
         if (positionRuleIndex >= 0) stylesheet.deleteRule(positionRuleIndex);
         positionRuleIndex = stylesheet.insertRule(
@@ -129,13 +155,29 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
 
   try {
-    const salvo = JSON.parse(
-      win.sessionStorage.getItem(POSICAO_SESSAO) || "null",
-    );
-    if (salvo && Number.isFinite(salvo.x) && Number.isFinite(salvo.y))
-      aplicarPosicao(salvo.x, salvo.y);
+    const valorSalvo = win.sessionStorage.getItem(POSICAO_SESSAO);
+    if (valorSalvo) {
+      const salvo = JSON.parse(valorSalvo);
+      if (
+        salvo &&
+        typeof salvo.x === "number" &&
+        Number.isFinite(salvo.x) &&
+        typeof salvo.y === "number" &&
+        Number.isFinite(salvo.y)
+      ) {
+        aplicarPosicao(salvo.x, salvo.y);
+      } else {
+        win.sessionStorage.removeItem(POSICAO_SESSAO);
+        raiz.removeAttribute("data-moved");
+      }
+    }
   } catch {
-    /* O mascote continua utilizável sem armazenamento de sessão. */
+    try {
+      win.sessionStorage.removeItem(POSICAO_SESSAO);
+    } catch {
+      /* O mascote continua utilizável sem armazenamento de sessão. */
+    }
+    raiz.removeAttribute("data-moved");
   }
 
   let gesto = null;
@@ -206,6 +248,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     avatar.setAttribute("aria-expanded", "true");
     raiz.classList.add("teczinho-silencioso");
     doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
+    if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
   avatar.addEventListener("pointerdown", iniciarGesto);
   avatar.addEventListener("mousedown", iniciarGesto);
@@ -226,10 +269,26 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     avatar.setAttribute("aria-expanded", "true");
     raiz.classList.add("teczinho-silencioso");
     doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
-  });
-  win.addEventListener("resize", () => {
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   });
+
+  let reajusteAgendado = false;
+  function programarReajuste() {
+    if (reajusteAgendado) return;
+    reajusteAgendado = true;
+    const agendar = win.requestAnimationFrame || ((callback) => callback());
+    agendar(() => {
+      reajusteAgendado = false;
+      if (!posicaoAtual || !raiz.getClientRects().length) return;
+      aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
+    });
+  }
+  win.addEventListener("resize", programarReajuste);
+  win.visualViewport?.addEventListener("resize", programarReajuste);
+  if (win.ResizeObserver) {
+    const observador = new win.ResizeObserver(programarReajuste);
+    observador.observe(raiz);
+  }
 
   definirMomento(momentoInicial, true);
   return { definirMomento, elemento: raiz };

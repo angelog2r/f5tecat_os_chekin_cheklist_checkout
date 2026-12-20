@@ -549,7 +549,11 @@ export function iniciarFluxoGuiado({
       "aria-expanded",
       String(Boolean(helpContent) && techHelpOpen),
     );
-    $("flowHelp").hidden = !contextualHelp || !techHelpOpen;
+    const flowHelpVisible = Boolean(contextualHelp) && techHelpOpen;
+    $("flowHelp").hidden = !flowHelpVisible;
+    mascot
+      ?.querySelector(".teczinho-avatar")
+      ?.setAttribute("aria-expanded", String(flowHelpVisible));
     const privacy = $("avisoPrivacidadeCliente");
     if (privacy) {
       const primeiraPerguntaCliente = key === "cliente" && state.index === 0;
