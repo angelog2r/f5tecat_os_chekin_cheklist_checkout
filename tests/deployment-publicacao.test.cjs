@@ -19,13 +19,24 @@ const fixture = () => ({
   run: {
     id: baseline.run,
     head_sha: baseline.commit,
+    event: "workflow_dispatch",
     status: "completed",
-    conclusion: "success",
+    conclusion: "failure",
+  },
+  jobs: {
+    jobs: [
+      { name: "build", status: "completed", conclusion: "success" },
+      { name: "deploy", status: "completed", conclusion: "success" },
+      { name: "qa-live", status: "completed", conclusion: "failure" },
+    ],
   },
 });
-test("trava aceita apenas deployment real, status e execução do baseline publicado", () => {
-  const { atuais, estados, run } = fixture();
-  assert.doesNotThrow(() => validarDeployment(atuais, estados, run));
+test("trava aceita deployment real publicado mesmo quando qa-live posterior falhou", () => {
+  const { atuais, estados, run, jobs } = fixture();
+  assert.doesNotThrow(() => validarDeployment(atuais, estados, run, jobs));
+  run.conclusion = "success";
+  jobs.jobs.find((job) => job.name === "qa-live").conclusion = "success";
+  assert.doesNotThrow(() => validarDeployment(atuais, estados, run, jobs));
 });
 test("trava recusa alteração de origem, deploy em andamento/falho, outra raiz e estado ausente", () => {
   for (const mudar of [
@@ -69,7 +80,26 @@ test("trava recusa alteração de origem, deploy em andamento/falho, outra raiz 
       f.run.status = "in_progress";
     },
     (f) => {
-      f.run.conclusion = "failure";
+      f.run.event = "push";
+    },
+    (f) => {
+      f.jobs = null;
+    },
+    (f) => {
+      f.jobs.jobs.find((job) => job.name === "build").conclusion = "failure";
+    },
+    (f) => {
+      f.jobs.jobs.find((job) => job.name === "deploy").conclusion = "skipped";
+    },
+    (f) => {
+      f.jobs.jobs.find((job) => job.name === "qa-live").conclusion = "success";
+    },
+    (f) => {
+      f.jobs.jobs.push({
+        name: "unexpected",
+        status: "completed",
+        conclusion: "failure",
+      });
     },
     (f) => {
       f.run = null;
@@ -78,7 +108,7 @@ test("trava recusa alteração de origem, deploy em andamento/falho, outra raiz 
     const f = fixture();
     mudar(f);
     assert.throws(
-      () => validarDeployment(f.atuais, f.estados, f.run),
+      () => validarDeployment(f.atuais, f.estados, f.run, f.jobs),
       /divergente/,
     );
   }
