@@ -68,6 +68,8 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       "GESTÃO DE ORDENS DE SERVIÇO",
     );
     await expect(page.locator("#flowNewService")).toBeVisible();
+    await expect(page.locator("#teczinho")).toBeVisible();
+    await expect(page.locator("#flowTitle")).toBeVisible();
     const layout = await page.evaluate(() => {
       const ids = ["flowBack", "flowNewService", "flowNext"];
       const rects = ids.map((id) =>

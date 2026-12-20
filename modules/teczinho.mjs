@@ -94,7 +94,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   });
   let posicaoAtual = null;
   let restaurouPosicao = false;
-  const MARGEM_VISIVEL = 8;
+  const MARGEM_VISIVEL = 4;
 
   function limitesVisiveis() {
     const rect = raiz.getBoundingClientRect();
