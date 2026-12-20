@@ -38,7 +38,7 @@ function entrada({ navegador = false } = {}) {
   let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=27';\n`;
   source += `import { renderizarTermosCanonicos } from './modules/termos-canonicos.mjs?v=1';\n`;
   // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
-  source += `import './modules/teczinho.mjs?v=26';\n`;
+  source += `import { iniciarTeczinho } from './modules/teczinho.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
     const versão = [
       "modules/aplicacao/acesso-navegacao.mjs",
@@ -67,7 +67,7 @@ renderizarTermosCanonicos(window.document);
 const app = iniciarAplicacao(window);
 `;
   if (navegador)
-    source += `try { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=26'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\nawait app.pronto;\n`;
+    source += `await app.pronto;\nif (window.document.getElementById('formOS')) iniciarTeczinho(window.document, { momento: 'chegada' });\ntry { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=26'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\n`;
   return navegador ? marcarImports(source) : source;
 }
 function marcarImports(source) {
