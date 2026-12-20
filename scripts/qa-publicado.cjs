@@ -1,0 +1,204 @@
+"use strict";
+/* global window, document, getComputedStyle, innerWidth, innerHeight */
+const assert = require("node:assert/strict");
+const { chromium } = require("@playwright/test");
+const { fixture } = require("../tests/helpers/qaqc-fixture.cjs");
+
+async function main() {
+  const publicUrl = process.env.F5TEC_PUBLIC_URL;
+  if (!publicUrl) throw new Error("F5TEC_PUBLIC_URL não foi informado.");
+  const url = new URL(publicUrl);
+  if (url.protocol !== "https:")
+    throw new Error("QA público exige a URL HTTPS do GitHub Pages.");
+
+  const atendimento = fixture("Em Diagnóstico");
+  atendimento.numero = "2026-9841";
+  atendimento.cliente.nome = "QA sintético — visitante retornante";
+  atendimento.fotos = { checkin: [], checkout: [], indices: {} };
+  const chaveHistorico = "f5tec_os_history_v1";
+  const errosPagina = [];
+  const urlsScripts = [];
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
+    await context.addInitScript(
+      ({ chave, os }) => {
+        window.__f5qaAtendimentoPronto = false;
+        document.addEventListener(
+          "f5tec:atendimento-pronto",
+          () => (window.__f5qaAtendimentoPronto = true),
+          { once: true },
+        );
+        const existente = JSON.parse(localStorage.getItem(chave) || "[]");
+        if (!existente.some((item) => item.numero === os.numero))
+          localStorage.setItem(chave, JSON.stringify([...existente, os]));
+      },
+      { chave: chaveHistorico, os: atendimento },
+    );
+    const page = await context.newPage();
+    page.on("pageerror", (error) => errosPagina.push(error.message));
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        /Falha ao iniciar o sistema|INICIALIZACAO_FALHOU|Falha ao importar/i.test(
+          message.text(),
+        )
+      )
+        errosPagina.push(message.text());
+    });
+    page.on("request", (request) => {
+      const requestUrl = new URL(request.url());
+      if (
+        requestUrl.origin === url.origin &&
+        /\.(?:m?js|css)$/.test(requestUrl.pathname)
+      )
+        urlsScripts.push(requestUrl);
+    });
+
+    const destino = new URL(publicUrl);
+    destino.searchParams.set("qa-live", String(Date.now()));
+    await page.goto(destino.href, { waitUntil: "domcontentloaded" });
+    await esperarInicializacao(page);
+    await verificarVisitaRetornante(page, chaveHistorico, atendimento.numero);
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await esperarInicializacao(page);
+    await verificarVisitaRetornante(page, chaveHistorico, atendimento.numero);
+
+    assert.equal(errosPagina.length, 0, errosPagina.join("\n"));
+    assert.ok(
+      urlsScripts.some((asset) => asset.pathname.endsWith("app-entry.mjs")),
+    );
+    assert.ok(
+      urlsScripts.every((asset) => asset.searchParams.has("build")),
+      "cada JS/CSS local precisa usar a impressão do build nas duas navegações",
+    );
+    assert.ok(
+      new Set(urlsScripts.map((asset) => asset.searchParams.get("build")))
+        .size === 1,
+      "toda a página precisa carregar um único grafo de build",
+    );
+
+    await verificarTermosAjudaETeczinho(page);
+    await context.close();
+    console.log(
+      `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; termos, ajuda e Teczinho conferidos.`,
+    );
+  } finally {
+    await browser.close();
+  }
+}
+
+async function esperarInicializacao(page) {
+  await page.waitForFunction(() => window.__f5qaAtendimentoPronto === true, {
+    timeout: 60000,
+  });
+  await page.waitForFunction(
+    () => !document.getElementById("bootScreen")?.open,
+    { timeout: 60000 },
+  );
+}
+
+async function verificarVisitaRetornante(page, chave, numero) {
+  assert.equal(await page.locator("#bootScreen").getAttribute("open"), null);
+  assert.equal(await page.locator("#bootError").isVisible(), false);
+  assert.equal(await page.locator(".app-startup-error").count(), 0);
+  const dados = await page.evaluate((key) => {
+    const raw = localStorage.getItem(key);
+    return raw === null ? null : JSON.parse(raw).map((item) => item.numero);
+  }, chave);
+  assert.ok(dados?.includes(numero), "o atendimento salvo foi preservado");
+}
+
+async function verificarTermosAjudaETeczinho(page) {
+  assert.equal(await page.locator(".terms-box").isVisible(), true);
+  const termos = await page.locator(".terms-box").textContent();
+  for (const trecho of [
+    "TERMOS DE SERVIÇO E GARANTIA",
+    "2.1 Pré-Orçamento e Avaliação Técnica",
+    "2.9 Aparelho Reserva (Comodato)",
+    "3.1 Cobertura e Prazos",
+    "4.1",
+    "total validade legal.",
+  ])
+    assert.ok(termos.includes(trecho), `termos incompletos; faltou: ${trecho}`);
+
+  const ajuda = await page.evaluate(() => {
+    const botao = document.getElementById("flowTechHelpButton");
+    const painel = document.getElementById("flowHelp");
+    return {
+      disponivel: Boolean(botao && !botao.hidden),
+      painelOculto: !painel || painel.hidden,
+      detalhesAbertos: [
+        ...document.querySelectorAll("details[data-help-details]"),
+      ].filter((detalhe) => detalhe.open).length,
+    };
+  });
+  assert.equal(ajuda.painelOculto, true, "ajuda não aparece antes do clique");
+  assert.equal(
+    ajuda.detalhesAbertos,
+    0,
+    "explicações de ajuda iniciam recolhidas",
+  );
+  if (ajuda.disponivel) {
+    await page.locator("#flowTechHelpButton").click();
+    assert.equal(await page.locator("#flowHelp").isVisible(), true);
+    await page.locator("#flowTechHelpButton").click();
+    assert.equal(await page.locator("#flowHelp").isVisible(), false);
+  }
+
+  await page.locator("#teczinho").waitFor({ state: "visible" });
+  const cobertura = await page.evaluate(() => {
+    const widget = document.getElementById("teczinho");
+    const r = widget.getBoundingClientRect();
+    const estilo = getComputedStyle(widget);
+    const sobreposicoes = [
+      ...document.querySelectorAll("input,select,textarea,button"),
+    ]
+      .filter((el) => !widget.contains(el))
+      .filter((el) => !el.closest("[hidden], [inert], dialog:not([open])"))
+      .filter((el) => {
+        const css = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        return (
+          css.display !== "none" &&
+          css.visibility !== "hidden" &&
+          b.width &&
+          b.height &&
+          b.right > 0 &&
+          b.left < innerWidth &&
+          b.bottom > 0 &&
+          b.top < innerHeight &&
+          !(
+            b.right <= r.left ||
+            r.right <= b.left ||
+            b.bottom <= r.top ||
+            r.bottom <= b.top
+          )
+        );
+      })
+      .map((el) => el.id || el.tagName.toLowerCase());
+    return {
+      position: estilo.position,
+      falaVisivel:
+        getComputedStyle(document.getElementById("teczinhoFala")).display !==
+        "none",
+      sobreposicoes,
+    };
+  });
+  assert.equal(cobertura.position, "fixed", "Teczinho deve permanecer fixo");
+  assert.equal(cobertura.falaVisivel, true, "balão de fala deve estar visível");
+  assert.deepEqual(
+    cobertura.sobreposicoes,
+    [],
+    "Teczinho não cobre campos nem botões",
+  );
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -70,7 +70,7 @@ function preparar(origem, build, destino, { baseline = BASELINE } = {}) {
     "utf8",
   );
   if (
-    !html.includes("endereco-principal.mjs?v=26") ||
+    !/endereco-principal\.mjs\?v=26(?:&build=[a-f0-9]{20})?/.test(html) ||
     html.includes("app-entry.mjs")
   )
     throw new Error("Segundo aplicativo recusado.");

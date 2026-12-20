@@ -2,6 +2,8 @@
 
 O site é estático e deve publicar **somente `dist/`**, gerado pela allowlist em `scripts/public-files.cjs`. Não publicar a raiz do checkout nem ferramentas/testes/dependências.
 
+No build, `scripts/cache-bust.cjs` calcula uma impressão SHA-256 da árvore pública e a acrescenta a todas as referências locais HTML/CSS/JS/MJS. Assim, uma atualização renova o URL de todo o grafo de módulos para visitantes retornantes; a versão antiga em query fica apenas para compatibilidade. A impressão não altera chaves, conteúdo nem dados locais. Após o deploy, o job `qa-live` abre e recarrega a página pública com um atendimento sintético isolado, conferindo inicialização, preservação do registro, hash uniforme dos recursos, termos, ajuda e Teczinho.
+
 ## Regra de entrega — PR só mergeia com CI verde
 
 Mesmo com merge e publicação autorizados pelo responsável, **um PR só é
