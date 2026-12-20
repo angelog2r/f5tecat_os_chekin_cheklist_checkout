@@ -1,0 +1,27 @@
+name: Diagnóstico de QA público
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa-live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Conferir publicação viva sem alterar dados de visitantes
+        env:
+          F5TEC_PUBLIC_URL: https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/
+        run: node scripts/qa-publicado.cjs
