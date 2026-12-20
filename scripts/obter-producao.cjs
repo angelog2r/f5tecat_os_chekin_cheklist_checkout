@@ -8,10 +8,10 @@ const { execFileSync } = require("node:child_process");
 const { hash, arquivos } = require("./publicacao.cjs");
 const ARQUIVOS_PUBLICOS = require("./public-files.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17391320675;
+const ARTEFATO = 17393363942;
 const DIGEST =
-  "5df460516b482bf23e2aa06a3ae34e1e2ccc8988e3386170fa7c8f4df3246eb4";
-const RUN = 50685854289;
+  "662cb3b12b97b7f7d3b58cdaafcc6c8b816cd18d8b74378c6708539c667f10e8";
+const RUN = 50693373314;
 function validarArtefato(meta, bytes) {
   if (
     meta.id !== ARTEFATO ||
@@ -38,13 +38,15 @@ function manifestarProducao(origem, metadata, lista = ARQUIVOS_PUBLICOS) {
   const esperados = [...lista].sort();
   if (JSON.stringify(publicados) !== JSON.stringify(esperados))
     throw new Error("Conteúdo publicado divergente da lista pública esperada.");
+  const atuais = esperados.map((arquivo) => {
+    const conteudo = fs.readFileSync(path.join(origem, arquivo));
+    return { arquivo, sha256: hash(conteudo), bytes: conteudo.length };
+  });
   return {
     commit: metadata.commit,
     run: metadata.run,
-    atuais: esperados.map((arquivo) => ({
-      arquivo,
-      sha256: hash(fs.readFileSync(path.join(origem, arquivo))),
-    })),
+    bytesTotal: atuais.reduce((total, arquivo) => total + arquivo.bytes, 0),
+    atuais,
   };
 }
 function obter(destino) {
@@ -105,6 +107,7 @@ with tarfile.open(sys.argv[1]) as t:
       digest: DIGEST,
       baseline: caminhoBaseline,
       arquivos: baseline.atuais.length,
+      bytesTotal: baseline.bytesTotal,
     };
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
@@ -112,7 +115,11 @@ with tarfile.open(sys.argv[1]) as t:
 }
 if (require.main === module) {
   try {
-    console.log(obter(process.argv[2]));
+    const resultado = obter(process.argv[2]);
+    console.log(resultado);
+    console.log(
+      `::notice title=Published payload::${resultado.arquivos} public files and ${resultado.bytesTotal} uncompressed bytes`,
+    );
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

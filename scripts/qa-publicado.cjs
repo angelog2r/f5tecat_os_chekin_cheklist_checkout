@@ -18,6 +18,7 @@ async function main() {
   const chaveHistorico = "f5tec_os_history_v1";
   const errosPagina = [];
   const urlsScripts = [];
+  const temposAbertura = [];
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({
@@ -27,9 +28,13 @@ async function main() {
     await context.addInitScript(
       ({ chave, os }) => {
         window.__f5qaAtendimentoPronto = false;
+        window.__f5qaAtendimentoProntoAt = null;
         document.addEventListener(
           "f5tec:atendimento-pronto",
-          () => (window.__f5qaAtendimentoPronto = true),
+          () => {
+            window.__f5qaAtendimentoPronto = true;
+            window.__f5qaAtendimentoProntoAt = performance.now();
+          },
           { once: true },
         );
         const existente = JSON.parse(localStorage.getItem(chave) || "[]");
@@ -62,6 +67,7 @@ async function main() {
     destino.searchParams.set("qa-live", String(Date.now()));
     await page.goto(destino.href, { waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
+    temposAbertura.push(await medirAbertura(page));
     const buildId = urlsScripts
       .find((asset) => asset.pathname.endsWith("app-entry.mjs"))
       ?.searchParams.get("build");
@@ -75,6 +81,7 @@ async function main() {
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
+    temposAbertura.push(await medirAbertura(page));
     await verificarVisitaRetornante(
       page,
       chaveHistorico,
@@ -126,6 +133,19 @@ async function main() {
     );
     await verificarPosicaoInvalida(page);
     assert.equal(errosPagina.length, 0, errosPagina.join("\\n"));
+    assert.equal(temposAbertura.length, 2);
+    assert.ok(
+      temposAbertura.every(
+        (medida) =>
+          Number.isFinite(medida.appReadyMs) &&
+          Number.isFinite(medida.screenReadyMs) &&
+          Number.isFinite(medida.domContentLoadedMs),
+      ),
+      "medidas de abertura completas nas duas navegações",
+    );
+    console.log(
+      `::notice title=Opening time::first open ${temposAbertura[0].screenReadyMs}ms; warm reload ${temposAbertura[1].screenReadyMs}ms; app ready ${temposAbertura[0].appReadyMs}ms; DOMContentLoaded ${temposAbertura[0].domContentLoadedMs}ms`,
+    );
     await context.close();
     console.log(
       `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; termos, ajuda e Teczinho conferidos.`,
@@ -133,6 +153,17 @@ async function main() {
   } finally {
     await browser.close();
   }
+}
+
+async function medirAbertura(page) {
+  return page.evaluate(() => {
+    const navegacao = performance.getEntriesByType("navigation")[0];
+    return {
+      domContentLoadedMs: Math.round(navegacao.domContentLoadedEventEnd),
+      appReadyMs: Math.round(window.__f5qaAtendimentoProntoAt),
+      screenReadyMs: Math.round(performance.now()),
+    };
+  });
 }
 
 async function esperarInicializacao(page) {
