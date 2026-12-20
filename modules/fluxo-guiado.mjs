@@ -139,8 +139,12 @@ export function iniciarFluxoGuiado({
   nav.setAttribute("aria-label", "Navegação entre perguntas");
   nav.dataset.flowUi = "";
   nav.innerHTML =
-    '<p id="flowFeedback" role="status" aria-live="polite"></p><div class="flow-controls"><button type="button" id="flowBack">← Voltar</button><span id="flowHint">Suas respostas são mantidas ao voltar.</span><button type="button" id="flowNext">Continuar <span aria-hidden="true">→</span></button></div>';
+    '<p id="flowFeedback" role="status" aria-live="polite"></p><div class="flow-controls"><button type="button" id="flowBack">← Voltar</button><button type="button" id="flowNewService">Novo Atendimento</button><span id="flowHint">Suas respostas são mantidas ao voltar.</span><button type="button" id="flowNext">Continuar <span aria-hidden="true">→</span></button></div>';
   form.after(nav);
+  nav.querySelector("#flowNewService").addEventListener("click", () => {
+    // Reutiliza a confirmação e a limpeza central sem acionar o botão técnico oculto.
+    document.dispatchEvent(new window.CustomEvent("f5tec:novo-atendimento"));
+  });
   const help = document.createElement("p");
   help.id = "flowHelp";
   help.className = "field-note flow-tech-speech";
@@ -501,6 +505,8 @@ export function iniciarFluxoGuiado({
       /* Navegação continua sem persistência da posição. */
     }
     const active = state.current;
+    const novoAtendimento = $("flowNewService");
+    if (novoAtendimento) novoAtendimento.hidden = key !== "cliente";
     const mascote = $("teczinho");
     mascote?.classList.toggle("teczinho-inativo", key !== "cliente");
     const falaMascote = $("teczinhoFala");

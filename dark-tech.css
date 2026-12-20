@@ -454,6 +454,61 @@ dialog.boot-screen {
 .boot-progress::-webkit-progress-value {
   background: var(--f5-sucesso);
 }
+
+/* Rodapé linear, com política e copyright antes do acesso técnico recolhido. */
+.site-footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.site-footer-lgpd {
+  display: contents;
+}
+#linkPoliticaPrivacidade {
+  order: 1;
+  min-height: 36px;
+  align-content: center;
+}
+.site-footer-ano {
+  order: 2;
+}
+.site-footer .technical-access {
+  order: 3;
+  margin: 0;
+  text-align: center;
+}
+.site-footer-versao {
+  order: 4;
+  margin: 0;
+}
+.site-footer-extra {
+  order: 5;
+  width: 100%;
+  text-align: center;
+}
+.site-footer-extra summary {
+  cursor: pointer;
+  min-height: 36px;
+  align-content: center;
+}
+.site-footer-extra .site-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 4px 0;
+}
+.site-footer-extra .site-footer-links a {
+  justify-content: center;
+  min-height: 36px;
+}
+.site-footer .technical-access > summary {
+  min-height: 36px;
+}
+.site-footer-contato {
+  margin: 4px 0;
+}
+
 .boot-progress::-moz-progress-bar {
   background: var(--f5-sucesso);
 }
@@ -590,12 +645,76 @@ dialog.boot-screen {
 [data-flow-action-off] {
   display: none !important;
 }
-body[data-guided] .tech-hero,
 body[data-guided] .tech-header-note {
   display: none;
 }
+/* A cartela mantém marca e slogan visíveis em todas as etapas do check-in,
+   sem sobrepor os campos: o conteúdo do documento reserva sua altura. */
+body[data-guided]:not([data-menu-assistencia]) .tech-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 6px 18px #0008;
+  background: linear-gradient(110deg, #101b20f5, #0b1519f5 65%, #102b23f5);
+}
+body[data-menu-assistencia] .tech-header,
+body[data-modo-ativo]:not([data-modo-ativo="cliente"]) .tech-header {
+  display: none;
+}
 body[data-guided] .tech-header-inner {
-  padding-block: 15px;
+  min-height: 28px;
+  padding: 4px 16px;
+  border-bottom: 0;
+}
+body[data-guided] .tech-hero {
+  padding: 2px 16px 6px;
+}
+body[data-guided] .tech-eyebrow {
+  font-size: 8px;
+  line-height: 1.2;
+}
+body[data-guided] .abertura-neon-logo {
+  display: block;
+  width: auto;
+  height: 30px;
+  max-width: min(155px, 42vw);
+  object-fit: contain;
+  object-position: left center;
+  margin: 2px 0;
+}
+.tech-hero > .tech-brand-subtitle {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--f5-texto-suave);
+}
+body[data-guided] .tech-hero > .tech-brand-subtitle {
+  font-size: 7px;
+  line-height: 1.1;
+}
+body[data-guided] .tech-hero h1 {
+  font-size: clamp(16px, 2.1vw, 21px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 2px 0 4px;
+}
+body[data-guided] .tech-hero-bottom {
+  margin-top: 4px;
+  padding: 4px 0 0;
+  font-size: 7px;
+}
+body[data-guided] .tech-coordinate {
+  display: none;
+}
+body[data-guided] {
+  scroll-padding-top: 132px;
+}
+body[data-guided] .flow-header,
+body[data-guided] [data-flow-current] {
+  scroll-margin-top: 140px;
+}
+body[data-guided] .tech-header-inner {
+  padding-block: 4px;
 }
 body[data-guided] .container {
   max-width: 880px;
@@ -683,6 +802,7 @@ body[data-guided] #avisoPrivacidadeCliente p {
   margin-bottom: 12px;
 }
 #flowTitle {
+  padding-right: 7rem;
   font-size: clamp(23px, 3.5vw, 34px);
   line-height: 1.25;
   letter-spacing: -0.035em;
@@ -832,14 +952,15 @@ body[data-guided]:has(#formOS :is(input, select, textarea):focus)
   padding-bottom: 1rem;
 }
 .flow-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
 }
 .flow-controls button {
+  min-width: 0;
   min-height: 48px;
-  padding: 12px 22px;
+  padding: 10px 8px;
   border-radius: 8px;
   border: 1px solid var(--f5-alerta-ok-borda);
   background: transparent;
@@ -864,10 +985,16 @@ body[data-guided]:has(#formOS :is(input, select, textarea):focus)
   background: var(--f5-alerta-ok-texto);
 }
 #flowHint {
+  grid-column: 1 / -1;
   font-size: 11px;
   color: var(--f5-texto-suave);
   text-align: center;
-  max-width: 240px;
+  max-width: 100%;
+}
+#flowNewService {
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 12px;
 }
 #flowFeedback {
   color: var(--f5-alerta-erro-texto);
@@ -889,10 +1016,10 @@ body[data-guided] .terms-box {
     font-size: 8px;
   }
   body[data-guided] .tech-hero {
-    padding: 18px 18px 20px;
+    padding: 2px 16px 6px;
   }
   body[data-guided] .tech-hero h1 {
-    font-size: 25px;
+    font-size: clamp(16px, 2.1vw, 21px);
   }
   body[data-guided] .tech-eyebrow {
     font-size: 8px;
@@ -907,7 +1034,11 @@ body[data-guided] .terms-box {
     display: none;
   }
   .flow-controls button {
-    min-width: 110px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  #flowNewService {
+    font-size: 10px;
   }
   body[data-guided] .radio-pill {
     min-width: 76px;
@@ -1187,4 +1318,58 @@ body[data-guided] #fotosSaida {
     background: var(--f5-fundo);
     border-color: var(--f5-texto-suave);
   }
+}
+
+/* Rodapé linear, com política e copyright antes do acesso técnico recolhido. */
+.site-footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.site-footer-lgpd {
+  display: contents;
+}
+#linkPoliticaPrivacidade {
+  order: 1;
+  min-height: 36px;
+  align-content: center;
+}
+.site-footer-ano {
+  order: 2;
+}
+.site-footer .technical-access {
+  order: 3;
+  margin: 0;
+  text-align: center;
+}
+.site-footer-versao {
+  order: 4;
+  margin: 0;
+}
+.site-footer-extra {
+  order: 5;
+  width: 100%;
+  text-align: center;
+}
+.site-footer-extra summary {
+  cursor: pointer;
+  min-height: 36px;
+  align-content: center;
+}
+.site-footer-extra .site-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 4px 0;
+}
+.site-footer-extra .site-footer-links a {
+  justify-content: center;
+  min-height: 36px;
+}
+.site-footer .technical-access > summary {
+  min-height: 36px;
+}
+.site-footer-contato {
+  margin: 4px 0;
 }

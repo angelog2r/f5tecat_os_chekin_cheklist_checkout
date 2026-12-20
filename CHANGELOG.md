@@ -9,9 +9,17 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
 ### Ajustes do redesenho após uso no celular
 
-- **Um só novo atendimento**: o botão de reinício dentro do formulário não
-  aparece durante a jornada do cliente; o CTA grande da abertura permanece como
-  a única ação para começar.
+- **Check-in contínuo**: marca F5 Tec, logo transparente, slogan e gestão de OS
+  acompanham cada etapa do cliente; Novo Atendimento fica entre Voltar e
+  Continuar, confirma antes de limpar e conserva o rascunho quando cancelado.
+- **Teczinho no contexto**: estreia à direita, alinhado ao título; Ajuda? e a
+  ajuda contextual ficam junto ao mascote, dentro da tela, com posição de sessão
+  validada ao redimensionar e girar.
+- **Rodapé linear**: política, copyright, área técnica recolhida e versão em
+  sequência vertical; contatos e redes permanecem disponíveis em detalhe fechado.
+- **Novo atendimento contextual**: o comando legado da área técnica permanece
+  recolhido; na jornada, a ação usa a confirmação e a limpeza centralizadas, sem
+  duplicar o menu técnico nem permitir perda silenciosa de dados.
 - **Marca fiel**: logo anexado pelo Angelo é usado byte a byte em todos os
   pontos, somente com “F5 Tec” e “Atualização Tecnológica”, sem rosto ou fundo.
 - **Teczinho recortado**: a imagem transparente anexada é usada sem alterações

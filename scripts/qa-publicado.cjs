@@ -99,6 +99,7 @@ async function main() {
     const { TERMOS_CANONICOS } =
       await import("../modules/termos-canonicos.mjs");
     await verificarTermosAjudaETeczinho(page, TERMOS_CANONICOS);
+    await verificarNovoAtendimentoEResponsivo(page);
     await verificarArrastoTeczinho(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
@@ -174,6 +175,160 @@ async function verificarVisitaRetornante(page, chave, numero, buildId) {
     dados.restaurados.includes(numero),
     "o atendimento salvo foi restaurado pelo repositório da aplicação",
   );
+}
+
+async function verificarNovoAtendimentoEResponsivo(page) {
+  const confirmarMarca = async (mascoteNoTitulo = true) => {
+    assert.equal(await page.locator(".tech-header").isVisible(), true);
+    assert.equal(
+      await page.locator(".tech-edition strong").textContent(),
+      "F5 Tec",
+    );
+    assert.match(
+      await page.locator(".tech-eyebrow").innerText(),
+      /\/\/ ASSISTÊNCIA TÉCNICA · F5 Tec/,
+    );
+    assert.equal(
+      await page.locator(".tech-brand-subtitle").textContent(),
+      "Atualização Tecnológica",
+    );
+    assert.match(
+      await page.locator(".tech-hero h1").innerText(),
+      /Tecnologia em foco\.\s*Cuidado em cada etapa\./,
+    );
+    assert.match(
+      await page.locator(".tech-hero-bottom").innerText(),
+      /GESTÃO DE ORDENS DE SERVIÇO/,
+    );
+    assert.equal(await page.locator("#flowNewService").isVisible(), true);
+    const layout = await page.evaluate(() => {
+      const buttons = ["flowBack", "flowNewService", "flowNext"].map((id) =>
+        document.getElementById(id).getBoundingClientRect(),
+      );
+      const mascot = document
+        .getElementById("teczinho")
+        .getBoundingClientRect();
+      const title = document
+        .getElementById("flowTitle")
+        .getBoundingClientRect();
+      const policy = document
+        .getElementById("linkPoliticaPrivacidade")
+        .getBoundingClientRect();
+      const year = document
+        .querySelector(".site-footer-ano")
+        .getBoundingClientRect();
+      const access = document
+        .getElementById("acessoTecnico")
+        .getBoundingClientRect();
+      const version = document
+        .querySelector(".site-footer-versao")
+        .getBoundingClientRect();
+      return {
+        heights: buttons.map((box) => box.height),
+        buttonsInOrder:
+          buttons[0].right <= buttons[1].left &&
+          buttons[1].right <= buttons[2].left,
+        mascotInViewport:
+          mascot.left >= 0 &&
+          mascot.top >= 0 &&
+          mascot.right <= innerWidth &&
+          mascot.bottom <= innerHeight,
+        mascotAtTitle: Math.abs(mascot.top - title.top) < 20,
+        footerStacked:
+          policy.top < year.top &&
+          year.top < access.top &&
+          access.top < version.top,
+        footerTechnicalClosed: !document.getElementById("acessoTecnico").open,
+        noHorizontalScroll: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    assert.equal(layout.heights[0], layout.heights[1]);
+    assert.equal(layout.heights[1], layout.heights[2]);
+    assert.equal(layout.buttonsInOrder, true);
+    assert.equal(layout.mascotInViewport, true);
+    if (mascoteNoTitulo) assert.equal(layout.mascotAtTitle, true);
+    assert.equal(layout.footerStacked, true);
+    assert.equal(layout.footerTechnicalClosed, true);
+    assert.equal(layout.noHorizontalScroll, true);
+  };
+
+  await confirmarMarca();
+  await page.locator("#teczinhoAvatar").click();
+  assert.equal(await page.locator("#flowHelp").isVisible(), true);
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "true",
+  );
+  const ajudaDentroDaTela = await page.locator("#flowHelp").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    return {
+      within:
+        box.left >= 0 &&
+        box.top >= 0 &&
+        box.right <= innerWidth &&
+        box.bottom <= innerHeight,
+      nearby:
+        Math.abs(box.left - mascot.right) <= 12 ||
+        Math.abs(mascot.left - box.right) <= 12,
+    };
+  });
+  assert.equal(ajudaDentroDaTela.within, true);
+  assert.equal(ajudaDentroDaTela.nearby, true);
+  await page.locator("#teczinhoAvatar").click();
+  assert.equal(await page.locator("#flowHelp").isVisible(), false);
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "false",
+  );
+  await page.locator("#cliente").fill("QA sintético — cancelamento");
+  await page.locator("#flowNewService").click();
+  assert.equal(await page.locator("#dialogoBotoes").isVisible(), true);
+  await page
+    .locator("#dialogoBotoes button")
+    .filter({ hasText: "Cancelar" })
+    .click();
+  assert.equal(
+    await page.locator("#cliente").inputValue(),
+    "QA sintético — cancelamento",
+  );
+  await page.locator("#flowNewService").click();
+  await page
+    .locator("#dialogoBotoes button")
+    .filter({ hasText: "Sim, reiniciar" })
+    .click();
+  assert.equal(await page.locator("#cliente").inputValue(), "");
+  assert.match(await page.locator("#flowCount").textContent(), /Pergunta 1/);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForFunction(() => {
+    const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    return (
+      mascot.left >= 0 &&
+      mascot.right <= innerWidth &&
+      mascot.bottom <= innerHeight
+    );
+  });
+  await confirmarMarca();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  assert.equal(
+    await page
+      .locator(".tech-header")
+      .evaluate((el) => el.getBoundingClientRect().top),
+    0,
+    "a marca permanece visível enquanto o cliente percorre o formulário",
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => {
+    const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    return (
+      mascot.left >= 0 &&
+      mascot.right <= innerWidth &&
+      mascot.bottom <= innerHeight
+    );
+  });
+  await confirmarMarca();
 }
 
 async function verificarArrastoTeczinho(page) {

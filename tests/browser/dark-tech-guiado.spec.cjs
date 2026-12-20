@@ -2,7 +2,6 @@ const { test, expect } = require("@playwright/test");
 const axe = require("axe-core");
 const {
   configurarAcessoSintetico,
-  entrarAssistenciaSintetica,
 } = require("../helpers/acesso-sintetico.cjs");
 async function abrir(page) {
   await page.route("https://**/*", (r) => r.abort());
@@ -20,6 +19,96 @@ async function revelar(page, id) {
     id,
   );
 }
+
+test("Marca e navegação Novo Atendimento permanecem completas em celular e desktop", async ({
+  page,
+}) => {
+  let viewportIndex = 0;
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 900],
+  ]) {
+    if (viewportIndex++)
+      await page.evaluate(() =>
+        sessionStorage.removeItem("f5tec:teczinho:posicao:v1"),
+      );
+    await page.setViewportSize({ width, height });
+    await abrir(page);
+    await expect(page.locator(".tech-header")).toBeVisible();
+    await expect(page.locator("#linkPoliticaPrivacidade")).toBeVisible();
+    await expect(page.locator("#acessoTecnico")).not.toHaveAttribute(
+      "open",
+      "",
+    );
+    const footerY = await page.evaluate(() =>
+      [
+        "#linkPoliticaPrivacidade",
+        ".site-footer-ano",
+        "#acessoTecnico",
+        ".site-footer-versao",
+      ].map(
+        (selector) =>
+          document.querySelector(selector).getBoundingClientRect().top,
+      ),
+    );
+    expect(footerY[0]).toBeLessThan(footerY[1]);
+    expect(footerY[1]).toBeLessThan(footerY[2]);
+    expect(footerY[2]).toBeLessThan(footerY[3]);
+    await expect(page.locator(".tech-edition strong")).toHaveText("F5 Tec");
+    await expect(page.locator(".tech-eyebrow")).toContainText(
+      "// ASSISTÊNCIA TÉCNICA · F5 Tec",
+    );
+    await expect(page.locator(".tech-brand-subtitle")).toHaveText(
+      "Atualização Tecnológica",
+    );
+    await expect(page.locator(".tech-hero h1")).toHaveText(
+      /Tecnologia em foco\.\s*Cuidado em cada etapa\./,
+    );
+    await expect(page.locator(".tech-hero-bottom")).toContainText(
+      "GESTÃO DE ORDENS DE SERVIÇO",
+    );
+    await expect(page.locator("#flowNewService")).toBeVisible();
+    const layout = await page.evaluate(() => {
+      const ids = ["flowBack", "flowNewService", "flowNext"];
+      const rects = ids.map((id) =>
+        document.getElementById(id).getBoundingClientRect(),
+      );
+      const mascot = document
+        .getElementById("teczinho")
+        .getBoundingClientRect();
+      const title = document
+        .getElementById("flowTitle")
+        .getBoundingClientRect();
+      return {
+        heights: rects.map((r) => r.height),
+        separated:
+          rects[0].right <= rects[1].left && rects[1].right <= rects[2].left,
+        inViewport:
+          mascot.left >= 0 &&
+          mascot.right <= innerWidth &&
+          mascot.top >= 0 &&
+          mascot.bottom <= innerHeight,
+        titleDelta: Math.abs(mascot.top - title.top),
+        noOverflow: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    expect(layout.heights[0]).toBe(layout.heights[1]);
+    expect(layout.heights[1]).toBe(layout.heights[2]);
+    expect(layout.separated).toBe(true);
+    expect(layout.inViewport).toBe(true);
+    expect(layout.titleDelta).toBeLessThan(18);
+    expect(layout.noOverflow).toBe(true);
+    await page.locator("#cliente").fill("Cliente teste de marca");
+    await page.locator("#flowNext").click();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator(".tech-header")).toBeVisible();
+    expect(
+      await page
+        .locator(".tech-header")
+        .evaluate((el) => el.getBoundingClientRect().top),
+    ).toBe(0);
+  }
+});
 
 test("Guiado: uma pergunta, obrigatoriedade, CPF, Enter e voltar sem perder dados", async ({
   page,
@@ -109,7 +198,7 @@ test("Guiado: condicionais, preservação ao voltar, calendário e neon por opç
   expect(red).not.toBe(green);
 });
 
-test("Guiado: check-in sem revisão extra valida campos escondidos, revela pendência e reinicia", async ({
+test("Guiado: Novo Atendimento confirma, cancela sem perder dados e reinicia no check-in", async ({
   page,
 }) => {
   await configurarAcessoSintetico(page);
@@ -127,9 +216,19 @@ test("Guiado: check-in sem revisão extra valida campos escondidos, revela pend�
   });
   await expect(page.locator("#cliente")).toBeVisible();
   await page.locator("#cliente").fill("Não perder");
+  await expect(page.locator("#flowNewService")).toBeVisible();
+  await page.locator("#flowNewService").click();
+  await expect(
+    page.locator("#dialogoBotoes button").filter({ hasText: "Cancelar" }),
+  ).toBeVisible();
+  await page
+    .locator("#dialogoBotoes button")
+    .filter({ hasText: "Cancelar" })
+    .click();
+  await expect(page.locator("#cliente")).toHaveValue("Não perder");
   await page.locator("#flowNext").click();
-  await entrarAssistenciaSintetica(page);
-  await page.locator("#btnNovoAtendimento").click();
+  await expect(page.locator("#flowNewService")).toBeVisible();
+  await page.locator("#flowNewService").click();
   await page
     .locator("#dialogoBotoes button")
     .filter({ hasText: "Sim, reiniciar" })
@@ -176,6 +275,7 @@ test("Guiado: acessível, sem overflow e sem animação obrigatória em celular"
 }) => {
   await abrir(page);
   await page.evaluate(axe.source);
+  await page.locator(".site-footer-extra > summary").click();
   const youtube = page
     .getByRole("contentinfo")
     .getByRole("link", { name: "YouTube", exact: true });
@@ -211,6 +311,13 @@ test("Guiado: acessível, sem overflow e sem animação obrigatória em celular"
   ).toBe(16);
   for (const modo of ["cliente", "tecnico", "os", "checkout", "historico"]) {
     await page.evaluate((m) => alternarModo(m, true), modo);
+    if (modo === "cliente") {
+      await expect(page.locator(".tech-header")).toBeVisible();
+      await expect(page.locator("#flowNewService")).toBeVisible();
+    } else {
+      await expect(page.locator(".tech-header")).toBeHidden();
+      await expect(page.locator("#flowNewService")).toBeHidden();
+    }
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
@@ -233,6 +340,7 @@ test("Guiado: acessível, sem overflow e sem animação obrigatória em celular"
 test("Guiado: check-in completo percorre perguntas e só compartilha no envio explícito", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await abrir(page);
   await page.evaluate(() => {
     window.__envios = [];
@@ -291,6 +399,10 @@ test("Guiado: check-in completo percorre perguntas e só compartilha no envio ex
       await current.locator("#aceiteTermos").check();
     if (await page.locator("#flowNext").isHidden()) break;
     await page.locator("#flowNext").click();
+    await expect(page.locator(".tech-header")).toBeVisible();
+    await expect(page.locator(".tech-brand-subtitle")).toHaveText(
+      "Atualização Tecnológica",
+    );
   }
   await expect(page.locator(".flow-review")).toHaveCount(0);
   await expect(page.locator(".btn-submit")).toBeVisible();
