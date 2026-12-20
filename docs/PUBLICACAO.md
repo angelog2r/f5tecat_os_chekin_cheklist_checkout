@@ -63,6 +63,8 @@ A publicação final após o PR #106 foi concluída no run `50581220729` para o 
 
 A publicação do Teczinho arrastável foi concluída após o PR #108 no run `50631076741` para o commit `7c5de391025d6b44edd07a660f47e55a0e2de88d`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8705398987` e o artefato `github-pages` `17369225369` (digest `sha256:5940ab7bb6d378ec02d58bf6eaaafefd878c8b37de4021a9a66d173da7e08aad`) correspondem ao mesmo SHA. O baseline e os pins foram renovados a partir da árvore `dist/` publicada.
 
+A correção do Teczinho foi mergeada no PR #110 (merge commit `a7d1b088b3547df595b8f5acc015a08a31ad35c2`) e publicada no run `50638647102`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8706489479` e o artefato `github-pages` `17371209882` (digest `sha256:28a81ed0189a5d96baa902304b5569c575788e868de3cca3d29a8865ba3c94b6`) correspondem ao mesmo SHA. O QA público verificou o perfil salvo após recargas, os quatro cantos com eventos de toque e o tratamento de posição inválida. Baseline e pins foram alinhados novamente à produção aprovada.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.

@@ -1,6 +1,6 @@
 {
-  "commit": "7c5de391025d6b44edd07a660f47e55a0e2de88d",
-  "run": 50631076741,
+  "commit": "a7d1b088b3547df595b8f5acc015a08a31ad35c2",
+  "run": 50638647102,
   "atuais": [
     {
       "arquivo": "conta.html",
@@ -8,7 +8,7 @@
     },
     {
       "arquivo": "modules/conta-interface.mjs",
-      "sha256": "ecd4cb4a2551ef5fe22edb54c1cec3518538bcbdc8a8d823b465cf7dc5494bd2"
+      "sha256": "85346d843940022bfa7f46555dbf50d7dfb4f6c267727c5447743a71dc12b785"
     },
     {
       "arquivo": "modules/expediente-local.mjs",
@@ -24,7 +24,7 @@
     },
     {
       "arquivo": "modules/recursos-locais.mjs",
-      "sha256": "5d287eac385fdd8496edf199fa132a1f97ca3214998378c52119bff6afd0e906"
+      "sha256": "ce2847c025480ba571c8255df8381bb445f5d3700cdb1b474a8c418a7f0fb935"
     },
     {
       "arquivo": "modules/transacao-local.mjs",
@@ -32,11 +32,11 @@
     },
     {
       "arquivo": "modules/gestao-local.mjs",
-      "sha256": "eac36f4e1005434aac78d2590239d53c618fd6c8b2bbee294d7d72aac816bf27"
+      "sha256": "0bedf6052ffc20231fea536e084bbf03eba5af9ea038e69a4c7243d2ab9da336"
     },
     {
       "arquivo": "modules/aplicacao/gestao-local-interface.mjs",
-      "sha256": "91ba5092bc8638a97b87b2e41118066a6ad27b8ef6f3fa9200a6d169d2c9eedd"
+      "sha256": "d452557f5bd2b852d20d1bd41ea19bba06ac4505440fec7cbd7900f3c2e24303"
     },
     {
       "arquivo": "modules/endereco-principal.mjs",
@@ -44,31 +44,31 @@
     },
     {
       "arquivo": "modules/unificacao-local.mjs",
-      "sha256": "2c45b8054fd209e14ceda9215ad5e2f4fcd088f802b7c531c1008e0739947c04"
+      "sha256": "747c14c2e558ad16ac8e4a67c3715f30b29abbc0bb20658f4164637a299d3fb3"
     },
     {
       "arquivo": "modules/unificacao-interface.mjs",
-      "sha256": "1d370e283adc10e5b63cc5a7eed5c0ffdc4a8cfde3ae5f41ae3e22a1a85dc4d8"
+      "sha256": "ef9f9353d6955987110c0d5c8901dc9075e2ebab964476b657aa54680a33a2ee"
     },
     {
       "arquivo": "modules/nuvem-arquivamento.mjs",
-      "sha256": "5b705492133cde6a991c48d74b4de024ce932b78a792056e2eea14905d200269"
+      "sha256": "139512cfb920a222d50e86444c42c815041d7c452463b479b508a53f7967eed6"
     },
     {
       "arquivo": "modules/aplicacao/clientes-interface.mjs",
-      "sha256": "ddc2df101eb85bd319d1f7715d0c6774317b3a6baec94aaeba2ace6d10475a12"
+      "sha256": "2ce0790c612fe54462c104ae84156cc28cc8d2088804f1ad10b00e6aaac433b1"
     },
     {
       "arquivo": "modules/aplicacao/praticos-interface.mjs",
-      "sha256": "b1e3b50932f65c0fa6f6736102d400b612db29da225be210cec1c1b0ff066fe1"
+      "sha256": "2ff0eaace6504060e0f9b9701d503912f4f96aa448328025ad1ba564ca4f6dc9"
     },
     {
       "arquivo": "modules/praticos-importacao.mjs",
-      "sha256": "e0ffacc9f2d1d479a0faa44f84a7ca392ebe2f67d55fa130fd36fa5b9cc4c037"
+      "sha256": "e38ed637fab0726b83b9c80cc98dbff089b53c16447885d2591c93a9c762dfdf"
     },
     {
       "arquivo": "modules/clientes-importacao.mjs",
-      "sha256": "bf508d41366ec52a4403879bd5b55aba7bdb08a05f044ce4e5297e15ee964e52"
+      "sha256": "fbcbf87a943acb6e55d97cb677ffd7953ca62eef19675fadf200a3562473ca65"
     },
     {
       "arquivo": "vendor/fflate.mjs",
@@ -80,11 +80,11 @@
     },
     {
       "arquivo": "modules/alertas-os.mjs",
-      "sha256": "ffc315c26d30b85e9da9604e802817d8aa99611bfc61837d9ac39aeeadd3475d"
+      "sha256": "f79d66371424307367d2d4f711ad9f9498d93363732d4a87e2cd49998eb0f790"
     },
     {
       "arquivo": "modules/nuvem-bases.mjs",
-      "sha256": "df73e1c96420a293c970ae86a4eb8c77331d2c1179fa0387c9ffca64a782b11a"
+      "sha256": "06ca13b2ce49708dd87d8a8128fe9e1bf20be0b57594769a2cbfb428a6a56113"
     },
     {
       "arquivo": "portal.html",
@@ -96,19 +96,19 @@
     },
     {
       "arquivo": "modules/portal-interface.mjs",
-      "sha256": "c1a7d02b10ca57d3c2231d6af15546859a9fdcfddbc3211258f8966c63ff97f9"
+      "sha256": "e0207c569279f489976b7b09c7ccb8ab55492151cd49371ba470346a105e374c"
     },
     {
       "arquivo": "modules/aplicacao/nuvem-interface.mjs",
-      "sha256": "8164b64d90db6b1871b1d08c247f16151fcd9bed527b7f9f85a1cef94fe9d77e"
+      "sha256": "f6581061b315901351e8a5d262a0dcfd9df1318dfabc4a48bb9e4b2be728a8b3"
     },
     {
       "arquivo": "modules/nuvem-ambiente.mjs",
-      "sha256": "a53a8107f79e0938511427980be0c75d6379761efe4bf924e522dfd079baefd1"
+      "sha256": "1969ba200d8956bab031923185f708b9674195e7bde326d9a45eafd262467d6b"
     },
     {
       "arquivo": "modules/nuvem-persistencia.mjs",
-      "sha256": "bc24e2f0019fdaeb350a511519ccd34dfc01c85f42c81d82675d08cade8d63c0"
+      "sha256": "d1377dcac6a5692d80cfb67ae98a1cf7dc0abd3677af7e30123e695eea40b6df"
     },
     {
       "arquivo": "modules/nuvem-api.mjs",
@@ -116,11 +116,11 @@
     },
     {
       "arquivo": "modules/nuvem-sincronizacao.mjs",
-      "sha256": "dddb9c0168beee269f1d54e37f6c659878c30b6106f1feb479769f80561b46fd"
+      "sha256": "178caaeea8f08edc2fa9a9cf26d33004fac7fea3678bfc8e882036e8cd3f2092"
     },
     {
       "arquivo": "modules/nuvem-sombra.mjs",
-      "sha256": "3d90617fe10b94f079b5b74e3b328146ce32d449d7f39eaaa759fbed3d69587d"
+      "sha256": "ed7a2d6e04a7b180065916c3560e27a45ca03532d046f4a67fe569eb19e1f633"
     },
     {
       "arquivo": "modules/fotos-nuvem.mjs",
@@ -128,7 +128,7 @@
     },
     {
       "arquivo": "modules/evidencias-os.mjs",
-      "sha256": "f17ae65ea34672cb1a0845a328ad3cde6af6af7bcd981d86a301cf95e7fa52cd"
+      "sha256": "12e0d91c0fcf81f94b34db25f37e1bec129a88fcd876231044c0b201b6e89789"
     },
     {
       "arquivo": "modules/aplicacao/documento-evidencias-pdf.mjs",
@@ -136,11 +136,11 @@
     },
     {
       "arquivo": "modules/backup-completo.mjs",
-      "sha256": "cab89b324c8c6ca16508bcbf61ded3f566202f7764d8696d5d16bdf994c7c72a"
+      "sha256": "facc1623d7af9c6e9971dfc982d1b1d86632287ea95d44e37ff8d93be3e37399"
     },
     {
       "arquivo": "modules/aplicacao/backup-completo-interface.mjs",
-      "sha256": "cda0a44dceb099179dabd96f612e8adda1fdb54e6ea121ed49e29e4f0435efb2"
+      "sha256": "70186db5c5edd0abcfacbb67180f10020b491c97d3b8e17458029614825b127b"
     },
     {
       "arquivo": "modules/assinatura-os.mjs",
@@ -148,15 +148,15 @@
     },
     {
       "arquivo": "modules/aplicacao/assinatura-interface.mjs",
-      "sha256": "8be764e2c9b92a60797a1808967b918dc5c0d167254288965bc506674aacaec2"
+      "sha256": "7ed85e5f5c2496c6c884721da8126df8ad24552bb3d0f3739f37fcc058edc5a9"
     },
     {
       "arquivo": "modules/aplicacao/assinatura-pdf.mjs",
-      "sha256": "802c364b35b2e48b77d943ddddcc8bed110964504cd8d5d0e0ee2cca3b458dcd"
+      "sha256": "4ee873cca68d9e0394508da839638413853f2215c1b09b6c4981d64f3897c66a"
     },
     {
       "arquivo": "modules/aplicacao/financeiro-interface.mjs",
-      "sha256": "7fca64c8c94454c3770de091896477d1776bdf6b1d96280c584340292c20049d"
+      "sha256": "f130c44af907fdd9351e867d5f83a45b44feb1f93391722e7575a4f9b7ea4ec9"
     },
     {
       "arquivo": "modules/aplicacao/grafico-financeiro.mjs",
@@ -164,23 +164,23 @@
     },
     {
       "arquivo": "modules/aplicacao/revenda-interface.mjs",
-      "sha256": "9e3016f740b1b2c7b6e8a1bf110d4eaaa89c753997df35092195e5d2086b86ec"
+      "sha256": "4ec17bfdbaee0aca6fd45c005c37ca902112b2539e3fdbc7f79c9f146f0e97ad"
     },
     {
       "arquivo": "modules/exportacao-planilha.mjs",
-      "sha256": "4b165c5c9c37281a512ad7a0c1a6723a81bf989d643fe561dfcbd7950a08c552"
+      "sha256": "b023f864ede3e1c01796647f5512fdbc2ac94142345a5919cfcd924bacaebd9d"
     },
     {
       "arquivo": "modules/financeiro.mjs",
-      "sha256": "cbe5c90649ed84814cabe38b00d68ce2278e4be90bbf887a48048ab222559eb6"
+      "sha256": "b7f09da6cff477d609e9429b149e6caf4dc157139e4237523da1e05f6fb05e53"
     },
     {
       "arquivo": "modules/financeiro-vendas.mjs",
-      "sha256": "58c3874c844d318a96d7a8c9fe09756d049c5433c5ce76b709687677acfb504d"
+      "sha256": "beb12f8562b379ce4711fdc63902bbc12b397b43a3ea25ec3f38c63e77694d48"
     },
     {
       "arquivo": "modules/revenda.mjs",
-      "sha256": "d705f57acf83f210a46c673188ea70acc6f19975f92bbddde844be7e2ac20c35"
+      "sha256": "277a721ba1a743b674e1d48a3a987ea64abc968578f3bec8fd96e35ee5165e09"
     },
     {
       "arquivo": "modules/itens-orcamento.mjs",
@@ -192,15 +192,15 @@
     },
     {
       "arquivo": "modules/aplicacao/catalogo-interface.mjs",
-      "sha256": "7f1cbc08e083cb63a3b960fe035fd38b5e4f915c3df572f879da4940298a18ca"
+      "sha256": "3f0edb63d1965a536f10c967b6e15f0dc99a24f7809816b2946c5fede9b52649"
     },
     {
       "arquivo": "index.html",
-      "sha256": "97e4c721e5f6a719465ab3c79422caa2bbd77d371e54338b3d38e84af5eb9f78"
+      "sha256": "155837305fbc46478ea3e52a53df75bb8822df70c9e05db4209d2d81005b0e0a"
     },
     {
       "arquivo": "politica-privacidade.html",
-      "sha256": "18f78b84ad623dff7dbf8e6c11a3f5e34b07fa7a9d26d17c064a19d3d16985c6"
+      "sha256": "db8058139fdaeeed39c3b1c2d612cfd336a06ba5fd27b27961fa63f6981809f7"
     },
     {
       "arquivo": "boot.js",
@@ -224,75 +224,75 @@
     },
     {
       "arquivo": "utils.mjs",
-      "sha256": "2c8e4a36ecd69c202f8f4c3781f47b4085c016e8b805090c0419f84f28657f4f"
+      "sha256": "a61171dd4a32dd111c957ad9ee156d3132d9f15e6ba0c221015efc711c5006d0"
     },
     {
       "arquivo": "app-entry.mjs",
-      "sha256": "3d5a9bee27897a7da686f6896239d80feea85c2876d7039709d08032b1fc107e"
+      "sha256": "1af57a728322fac3a8e3698d8521198cfbb08f0ace904f107c25426b1c574f68"
     },
     {
       "arquivo": "modules/aplicacao/acesso-navegacao.mjs",
-      "sha256": "a810e894bff867086ad685a03323dd9f4ff5d9935a767c804c3b13c5259f3233"
+      "sha256": "6318b92c98032b183106aff2a163cf0958540380c67b93583f677c436516e840"
     },
     {
       "arquivo": "modules/aplicacao/agendamento-entrega.mjs",
-      "sha256": "7d2269fd8f6a6b7801dc310c6ed72737aa1b3f0bc5ea1490cdfa29e8f692fdab"
+      "sha256": "25568e541c4d1b889d1f629b1e6dedf2c814d7efc12c455c16c17dbecf272901"
     },
     {
       "arquivo": "modules/aplicacao/atendimento.mjs",
-      "sha256": "3bc7fbd5aae8e7b89e450bfe81c5a6e06f25c72a5032de79bc314567001bbe6c"
+      "sha256": "30abd7af6388349759439e10aeee03b78a578ab53f025f2e69cdb63e75f83d91"
     },
     {
       "arquivo": "modules/aplicacao/backup.mjs",
-      "sha256": "e48e1f015d37c95da680cba2011396b6cedd9abf1b5fc021a7937e8858897a71"
+      "sha256": "37ebfd1698551838b8f20f278249bf3f624249ea9f213f022b145ad661ca948f"
     },
     {
       "arquivo": "modules/aplicacao/bibliotecas.mjs",
-      "sha256": "9c061af2a453684d7c32c3a1237aceb0be763a226e248cee6b981dbf62b61951"
+      "sha256": "cbed902984b72fd8d7d54a2b4696657b093a098de230e8c2e4d2927fde4d968f"
     },
     {
       "arquivo": "modules/aplicacao/calendario.mjs",
-      "sha256": "d877abfa237ca3b55b0bb6a7ac8694f7fa341375f08e05c4e1488ae846ea7f13"
+      "sha256": "7d88fa0d14f2e2b56f209c285ee1f6642fff176f7be46bbf741b967d374c15e5"
     },
     {
       "arquivo": "modules/aplicacao/checklists.mjs",
-      "sha256": "cb1cdea03759d9a7ba919f434bc26948ede3a52b92e44c5e05498b6559c7fc96"
+      "sha256": "561b2b6afd755da126dff8c37005fb239156e552581d9566032ce98a389c4b02"
     },
     {
       "arquivo": "modules/aplicacao/comprovante-pdf.mjs",
-      "sha256": "06c2ed6ed36ec11781febdaf1d617c890b0c024fa292d7ccd9bf96a22ee02251"
+      "sha256": "40aebf54c61209f8fa84364615c0a05ebbaeb868db8c261f58bcfe6a8e3d21b1"
     },
     {
       "arquivo": "modules/aplicacao/cadastro-editor.mjs",
-      "sha256": "dc5f83779da6e7454a28faa3d4fc6b8f278203bddb3e29b0c357a7f5db7d61ca"
+      "sha256": "c71b6b40d425dc145346fcb512cad4f6ed660f3f20bb03fb9a1add2c09b5b5a1"
     },
     {
       "arquivo": "modules/aplicacao/comodato.mjs",
-      "sha256": "e9d87a74c78d577df800d8fa849025067d106a5ae18d36de530d9469e6992582"
+      "sha256": "3bb62fc568f82f537329a90c691ec8260a3d51e93c8c8523fd32b0bfcee3c88d"
     },
     {
       "arquivo": "modules/aplicacao/contexto.mjs",
-      "sha256": "8804bbec9fff374dc5b217ec89895f86efd27c5c6651dd56b53a8de64bc110c5"
+      "sha256": "66c0a06cefbb26699219e70cd4dbc1b12a6f65a8fb55008dc4a07770d1d62933"
     },
     {
       "arquivo": "modules/aplicacao/diagnostico.mjs",
-      "sha256": "b0a0f0efb458d50b1b30c17c2be7c5ae5932c97220c429d517e19f44e64836dc"
+      "sha256": "c6ad93106e1898418f1d1a9e30b268c8b4a3b2b84f9b749756cec7ba9e3dbfa1"
     },
     {
       "arquivo": "modules/aplicacao/dialogos.mjs",
-      "sha256": "4060f6143c59cb695f4b67a29f59faa3b3d82dd10ba2eea9fff612aed1aa6f1c"
+      "sha256": "3989ede04c2e7fa45f547012c81888bebd21fa8bd23f4bd8d345b29cc6d28278"
     },
     {
       "arquivo": "modules/aplicacao/envio-estado.mjs",
-      "sha256": "9bf766e47e009911408c30764293dd54a32f1b27731763659f3f0573a9006b15"
+      "sha256": "ac5aa3122c8a81dd05efffd87323c089302d7d67881c92ccd0f36b7a65d68b93"
     },
     {
       "arquivo": "modules/aplicacao/envio-formulario.mjs",
-      "sha256": "89a1fafcb4bcb24ec677c1d274da1272a6e05354daf6c4714a44bb3f3edc325a"
+      "sha256": "9f5f26bf225b09819adfeb8af9ee8c09e402c0f5db51fb2fb500cfbb37d666e9"
     },
     {
       "arquivo": "modules/aplicacao/envio-mensagens.mjs",
-      "sha256": "73d919552bd0ada04f0f8eba05f164501585ee9586c63a2c468bf8c4e5eb0e2a"
+      "sha256": "ac9a3d8c7e632ceb3b4b7cee22f030e000055b1280336497dd9bbdcd2462c52d"
     },
     {
       "arquivo": "modules/aplicacao/estado.mjs",
@@ -300,91 +300,91 @@
     },
     {
       "arquivo": "modules/aplicacao/escolhas-servicos.mjs",
-      "sha256": "0d1ae4684f5b102dab1f30d2a7d41d299d719720da803dfb28d5687ceaf62f4f"
+      "sha256": "572f07038cdd035cf03fbe1c6287123faec55ee6f8a7475e14100c0432ded40e"
     },
     {
       "arquivo": "modules/aplicacao/eventos-formulario.mjs",
-      "sha256": "ba7ee5741861b93ccb33047a4fc141b5f6b0f55d61f17a423cc7468b4d65a496"
+      "sha256": "d3391914b47e4f8d51ee495b0db404f53a1bfa9c0819887a596e97789568d5de"
     },
     {
       "arquivo": "modules/aplicacao/fotos-interface.mjs",
-      "sha256": "a25df42ae87c64163ee1d94457ce993e242907583a957d3b344320359ecb87bc"
+      "sha256": "f9317debcd903d526685848f046f3fad90eeb03db445d181a38445d3aab7a915"
     },
     {
       "arquivo": "modules/aplicacao/fotos-processamento.mjs",
-      "sha256": "6487b7f8b19d462b6d589634f6c235c5bc0f2d3c3fff9792542fba8a4cb7edb2"
+      "sha256": "5dcfce670e08f18bee4879580fd5365e78beba2e57740295e55d6f550ac12543"
     },
     {
       "arquivo": "modules/aplicacao/historico-acoes.mjs",
-      "sha256": "5fe348cb1e168507342e2b5f90424443b906f0668a89a88876cc3bef639b3977"
+      "sha256": "b50aee7a7c6b70025721485168a346d5c58320b8156f029a59d37d91f67cf3fd"
     },
     {
       "arquivo": "modules/aplicacao/historico-atendimento.mjs",
-      "sha256": "c218597bd9052651689ba7c9cacd3e35fe44f27b0fe040c9916705a6a8a91b8d"
+      "sha256": "bd371f2ecdac7fae2c0bf67fe95dd1f61f56ad16aae3619a63953b65b9452028"
     },
     {
       "arquivo": "modules/aplicacao/historico-interface.mjs",
-      "sha256": "ee72a09c4aafdbdaf7ea920b14c24faf6c9681ffcac1ca3584cf6123635479ea"
+      "sha256": "fdbdfd4fc180d3f18f600af8cc5d5778ef493b7981411e792901c85e8de50869"
     },
     {
       "arquivo": "modules/aplicacao/historico-repositorio.mjs",
-      "sha256": "6c92b9389149c8154baa5a7ec1c93b4e3b4573fbd44de39dc082a4390c144843"
+      "sha256": "40ac6a4611cfe856b4fb461bf0adf6d0c8ab522a7c518126295e9e50b621da9d"
     },
     {
       "arquivo": "modules/aplicacao/links-atendimento.mjs",
-      "sha256": "1b95392cfa223abc17629e62f40cf368e2b8ec4877c028944c95b57dbd237083"
+      "sha256": "cb0cd8bc12547d148a9b218275aa36d9f68a1efcf4ed8302b4f339adb856a617"
     },
     {
       "arquivo": "modules/aplicacao/mensagens.mjs",
-      "sha256": "f4735f21c277599c362a32ee405bfd8cfa20444d73092b149c1294cd2695409f"
+      "sha256": "835cb440b9513ef140c0e6ec71dd1dd4484cfe37d155011f0ab54e349c37b024"
     },
     {
       "arquivo": "modules/aplicacao/orcamento.mjs",
-      "sha256": "e03b7b7029621c78c5091aff4a4e12fb0b8e8092837988a737b6059d6d749966"
+      "sha256": "d3c035f7a9abb996d40d9b95c82bfec779eec574264b923a8ac7476ef388e8a0"
     },
     {
       "arquivo": "modules/aplicacao/pagamento.mjs",
-      "sha256": "92b0d920f9708a2f031b8c846a6c76ed58ef58ebb5f3fa495a430808aae64d59"
+      "sha256": "45f3561db7ad2e55335a4e2f96b7c739505d88c92df4af20ae7ced8278585c87"
     },
     {
       "arquivo": "modules/aplicacao/pdf-editor.mjs",
-      "sha256": "1aca7dc6e336bbcc414a92fb31f0aaf748c24ea3f8f89f696b87636208d31a65"
+      "sha256": "0e4b4465cccc899889a685f5a374cfcecec953abdc994e8bf03323749cd9aa6c"
     },
     {
       "arquivo": "modules/aplicacao/pdf.mjs",
-      "sha256": "c0592da1eca2568f628e3b0dbc8725aafd02d05fa25e849fcec273386aa48820"
+      "sha256": "e8e901d2bd5ee6e695b5be02ccde370a53ebd0d27d5ec25de6644a8a15bad512"
     },
     {
       "arquivo": "modules/aplicacao/rascunho.mjs",
-      "sha256": "f5bf0c715fa41c9f31d0f034ddbecd8f82430267f7af69c07cc494d21b7bbae0"
+      "sha256": "6dc8db9caf6ff5159e5578c33a0cb0ba168281768b0cac8a131ae16013a82ee3"
     },
     {
       "arquivo": "modules/aplicacao/registros.mjs",
-      "sha256": "5bd179cf8d87eace9ff6a95f396b7d096c3ce026ce06fad80202fb1763280dbf"
+      "sha256": "9aecc666f27524b4b3232e3240f74ff6d073424b1bbe0a0e1264ca46509395d4"
     },
     {
       "arquivo": "modules/aplicacao/restauracao-atendimento.mjs",
-      "sha256": "38aa695db4a19126c15ec491f7083bd7bcf53cda5e6e5d970305204741f9f4ef"
+      "sha256": "b2f9049f775960615a6aaffa2f1e5e33cc85b512f6d4be81cf32b4c51f479e1d"
     },
     {
       "arquivo": "modules/aplicacao/status-reparo.mjs",
-      "sha256": "2fde6a14191b93583339e5068c66c8c4d366201489e2d1c8b85fb4cabceb8060"
+      "sha256": "750cfe0152730869a1748d515369a18ed510ad9ee37d09302aab3a5fd169555d"
     },
     {
       "arquivo": "modules/aplicacao/workflow.mjs",
-      "sha256": "5a334162dd4ac848575305b114ae8c7b5879be3cd2e5c3c5c405b679ec8bdbe1"
+      "sha256": "d7277396711f3047c257125578cc8a23194680749f132cc1b8a81cfb4b2c2bf8"
     },
     {
       "arquivo": "modules/aplicacao.mjs",
-      "sha256": "4a5d8f05320046f7ecb0ed36ff84933cacb17a707c142e41955dde48557be4f6"
+      "sha256": "a55888c25afaba2b788a62af305334078c28a02ee2d3f27dcb2fae512a8b3358"
     },
     {
       "arquivo": "modules/aplicacao/salvar-local.mjs",
-      "sha256": "b2bbd828d23d5daf1aff0f88c3b716082fa5f59102da197e81a23354b8509a02"
+      "sha256": "8adfbdd9c43eeba5b6568d21a7ffaa1cb68f844900db7a2e11472f44ad432f29"
     },
     {
       "arquivo": "modules/ambiente.mjs",
-      "sha256": "cede81d65a59009fa4a826512ee058dbf973b2ed229daee5c42e43605ef2007a"
+      "sha256": "1a428d9b224e5c334cca9b60b5273061009e8840de12dab293386706100bdb9d"
     },
     {
       "arquivo": "modules/atendimento-dados.mjs",
@@ -396,19 +396,19 @@
     },
     {
       "arquivo": "modules/painel-os.mjs",
-      "sha256": "b41fc4474a3741684363f634db13680656326ccfa4bedbe6e8d06eb10bfb1ec3"
+      "sha256": "66615bfeba21baa15dfb136c7054d18278e4287a80f3c512b57bc082f23e1b78"
     },
     {
       "arquivo": "modules/aplicacao/painel-interface.mjs",
-      "sha256": "8b8afa232e7d0f7d4b892edf0224e0aa81b0a97aa854da519aaf0cb8b222969c"
+      "sha256": "9de8def61a00cb4f38b5d8357434ffa2fc0444b26c7d1f3fc79cde4e97d2f954"
     },
     {
       "arquivo": "modules/aplicacao/operacao-atendimento.mjs",
-      "sha256": "b5c1475868aa3ca93a2903344f14e44f6a86e73555d059e27869625ff2be71ce"
+      "sha256": "2b6531a125d3037a5b0f2d21fdd7e14905b5237562eff9278841c5441682689e"
     },
     {
       "arquivo": "modules/aplicacao/operacao-interface.mjs",
-      "sha256": "db893c923526e3f82ed627a17dfc2a8a877d58b8cfeb6f6f257db6d57e9a361e"
+      "sha256": "4a6e56916ce411715d9441a2ad625299a03495a05bea86388f635d31d319aa8f"
     },
     {
       "arquivo": "modules/contador-os.mjs",
@@ -424,7 +424,7 @@
     },
     {
       "arquivo": "modules/fotos-upload.mjs",
-      "sha256": "c1e4baf51284bd812a949cfd683f78c1f6551ee71cb3dbbfcb72aed80b04b95a"
+      "sha256": "71c8dafc0eff2e280428330eb7dcdfd0e436457c2ba2dfaef0f6387e82c060b9"
     },
     {
       "arquivo": "modules/sessao.mjs",
@@ -432,7 +432,7 @@
     },
     {
       "arquivo": "modules/fluxo-guiado.mjs",
-      "sha256": "cff27e7c84eeface6cceabb6a84d49a6a5296c649dba223fa6e4038b3cf69bc7"
+      "sha256": "348eba2e710d92f43292b86ea264dc3b7f35dc35b525b4971f41a73c82c81b89"
     },
     {
       "arquivo": "modules/paginacao-a4.mjs",
@@ -444,7 +444,7 @@
     },
     {
       "arquivo": "modules/rascunho-formulario.mjs",
-      "sha256": "3b75cd710a1d1f8ffa2de0acb24ab503cf81dfe5c9f8a4e01aabbd8326a2ac31"
+      "sha256": "ff0d3af877b91987204436c6955bdbc90101c2c962c0686d6b25d9092beaa32d"
     },
     {
       "arquivo": "modules/rascunhos.mjs",
@@ -456,7 +456,7 @@
     },
     {
       "arquivo": "config.mjs",
-      "sha256": "7d13cc88d2fc29847f2c7438f1ea4956824e28e4e67c088d1efafad2912ce3e7"
+      "sha256": "3c40e97f9807e3f8ae9dfe5963e9915e9a3c3dfae294b22b6a20c9a849c89f4f"
     },
     {
       "arquivo": "paleta.css",
@@ -468,7 +468,7 @@
     },
     {
       "arquivo": "modules/teczinho.mjs",
-      "sha256": "4cc77f8c53902d06e2f6ff5cb40b80bc7c42e4d77350e35b77f1d68c1344644e"
+      "sha256": "a321b3fc47b657e32cf7b7c2f2ae5eb7d20ced744b7a4abc5f31af0a964143d3"
     },
     {
       "arquivo": "modules/termos-canonicos.mjs",
@@ -536,11 +536,11 @@
     },
     {
       "arquivo": "dark-tech/index.html",
-      "sha256": "2ace19fba6b191ced7486f7f2583a2e6281d77ef517c8ec6bab7b38d532a1fe4"
+      "sha256": "cda2243223689744bf3ace9eb84c84ddea6f50ddd89239c43ad487443731b95d"
     },
     {
       "arquivo": "dark-tech/politica-privacidade.html",
-      "sha256": "1dbaa805ac3a41ae0e77e12cf8fa93f21a9ff525acc27ddd92d9d56be3645f47"
+      "sha256": "84d870d1820a1bebeeff0b9deaf7fb44357b0318d12e2245f6192dc343eb7583"
     }
   ]
 }
