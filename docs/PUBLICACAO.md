@@ -59,6 +59,8 @@ A tentativa de publicação do commit `cdb6344fc38d41d2c0a87edb5bd65a860cdcaf04`
 
 Na publicação corretiva do commit `ea14496fca617c37c0cabc35843048bc7c440bea`, `build` e `deploy` também foram sucesso; o QA detalhado reportou sobreposição do Teczinho com `entrarAssistencia`. A evidência identificou uma falsa sobreposição: o cálculo de geometria incluía o botão descendente de `details` fechado no rodapé técnico, portanto invisível ao visitante. O próximo ajuste exclui os descendentes recolhidos do cálculo, sem abrir o menu nem modificar o layout visível. Novo baseline/pins acompanham o deployment efetivo `8698707362` e artefato `17347175804`.
 
+A publicação final após o PR #106 foi concluída no run `50581220729` para o commit `0717aaa500bb415c3d9b73fdbfe3ca36f24b9c20`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8699139597` e o artefato `github-pages` `17347379600` (digest `sha256:90d070268383d73e2e7bb25ee47822d7e0509cab894d6d914ef0d4998994da7b`) correspondem ao mesmo SHA. O baseline/pins deste repositório foram alinhados a essa produção final para que a próxima publicação valide a origem atual.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
