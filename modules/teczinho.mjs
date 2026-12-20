@@ -43,6 +43,7 @@ const POSES = {
   comemorando: new URL("teczinho-comemorando.png?v=31.0", URL_ATIVOS).href,
 };
 const POSICAO_SESSAO = "f5tec:teczinho:posicao:v1";
+const POSICAO_AUTOMATICA_SESSAO = "f5tec:teczinho:posicao-automatica:v1";
 const VIEWPORT_SESSAO = "f5tec:teczinho:viewport:v1";
 const DISTANCIA_ARRASTO = 8;
 const TEMPO_ARRASTO = 500;
@@ -94,6 +95,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   });
   let posicaoAtual = null;
   let restaurouPosicao = false;
+  let posicaoAutomatica = false;
+  let ancoragemInicialAtiva = true;
   const MARGEM_VISIVEL = 4;
 
   function limitesVisiveis() {
@@ -175,6 +178,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     try {
       win.sessionStorage.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
       win.sessionStorage.setItem(
+        POSICAO_AUTOMATICA_SESSAO,
+        String(posicaoAutomatica),
+      );
+      win.sessionStorage.setItem(
         VIEWPORT_SESSAO,
         JSON.stringify({ width: win.innerWidth, height: win.innerHeight }),
       );
@@ -196,8 +203,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         typeof salvo.y === "number" &&
         Number.isFinite(salvo.y)
       ) {
+        posicaoAutomatica =
+          win.sessionStorage.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
+        restaurouPosicao = !posicaoAutomatica;
+        ancoragemInicialAtiva = posicaoAutomatica;
         aplicarPosicao(ajustarPosicaoParaViewport(salvo.x), salvo.y);
-        restaurouPosicao = true;
       } else {
         win.sessionStorage.removeItem(POSICAO_SESSAO);
         raiz.removeAttribute("data-moved");
@@ -247,7 +257,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
 
   function posicionarInicialNoTitulo(forcar = false) {
-    if (restaurouPosicao || (posicaoAtual && !forcar)) return;
+    if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
+      return;
     const titulo = doc.getElementById("flowTitle");
     if (
       !titulo ||
@@ -263,8 +274,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       win.innerWidth - box.width - MARGEM_VISIVEL,
     );
     const y = tituloRect.top;
+    posicaoAutomatica = true;
     aplicarPosicao(x, y);
-    observadorInicial?.disconnect();
   }
   let observadorInicial;
   if (!restaurouPosicao && win.MutationObserver) {
@@ -278,8 +289,28 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     });
   }
   const agendarPosicionamento = win.requestAnimationFrame || ((cb) => cb());
+  const posicionarAposLayout = () =>
+    agendarPosicionamento(() =>
+      agendarPosicionamento(() => posicionarInicialNoTitulo(true)),
+    );
   agendarPosicionamento(posicionarInicialNoTitulo);
-  win.addEventListener("load", posicionarInicialNoTitulo, { once: true });
+  posicionarAposLayout();
+  win.document.fonts?.ready?.then(posicionarAposLayout);
+  win.addEventListener("load", posicionarAposLayout, { once: true });
+  if (!restaurouPosicao && win.ResizeObserver) {
+    const tituloInicial = doc.getElementById("flowTitle");
+    const cabecalhoInicial = doc.querySelector(".flow-header");
+    if (tituloInicial || cabecalhoInicial) {
+      const observadorLayout = new win.ResizeObserver(() => {
+        if (ancoragemInicialAtiva) posicionarAposLayout();
+      });
+      observadorLayout.observe(doc.body);
+      if (tituloInicial) observadorLayout.observe(tituloInicial);
+      if (cabecalhoInicial) observadorLayout.observe(cabecalhoInicial);
+      const marcaInicial = doc.querySelector(".tech-header");
+      if (marcaInicial) observadorLayout.observe(marcaInicial);
+    }
+  }
   doc.addEventListener(
     "teczinho:posicionar-no-titulo",
     () => posicionarInicialNoTitulo(true),
@@ -324,6 +355,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     const dy = event.clientY - gesto.startY;
     if (Math.hypot(dx, dy) >= DISTANCIA_ARRASTO) gesto.moved = true;
     if (!gesto.moved) return;
+    ancoragemInicialAtiva = false;
+    restaurouPosicao = true;
+    posicaoAutomatica = false;
     event.preventDefault();
     aplicarPosicao(gesto.left + dx, gesto.top + dy);
     raiz.classList.add("teczinho-arrastando");

@@ -81,6 +81,24 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       const title = document
         .getElementById("flowTitle")
         .getBoundingClientRect();
+      const speech = document
+        .getElementById("teczinhoFala")
+        .getBoundingClientRect();
+      const overlaps = (a, b) =>
+        a.left < b.right &&
+        a.right > b.left &&
+        a.top < b.bottom &&
+        a.bottom > b.top;
+      const protectedControls = [
+        "#flowTitle",
+        "#cliente",
+        "#flowBack",
+        "#flowNewService",
+        "#flowNext",
+      ]
+        .map((selector) => document.querySelector(selector))
+        .filter((element) => element?.getClientRects().length)
+        .map((element) => element.getBoundingClientRect());
       return {
         heights: rects.map((r) => r.height),
         separated:
@@ -93,6 +111,14 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
         titleDelta: Math.abs(mascot.top - title.top),
         mascotTop: mascot.top,
         titleTop: title.top,
+        speechVisible:
+          speech.left >= 0 &&
+          speech.right <= innerWidth &&
+          speech.top >= 0 &&
+          speech.bottom <= innerHeight,
+        speechCoversProtectedControl: protectedControls.some((control) =>
+          overlaps(speech, control),
+        ),
         mascotStyleTop: getComputedStyle(document.getElementById("teczinho"))
           .top,
         noOverflow: document.documentElement.scrollWidth <= innerWidth,
@@ -102,6 +128,8 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.heights[1]).toBe(layout.heights[2]);
     expect(layout.separated).toBe(true);
     expect(layout.inViewport).toBe(true);
+    expect(layout.speechVisible).toBe(true);
+    expect(layout.speechCoversProtectedControl).toBe(false);
     expect(
       layout.titleDelta,
       `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
