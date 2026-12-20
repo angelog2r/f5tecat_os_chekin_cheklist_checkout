@@ -139,6 +139,40 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
     ).toBeLessThan(18);
     expect(layout.noOverflow).toBe(true);
+    if (width === 390) {
+      await page.evaluate(() =>
+        sessionStorage.setItem(
+          "f5tec:teczinho:posicao:v1",
+          JSON.stringify({ x: "inválido", y: 12 }),
+        ),
+      );
+      await page.reload();
+      await page.waitForFunction(() => {
+        const mascotElement = document.getElementById("teczinho");
+        const titleElement = document.getElementById("flowTitle");
+        if (!mascotElement?.getClientRects().length || !titleElement)
+          return false;
+        const mascot = mascotElement.getBoundingClientRect();
+        const title = titleElement.getBoundingClientRect();
+        return (
+          mascot.left >= 0 &&
+          mascot.right <= innerWidth &&
+          mascot.top >= 0 &&
+          mascot.bottom <= innerHeight &&
+          Math.abs(mascot.top - title.top) < 18
+        );
+      });
+      expect(
+        await page.evaluate(() =>
+          JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+        ),
+      ).toEqual(
+        expect.objectContaining({
+          x: expect.any(Number),
+          y: expect.any(Number),
+        }),
+      );
+    }
     const larguraAlternativa = width === 390 ? 1280 : 390;
     await page.setViewportSize({ width: larguraAlternativa, height });
     await page.waitForFunction(() => {

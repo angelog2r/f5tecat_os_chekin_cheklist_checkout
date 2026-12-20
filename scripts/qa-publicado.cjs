@@ -418,9 +418,19 @@ async function verificarLimitePersistido(page) {
 
 async function verificarPosicaoInvalida(page) {
   const box = await page.locator("#teczinho").boundingBox();
+  const title = await page.locator("#flowTitle").boundingBox();
   const viewport = page.viewportSize();
-  assert.ok(box.x + box.width > viewport.width / 2);
-  assert.ok(box.y + box.height > viewport.height / 2);
+  assert.ok(
+    box.x >= 0 &&
+      box.y >= 0 &&
+      box.x + box.width <= viewport.width &&
+      box.y + box.height <= viewport.height,
+    "a posição inválida é descartada sem cortar o Teczinho",
+  );
+  assert.ok(
+    Math.abs(box.y - title.y) < 18,
+    "a posição inválida volta ao alinhamento inicial do título",
+  );
   assert.equal(await page.locator("#teczinhoFala").textContent(), "Ajuda?");
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
@@ -431,7 +441,7 @@ async function verificarPosicaoInvalida(page) {
       sessionStorage.getItem("f5tec:teczinho:posicao:v1"),
     ),
     null,
-    "posição inválida removida da sessão para nascer no canto padrão",
+    "posição inválida removida da sessão para ancorar novamente no título",
   );
 }
 
