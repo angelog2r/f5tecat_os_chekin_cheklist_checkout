@@ -310,10 +310,13 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForFunction(() => {
     const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    const title = document.getElementById("flowTitle").getBoundingClientRect();
     return (
       mascot.left >= 0 &&
       mascot.right <= innerWidth &&
-      mascot.bottom <= innerHeight
+      mascot.top >= 0 &&
+      mascot.bottom <= innerHeight &&
+      Math.abs(mascot.top - title.top) < 18
     );
   });
   await confirmarMarca();

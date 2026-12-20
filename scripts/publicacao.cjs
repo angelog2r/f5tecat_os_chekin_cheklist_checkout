@@ -1,8 +1,8 @@
 "use strict";
 // Publicador único do site. Decisão do Angelo: o rollback byte a byte das
-// versões antigas foi aposentado — a volta atrás é pelo GitHub. Este script
-// valida a origem publicada contra o baseline fixo e gera o candidato limpo
-// (somente arquivos públicos do build, sem cadeia de snapshots).
+// versões antigas foi aposentado — a volta atrás é pelo GitHub. O workflow
+// deriva o manifesto da produção do artefato Pages fixado por ID e digest,
+// valida a lista pública integral e só então gera o candidato limpo.
 const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
@@ -37,6 +37,16 @@ function destinoSeguro(origens, destino) {
 }
 /** A origem publicada precisa ser exatamente a produção conhecida do baseline. */
 function conferirProducao(origem, baseline = BASELINE) {
+  const publicos = [...require("./public-files.cjs")].sort();
+  const manifestados = (baseline?.atuais || [])
+    .map((registro) => registro.arquivo)
+    .sort();
+  if (
+    !baseline ||
+    !Array.isArray(baseline.atuais) ||
+    JSON.stringify(manifestados) !== JSON.stringify(publicos)
+  )
+    throw new Error("Baseline ausente ou incompleto; produção não conferida.");
   for (const r of baseline.atuais) {
     caminho(r.arquivo);
     const f = path.join(origem, r.arquivo);
@@ -85,11 +95,13 @@ function preparar(origem, build, destino, { baseline = BASELINE } = {}) {
   return { entrega: "unica", arquivos: novos.length };
 }
 if (require.main === module) {
-  const [acao, a, b, c] = process.argv.slice(2);
-  if (acao === "preparar") console.log(preparar(a, b, c));
-  else
+  const [acao, a, b, c, arquivoBaseline] = process.argv.slice(2);
+  if (acao === "preparar" && arquivoBaseline) {
+    const baseline = JSON.parse(fs.readFileSync(arquivoBaseline, "utf8"));
+    console.log(preparar(a, b, c, { baseline }));
+  } else
     throw new Error(
-      "Use preparar origem build destino (o rollback byte a byte foi aposentado; a volta atrás é pelo GitHub).",
+      "Use preparar origem build destino baseline-validado (o rollback byte a byte foi aposentado; a volta atrás é pelo GitHub).",
     );
 }
 module.exports = {

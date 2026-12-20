@@ -139,6 +139,33 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
     ).toBeLessThan(18);
     expect(layout.noOverflow).toBe(true);
+    const larguraAlternativa = width === 390 ? 1280 : 390;
+    await page.setViewportSize({ width: larguraAlternativa, height });
+    await page.waitForFunction(() => {
+      const mascot = document
+        .getElementById("teczinho")
+        .getBoundingClientRect();
+      const title = document
+        .getElementById("flowTitle")
+        .getBoundingClientRect();
+      return (
+        mascot.left >= 0 &&
+        mascot.right <= innerWidth &&
+        mascot.top >= 0 &&
+        mascot.bottom <= innerHeight &&
+        Math.abs(mascot.top - title.top) < 18
+      );
+    });
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => {
+      const mascot = document
+        .getElementById("teczinho")
+        .getBoundingClientRect();
+      const title = document
+        .getElementById("flowTitle")
+        .getBoundingClientRect();
+      return Math.abs(mascot.top - title.top) < 18;
+    });
     await page.locator("#cliente").fill("Cliente teste de marca");
     await page.locator("#flowNext").click();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

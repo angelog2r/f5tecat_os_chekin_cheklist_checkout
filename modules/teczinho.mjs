@@ -432,7 +432,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     const agendar = win.requestAnimationFrame || ((callback) => callback());
     agendar(() => {
       reajusteAgendado = false;
-      if (posicaoAtual && raiz.getClientRects().length)
+      if (ancoragemInicialAtiva && !restaurouPosicao)
+        posicionarInicialNoTitulo(true);
+      else if (posicaoAtual && raiz.getClientRects().length)
         aplicarPosicao(
           ajustarPosicaoParaViewport(posicaoAtual.x),
           posicaoAtual.y,

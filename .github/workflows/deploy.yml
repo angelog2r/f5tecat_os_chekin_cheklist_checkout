@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           test "$CONFIRMACAO" = "PUBLICAR-PRODUCAO"
           node scripts/conferir-deployment.cjs
-          node scripts/publicacao.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada
+          node scripts/publicacao.cjs preparar .cache/producao-publicada dist .cache/publicacao-combinada .cache/producao-base.json
           mv dist .cache/build-local
           mv .cache/publicacao-combinada dist
           node scripts/verificar-principal-unico.cjs dist
