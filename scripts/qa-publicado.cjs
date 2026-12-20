@@ -297,6 +297,13 @@ async function verificarNovoAtendimentoEResponsivo(page) {
     .locator("#dialogoBotoes button")
     .filter({ hasText: "Sim, reiniciar" })
     .click();
+  await page.waitForFunction(
+    () => document.getElementById("cliente")?.value === "",
+    { timeout: 10000 },
+  );
+  await page.waitForFunction(() =>
+    /Pergunta 1/.test(document.getElementById("flowCount")?.textContent || ""),
+  );
   assert.equal(await page.locator("#cliente").inputValue(), "");
   assert.match(await page.locator("#flowCount").textContent(), /Pergunta 1/);
 
