@@ -6,6 +6,10 @@ const { JSDOM } = require("jsdom");
 const { execFileSync } = require("node:child_process");
 const { readPublicFile, generated } = require("../scripts/public-content.cjs");
 const { renderLaboratorio } = require("../scripts/laboratorio.cjs");
+const {
+  fingerprint,
+  bustLocalReferences,
+} = require("../scripts/cache-bust.cjs");
 const files = require("../scripts/public-files.cjs");
 
 test("endereço legado não mantém outra aplicação nem cópias de assets", () => {
@@ -59,11 +63,14 @@ test("mudança incompatível nos marcadores da fonte falha explicitamente na ger
 
 test("build publica as mesmas páginas geradas do servidor, sem cópias de assets ou ferramentas", () => {
   execFileSync(process.execPath, ["scripts/build.cjs"]);
-  for (const file of files)
-    assert.ok(
-      fs.readFileSync("dist/" + file).equals(readPublicFile(file)),
-      file,
-    );
+  const originais = files.map((file) => [file, readPublicFile(file)]);
+  const buildId = fingerprint(originais);
+  for (const [file, original] of originais) {
+    const esperado = /\.(?:m?js|css|html)$/.test(file)
+      ? Buffer.from(bustLocalReferences(original.toString("utf8"), buildId))
+      : original;
+    assert.ok(fs.readFileSync("dist/" + file).equals(esperado), file);
+  }
   assert.deepEqual(fs.readdirSync("dist/dark-tech").sort(), [
     "index.html",
     "politica-privacidade.html",

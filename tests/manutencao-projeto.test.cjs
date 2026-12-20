@@ -75,7 +75,7 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
     const usadas = [
       ...workflow.matchAll(/uses:\s*actions\/([\w-]+)@([^\s]+)/g),
     ];
-    assert.equal(usadas.length, file === "test.yml" ? 2 : 4);
+    assert.equal(usadas.length, file === "test.yml" ? 2 : 6);
     for (const [, nome, sha] of usadas) {
       assert.match(sha, /^[a-f0-9]{40}$/);
       assert.equal(sha, acoes[nome], `${file}: ${nome}`);
@@ -120,6 +120,8 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   assert.match(deploy, /if: github.ref == 'refs\/heads\/main'/);
   assert.match(deploy, /cancel-in-progress: false/);
   assert.match(deploy, /path: dist/);
+  assert.match(deploy, /qa-live:/);
+  assert.match(deploy, /scripts\/qa-publicado\.cjs/);
   assert.match(deploy, /needs: build/);
   assert.match(deploy, /permissions:\n {6}pages: write\n {6}id-token: write/);
   assert.ok(
