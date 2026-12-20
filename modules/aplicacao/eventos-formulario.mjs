@@ -583,12 +583,15 @@ export function conectarEventosFormulario() {
   document
     .getElementById("btnRecuperarRascunho")
     ?.addEventListener("click", () => executarAcao(recuperarOutroRascunho));
-  document.getElementById("btnNovoAtendimento")?.addEventListener("click", () =>
+  const iniciarNovoAtendimento = () =>
     executarAcao(async () => {
       if (await resetarAtendimento())
         document.getElementById("btnModoCliente")?.click();
-    }),
-  );
+    });
+  document
+    .getElementById("btnNovoAtendimento")
+    ?.addEventListener("click", iniciarNovoAtendimento);
+  document.addEventListener("f5tec:novo-atendimento", iniciarNovoAtendimento);
   document.querySelectorAll(".dot-btn").forEach((btn) => {
     btn.addEventListener("click", function (e) {
       e.preventDefault();

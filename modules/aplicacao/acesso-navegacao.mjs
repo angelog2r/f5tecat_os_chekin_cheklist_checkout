@@ -198,6 +198,7 @@ export function alternarModo(modo, senhaOk) {
 
   if (!MODOS_SISTEMA.includes(modo)) return;
   definirPaginaMenu(false);
+  document.body.dataset.modoAtivo = modo;
   sessao.definirModo(modo);
   document.body.toggleAttribute(
     "data-acesso-tecnico",

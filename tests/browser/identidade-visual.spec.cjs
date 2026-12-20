@@ -104,16 +104,21 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
   await page.goto("./?sem-instrumentacao=1");
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
-  await entrarAssistenciaSintetica(page);
-  await page.locator("#btnModoOS").click();
-  const h1 = page.locator(".tech-hero h1");
-  await expect(h1).toContainText("Tecnologia em foco");
-  await expect(h1).toContainText("Cuidado em cada etapa");
+  await expect(page.locator(".tech-edition strong")).toHaveText("F5 Tec");
+  await expect(page.locator(".tech-hero h1")).toContainText(
+    "Tecnologia em foco",
+  );
+  await expect(page.locator(".tech-hero h1")).toContainText(
+    "Cuidado em cada etapa",
+  );
   const logo = page.locator(".abertura-neon-logo");
   await expect(logo).toBeVisible();
   await expect
     .poll(() => logo.evaluate((el) => el.naturalWidth > 0), { timeout: 10000 })
     .toBe(true);
+  await entrarAssistenciaSintetica(page);
+  await page.locator("#btnModoOS").click();
+  await expect(page.locator(".tech-header")).toBeHidden();
 });
 
 test("abertura Vidro Neon: ação de novo atendimento fica no menu técnico", async ({

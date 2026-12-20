@@ -104,6 +104,22 @@ test("computador: arrasto com mouse nÃ£o abre ajuda; clique curto abre e a posiÃ
   await avatar.click();
   await expect(page.locator("#flowHelp")).toBeVisible();
   await expect(page.locator("#flowHelp")).not.toBeEmpty();
+  const baloes = await page.evaluate(() => {
+    const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    const help = document.getElementById("flowHelp").getBoundingClientRect();
+    return {
+      inside:
+        help.left >= 0 &&
+        help.top >= 0 &&
+        help.right <= innerWidth &&
+        help.bottom <= innerHeight,
+      adjacent:
+        Math.abs(help.left - mascot.right) <= 12 ||
+        Math.abs(mascot.left - help.right) <= 12,
+    };
+  });
+  expect(baloes.inside).toBe(true);
+  expect(baloes.adjacent).toBe(true);
   await page.locator("#cliente").fill("Cliente QA persistente");
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);

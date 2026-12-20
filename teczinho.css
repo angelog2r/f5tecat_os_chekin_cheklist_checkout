@@ -102,3 +102,25 @@ body[data-menu-assistencia] .teczinho {
     border-color: var(--f5-texto-suave);
   }
 }
+
+/* A fala contextual é posicionada pelo código ao lado do mascote, dentro da
+   viewport; a direção muda conforme o espaço disponível. */
+.flow-tech-speech {
+  position: fixed !important;
+  z-index: 45;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 24px));
+  max-height: min(45vh, 18rem);
+  left: 12px;
+  top: 12px;
+  overflow: auto;
+  margin: 0 !important;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: var(--f5-carta);
+  color: var(--f5-texto);
+  box-shadow: var(--f5-sombra);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

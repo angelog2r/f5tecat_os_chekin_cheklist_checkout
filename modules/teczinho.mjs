@@ -43,6 +43,8 @@ const POSES = {
   comemorando: new URL("teczinho-comemorando.png?v=31.0", URL_ATIVOS).href,
 };
 const POSICAO_SESSAO = "f5tec:teczinho:posicao:v1";
+const POSICAO_AUTOMATICA_SESSAO = "f5tec:teczinho:posicao-automatica:v1";
+const VIEWPORT_SESSAO = "f5tec:teczinho:viewport:v1";
 const DISTANCIA_ARRASTO = 8;
 const TEMPO_ARRASTO = 500;
 
@@ -91,8 +93,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       return false;
     }
   });
-  let positionRuleIndex = -1;
   let posicaoAtual = null;
+  let restaurouPosicao = false;
+  let posicaoAutomatica = false;
+  let ancoragemInicialAtiva = true;
   const MARGEM_VISIVEL = 4;
 
   function limitesVisiveis() {
@@ -109,6 +113,27 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       minTop: margemY,
       maxTop: Math.max(margemY, maxTop - margemY),
     };
+  }
+
+  function ajustarPosicaoParaViewport(left) {
+    try {
+      const salvo = JSON.parse(win.sessionStorage.getItem(POSICAO_SESSAO));
+      const viewport = JSON.parse(win.sessionStorage.getItem(VIEWPORT_SESSAO));
+      const largura = raiz.getBoundingClientRect().width;
+      if (
+        viewport &&
+        Number.isFinite(viewport.width) &&
+        viewport.width > 0 &&
+        viewport.width !== win.innerWidth &&
+        viewport.width - (left + largura) <= MARGEM_VISIVEL * 3
+      )
+        return win.innerWidth - largura - MARGEM_VISIVEL;
+      // Arquivos antigos armazenam apenas x/y; continuam aceitos sem migração.
+      if (salvo && typeof salvo.x === "number") return left;
+    } catch {
+      /* Posição malformada é corrigida pelo clamp abaixo. */
+    }
+    return left;
   }
 
   function definirMomento(nome, inicial = false) {
@@ -137,9 +162,13 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.dataset.y = String(y);
     if (mudou && stylesheet) {
       try {
-        if (positionRuleIndex >= 0) stylesheet.deleteRule(positionRuleIndex);
-        positionRuleIndex = stylesheet.insertRule(
-          `#teczinho[data-moved] { left: ${x}px; top: ${y}px; right: auto; bottom: auto; }`,
+        const selector = "#teczinho[data-moved]";
+        const previousIndex = [...stylesheet.cssRules].findIndex(
+          (rule) => rule.selectorText === selector,
+        );
+        if (previousIndex >= 0) stylesheet.deleteRule(previousIndex);
+        stylesheet.insertRule(
+          `${selector} { left: ${x}px; top: ${y}px; right: auto; bottom: auto; }`,
           stylesheet.cssRules.length,
         );
       } catch {
@@ -148,9 +177,18 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     }
     try {
       win.sessionStorage.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
+      win.sessionStorage.setItem(
+        POSICAO_AUTOMATICA_SESSAO,
+        String(posicaoAutomatica),
+      );
+      win.sessionStorage.setItem(
+        VIEWPORT_SESSAO,
+        JSON.stringify({ width: win.innerWidth, height: win.innerHeight }),
+      );
     } catch {
       /* A posição continua em memória durante esta página. */
     }
+    posicionarAjudaContextual?.();
     return posicaoAtual;
   }
 
@@ -165,7 +203,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         typeof salvo.y === "number" &&
         Number.isFinite(salvo.y)
       ) {
-        aplicarPosicao(salvo.x, salvo.y);
+        posicaoAutomatica =
+          win.sessionStorage.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
+        restaurouPosicao = !posicaoAutomatica;
+        ancoragemInicialAtiva = posicaoAutomatica;
+        aplicarPosicao(ajustarPosicaoParaViewport(salvo.x), salvo.y);
       } else {
         win.sessionStorage.removeItem(POSICAO_SESSAO);
         raiz.removeAttribute("data-moved");
@@ -179,6 +221,112 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     }
     raiz.removeAttribute("data-moved");
   }
+
+  function posicionarAjudaContextual() {
+    const ajuda = doc.getElementById("flowHelp");
+    if (!ajuda || ajuda.hidden || raiz.classList.contains("teczinho-inativo"))
+      return;
+    const mascot = raiz.getBoundingClientRect();
+    const caixa = ajuda.getBoundingClientRect();
+    const gap = 10;
+    const margem = 12;
+    const aDireita =
+      mascot.right + gap + caixa.width <= win.innerWidth - margem;
+    const left = aDireita
+      ? mascot.right + gap
+      : Math.max(margem, mascot.left - caixa.width - gap);
+    const top = Math.max(
+      margem,
+      Math.min(mascot.top, win.innerHeight - caixa.height - margem),
+    );
+    if (!stylesheet) return;
+    try {
+      const selector = "#flowHelp[data-positioned]";
+      const previousIndex = [...stylesheet.cssRules].findIndex(
+        (rule) => rule.selectorText === selector,
+      );
+      if (previousIndex >= 0) stylesheet.deleteRule(previousIndex);
+      ajuda.dataset.positioned = "";
+      stylesheet.insertRule(
+        `${selector} { left: ${left}px; top: ${top}px; }`,
+        stylesheet.cssRules.length,
+      );
+    } catch {
+      /* Fallback de CSS mantém o balão visível se o navegador recusar CSSOM. */
+    }
+  }
+
+  function posicionarInicialNoTitulo(forcar = false) {
+    if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
+      return;
+    const titulo = doc.getElementById("flowTitle");
+    if (
+      !titulo ||
+      !titulo.textContent.trim() ||
+      !doc.body.hasAttribute("data-guided") ||
+      !titulo.getClientRects().length
+    )
+      return;
+    const tituloRect = titulo.getBoundingClientRect();
+    const box = raiz.getBoundingClientRect();
+    const x = Math.max(
+      MARGEM_VISIVEL,
+      win.innerWidth - box.width - MARGEM_VISIVEL,
+    );
+    const y = tituloRect.top;
+    posicaoAutomatica = true;
+    aplicarPosicao(x, y);
+  }
+  let observadorInicial;
+  if (!restaurouPosicao && win.MutationObserver) {
+    observadorInicial = new win.MutationObserver(posicionarInicialNoTitulo);
+    observadorInicial.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden"],
+      characterData: true,
+    });
+  }
+  const agendarPosicionamento = win.requestAnimationFrame || ((cb) => cb());
+  let posicionamentoLayoutAgendado = false;
+  const posicionarAposLayout = () => {
+    if (posicionamentoLayoutAgendado) return;
+    posicionamentoLayoutAgendado = true;
+    agendarPosicionamento(() =>
+      agendarPosicionamento(() => {
+        posicionamentoLayoutAgendado = false;
+        posicionarInicialNoTitulo(true);
+      }),
+    );
+  };
+  agendarPosicionamento(posicionarInicialNoTitulo);
+  posicionarAposLayout();
+  win.document.fonts?.ready?.then(posicionarAposLayout);
+  win.addEventListener("load", posicionarAposLayout, { once: true });
+  if (!restaurouPosicao && win.ResizeObserver) {
+    const tituloInicial = doc.getElementById("flowTitle");
+    const cabecalhoInicial = doc.querySelector(".flow-header");
+    if (tituloInicial || cabecalhoInicial) {
+      const observadorLayout = new win.ResizeObserver(() => {
+        if (ancoragemInicialAtiva) posicionarAposLayout();
+      });
+      if (tituloInicial) observadorLayout.observe(tituloInicial);
+      if (cabecalhoInicial) observadorLayout.observe(cabecalhoInicial);
+      const marcaInicial = doc.querySelector(".tech-header");
+      if (marcaInicial) observadorLayout.observe(marcaInicial);
+    }
+  }
+  doc.addEventListener(
+    "teczinho:posicionar-no-titulo",
+    () => posicionarInicialNoTitulo(true),
+    { once: true },
+  );
+  doc
+    .getElementById("bootScreen")
+    ?.addEventListener("close", () => posicionarInicialNoTitulo(true), {
+      once: true,
+    });
 
   let gesto = null;
   let toqueProcessado = false;
@@ -213,6 +361,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     const dy = event.clientY - gesto.startY;
     if (Math.hypot(dx, dy) >= DISTANCIA_ARRASTO) gesto.moved = true;
     if (!gesto.moved) return;
+    ancoragemInicialAtiva = false;
+    restaurouPosicao = true;
+    posicaoAutomatica = false;
     event.preventDefault();
     aplicarPosicao(gesto.left + dx, gesto.top + dy);
     raiz.classList.add("teczinho-arrastando");
@@ -248,6 +399,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     avatar.setAttribute("aria-expanded", "true");
     raiz.classList.add("teczinho-silencioso");
     doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
+    agendarPosicionamento(posicionarAjudaContextual);
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
   avatar.addEventListener("pointerdown", iniciarGesto);
@@ -269,6 +421,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     avatar.setAttribute("aria-expanded", "true");
     raiz.classList.add("teczinho-silencioso");
     doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
+    agendarPosicionamento(posicionarAjudaContextual);
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   });
 
@@ -279,8 +432,12 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     const agendar = win.requestAnimationFrame || ((callback) => callback());
     agendar(() => {
       reajusteAgendado = false;
-      if (!posicaoAtual || !raiz.getClientRects().length) return;
-      aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
+      if (posicaoAtual && raiz.getClientRects().length)
+        aplicarPosicao(
+          ajustarPosicaoParaViewport(posicaoAtual.x),
+          posicaoAtual.y,
+        );
+      posicionarAjudaContextual();
     });
   }
   win.addEventListener("resize", programarReajuste);
