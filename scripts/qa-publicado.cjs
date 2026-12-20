@@ -99,6 +99,32 @@ async function main() {
     const { TERMOS_CANONICOS } =
       await import("../modules/termos-canonicos.mjs");
     await verificarTermosAjudaETeczinho(page, TERMOS_CANONICOS);
+    await verificarArrastoTeczinho(page);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await esperarInicializacao(page);
+    await verificarVisitaRetornante(
+      page,
+      chaveHistorico,
+      atendimento.numero,
+      buildId,
+    );
+    await verificarLimitePersistido(page);
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "f5tec:teczinho:posicao:v1",
+        JSON.stringify({ x: "inválido", y: 12 }),
+      ),
+    );
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await esperarInicializacao(page);
+    await verificarVisitaRetornante(
+      page,
+      chaveHistorico,
+      atendimento.numero,
+      buildId,
+    );
+    await verificarPosicaoInvalida(page);
+    assert.equal(errosPagina.length, 0, errosPagina.join("\\n"));
     await context.close();
     console.log(
       `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; termos, ajuda e Teczinho conferidos.`,
@@ -147,6 +173,100 @@ async function verificarVisitaRetornante(page, chave, numero, buildId) {
   assert.ok(
     dados.restaurados.includes(numero),
     "o atendimento salvo foi restaurado pelo repositório da aplicação",
+  );
+}
+
+async function verificarArrastoTeczinho(page) {
+  const viewport = page.viewportSize();
+  for (const [indice, canto] of [
+    "superior esquerda",
+    "superior direita",
+    "inferior direita",
+    "inferior esquerda",
+  ].entries()) {
+    const antes = await page.locator("#teczinho").boundingBox();
+    const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+    const margem = 4;
+    const alvo = {
+      x: canto.endsWith("direita")
+        ? Math.max(margem, viewport.width - antes.width - margem)
+        : margem,
+      y: canto.startsWith("inferior")
+        ? Math.max(margem, viewport.height - antes.height - margem)
+        : margem,
+    };
+    await page.evaluate(
+      ({ x, y, dx, dy, pointerId }) => {
+        const botao = document.getElementById("teczinhoAvatar");
+        const enviar = (target, type, clientX, clientY) =>
+          target.dispatchEvent(
+            new window.PointerEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              pointerId,
+              pointerType: "touch",
+              clientX,
+              clientY,
+            }),
+          );
+        enviar(botao, "pointerdown", x, y);
+        enviar(document, "pointermove", x + dx, y + dy);
+        enviar(document, "pointerup", x + dx, y + dy);
+      },
+      {
+        x: avatar.x + avatar.width / 2,
+        y: avatar.y + avatar.height / 2,
+        dx: alvo.x - antes.x,
+        dy: alvo.y - antes.y,
+        pointerId: indice + 41,
+      },
+    );
+    const depois = await page.locator("#teczinho").boundingBox();
+    assert.ok(depois.x >= 0 && depois.y >= 0, `${canto} sem corte`);
+    assert.ok(
+      depois.x + depois.width <= viewport.width &&
+        depois.y + depois.height <= viewport.height,
+      `${canto} permanece dentro da área visível`,
+    );
+    assert.ok(Math.abs(depois.x - alvo.x) <= 1, `${canto} alcançado`);
+    assert.ok(Math.abs(depois.y - alvo.y) <= 1, `${canto} alcançado`);
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    assert.equal(await page.locator("#flowHelp").isVisible(), false);
+  }
+}
+
+async function verificarLimitePersistido(page) {
+  const box = await page.locator("#teczinho").boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(
+    box.x >= 0 &&
+      box.y >= 0 &&
+      box.x + box.width <= viewport.width &&
+      box.y + box.height <= viewport.height,
+    "a posição de sessão continua totalmente visível após recarregar",
+  );
+  const salvo = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
+  );
+  assert.ok(salvo, "posição do Teczinho mantida na sessão");
+}
+
+async function verificarPosicaoInvalida(page) {
+  const box = await page.locator("#teczinho").boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(box.x + box.width > viewport.width / 2);
+  assert.ok(box.y + box.height > viewport.height / 2);
+  assert.equal(await page.locator("#teczinhoFala").textContent(), "Ajuda?");
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "false",
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      sessionStorage.getItem("f5tec:teczinho:posicao:v1"),
+    ),
+    null,
+    "posição inválida removida da sessão para nascer no canto padrão",
   );
 }
 
