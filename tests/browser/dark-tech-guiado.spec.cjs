@@ -91,6 +91,10 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
           mascot.top >= 0 &&
           mascot.bottom <= innerHeight,
         titleDelta: Math.abs(mascot.top - title.top),
+        mascotTop: mascot.top,
+        titleTop: title.top,
+        mascotStyleTop: getComputedStyle(document.getElementById("teczinho"))
+          .top,
         noOverflow: document.documentElement.scrollWidth <= innerWidth,
       };
     });
@@ -100,7 +104,7 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.inViewport).toBe(true);
     expect(
       layout.titleDelta,
-      `Teczinho desalinhado do título em ${width}px: ${layout.titleDelta}px`,
+      `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
     ).toBeLessThan(18);
     expect(layout.noOverflow).toBe(true);
     await page.locator("#cliente").fill("Cliente teste de marca");

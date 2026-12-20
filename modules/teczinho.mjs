@@ -246,8 +246,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     }
   }
 
-  function posicionarInicialNoTitulo() {
-    if (restaurouPosicao || posicaoAtual) return;
+  function posicionarInicialNoTitulo(forcar = false) {
+    if (restaurouPosicao || (posicaoAtual && !forcar)) return;
     const titulo = doc.getElementById("flowTitle");
     if (
       !titulo ||
@@ -280,6 +280,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   const agendarPosicionamento = win.requestAnimationFrame || ((cb) => cb());
   agendarPosicionamento(posicionarInicialNoTitulo);
   win.addEventListener("load", posicionarInicialNoTitulo, { once: true });
+  doc.addEventListener(
+    "teczinho:posicionar-no-titulo",
+    () => posicionarInicialNoTitulo(true),
+    { once: true },
+  );
 
   let gesto = null;
   let toqueProcessado = false;

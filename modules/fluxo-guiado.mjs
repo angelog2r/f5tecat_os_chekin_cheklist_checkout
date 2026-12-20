@@ -812,5 +812,8 @@ export function iniciarFluxoGuiado({
   });
   const api = Object.freeze({ atualizar: render, revelar, visivelNoNegocio });
   render();
+  document.dispatchEvent(
+    new window.CustomEvent("teczinho:posicionar-no-titulo"),
+  );
   return api;
 }
