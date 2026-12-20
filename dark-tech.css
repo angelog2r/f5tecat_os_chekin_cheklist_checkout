@@ -957,6 +957,18 @@ body[data-guided]:has(#formOS :is(input, select, textarea):focus)
   align-items: stretch;
   gap: 10px;
 }
+#flowBack {
+  grid-area: 1 / 1;
+}
+#flowNewService {
+  grid-area: 1 / 2;
+}
+#flowNext {
+  grid-area: 1 / 3;
+}
+#flowHint {
+  grid-area: 2 / 1 / 3 / 4;
+}
 .flow-controls button {
   min-width: 0;
   min-height: 48px;
