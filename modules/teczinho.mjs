@@ -289,10 +289,17 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     });
   }
   const agendarPosicionamento = win.requestAnimationFrame || ((cb) => cb());
-  const posicionarAposLayout = () =>
+  let posicionamentoLayoutAgendado = false;
+  const posicionarAposLayout = () => {
+    if (posicionamentoLayoutAgendado) return;
+    posicionamentoLayoutAgendado = true;
     agendarPosicionamento(() =>
-      agendarPosicionamento(() => posicionarInicialNoTitulo(true)),
+      agendarPosicionamento(() => {
+        posicionamentoLayoutAgendado = false;
+        posicionarInicialNoTitulo(true);
+      }),
     );
+  };
   agendarPosicionamento(posicionarInicialNoTitulo);
   posicionarAposLayout();
   win.document.fonts?.ready?.then(posicionarAposLayout);
@@ -304,7 +311,6 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       const observadorLayout = new win.ResizeObserver(() => {
         if (ancoragemInicialAtiva) posicionarAposLayout();
       });
-      observadorLayout.observe(doc.body);
       if (tituloInicial) observadorLayout.observe(tituloInicial);
       if (cabecalhoInicial) observadorLayout.observe(cabecalhoInicial);
       const marcaInicial = doc.querySelector(".tech-header");

@@ -130,6 +130,7 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.inViewport).toBe(true);
     expect(layout.speechVisible).toBe(true);
     expect(layout.speechCoversProtectedControl).toBe(false);
+    expect(await page.locator("#cliente").isVisible()).toBe(true);
     expect(
       layout.titleDelta,
       `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
