@@ -2,6 +2,22 @@ const test = require("node:test"),
   assert = require("node:assert/strict");
 const { app } = require("./helpers/app.cjs");
 const { MODOS_SISTEMA, ABAS_GESTAO } = require("../modules/sessao.mjs");
+test("acesso técnico começa recolhido e o sumário alterna sem desbloquear abas", async (t) => {
+  const { dom, doc } = app();
+  t.after(() => dom.window.close());
+  const acesso = doc.getElementById("acessoTecnico");
+  assert.equal(acesso.open, false);
+  assert.equal(doc.getElementById("conteudoAssistencia").hidden, true);
+  doc.querySelector("#acessoTecnico > summary").click();
+  await Promise.resolve();
+  assert.equal(acesso.open, true);
+  assert.equal(doc.getElementById("conteudoAssistencia").hidden, true);
+  assert.equal(doc.body.hasAttribute("data-acesso-tecnico"), false);
+  doc.querySelector("#acessoTecnico > summary").click();
+  await Promise.resolve();
+  assert.equal(acesso.open, false);
+});
+
 test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são coerentes sem mudar os dados", async (t) => {
   const { dom, w, doc, errors } = app();
   t.after(() => dom.window.close());

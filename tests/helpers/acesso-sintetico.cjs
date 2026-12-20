@@ -16,13 +16,25 @@ async function configurarAcessoSintetico(page) {
 }
 async function entrarAssistenciaSintetica(page) {
   const area = page.locator("#acessoTecnico");
-  if (!(await area.evaluate((e) => e.open)))
+  const conteudo = page.locator("#conteudoAssistencia");
+  if (await conteudo.isVisible()) return;
+  if (!(await area.evaluate((e) => e.open))) {
     await area.locator(":scope > summary").click();
-  if (await page.locator("#entrarAssistencia").isVisible()) {
-    await page.locator("#entrarAssistencia").click();
-    await page.locator("#senhaAbas").fill(senha);
-    await page.locator("#formAcessoProtegido button[type=submit]").click();
+    if (!(await area.evaluate((e) => e.open)))
+      await area.evaluate((e) => {
+        e.open = true;
+      });
   }
+  await expect(area).toHaveAttribute("open", "");
+  if (await conteudo.isVisible()) return;
+  const entrar = page.locator("#entrarAssistencia");
+  if (!(await entrar.isVisible())) {
+    await expect(conteudo).toBeVisible();
+    return;
+  }
+  await entrar.evaluate((elemento) => elemento.click());
+  await page.locator("#senhaAbas").fill(senha);
+  await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
 }
 module.exports = { configurarAcessoSintetico, entrarAssistenciaSintetica };

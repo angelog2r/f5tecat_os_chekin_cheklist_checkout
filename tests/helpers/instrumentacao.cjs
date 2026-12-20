@@ -36,6 +36,7 @@ function instrumentar(source) {
 }
 function entrada({ navegador = false } = {}) {
   let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=27';\n`;
+  source += `import { renderizarTermosCanonicos } from './modules/termos-canonicos.mjs?v=1';\n`;
   // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
   source += `import './modules/teczinho.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
@@ -62,6 +63,7 @@ for (const nome of Object.keys(modulos.find(m => m.estado).estado)) {
 Object.defineProperty(window, '__f5guia', { configurable: true, get: () => modulo0.guiaAtual() });
 window.__f5dados = dados; window.__f5utils = utils;
 ${navegador ? "await modulos.find(m => m.recuperarBackupNoInicio).recuperarBackupNoInicio(window);" : ""}
+renderizarTermosCanonicos(window.document);
 const app = iniciarAplicacao(window);
 `;
   if (navegador)

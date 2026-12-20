@@ -404,10 +404,10 @@ test("termos completos em botão separado abaixo do histórico: somente checkout
     carregarOSNoFormulario("2026-0001");
     alternarModo("checkout", true);
     window.historicoAntesTermos = JSON.stringify(getHistorico());
-    window.textoIntegralTermos = document
-      .querySelector(".terms-box")
-      .textContent.replace(/\s+/g, " ")
-      .trim();
+    // A mensagem usa o snapshot dos termos da OS (ou o texto canônico atual);
+    // a região HTML pode conter marcadores de apresentação que não são conteúdo.
+    window.textoIntegralTermos =
+      getHistorico()[0].termosSnapshot?.texto || window.obterTermosCompletos();
     enviarMensagemComFotos = async () => {
       throw Error("termos não podem enviar fotos");
     };
@@ -426,7 +426,7 @@ test("termos completos em botão separado abaixo do histórico: somente checkout
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   await expect(botao).toBeHidden();
   const primeira = await page.evaluate(() => window.mensagensTeste[0]);
-  expect(primeira.replace(/\s+/g, " ")).toContain(
+  expect(primeira).toContain(
     await page.evaluate(() => window.textoIntegralTermos),
   );
   expect(primeira).toContain("total validade legal.");

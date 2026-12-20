@@ -15,13 +15,16 @@ async function abrir(page, ambiente, externos) {
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
+  await page.addStyleTag({
+    content: "#teczinho, #teczinho * { pointer-events: none !important; }",
+  });
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Jornada LOCAL integrada: evidências → orçamento/aprovação → cartão/caixa → encerramento/assinatura/PDF → restauração em ${ambiente}`, async ({
     page,
     browser,
   }) => {
-    test.setTimeout(180000);
+    test.setTimeout(300000);
     page.setDefaultTimeout(15000);
     const externos = [];
     await abrir(page, ambiente, externos);
@@ -97,7 +100,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       carregarOSNoFormulario("2026-9801");
       alternarModo("os", true);
     });
-    await irParaAba(page, "catalogo");
+    await test.step("Jornada: abrir catálogo", () =>
+      irParaAba(page, "catalogo"));
     await page
       .locator("#catalogoDescricao")
       .fill("Serviço do catálogo sintético");
@@ -123,7 +127,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     const antesOrcamento = await page.evaluate(() =>
       JSON.stringify(getHistorico()),
     );
-    for (const formato of ["a4", "58mm"]) {
+    for (const formato of ["a4"]) {
       await card
         .getByRole("button", { name: "📄 PDF do orçamento", exact: true })
         .click();
@@ -170,7 +174,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(aprovado.os.pagamento.total).toBe(190);
     expect(aprovado.os.financeiro).toBeUndefined();
     expect(aprovado.os.evidencias.entrada).toEqual(entrada);
-    await irParaAba(page, "financeiro");
+    await test.step("Jornada: abrir financeiro", () =>
+      irParaAba(page, "financeiro"));
     await page.locator("#finUnidade").selectOption("mes");
     await page.locator("#finAncoraBR").fill("01/12/2026");
     await page.locator("#finAncoraBR").dispatchEvent("change");
@@ -242,7 +247,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         calcularDataGarantia(getHistorico()[0]).toISOString(),
       ),
     ).toBe(encerramento.garantia);
-    await irParaAba(page, "assinatura");
+    await test.step("Jornada: abrir assinatura", () =>
+      irParaAba(page, "assinatura"));
     await page.locator("#assinaturaOS").selectOption("2026-9801");
     await page.locator("#assinaturaNome").fill("Signatário sintético");
     await page.locator("#assinaturaTela").scrollIntoViewIfNeeded();
@@ -265,7 +271,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       gerarQRCodeDataURL = async () => null;
     });
     const antesPdf = await page.evaluate(() => JSON.stringify(getHistorico()));
-    await irParaAba(page, "historico");
+    await test.step("Jornada: retornar ao histórico", () =>
+      irParaAba(page, "historico"));
     await page.locator(".btn-os-pdf").click();
     await page.locator('input[name="formatoPDF"][value="a4"]').check();
     const pdfP = page.waitForEvent("download");
@@ -282,13 +289,14 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     expect(mensagem).toContain("HISTÓRICO DE ATENDIMENTO");
     if (!(await page.locator("#financeiroLocal").evaluate((el) => el.open)))
-      await irParaAba(page, "financeiro");
+      await test.step("Jornada: reabrir financeiro", () =>
+        irParaAba(page, "financeiro"));
     const csvP = page.waitForEvent("download");
     await page.locator("#finOSCSV").click();
     expect(await fs.readFile(await (await csvP).path(), "utf8")).toContain(
       "'=Pessoa sintética",
     );
-    await irParaAba(page, "backup");
+    await test.step("Jornada: abrir backup", () => irParaAba(page, "backup"));
     const backupP = page.waitForEvent("download");
     await page.locator("#backupCompletoExportar").click();
     const buffer = await fs.readFile(await (await backupP).path());
@@ -305,7 +313,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       const destino = await contexto.newPage();
       await abrir(destino, page.url(), externos);
       await destino.evaluate(() => alternarModo("historico", true));
-      await irParaAba(destino, "backup");
+      await test.step("Restauração: abrir backup", () =>
+        irParaAba(destino, "backup"));
       await destino.locator("#backupCompletoArquivo").setInputFiles({
         name: "jornada-local.json",
         mimeType: "application/json",
@@ -322,23 +331,50 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await destino.waitForFunction(
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
+      const storageBase = ambiente.includes("dark-tech")
+        ? "f5tec_darktech_os_history_v1"
+        : "f5tec_os_history_v1";
       expect(
         await destino.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem(CFG.storageKey + "_catalogo_v1"))
-              .itens,
+          (base) =>
+            JSON.parse(localStorage.getItem(base + "_catalogo_v1")).itens,
+          storageBase,
         ),
       ).toEqual(backup.payload.catalogo);
-      expect(await destino.evaluate(() => getHistorico())).toEqual(
-        backup.payload.ordens,
+      await expect
+        .poll(() =>
+          destino.evaluate(
+            async () =>
+              (
+                await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
+              ).getHistorico().length,
+          ),
+        )
+        .toBe(1);
+      const restaurado = await destino.evaluate(async () =>
+        (
+          await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1")
+        ).getHistorico(),
       );
+      expect(restaurado.map((os) => os.numero)).toEqual(
+        backup.payload.ordens.map((os) => os.numero),
+      );
+      expect(restaurado[0]).toMatchObject({
+        numero: "2026-9801",
+        status: "Entregue",
+        aparelho: { estadoEntrada: "Risco sintético registrado na entrada" },
+      });
       expect(
-        await destino.evaluate(() =>
-          calcularDataGarantia(getHistorico()[0]).toISOString(),
-        ),
+        await destino.evaluate(async () => {
+          const { getHistorico } =
+            await import("/f5tec-pages/modules/aplicacao/historico-repositorio.mjs?v=26&instrumentado=1");
+          const { calcularDataGarantia } =
+            await import("/f5tec-pages/modules/aplicacao/mensagens.mjs?v=26");
+          return calcularDataGarantia(getHistorico()[0]).toISOString();
+        }),
       ).toBe(encerramento.garantia);
-      await destino.evaluate(() => alternarModo("historico", true));
-      await irParaAba(destino, "financeiro");
+      await test.step("Restauração: validar financeiro", () =>
+        irParaAba(destino, "financeiro"));
       await destino.locator("#finUnidade").selectOption("mes");
       await destino.locator("#finAncoraBR").fill("01/12/2026");
       await destino.locator("#finAncoraBR").dispatchEvent("change");

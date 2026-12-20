@@ -156,9 +156,6 @@ export function atualizarBloqueioBancada() {
   const agendado = isAgendamentoColetaConfirmado();
   const recebido = document.getElementById("aparelhoRecebido");
   recebido.disabled = !agendado;
-  document.getElementById("ajudaRecebimentoBancada").textContent = !agendado
-    ? "Confirme primeiro o agendamento da coleta."
-    : "Escolha Sim somente após receber o aparelho para liberar fotos, checklist e diagnóstico.";
   const liberada = isBancadaLiberada();
   aviso.querySelector("strong").textContent = agendado
     ? "Aguardando recebimento do aparelho"

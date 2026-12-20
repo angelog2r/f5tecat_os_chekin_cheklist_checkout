@@ -117,6 +117,7 @@ const base = [
   "paleta.css",
   "teczinho.css",
   "modules/teczinho.mjs",
+  "modules/termos-canonicos.mjs",
   "assets/teczinho/teczinho-acenando.png",
   "assets/teczinho/teczinho-pensando.png",
   "assets/teczinho/teczinho-comemorando.png",

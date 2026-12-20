@@ -16,6 +16,12 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await expect(page.locator("#bootLoadingPanel")).toBeHidden();
   await expect(page.locator("#presentationTitle")).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Começar atendimento" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Pular abertura" }),
+  ).toBeVisible();
   // Identidade visual (1.31.0): o logo aparece na apresentação e na abertura.
   await expect(
     page.locator('img[src^="./logo-f5tec-transparente.png"]'),
@@ -72,4 +78,8 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator(".tech-header img.abertura-neon-logo")).toHaveCount(
     1,
   );
+  await page.reload();
+  await page.waitForFunction(() => window.__f5guia);
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#cliente")).toBeVisible();
 });

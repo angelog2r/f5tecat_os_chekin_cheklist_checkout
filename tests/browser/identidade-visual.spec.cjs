@@ -98,7 +98,14 @@ test("paleta única: os nove valores canônicos vêm de paleta.css", async ({
 test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
   page,
 }) => {
-  await abrirIndex(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (r) => r.abort());
+  await configurarAcessoSintetico(page);
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await entrarAssistenciaSintetica(page);
+  await page.locator("#btnModoOS").click();
   const h1 = page.locator(".tech-hero h1");
   await expect(h1).toContainText("Tecnologia em foco");
   await expect(h1).toContainText("Cuidado em cada etapa");
@@ -272,7 +279,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     4,
     "Seu aparelho está no reparo.",
     "escolher pagamento",
-    "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
+    "Escolhe a forma que funciona melhor para ti; dá para revisar antes de aprovar.",
     "teczinho-pensando.png",
   ],
   [

@@ -20,7 +20,7 @@ const MOMENTOS = {
     pose: "pensando",
   },
   reparo: {
-    fala: "Escolhe como quer pagar. No Pix já deixo tudo prontinho pra ti.",
+    fala: "Escolhe a forma que funciona melhor para ti; dá para revisar antes de aprovar.",
     pose: "pensando",
   },
   entrega: {

@@ -611,14 +611,35 @@ export function prepararAcessoNavegacao() {
       abrirHomeAposSenha = true;
       alternarModo("tecnico");
     });
-  document
-    .querySelector("#acessoTecnico > summary")
-    ?.addEventListener("click", (event) => {
-      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) return;
+  document.addEventListener(
+    "click",
+    (event) => {
+      const summary =
+        event.target instanceof Element
+          ? event.target.closest("#acessoTecnico > summary")
+          : null;
+      if (!summary) return;
+      const menu = document.getElementById("acessoTecnico");
+      if (!sessao.obterEstado().abasProtegidasDesbloqueadas) {
+        // Controla o disclosure no capture para que listeners do fluxo não
+        // cancelem nem revertam o estado nativo ao fim da ativação.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (menu) {
+          const abrir = !menu.open;
+          queueMicrotask(() => {
+            menu.open = abrir;
+          });
+        }
+        return;
+      }
       // A página do menu é estável: o cabeçalho não a recolhe nem sai dela.
       event.preventDefault();
+      event.stopImmediatePropagation();
       abrirMenuAssistencia();
-    });
+    },
+    true,
+  );
   document.getElementById("sairAssistencia")?.addEventListener("click", () => {
     sessao.definirAcessoDesbloqueado(false);
     guardarSessaoAssistencia();
