@@ -23,11 +23,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(card.locator(".operacao-resumo")).toContainText(
       "Etapa: Em análise",
     );
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await card.locator('input[placeholder="DD/MM/AAAA"]').fill("01/01/2020");
     await card.locator(".btn-operacao-prazo").click();
     await expect(card.locator(".operacao-resumo")).toContainText("Atrasada");
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await card.locator(".btn-operacao-parar").click();
     await expect(page.locator("#dialogoMensagem")).toContainText(
       "Informe o motivo",
@@ -48,7 +48,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await page.evaluate(() => alternarModo("historico", true));
     await expect(card.locator(".operacao-resumo")).toContainText("Atrasada");
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await expect(card.locator(".operacao-parada")).toContainText(
       "Aguardando autorização QA",
     );
@@ -60,7 +60,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(card.locator(".operacao-resumo")).toContainText(
       "Etapa: Aguardando peça",
     );
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await expect(card.locator(".operacao-eventos")).toContainText(
       "Aguardando peça",
     );
@@ -114,7 +114,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(card.locator(".operacao-resumo")).toContainText(
       "Pré-check-in",
     );
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await card.locator("textarea").fill("Aguardando coleta QA");
     await card.locator(".btn-operacao-parar").click();
     expect(
@@ -131,14 +131,14 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       setHistorico([os]);
       renderizarHistorico();
     }, concluida);
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await card.locator("textarea").fill("QA parada encerrada");
     await card.locator(".btn-operacao-parar").click();
     await card.locator(".status-select").selectOption("Concluído");
     await expect(card.locator(".operacao-resumo")).toContainText(
       "OS encerrada",
     );
-    await card.locator(".os-operacao > summary").click();
+    await card.locator(".os-operacao > details > summary").click();
     await expect(card.locator(".operacao-eventos")).toContainText(
       "Encerramento da OS",
     );

@@ -98,7 +98,10 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.heights[1]).toBe(layout.heights[2]);
     expect(layout.separated).toBe(true);
     expect(layout.inViewport).toBe(true);
-    expect(layout.titleDelta).toBeLessThan(18);
+    expect(
+      layout.titleDelta,
+      `Teczinho desalinhado do título em ${width}px: ${layout.titleDelta}px`,
+    ).toBeLessThan(18);
     expect(layout.noOverflow).toBe(true);
     await page.locator("#cliente").fill("Cliente teste de marca");
     await page.locator("#flowNext").click();

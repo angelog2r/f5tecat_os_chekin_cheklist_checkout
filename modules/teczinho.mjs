@@ -249,7 +249,13 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function posicionarInicialNoTitulo() {
     if (restaurouPosicao || posicaoAtual) return;
     const titulo = doc.getElementById("flowTitle");
-    if (!titulo || !titulo.getClientRects().length) return;
+    if (
+      !titulo ||
+      !titulo.textContent.trim() ||
+      !doc.body.hasAttribute("data-guided") ||
+      !titulo.getClientRects().length
+    )
+      return;
     const tituloRect = titulo.getBoundingClientRect();
     const box = raiz.getBoundingClientRect();
     const x = Math.max(
