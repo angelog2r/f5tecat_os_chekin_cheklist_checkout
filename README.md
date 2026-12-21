@@ -72,6 +72,7 @@ Use **Node 22.22.3 ou posterior da série 22** (`^22.22.3` em `engines`). A vers
 ```sh
 npm ci
 npm start                    # http://localhost:5173
+npm run test:quick           # subconjunto rápido; não substitui a suíte completa
 npm run check                # configuração + lint + formato + sintaxe + testes Node
 npm run test:coverage        # cobertura mínima focalizada nos módulos financeiros
 npm run lint                 # zero avisos; lint:fix corrige o que for seguro
