@@ -86,9 +86,51 @@ test("protótipo transacional recusa edição obsoleta e preserva as duas altera
     expect((await ler(page)).itens.sort()).toEqual(esperado);
     expect((await ler(outra)).itens.sort()).toEqual(esperado);
   }
-  await Promise.all(
-    [page, outra].map((aba) => aba.evaluate(() => window.casBanco.close())),
+  const anterior = await ler(outra);
+  await page.evaluate((anterior) => {
+    window.transacaoAtiva = false;
+    const tx = window.casBanco.transaction("dados", "readwrite");
+    const loja = tx.objectStore("dados");
+    loja.put(
+      {
+        revisao: anterior.revisao + 1,
+        itens: [...anterior.itens, "incompleto"],
+      },
+      "catalogo",
+    );
+    const manter = () => {
+      const req = loja.get("catalogo");
+      req.onsuccess = () => {
+        window.transacaoAtiva = true;
+        manter();
+      };
+    };
+    manter();
+  }, anterior);
+  await page.waitForFunction(() => window.transacaoAtiva);
+  await outra.evaluate((anterior) => {
+    window.resultadoAposFechar = "aguardando";
+    window.gravacaoAposFechar = window
+      .casGravar(anterior.revisao, [...anterior.itens, "confirmado"])
+      .then((r) => {
+        window.resultadoAposFechar = r;
+        return r;
+      });
+  }, anterior);
+  await outra.waitForTimeout(500);
+  expect(await outra.evaluate(() => window.resultadoAposFechar)).toBe(
+    "aguardando",
   );
-  await page.evaluate((nome) => indexedDB.deleteDatabase(nome), nome);
+  await page.close();
+  expect(await outra.evaluate(() => window.gravacaoAposFechar)).toEqual({
+    ok: true,
+  });
+  expect((await ler(outra)).itens.sort()).toEqual(
+    [...esperado, "confirmado"].sort(),
+  );
+  await outra.evaluate((nome) => {
+    window.casBanco.close();
+    indexedDB.deleteDatabase(nome);
+  }, nome);
   await outra.close();
 });
