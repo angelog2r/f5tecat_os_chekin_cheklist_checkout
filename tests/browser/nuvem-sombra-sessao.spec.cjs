@@ -265,4 +265,21 @@ test("falha assíncrona ao enfileirar avisa imediatamente sem declarar cópia ga
   await expect(page.locator("#nuvemSombraEstado")).toContainText(
     "A cópia desse atendimento não está garantida",
   );
+  // A falha foi sintética, mas o marcador e a retomada usam armazenamento
+  // e interface reais. Ele não contém dados do atendimento nem o recupera.
+  const marcadores = await page.evaluate(() =>
+    Object.entries({ ...localStorage }).filter(([chave]) =>
+      chave.endsWith(":nuvem-sombra-alerta-inclusao"),
+    ),
+  );
+  expect(marcadores).toHaveLength(1);
+  expect(marcadores[0][1]).toBe("pendente");
+  await page.reload();
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await abrirNuvemLegadaSimulada(page);
+  await expect(page.locator("#nuvemSombraEstado")).toContainText(
+    "A cópia desse atendimento não está garantida",
+  );
 });
