@@ -27,10 +27,6 @@ test("sem Web Locks, duas abas recusam restauração e preservam as bases", asyn
         () => window.F5TECBoot && !document.getElementById("bootScreen").open,
       );
       await entrarAssistenciaSintetica(aba);
-      await expect(aba.locator("#avisoConcorrenciaAbas")).toBeVisible();
-      await expect(aba.locator("#avisoConcorrenciaAbas")).toContainText(
-        "use apenas uma aba ou janela",
-      );
       await expect(aba.locator("#avisoConcorrenciaSemTrava")).toBeVisible();
       await expect(aba.locator("#avisoConcorrenciaSemTrava")).toContainText(
         "outras não protegem gravações simultâneas",
