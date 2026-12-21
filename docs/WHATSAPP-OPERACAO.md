@@ -2,7 +2,7 @@
 
 ## Estado e limites
 
-Implementação na branch de trabalho, **não publicada nem aplicada ao projeto remoto**. Nenhuma função, tarefa cron, credencial, conta ou número Meta foi provisionado. Nenhuma mensagem real foi enviada. A última saúde consultada do Supabase F5 Tec indicava Auth/banco/REST indisponíveis; não contornar esse bloqueio.
+Implementação na branch de trabalho, **não publicada nem aplicada ao projeto remoto**. Nenhuma função, tarefa cron, credencial, conta ou número Meta foi provisionado. Nenhuma mensagem real foi enviada. Confira a saúde dos serviços no momento da homologação; se estiverem indisponíveis, não contorne esse bloqueio.
 
 A primeira automação preparada é **OS pronta**, disparada por mudança remota de status para `Check-out Concluído`, `Agendamento de Entrega` ou `Concluído`, após sincronização explícita. Uso offline sozinho não dispara envio. Não há disparo retroativo ao registrar autorização ou ativar configuração. Não há importação automática de atendimentos. Demais automações exigem definição posterior.
 
