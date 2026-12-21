@@ -403,3 +403,25 @@ test("painel, saldo e resumo usam a mesma conversão para centavos", () => {
   valorRegistradoOS(antigo);
   assert.equal(JSON.stringify(antigo), antes);
 });
+
+test("quantidade multiplica preço decimal antes de arredondar a linha", () => {
+  const { centavosItemOS } = require("../modules/itens-orcamento.mjs");
+  const { valorRegistradoOS } = require("../modules/painel-os.mjs");
+  const { resumoItens } = require("../modules/financeiro-vendas.mjs");
+  for (const [valor, quantidade, esperado] of [
+    [1.005, 3, 302],
+    [0.015, 3, 5],
+    [0.1, 3, 30],
+  ]) {
+    const item = { categoria: "Peça", valor, quantidade };
+    const antes = JSON.stringify(item);
+    assert.equal(centavosItemOS(item), esperado);
+    assert.equal(valorRegistradoOS({ registros: [item] }), esperado);
+    assert.equal(resumoItens([item]).totalCentavos, esperado);
+    assert.equal(JSON.stringify(item), antes);
+  }
+  assert.equal(
+    centavosItemOS({ valor: 1.005, quantidade: 3, desconto: 0.02 }),
+    300,
+  );
+});

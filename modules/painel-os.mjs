@@ -1,5 +1,5 @@
 import { clienteFaltaPagar } from "./financeiro.mjs?v=26";
-import { totalItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
+import { centavosItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
 import {
   ETAPAS_OS,
   etapaOperacional,
@@ -52,7 +52,7 @@ export function valorRegistradoOS(os) {
       return null;
     let centavos;
     try {
-      centavos = reaisParaCentavos(totalItemOS(item));
+      centavos = centavosItemOS(item);
     } catch {
       return null;
     }

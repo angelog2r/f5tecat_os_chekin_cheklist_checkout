@@ -1,11 +1,17 @@
 // Converte reais não negativos em centavos inteiros com arredondamento decimal.
 // A leitura é pura: não migra nem regrava os valores históricos.
-export function reaisParaCentavos(valor) {
+export function reaisParaCentavos(valor, quantidade = 1) {
   const numero = Number(valor);
-  if (!Number.isFinite(numero) || numero < 0) return NaN;
+  if (
+    !Number.isFinite(numero) ||
+    numero < 0 ||
+    !Number.isSafeInteger(quantidade) ||
+    quantidade < 0
+  )
+    return NaN;
   const [mantissa, expoente = "0"] = String(numero).toLowerCase().split("e");
   const [inteira, fracao = ""] = mantissa.split(".");
-  let numerador = BigInt(inteira + fracao) * 100n;
+  let numerador = BigInt(inteira + fracao) * BigInt(quantidade) * 100n;
   const escala = fracao.length - Number(expoente);
   let denominador = 1n;
   if (escala > 0) denominador = 10n ** BigInt(escala);
@@ -26,7 +32,7 @@ export function calcularItemOS(item) {
     item.valor < 0
   )
     throw new Error("Quantidade ou preço do item inválido.");
-  const brutoCentavos = reaisParaCentavos(item.quantidade * item.valor);
+  const brutoCentavos = reaisParaCentavos(item.valor, item.quantidade);
   const desconto = item.desconto ?? 0;
   const descontoCentavos = reaisParaCentavos(desconto);
   if (
@@ -46,6 +52,11 @@ export function calcularItemOS(item) {
     descontoCentavos,
     totalCentavos: brutoCentavos - descontoCentavos,
   };
+}
+// A forma de exibição legada continua intacta; resumos em centavos evitam
+// multiplicar preços decimais em ponto flutuante antes do arredondamento.
+export function centavosItemOS(item) {
+  return calcularItemOS(item).totalCentavos;
 }
 export function totalItemOS(item) {
   return item.desconto == null || item.desconto === 0

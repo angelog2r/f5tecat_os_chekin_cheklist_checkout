@@ -1,4 +1,4 @@
-import { totalItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
+import { centavosItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
 // Financeiro em centavos: aprovação, quitação do cliente e crédito da operadora são eventos distintos.
 // Arredonda o percentual em centavos sem multiplicação de ponto flutuante.
 // As taxas chegam como números decimais configurados; não altera taxas históricas.
@@ -481,7 +481,7 @@ export function calcularFinanceiroFaixa(ordens, manuais, faixa) {
         centavos: 0,
       };
       anterior.quantidade += item.quantidade;
-      anterior.centavos += reaisParaCentavos(totalItemOS(item));
+      anterior.centavos += centavosItemOS(item);
       if (
         !Number.isSafeInteger(anterior.quantidade) ||
         !Number.isSafeInteger(anterior.centavos)
