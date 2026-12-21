@@ -655,3 +655,37 @@ body[data-menu-assistencia] .technical-menu-label {
 body[data-acesso-tecnico]:not([data-guided]) #teczinho {
   z-index: 101;
 }
+
+/* Financeiro: leitura rápida do caixa antes das operações detalhadas. */
+#abaFinanceiro #finResumo {
+  margin: 1rem 0 0;
+  padding: 1rem;
+  border-left: 4px solid var(--f5-acao);
+  background: var(--f5-fundo);
+  color: var(--f5-texto);
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+#abaFinanceiro #finRelatorio {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--f5-fundo);
+  color: var(--f5-texto);
+  line-height: 1.55;
+}
+
+#abaFinanceiro #finResumoVendas {
+  margin-block: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#abaFinanceiro #finGrafico {
+  min-width: 0;
+}
+
+#finGrafico .grafico-barra:focus-visible {
+  outline: 3px solid var(--f5-acao);
+  outline-offset: 2px;
+}

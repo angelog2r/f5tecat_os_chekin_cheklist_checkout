@@ -42,32 +42,43 @@ export function renderizarGraficoVendas(container, serie, opcoes = {}) {
     margemBase = 34;
   const svg = d.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
-  svg.setAttribute("role", "img");
+  svg.setAttribute("role", "group");
   svg.setAttribute(
     "aria-label",
     `Gráfico de vendas com ${serie.length} barras por ${opcoes.rotuloPeriodo || "período"}.`,
   );
   svg.classList.add("grafico-vendas-svg");
-  const maximo = Math.max(...serie.map((b) => b.totalCentavos), 1);
+  const chaves = [
+    "custoRepassadoCentavos",
+    "lucroMaoDeObraCentavos",
+    "revendaCentavos",
+  ];
+  const somaPositiva = (b) => chaves.reduce((s, c) => s + Math.max(0, b[c]), 0);
+  const somaNegativa = (b) =>
+    chaves.reduce((s, c) => s + Math.max(0, -b[c]), 0);
+  const maximo = Math.max(...serie.map(somaPositiva), 0);
+  const minimo = Math.max(...serie.map(somaNegativa), 0);
+  const escala = maximo + minimo || 1;
   const area = largura - margemEsq - margemDir;
   const larguraBarra = Math.max(6, Math.floor((area / serie.length) * 0.62));
   const espaco = area / serie.length;
-  const baseY = altura - margemBase;
-  const alturaUtil = baseY - margemTopo;
+  const alturaUtil = altura - margemBase - margemTopo;
+  const baseY = margemTopo + (maximo / escala) * alturaUtil;
   serie.forEach((b, i) => {
     const x = margemEsq + espaco * i + (espaco - larguraBarra) / 2;
-    let y = baseY;
+    let acima = baseY,
+      abaixo = baseY;
     const segmentos = [
       ["custoRepassadoCentavos", b.custoRepassadoCentavos],
       ["lucroMaoDeObraCentavos", b.lucroMaoDeObraCentavos],
       ["revendaCentavos", b.revendaCentavos],
     ];
     for (const [chave, centavos] of segmentos) {
-      if (centavos <= 0) continue;
-      const h = Math.max(1, Math.round((centavos / maximo) * alturaUtil));
+      if (!centavos) continue;
+      const h = Math.max(1, (Math.abs(centavos) / escala) * alturaUtil);
       const rect = d.createElementNS("http://www.w3.org/2000/svg", "rect");
       rect.setAttribute("x", x);
-      rect.setAttribute("y", y - h);
+      rect.setAttribute("y", centavos > 0 ? acima - h : abaixo);
       rect.setAttribute("width", larguraBarra);
       rect.setAttribute("height", h);
       rect.setAttribute("fill", CORES[chave]);
@@ -76,9 +87,16 @@ export function renderizarGraficoVendas(container, serie, opcoes = {}) {
         rect.setAttribute("stroke-width", "2");
       }
       rect.classList.add("grafico-barra");
+      rect.setAttribute("role", "button");
+      rect.setAttribute("tabindex", "0");
+      rect.setAttribute(
+        "aria-label",
+        `${curto(b.chave)}: ${ROTULOS[chave]}, ${fmtMoeda(centavos)}. Ver detalhes.`,
+      );
       rect.dataset.chave = b.chave;
       svg.append(rect);
-      y -= h;
+      if (centavos > 0) acima -= h;
+      else abaixo += h;
     }
     const rotulo = d.createElementNS("http://www.w3.org/2000/svg", "text");
     rotulo.setAttribute("x", x + larguraBarra / 2);
@@ -118,11 +136,16 @@ export function renderizarGraficoVendas(container, serie, opcoes = {}) {
       ? `${opcoes.rotuloBucket ? opcoes.rotuloBucket(b.chave) : b.chave} — total ${fmtMoeda(b.totalCentavos)} · custo repassado ${fmtMoeda(b.custoRepassadoCentavos)} · lucro de mão de obra ${fmtMoeda(b.lucroMaoDeObraCentavos)} · revenda ${fmtMoeda(b.revendaCentavos)}`
       : "";
   };
-  svg.addEventListener("click", (ev) => {
-    const chave = ev.target?.dataset?.chave;
+  const selecionar = (chave) => {
     if (!chave) return;
     atualizarDetalhe(chave);
     opcoes.aoSelecionar?.(chave);
+  };
+  svg.addEventListener("click", (ev) => selecionar(ev.target?.dataset?.chave));
+  svg.addEventListener("keydown", (ev) => {
+    if (!["Enter", " "].includes(ev.key) || !ev.target?.dataset?.chave) return;
+    ev.preventDefault();
+    selecionar(ev.target.dataset.chave);
   });
   if (opcoes.selecionado) atualizarDetalhe(opcoes.selecionado);
   container.append(svg, legenda, detalhe);

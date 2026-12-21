@@ -154,7 +154,17 @@ export function eventosRecebidosVenda(os, venda, taxas = {}) {
     return eventos;
   }
   for (const r of os?.workflow?.recebimentos || []) {
-    if (r.centavos <= 0) continue; // Estornos não são recebimento.
+    if (r.centavos < 0 && r.forma !== "Cartão de Crédito") {
+      // Estorno reduz o recebido no dia em que ocorreu, sem apagar o original.
+      eventos.push({
+        data: dataLocal(r.data),
+        centavos: r.centavos,
+        forma: r.forma,
+        previsto: false,
+      });
+      continue;
+    }
+    if (r.centavos <= 0) continue; // Estorno de cartão exige conciliação explícita.
     if (r.forma === "Cartão de Crédito") {
       const conciliado = (os?.financeiro?.conciliacoesLegadas || []).find(
         (c) => c.recebimentoId === r.id,

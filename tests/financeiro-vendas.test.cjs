@@ -242,3 +242,89 @@ test("período inválido é recusado", () => {
   assert.throws(() => faixaPeriodo("hora", "2026-12-10"), /Período inválido/);
   assert.throws(() => faixaPeriodo("dia", "nada"), /Período inválido/);
 });
+
+test("recebido inclui estorno Pix na data do estorno sem apagar o recebimento", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "r1",
+          data: "2026-12-10T12:00:00Z",
+          centavos: 20000,
+          forma: "PIX",
+        },
+        {
+          id: "r2",
+          data: "2027-01-04T12:00:00Z",
+          centavos: -20000,
+          forma: "PIX",
+          estornoDe: "r1",
+        },
+      ],
+    },
+  });
+  const [venda] = vendasDoHistorico([os]);
+  const eventos = eventosRecebidosVenda(os, venda, TAXAS);
+  assert.deepEqual(
+    eventos.map(({ data, centavos }) => ({ data, centavos })),
+    [
+      { data: "2026-12-10", centavos: 20000 },
+      { data: "2027-01-04", centavos: -20000 },
+    ],
+  );
+  assert.equal(
+    serieGrafico(
+      [venda],
+      [],
+      faixaPeriodo("mes", "2026-12"),
+      "recebido",
+      TAXAS,
+    )[0].totalCentavos,
+    20000,
+  );
+  assert.equal(
+    serieGrafico(
+      [venda],
+      [],
+      faixaPeriodo("mes", "2027-01"),
+      "recebido",
+      TAXAS,
+    )[0].totalCentavos,
+    -20000,
+  );
+});
+
+test("estorno parcial não transforma saldo restante em recebimento integral", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "r1",
+          data: "2026-12-10T12:00:00Z",
+          centavos: 8000,
+          forma: "Dinheiro",
+        },
+        {
+          id: "r2",
+          data: "2026-12-11T12:00:00Z",
+          centavos: 12000,
+          forma: "PIX",
+        },
+        {
+          id: "r3",
+          data: "2026-12-12T12:00:00Z",
+          centavos: -8000,
+          forma: "Dinheiro",
+          estornoDe: "r1",
+        },
+      ],
+    },
+  });
+  assert.equal(
+    eventosRecebidosVenda(os, vendaDeOS(os), TAXAS).reduce(
+      (s, e) => s + e.centavos,
+      0,
+    ),
+    12000,
+  );
+});
