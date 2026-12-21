@@ -91,6 +91,45 @@ export async function abrirRepositorioTransacionalExperimental({
     ler(chave) {
       return executar(chave);
     },
+    lerConjunto(chaves) {
+      try {
+        if (!Array.isArray(chaves) || !chaves.length || chaves.length > 100)
+          throw new Error("Conjunto de chaves inválido.");
+        for (const chave of chaves) validarChave(chave);
+        if (new Set(chaves).size !== chaves.length)
+          throw new Error("Chave repetida no conjunto.");
+      } catch (erro) {
+        return Promise.reject(erro);
+      }
+      const copia = [...chaves];
+      return new Promise((resolve, reject) => {
+        let tx;
+        try {
+          tx = banco.transaction(LOJA, "readonly");
+        } catch (erro) {
+          reject(erro);
+          return;
+        }
+        const loja = tx.objectStore(LOJA),
+          resultado = new Array(copia.length);
+        let falha;
+        copia.forEach((chave, indice) => {
+          const pedido = loja.get(chave);
+          pedido.onsuccess = () => {
+            try {
+              resultado[indice] = { chave, ...estado(pedido.result, chave) };
+            } catch (erro) {
+              falha = erro;
+              tx.abort();
+            }
+          };
+        });
+        tx.oncomplete = () => resolve(resultado);
+        tx.onabort = () =>
+          reject(falha || tx.error || new Error("Transação interrompida."));
+        tx.onerror = () => {};
+      });
+    },
     compararEGravar(chave, revisao, valor) {
       if (
         !Number.isSafeInteger(revisao) ||

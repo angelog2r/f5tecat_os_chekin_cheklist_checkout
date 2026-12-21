@@ -218,3 +218,26 @@ test("validador pode usar a chave e não pode ser assíncrono", async (t) => {
   await assert.rejects(rejeita.compararEGravar("fila", 0, []), /assíncrona/);
   assert.deepEqual(await rejeita.ler("fila"), { revisao: 0, valor: null });
 });
+
+test("leitura de conjunto recusa duplicatas e preserva ordem e estado", async (t) => {
+  const repo = await abrir(new IDBFactory());
+  t.after(() => repo.fechar());
+  await repo.compararEGravarConjunto([
+    { chave: "historico", revisao: 0, valor: ["OS"] },
+    { chave: "catalogo", revisao: 0, valor: ["item"] },
+  ]);
+  assert.deepEqual(
+    await repo.lerConjunto(["catalogo", "ausente", "historico"]),
+    [
+      { chave: "catalogo", revisao: 1, valor: ["item"] },
+      { chave: "ausente", revisao: 0, valor: null },
+      { chave: "historico", revisao: 1, valor: ["OS"] },
+    ],
+  );
+  await assert.rejects(
+    repo.lerConjunto(["historico", "historico"]),
+    /Chave repetida/,
+  );
+  await assert.rejects(repo.lerConjunto([]), /Conjunto de chaves inválido/);
+  assert.deepEqual(await repo.ler("historico"), { revisao: 1, valor: ["OS"] });
+});

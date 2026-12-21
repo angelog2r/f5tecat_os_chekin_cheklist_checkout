@@ -197,6 +197,18 @@ test("protótipo mantém duas bases coerentes em restaurações concorrentes", a
       ]);
     }
   }
+  for (let i = 20; i < 40; i++) {
+    const [gravacao, snapshot] = await Promise.all([
+      page.evaluate((i) => window.gravarConjunto(i, `ciclo-${i}`), i),
+      outra.evaluate(() =>
+        window.repoConjunto.lerConjunto(["historico", "catalogo"]),
+      ),
+    ]);
+    expect(gravacao.ok).toBe(true);
+    expect(snapshot[0].revisao).toBe(snapshot[1].revisao);
+    expect(snapshot[0].valor).toEqual(snapshot[1].valor);
+    expect([i, i + 1]).toContain(snapshot[0].revisao);
+  }
   await Promise.all(
     [page, outra].map((aba) =>
       aba.evaluate(() => window.repoConjunto.fechar()),
