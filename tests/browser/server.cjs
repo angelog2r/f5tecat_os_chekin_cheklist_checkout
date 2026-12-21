@@ -33,19 +33,6 @@ http
       );
       return;
     }
-    // Módulo experimental disponível somente no servidor de testes, nunca no build.
-    if (file === "test-repositorio-transacional.mjs") {
-      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
-      res.end(
-        fs.readFileSync(
-          path.join(
-            __dirname,
-            "../../modules/repositorio-transacional-experimental.mjs",
-          ),
-        ),
-      );
-      return;
-    }
     if (file === "test-entry.mjs") {
       res.writeHead(200, { "content-type": "text/javascript" });
       res.end(entrada({ navegador: true }));

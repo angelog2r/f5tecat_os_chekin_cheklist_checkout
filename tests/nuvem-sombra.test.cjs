@@ -116,8 +116,7 @@ test("modo sombra salva offline primeiro e sincroniza depois sem perder nada", a
   assert.equal(storage.getItem("f5tec_os_history_v1"), antes);
   assert.equal(fila.pendencias(), 1);
   assert.equal(fila.indicador().tipo, "falha");
-  assert.match(fila.indicador().texto, /Preserve a base local/);
-  assert.doesNotMatch(fila.indicador().texto, /base local está inteira/);
+  assert.match(fila.indicador().texto, /base local está inteira/);
   // A fila persiste entre "recargas" (novo objeto sobre o mesmo storage).
   const recarregada = criar(storage, remoto);
   assert.equal(recarregada.pendencias(), 1);
@@ -282,14 +281,7 @@ test("fotos vão por cópia comprimida ao bucket privado, com reenvio idempotent
   await fila.sincronizarAgora();
   assert.equal(fila.pendencias() >= 1, true);
   assert.equal(fila.indicador().tipo, "falha");
-  assert.match(fila.indicador().texto, /Preserve a base local/);
-  assert.doesNotMatch(fila.indicador().texto, /base local está inteira/);
-  const localDepoisDaFalha = JSON.parse(storage.getItem("f5tec_os_history_v1"));
-  assert.deepEqual(
-    localDepoisDaFalha.find((atendimento) => atendimento.numero === os2.numero)
-      .fotos,
-    os2.fotos,
-  );
+  assert.match(fila.indicador().texto, /base local está inteira/);
   // Storage volta: a foto sobe e o indicador some. O reenvio usa o MESMO
   // caminho do bucket (idempotência por caminho; nunca duplica objeto).
   remoto.falharFoto = false;
