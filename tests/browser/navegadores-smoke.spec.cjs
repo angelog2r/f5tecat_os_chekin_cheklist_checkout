@@ -7,6 +7,13 @@ test("aplicação e política carregam no navegador sem erros de inicialização
   page.on("pageerror", (erro) => erros.push(erro.message));
   await page.goto("./index.html?sem-instrumentacao=1");
   const temTrava = await page.evaluate(() => Boolean(navigator.locks?.request));
+  await expect(page.locator("#avisoConcorrenciaAbas")).toContainText(
+    "use apenas uma aba ou janela",
+  );
+  await expect(page.locator("#avisoConcorrenciaAbas")).not.toHaveAttribute(
+    "hidden",
+    "",
+  );
   await expect
     .poll(() =>
       page
