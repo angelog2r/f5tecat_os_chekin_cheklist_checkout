@@ -7,15 +7,6 @@ const fs = require("node:fs"),
 const { execFileSync } = require("node:child_process");
 const { hash, arquivos } = require("./publicacao.cjs");
 const ARQUIVOS_PUBLICOS = require("./public-files.cjs");
-// A publicação anterior contém os PNGs do mascote. O candidato usa WebP;
-// a allowlist histórica permanece explícita para verificar o artefato anterior.
-const ARQUIVOS_PRODUCAO_ANTERIOR = ARQUIVOS_PUBLICOS.map((arquivo) =>
-  /^assets\/teczinho\/teczinho-(acenando|pensando|comemorando)\.webp$/.test(
-    arquivo,
-  )
-    ? arquivo.replace(/\.webp$/, ".png")
-    : arquivo,
-);
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
 const ARTEFATO = 17396582008;
 const DIGEST =
@@ -103,14 +94,10 @@ with tarfile.open(sys.argv[1]) as t:
       path.join(temp, "artifact.tar"),
       origem,
     ]);
-    const baseline = manifestarProducao(
-      origem,
-      {
-        commit: require("./producao-base.json").commit,
-        run: RUN,
-      },
-      ARQUIVOS_PRODUCAO_ANTERIOR,
-    );
+    const baseline = manifestarProducao(origem, {
+      commit: require("./producao-base.json").commit,
+      run: RUN,
+    });
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.writeFileSync(caminhoBaseline, `${JSON.stringify(baseline, null, 2)}\n`);
     fs.cpSync(origem, destino, { recursive: true });

@@ -38,9 +38,9 @@ const MOMENTOS = {
 
 const URL_ATIVOS = new URL("../assets/teczinho/", import.meta.url);
 const POSES = {
-  acenando: new URL("teczinho-acenando.webp?v=31.0", URL_ATIVOS).href,
-  pensando: new URL("teczinho-pensando.webp?v=31.0", URL_ATIVOS).href,
-  comemorando: new URL("teczinho-comemorando.webp?v=31.0", URL_ATIVOS).href,
+  acenando: new URL("teczinho-acenando.png?v=31.0", URL_ATIVOS).href,
+  pensando: new URL("teczinho-pensando.png?v=31.0", URL_ATIVOS).href,
+  comemorando: new URL("teczinho-comemorando.png?v=31.0", URL_ATIVOS).href,
 };
 const POSICAO_SESSAO = "f5tec:teczinho:posicao:v1";
 const POSICAO_AUTOMATICA_SESSAO = "f5tec:teczinho:posicao-automatica:v1";

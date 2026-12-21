@@ -160,7 +160,7 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
   await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
-    "teczinho-acenando.webp",
+    "teczinho-acenando.png",
   );
   // O Teczinho é contextual, permanece interativo e não cria corte horizontal.
   const protecao = await page.evaluate(() => ({
@@ -274,7 +274,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     "Seu aparelho está no diagnóstico.",
     "ver detalhes do atendimento",
     "Teu aparelho tá no diagnóstico. Assim que fechar, te mostro tudo por aqui.",
-    "teczinho-pensando.webp",
+    "teczinho-pensando.png",
   ],
   [
     "Aprovado",
@@ -282,7 +282,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     "Seu aparelho está no reparo.",
     "escolher pagamento",
     "Escolhe a forma que funciona melhor para ti; dá para revisar antes de aprovar.",
-    "teczinho-pensando.webp",
+    "teczinho-pensando.png",
   ],
   [
     "Orçamento Final Enviado",
@@ -290,7 +290,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     "Seu orçamento está pronto para você.",
     "ver laudo e orçamento",
     "Confere os valores com calma. Peça pelo preço que eu paguei, sem margem escondida.",
-    "teczinho-pensando.webp",
+    "teczinho-pensando.png",
   ],
   [
     "Pronto para Entrega",
@@ -298,7 +298,7 @@ for (const [status, ponto, estado, acao, fala, pose] of [
     "Seu aparelho está pronto para a entrega.",
     "confirmar coleta",
     "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
-    "teczinho-comemorando.webp",
+    "teczinho-comemorando.png",
   ],
 ]) {
   test(`Linha do Tempo Viva: ${status} acende os pontos e muda a ação do momento`, async ({
