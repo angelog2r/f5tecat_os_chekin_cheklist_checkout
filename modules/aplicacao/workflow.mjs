@@ -1,3 +1,4 @@
+import { novoIdentificadorOperacional } from "../identificadores-operacionais.mjs?v=26";
 import { reaisParaCentavos } from "../itens-orcamento.mjs?v=26";
 import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=26";
 // workflow: contratos ES explícitos, sem efeitos na importação.
@@ -10,7 +11,6 @@ import {
   fotosSaidaCapturaIds,
   hardwareAtual,
   ehPCAtual,
-  novaChaveFotosRascunho,
   parseNumeroDecimal,
   primeiroNomeCliente,
 } from "./contexto.mjs?v=26";
@@ -175,7 +175,7 @@ export function registrarRecebimentoLocal(estornoId, entrada) {
     return;
   }
   itens.push({
-    id: novaChaveFotosRascunho(),
+    id: novoIdentificadorOperacional(),
     centavos: valor,
     forma: original?.forma || entrada.forma,
     data: new Date().toISOString(),
@@ -425,7 +425,7 @@ export function registrarAceiteLocal() {
   if (!campoWorkflow("aceiteTermos").checked) return;
   if (!validarAceiteReferencia(campoWorkflow("referenciaAceite").value))
     campoWorkflow("referenciaAceite").value = JSON.stringify({
-      id: novaChaveFotosRascunho(),
+      id: novoIdentificadorOperacional(),
       versao: CFG.versaoTermos || "2026-12-03",
       data: new Date().toISOString(),
       origem: "cliente-neste-navegador",

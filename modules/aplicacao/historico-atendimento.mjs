@@ -1,3 +1,4 @@
+import { novoIdentificadorOperacional } from "../identificadores-operacionais.mjs?v=26";
 import { reservarNumeroNuvem } from "../nuvem-ambiente.mjs?v=26";
 import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=26";
 import { registrarEtapaOperacional } from "../operacao-os.mjs?v=26";
@@ -14,7 +15,6 @@ import {
   hardwareAtual,
   ehPCAtual,
   triagemAtual,
-  novaChaveFotosRascunho,
   saidaPorEscolha,
   sessao,
 } from "./contexto.mjs?v=26";
@@ -424,7 +424,7 @@ export async function salvarOS(status, encerramentoISO = null) {
         "A OS aberta não está mais no histórico. Reabra o atendimento; nenhuma nova OS foi criada.",
       );
     dados.numero = numeroReservado || gerarNumeroOS(h);
-    dados.idInterno = novaChaveFotosRascunho();
+    dados.idInterno = novoIdentificadorOperacional();
     dados.criadoEm = new Date().toISOString();
     registrarEtapaOperacional(dados, undefined, dados.atualizadoEm);
     preservarEncerramentoOS(dados);
