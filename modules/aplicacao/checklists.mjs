@@ -63,7 +63,10 @@ export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
       if (chave.startsWith("hw_"))
         inp.addEventListener("change", sincronizarPecasChecklist);
       pill.appendChild(inp);
-      pill.appendChild(document.createTextNode(op));
+      if (chave === "comodato" && op.startsWith("Sim")) {
+        inp.setAttribute("aria-label", op);
+        pill.appendChild(document.createTextNode("Sim"));
+      } else pill.appendChild(document.createTextNode(op));
       grp.appendChild(pill);
     });
     if (chave.startsWith("hw_")) {

@@ -134,7 +134,7 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.heights[1]).toBe(layout.heights[2]);
     expect(layout.separated).toBe(true);
     expect(layout.inViewport).toBe(true);
-    expect(layout.speechVisible).toBe(true);
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     expect(layout.speechCoversProtectedControl).toBe(false);
     expect(await page.locator("#cliente").isVisible()).toBe(true);
     expect(
@@ -311,7 +311,7 @@ test("Guiado: Novo Atendimento confirma, cancela sem perder dados e reinicia no 
   await revelar(page, "aceiteTermos");
   await page.locator("#aceiteTermos").check();
   await expect(page.locator("#flowNext")).toBeHidden();
-  await expect(page.locator(".flow-review")).toHaveCount(0);
+  await expect(page.locator(".flow-review")).toBeHidden();
   await expect(page.locator(".btn-submit")).toBeVisible();
   expect(await page.evaluate(() => formularioValidoVisivel())).toBe(false);
   await page.evaluate(() => {
@@ -509,10 +509,25 @@ test("Guiado: check-in completo percorre perguntas e só compartilha no envio ex
       "Atualização Tecnológica",
     );
   }
-  await expect(page.locator(".flow-review")).toHaveCount(0);
+  await expect(page.locator(".flow-review")).toBeHidden();
   await expect(page.locator(".btn-submit")).toBeVisible();
   expect(await page.evaluate(() => window.__envios.length)).toBe(0);
   await page.locator(".btn-submit").click();
+  await expect(page.locator(".flow-review")).toBeVisible();
+  await expect(page.locator("#flowRevisaoDados")).toContainText(
+    "Cliente sintético",
+  );
+  await expect(page.locator("#flowRevisaoDados")).toContainText("Smartphone");
+  await expect(page.locator("#flowRevisaoDados")).toContainText(
+    "Informada (oculta)",
+  );
+  await expect(page.locator("#flowRevisaoDados")).not.toContainText(
+    "Sem senha",
+  );
+  expect(await page.evaluate(() => window.__envios.length)).toBe(0);
+  await page
+    .getByRole("button", { name: "Enviar para F5 Tec", exact: true })
+    .click();
   await expect.poll(() => page.evaluate(() => window.__envios.length)).toBe(1);
   expect(await page.evaluate(() => getHistorico().length)).toBe(1);
   // Nem o navegador nem o guia criam uma segunda cópia do desbloqueio.
@@ -654,7 +669,7 @@ test("Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
       return false;
     }, painel);
     expect(ultima).toBe(true);
-    await expect(page.locator(".flow-review")).toHaveCount(0);
+    await expect(page.locator(".flow-review")).toBeHidden();
     await expect(page.locator("#flowNext")).toBeHidden();
     await expect(page.locator(".btn-submit")).toBeVisible();
     await expect(page.locator("[data-flow-current]")).toHaveCount(1);
@@ -663,10 +678,10 @@ test("Sem revisão em nenhuma etapa: ação final na última pergunta e voltar s
     expect(await page.evaluate(() => window.__envios)).toBe(0);
   }
   await page.evaluate(() => alternarModo("os", true));
-  await expect(page.locator(".flow-review")).toHaveCount(0);
+  await expect(page.locator(".flow-review")).toBeHidden();
   await expect(page.locator("#flowHeader")).toBeHidden();
   await page.evaluate(() => alternarModo("historico", true));
-  await expect(page.locator(".flow-review")).toHaveCount(0);
+  await expect(page.locator(".flow-review")).toBeHidden();
   await expect(page.locator("#buscaHistorico")).toBeVisible();
 });
 

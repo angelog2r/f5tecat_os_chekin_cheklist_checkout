@@ -113,13 +113,22 @@ test("computador: arrasto com mouse nÃ£o abre ajuda; clique curto abre e a posiÃ
         help.top >= 0 &&
         help.right <= innerWidth &&
         help.bottom <= innerHeight,
-      adjacent:
-        Math.abs(help.left - mascot.right) <= 12 ||
-        Math.abs(mascot.left - help.right) <= 12,
+      livre: [
+        mascot,
+        ...["#flowTitle", "#cliente", "#flowNext"].map((id) =>
+          document.querySelector(id).getBoundingClientRect(),
+        ),
+      ].every(
+        (alvo) =>
+          help.right <= alvo.left ||
+          alvo.right <= help.left ||
+          help.bottom <= alvo.top ||
+          alvo.bottom <= help.top,
+      ),
     };
   });
   expect(baloes.inside).toBe(true);
-  expect(baloes.adjacent).toBe(true);
+  expect(baloes.livre).toBe(true);
   await page.locator("#cliente").fill("Cliente QA persistente");
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);

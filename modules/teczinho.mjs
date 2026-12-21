@@ -63,7 +63,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   };
   const momentoInicial = MOMENTOS[opcoes.momento] ? opcoes.momento : "chegada";
   const raiz = doc.createElement("aside");
-  raiz.className = "teczinho";
+  raiz.className = "teczinho teczinho-silencioso";
   raiz.id = "teczinho";
   raiz.setAttribute("aria-label", "Teczinho, ajudante da F5 Tec");
 
@@ -284,6 +284,28 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function posicionarInicialNoTitulo(forcar = false) {
     if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
       return;
+    if (
+      doc.body.hasAttribute("data-acesso-tecnico") &&
+      !doc.body.hasAttribute("data-menu-assistencia") &&
+      !doc.body.hasAttribute("data-guided")
+    ) {
+      const botaoMenu = doc.getElementById("voltarMenuAssistencia");
+      const cabecalho = doc.getElementById("retornoMenuAssistencia");
+      if (
+        botaoMenu?.getClientRects().length &&
+        cabecalho?.getClientRects().length
+      ) {
+        const menu = botaoMenu.getBoundingClientRect();
+        const barra = cabecalho.getBoundingClientRect();
+        const box = raiz.getBoundingClientRect();
+        posicaoAutomatica = true;
+        aplicarPosicao(
+          menu.left - box.width - 12,
+          barra.top + (barra.height - box.height) / 2,
+        );
+        return;
+      }
+    }
     const titulo = doc.body.hasAttribute("data-menu-assistencia")
       ? doc.getElementById("tituloMenuAssistencia")
       : doc.body.hasAttribute("data-guided")
@@ -332,6 +354,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   posicionarAposLayout();
   win.document.fonts?.ready?.then(posicionarAposLayout);
   win.addEventListener("load", posicionarAposLayout, { once: true });
+  doc.addEventListener("darktech:modo", () => {
+    if (ancoragemInicialAtiva && !restaurouPosicao) posicionarAposLayout();
+  });
   if (!restaurouPosicao && win.ResizeObserver) {
     const tituloInicial = doc.getElementById("flowTitle");
     const cabecalhoInicial = doc.querySelector(".flow-header");
@@ -427,12 +452,31 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     agendarPosicionamento(posicionarAjudaContextual);
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
+  avatar.addEventListener("keydown", (event) => {
+    const direcoes = {
+      ArrowLeft: [-16, 0],
+      ArrowRight: [16, 0],
+      ArrowUp: [0, -16],
+      ArrowDown: [0, 16],
+    };
+    const direcao = direcoes[event.key];
+    if (!direcao) return;
+    event.preventDefault();
+    const box = raiz.getBoundingClientRect();
+    ancoragemInicialAtiva = false;
+    restaurouPosicao = true;
+    posicaoAutomatica = false;
+    aplicarPosicao(box.left + direcao[0], box.top + direcao[1]);
+  });
   avatar.addEventListener("pointerdown", iniciarGesto);
-  avatar.addEventListener("mousedown", iniciarGesto);
   doc.addEventListener("pointermove", moverGesto);
   doc.addEventListener("pointerup", finalizarGesto);
-  doc.addEventListener("mousemove", moverGesto);
-  doc.addEventListener("mouseup", finalizarGesto);
+  // O mouse sintético emitido após um toque não pode abrir e fechar a ajuda.
+  if (!win.PointerEvent) {
+    avatar.addEventListener("mousedown", iniciarGesto);
+    doc.addEventListener("mousemove", moverGesto);
+    doc.addEventListener("mouseup", finalizarGesto);
+  }
   doc.addEventListener("pointercancel", () => {
     gesto = null;
     raiz.classList.remove("teczinho-arrastando");

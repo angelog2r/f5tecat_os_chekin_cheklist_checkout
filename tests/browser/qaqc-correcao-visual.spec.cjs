@@ -1,0 +1,105 @@
+const { test, expect } = require("@playwright/test");
+
+async function abrir(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#cliente")).toBeVisible();
+}
+
+test("ajuda fica recolhida ao trocar etapa, alterna em um clique e aceita teclado", async ({
+  page,
+}) => {
+  await abrir(page);
+  const avatar = page.locator("#teczinhoAvatar");
+  const ajuda = page.locator("#flowHelp");
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
+  await expect(ajuda).toBeHidden();
+  await avatar.click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await expect(ajuda).toBeVisible();
+  const dentro = await ajuda.evaluate((el) => {
+    const a = el.getBoundingClientRect();
+    const alvos = ["#flowTitle", "#cliente", "#flowNext"].map((id) =>
+      document.querySelector(id).getBoundingClientRect(),
+    );
+    return (
+      a.left >= 0 &&
+      a.right <= innerWidth &&
+      alvos.every(
+        (b) =>
+          a.right <= b.left ||
+          b.right <= a.left ||
+          a.bottom <= b.top ||
+          b.bottom <= a.top,
+      )
+    );
+  });
+  expect(dentro).toBe(true);
+  await avatar.click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
+  await expect(ajuda).toBeHidden();
+  await page.locator("#cliente").fill("Cliente de teste");
+  await page.locator("#flowNext").click();
+  await expect(ajuda).toBeHidden();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
+  const antes = await avatar.boundingBox();
+  expect(antes.width).toBeGreaterThanOrEqual(44);
+  expect(antes.height).toBeGreaterThanOrEqual(44);
+  await avatar.focus();
+  await page.keyboard.press("ArrowLeft");
+  const depois = await avatar.boundingBox();
+  expect(depois.x).toBeLessThan(antes.x);
+  await expect(ajuda).toBeHidden();
+});
+
+test("rodapé e espaçamento mantêm ordem, grade compacta e alvos acessíveis", async ({
+  page,
+}) => {
+  await abrir(page);
+  const layout = await page.evaluate(() => {
+    const box = (seletor) =>
+      document.querySelector(seletor).getBoundingClientRect();
+    const cartao = box("#blocoDadosOS");
+    const nav = box("#flowNavigation");
+    const rodape = box(".site-footer");
+    const links = [...document.querySelectorAll(".site-footer-links a")];
+    const b = links.map((el) => el.getBoundingClientRect());
+    return {
+      gap1: nav.top - cartao.bottom,
+      gap2: rodape.top - nav.bottom,
+      aval: b[5].top,
+      youtube: b[4].top,
+      minimum: b.every((r) => r.width >= 44 && r.height >= 44),
+      order: document.querySelector(".site-footer-content").firstElementChild
+        .className,
+      logo: box(".tech-header .abertura-neon-logo").width,
+    };
+  });
+  expect(layout.gap1).toBeLessThanOrEqual(24);
+  expect(layout.gap2).toBeLessThanOrEqual(24);
+  expect(layout.aval).toBe(layout.youtube);
+  expect(layout.minimum).toBe(true);
+  expect(layout.order).toBe("site-footer-extra");
+  expect(layout.logo).toBeGreaterThan(110);
+});
+
+test("ao recarregar sem senha persistida, aceite não permanece marcado", async ({
+  page,
+}) => {
+  await abrir(page);
+  await page.evaluate(() =>
+    window.__f5guia.revelar(document.getElementById("aceiteTermos")),
+  );
+  await page.locator("#aceiteTermos").check();
+  await expect(page.locator("#aceiteTermos")).toBeChecked();
+  expect(await page.evaluate(() => salvarRascunho())).toBe(true);
+  await page.reload();
+  await page.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await expect(page.locator("#aceiteTermos")).not.toBeChecked();
+  await expect(page.locator("#senha")).toHaveValue("");
+});

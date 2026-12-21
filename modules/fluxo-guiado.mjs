@@ -11,6 +11,12 @@ export function iniciarFluxoGuiado({
   ("use strict");
   const form = document.getElementById("formOS");
   if (!form) return;
+  // A senha nunca é persistida. Depois de recarregar, o aceite volta a ser
+  // solicitado junto com ela, evitando uma confirmação visual incompleta.
+  const aceiteInicial = document.getElementById("aceiteTermos");
+  const senhaInicial = document.getElementById("senha");
+  if (aceiteInicial?.checked && !senhaInicial?.value)
+    aceiteInicial.checked = false;
   const panelIds = {
     cliente: "painelCliente",
     tecnico: "blocoTecnico",
@@ -70,7 +76,11 @@ export function iniciarFluxoGuiado({
       details.className = "inline-help";
       details.dataset.helpDetails = "";
       const summary = document.createElement("summary");
-      summary.textContent = "Ajuda";
+      const contexto =
+        el.closest(".field")?.querySelector("label, legend") ||
+        el.closest("section, fieldset")?.querySelector("h2, h3, legend");
+      const nome = contexto?.textContent?.trim().replace(/\s*\*\s*$/, "");
+      summary.textContent = nome ? `Ajuda: ${nome}` : "Ajuda desta seção";
       el.before(details);
       details.append(summary, el);
     };
@@ -152,6 +162,82 @@ export function iniciarFluxoGuiado({
   help.setAttribute("aria-live", "polite");
   help.dataset.flowUi = "";
   header.appendChild(help);
+  const revisao = document.createElement("dialog");
+  revisao.id = "flowRevisao";
+  revisao.className = "flow-review";
+  revisao.setAttribute("aria-labelledby", "flowRevisaoTitulo");
+  const tituloRevisao = document.createElement("h2");
+  tituloRevisao.id = "flowRevisaoTitulo";
+  tituloRevisao.textContent = "Revise seus dados antes de enviar";
+  const avisoRevisao = document.createElement("p");
+  avisoRevisao.textContent =
+    "Confira as respostas. A senha do aparelho não é exibida nesta revisão.";
+  const listaRevisao = document.createElement("dl");
+  listaRevisao.id = "flowRevisaoDados";
+  const voltarRevisao = document.createElement("button");
+  voltarRevisao.type = "button";
+  voltarRevisao.textContent = "Voltar para corrigir";
+  const enviarRevisao = document.createElement("button");
+  enviarRevisao.type = "button";
+  enviarRevisao.className = "btn-primary";
+  enviarRevisao.textContent = "Enviar para F5 Tec";
+  revisao.append(
+    tituloRevisao,
+    avisoRevisao,
+    listaRevisao,
+    voltarRevisao,
+    enviarRevisao,
+  );
+  document.body.append(revisao);
+  let envioAposRevisao = false;
+  voltarRevisao.addEventListener("click", () => revisao.close());
+  enviarRevisao.addEventListener("click", () => {
+    revisao.close();
+    envioAposRevisao = true;
+    form.requestSubmit();
+    envioAposRevisao = false;
+  });
+  function mostrarRevisao() {
+    listaRevisao.replaceChildren();
+    const painel = $("painelCliente");
+    for (const el of painel.querySelectorAll("input, select, textarea")) {
+      if (
+        el.disabled ||
+        !visivelNoNegocio(el) ||
+        ["hidden", "file", "submit", "button"].includes(el.type)
+      )
+        continue;
+      if (["radio", "checkbox"].includes(el.type) && !el.checked) continue;
+      const valor =
+        el.type === "password"
+          ? el.value
+            ? "Informada (oculta)"
+            : ""
+          : el.type === "checkbox"
+            ? "Sim"
+            : el.tagName === "SELECT"
+              ? el.selectedOptions[0]?.textContent
+              : el.value;
+      if (!valor?.trim()) continue;
+      const rotulo =
+        (el.type === "radio"
+          ? el.closest("fieldset")?.querySelector("legend")?.textContent?.trim()
+          : "") ||
+        el.labels?.[0]?.textContent?.trim() ||
+        el.closest("fieldset")?.querySelector("legend")?.textContent?.trim() ||
+        el.getAttribute("aria-label") ||
+        el.name ||
+        el.id;
+      if (!rotulo) continue;
+      const termo = document.createElement("dt");
+      const resposta = document.createElement("dd");
+      termo.textContent = rotulo;
+      resposta.textContent = valor.trim();
+      listaRevisao.append(termo, resposta);
+    }
+    revisao.showModal();
+    voltarRevisao.focus();
+  }
   const techHelpButton = document.createElement("button");
   techHelpButton.type = "button";
   techHelpButton.id = "flowTechHelpButton";
@@ -163,6 +249,22 @@ export function iniciarFluxoGuiado({
   techHelpButton.hidden = true;
   header.querySelector(".flow-meta").appendChild(techHelpButton);
   const mascot = $("teczinho");
+  // Nas telas técnicas sem guia, a fala entra no fluxo para não cobrir a página.
+  function posicionarAjudaTecnica(aberta) {
+    if (!mascot) return;
+    if (aberta && !$("bootScreen")?.open) {
+      const destino = document.body.hasAttribute("data-menu-assistencia")
+        ? $("conteudoAssistencia")
+        : $("main");
+      if (destino) {
+        mascot.dataset.inlineAjuda = "";
+        destino.prepend(mascot);
+      }
+    } else if (mascot.hasAttribute("data-inline-ajuda")) {
+      delete mascot.dataset.inlineAjuda;
+      document.body.append(mascot);
+    }
+  }
   // O mascote permanece fora do cabeçalho, também disponível nas telas técnicas.
   function atualizarAjuda() {
     help.hidden = !techHelpOpen;
@@ -181,6 +283,7 @@ export function iniciarFluxoGuiado({
     if (event.key !== "Escape" || !techHelpOpen) return;
     techHelpOpen = false;
     mascot?.classList.add("teczinho-silencioso");
+    posicionarAjudaTecnica(false);
     atualizarAjuda();
     event.preventDefault();
   });
@@ -202,6 +305,7 @@ export function iniciarFluxoGuiado({
       mascote
         ?.querySelector(".teczinho-avatar")
         ?.setAttribute("aria-expanded", String(techHelpOpen));
+      posicionarAjudaTecnica(techHelpOpen);
       return;
     }
     techHelpOpen = !techHelpOpen;
@@ -474,6 +578,14 @@ export function iniciarFluxoGuiado({
     }
     clearProjection();
     if (!panel || key === "os") {
+      if (lastMode !== key) {
+        techHelpOpen = false;
+        mascot?.classList.add("teczinho-silencioso");
+        mascot
+          ?.querySelector(".teczinho-avatar")
+          ?.setAttribute("aria-expanded", "false");
+        posicionarAjudaTecnica(false);
+      }
       $("teczinho")?.classList.remove("teczinho-inativo");
       header.hidden = true;
       nav.hidden = true;
@@ -540,7 +652,11 @@ export function iniciarFluxoGuiado({
         $(id).dataset.flowCard = "";
       else $(id).removeAttribute("data-flow-card");
     }
-    if (lastMode !== key || lastUnit !== active) techHelpOpen = false;
+    if (lastMode !== key || lastUnit !== active) {
+      techHelpOpen = false;
+      mascot?.classList.add("teczinho-silencioso");
+      posicionarAjudaTecnica(false);
+    }
     const nextHelpDetails =
       active?.querySelector("details[data-help-details]") || null;
     if (
@@ -712,6 +828,13 @@ export function iniciarFluxoGuiado({
       const error = validQuestion(state.current);
       if (error) {
         $("flowFeedback").textContent = error.message;
+        error.el.setAttribute("aria-invalid", "true");
+        const descricoes = (error.el.getAttribute("aria-describedby") || "")
+          .split(/\s+/)
+          .filter(Boolean);
+        if (!descricoes.includes("flowFeedback"))
+          descricoes.push("flowFeedback");
+        error.el.setAttribute("aria-describedby", descricoes.join(" "));
         error.el.focus();
         return;
       }
@@ -783,10 +906,32 @@ export function iniciarFluxoGuiado({
         event.preventDefault();
         event.stopImmediatePropagation();
         move(1);
+      } else if (
+        mode() === "cliente" &&
+        !envioAposRevisao &&
+        form.querySelector(".btn-submit")?.getAttribute("aria-disabled") ===
+          "false"
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        mostrarRevisao();
       }
     },
     true,
   );
+  const limparErro = (event) => {
+    const el = event.target;
+    if (el?.getAttribute?.("aria-invalid") !== "true") return;
+    el.removeAttribute("aria-invalid");
+    const descricoes = (el.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter((id) => id && id !== "flowFeedback");
+    if (descricoes.length)
+      el.setAttribute("aria-describedby", descricoes.join(" "));
+    else el.removeAttribute("aria-describedby");
+  };
+  form.addEventListener("input", limparErro);
+  form.addEventListener("change", limparErro);
   form.addEventListener("input", schedule);
   form.addEventListener("change", schedule);
   document.addEventListener("darktech:modo", () => render());

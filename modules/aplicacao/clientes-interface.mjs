@@ -58,7 +58,7 @@ export function prepararClientes(root) {
       );
     el("Lista").replaceChildren();
     el("Contagem").textContent =
-      `${itens.length} clientes na agenda deste cache. Mostrando até 30 de ${filtrados.length} resultados. A agenda não reescreve clientes de OS antigas.`;
+      `${itens.length} ${itens.length === 1 ? "cliente" : "clientes"} na agenda deste cache. Mostrando até 30 de ${filtrados.length} ${filtrados.length === 1 ? "resultado" : "resultados"}. A agenda não reescreve clientes de OS antigas.`;
     for (const c of filtrados.slice(0, 30)) {
       const li = d.createElement("li"),
         b = d.createElement("button");

@@ -22,10 +22,13 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(
     page.getByRole("button", { name: "Pular abertura" }),
   ).toBeVisible();
-  // Identidade visual (1.31.0): o logo aparece na apresentação e na abertura.
+  // A marca também está presente no cabeçalho da assistência.
   await expect(
     page.locator('img[src^="./logo-f5tec-transparente.png"]'),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
+  await expect(
+    page.locator("#retornoMenuAssistencia .technical-header-logo"),
+  ).toHaveCount(1);
   await expect(
     page.locator(
       '#presentationPanel img[src^="./logo-f5tec-transparente.png"]',

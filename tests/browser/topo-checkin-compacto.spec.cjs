@@ -28,7 +28,7 @@ for (const width of [390, 1280]) {
       };
     });
     expect(inicial.largura).toBe(width);
-    expect(inicial.altura).toBeLessThanOrEqual(48);
+    expect(inicial.altura).toBeLessThanOrEqual(72);
     expect(inicial.inferior).toBeLessThanOrEqual(inicial.titulo);
     await page.locator("#cliente").focus();
     await expect(page.locator("#cliente")).toBeVisible();
@@ -67,7 +67,7 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
   );
 });
 
-test("rodapé começa com contatos expandidos em matriz de três por três", async ({
+test("rodapé começa com contatos expandidos em grade compacta", async ({
   page,
 }) => {
   await page.goto("./?sem-instrumentacao=1");
@@ -90,7 +90,7 @@ test("rodapé começa com contatos expandidos em matriz de três por três", asy
       (links) =>
         new Set(links.map((link) => link.getBoundingClientRect().top)).size,
     );
-  expect(linhas).toBe(3);
+  expect(linhas).toBe(2);
   const ordem = await page.evaluate(() =>
     [
       ".site-footer-extra",

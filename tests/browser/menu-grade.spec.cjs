@@ -53,7 +53,7 @@ for (const width of [320, 390, 1280]) {
           b.scrollWidth <= b.clientWidth + 1,
       ),
     }));
-    expect(medidas.colunas).toBe(width < 850 ? 2 : 3);
+    expect(medidas.colunas).toBe(width < 850 ? 3 : 4);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
     const pasta = path.resolve(
@@ -176,6 +176,8 @@ test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
   await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
   await page.locator("#btnModoTecnico").focus();
   await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#btnModoHistorico")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
   await expect(page.locator("#btnModoCheckout")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#blocoCheckout")).toBeVisible();

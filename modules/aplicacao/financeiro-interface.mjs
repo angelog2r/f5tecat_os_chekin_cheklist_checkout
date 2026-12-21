@@ -52,6 +52,15 @@ export function prepararFinanceiro(root) {
   };
   const moeda = (c) =>
     (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const dataAuditoria = (valor) => {
+    const data = new Date(valor);
+    return Number.isNaN(data.getTime())
+      ? String(valor || "Data não informada")
+      : data.toLocaleString("pt-BR", {
+          dateStyle: "short",
+          timeStyle: "short",
+        });
+  };
   let leitura = null,
     ordens = [],
     resumo,
@@ -203,7 +212,7 @@ export function prepararFinanceiro(root) {
           );
         for (const c of os.financeiro?.correcoes || [])
           auditoria(
-            `${c.registradoEm} · OS ${os.numero} · ${c.anterior.quitacao.id} · ${moeda(c.anterior.quitacao.centavos)} · ${c.motivo}`,
+            `${dataAuditoria(c.registradoEm)} · OS ${os.numero} · Referência: ${c.anterior.quitacao.id} · ${moeda(c.anterior.quitacao.centavos)} · Motivo: ${c.motivo}`,
           );
       }
       for (const l of leitura.itens) {
@@ -214,7 +223,7 @@ export function prepararFinanceiro(root) {
           );
         else
           auditoria(
-            `${l.correcao.registradoEm} · Manual ${l.id} · ${moeda(l.centavos)} · ${l.correcao.motivo}`,
+            `${dataAuditoria(l.correcao.registradoEm)} · Lançamento manual · Referência: ${l.id} · ${moeda(l.centavos)} · Motivo: ${l.correcao.motivo}`,
           );
       }
       if (correcaoEscolhido) el("CorrecaoRegistro").value = correcaoEscolhido;

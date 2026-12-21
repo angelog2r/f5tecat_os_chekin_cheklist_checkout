@@ -245,13 +245,16 @@ test("passar de cinco segundos não dispensa a confirmação real do sistema", (
   assert.equal(doc.getElementById("bootScreen").open, false);
 });
 
-test("logo existe apenas na apresentação; demais páginas ficam sem a imagem", (t) => {
+test("logo identifica apresentação, cliente e navegação técnica", (t) => {
   const { doc } = boot(t, { initialize: false });
-  // A identidade visual (1.31.0) mostra o logo também na abertura do cliente.
+  // A marca também identifica a navegação da assistência.
   assert.equal(
     doc.querySelectorAll('img[src="./logo-f5tec-transparente.png?v=31.0"]')
       .length,
-    2,
+    3,
+  );
+  assert.ok(
+    doc.querySelector("#retornoMenuAssistencia img.technical-header-logo"),
   );
   assert.ok(
     doc.querySelector(
