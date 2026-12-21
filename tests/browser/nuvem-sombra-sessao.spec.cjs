@@ -223,3 +223,46 @@ test("trocar para outra empresa não reativa a cópia da empresa anterior", asyn
     "",
   );
 });
+
+test("falha assíncrona ao enfileirar avisa imediatamente sem declarar cópia garantida", async ({
+  page,
+}) => {
+  await simularNuvem(page, [EMPRESA_A]);
+  await abrirAreaDaEquipe(page);
+  await page
+    .locator("#nuvemConfiguracaoConexao")
+    .evaluate((e) => (e.open = true));
+  await page
+    .locator("#nuvemURL")
+    .fill("https://abcdefghijklmnopqrst.supabase.co");
+  await page
+    .locator("#nuvemChave")
+    .fill("sb_publishable_chave_ficticia_para_testes");
+  await entrar(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.locks, "request", {
+      configurable: true,
+      value: () => Promise.reject(new Error("Falha sintética de coordenação")),
+    });
+  });
+  await page.locator("#nuvemSombraAtivar").click();
+  await page.evaluate(() => {
+    document.dispatchEvent(
+      new CustomEvent("f5tec:os-salva", {
+        detail: {
+          os: {
+            numero: "2026-9901",
+            status: "Em Diagnóstico",
+            cliente: { nome: "Pessoa fictícia" },
+            aparelho: { modelo: "QA" },
+            registros: [],
+            pagamento: { total: 100 },
+          },
+        },
+      }),
+    );
+  });
+  await expect(page.locator("#nuvemSombraEstado")).toContainText(
+    "A cópia desse atendimento não está garantida",
+  );
+});
