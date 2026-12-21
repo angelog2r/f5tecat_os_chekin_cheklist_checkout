@@ -44,3 +44,5 @@ O Playwright mantém `list` localmente e usa `list` + reporter nativo `github` q
 ## Orçamento de arquivos
 
 O teste `tests/orcamento-desempenho.test.cjs` limita o tamanho do HTML principal e das três imagens publicadas do mascote, para detectar regressões de peso no CI. É um limite de bytes, não uma medição de LCP, fluidez ou Lighthouse. Mudanças visuais legítimas que precisem superar o orçamento devem ser justificadas e medidas em navegador, especialmente em celular, antes de revisar o limite.
+
+O smoke de navegador também atrasa em 600 ms a entrega de três recursos locais, verifica a inicialização e a recuperação de rascunho sintético após recarregar. Esse ensaio cobre ordem e latência controlada, não simula taxa de transferência, CPU lenta ou rede móvel real; não mede LCP nem define meta de velocidade. Chromium roda na suíte principal, e Firefox/WebKit no CI de compatibilidade.
