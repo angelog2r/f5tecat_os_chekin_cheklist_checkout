@@ -330,7 +330,7 @@ test("modo sombra preserva base e exibe falha quando há recuperação pendente"
     ),
     /operação interrompida/,
   );
-  assert.throws(() => fila.enfileirar(ordem()), /operação interrompida/);
+  await assert.rejects(fila.enfileirar(ordem()), /operação interrompida/);
   const indicador = fila.indicador();
   assert.equal(indicador.tipo, "falha");
   assert.match(indicador.texto, /Preserve a base local/);
@@ -361,5 +361,105 @@ test("modo sombra recusa aplicação se recuperação começa durante cálculo a
   assert.equal(
     storage.getItem(base + ":restauracao-completa"),
     "journal sintético",
+  );
+});
+
+test("salvamentos simultâneos na mesma aba preservam as duas entradas da fila sombra", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const primeira = ordem("2026-9901"),
+    segunda = ordem("2026-9902");
+  storage.setItem(base, JSON.stringify([primeira, segunda]));
+  const fila = criar(storage, remoto);
+  await Promise.all([fila.enfileirar(primeira), fila.enfileirar(segunda)]);
+  const pendentes = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.deepEqual(pendentes.map((m) => m.dados.numero).sort(), [
+    "2026-9901",
+    "2026-9902",
+  ]);
+  assert.equal(new Set(pendentes.map((m) => m.operacao)).size, 2);
+  assert.equal(fila.pendencias(), 2);
+  const resultado = await fila.sincronizarAgora();
+  assert.equal(resultado.ok, true);
+  assert.equal(fila.pendencias(), 0);
+  assert.deepEqual([...remoto.remotas.keys()].sort(), [
+    "2026-9901",
+    "2026-9902",
+  ]);
+  assert.deepEqual(
+    JSON.parse(storage.getItem(base))
+      .map((os) => os.numero)
+      .sort(),
+    ["2026-9901", "2026-9902"],
+  );
+});
+
+test("inclusões da mesma OS mantêm ordem quando cálculo da primeira é lento", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const anterior = ordem(),
+    atual = ordem();
+  anterior.aparelho.modelo = "anterior";
+  atual.aparelho.modelo = "atual";
+  storage.setItem(base, JSON.stringify([atual]));
+  let liberarPrimeira;
+  const bloqueio = new Promise((resolve) => {
+    liberarPrimeira = resolve;
+  });
+  const iniciadas = [];
+  const { carimboNuvem } = require("../modules/nuvem-sincronizacao.mjs");
+  const fila = criarFilaSombra({
+    storage,
+    base,
+    api: remoto.api,
+    empresa: EMPRESA,
+    papel: "administrador",
+    novoId: randomUUID,
+    async calcularCarimbo(dados) {
+      iniciadas.push(dados.aparelho.modelo);
+      if (dados.aparelho.modelo === "anterior") await bloqueio;
+      return carimboNuvem(dados);
+    },
+  });
+  const primeira = fila.enfileirar(anterior),
+    segunda = fila.enfileirar(atual);
+  await new Promise(setImmediate);
+  assert.deepEqual(iniciadas, ["anterior"]);
+  liberarPrimeira();
+  await Promise.all([primeira, segunda]);
+  const itens = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0].dados.aparelho.modelo, "atual");
+  assert.deepEqual(iniciadas, ["anterior", "atual"]);
+});
+
+test("falha de uma inclusão sombra não bloqueia inclusão posterior", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  let chamadas = 0;
+  const { carimboNuvem } = require("../modules/nuvem-sincronizacao.mjs");
+  const fila = criarFilaSombra({
+    storage,
+    base,
+    api: remoto.api,
+    empresa: EMPRESA,
+    papel: "administrador",
+    novoId: randomUUID,
+    async calcularCarimbo(dados) {
+      if (++chamadas === 1) throw new Error("falha sintética");
+      return carimboNuvem(dados);
+    },
+  });
+  const primeira = fila.enfileirar(ordem("2026-9901"));
+  const segunda = fila.enfileirar(ordem("2026-9902"));
+  await assert.rejects(primeira, /falha sintética/);
+  await segunda;
+  const itens = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.deepEqual(
+    itens.map((m) => m.dados.numero),
+    ["2026-9902"],
   );
 });

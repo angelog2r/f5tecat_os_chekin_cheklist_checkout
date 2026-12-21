@@ -176,6 +176,7 @@ export function criarFilaSombra({
   novoId,
   crypto = globalThis.crypto,
   comprimir = comprimirFotoNuvem,
+  calcularCarimbo = carimboNuvem,
 }) {
   if (!uuid(empresa)) throw new Error("Empresa de nuvem inválida.");
   if (!["administrador", "tecnico", "atendente"].includes(papel))
@@ -195,23 +196,26 @@ export function criarFilaSombra({
   let ultimoErro = null,
     timer = null,
     aoOnline = null,
-    ocupado = false;
+    ocupado = false,
+    ultimaInclusao = Promise.resolve();
 
   function enfileirar(os) {
     const [valido] = validarHistorico([os]);
     const dados = dadosParaNuvem(valido, papel);
     const numero = dados.numero;
-    const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
-    const conhecida = estado.bases[numero];
-    const entrada = {
-      operacao: novoId(),
-      id: conhecida?.id || null,
-      revisao: conhecida?.revisao || 0,
-      hash: null,
-      dados,
-    };
-    return carimboNuvem(dados).then((hash) => {
-      entrada.hash = hash;
+    const inclusao = ultimaInclusao.then(async () => {
+      const hash = await calcularCarimbo(dados);
+      // A leitura deve acontecer depois do cálculo assíncrono: duas chamadas
+      // na mesma aba não podem gravar a partir de um mesmo estado antigo.
+      const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
+      const conhecida = estado.bases[numero];
+      const entrada = {
+        operacao: novoId(),
+        id: conhecida?.id || null,
+        revisao: conhecida?.revisao || 0,
+        hash,
+        dados,
+      };
       const fila = estado.fila.filter((m) => m.dados.numero !== numero);
       fila.push(entrada);
       const usuario = api.usuario()?.id;
@@ -235,6 +239,9 @@ export function criarFilaSombra({
         gravarFila(fotos);
       }
     });
+    // Uma falha é devolvida ao chamador, mas não interrompe inclusões futuras.
+    ultimaInclusao = inclusao.catch(() => {});
+    return inclusao;
   }
 
   async function processarFotos() {
