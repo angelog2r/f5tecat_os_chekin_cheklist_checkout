@@ -8,7 +8,7 @@ A aplicação usa armazenamento do navegador para dados operacionais e permite c
 
 ## Concorrência e recuperação
 
-Operações que atualizam vários registros usam journal e, nos fluxos protegidos, Web Locks. Comparar revisões antes de escrever ajuda a detectar alterações, mas não é uma operação atômica entre abas: não serve, sozinho, para substituir uma trava. Na ausência de Web Locks, as operações protegidas falham sem alterar os dados. Qualquer alternativa precisa coordenar todos os escritores, lidar com fechamento de abas e ser testada com concorrência real antes de ser ativada.
+Algumas operações que atualizam vários registros usam journal e Web Locks. Ensaios separados reproduziram leituras antigas e risco de sobrescrita entre abas no Firefox e no WebKit, mesmo com Web Locks. Esse problema não foi corrigido nesta entrega; usar uma única aba reduz a exposição, mas não é garantia. Comparar revisões em localStorage não é uma operação atômica. Na ausência de Web Locks, algumas operações são bloqueadas, mas outras ainda podem gravar sem exclusão. A investigação e os testes de concorrência foram preservados no comentário do PR para trabalho posterior.
 
 ## Fotos e serviços externos
 
