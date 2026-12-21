@@ -153,6 +153,17 @@ test("backup recusa base64 inválido após o cabeçalho da foto", async () => {
   await assert.rejects(validarBackupCompleto(backup));
 });
 
+test("backup detecta PNG corrompido mesmo com base64 e hash válidos", async () => {
+  const backup = await criarBackupCompleto(await fixture(), "QA");
+  const bytes = Buffer.from(imagem.split(",")[1], "base64");
+  bytes[45] ^= 1; // IDAT, sem alterar cabeçalho nem estrutura base64
+  backup.payload.ordens[0].fotos.checkin = [
+    "data:image/png;base64," + bytes.toString("base64"),
+  ];
+  backup.sha256 = await sha256(JSON.stringify(backup.payload));
+  await assert.rejects(validarBackupCompleto(backup), /integridade.*PNG/i);
+});
+
 test("mudança concorrente aborta antes do journal e contador não retrocede", async () => {
   const storage = armazenamento(),
     p = (await criarBackupCompleto(await fixture(), "QA")).payload;
