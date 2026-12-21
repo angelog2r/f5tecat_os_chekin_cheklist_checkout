@@ -2,7 +2,6 @@ import { itensHardwareDaOS } from "../atendimento-dados.mjs?v=26";
 // diagnostico: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
-  esc,
   ehPCAtual,
   fotosEntradaIds,
   hardwareAtual,
@@ -482,20 +481,51 @@ export function renderizarDiagnostico() {
     cont.innerHTML = `<div class="diagnostico-empty">Marque os itens do checklist acima para visualizar o Laudo Técnico.</div>`;
     return;
   }
-  const marca = esc(document.getElementById("marca").value.trim() || "—"),
-    modelo = esc(document.getElementById("modelo").value.trim() || "—"),
-    cor = esc(document.getElementById("cor").value.trim()),
-    defeito = esc(document.getElementById("defeito").value.trim() || "—"),
-    numOS = esc(estado.osSessaoNumero || "(gerado no envio)"),
-    total = d.ok.length + d.defeitos.length + d.naoTestados.length,
-    arrumar = esc(obterSolucaoRecomendada());
-  let html = `<div class="diagnostico-header"><div class="diagnostico-heading">Laudo Técnico de Diagnóstico — F5Tec</div><div class="diagnostico-aparelho"><div><strong class="diagnostico-label">Aparelho:</strong> ${marca} ${modelo}${cor ? ` (${cor})` : ""}</div><div><strong class="diagnostico-label">OS / Protocolo:</strong> ${numOS}</div><div><strong class="diagnostico-label">Reclamação:</strong> ${defeito}</div></div><div class="diagnostico-intro">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div>`;
-  html += `<div class="diagnostico-danger"><strong class="diagnostico-danger-heading">DIAGNÓSTICO CONSTATADO:</strong><ul class="diagnostico-danger-list">${d.defeitos.length ? d.defeitos.map((x) => `<li>${esc(x)}</li>`).join("") : "<li>Nenhum defeito funcional identificado nos itens testados.</li>"}</ul></div>`;
-  if (d.naoTestados.length)
-    html += `<div class="diagnostico-warn"><strong class="diagnostico-warn-heading">ITENS NÃO TESTADOS:</strong><ul class="diagnostico-warn-list">${d.naoTestados.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-  html += `<div class="diagnostico-success"><strong class="diagnostico-success-heading">SOLUÇÃO RECOMENDADA:</strong><div class="diagnostico-success-content">${arrumar || "A definir conforme aprovação do orçamento."}</div></div>`;
-  html += `<div class="diagnostico-summary"><strong class="diagnostico-summary-heading">RESUMO DO CHECKLIST</strong><br>Itens avaliados: <strong>${total}</strong> · Aprovados: <strong class="diagnostico-count-success">${d.ok.length}</strong> · Defeitos: <strong class="diagnostico-count-danger">${d.defeitos.length}</strong> · Não testados: <strong class="diagnostico-count-warn">${d.naoTestados.length}</strong></div>`;
-  // Exceção legada: cada campo interpolado acima precisa passar por esc().
-  // eslint-disable-next-line html/sem-html-dinamico
-  cont.innerHTML = html;
+  // O HTML é estático; todas as informações preenchidas entram como texto.
+  cont.innerHTML = `<div class="diagnostico-header"><div class="diagnostico-heading">Laudo Técnico de Diagnóstico — F5Tec</div><div class="diagnostico-aparelho"><div><strong class="diagnostico-label">Aparelho:</strong> <span data-diagnostico="aparelho"></span></div><div><strong class="diagnostico-label">OS / Protocolo:</strong> <span data-diagnostico="os"></span></div><div><strong class="diagnostico-label">Reclamação:</strong> <span data-diagnostico="defeito"></span></div></div><div class="diagnostico-intro">Após abertura técnica e testes de bancada, identificamos o seguinte quadro:</div></div><div class="diagnostico-danger"><strong class="diagnostico-danger-heading">DIAGNÓSTICO CONSTATADO:</strong><ul class="diagnostico-danger-list"></ul></div><div class="diagnostico-warn"><strong class="diagnostico-warn-heading">ITENS NÃO TESTADOS:</strong><ul class="diagnostico-warn-list"></ul></div><div class="diagnostico-success"><strong class="diagnostico-success-heading">SOLUÇÃO RECOMENDADA:</strong><div class="diagnostico-success-content"></div></div><div class="diagnostico-summary"><strong class="diagnostico-summary-heading">RESUMO DO CHECKLIST</strong><br>Itens avaliados: <strong data-diagnostico="total"></strong> · Aprovados: <strong class="diagnostico-count-success"></strong> · Defeitos: <strong class="diagnostico-count-danger"></strong> · Não testados: <strong class="diagnostico-count-warn"></strong></div>`;
+  const texto = (seletor, valor) => {
+    cont.querySelector(seletor).textContent = String(valor);
+  };
+  const marca = document.getElementById("marca").value.trim() || "—";
+  const modelo = document.getElementById("modelo").value.trim() || "—";
+  const cor = document.getElementById("cor").value.trim();
+  texto(
+    '[data-diagnostico="aparelho"]',
+    `${marca} ${modelo}${cor ? ` (${cor})` : ""}`,
+  );
+  texto(
+    '[data-diagnostico="os"]',
+    estado.osSessaoNumero || "(gerado no envio)",
+  );
+  texto(
+    '[data-diagnostico="defeito"]',
+    document.getElementById("defeito").value.trim() || "—",
+  );
+  const lista = (seletor, itens) => {
+    const destino = cont.querySelector(seletor);
+    for (const item of itens) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      destino.append(li);
+    }
+  };
+  lista(
+    ".diagnostico-danger-list",
+    d.defeitos.length
+      ? d.defeitos
+      : ["Nenhum defeito funcional identificado nos itens testados."],
+  );
+  if (d.naoTestados.length) lista(".diagnostico-warn-list", d.naoTestados);
+  else cont.querySelector(".diagnostico-warn").remove();
+  texto(
+    ".diagnostico-success-content",
+    obterSolucaoRecomendada() || "A definir conforme aprovação do orçamento.",
+  );
+  texto(
+    '[data-diagnostico="total"]',
+    d.ok.length + d.defeitos.length + d.naoTestados.length,
+  );
+  texto(".diagnostico-count-success", d.ok.length);
+  texto(".diagnostico-count-danger", d.defeitos.length);
+  texto(".diagnostico-count-warn", d.naoTestados.length);
 }
