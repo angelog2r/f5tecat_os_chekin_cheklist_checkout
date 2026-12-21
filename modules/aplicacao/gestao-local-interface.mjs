@@ -235,6 +235,10 @@ export function prepararGestaoLocal(root) {
     render();
   }
   async function salvarClientes(transformar) {
+    if (!root.navigator.locks?.request)
+      throw new Error(
+        "Alterar cadastros exige Web Locks em HTTPS para evitar perda entre abas. Exporte um backup e use um navegador compatível; nenhum cadastro foi alterado.",
+      );
     const esperado = clientesRaw;
     await comTravaHistorico(() => {
       exigirAcesso();

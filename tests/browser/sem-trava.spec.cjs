@@ -187,3 +187,69 @@ test("sem Web Locks, duas abas podem pré-visualizar clientes mas não gravar im
     ).toHaveCount(0);
   }
 });
+
+test("sem Web Locks, edição concorrente de cadastro preserva a agenda existente", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120000);
+  const outra = await context.newPage();
+  const abas = [page, outra];
+  await Promise.all(
+    abas.map(async (aba) => {
+      await aba.addInitScript(() => {
+        Object.defineProperty(navigator, "locks", {
+          value: undefined,
+          configurable: true,
+        });
+      });
+      await aba.route("https://**/*", (rota) => rota.abort());
+      await configurarAcessoSintetico(aba);
+      await aba.goto("./?sem-instrumentacao=1");
+      await aba.waitForFunction(
+        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+      );
+      await entrarAssistenciaSintetica(aba);
+    }),
+  );
+  const original = JSON.stringify({
+    formato: 1,
+    itens: [
+      {
+        id: "cliente-existente",
+        nome: "Cadastro preservado",
+        cpf: "0",
+        telefone: "51988880000",
+        telefoneAdicional: "",
+        endereco: "",
+      },
+    ],
+  });
+  await page.evaluate((raw) => {
+    localStorage.setItem("f5tec_os_history_v1_clientes_v1", raw);
+  }, original);
+  await Promise.all(
+    abas.map(async (aba, indice) => {
+      await irParaAba(aba, "cadastros");
+      await aba
+        .locator("#gestao_clienteAtual")
+        .selectOption("cliente-existente");
+      await aba
+        .locator("#gestaoClienteForm [name=nome]")
+        .fill(`Nome alterado ${indice}`);
+      await aba.locator("#gestaoClienteForm button[type=submit]").click();
+      await expect(aba.locator("#gestaoAviso")).toContainText(
+        "Alterar cadastros exige Web Locks",
+      );
+      await expect(aba.locator("#gestaoClienteForm [name=nome]")).toHaveValue(
+        `Nome alterado ${indice}`,
+      );
+    }),
+  );
+  for (const aba of abas)
+    expect(
+      await aba.evaluate(() =>
+        localStorage.getItem("f5tec_os_history_v1_clientes_v1"),
+      ),
+    ).toBe(original);
+});
