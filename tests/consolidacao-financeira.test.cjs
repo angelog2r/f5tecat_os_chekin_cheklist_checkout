@@ -331,3 +331,44 @@ test("previsões de OS e revenda aplicam a mesma taxa em centavos", () => {
   assert.equal(eventosRecebidosVenda(os, venda, taxas)[0].centavos, 499);
   assert.equal(eventosRecebimentoRevenda(revenda, taxas)[0].centavos, 499);
 });
+
+test("troca da tabela não altera recebimentos e taxas já registrados", () => {
+  const { eventosRecebidosVenda } = require("../modules/financeiro-vendas.mjs");
+  const { eventosRecebimentoRevenda } = require("../modules/revenda.mjs");
+  const data = "2026-12-10";
+  const venda = {
+    forma: "Cartão de Crédito",
+    dataVenda: `${data}T12:00:00Z`,
+    totalCentavos: 20000,
+    parcelas: 1,
+  };
+  const os = {
+    financeiro: {
+      quitacao: {
+        forma: "Cartão de Crédito",
+        data,
+        centavos: 20000,
+        taxaOperadoraCentavos: 616,
+      },
+    },
+  };
+  const revenda = {
+    venda: {
+      forma: "Cartão de Crédito",
+      data,
+      centavos: 20000,
+      parcelas: 1,
+      recebimento: { data, centavos: 19384 },
+    },
+  };
+  for (const taxas of [{ 1: 3.08 }, { 1: 30 }, {}]) {
+    assert.equal(eventosRecebidosVenda(os, venda, taxas)[0].centavos, 19384);
+    assert.equal(eventosRecebimentoRevenda(revenda, taxas)[0].centavos, 19384);
+  }
+  // Sem recebimento registrado, o resultado é uma previsão com a tabela atual.
+  const prevista = { venda: { ...revenda.venda, recebimento: undefined } };
+  assert.notEqual(
+    eventosRecebimentoRevenda(prevista, { 1: 3.08 })[0].centavos,
+    eventosRecebimentoRevenda(prevista, { 1: 30 })[0].centavos,
+  );
+});
