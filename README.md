@@ -83,6 +83,8 @@ npm audit --audit-level=high
 npm run build                # gera dist/ somente com os arquivos públicos
 ```
 
+Veja [decisões técnicas e navegadores verificados](docs/DECISOES-TECNICAS.md) e [recuperação operacional](docs/OPERACAO-LOCAL.md) para limites de compatibilidade, concorrência e dados.
+
 O servidor de desenvolvimento escuta em `0.0.0.0`; `PORT` permite trocar a porta. Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfile e rode `npm run vendor`, revisando o diff. Não edite os arquivos de `vendor/` manualmente.
 
 ## O que cada pasta/arquivo faz
