@@ -83,12 +83,17 @@ test("fila sombra usa a trava do histórico entre abas", async ({
       window.filaSintetica.enfileirar(window.osSintetica("2026-9903")),
     ),
   ]);
-  const fila = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem(CFG.storageKey + ":nuvem-sombra"))
-      .fila.map((m) => m.dados.numero)
-      .sort(),
-  );
-  expect(fila).toEqual(["2026-9901", "2026-9902", "2026-9903"]);
+  const lerFila = (aba) =>
+    aba.evaluate(() =>
+      JSON.parse(localStorage.getItem(CFG.storageKey + ":nuvem-sombra"))
+        .fila.map((m) => m.dados.numero)
+        .sort(),
+    );
+  const esperado = ["2026-9901", "2026-9902", "2026-9903"];
+  // As notificações de storage entre processos são assíncronas; ambas as abas
+  // precisam convergir para as três OS, não basta observar uma delas.
+  await expect.poll(() => lerFila(page)).toEqual(esperado);
+  await expect.poll(() => lerFila(outra)).toEqual(esperado);
   await outra.close();
 });
 
