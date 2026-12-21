@@ -69,23 +69,33 @@ function validarPngCompleto(bytes) {
     const tamanho = view.getUint32(posicao);
     const inicio = posicao + 4;
     const fimDados = inicio + 4 + tamanho;
-    if (fimDados + 4 > bytes.length) throw new Error("Foto PNG truncada.");
+    if (fimDados + 4 > bytes.length)
+      throw new Error(
+        "Foto PNG truncada: não pôde ser decodificada com segurança.",
+      );
     let crc = 0xffffffff;
     for (let i = inicio; i < fimDados; i++)
       crc = crcPngTabela[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
     if ((crc ^ 0xffffffff) >>> 0 !== view.getUint32(fimDados))
-      throw new Error("Integridade da foto PNG inválida.");
+      throw new Error(
+        "Integridade da foto PNG inválida: não pôde ser decodificada com segurança.",
+      );
     const tipo = String.fromCharCode(...bytes.subarray(inicio, inicio + 4));
     if (tipo === "IDAT") imagem = true;
     if (tipo === "IEND") {
       if (tamanho !== 0 || fimDados + 4 !== bytes.length)
-        throw new Error("Final da foto PNG inválido.");
+        throw new Error(
+          "Final da foto PNG inválido: não pôde ser decodificada com segurança.",
+        );
       fim = true;
       break;
     }
     posicao = fimDados + 4;
   }
-  if (!imagem || !fim) throw new Error("Foto PNG incompleta.");
+  if (!imagem || !fim)
+    throw new Error(
+      "Foto PNG incompleta: não pôde ser decodificada com segurança.",
+    );
 }
 function conferirFotos(ordens) {
   let fotos = 0;
