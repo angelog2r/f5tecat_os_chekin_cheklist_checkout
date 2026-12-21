@@ -1,3 +1,19 @@
+// Converte reais não negativos em centavos inteiros com arredondamento decimal.
+// A leitura é pura: não migra nem regrava os valores históricos.
+export function reaisParaCentavos(valor) {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero) || numero < 0) return NaN;
+  const [mantissa, expoente = "0"] = String(numero).toLowerCase().split("e");
+  const [inteira, fracao = ""] = mantissa.split(".");
+  let numerador = BigInt(inteira + fracao) * 100n;
+  const escala = fracao.length - Number(expoente);
+  let denominador = 1n;
+  if (escala > 0) denominador = 10n ** BigInt(escala);
+  else if (escala < 0) numerador *= 10n ** BigInt(-escala);
+  const resultado = (numerador + denominador / 2n) / denominador;
+  return resultado <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(resultado) : NaN;
+}
+
 // Desconto monetário no total da linha, nunca por unidade ou percentual.
 // Registros antigos sem desconto mantêm seu cálculo original.
 export function calcularItemOS(item) {
@@ -10,9 +26,9 @@ export function calcularItemOS(item) {
     item.valor < 0
   )
     throw new Error("Quantidade ou preço do item inválido.");
-  const brutoCentavos = Math.round(item.quantidade * item.valor * 100);
+  const brutoCentavos = reaisParaCentavos(item.quantidade * item.valor);
   const desconto = item.desconto ?? 0;
-  const descontoCentavos = Math.round(desconto * 100);
+  const descontoCentavos = reaisParaCentavos(desconto);
   if (
     !Number.isSafeInteger(brutoCentavos) ||
     typeof desconto !== "number" ||

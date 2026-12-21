@@ -1,5 +1,5 @@
 import { clienteFaltaPagar } from "./financeiro.mjs?v=26";
-import { totalItemOS } from "./itens-orcamento.mjs?v=26";
+import { totalItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
 import {
   ETAPAS_OS,
   etapaOperacional,
@@ -33,7 +33,7 @@ export const SITUACOES_PAINEL = Object.freeze([
 export function valorRegistradoOS(os) {
   const total = os?.pagamento?.total;
   if (typeof total === "number" && Number.isFinite(total) && total >= 0) {
-    const centavos = Math.round(total * 100);
+    const centavos = reaisParaCentavos(total);
     return Number.isSafeInteger(centavos) ? centavos : null;
   }
   const itens = (os?.registros || []).filter(
@@ -52,7 +52,7 @@ export function valorRegistradoOS(os) {
       return null;
     let centavos;
     try {
-      centavos = Math.round(totalItemOS(item) * 100);
+      centavos = reaisParaCentavos(totalItemOS(item));
     } catch {
       return null;
     }

@@ -372,3 +372,34 @@ test("troca da tabela não altera recebimentos e taxas já registrados", () => {
     eventosRecebimentoRevenda(prevista, { 1: 30 })[0].centavos,
   );
 });
+
+test("painel, saldo e resumo usam a mesma conversão para centavos", () => {
+  const { reaisParaCentavos } = require("../modules/itens-orcamento.mjs");
+  const { valorRegistradoOS } = require("../modules/painel-os.mjs");
+  const { resumoItens } = require("../modules/financeiro-vendas.mjs");
+  const valores = [
+    [1.005, 101],
+    [2.675, 268],
+    [0.1 + 0.2, 30],
+    [1e-7, 0],
+  ];
+  for (const [valor, esperado] of valores) {
+    assert.equal(reaisParaCentavos(valor), esperado);
+    assert.equal(valorRegistradoOS({ pagamento: { total: valor } }), esperado);
+    assert.equal(
+      saldoClienteOS({ pagamento: { total: valor } }).totalCentavos,
+      esperado,
+    );
+    assert.equal(
+      resumoItens([{ categoria: "Peça", quantidade: 1, valor }]).totalCentavos,
+      esperado,
+    );
+  }
+  for (const valor of [-1, Infinity, NaN, 1e30])
+    assert.ok(Number.isNaN(reaisParaCentavos(valor)));
+  // Valores históricos permanecem intactos; só a apresentação é convertida.
+  const antigo = { pagamento: { total: 1.005 } };
+  const antes = JSON.stringify(antigo);
+  valorRegistradoOS(antigo);
+  assert.equal(JSON.stringify(antigo), antes);
+});

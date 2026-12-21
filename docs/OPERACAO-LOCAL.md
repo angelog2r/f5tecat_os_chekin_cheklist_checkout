@@ -96,3 +96,5 @@ Operações que envolvem várias abas exigem Web Locks em contexto seguro quando
 ## Conferência de taxas
 
 As taxas de cartão em `config.mjs` são parâmetros locais de previsão, não uma consulta à operadora. A data de vigência e a fonte da tabela atual não estão registradas: não as presuma. Antes de informar uma condição ao cliente, confirme a tabela vigente no contrato da operadora. Ao atualizar os percentuais, registre fonte e vigência verificadas na documentação da mudança e teste as parcelas; não altere quitações ou repasses históricos já registrados.
+
+O painel, o saldo e o resumo financeiro convertem valores em reais para centavos pela mesma regra decimal; a consulta não regrava valores históricos. Como valores legados com mais de duas casas podem aparecer arredondados, confira as condições antes de cobrar. Recebimentos e repasses já registrados continuam sendo os valores efetivos, não uma nova previsão pela taxa atual.

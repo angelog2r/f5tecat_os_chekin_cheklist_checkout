@@ -1,7 +1,7 @@
 // Vendas derivadas automaticamente da OS e da revenda. Sem DOM nem storage.
 // Modelo do Angelo: peça, serviço terceirizado e frete são custo repassado
 // pelo preço real pago; a mão de obra dele é o lucro. Vendido ≠ recebido.
-import { totalItemOS } from "./itens-orcamento.mjs?v=26";
+import { totalItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
 import {
   proximoDiaUtil,
   aptaParaCobranca,
@@ -18,7 +18,6 @@ function dataEncerramentoFallback(os) {
   );
 }
 
-const centavos = (valor) => Math.round((Number(valor) + Number.EPSILON) * 100);
 const dataLocal = (isoOuData) => {
   const d = new Date(isoOuData);
   if (!Number.isFinite(+d)) return null;
@@ -45,7 +44,7 @@ export function resumoItens(itens) {
   let custoRepassadoCentavos = 0,
     lucroMaoDeObraCentavos = 0;
   for (const item of itens) {
-    const c = centavos(totalItemOS(item));
+    const c = reaisParaCentavos(totalItemOS(item));
     if (naturezaItem(item) === "custo") custoRepassadoCentavos += c;
     else lucroMaoDeObraCentavos += c;
   }

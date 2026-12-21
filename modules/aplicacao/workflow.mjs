@@ -1,3 +1,4 @@
+import { reaisParaCentavos } from "../itens-orcamento.mjs?v=26";
 import { itensHardwareDaOS, perfilDaOS } from "../atendimento-dados.mjs?v=26";
 // workflow: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
@@ -103,7 +104,7 @@ export function lerRecebimentos() {
 }
 
 export function centavos(valor) {
-  return Math.round((Number(valor) + Number.EPSILON) * 100);
+  return reaisParaCentavos(valor);
 }
 
 export function recebidoCentavos(itens) {
