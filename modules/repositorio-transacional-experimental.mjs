@@ -39,8 +39,11 @@ export async function abrirRepositorioTransacionalExperimental({
   }
   function validarValor(valor, chave) {
     const resultado = validar(valor, chave);
-    if (resultado && typeof resultado.then === "function")
+    if (resultado && typeof resultado.then === "function") {
+      // Não deixar uma rejeição posterior sem observador ao recusar promessas.
+      Promise.resolve(resultado).catch(() => {});
       throw new Error("Validação assíncrona não é permitida.");
+    }
     return resultado;
   }
   function estado(raw, chave) {

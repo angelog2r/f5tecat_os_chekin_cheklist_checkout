@@ -207,4 +207,14 @@ test("validador pode usar a chave e não pode ser assíncrono", async (t) => {
   t.after(() => assincrono.fechar());
   await assert.rejects(assincrono.compararEGravar("fila", 0, []), /assíncrona/);
   assert.deepEqual(await assincrono.ler("fila"), { revisao: 0, valor: null });
+  const rejeita = await abrirRepositorioTransacionalExperimental({
+    indexedDB,
+    nome: "async-rejeitado",
+    validar: async () => {
+      throw new Error("validação falhou");
+    },
+  });
+  t.after(() => rejeita.fechar());
+  await assert.rejects(rejeita.compararEGravar("fila", 0, []), /assíncrona/);
+  assert.deepEqual(await rejeita.ler("fila"), { revisao: 0, valor: null });
 });
