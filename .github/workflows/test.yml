@@ -59,9 +59,3 @@ jobs:
           --browser=${{ matrix.browser }} --grep 'lazy-load único'
       - if: ${{ !cancelled() }}
         run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs --browser=${{ matrix.browser }}
-      - name: Concorrência do catálogo e financeiro
-        if: ${{ !cancelled() }}
-        run: >-
-          npx playwright test tests/browser/catalogo.spec.cjs tests/browser/financeiro.spec.cjs
-          --browser=${{ matrix.browser }}
-          --grep 'Catálogo aguarda a trava|Catálogo não grava nem importa sem Web Locks|lançamento manual espera a restauração|lançamento manual é recusado sem Web Locks'

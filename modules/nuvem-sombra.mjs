@@ -10,7 +10,6 @@ import {
   validarEstadoNuvem,
 } from "./nuvem-sincronizacao.mjs?v=26";
 import { validarHistorico } from "../utils.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "./transacao-local.mjs?v=26";
 import {
   comprimirFotoNuvem,
   hashBytesFoto,
@@ -51,25 +50,21 @@ export function recuperarJournalSombra(storage, base) {
 // histórico completo + metadados de revisão + contador de numeração.
 export function criarPersistenciaSombra(storage, base) {
   function lerLocal() {
-    exigirSemRecuperacaoPendente(storage, base);
     return validarHistorico(JSON.parse(storage.getItem(base) || "[]"));
   }
   return Object.freeze({
     lerLocal,
     lerEstado() {
-      exigirSemRecuperacaoPendente(storage, base);
       const raw = storage.getItem(base + ":nuvem-sombra");
       return raw === null ? null : validarEstadoNuvem(JSON.parse(raw));
     },
     gravarEstado(s) {
-      exigirSemRecuperacaoPendente(storage, base);
       storage.setItem(
         base + ":nuvem-sombra",
         JSON.stringify(validarEstadoNuvem(s)),
       );
     },
     async aplicarLocal(dados, s, esperado) {
-      exigirSemRecuperacaoPendente(storage, base);
       const antes = chavesSombra(base).map((k) => storage.getItem(k)),
         raw = antes[0];
       if (
@@ -107,7 +102,6 @@ export function criarPersistenciaSombra(storage, base) {
         throw new Error(
           "Existe uma aplicação interrompida; recarregue para recuperar.",
         );
-      exigirSemRecuperacaoPendente(storage, base);
       storage.setItem(journal, JSON.stringify({ versao: 1, antes }));
       try {
         chavesSombra(base).forEach((k, i) => {
@@ -176,41 +170,17 @@ export function criarFilaSombra({
   novoId,
   crypto = globalThis.crypto,
   comprimir = comprimirFotoNuvem,
-  calcularCarimbo = carimboNuvem,
 }) {
   if (!uuid(empresa)) throw new Error("Empresa de nuvem inválida.");
   if (!["administrador", "tecnico", "atendente"].includes(papel))
     throw new Error("Papel de nuvem inválido.");
   const persistencia = criarPersistenciaSombra(storage, base);
-  const chaveEstado = base + ":nuvem-sombra";
-  let estadoEsperado;
-  function exigirEstadoInalterado() {
-    if (storage.getItem(chaveEstado) !== estadoEsperado)
-      throw new Error(
-        "Fila da cópia mudou durante a sincronização. Os dados locais e a fila atual foram preservados; tente sincronizar novamente.",
-      );
-  }
   const sincronizador = criarSincronizadorNuvem({
     api,
     empresa,
     papel,
     ...persistencia,
-    lerEstado() {
-      const resultado = persistencia.lerEstado();
-      estadoEsperado = storage.getItem(chaveEstado);
-      return resultado;
-    },
-    gravarEstado(estado) {
-      exigirEstadoInalterado();
-      persistencia.gravarEstado(estado);
-      estadoEsperado = storage.getItem(chaveEstado);
-    },
-    aplicarLocal(...args) {
-      exigirEstadoInalterado();
-      return persistencia.aplicarLocal(...args);
-    },
     novoId,
-    preservarEnviosEmAndamento: true,
   });
   const lerFila = () =>
     validarFilaFotos(storage.getItem(base + ":nuvem-fotos"));
@@ -219,31 +189,24 @@ export function criarFilaSombra({
   let ultimoErro = null,
     timer = null,
     aoOnline = null,
-    ocupado = false,
-    ultimaInclusao = Promise.resolve();
+    ocupado = false;
 
   function enfileirar(os) {
     const [valido] = validarHistorico([os]);
     const dados = dadosParaNuvem(valido, papel);
     const numero = dados.numero;
-    const inclusao = ultimaInclusao.then(async () => {
-      const hash = await calcularCarimbo(dados);
-      // A leitura deve acontecer depois do cálculo assíncrono: duas chamadas
-      // na mesma aba não podem gravar a partir de um mesmo estado antigo.
-      const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
-      const conhecida = estado.bases[numero];
-      const entrada = {
-        operacao: novoId(),
-        id: conhecida?.id || null,
-        revisao: conhecida?.revisao || 0,
-        hash,
-        dados,
-      };
-      // Uma operação marcada pode já ter sido aceita pela nuvem: guardá-la
-      // com seu identificador permite repetir a confirmação após uma falha.
-      const fila = estado.fila.filter(
-        (m) => m.dados.numero !== numero || m.emEnvio,
-      );
+    const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
+    const conhecida = estado.bases[numero];
+    const entrada = {
+      operacao: novoId(),
+      id: conhecida?.id || null,
+      revisao: conhecida?.revisao || 0,
+      hash: null,
+      dados,
+    };
+    return carimboNuvem(dados).then((hash) => {
+      entrada.hash = hash;
+      const fila = estado.fila.filter((m) => m.dados.numero !== numero);
       fila.push(entrada);
       const usuario = api.usuario()?.id;
       persistencia.gravarEstado({
@@ -266,9 +229,6 @@ export function criarFilaSombra({
         gravarFila(fotos);
       }
     });
-    // Uma falha é devolvida ao chamador, mas não interrompe inclusões futuras.
-    ultimaInclusao = inclusao.catch(() => {});
-    return inclusao;
   }
 
   async function processarFotos() {
@@ -349,9 +309,7 @@ export function criarFilaSombra({
       const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined),
         fotos = lerFila();
       return estado.fila.length + fotos.pendentes.length;
-    } catch (e) {
-      if (String(e.message).includes("operação interrompida"))
-        ultimoErro = e.message;
+    } catch {
       return 0;
     }
   }
@@ -367,7 +325,7 @@ export function criarFilaSombra({
       if (ultimoErro)
         return {
           tipo: "falha",
-          texto: `Nuvem: última cópia falhou — ${String(ultimoErro).split("\n")[0].slice(0, 120)} ${String(ultimoErro).includes("operação interrompida") ? "Preserve a base local e procure suporte se o aviso persistir." : "A base local está inteira."}`,
+          texto: `Nuvem: última cópia falhou — ${String(ultimoErro).split("\n")[0].slice(0, 120)} A base local está inteira.`,
         };
       if (n > 0)
         return {

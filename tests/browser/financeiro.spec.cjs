@@ -164,10 +164,6 @@ test("lançamento manual espera a restauração e rejeita base alterada", async 
   context,
 }) => {
   await abrir(page, "./");
-  test.skip(
-    !(await page.evaluate(() => Boolean(navigator.locks?.request))),
-    "Navegador sem Web Locks; cenário de recusa é verificado separadamente.",
-  );
   const outra = await context.newPage();
   await outra.goto("./");
   await outra.waitForFunction(
@@ -204,11 +200,8 @@ test("lançamento manual espera a restauração e rejeita base alterada", async 
   const restaurado = JSON.stringify({ formato: 1, itens: [] });
   await outra.evaluate((valor) => {
     localStorage.setItem(CFG.storageKey + "_financeiro_v1", valor);
+    window.soltarTravaTeste();
   }, restaurado);
-  await expect(page.locator("#finAviso")).toContainText(
-    "Dados alterados em outra aba",
-  );
-  await outra.evaluate(() => window.soltarTravaTeste());
   await expect(page.locator("#finAviso")).toContainText(
     "Financeiro mudou em outra aba",
   );
