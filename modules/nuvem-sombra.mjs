@@ -1,8 +1,9 @@
 // Modo sombra: cópia da base local para a nuvem em segundo plano.
 // A base local é sempre a verdade: autosave imediato como sempre; a nuvem
 // recebe cópias por uma fila persistente com repetição automática. Se a nuvem
-// pausar, cair ou faltar internet, nada trava e nada local se perde — o
-// indicador só aparece com pendência real ou falha confirmada.
+// pausar, cair ou faltar internet, o envio é tentado novamente em segundo
+// plano. O indicador só aparece com pendência real ou falha confirmada; a
+// integridade da base local não pode ser presumida a partir desse indicador.
 import {
   carimboNuvem,
   criarSincronizadorNuvem,
@@ -399,7 +400,7 @@ export function criarFilaSombra({
       if (ultimoErro)
         return {
           tipo: "falha",
-          texto: `Nuvem: última cópia falhou — ${String(ultimoErro).split("\n")[0].slice(0, 120)} ${String(ultimoErro).includes("operação interrompida") ? "Preserve a base local e procure suporte se o aviso persistir." : "A base local está inteira."}`,
+          texto: `Nuvem: última cópia falhou — ${String(ultimoErro).split("\n")[0].slice(0, 120)} Preserve a base local e procure suporte se o aviso persistir.`,
         };
       if (n > 0)
         return {
