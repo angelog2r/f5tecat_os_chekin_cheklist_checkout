@@ -259,6 +259,17 @@ test("mouse: quatro cantos e redimensionamento mantêm o Teczinho inteiro na tel
     expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(3);
     await expect(page.locator("#flowHelp")).toBeHidden();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await avatar.click();
+    const ajuda = page.locator("#flowHelp");
+    await expect(ajuda).toBeVisible();
+    const caixa = await ajuda.boundingBox();
+    const viewport = page.viewportSize();
+    expect(caixa.x).toBeGreaterThanOrEqual(0);
+    expect(caixa.y).toBeGreaterThanOrEqual(0);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(viewport.width);
+    expect(caixa.y + caixa.height).toBeLessThanOrEqual(viewport.height);
+    await page.keyboard.press("Escape");
+    await expect(ajuda).toBeHidden();
   }
   await page.setViewportSize({ width: 720, height: 520 });
   await aguardarDentroDaTela(page);
@@ -366,9 +377,19 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     expect(cantoInicial.x + cantoInicial.width).toBeGreaterThan(
       dimensoes.width / 2,
     );
-    expect(cantoInicial.y + cantoInicial.height).toBeGreaterThan(
-      dimensoes.height / 2,
+    expect(cantoInicial.y).toBeGreaterThanOrEqual(0);
+    expect(cantoInicial.y + cantoInicial.height).toBeLessThanOrEqual(
+      dimensoes.height,
     );
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+    const posicoesIniciais = await page.evaluate(() => ({
+      mascote: document.getElementById("teczinho").getBoundingClientRect().top,
+      titulo: document.getElementById("flowTitle").getBoundingClientRect().top,
+    }));
+    expect(
+      Math.abs(posicoesIniciais.mascote - posicoesIniciais.titulo),
+    ).toBeLessThan(8);
     await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
       "aria-expanded",

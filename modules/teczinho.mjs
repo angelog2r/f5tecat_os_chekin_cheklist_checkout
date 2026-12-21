@@ -50,6 +50,17 @@ const TEMPO_ARRASTO = 500;
 
 export function iniciarTeczinho(doc, opcoes = {}) {
   const win = doc.defaultView;
+  // Algumas páginas sensíveis não devem escrever nada no armazenamento.
+  const armazenamento = {
+    getItem: (chave) =>
+      opcoes.semPersistencia ? null : win.sessionStorage.getItem(chave),
+    setItem: (chave, valor) => {
+      if (!opcoes.semPersistencia) win.sessionStorage.setItem(chave, valor);
+    },
+    removeItem: (chave) => {
+      if (!opcoes.semPersistencia) win.sessionStorage.removeItem(chave);
+    },
+  };
   const momentoInicial = MOMENTOS[opcoes.momento] ? opcoes.momento : "chegada";
   const raiz = doc.createElement("aside");
   raiz.className = "teczinho";
@@ -84,6 +95,20 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   avatar.append(foto);
   raiz.append(avatar, fala);
   doc.body.append(raiz);
+  // Um diálogo modal pertence à top layer: o mascote precisa acompanhá-lo
+  // para ser alcançável, sem interferir na abertura ou no fechamento.
+  const abertura = doc.getElementById("bootScreen");
+  const acompanharAbertura = () => {
+    const destino = abertura?.open ? abertura : doc.body;
+    if (raiz.parentElement !== destino) destino.append(raiz);
+  };
+  if (abertura && win.MutationObserver) {
+    new win.MutationObserver(acompanharAbertura).observe(abertura, {
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    acompanharAbertura();
+  }
   const stylesheet = [...doc.styleSheets].find((sheet) => {
     try {
       return new URL(sheet.href, win.location.href).pathname.endsWith(
@@ -117,8 +142,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   function ajustarPosicaoParaViewport(left) {
     try {
-      const salvo = JSON.parse(win.sessionStorage.getItem(POSICAO_SESSAO));
-      const viewport = JSON.parse(win.sessionStorage.getItem(VIEWPORT_SESSAO));
+      const salvo = JSON.parse(armazenamento.getItem(POSICAO_SESSAO));
+      const viewport = JSON.parse(armazenamento.getItem(VIEWPORT_SESSAO));
       const largura = raiz.getBoundingClientRect().width;
       if (
         viewport &&
@@ -176,12 +201,12 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       }
     }
     try {
-      win.sessionStorage.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
-      win.sessionStorage.setItem(
+      armazenamento.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
+      armazenamento.setItem(
         POSICAO_AUTOMATICA_SESSAO,
         String(posicaoAutomatica),
       );
-      win.sessionStorage.setItem(
+      armazenamento.setItem(
         VIEWPORT_SESSAO,
         JSON.stringify({ width: win.innerWidth, height: win.innerHeight }),
       );
@@ -193,7 +218,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
 
   try {
-    const valorSalvo = win.sessionStorage.getItem(POSICAO_SESSAO);
+    const valorSalvo = armazenamento.getItem(POSICAO_SESSAO);
     if (valorSalvo) {
       const salvo = JSON.parse(valorSalvo);
       if (
@@ -204,18 +229,18 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         Number.isFinite(salvo.y)
       ) {
         posicaoAutomatica =
-          win.sessionStorage.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
+          armazenamento.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
         restaurouPosicao = !posicaoAutomatica;
         ancoragemInicialAtiva = posicaoAutomatica;
         aplicarPosicao(ajustarPosicaoParaViewport(salvo.x), salvo.y);
       } else {
-        win.sessionStorage.removeItem(POSICAO_SESSAO);
+        armazenamento.removeItem(POSICAO_SESSAO);
         raiz.removeAttribute("data-moved");
       }
     }
   } catch {
     try {
-      win.sessionStorage.removeItem(POSICAO_SESSAO);
+      armazenamento.removeItem(POSICAO_SESSAO);
     } catch {
       /* O mascote continua utilizável sem armazenamento de sessão. */
     }
@@ -259,11 +284,14 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function posicionarInicialNoTitulo(forcar = false) {
     if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
       return;
-    const titulo = doc.getElementById("flowTitle");
+    const titulo = doc.body.hasAttribute("data-menu-assistencia")
+      ? doc.getElementById("tituloMenuAssistencia")
+      : doc.body.hasAttribute("data-guided")
+        ? doc.getElementById("flowTitle")
+        : doc.querySelector("main h1");
     if (
       !titulo ||
       !titulo.textContent.trim() ||
-      !doc.body.hasAttribute("data-guided") ||
       !titulo.getClientRects().length
     )
       return;
@@ -284,7 +312,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["hidden"],
+      attributeFilter: ["hidden", "data-menu-assistencia", "data-guided"],
       characterData: true,
     });
   }
@@ -381,10 +409,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.classList.remove("teczinho-arrastando");
     if (atual.moved) {
       try {
-        win.sessionStorage.setItem(
-          POSICAO_SESSAO,
-          JSON.stringify(posicaoAtual),
-        );
+        armazenamento.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
       } catch {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
@@ -451,4 +476,28 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   definirMomento(momentoInicial, true);
   return { definirMomento, elemento: raiz };
+}
+
+// Páginas informativas utilizam a mesma ajuda sem interferir nos formulários.
+if (typeof document !== "undefined" && document.body?.dataset.ajudaTeczinho) {
+  const assistente = iniciarTeczinho(document, { semPersistencia: true });
+  let aberto = false;
+  const avatar = assistente.elemento.querySelector(".teczinho-avatar");
+  const atualizar = () => {
+    assistente.elemento.classList.toggle("teczinho-silencioso", !aberto);
+    avatar.setAttribute("aria-expanded", String(aberto));
+  };
+  document.addEventListener("teczinho:ajuda", () => {
+    aberto = !aberto;
+    document.getElementById("teczinhoFala").textContent =
+      document.body.dataset.ajudaTeczinho;
+    atualizar();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && aberto) {
+      aberto = false;
+      atualizar();
+      event.preventDefault();
+    }
+  });
 }

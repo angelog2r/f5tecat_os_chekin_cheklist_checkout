@@ -217,12 +217,12 @@ test("explicações longas ficam sob Ajuda e continuam no DOM para acesso sob de
   );
 });
 
-test("Teczinho some em todas as telas da área técnica e volta ao cliente", (t) => {
+test("Teczinho permanece disponível na área técnica e no cliente", (t) => {
   const { doc, w, estado } = abrir(t);
   const mascote = doc.getElementById("teczinho");
   estado.modoAtual = "tecnico";
   doc.dispatchEvent(new w.Event("darktech:modo"));
-  assert.equal(mascote.classList.contains("teczinho-inativo"), true);
+  assert.equal(mascote.classList.contains("teczinho-inativo"), false);
   estado.modoAtual = "cliente";
   doc.dispatchEvent(new w.Event("darktech:modo"));
   assert.equal(mascote.classList.contains("teczinho-inativo"), false);

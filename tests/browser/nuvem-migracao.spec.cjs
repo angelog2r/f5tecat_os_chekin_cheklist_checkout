@@ -59,10 +59,10 @@ async function ativar(page) {
   await page.waitForFunction(
     () =>
       window.F5TECBoot &&
-      !document.getElementById("bootScreen").open &&
+      document.getElementById("bootScreen")?.open === false &&
       document
         .getElementById("nuvemContexto")
-        .textContent.includes("Cache isolado"),
+        ?.textContent.includes("Cache isolado") === true,
   );
   await abrirNuvemLegadaSimulada(page);
   await login(page);

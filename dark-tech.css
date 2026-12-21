@@ -1385,3 +1385,57 @@ body[data-guided] #fotosSaida {
 .site-footer-contato {
   margin: 4px 0;
 }
+
+/* No check-in a marca permanece visível, mas não disputa a tela com a etapa.
+   A barra compacta continua no fluxo e não cresce ao abrir o teclado. */
+body[data-guided]:not([data-menu-assistencia]) .tech-header-inner,
+body[data-guided]:not([data-menu-assistencia]) .tech-eyebrow,
+body[data-guided]:not([data-menu-assistencia]) .tech-brand-subtitle,
+body[data-guided]:not([data-menu-assistencia]) .tech-hero h1,
+body[data-guided]:not([data-menu-assistencia]) .tech-hero-bottom {
+  display: none;
+}
+body[data-guided]:not([data-menu-assistencia]) .tech-hero {
+  padding: 2px 16px 0;
+}
+body[data-guided]:not([data-menu-assistencia]) .abertura-neon-logo {
+  height: 36px;
+  width: auto;
+  max-width: min(155px, 42vw);
+  margin: 0;
+  /* O PNG é transparente; recorta visualmente o subtítulo, sem alterar o
+     arquivo compartilhado com a apresentação de boas-vindas. */
+  clip-path: inset(0 0 27% 0);
+}
+body[data-guided] {
+  scroll-padding-top: 48px;
+}
+body[data-guided] #flowTitle {
+  scroll-margin-top: 48px;
+}
+
+/* Contato primeiro e expandido; os demais itens permanecem centralizados. */
+.site-footer-extra {
+  order: 0;
+}
+.site-footer-extra .site-footer-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  max-width: 32rem;
+  margin: 0.5rem auto;
+}
+.site-footer-extra .site-footer-links a {
+  min-height: 44px;
+}
+/* Seis destinos existentes ocupam uma matriz de três por três, sem
+   inventar contatos para preencher as posições restantes. */
+.site-footer-extra .site-footer-links a:nth-child(4) {
+  grid-area: 2 / 1;
+}
+.site-footer-extra .site-footer-links a:nth-child(5) {
+  grid-area: 2 / 3;
+}
+.site-footer-extra .site-footer-links a:nth-child(6) {
+  grid-area: 3 / 2;
+}
