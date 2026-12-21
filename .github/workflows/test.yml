@@ -53,11 +53,20 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test tests/browser/navegadores-smoke.spec.cjs --browser=${{ matrix.browser }}
       - run: npx playwright test tests/browser/sem-trava.spec.cjs --browser=${{ matrix.browser }}
-      - run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs tests/browser/indexeddb-catalogo-prototipo.spec.cjs --browser=${{ matrix.browser }}
-      - run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs tests/browser/trava-visibilidade-diagnostico.spec.cjs tests/browser/catalogo-visibilidade.spec.cjs tests/browser/catalogo-interface-visibilidade.spec.cjs tests/browser/historico-visibilidade.spec.cjs --browser=${{ matrix.browser }}
-      - run: npx playwright test tests/browser/localstorage-trava-diagnostico.spec.cjs --browser=${{ matrix.browser }}
-      - run: npx playwright test tests/browser/nuvem-sombra-trava.spec.cjs --browser=${{ matrix.browser }}
+      - name: QR e PDFs sob a política de segurança
+        run: >-
+          npx playwright test tests/browser/desempenho.spec.cjs
+          --browser=${{ matrix.browser }} --grep 'lazy-load único'
+      - if: ${{ !cancelled() }}
+        run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs tests/browser/indexeddb-catalogo-prototipo.spec.cjs --browser=${{ matrix.browser }}
+      - if: ${{ !cancelled() }}
+        run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs tests/browser/trava-visibilidade-diagnostico.spec.cjs tests/browser/catalogo-visibilidade.spec.cjs tests/browser/catalogo-interface-visibilidade.spec.cjs tests/browser/historico-visibilidade.spec.cjs --browser=${{ matrix.browser }}
+      - if: ${{ !cancelled() }}
+        run: npx playwright test tests/browser/localstorage-trava-diagnostico.spec.cjs --browser=${{ matrix.browser }}
+      - if: ${{ !cancelled() }}
+        run: npx playwright test tests/browser/nuvem-sombra-trava.spec.cjs --browser=${{ matrix.browser }}
       - name: Concorrência do catálogo e financeiro
+        if: ${{ !cancelled() }}
         run: >-
           npx playwright test tests/browser/catalogo.spec.cjs tests/browser/financeiro.spec.cjs
           --browser=${{ matrix.browser }}

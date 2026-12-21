@@ -96,6 +96,15 @@ test("boot não requisita jsPDF/QRCode; lazy-load único no subdiretório gera Q
   page,
 }) => {
   const arquivos = [];
+  await page.addInitScript(() => {
+    window.violacoesCspTeste = [];
+    document.addEventListener("securitypolicyviolation", (evento) => {
+      window.violacoesCspTeste.push({
+        diretiva: evento.effectiveDirective,
+        bloqueado: evento.blockedURI,
+      });
+    });
+  });
   page.on("request", (request) => {
     if (/vendor\/(jspdf|qrcode)/.test(request.url()))
       arquivos.push(request.url());
@@ -139,5 +148,9 @@ test("boot não requisita jsPDF/QRCode; lazy-load único no subdiretório gera Q
   expect(arquivos.filter((url) => url.includes("qrcode"))).toHaveLength(1);
   for (const url of arquivos)
     expect(new URL(url).pathname).toContain("/f5tec-pages/vendor/");
+  // A política é aplicada de verdade pelo navegador; observe inclusive as
+  // violações assíncronas geradas pela biblioteca ao produzir o QR e os PDFs.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  expect(await page.evaluate(() => window.violacoesCspTeste)).toEqual([]);
   expect(erros).toEqual([]);
 });
