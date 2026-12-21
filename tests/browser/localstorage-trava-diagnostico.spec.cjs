@@ -27,11 +27,9 @@ test("diagnóstico isolado: Web Locks e localStorage preservam gravações entre
     aba.evaluate(
       ({ key, value }) =>
         navigator.locks.request(key, () => {
-          const inicio = performance.timeOrigin + performance.now();
           const anterior = JSON.parse(localStorage.getItem(key));
-          localStorage.setItem(key, JSON.stringify([...anterior, value]));
-          const fim = performance.timeOrigin + performance.now();
-          return { valor: value, anterior, inicio, fim };
+          anterior.push(value);
+          localStorage.setItem(key, JSON.stringify(anterior));
         }),
       { key: chave, value: valor },
     );
@@ -43,7 +41,7 @@ test("diagnóstico isolado: Web Locks e localStorage preservam gravações entre
       `a${String(i).padStart(2, "0")}`,
       `b${String(i).padStart(2, "0")}`,
     ];
-    const registros = await Promise.all([
+    await Promise.all([
       adicionar(page, valores[0]),
       adicionar(outra, valores[1]),
     ]);
@@ -54,7 +52,7 @@ test("diagnóstico isolado: Web Locks e localStorage preservam gravações entre
       await expect.poll(() => ler(outra)).toEqual(esperado);
     } catch (erro) {
       throw new Error(
-        `Diagnóstico localStorage: ${JSON.stringify({ registros, primeira: await ler(page), segunda: await ler(outra), esperado })}`,
+        `Diagnóstico localStorage: ${JSON.stringify({ primeira: await ler(page), segunda: await ler(outra), esperado })}`,
         { cause: erro },
       );
     }
