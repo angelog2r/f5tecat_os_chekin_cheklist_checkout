@@ -714,3 +714,73 @@ test("falha ao marcar envio interrompe antes da rede e conserva fila original", 
   assert.equal((await fila.sincronizarAgora()).ok, true);
   assert.equal(fila.pendencias(), 0);
 });
+
+test("edição remota concorrente impede reenvio da mesma OS sem apagar fila local", async (t) => {
+  const { criarBancoNuvem } = require("./helpers/nuvem-banco.cjs");
+  const banco = await criarBancoNuvem();
+  t.after(() => banco.db.close());
+  const storage = memstorage(),
+    base = "f5tec_os_history_v1";
+  const original = ordem(),
+    atual = ordem();
+  atual.aparelho.modelo = "edição local pendente";
+  storage.setItem(base, JSON.stringify([original]));
+  let perder = true;
+  const api = {
+    ...banco.api,
+    async rpc(nome, args) {
+      const resultado = await banco.api.rpc(nome, args);
+      if (nome === "f5_salvar_os" && perder) {
+        perder = false;
+        throw new Error("resposta perdida sintética");
+      }
+      return resultado;
+    },
+  };
+  const parametros = {
+    storage,
+    base,
+    api,
+    empresa: banco.empresa,
+    papel: "administrador",
+    novoId: randomUUID,
+  };
+  const fila = criarFilaSombra(parametros);
+  await fila.enfileirar(original);
+  assert.equal((await fila.sincronizarAgora()).ok, false);
+  const operacaoOriginal = JSON.parse(storage.getItem(base + ":nuvem-sombra"))
+    .fila[0].operacao;
+  const primeiraRemota = (
+    await banco.api.rpc("f5_ler_ordens", { p_empresa: banco.empresa })
+  )[0];
+  const edicaoOutroDispositivo = structuredClone(primeiraRemota.dados);
+  edicaoOutroDispositivo.aparelho.modelo = "edição remota concorrente";
+  await banco.api.rpc("f5_salvar_os", {
+    p_empresa: banco.empresa,
+    p_os: primeiraRemota.id,
+    p_revisao: primeiraRemota.revisao,
+    p_dados: edicaoOutroDispositivo,
+    p_mutacao: randomUUID(),
+  });
+  storage.setItem(base, JSON.stringify([atual]));
+  const reaberta = criarFilaSombra(parametros);
+  await reaberta.enfileirar(atual);
+  const resultado = await reaberta.sincronizarAgora();
+  assert.equal(resultado.ok, false);
+  assert.match(resultado.erro, /conflito|revisão/i);
+  const pendentes = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.equal(pendentes.length, 1);
+  assert.notEqual(pendentes[0].operacao, operacaoOriginal);
+  assert.equal(pendentes[0].dados.aparelho.modelo, "edição local pendente");
+  assert.equal(pendentes[0].emEnvio, true);
+  assert.equal(
+    JSON.parse(storage.getItem(base))[0].aparelho.modelo,
+    "edição local pendente",
+  );
+  const remota = (
+    await banco.api.rpc("f5_ler_ordens", { p_empresa: banco.empresa })
+  )[0];
+  assert.equal(remota.revisao, 2);
+  assert.equal(remota.dados.aparelho.modelo, "edição remota concorrente");
+  assert.equal(criarFilaSombra(parametros).pendencias(), 1);
+});
