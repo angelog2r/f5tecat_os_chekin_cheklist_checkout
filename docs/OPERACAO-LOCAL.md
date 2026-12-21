@@ -91,7 +91,7 @@ O workflow manual exige a confirmação `PUBLICAR-PRODUCAO` e usa o publicador �
 - **Computador substituído:** copie o backup por canal seguro e valide a restauração em um perfil isolado. Verifique ordens, fotos, financeiro e clientes antes de utilizar a base restaurada. Guarde o arquivo protegido; ele não é criptografado.
 - **Serviço externo indisponível:** não suponha que links temporários ou envios foram entregues. Confirme o estado pelo canal apropriado antes de repetir qualquer ação; nunca inclua dados reais em logs ou chamados públicos.
 
-Operações que envolvem várias abas exigem Web Locks em contexto seguro quando indicado pelo aplicativo. Sem esse recurso, a operação é recusada para evitar sobrescrita concorrente; use um navegador compatível e HTTPS, sem apagar o armazenamento.
+A restauração completa e a importação de clientes exigem Web Locks em contexto seguro e são recusadas sem esse recurso. Outras gravações históricas ainda possuem fallback sem exclusão mútua: a comparação de revisões não garante segurança entre abas. Sem Web Locks, não edite simultaneamente em várias abas; preserve e baixe o backup, use um navegador compatível e HTTPS, sem apagar o armazenamento.
 
 ## Conferência de taxas
 
