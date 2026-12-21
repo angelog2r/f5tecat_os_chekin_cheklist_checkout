@@ -20,6 +20,11 @@ const item = (extra = {}) => ({
 });
 function abrir(t, storage = {}) {
   const a = app({ storage });
+  // JSDOM não implementa Web Locks. A exclusão entre abas é testada no navegador.
+  Object.defineProperty(a.w.navigator, "locks", {
+    value: { request: async (_nome, acao) => acao() },
+    configurable: true,
+  });
   t.after(() => a.dom.window.close());
   a.w.alternarModo("catalogo", true);
   return a.w || a.dom.window;
@@ -121,11 +126,12 @@ test("repositório não grava ao ler; conflito e erro de quota preservam origina
   assert.throws(() => repo.ler());
   assert.equal(raw, "{corrompido");
 });
-test("interface cadastra, copia sem gravar OS, registra snapshot e inativa sem alterar item já inserido", (t) => {
+test("interface cadastra, copia sem gravar OS, registra snapshot e inativa sem alterar item já inserido", async (t) => {
   const w = abrir(t);
   const original = w.localStorage.getItem(cfg.storageKey);
   preencher(w);
   click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
   assert.equal(JSON.parse(w.localStorage.getItem(chave)).itens.length, 1);
   const aprovacao = w.financeiroAprovado;
   botao(w, "Usar no orçamento").click();
@@ -140,9 +146,11 @@ test("interface cadastra, copia sem gravar OS, registra snapshot e inativa sem a
   botao(w, "Editar").click();
   preencher(w, "Alteração futura", "0");
   click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
   assert.equal(inserido.descricao, "Limpeza sintética");
   assert.equal(inserido.valor, 100.1);
   botao(w, "Inativar").click();
+  await new Promise(setImmediate);
   assert.equal(botao(w, "Usar no orçamento"), undefined);
   w.document.getElementById("catalogoSituacao").value = "inativos";
   w.document
@@ -160,10 +168,12 @@ test("catálogo inválido não quebra o app nem é sobrescrito", (t) => {
   );
   assert.equal(w.localStorage.getItem(chave), "{invalido");
 });
-test("busca literal evita HTML e controles não entram no rascunho", (t) => {
+test("busca literal evita HTML e controles não entram no rascunho", async (t) => {
   const w = abrir(t);
   preencher(w, '<img src=x onerror="alert(1)">', "0");
   click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
+  assert.equal(JSON.parse(w.localStorage.getItem(chave)).itens.length, 1);
   assert.equal(w.document.querySelectorAll("#catalogoLista img").length, 0);
   const {
     coletarCamposRascunho,
@@ -178,7 +188,7 @@ test("busca literal evita HTML e controles não entram no rascunho", (t) => {
     .dispatchEvent(new w.Event("input"));
   assert.equal(w.document.querySelectorAll("#catalogoLista li").length, 0);
 });
-test("edição em outra aba é recusada sem perder o formulário nem o original externo", (t) => {
+test("edição em outra aba é recusada sem perder o formulário nem o original externo", async (t) => {
   const raw = JSON.stringify({ formato: 1, itens: [item()] });
   const w = abrir(t, { [chave]: raw });
   botao(w, "Editar").click();
@@ -189,6 +199,7 @@ test("edição em outra aba é recusada sem perder o formulário nem o original 
   });
   w.localStorage.setItem(chave, externo);
   click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
   assert.equal(w.localStorage.getItem(chave), externo);
   assert.equal(
     w.document.getElementById("catalogoDescricao").value,
@@ -197,5 +208,24 @@ test("edição em outra aba é recusada sem perder o formulário nem o original 
   assert.match(
     w.document.getElementById("catalogoAviso").textContent,
     /outra aba/,
+  );
+});
+test("restauração interrompida impede gravar catálogo e preserva formulário", async (t) => {
+  const w = abrir(t);
+  w.localStorage.setItem(
+    cfg.storageKey + ":restauracao-completa",
+    "journal pendente",
+  );
+  preencher(w, "Preservar edição", "10");
+  click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
+  assert.equal(w.localStorage.getItem(chave), null);
+  assert.equal(
+    w.document.getElementById("catalogoDescricao").value,
+    "Preservar edição",
+  );
+  assert.match(
+    w.document.getElementById("catalogoAviso").textContent,
+    /restauração interrompida/,
   );
 });
