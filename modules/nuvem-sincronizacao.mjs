@@ -77,6 +77,7 @@ export function validarEstadoNuvem(s) {
       (m.id !== null && !uuid(m.id)) ||
       !Number.isSafeInteger(m.revisao) ||
       m.revisao < 0 ||
+      (m.emEnvio !== undefined && m.emEnvio !== true) ||
       !/^[a-f0-9]{64}$/.test(m.hash)
     )
       throw new Error("Fila de sincronização inválida.");
@@ -87,6 +88,7 @@ export function validarEstadoNuvem(s) {
       revisao: m.revisao,
       hash: m.hash,
       dados: validarHistorico([m.dados])[0],
+      ...(m.emEnvio ? { emEnvio: true } : {}),
     };
   });
   return {
@@ -162,6 +164,7 @@ export function criarSincronizadorNuvem({
   gravarEstado,
   aplicarLocal,
   novoId,
+  preservarEnviosEmAndamento = false,
 }) {
   if (!uuid(empresa)) throw new Error("Empresa de nuvem inválida.");
   if (!["administrador", "tecnico", "atendente"].includes(papel))
@@ -194,11 +197,18 @@ export function criarSincronizadorNuvem({
         estado = { ...estado, contexto };
         async function esvaziar() {
           while (estado.fila.length) {
-            const m = estado.fila[0];
+            let m = estado.fila[0];
             if ((await carimboNuvem(dadosParaNuvem(m.dados, papel))) !== m.hash)
               throw new Error(
                 "Fila mudou de conteúdo/papel. Não reutilize a mesma operação.",
               );
+            if (preservarEnviosEmAndamento && !m.emEnvio) {
+              m = { ...m, emEnvio: true };
+              estado = { ...estado, fila: [m, ...estado.fila.slice(1)] };
+              // Persiste a operação exata antes da rede; ela pode já ter sido
+              // confirmada mesmo quando a resposta não chega ao dispositivo.
+              await gravarEstado(estado);
+            }
             const r = await api.rpc("f5_salvar_os", {
               p_empresa: empresa,
               p_os: m.id,
@@ -221,7 +231,15 @@ export function criarSincronizadorNuvem({
                 ...estado.bases,
                 [r.numero]: { id: r.id, revisao: r.revisao, hash: m.hash },
               },
-              fila: estado.fila.slice(1),
+              fila: estado.fila
+                .slice(1)
+                .map((pendente) =>
+                  preservarEnviosEmAndamento &&
+                  pendente.dados.numero === r.numero &&
+                  !pendente.emEnvio
+                    ? { ...pendente, id: r.id, revisao: r.revisao }
+                    : pendente,
+                ),
             };
             await gravarEstado(estado);
           }

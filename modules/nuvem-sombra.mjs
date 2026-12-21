@@ -210,6 +210,7 @@ export function criarFilaSombra({
       return persistencia.aplicarLocal(...args);
     },
     novoId,
+    preservarEnviosEmAndamento: true,
   });
   const lerFila = () =>
     validarFilaFotos(storage.getItem(base + ":nuvem-fotos"));
@@ -238,7 +239,11 @@ export function criarFilaSombra({
         hash,
         dados,
       };
-      const fila = estado.fila.filter((m) => m.dados.numero !== numero);
+      // Uma operação marcada pode já ter sido aceita pela nuvem: guardá-la
+      // com seu identificador permite repetir a confirmação após uma falha.
+      const fila = estado.fila.filter(
+        (m) => m.dados.numero !== numero || m.emEnvio,
+      );
       fila.push(entrada);
       const usuario = api.usuario()?.id;
       persistencia.gravarEstado({

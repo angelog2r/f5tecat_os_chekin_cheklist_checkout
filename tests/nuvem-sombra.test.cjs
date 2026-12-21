@@ -522,3 +522,195 @@ test("confirmação em trânsito não apaga outra OS enfileirada, inclusive apó
     "2026-9902",
   ]);
 });
+
+test("edição da mesma OS durante confirmação preserva recibo e sincroniza após reabrir", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const original = ordem(),
+    atual = ordem();
+  original.aparelho.modelo = "versão anterior";
+  atual.aparelho.modelo = "edição posterior";
+  storage.setItem(base, JSON.stringify([original]));
+  let liberar,
+    notificar,
+    atrasar = true;
+  const confirmou = new Promise((resolve) => {
+    notificar = resolve;
+  });
+  const espera = new Promise((resolve) => {
+    liberar = resolve;
+  });
+  const rpcOriginal = remoto.api.rpc;
+  remoto.api.rpc = async (nome, args) => {
+    const resultado = await rpcOriginal(nome, args);
+    if (nome === "f5_salvar_os" && atrasar) {
+      atrasar = false;
+      notificar();
+      await espera;
+    }
+    return resultado;
+  };
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(original);
+  const sincronizacao = fila.sincronizarAgora();
+  await confirmou;
+  const emEnvio = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila[0];
+  assert.equal(emEnvio.emEnvio, true);
+  storage.setItem(base, JSON.stringify([atual]));
+  await fila.enfileirar(atual);
+  const antes = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.deepEqual(
+    antes.map((m) => m.dados.aparelho.modelo),
+    ["versão anterior", "edição posterior"],
+  );
+  assert.equal(antes[0].operacao, emEnvio.operacao);
+  liberar();
+  const tentativa = await sincronizacao;
+  assert.equal(tentativa.ok, false);
+  assert.match(tentativa.erro, /Fila da cópia mudou/);
+  const reaberta = criar(storage, remoto);
+  assert.equal(reaberta.pendencias(), 2);
+  assert.equal((await reaberta.sincronizarAgora()).ok, true);
+  assert.equal(reaberta.pendencias(), 0);
+  assert.equal(remoto.mutacoes.size, 2);
+  assert.equal(remoto.remotas.get(original.numero).revisao, 2);
+  assert.equal(
+    remoto.remotas.get(original.numero).dados.aparelho.modelo,
+    "edição posterior",
+  );
+  assert.equal(
+    JSON.parse(storage.getItem(base))[0].aparelho.modelo,
+    "edição posterior",
+  );
+});
+
+test("resposta perdida e edição posterior preservam identificador original após reabrir", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const original = ordem(),
+    atual = ordem();
+  atual.aparelho.modelo = "edição depois da queda";
+  storage.setItem(base, JSON.stringify([original]));
+  let perder = true;
+  const rpcOriginal = remoto.api.rpc;
+  remoto.api.rpc = async (nome, args) => {
+    const resultado = await rpcOriginal(nome, args);
+    if (nome === "f5_salvar_os" && perder) {
+      perder = false;
+      throw new Error("resposta perdida sintética");
+    }
+    return resultado;
+  };
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(original);
+  assert.equal((await fila.sincronizarAgora()).ok, false);
+  const anterior = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila[0];
+  assert.equal(anterior.emEnvio, true);
+  storage.setItem(base, JSON.stringify([atual]));
+  const reaberta = criar(storage, remoto);
+  await reaberta.enfileirar(atual);
+  const pendentes = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.equal(pendentes.length, 2);
+  assert.equal(pendentes[0].operacao, anterior.operacao);
+  assert.equal((await reaberta.sincronizarAgora()).ok, true);
+  assert.equal(remoto.mutacoes.size, 2);
+  assert.equal(
+    remoto.remotas.get(original.numero).dados.aparelho.modelo,
+    "edição depois da queda",
+  );
+  assert.equal(reaberta.pendencias(), 0);
+});
+
+test("recibo de envio sombra e edição posterior são conciliados no banco sintético", async (t) => {
+  const { criarBancoNuvem } = require("./helpers/nuvem-banco.cjs");
+  const banco = await criarBancoNuvem();
+  t.after(() => banco.db.close());
+  const storage = memstorage(),
+    base = "f5tec_os_history_v1";
+  const original = ordem(),
+    atual = ordem();
+  atual.aparelho.modelo = "edição posterior sintética";
+  storage.setItem(base, JSON.stringify([original]));
+  let perder = true;
+  const api = {
+    ...banco.api,
+    async rpc(nome, args) {
+      const resultado = await banco.api.rpc(nome, args);
+      if (nome === "f5_salvar_os" && perder) {
+        perder = false;
+        throw new Error("resposta perdida após confirmação sintética");
+      }
+      return resultado;
+    },
+  };
+  const parametros = {
+    storage,
+    base,
+    api,
+    empresa: banco.empresa,
+    papel: "administrador",
+    novoId: randomUUID,
+  };
+  const fila = criarFilaSombra(parametros);
+  await fila.enfileirar(original);
+  assert.equal((await fila.sincronizarAgora()).ok, false);
+  const identificador = JSON.parse(storage.getItem(base + ":nuvem-sombra"))
+    .fila[0].operacao;
+  storage.setItem(base, JSON.stringify([atual]));
+  const reaberta = criarFilaSombra(parametros);
+  await reaberta.enfileirar(atual);
+  assert.equal(
+    JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila[0].operacao,
+    identificador,
+  );
+  const resultado = await reaberta.sincronizarAgora();
+  assert.equal(resultado.ok, true, resultado.erro);
+  const remotas = await banco.api.rpc("f5_ler_ordens", {
+    p_empresa: banco.empresa,
+  });
+  assert.equal(remotas.length, 1);
+  assert.equal(remotas[0].revisao, 2);
+  assert.equal(remotas[0].dados.aparelho.modelo, "edição posterior sintética");
+  assert.equal(reaberta.pendencias(), 0);
+  await banco.db.exec("reset role");
+  const recibos = (
+    await banco.db.query("select operacao from public.f5_mutacoes")
+  ).rows;
+  assert.equal(recibos.length, 2);
+  assert.ok(recibos.some((r) => r.operacao === identificador));
+});
+
+test("falha ao marcar envio interrompe antes da rede e conserva fila original", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  storage.setItem(base, JSON.stringify([ordem()]));
+  let chamadas = 0;
+  const rpcOriginal = remoto.api.rpc;
+  remoto.api.rpc = async (...args) => {
+    chamadas++;
+    return rpcOriginal(...args);
+  };
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(ordem());
+  const antes = storage.getItem(base + ":nuvem-sombra"),
+    set = storage.setItem;
+  storage.setItem = (chave, valor) => {
+    if (
+      chave === base + ":nuvem-sombra" &&
+      JSON.parse(valor).fila.some((m) => m.emEnvio)
+    )
+      throw new Error("quota sintética");
+    return set(chave, valor);
+  };
+  const tentativa = await fila.sincronizarAgora();
+  assert.equal(tentativa.ok, false);
+  assert.match(tentativa.erro, /quota sintética/);
+  assert.equal(chamadas, 0);
+  assert.equal(storage.getItem(base + ":nuvem-sombra"), antes);
+  storage.setItem = set;
+  assert.equal((await fila.sincronizarAgora()).ok, true);
+  assert.equal(fila.pendencias(), 0);
+});
