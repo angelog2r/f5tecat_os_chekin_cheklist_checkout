@@ -40,3 +40,7 @@ Reverter sempre a entrega coerente (HTML, módulos, folhas, versão e allowlist)
 ## Diagnóstico Chromium no GitHub Actions
 
 O Playwright mantém `list` localmente e usa `list` + reporter nativo `github` quando `GITHUB_ACTIONS=true`. Falhas de teste passam a incluir cenário, caminho e assertion nas anotações da execução, consultáveis pela API de Checks; não dependem apenas do download ZIP dos logs. O reporter não muda os cenários, workers, timeouts, tentativas ou código de saída e não concede permissões adicionais ao workflow. Os testes de configuração protegem esse contrato. Uma repetição verde sem evidência da causa não deve ser descrita como correção de falha intermitente.
+
+## Orçamento de arquivos
+
+O teste `tests/orcamento-desempenho.test.cjs` limita o tamanho do HTML principal e das três imagens publicadas do mascote, para detectar regressões de peso no CI. É um limite de bytes, não uma medição de LCP, fluidez ou Lighthouse. Mudanças visuais legítimas que precisem superar o orçamento devem ser justificadas e medidas em navegador, especialmente em celular, antes de revisar o limite.
