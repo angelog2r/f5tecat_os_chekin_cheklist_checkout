@@ -50,6 +50,17 @@ const TEMPO_ARRASTO = 500;
 
 export function iniciarTeczinho(doc, opcoes = {}) {
   const win = doc.defaultView;
+  // Algumas páginas sensíveis não devem escrever nada no armazenamento.
+  const armazenamento = {
+    getItem: (chave) =>
+      opcoes.semPersistencia ? null : win.sessionStorage.getItem(chave),
+    setItem: (chave, valor) => {
+      if (!opcoes.semPersistencia) win.sessionStorage.setItem(chave, valor);
+    },
+    removeItem: (chave) => {
+      if (!opcoes.semPersistencia) win.sessionStorage.removeItem(chave);
+    },
+  };
   const momentoInicial = MOMENTOS[opcoes.momento] ? opcoes.momento : "chegada";
   const raiz = doc.createElement("aside");
   raiz.className = "teczinho";
@@ -131,8 +142,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   function ajustarPosicaoParaViewport(left) {
     try {
-      const salvo = JSON.parse(win.sessionStorage.getItem(POSICAO_SESSAO));
-      const viewport = JSON.parse(win.sessionStorage.getItem(VIEWPORT_SESSAO));
+      const salvo = JSON.parse(armazenamento.getItem(POSICAO_SESSAO));
+      const viewport = JSON.parse(armazenamento.getItem(VIEWPORT_SESSAO));
       const largura = raiz.getBoundingClientRect().width;
       if (
         viewport &&
@@ -190,12 +201,12 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       }
     }
     try {
-      win.sessionStorage.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
-      win.sessionStorage.setItem(
+      armazenamento.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
+      armazenamento.setItem(
         POSICAO_AUTOMATICA_SESSAO,
         String(posicaoAutomatica),
       );
-      win.sessionStorage.setItem(
+      armazenamento.setItem(
         VIEWPORT_SESSAO,
         JSON.stringify({ width: win.innerWidth, height: win.innerHeight }),
       );
@@ -207,7 +218,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
 
   try {
-    const valorSalvo = win.sessionStorage.getItem(POSICAO_SESSAO);
+    const valorSalvo = armazenamento.getItem(POSICAO_SESSAO);
     if (valorSalvo) {
       const salvo = JSON.parse(valorSalvo);
       if (
@@ -218,18 +229,18 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         Number.isFinite(salvo.y)
       ) {
         posicaoAutomatica =
-          win.sessionStorage.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
+          armazenamento.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
         restaurouPosicao = !posicaoAutomatica;
         ancoragemInicialAtiva = posicaoAutomatica;
         aplicarPosicao(ajustarPosicaoParaViewport(salvo.x), salvo.y);
       } else {
-        win.sessionStorage.removeItem(POSICAO_SESSAO);
+        armazenamento.removeItem(POSICAO_SESSAO);
         raiz.removeAttribute("data-moved");
       }
     }
   } catch {
     try {
-      win.sessionStorage.removeItem(POSICAO_SESSAO);
+      armazenamento.removeItem(POSICAO_SESSAO);
     } catch {
       /* O mascote continua utilizável sem armazenamento de sessão. */
     }
@@ -398,10 +409,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.classList.remove("teczinho-arrastando");
     if (atual.moved) {
       try {
-        win.sessionStorage.setItem(
-          POSICAO_SESSAO,
-          JSON.stringify(posicaoAtual),
-        );
+        armazenamento.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
       } catch {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
@@ -472,7 +480,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
 // Páginas informativas utilizam a mesma ajuda sem interferir nos formulários.
 if (typeof document !== "undefined" && document.body?.dataset.ajudaTeczinho) {
-  const assistente = iniciarTeczinho(document);
+  const assistente = iniciarTeczinho(document, { semPersistencia: true });
   let aberto = false;
   const avatar = assistente.elemento.querySelector(".teczinho-avatar");
   const atualizar = () => {

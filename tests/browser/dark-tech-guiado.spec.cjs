@@ -28,14 +28,17 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     [390, 844],
     [1280, 900],
   ]) {
-    if (viewportIndex++)
+    await page.setViewportSize({ width, height });
+    if (viewportIndex++) {
+      // Aguarda o ajuste de layout antes de limpar a posição da próxima abertura.
+      await page.evaluate(() => new Promise(requestAnimationFrame));
       await page.evaluate(() => {
         sessionStorage.removeItem("f5tec:teczinho:posicao:v1");
         sessionStorage.removeItem(
           `f5tec:guia-posicao:${window.location.pathname}`,
         );
       });
-    await page.setViewportSize({ width, height });
+    }
     await abrir(page);
     await expect(page.locator(".tech-header")).toBeVisible();
     await expect(page.locator("#linkPoliticaPrivacidade")).toBeVisible();
