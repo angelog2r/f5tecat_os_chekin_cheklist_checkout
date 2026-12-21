@@ -8,10 +8,10 @@ const { execFileSync } = require("node:child_process");
 const { hash, arquivos } = require("./publicacao.cjs");
 const ARQUIVOS_PUBLICOS = require("./public-files.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17467745459;
+const ARTEFATO = 17481722454;
 const DIGEST =
-  "3d469be5642f885b5bf38f45acefe35b7b563b58ee236f8b382a44d453576d1d";
-const RUN = 50864870083;
+  "24f473ae2c50140a52b52e0f3d4350e832db8c2da00a9aa6988692347656dfc4";
+const RUN = 50900750385;
 function validarArtefato(meta, bytes) {
   if (
     meta.id !== ARTEFATO ||

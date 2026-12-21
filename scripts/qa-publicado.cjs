@@ -292,20 +292,33 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   );
   const ajudaDentroDaTela = await page.locator("#flowHelp").evaluate((el) => {
     const box = el.getBoundingClientRect();
-    const mascot = document.getElementById("teczinho").getBoundingClientRect();
+    const protegidos = [
+      "#flowTitle",
+      "#cliente",
+      "#flowBack",
+      "#flowNewService",
+      "#flowNext",
+    ]
+      .map((seletor) => document.querySelector(seletor))
+      .filter((elemento) => elemento?.getClientRects().length)
+      .map((elemento) => elemento.getBoundingClientRect());
     return {
       within:
         box.left >= 0 &&
         box.top >= 0 &&
         box.right <= innerWidth &&
         box.bottom <= innerHeight,
-      nearby:
-        Math.abs(box.left - mascot.right) <= 12 ||
-        Math.abs(mascot.left - box.right) <= 12,
+      cobreControle: protegidos.some(
+        (r) =>
+          box.left < r.right &&
+          box.right > r.left &&
+          box.top < r.bottom &&
+          box.bottom > r.top,
+      ),
     };
   });
   assert.equal(ajudaDentroDaTela.within, true);
-  assert.equal(ajudaDentroDaTela.nearby, true);
+  assert.equal(ajudaDentroDaTela.cobreControle, false);
   await page.locator("#teczinhoAvatar").click();
   assert.equal(await page.locator("#flowHelp").isVisible(), false);
   assert.equal(
@@ -623,7 +636,31 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
     };
   });
   assert.equal(cobertura.position, "fixed", "Teczinho deve permanecer fixo");
-  assert.equal(cobertura.falaVisivel, true, "balão de fala deve estar visível");
+  assert.equal(cobertura.falaVisivel, false, "balão começa fechado");
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "false",
+  );
+  await page.locator("#teczinhoAvatar").click();
+  assert.equal(
+    await page.locator("#flowHelp").isVisible(),
+    true,
+    "um clique abre a ajuda",
+  );
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "true",
+  );
+  await page.locator("#teczinhoAvatar").click();
+  assert.equal(
+    await page.locator("#flowHelp").isVisible(),
+    false,
+    "um clique fecha a ajuda",
+  );
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "false",
+  );
   assert.deepEqual(
     cobertura.sobreposicoes,
     [],
