@@ -94,6 +94,10 @@ export function prepararBackupCompleto(root) {
   const aviso = (s) => {
     d.getElementById("backupCompletoAviso").textContent = s;
   };
+  if (!root.navigator.locks?.request)
+    aviso(
+      "Este navegador ou contexto não oferece Web Locks. Você ainda pode baixar o backup; para restaurar com segurança, transfira-o a um perfil compatível em HTTPS. Não limpe os dados atuais.",
+    );
   async function executar(acao) {
     if (ocupado) return;
     ocupado = true;

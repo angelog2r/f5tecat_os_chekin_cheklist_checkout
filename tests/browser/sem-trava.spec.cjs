@@ -30,6 +30,21 @@ test("sem Web Locks, duas abas recusam restauração e preservam as bases", asyn
       await irParaAba(aba, "backup");
     }),
   );
+  await Promise.all(
+    abas.map((aba) =>
+      expect(aba.locator("#backupCompletoAviso")).toContainText(
+        "Você ainda pode baixar o backup",
+      ),
+    ),
+  );
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#backupCompletoExportar").click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^f5tec_completo_.*\.json$/);
+  await expect(page.locator("#backupCompletoAviso")).toContainText(
+    "Download solicitado",
+  );
   const { arquivo, antes } = await page.evaluate(async () => {
     const modulo = await import("./modules/backup-completo.mjs?v=26");
     const base = "f5tec_os_history_v1";
