@@ -2,7 +2,9 @@
 
 ## Estado e limites
 
-Implementação na branch de trabalho, **não publicada nem aplicada ao projeto remoto**. Nenhuma função, tarefa cron, credencial, conta ou número Meta foi provisionado. Nenhuma mensagem real foi enviada. Confira a saúde dos serviços no momento da homologação; se estiverem indisponíveis, não contorne esse bloqueio.
+O código desta entrega é um candidato e não comprova implantação ou ativação remota. Não foram provisionados pelo agente função, tarefa cron, credenciais, conta ou número Meta, e nenhuma mensagem real foi enviada por ele. Confira a saúde dos serviços no momento da homologação; se estiverem indisponíveis, não contorne esse bloqueio.
+
+**Não presuma que a estrutura remota esteja ausente só porque uma migração não aparece com o nome local.** Antes de aplicar qualquer SQL, compare tabelas, funções, permissões, gatilhos e histórico com a estrutura existente, sem ler dados de atendimentos. A migração local cria objetos e não é uma atualização idempotente de estruturas já existentes: não a execute por cima delas nem recrie empresa. Preserve o estado e defina uma migração compatível e um plano de recuperação antes de qualquer alteração.
 
 A primeira automação preparada é **OS pronta**, disparada por mudança remota de status para `Check-out Concluído`, `Agendamento de Entrega` ou `Concluído`, após sincronização explícita. Uso offline sozinho não dispara envio. Não há disparo retroativo ao registrar autorização ou ativar configuração. Não há importação automática de atendimentos. Demais automações exigem definição posterior.
 
