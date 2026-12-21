@@ -46,6 +46,18 @@ http
       );
       return;
     }
+    if (
+      file === "test-repositorio-revisao.mjs" ||
+      file === "repositorio-transacional-experimental.mjs"
+    ) {
+      const origem =
+        file === "test-repositorio-revisao.mjs"
+          ? "repositorio-revisao-experimental.mjs"
+          : "repositorio-transacional-experimental.mjs";
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
+      res.end(fs.readFileSync(path.join(__dirname, "../../modules", origem)));
+      return;
+    }
     if (file === "test-entry.mjs") {
       res.writeHead(200, { "content-type": "text/javascript" });
       res.end(entrada({ navegador: true }));
