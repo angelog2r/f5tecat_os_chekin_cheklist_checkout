@@ -177,11 +177,14 @@ export function criarFilaSombra({
   crypto = globalThis.crypto,
   comprimir = comprimirFotoNuvem,
   calcularCarimbo = carimboNuvem,
+  locks,
 }) {
   if (!uuid(empresa)) throw new Error("Empresa de nuvem inválida.");
   if (!["administrador", "tecnico", "atendente"].includes(papel))
     throw new Error("Papel de nuvem inválido.");
   const persistencia = criarPersistenciaSombra(storage, base);
+  const comTrava = (acao) =>
+    locks?.request ? locks.request(base, acao) : Promise.resolve().then(acao);
   const chaveEstado = base + ":nuvem-sombra";
   let estadoEsperado;
   function exigirEstadoInalterado() {
@@ -196,18 +199,24 @@ export function criarFilaSombra({
     papel,
     ...persistencia,
     lerEstado() {
-      const resultado = persistencia.lerEstado();
-      estadoEsperado = storage.getItem(chaveEstado);
-      return resultado;
+      return comTrava(() => {
+        const resultado = persistencia.lerEstado();
+        estadoEsperado = storage.getItem(chaveEstado);
+        return resultado;
+      });
     },
     gravarEstado(estado) {
-      exigirEstadoInalterado();
-      persistencia.gravarEstado(estado);
-      estadoEsperado = storage.getItem(chaveEstado);
+      return comTrava(() => {
+        exigirEstadoInalterado();
+        persistencia.gravarEstado(estado);
+        estadoEsperado = storage.getItem(chaveEstado);
+      });
     },
     aplicarLocal(...args) {
-      exigirEstadoInalterado();
-      return persistencia.aplicarLocal(...args);
+      return comTrava(() => {
+        exigirEstadoInalterado();
+        return persistencia.aplicarLocal(...args);
+      });
     },
     novoId,
     preservarEnviosEmAndamento: true,
@@ -228,37 +237,41 @@ export function criarFilaSombra({
     const numero = dados.numero;
     const inclusao = ultimaInclusao.then(async () => {
       const hash = await calcularCarimbo(dados);
-      // A leitura deve acontecer depois do cálculo assíncrono: duas chamadas
-      // na mesma aba não podem gravar a partir de um mesmo estado antigo.
-      const estado = validarEstadoNuvem(persistencia.lerEstado() || undefined);
-      const conhecida = estado.bases[numero];
-      const entrada = {
-        operacao: novoId(),
-        id: conhecida?.id || null,
-        revisao: conhecida?.revisao || 0,
-        hash,
-        dados,
-      };
-      // Uma operação marcada pode já ter sido aceita pela nuvem: guardá-la
-      // com seu identificador permite repetir a confirmação após uma falha.
-      const fila = estado.fila.filter(
-        (m) => m.dados.numero !== numero || m.emEnvio,
-      );
-      fila.push(entrada);
-      const usuario = api.usuario()?.id;
-      persistencia.gravarEstado({
-        ...estado,
-        ...(estado.contexto || !uuid(usuario)
-          ? {}
-          : {
-              contexto: {
-                empresa,
-                usuario,
-                papel,
-                projeto: api.projeto,
-              },
-            }),
-        fila,
+      // A leitura e a escrita ficam juntas sob a trava do histórico. O cálculo
+      // e o envio de rede não a seguram nem atrasam o salvamento local.
+      await comTrava(() => {
+        const estado = validarEstadoNuvem(
+          persistencia.lerEstado() || undefined,
+        );
+        const conhecida = estado.bases[numero];
+        const entrada = {
+          operacao: novoId(),
+          id: conhecida?.id || null,
+          revisao: conhecida?.revisao || 0,
+          hash,
+          dados,
+        };
+        // Uma operação marcada pode já ter sido aceita pela nuvem: guardá-la
+        // com seu identificador permite repetir a confirmação após uma falha.
+        const fila = estado.fila.filter(
+          (m) => m.dados.numero !== numero || m.emEnvio,
+        );
+        fila.push(entrada);
+        const usuario = api.usuario()?.id;
+        persistencia.gravarEstado({
+          ...estado,
+          ...(estado.contexto || !uuid(usuario)
+            ? {}
+            : {
+                contexto: {
+                  empresa,
+                  usuario,
+                  papel,
+                  projeto: api.projeto,
+                },
+              }),
+          fila,
+        });
       });
       const fotos = lerFila();
       if (fotosDataURL(valido).length && !fotos.pendentes.includes(numero)) {

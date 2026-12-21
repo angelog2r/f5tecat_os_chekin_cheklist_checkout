@@ -742,6 +742,7 @@ export function prepararNuvem(root) {
       empresa: cfg.empresa,
       papel: cfg.papel,
       novoId: () => root.crypto.randomUUID(),
+      locks: root.navigator.locks,
     });
     filaSombra.iniciar();
     atualizarIndicadorSombra();
