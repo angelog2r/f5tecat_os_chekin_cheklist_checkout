@@ -1,0 +1,114 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { IDBFactory } = require("fake-indexeddb");
+const {
+  abrirRepositorioTransacionalExperimental,
+} = require("../modules/repositorio-transacional-experimental.mjs");
+
+function validar(valor) {
+  if (!Array.isArray(valor) || valor.some((v) => typeof v !== "string"))
+    throw new Error("Lista inválida.");
+  return [...valor];
+}
+const abrir = (indexedDB) =>
+  abrirRepositorioTransacionalExperimental({
+    indexedDB,
+    nome: "ensaio-sintetico",
+    validar,
+  });
+
+test("compare-and-swap rejeita revisão antiga sem apagar dados confirmados", async (t) => {
+  const indexedDB = new IDBFactory();
+  const a = await abrir(indexedDB),
+    b = await abrir(indexedDB);
+  t.after(() => {
+    a.fechar();
+    b.fechar();
+  });
+  assert.deepEqual(await a.ler("catalogo"), { revisao: 0, valor: null });
+  const resultados = await Promise.allSettled([
+    a.compararEGravar("catalogo", 0, ["primeiro"]),
+    b.compararEGravar("catalogo", 0, ["segundo"]),
+  ]);
+  assert.equal(resultados.filter((r) => r.status === "fulfilled").length, 1);
+  const erro = resultados.find((r) => r.status === "rejected");
+  assert.match(erro.reason.message, /Conflito/);
+  const salvo = await b.ler("catalogo");
+  assert.equal(salvo.revisao, 1);
+  assert.equal(salvo.valor.length, 1);
+  const outro = salvo.valor[0] === "primeiro" ? "segundo" : "primeiro";
+  await b.compararEGravar("catalogo", salvo.revisao, [...salvo.valor, outro]);
+  assert.deepEqual((await a.ler("catalogo")).valor.sort(), [
+    "primeiro",
+    "segundo",
+  ]);
+});
+
+test("validacao e falhas de configuração não criam fallback nem sobrescrevem", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrir(indexedDB);
+  t.after(() => repo.fechar());
+  const valor = ["inicial"];
+  const pendente = repo.compararEGravar("fila", 0, valor);
+  valor.push("mudança posterior");
+  await pendente;
+  assert.deepEqual((await repo.ler("fila")).valor, ["inicial"]);
+  await assert.rejects(
+    repo.compararEGravar("fila", 1, [null]),
+    /Lista inválida/,
+  );
+  await assert.rejects(
+    repo.compararEGravar("fila", -1, []),
+    /Revisão inválida/,
+  );
+  assert.deepEqual(await repo.ler("fila"), { revisao: 1, valor: ["inicial"] });
+  await assert.rejects(
+    abrirRepositorioTransacionalExperimental({
+      indexedDB: null,
+      nome: "nao-abre",
+      validar,
+    }),
+    /IndexedDB/,
+  );
+  repo.fechar();
+  await assert.rejects(repo.ler("fila"));
+});
+
+test("registro corrompido é rejeitado sem substituição", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrir(indexedDB);
+  t.after(() => repo.fechar());
+  const banco = await new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("ensaio-sintetico", 1);
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+  t.after(() => banco.close());
+  const original = { revisao: "inválida", valor: ["preservar"] };
+  await new Promise((resolve, reject) => {
+    const tx = banco.transaction("registros", "readwrite");
+    tx.objectStore("registros").put(original, "fila");
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error);
+  });
+  await assert.rejects(repo.ler("fila"), /Registro transacional inválido/);
+  await assert.rejects(
+    repo.compararEGravar("fila", 0, ["não sobrescrever"]),
+    /Registro transacional inválido/,
+  );
+  const lido = await new Promise((resolve, reject) => {
+    const tx = banco.transaction("registros", "readonly");
+    const pedido = tx.objectStore("registros").get("fila");
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+  assert.deepEqual(lido, original);
+});
+
+test("protótipo não está incluído nos arquivos públicos", () => {
+  const arquivos = require("../scripts/public-files.cjs");
+  assert.equal(
+    arquivos.includes("modules/repositorio-transacional-experimental.mjs"),
+    false,
+  );
+});

@@ -18,42 +18,40 @@ test("protótipo transacional recusa edição obsoleta e preserva as duas altera
     );
     await aba.goto("./politica-privacidade.html");
     await aba.evaluate(async (nome) => {
+      const { abrirRepositorioTransacionalExperimental } =
+        await import("./test-repositorio-transacional.mjs");
+      const validar = (lista) => {
+        if (
+          !Array.isArray(lista) ||
+          lista.some((item) => typeof item !== "string")
+        )
+          throw new Error("Lista inválida");
+        return [...lista];
+      };
+      window.casRepo = await abrirRepositorioTransacionalExperimental({
+        indexedDB,
+        nome,
+        validar,
+      });
+      window.casLer = async () => {
+        const registro = await window.casRepo.ler("catalogo");
+        return { revisao: registro.revisao, itens: registro.valor || [] };
+      };
+      window.casGravar = async (revisao, itens) => {
+        try {
+          await window.casRepo.compararEGravar("catalogo", revisao, itens);
+          return { ok: true };
+        } catch (erro) {
+          if (/Conflito/.test(erro.message))
+            return { ok: false, conflito: true };
+          throw erro;
+        }
+      };
       const pedido = indexedDB.open(nome, 1);
-      pedido.onupgradeneeded = () => pedido.result.createObjectStore("dados");
       window.casBanco = await new Promise((resolve, reject) => {
         pedido.onsuccess = () => resolve(pedido.result);
         pedido.onerror = () => reject(pedido.error);
-        pedido.onblocked = () => reject(new Error("Abertura bloqueada"));
       });
-      window.casLer = () =>
-        new Promise((resolve, reject) => {
-          const tx = window.casBanco.transaction("dados", "readonly");
-          const pedido = tx.objectStore("dados").get("catalogo");
-          pedido.onsuccess = () =>
-            resolve(pedido.result || { revisao: 0, itens: [] });
-          pedido.onerror = () => reject(pedido.error);
-        });
-      window.casGravar = (revisao, itens) =>
-        new Promise((resolve, reject) => {
-          const tx = window.casBanco.transaction("dados", "readwrite");
-          const loja = tx.objectStore("dados");
-          const pedido = loja.get("catalogo");
-          let conflito = false;
-          pedido.onsuccess = () => {
-            const atual = pedido.result || { revisao: 0, itens: [] };
-            if (atual.revisao !== revisao) {
-              conflito = true;
-              tx.abort();
-              return;
-            }
-            loja.put({ revisao: revisao + 1, itens }, "catalogo");
-          };
-          tx.oncomplete = () => resolve({ ok: true });
-          tx.onabort = () =>
-            conflito
-              ? resolve({ ok: false, conflito: true })
-              : reject(tx.error || new Error("Transação cancelada"));
-        });
     }, nome);
   }
   const ler = (aba) => aba.evaluate(() => window.casLer());
@@ -89,12 +87,12 @@ test("protótipo transacional recusa edição obsoleta e preserva as duas altera
   const anterior = await ler(outra);
   await page.evaluate((anterior) => {
     window.transacaoAtiva = false;
-    const tx = window.casBanco.transaction("dados", "readwrite");
-    const loja = tx.objectStore("dados");
+    const tx = window.casBanco.transaction("registros", "readwrite");
+    const loja = tx.objectStore("registros");
     loja.put(
       {
         revisao: anterior.revisao + 1,
-        itens: [...anterior.itens, "incompleto"],
+        valor: [...anterior.itens, "incompleto"],
       },
       "catalogo",
     );
@@ -130,6 +128,7 @@ test("protótipo transacional recusa edição obsoleta e preserva as duas altera
   );
   await outra.evaluate((nome) => {
     window.casBanco.close();
+    window.casRepo.fechar();
     indexedDB.deleteDatabase(nome);
   }, nome);
   await outra.close();
