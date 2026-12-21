@@ -37,7 +37,13 @@ export async function abrirRepositorioTransacionalExperimental({
     if (typeof chave !== "string" || !chave || chave.length > 200)
       throw new Error("Chave inválida.");
   }
-  function estado(raw) {
+  function validarValor(valor, chave) {
+    const resultado = validar(valor, chave);
+    if (resultado && typeof resultado.then === "function")
+      throw new Error("Validação assíncrona não é permitida.");
+    return resultado;
+  }
+  function estado(raw, chave) {
     if (raw === undefined) return { revisao: 0, valor: null };
     if (
       !raw ||
@@ -48,7 +54,7 @@ export async function abrirRepositorioTransacionalExperimental({
       !("valor" in raw)
     )
       throw new Error("Registro transacional inválido; preserve os dados.");
-    return { revisao: raw.revisao, valor: validar(raw.valor) };
+    return { revisao: raw.revisao, valor: validarValor(raw.valor, chave) };
   }
   function executar(chave, alteracao) {
     validarChave(chave);
@@ -65,7 +71,7 @@ export async function abrirRepositorioTransacionalExperimental({
       const pedido = loja.get(chave);
       pedido.onsuccess = () => {
         try {
-          const anterior = estado(pedido.result);
+          const anterior = estado(pedido.result, chave);
           resultado = alteracao ? alteracao(anterior, loja) : anterior;
         } catch (erro) {
           falha = erro;
@@ -91,7 +97,7 @@ export async function abrirRepositorioTransacionalExperimental({
         return Promise.reject(new Error("Revisão inválida."));
       let valido;
       try {
-        valido = structuredClone(validar(valor));
+        valido = structuredClone(validarValor(valor, chave));
       } catch (erro) {
         return Promise.reject(erro);
       }
@@ -101,6 +107,88 @@ export async function abrirRepositorioTransacionalExperimental({
         const proximo = { revisao: revisao + 1, valor: valido };
         loja.put(proximo, chave);
         return proximo;
+      });
+    },
+    compararEGravarConjunto(operacoes) {
+      let preparadas;
+      try {
+        if (
+          !Array.isArray(operacoes) ||
+          !operacoes.length ||
+          operacoes.length > 100
+        )
+          throw new Error("Conjunto de gravações inválido.");
+        const chaves = new Set();
+        preparadas = operacoes.map((operacao) => {
+          if (!operacao || typeof operacao !== "object")
+            throw new Error("Operação inválida.");
+          const { chave, revisao, valor } = operacao;
+          validarChave(chave);
+          if (chaves.has(chave)) throw new Error("Chave repetida no conjunto.");
+          chaves.add(chave);
+          if (
+            !Number.isSafeInteger(revisao) ||
+            revisao < 0 ||
+            revisao >= Number.MAX_SAFE_INTEGER
+          )
+            throw new Error("Revisão inválida.");
+          return {
+            chave,
+            revisao,
+            valor: structuredClone(validarValor(valor, chave)),
+          };
+        });
+      } catch (erro) {
+        return Promise.reject(erro);
+      }
+      return new Promise((resolve, reject) => {
+        let tx;
+        try {
+          tx = banco.transaction(LOJA, "readwrite");
+        } catch (erro) {
+          reject(erro);
+          return;
+        }
+        const loja = tx.objectStore(LOJA);
+        let restantes = preparadas.length,
+          falha;
+        const abortar = (erro) => {
+          falha = erro;
+          tx.abort();
+        };
+        for (const operacao of preparadas) {
+          const pedido = loja.get(operacao.chave);
+          pedido.onsuccess = () => {
+            try {
+              const anterior = estado(pedido.result, operacao.chave);
+              if (anterior.revisao !== operacao.revisao)
+                throw new Error(
+                  "Conflito: o registro mudou antes da gravação.",
+                );
+              restantes--;
+              if (restantes === 0) {
+                for (const item of preparadas)
+                  loja.put(
+                    { revisao: item.revisao + 1, valor: item.valor },
+                    item.chave,
+                  );
+              }
+            } catch (erro) {
+              abortar(erro);
+            }
+          };
+        }
+        tx.oncomplete = () =>
+          resolve(
+            preparadas.map(({ chave, revisao, valor }) => ({
+              chave,
+              revisao: revisao + 1,
+              valor,
+            })),
+          );
+        tx.onabort = () =>
+          reject(falha || tx.error || new Error("Transação interrompida."));
+        tx.onerror = () => {};
       });
     },
     fechar() {

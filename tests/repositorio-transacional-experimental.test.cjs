@@ -112,3 +112,99 @@ test("protótipo não está incluído nos arquivos públicos", () => {
     false,
   );
 });
+
+test("conjunto de bases confirma tudo junto ou rejeita tudo em conflito", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrir(indexedDB),
+    outra = await abrir(indexedDB);
+  t.after(() => {
+    repo.fechar();
+    outra.fechar();
+  });
+  await repo.compararEGravarConjunto([
+    { chave: "historico", revisao: 0, valor: ["historico inicial"] },
+    { chave: "catalogo", revisao: 0, valor: ["catalogo inicial"] },
+  ]);
+  await outra.compararEGravar("catalogo", 1, ["catalogo atualizado"]);
+  await assert.rejects(
+    repo.compararEGravarConjunto([
+      { chave: "historico", revisao: 1, valor: ["historico rejeitado"] },
+      { chave: "catalogo", revisao: 1, valor: ["catalogo obsoleto"] },
+    ]),
+    /Conflito/,
+  );
+  assert.deepEqual(await repo.ler("historico"), {
+    revisao: 1,
+    valor: ["historico inicial"],
+  });
+  assert.deepEqual(await repo.ler("catalogo"), {
+    revisao: 2,
+    valor: ["catalogo atualizado"],
+  });
+  await assert.rejects(
+    repo.compararEGravarConjunto([
+      { chave: "historico", revisao: 1, valor: ["outro"] },
+      { chave: "historico", revisao: 1, valor: ["duplicado"] },
+    ]),
+    /Chave repetida/,
+  );
+  await assert.rejects(
+    repo.compararEGravarConjunto([
+      { chave: "historico", revisao: 1, valor: ["outro"] },
+      { chave: "catalogo", revisao: 2, valor: [null] },
+    ]),
+    /Lista inválida/,
+  );
+  assert.deepEqual(await repo.ler("historico"), {
+    revisao: 1,
+    valor: ["historico inicial"],
+  });
+  assert.deepEqual(await repo.ler("catalogo"), {
+    revisao: 2,
+    valor: ["catalogo atualizado"],
+  });
+  await repo.compararEGravarConjunto([
+    { chave: "historico", revisao: 1, valor: ["historico final"] },
+    { chave: "catalogo", revisao: 2, valor: ["catalogo final"] },
+  ]);
+  assert.deepEqual(await repo.ler("historico"), {
+    revisao: 2,
+    valor: ["historico final"],
+  });
+  assert.deepEqual(await repo.ler("catalogo"), {
+    revisao: 3,
+    valor: ["catalogo final"],
+  });
+});
+
+test("validador pode usar a chave e não pode ser assíncrono", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrirRepositorioTransacionalExperimental({
+    indexedDB,
+    nome: "tipos",
+    validar(valor, chave) {
+      if (chave === "numeros" && typeof valor === "number") return valor;
+      if (chave === "textos" && typeof valor === "string") return valor;
+      throw new Error("Tipo incompatível");
+    },
+  });
+  t.after(() => repo.fechar());
+  await repo.compararEGravarConjunto([
+    { chave: "numeros", revisao: 0, valor: 12 },
+    { chave: "textos", revisao: 0, valor: "ok" },
+  ]);
+  assert.deepEqual(await repo.ler("numeros"), { revisao: 1, valor: 12 });
+  assert.deepEqual(await repo.ler("textos"), { revisao: 1, valor: "ok" });
+  await assert.rejects(
+    repo.compararEGravar("numeros", 1, "inválido"),
+    /Tipo incompatível/,
+  );
+  const assincrono = await abrirRepositorioTransacionalExperimental({
+    indexedDB,
+    nome: "async",
+    validar: async (valor) => valor,
+  });
+  t.after(() => assincrono.fechar());
+  await assert.rejects(assincrono.compararEGravar("fila", 0, []), /assíncrona/);
+  assert.deepEqual(await assincrono.ler("fila"), { revisao: 0, valor: null });
+});

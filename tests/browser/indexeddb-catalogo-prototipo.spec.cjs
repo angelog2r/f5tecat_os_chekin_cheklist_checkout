@@ -133,3 +133,75 @@ test("protótipo transacional recusa edição obsoleta e preserva as duas altera
   }, nome);
   await outra.close();
 });
+
+test("protótipo mantém duas bases coerentes em restaurações concorrentes", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120000);
+  const outra = await context.newPage();
+  const nome = `ensaio-conjunto-${Date.now()}-${Math.random()}`;
+  for (const aba of [page, outra]) {
+    await aba.addInitScript(() =>
+      Object.defineProperty(navigator, "locks", {
+        value: undefined,
+        configurable: true,
+      }),
+    );
+    await aba.goto("./politica-privacidade.html");
+    await aba.evaluate(async (nome) => {
+      const { abrirRepositorioTransacionalExperimental } =
+        await import("./test-repositorio-transacional.mjs");
+      window.repoConjunto = await abrirRepositorioTransacionalExperimental({
+        indexedDB,
+        nome,
+        validar: (valor) => {
+          if (!Array.isArray(valor) || valor.some((v) => typeof v !== "string"))
+            throw new Error("Valor inválido");
+          return [...valor];
+        },
+      });
+      window.gravarConjunto = async (revisao, valor) => {
+        try {
+          await window.repoConjunto.compararEGravarConjunto([
+            { chave: "historico", revisao, valor: [valor] },
+            { chave: "catalogo", revisao, valor: [valor] },
+          ]);
+          return { ok: true, valor };
+        } catch (erro) {
+          if (/Conflito/.test(erro.message))
+            return { ok: false, conflito: true };
+          throw erro;
+        }
+      };
+    }, nome);
+  }
+  for (let i = 0; i < 20; i++) {
+    const resultados = await Promise.all([
+      page.evaluate((i) => window.gravarConjunto(i, `primeiro-${i}`), i),
+      outra.evaluate((i) => window.gravarConjunto(i, `segundo-${i}`), i),
+    ]);
+    const vencedores = resultados.filter((r) => r.ok);
+    expect(vencedores).toHaveLength(1);
+    expect(resultados.filter((r) => r.conflito)).toHaveLength(1);
+    for (const aba of [page, outra]) {
+      const registros = await aba.evaluate(async () =>
+        Promise.all([
+          window.repoConjunto.ler("historico"),
+          window.repoConjunto.ler("catalogo"),
+        ]),
+      );
+      expect(registros).toEqual([
+        { revisao: i + 1, valor: [vencedores[0].valor] },
+        { revisao: i + 1, valor: [vencedores[0].valor] },
+      ]);
+    }
+  }
+  await Promise.all(
+    [page, outra].map((aba) =>
+      aba.evaluate(() => window.repoConjunto.fechar()),
+    ),
+  );
+  await page.evaluate((nome) => indexedDB.deleteDatabase(nome), nome);
+  await outra.close();
+});
