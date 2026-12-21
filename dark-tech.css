@@ -1410,6 +1410,9 @@ body[data-guided]:not([data-menu-assistencia]) .abertura-neon-logo {
 body[data-guided] {
   scroll-padding-top: 48px;
 }
+body[data-guided] #flowTitle {
+  scroll-margin-top: 48px;
+}
 
 /* Contato primeiro e expandido; os demais itens permanecem centralizados. */
 .site-footer-extra {
