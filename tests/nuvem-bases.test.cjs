@@ -216,3 +216,57 @@ test("sincronização de base recusa recuperação pendente antes e durante a re
     assert.equal(s.getItem(base + "_catalogo_v1:nuvem-journal"), null);
   }
 });
+
+test("recuperação pendente após confirmação remota preserva recibo para repetição idempotente", async () => {
+  const s = storage(),
+    base = "os:cloud:qa",
+    chave = base + "_catalogo_v1";
+  const journal = base + ":restauracao-completa";
+  const usuario = randomUUID(),
+    empresa = randomUUID();
+  let remoto = { revisao: 0, dados: [] },
+    primeira = true;
+  const operacoes = [];
+  s.setItem(chave, JSON.stringify({ formato: 1, itens: [item()] }));
+  const api = {
+    projeto: "https://abcdefghijklmnopqrst.supabase.co",
+    usuario: () => ({ id: usuario }),
+    async rpc(nome, args) {
+      if (nome === "f5_ler_base") return remoto;
+      assert.equal(nome, "f5_salvar_base");
+      operacoes.push(args.p_mutacao);
+      if (primeira) {
+        primeira = false;
+        remoto = { revisao: 1, dados: args.p_dados };
+        s.setItem(journal, "recuperação pendente");
+      }
+      return 1;
+    },
+  };
+  const parametros = {
+    storage: s,
+    base,
+    tipo: "catalogo",
+    api,
+    empresa,
+    papel: "administrador",
+    novoId: randomUUID,
+  };
+  await assert.rejects(
+    sincronizarBaseNuvem(parametros),
+    /operação interrompida/,
+  );
+  const estadoPendente = JSON.parse(s.getItem(chave + ":nuvem-sync"));
+  assert.equal(estadoPendente.pendente.operacao, operacoes[0]);
+  assert.equal(s.getItem(journal), "recuperação pendente");
+  assert.equal(JSON.parse(s.getItem(chave)).itens[0].descricao, "Serviço QA");
+  s.removeItem(journal); // simula recuperação concluída; nunca toca banco real
+  const resultado = await sincronizarBaseNuvem(parametros);
+  assert.equal(resultado.itens, 1);
+  assert.deepEqual(operacoes, [operacoes[0], operacoes[0]]);
+  assert.equal(
+    JSON.parse(s.getItem(chave + ":nuvem-sync")).pendente,
+    undefined,
+  );
+  assert.equal(JSON.parse(s.getItem(chave)).itens[0].descricao, "Serviço QA");
+});
