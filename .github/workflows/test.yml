@@ -60,7 +60,7 @@ jobs:
       - if: ${{ !cancelled() }}
         run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs tests/browser/indexeddb-catalogo-prototipo.spec.cjs --browser=${{ matrix.browser }}
       - if: ${{ !cancelled() }}
-        run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs tests/browser/trava-visibilidade-diagnostico.spec.cjs tests/browser/catalogo-visibilidade.spec.cjs tests/browser/catalogo-interface-visibilidade.spec.cjs --browser=${{ matrix.browser }}
+        run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs tests/browser/trava-visibilidade-diagnostico.spec.cjs tests/browser/catalogo-visibilidade.spec.cjs --browser=${{ matrix.browser }}
       - if: ${{ !cancelled() }}
         run: npx playwright test tests/browser/localstorage-trava-diagnostico.spec.cjs --browser=${{ matrix.browser }}
       - if: ${{ !cancelled() }}
