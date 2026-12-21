@@ -754,7 +754,8 @@ export function iniciarFluxoGuiado({
       ".btn-submit, #areaEnviarTermosCompletos",
     ))
       el.toggleAttribute("data-flow-action-off", !state.ready);
-    $("flowFeedback").textContent = "";
+    if (lastMode !== key || lastUnit !== active)
+      $("flowFeedback").textContent = "";
     if (focus || lastMode !== key || lastUnit !== active) {
       // Foco no título não abre teclado virtual sem intenção do operador.
       if (!document.querySelector("dialog[open]")) {
@@ -922,6 +923,7 @@ export function iniciarFluxoGuiado({
   const limparErro = (event) => {
     const el = event.target;
     if (el?.getAttribute?.("aria-invalid") !== "true") return;
+    $("flowFeedback").textContent = "";
     el.removeAttribute("aria-invalid");
     const descricoes = (el.getAttribute("aria-describedby") || "")
       .split(/\s+/)

@@ -275,6 +275,14 @@ test("Guiado: condicionais, preservação ao voltar, calendário e neon por opç
   await expect(page.locator("#flowFeedback")).toContainText(
     "data e um horário",
   );
+  await page.evaluate(() => __f5guia.atualizar());
+  await expect(page.locator("#flowFeedback")).toContainText(
+    "data e um horário",
+  );
+  await expect(page.locator("#abrirCalendarioRetirada")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
   await revelar(page, "servicoEntrega");
   expect(await page.locator("#enderecoEntrega").inputValue()).toBe(
     "Rua de teste 123",
