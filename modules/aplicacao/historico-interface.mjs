@@ -401,6 +401,8 @@ export function criarCardOS(os) {
 }
 
 export function prepararHistoricoInterface() {
+  const aviso = document.getElementById("avisoConcorrenciaSemTrava");
+  if (aviso) aviso.hidden = Boolean(navigator.locks?.request);
   estado.renderHistoricoStorageId = null;
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
