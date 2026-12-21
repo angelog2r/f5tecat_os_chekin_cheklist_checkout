@@ -2,7 +2,6 @@ import { validarClientes } from "./clientes-importacao.mjs?v=26";
 import { validarCatalogo } from "./catalogo.mjs?v=26";
 import { validarLancamentos } from "./financeiro.mjs?v=26";
 import { carimboNuvem } from "./nuvem-sincronizacao.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "./transacao-local.mjs?v=26";
 const uuid = (v) =>
   typeof v === "string" &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
@@ -60,7 +59,6 @@ export async function sincronizarBaseNuvem({
     throw new Error("Contexto de base inválido.");
   if (tipo === "manuais" && papel !== "administrador")
     throw new Error("Manuais exigem administrador.");
-  exigirSemRecuperacaoPendente(storage, base);
   const validar = validadores[tipo],
     k = chaveBase(base, tipo),
     meta = k + ":nuvem-sync",
@@ -103,7 +101,6 @@ export async function sincronizarBaseNuvem({
       (await carimboNuvem(validar(m.dados))) !== m.hash
     )
       throw new Error("Fila de base inválida; preserve os dados.");
-    exigirSemRecuperacaoPendente(storage, base);
     const revisao = await api.rpc("f5_salvar_base", {
       p_empresa: empresa,
       p_tipo: tipo,
@@ -114,7 +111,6 @@ export async function sincronizarBaseNuvem({
     if (revisao !== m.revisao + 1)
       throw new Error("Confirmação de base inválida; preserve a fila.");
     s = { versao: 1, contexto, revisao, hash: m.hash };
-    exigirSemRecuperacaoPendente(storage, base);
     storage.setItem(meta, JSON.stringify(s));
   }
   if (s?.pendente) await enviar();
@@ -153,7 +149,6 @@ export async function sincronizarBaseNuvem({
         dados: local.dados,
       },
     };
-    exigirSemRecuperacaoPendente(storage, base);
     storage.setItem(meta, JSON.stringify(s));
     await enviar();
     enviou = true;
@@ -176,7 +171,6 @@ export async function sincronizarBaseNuvem({
     throw new Error(
       "Base local mudou durante a rede. A edição nova não foi apagada.",
     );
-  exigirSemRecuperacaoPendente(storage, base);
   storage.setItem(journal, JSON.stringify({ versao: 1, antes }));
   try {
     storage.setItem(k, JSON.stringify({ formato: 1, itens: r.dados }));

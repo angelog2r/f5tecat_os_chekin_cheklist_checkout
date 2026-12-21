@@ -7,7 +7,6 @@ import { sincronizarConsumos } from "../recursos-locais.mjs?v=26";
 import {
   executarTransacaoLocal,
   exigirSemTransacaoLocal,
-  exigirSemRecuperacaoPendente,
 } from "../transacao-local.mjs?v=26";
 // historico-repositorio: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
@@ -83,7 +82,6 @@ export const setHistorico = (h, recuperar = false, pacoteGestao = null) => {
     }
   }
   exigirSemTransacaoLocal(localStorage, STORAGE_KEY);
-  exigirSemRecuperacaoPendente(localStorage, STORAGE_KEY);
   const leitura = lerGestaoLocal(localStorage, STORAGE_KEY);
   if (pacoteGestao && pacoteGestao.esperado !== leitura.raw)
     throw new Error("A gestão mudou em outra aba. Atualize antes de gerar OS.");

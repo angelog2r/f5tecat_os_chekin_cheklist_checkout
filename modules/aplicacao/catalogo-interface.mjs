@@ -1,7 +1,6 @@
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { baixarTextoJSON } from "./backup.mjs?v=26";
 import { CFG, normalizarTexto } from "./contexto.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import {
   criarRepositorioCatalogo,
   precoCatalogoCentavos,
@@ -57,28 +56,9 @@ export function prepararCatalogo(root) {
     b.addEventListener("click", acao);
     return b;
   }
-  async function comTravaCatalogo(acao) {
-    if (!root.navigator.locks?.request)
-      throw new Error(
-        "Alterações no catálogo exigem navegador com Web Locks em HTTPS. Nenhum dado foi alterado.",
-      );
-    // Usa a mesma trava da restauração completa, que também escreve o catálogo.
-    return root.navigator.locks.request(CFG.storageKey, () => {
-      if (
-        root.localStorage.getItem(CFG.storageKey + ":restauracao-completa") !==
-        null
-      )
-        throw new Error(
-          "Há uma restauração interrompida. Recarregue para recuperá-la antes de alterar o catálogo.",
-        );
-      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
-      return acao();
-    });
-  }
-  async function gravar(itens) {
-    const original = snapshot.original;
+  function gravar(itens) {
     try {
-      snapshot = await comTravaCatalogo(() => repo.salvar(itens, original));
+      snapshot = repo.salvar(itens, snapshot.original);
       limpar();
       render();
       aviso(
@@ -249,18 +229,13 @@ export function prepararCatalogo(root) {
         "Cancelar",
       );
       if (!ok) return;
-      snapshot = await comTravaCatalogo(() => {
-        if (repo.ler().original !== antes.original)
-          throw new Error(
-            "Catálogo alterado em outra aba; importação cancelada.",
-          );
-        if (antes.original !== null)
-          baixarTextoJSON(
-            antes.original,
-            "f5tec_catalogo_antes_importacao.json",
-          );
-        return repo.salvar(itens, antes.original);
-      });
+      if (repo.ler().original !== antes.original)
+        throw new Error(
+          "Catálogo alterado em outra aba; importação cancelada.",
+        );
+      if (antes.original !== null)
+        baixarTextoJSON(antes.original, "f5tec_catalogo_antes_importacao.json");
+      snapshot = repo.salvar(itens, antes.original);
       limpar();
       render();
       aviso("Catálogo importado. As OS existentes não foram alteradas.");

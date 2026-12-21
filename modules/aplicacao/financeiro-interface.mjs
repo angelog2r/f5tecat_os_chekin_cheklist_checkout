@@ -6,7 +6,6 @@ import {
   planilhaItens,
 } from "../exportacao-planilha.mjs?v=26";
 import { CFG } from "./contexto.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import {
   calcularFinanceiroFaixa,
   corrigirQuitacaoOS,
@@ -69,23 +68,6 @@ export function prepararFinanceiro(root) {
     if (dados.formato !== 1)
       throw new Error("Formato financeiro desconhecido.");
     return { raw, itens: validarLancamentos(dados.itens) };
-  }
-  async function comTravaManuais(acao) {
-    if (!root.navigator.locks?.request)
-      throw new Error(
-        "Alterações nos lançamentos manuais exigem navegador com Web Locks em HTTPS. Nenhum dado foi alterado.",
-      );
-    return root.navigator.locks.request(CFG.storageKey, () => {
-      if (
-        root.localStorage.getItem(CFG.storageKey + ":restauracao-completa") !==
-        null
-      )
-        throw new Error(
-          "Há uma restauração interrompida. Recarregue para recuperá-la antes de alterar o Financeiro.",
-        );
-      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
-      return acao();
-    });
   }
   function botao(texto, acao) {
     const b = d.createElement("button");
@@ -431,16 +413,14 @@ export function prepararFinanceiro(root) {
         ))
       )
         return;
-      await comTravaManuais(() => {
-        if (lerManuais().raw !== esperado)
-          throw new Error(
-            "Financeiro mudou em outra aba. Recarregue antes de salvar.",
-          );
-        root.localStorage.setItem(
-          chave,
-          JSON.stringify({ formato: 1, itens: novos }),
+      if (lerManuais().raw !== esperado)
+        throw new Error(
+          "Financeiro mudou em outra aba. Recarregue antes de salvar.",
         );
-      });
+      root.localStorage.setItem(
+        chave,
+        JSON.stringify({ formato: 1, itens: novos }),
+      );
       el("ManualValor").value = "";
       el("ManualObs").value = "";
       aviso(
@@ -480,16 +460,14 @@ export function prepararFinanceiro(root) {
       )
         return;
       if (novos) {
-        await comTravaManuais(() => {
-          if (lerManuais().raw !== esperado)
-            throw new Error(
-              "Financeiro mudou em outra aba. Atualize antes de corrigir.",
-            );
-          root.localStorage.setItem(
-            chave,
-            JSON.stringify({ formato: 1, itens: novos }),
+        if (lerManuais().raw !== esperado)
+          throw new Error(
+            "Financeiro mudou em outra aba. Atualize antes de corrigir.",
           );
-        });
+        root.localStorage.setItem(
+          chave,
+          JSON.stringify({ formato: 1, itens: novos }),
+        );
       } else
         await alterarOS(selecao.slice(3), (atual) =>
           corrigirQuitacaoOS(atual, entrada),
@@ -536,18 +514,16 @@ export function prepararFinanceiro(root) {
         ))
       )
         return;
-      await comTravaManuais(() => {
-        if (lerManuais().raw !== antes.raw)
-          throw new Error(
-            "Financeiro mudou em outra aba. Restauração cancelada.",
-          );
-        if (antes.raw)
-          baixarTextoJSON(
-            antes.raw,
-            "f5tec_financeiro_manuais_antes_importacao.json",
-          );
-        root.localStorage.setItem(chave, JSON.stringify({ formato: 1, itens }));
-      });
+      if (lerManuais().raw !== antes.raw)
+        throw new Error(
+          "Financeiro mudou em outra aba. Restauração cancelada.",
+        );
+      if (antes.raw)
+        baixarTextoJSON(
+          antes.raw,
+          "f5tec_financeiro_manuais_antes_importacao.json",
+        );
+      root.localStorage.setItem(chave, JSON.stringify({ formato: 1, itens }));
       aviso("Lançamentos manuais restaurados; as OS não foram alteradas.");
     }),
   );

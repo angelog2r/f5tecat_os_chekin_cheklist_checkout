@@ -1,7 +1,6 @@
 // Revenda de aparelhos: compra, custos, teto de venda e lucro. Persistência
 // local própria (base local é a verdade; nada aqui trava sem nuvem).
 import { CFG } from "./contexto.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import {
   validarRevendas,
   custoTotalCentavos,
@@ -61,8 +60,6 @@ export function prepararRevenda(root, { aoMudar } = {}) {
   const chave = CFG.storageKey + "_revendas_v1";
   const el = (id) => d.getElementById(id);
   let editandoId = null,
-    edicaoEsperada = null,
-    vendaEsperada = null,
     custosEdicao = [],
     ocupado = false;
 
@@ -73,29 +70,6 @@ export function prepararRevenda(root, { aoMudar } = {}) {
       JSON.stringify({ formato: 1, itens: validarRevendas(lista) }),
     );
   };
-  async function comTravaRevendas(acao) {
-    if (!root.navigator.locks?.request)
-      throw new Error(
-        "Alterações na revenda exigem navegador com Web Locks em HTTPS. Nenhum dado foi alterado.",
-      );
-    return root.navigator.locks.request(CFG.storageKey, () => {
-      if (
-        root.localStorage.getItem(CFG.storageKey + ":restauracao-completa") !==
-        null
-      )
-        throw new Error(
-          "Há uma restauração interrompida. Recarregue para recuperá-la antes de alterar a revenda.",
-        );
-      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
-      return acao();
-    });
-  }
-  function exigirRevendaInalterada(atual, esperado) {
-    if (!atual || JSON.stringify(atual) !== esperado)
-      throw new Error(
-        "A revenda mudou em outra aba. Atualize e confira antes de continuar; o formulário foi preservado.",
-      );
-  }
   function aviso(texto) {
     el("RevAviso").textContent = texto;
   }
@@ -115,7 +89,6 @@ export function prepararRevenda(root, { aoMudar } = {}) {
 
   function limparFormulario() {
     editandoId = null;
-    edicaoEsperada = null;
     custosEdicao = [];
     for (const id of [
       "RevNome",
@@ -194,7 +167,6 @@ export function prepararRevenda(root, { aoMudar } = {}) {
     editar.textContent = "Editar";
     editar.addEventListener("click", () => {
       editandoId = r.id;
-      edicaoEsperada = JSON.stringify(r);
       custosEdicao = r.custos.map((c) => ({ ...c }));
       el("RevNome").value = r.nome;
       el("RevCompraData").value = r.compra.data;
@@ -216,14 +188,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
     excluir.textContent = "Excluir";
     excluir.addEventListener("click", () =>
       executar(async () => {
-        await comTravaRevendas(() => {
-          const lista = ler();
-          exigirRevendaInalterada(
-            lista.find((x) => x.id === r.id),
-            JSON.stringify(r),
-          );
-          salvar(lista.filter((x) => x.id !== r.id));
-        });
+        salvar(ler().filter((x) => x.id !== r.id));
         if (editandoId === r.id) limparFormulario();
         aviso("Aparelho removido.");
       }),
@@ -235,7 +200,6 @@ export function prepararRevenda(root, { aoMudar } = {}) {
       vender.textContent = "Registrar venda";
       vender.addEventListener("click", () => {
         el("RevVendaId").value = r.id;
-        vendaEsperada = JSON.stringify(r);
         el("RevVendaForm").hidden = false;
         el("RevVendaNome").textContent = r.nome;
         el("RevVendaData").value = "";
@@ -298,20 +262,9 @@ export function prepararRevenda(root, { aoMudar } = {}) {
   el("RevSalvar").addEventListener("click", () =>
     executar(async () => {
       const revenda = coletarFormulario();
-      const esperado = edicaoEsperada;
-      await comTravaRevendas(() => {
-        const lista = ler();
-        const atual = lista.find((r) => r.id === revenda.id);
-        if (esperado !== null) {
-          exigirRevendaInalterada(atual, esperado);
-          if (atual.venda) revenda.venda = atual.venda;
-        } else if (atual) {
-          throw new Error(
-            "Identificação de revenda já existente. Tente novamente.",
-          );
-        }
-        salvar([...lista.filter((r) => r.id !== revenda.id), revenda]);
-      });
+      const lista = ler().filter((r) => r.id !== revenda.id);
+      lista.push(revenda);
+      salvar(lista);
       limparFormulario();
       aviso("Aparelho registrado.");
     }),
@@ -319,7 +272,9 @@ export function prepararRevenda(root, { aoMudar } = {}) {
   el("RevVendaSalvar").addEventListener("click", () =>
     executar(async () => {
       const id = el("RevVendaId").value;
-      const esperado = vendaEsperada;
+      const lista = ler();
+      const r = lista.find((x) => x.id === id);
+      if (!r) throw new Error("Aparelho não encontrado.");
       const centavos = parseMoeda(el("RevVendaValor").value);
       if (
         !el("RevVendaData").value ||
@@ -337,18 +292,10 @@ export function prepararRevenda(root, { aoMudar } = {}) {
         recValor = parseMoeda(el("RevVendaRecebValor").value);
       if (recData && Number.isSafeInteger(recValor) && recValor > 0)
         venda.recebimento = { data: recData, centavos: recValor };
-      const lucro = await comTravaRevendas(() => {
-        const lista = ler();
-        const r = lista.find((x) => x.id === id);
-        exigirRevendaInalterada(r, esperado);
-        if (estaVendida(r)) throw new Error("Esta revenda já foi vendida.");
-        r.venda = venda;
-        salvar(lista);
-        return lucroRevenda(r);
-      });
-      vendaEsperada = null;
+      r.venda = venda;
+      salvar(lista);
       el("RevVendaForm").hidden = true;
-      aviso(`Venda registrada. Lucro: ${moeda(lucro)}.`);
+      aviso(`Venda registrada. Lucro: ${moeda(lucroRevenda(r))}.`);
     }),
   );
   render();

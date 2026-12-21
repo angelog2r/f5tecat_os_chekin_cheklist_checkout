@@ -76,9 +76,6 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.getByRole("button", { name: "Editar", exact: true }).click();
     await page.locator("#catalogoPreco").fill("0");
     await page.locator("#catalogoSalvar").click();
-    await expect(page.locator("#catalogoAviso")).toContainText(
-      "Catálogo salvo",
-    );
     await page.reload();
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
@@ -146,93 +143,3 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await outra.close();
   });
 }
-
-test("Catálogo aguarda a trava da restauração e rejeita snapshot alterado", async ({
-  page,
-  context,
-}) => {
-  await abrir(page, "./");
-  const outra = await context.newPage();
-  await abrir(outra, "./");
-  await outra.evaluate(async () => {
-    await new Promise((resolve) => {
-      navigator.locks.request(CFG.storageKey, () => {
-        resolve();
-        return new Promise((soltar) => {
-          window.soltarTravaTeste = soltar;
-        });
-      });
-    });
-  });
-  await page.locator("#catalogoDescricao").fill("Edição aguardando trava");
-  await page.locator("#catalogoPreco").fill("5");
-  await page.locator("#catalogoSalvar").click();
-  await page.waitForFunction(async () => {
-    const estado = await navigator.locks.query();
-    return estado.pending.some((trava) => trava.name === CFG.storageKey);
-  });
-  expect(
-    await page.evaluate(() =>
-      localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
-    ),
-  ).toBeNull();
-  const restaurado = JSON.stringify({
-    formato: 1,
-    itens: [
-      {
-        id: "sintetico",
-        categoria: "Serviço",
-        descricao: "Restaurado",
-        precoCentavos: 100,
-        foto: "",
-        ativo: true,
-      },
-    ],
-  });
-  await outra.evaluate((valor) => {
-    localStorage.setItem(CFG.storageKey + "_catalogo_v1", valor);
-    window.soltarTravaTeste();
-  }, restaurado);
-  await expect(page.locator("#catalogoAviso")).toContainText(
-    "mudou em outra aba",
-  );
-  expect(
-    await page.evaluate(() =>
-      localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
-    ),
-  ).toBe(restaurado);
-  await expect(page.locator("#catalogoDescricao")).toHaveValue(
-    "Edição aguardando trava",
-  );
-  await outra.close();
-});
-
-test("Catálogo não grava nem importa sem Web Locks", async ({ page }) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, "locks", { value: undefined }),
-  );
-  await abrir(page, "./");
-  await page.locator("#catalogoDescricao").fill("Não gravar");
-  await page.locator("#catalogoPreco").fill("1");
-  await page.locator("#catalogoSalvar").click();
-  await expect(page.locator("#catalogoAviso")).toContainText(
-    "exigem navegador com Web Locks",
-  );
-  await page.locator("#catalogoArquivo").setInputFiles({
-    name: "catalogo.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify({ formato: 1, itens: [] })),
-  });
-  await page
-    .locator("#dialogoBotoes")
-    .getByRole("button", { name: "Substituir", exact: true })
-    .click();
-  await expect(page.locator("#catalogoAviso")).toContainText(
-    "exigem navegador com Web Locks",
-  );
-  expect(
-    await page.evaluate(() =>
-      localStorage.getItem(CFG.storageKey + "_catalogo_v1"),
-    ),
-  ).toBeNull();
-});

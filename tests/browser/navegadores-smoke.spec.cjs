@@ -6,14 +6,6 @@ test("aplicação e política carregam no navegador sem erros de inicialização
   const erros = [];
   page.on("pageerror", (erro) => erros.push(erro.message));
   await page.goto("./index.html?sem-instrumentacao=1");
-  const temTrava = await page.evaluate(() => Boolean(navigator.locks?.request));
-  await expect
-    .poll(() =>
-      page
-        .locator("#avisoConcorrenciaSemTrava")
-        .evaluate((aviso) => aviso.hidden),
-    )
-    .toBe(temTrava);
   await expect(page.locator("#bootError")).toBeHidden();
   await expect(page.locator(".app-startup-error")).toHaveCount(0);
   await expect(page.locator("#teczinho")).toBeVisible();

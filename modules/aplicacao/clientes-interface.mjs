@@ -5,7 +5,6 @@ import {
   planejarImportacaoClientes,
 } from "../clientes-importacao.mjs?v=26";
 import { CFG } from "./contexto.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import { estado } from "./estado.mjs?v=26";
 import { contextoNuvem } from "../nuvem-ambiente.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
@@ -211,7 +210,6 @@ export function prepararClientes(root) {
       )
         return;
       await root.navigator.locks.request(CFG.storageKey, () => {
-        exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
         const atual = ler();
         if (atual.raw !== antes || plano !== selecionado)
           throw new Error(

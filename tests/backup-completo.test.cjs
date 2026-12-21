@@ -265,30 +265,3 @@ test("revendas entram no backup completo e voltam na restauração", async () =>
   const restaurado = JSON.parse(destino.getItem(base + "_revendas_v1"));
   assert.equal(restaurado.itens[0].venda.centavos, 90000);
 });
-
-test("backup e restauração recusam journals pendentes sem substituir dados", async () => {
-  const payload = (await criarBackupCompleto(await fixture(), "QA")).payload;
-  for (const sufixo of [
-    ":restauracao-completa",
-    ":nuvem-journal",
-    ":nuvem-sombra-journal",
-    "_catalogo_v1:nuvem-journal",
-    "_financeiro_v1:nuvem-journal",
-    "_clientes_v1:nuvem-journal",
-  ]) {
-    const storage = armazenamento();
-    const antes = lerBaseCompleta(storage, base);
-    storage.setItem(base + sufixo, "journal sintético preservado");
-    assert.throws(() => lerBaseCompleta(storage, base), /interrompida/);
-    assert.throws(
-      () => restaurarBaseCompleta(storage, base, payload, antes),
-      /interrompida/,
-    );
-    assert.equal(
-      storage.getItem(base + sufixo),
-      "journal sintético preservado",
-    );
-    for (const chave of chavesBackupCompleto(base))
-      assert.equal(storage.getItem(chave), null);
-  }
-});

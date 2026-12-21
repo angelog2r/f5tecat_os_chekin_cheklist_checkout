@@ -1,5 +1,4 @@
 import { recuperarJournalBaseNuvem } from "./nuvem-bases.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "./transacao-local.mjs?v=26";
 import { validarHistorico } from "../utils.mjs?v=26";
 import {
   carimboNuvem,
@@ -55,25 +54,21 @@ export function criarPersistenciaNuvem(storage, base) {
   if (typeof base !== "string" || !base.includes(":cloud:"))
     throw new Error("Sincronização só pode gravar em cache isolado da nuvem.");
   function lerLocal() {
-    exigirSemRecuperacaoPendente(storage, base);
     return validarHistorico(JSON.parse(storage.getItem(base) || "[]"));
   }
   return Object.freeze({
     lerLocal,
     lerEstado() {
-      exigirSemRecuperacaoPendente(storage, base);
       const raw = storage.getItem(base + ":nuvem-sync");
       return raw === null ? null : validarEstadoNuvem(JSON.parse(raw));
     },
     gravarEstado(s) {
-      exigirSemRecuperacaoPendente(storage, base);
       storage.setItem(
         base + ":nuvem-sync",
         JSON.stringify(validarEstadoNuvem(s)),
       );
     },
     async aplicarLocal(dados, s, esperado) {
-      exigirSemRecuperacaoPendente(storage, base);
       const antes = chaves(base).map((k) => storage.getItem(k)),
         raw = antes[0];
       if (
@@ -111,7 +106,6 @@ export function criarPersistenciaNuvem(storage, base) {
         throw new Error(
           "Existe uma aplicação interrompida; recarregue para recuperar.",
         );
-      exigirSemRecuperacaoPendente(storage, base);
       storage.setItem(journal, JSON.stringify({ versao: 1, antes }));
       try {
         aplicar(storage, base, [

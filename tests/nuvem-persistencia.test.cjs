@@ -184,27 +184,3 @@ test("queda com journal pendente recupera originais; journal adulterado não alt
   assert.equal(s.getItem(base), antes[0]);
   assert.notEqual(s.getItem(base + ":nuvem-journal"), null);
 });
-
-test("cache da nuvem recusa leituras e gravações enquanto outra recuperação está pendente", async () => {
-  const s = storage(),
-    base = "os:cloud:qa";
-  const original = JSON.stringify(ordem());
-  s.setItem(base, original);
-  const p = criarPersistenciaNuvem(s, base);
-  const hash = await carimboNuvem(p.lerLocal());
-  s.setItem(base + "_clientes_v1:nuvem-journal", "recuperação pendente");
-  assert.throws(() => p.lerLocal(), /operação interrompida/);
-  assert.throws(() => p.lerEstado(), /operação interrompida/);
-  assert.throws(() => p.gravarEstado(estado), /operação interrompida/);
-  await assert.rejects(
-    p.aplicarLocal(ordem("2027-0001"), estado, hash),
-    /operação interrompida/,
-  );
-  assert.equal(s.getItem(base), original);
-  assert.equal(s.getItem(base + ":nuvem-sync"), null);
-  assert.equal(s.getItem(base + ":nuvem-journal"), null);
-  assert.equal(
-    s.getItem(base + "_clientes_v1:nuvem-journal"),
-    "recuperação pendente",
-  );
-});

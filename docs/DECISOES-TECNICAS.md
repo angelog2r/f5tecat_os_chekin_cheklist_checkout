@@ -26,12 +26,6 @@ O CI executa a suíte de navegador principal em Chromium e um teste básico de c
 
 Os dados antigos e os registros já quitados são preservados. Algumas operações recentes são calculadas em centavos, mas isso não significa que todos os valores antigos do sistema tenham sido migrados. A tabela de taxas é configurada localmente; confira a vigência na operadora antes de apresentar condições a um cliente, conforme `OPERACAO-LOCAL.md`.
 
-### Investigação de alternativa a Web Locks
-
-O ensaio isolado `tests/browser/indexeddb-exclusao.spec.cjs` usa um banco sintético e verifica se duas transações `readwrite` sobre o mesmo object store são serializadas, inclusive após o fechamento da aba detentora. O ensaio também verifica que uma escrita sintética no próprio IndexedDB é revertida ao fechar a aba antes da confirmação, e que a aba seguinte lê o valor anterior. Isso não demonstra reversão das gravações atuais em localStorage, que estão fora da transação. É uma investigação de comportamento do navegador, não uma trava de produção; os dados reais não passam por esse banco e o laço de requisições do ensaio não é uma implementação recomendada para produção.
-
-Para uma alternativa ser segura, não basta introduzir outra trava apenas no backup ou substituir o callback de um repositório. Gravações e restaurações de histórico, clientes, gestão, cache de nuvem, contador e demais bases compartilhadas precisam cooperar no mesmo protocolo, inclusive nos caminhos diretos, recuperação de journal e abas antigas ainda abertas. Um único escritor fora do protocolo pode sobrescrever dados; uma trava expirada enquanto a aba ainda escreve também não garante exclusividade. Serão necessários cutover seguro entre códigos antigos e novos, tratamento de IndexedDB indisponível/abortado, fechamento e suspensão de abas, falhas de espaço, transações interrompidas, preservação de dados e testes reais em múltiplas abas e navegadores. Até existir implementação e validação completas, não ativar essa alternativa nem afirmar compatibilidade sem Web Locks.
-
 ## Identificadores operacionais
 
 Novos IDs de recebimentos, referências de aceite e OS usam `randomUUID` ou, quando indisponível, bytes fornecidos pelo gerador aleatório do navegador. Sem nenhuma dessas APIs, a criação falha em vez de usar o relógio ou `Math.random`. IDs antigos permanecem válidos e não são regravados. As chaves de rascunho e fotos continuam no fluxo anterior; esta alteração não muda a captura, o armazenamento ou o upload de fotos.

@@ -14,7 +14,6 @@ import {
 import { precoCatalogoCentavos } from "../catalogo.mjs?v=26";
 import { renderizarHistorico } from "./historico-interface.mjs?v=26";
 import { CFG, sessao } from "./contexto.mjs?v=26";
-import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import { estado } from "./estado.mjs?v=26";
 import { contextoNuvem } from "../nuvem-ambiente.mjs?v=26";
 import {
@@ -195,7 +194,6 @@ export function prepararGestaoLocal(root) {
     const esperado = leitura.raw;
     await comTravaHistorico(() => {
       exigirAcesso();
-      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
       const atual = lerGestaoLocal(root.localStorage, CFG.storageKey);
       if (atual.raw !== esperado)
         throw new Error(
@@ -237,14 +235,9 @@ export function prepararGestaoLocal(root) {
     render();
   }
   async function salvarClientes(transformar) {
-    if (!root.navigator.locks?.request)
-      throw new Error(
-        "Alterar cadastros exige Web Locks em HTTPS para evitar perda entre abas. Exporte um backup e use um navegador compatível; nenhum cadastro foi alterado.",
-      );
     const esperado = clientesRaw;
     await comTravaHistorico(() => {
       exigirAcesso();
-      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
       const chave = CFG.storageKey + "_clientes_v1";
       if (root.localStorage.getItem(chave) !== esperado)
         throw new Error(

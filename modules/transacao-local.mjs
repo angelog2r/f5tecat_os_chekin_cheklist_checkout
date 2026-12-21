@@ -2,23 +2,6 @@
 // Contador reserva números separadamente e nunca retrocede após falha.
 export const chaveTransacaoLocal = (base) => base + ":transacao-gestao";
 const chaveGestao = (base) => base + "_gestao_local_v1";
-// Uma recuperação posterior pode reverter dados mesmo quando a gravação atual
-// estiver protegida por trava. Não iniciar operações enquanto houver journal.
-export function exigirSemRecuperacaoPendente(storage, base) {
-  const chaves = [
-    chaveTransacaoLocal(base),
-    base + ":restauracao-completa",
-    base + ":nuvem-journal",
-    base + ":nuvem-sombra-journal",
-    base + "_catalogo_v1:nuvem-journal",
-    base + "_financeiro_v1:nuvem-journal",
-    base + "_clientes_v1:nuvem-journal",
-  ];
-  if (chaves.some((chave) => storage.getItem(chave) !== null))
-    throw new Error(
-      "Há uma operação interrompida. Recarregue para tentar recuperar os dados; se o aviso continuar, preserve a base e procure suporte antes de continuar.",
-    );
-}
 export function exigirSemTransacaoLocal(storage, base) {
   if (storage.getItem(chaveTransacaoLocal(base)) !== null)
     throw new Error(
