@@ -152,6 +152,10 @@ test("Catálogo aguarda a trava da restauração e rejeita snapshot alterado", a
   context,
 }) => {
   await abrir(page, "./");
+  test.skip(
+    !(await page.evaluate(() => Boolean(navigator.locks?.request))),
+    "Navegador sem Web Locks; cenário de recusa é verificado separadamente.",
+  );
   const outra = await context.newPage();
   await abrir(outra, "./");
   await outra.evaluate(async () => {

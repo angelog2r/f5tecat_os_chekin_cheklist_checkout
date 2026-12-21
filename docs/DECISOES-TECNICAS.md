@@ -20,7 +20,7 @@ A cópia na nuvem exige autenticação e autorização no servidor, mas a opera�
 
 ## Navegadores verificados
 
-O CI executa a suíte de navegador principal em Chromium e um teste básico de carregamento em Firefox e WebKit. WebKit no Playwright não é uma homologação de todas as versões do Safari ou de aparelhos físicos. Recursos como Web Locks, IndexedDB, câmera e compartilhamento dependem do navegador, de permissões e de contexto seguro; a ausência de uma funcionalidade pode impedir operações específicas. O CI não comprova compatibilidade com todos os celulares, navegadores antigos ou WebViews.
+O CI está configurado para executar a suíte de navegador principal em Chromium e testes básicos de carregamento, ausência de trava, exclusão em IndexedDB e concorrência do catálogo e dos lançamentos manuais em Firefox e WebKit. Os cenários que exigem Web Locks são ignorados quando a API não existe; a recusa de gravação sem essa API é testada separadamente. Confira os resultados de cada revisão antes de concluir que passaram. WebKit no Playwright não é uma homologação de todas as versões do Safari ou de aparelhos físicos. Recursos como Web Locks, IndexedDB, câmera e compartilhamento dependem do navegador, de permissões e de contexto seguro; a ausência de uma funcionalidade pode impedir operações específicas. O CI não comprova compatibilidade com todos os celulares, navegadores antigos ou WebViews.
 
 ## Valores financeiros
 

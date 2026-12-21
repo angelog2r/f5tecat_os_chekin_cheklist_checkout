@@ -164,6 +164,10 @@ test("lançamento manual espera a restauração e rejeita base alterada", async 
   context,
 }) => {
   await abrir(page, "./");
+  test.skip(
+    !(await page.evaluate(() => Boolean(navigator.locks?.request))),
+    "Navegador sem Web Locks; cenário de recusa é verificado separadamente.",
+  );
   const outra = await context.newPage();
   await outra.goto("./");
   await outra.waitForFunction(
