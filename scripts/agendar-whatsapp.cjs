@@ -19,7 +19,7 @@ async function executar({ url, segredo, rede = fetch }) {
       method: "POST",
       headers: { Authorization: `Bearer ${segredo}` },
       redirect: "error",
-      signal: AbortSignal.timeout(240000),
+      signal: AbortSignal.timeout(480000),
     });
   } catch {
     throw new Error(
