@@ -109,8 +109,20 @@ test("fila sombra usa a trava do histórico entre abas", async ({
     ]);
     esperado.push(...numeros);
     esperado.sort();
-    await expect.poll(() => lerFila(page)).toEqual(esperado);
-    await expect.poll(() => lerFila(outra)).toEqual(esperado);
+    try {
+      await expect.poll(() => lerFila(page)).toEqual(esperado);
+      await expect.poll(() => lerFila(outra)).toEqual(esperado);
+    } catch (erro) {
+      const estados = {
+        primeira: await lerFila(page),
+        segunda: await lerFila(outra),
+        esperado,
+      };
+      throw new Error(
+        `Filas sintéticas não convergiram: ${JSON.stringify(estados)}`,
+        { cause: erro },
+      );
+    }
   }
   await outra.close();
 });
