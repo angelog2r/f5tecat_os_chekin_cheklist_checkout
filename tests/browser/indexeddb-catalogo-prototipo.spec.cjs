@@ -317,3 +317,55 @@ test("protótipo desfaz as duas bases se a aba fecha durante a transação", asy
   }, nome);
   await outra.close();
 });
+
+test("protótipo não confirma escrita parcial após falha de quota simulada", async ({
+  page,
+}) => {
+  await page.goto("./politica-privacidade.html");
+  const resultado = await page.evaluate(async () => {
+    const { abrirRepositorioTransacionalExperimental } =
+      await import("./test-repositorio-transacional.mjs");
+    const nome = `ensaio-quota-${Date.now()}-${Math.random()}`;
+    const repo = await abrirRepositorioTransacionalExperimental({
+      indexedDB,
+      nome,
+      validar(valor) {
+        if (!Array.isArray(valor) || valor.some((v) => typeof v !== "string"))
+          throw new Error("Valor inválido");
+        return [...valor];
+      },
+    });
+    await repo.compararEGravarConjunto([
+      { chave: "historico", revisao: 0, valor: ["anterior"] },
+      { chave: "catalogo", revisao: 0, valor: ["anterior"] },
+    ]);
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (valor, chave) {
+      if (chave === "catalogo")
+        throw new DOMException("Quota sintética", "QuotaExceededError");
+      return original.call(this, valor, chave);
+    };
+    let nomeErro = null;
+    try {
+      await repo.compararEGravarConjunto([
+        { chave: "historico", revisao: 1, valor: ["não confirmar"] },
+        { chave: "catalogo", revisao: 1, valor: ["não confirmar"] },
+      ]);
+    } catch (erro) {
+      nomeErro = erro.name;
+    } finally {
+      IDBObjectStore.prototype.put = original;
+    }
+    const registros = await repo.lerConjunto(["historico", "catalogo"]);
+    repo.fechar();
+    indexedDB.deleteDatabase(nome);
+    return { nomeErro, registros };
+  });
+  expect(resultado).toEqual({
+    nomeErro: "QuotaExceededError",
+    registros: [
+      { chave: "historico", revisao: 1, valor: ["anterior"] },
+      { chave: "catalogo", revisao: 1, valor: ["anterior"] },
+    ],
+  });
+});

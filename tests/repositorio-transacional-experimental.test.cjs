@@ -241,3 +241,60 @@ test("leitura de conjunto recusa duplicatas e preserva ordem e estado", async (t
   await assert.rejects(repo.lerConjunto([]), /Conjunto de chaves inválido/);
   assert.deepEqual(await repo.ler("historico"), { revisao: 1, valor: ["OS"] });
 });
+
+test("falha de quota na segunda gravação reverte o conjunto inteiro", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrir(indexedDB);
+  t.after(() => repo.fechar());
+  await repo.compararEGravarConjunto([
+    { chave: "historico", revisao: 0, valor: ["historico inicial"] },
+    { chave: "catalogo", revisao: 0, valor: ["catalogo inicial"] },
+  ]);
+  const { IDBObjectStore } = require("fake-indexeddb");
+  const original = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (valor, chave) {
+    if (chave === "catalogo")
+      throw new DOMException("Quota sintética", "QuotaExceededError");
+    return original.call(this, valor, chave);
+  };
+  try {
+    await assert.rejects(
+      repo.compararEGravarConjunto([
+        { chave: "historico", revisao: 1, valor: ["não confirmar histórico"] },
+        { chave: "catalogo", revisao: 1, valor: ["não confirmar catálogo"] },
+      ]),
+      { name: "QuotaExceededError" },
+    );
+  } finally {
+    IDBObjectStore.prototype.put = original;
+  }
+  assert.deepEqual(await repo.lerConjunto(["historico", "catalogo"]), [
+    { chave: "historico", revisao: 1, valor: ["historico inicial"] },
+    { chave: "catalogo", revisao: 1, valor: ["catalogo inicial"] },
+  ]);
+});
+
+test("mudança de esquema fecha conexões anteriores sem modificar dados", async (t) => {
+  const indexedDB = new IDBFactory();
+  const repo = await abrir(indexedDB);
+  t.after(() => repo.fechar());
+  await repo.compararEGravar("historico", 0, ["preservar"]);
+  const novo = await new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("ensaio-sintetico", 2);
+    pedido.onblocked = () =>
+      reject(new Error("Conexão antiga bloqueou atualização"));
+    pedido.onerror = () => reject(pedido.error);
+    pedido.onsuccess = () => resolve(pedido.result);
+  });
+  t.after(() => novo.close());
+  await assert.rejects(repo.compararEGravar("historico", 1, ["não gravar"]));
+  const lido = await new Promise((resolve, reject) => {
+    const tx = novo.transaction("registros", "readonly");
+    const pedido = tx.objectStore("registros").get("historico");
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+  assert.deepEqual(lido, { revisao: 1, valor: ["preservar"] });
+  novo.close();
+  await assert.rejects(abrir(indexedDB));
+});
