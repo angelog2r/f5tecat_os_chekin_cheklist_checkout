@@ -79,6 +79,7 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
     ];
     assert.equal(usadas.length, file === "test.yml" ? 4 : 6);
     if (file === "test.yml") {
+      assert.match(workflow, /- run: npm run test:coverage/);
       assert.match(workflow, /browser: \[firefox, webkit\]/);
       assert.match(workflow, /navegadores-smoke\.spec\.cjs --browser=/);
     }

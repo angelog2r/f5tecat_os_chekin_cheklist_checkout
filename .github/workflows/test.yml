@@ -22,6 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/obter-producao.cjs .cache/producao-publicada
       - run: npm run check
+      - run: npm run test:coverage
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm audit --audit-level=high
