@@ -1425,3 +1425,14 @@ body[data-guided] {
 .site-footer-extra .site-footer-links a {
   min-height: 44px;
 }
+/* Seis destinos existentes ocupam uma matriz de três por três, sem
+   inventar contatos para preencher as posições restantes. */
+.site-footer-extra .site-footer-links a:nth-child(4) {
+  grid-area: 2 / 1;
+}
+.site-footer-extra .site-footer-links a:nth-child(5) {
+  grid-area: 2 / 3;
+}
+.site-footer-extra .site-footer-links a:nth-child(6) {
+  grid-area: 3 / 2;
+}

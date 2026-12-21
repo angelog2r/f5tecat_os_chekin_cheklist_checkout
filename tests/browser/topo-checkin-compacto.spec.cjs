@@ -67,7 +67,7 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
   );
 });
 
-test("rodapé começa com contatos expandidos em três colunas", async ({
+test("rodapé começa com contatos expandidos em matriz de três por três", async ({
   page,
 }) => {
   await page.goto("./?sem-instrumentacao=1");
@@ -84,6 +84,13 @@ test("rodapé começa com contatos expandidos em três colunas", async ({
         (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
       ),
   ).toBe(3);
+  const linhas = await contatos
+    .locator(".site-footer-links a")
+    .evaluateAll(
+      (links) =>
+        new Set(links.map((link) => link.getBoundingClientRect().top)).size,
+    );
+  expect(linhas).toBe(3);
   const ordem = await page.evaluate(() =>
     [
       ".site-footer-extra",
