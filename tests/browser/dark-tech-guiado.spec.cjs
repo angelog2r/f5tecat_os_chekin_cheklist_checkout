@@ -377,7 +377,7 @@ test("Guiado: acessível, sem overflow e sem animação obrigatória em celular"
 }) => {
   await abrir(page);
   await page.evaluate(axe.source);
-  await page.locator(".site-footer-extra > summary").click();
+  await expect(page.locator(".site-footer-extra")).toHaveAttribute("open", "");
   const youtube = page
     .getByRole("contentinfo")
     .getByRole("link", { name: "YouTube", exact: true });

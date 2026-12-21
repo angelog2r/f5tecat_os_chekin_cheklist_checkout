@@ -84,6 +84,20 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   avatar.append(foto);
   raiz.append(avatar, fala);
   doc.body.append(raiz);
+  // Um diálogo modal pertence à top layer: o mascote precisa acompanhá-lo
+  // para ser alcançável, sem interferir na abertura ou no fechamento.
+  const abertura = doc.getElementById("bootScreen");
+  const acompanharAbertura = () => {
+    const destino = abertura?.open ? abertura : doc.body;
+    if (raiz.parentElement !== destino) destino.append(raiz);
+  };
+  if (abertura && win.MutationObserver) {
+    new win.MutationObserver(acompanharAbertura).observe(abertura, {
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    acompanharAbertura();
+  }
   const stylesheet = [...doc.styleSheets].find((sheet) => {
     try {
       return new URL(sheet.href, win.location.href).pathname.endsWith(
@@ -259,11 +273,14 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function posicionarInicialNoTitulo(forcar = false) {
     if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
       return;
-    const titulo = doc.getElementById("flowTitle");
+    const titulo = doc.body.hasAttribute("data-menu-assistencia")
+      ? doc.getElementById("tituloMenuAssistencia")
+      : doc.body.hasAttribute("data-guided")
+        ? doc.getElementById("flowTitle")
+        : doc.querySelector("main h1");
     if (
       !titulo ||
       !titulo.textContent.trim() ||
-      !doc.body.hasAttribute("data-guided") ||
       !titulo.getClientRects().length
     )
       return;
@@ -284,7 +301,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["hidden"],
+      attributeFilter: ["hidden", "data-menu-assistencia", "data-guided"],
       characterData: true,
     });
   }
@@ -451,4 +468,28 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   definirMomento(momentoInicial, true);
   return { definirMomento, elemento: raiz };
+}
+
+// Páginas informativas utilizam a mesma ajuda sem interferir nos formulários.
+if (typeof document !== "undefined" && document.body?.dataset.ajudaTeczinho) {
+  const assistente = iniciarTeczinho(document);
+  let aberto = false;
+  const avatar = assistente.elemento.querySelector(".teczinho-avatar");
+  const atualizar = () => {
+    assistente.elemento.classList.toggle("teczinho-silencioso", !aberto);
+    avatar.setAttribute("aria-expanded", String(aberto));
+  };
+  document.addEventListener("teczinho:ajuda", () => {
+    aberto = !aberto;
+    document.getElementById("teczinhoFala").textContent =
+      document.body.dataset.ajudaTeczinho;
+    atualizar();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && aberto) {
+      aberto = false;
+      atualizar();
+      event.preventDefault();
+    }
+  });
 }

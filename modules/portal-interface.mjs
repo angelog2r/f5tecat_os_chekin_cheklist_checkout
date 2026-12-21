@@ -92,6 +92,15 @@ export function iniciarPortal(root) {
       d.getElementById("teczinhoFala").textContent =
         "Aqui você acompanha o atendimento, confere o orçamento e envia sua resposta.";
   });
+  d.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !portalHelpOpen) return;
+    portalHelpOpen = false;
+    teczinho.elemento.classList.add("teczinho-silencioso");
+    teczinho.elemento
+      .querySelector(".teczinho-avatar")
+      ?.setAttribute("aria-expanded", "false");
+    event.preventDefault();
+  });
   const alvosAcao = {
     dados: () => el("Dados"),
     orcamento: () =>

@@ -163,7 +163,7 @@ export function iniciarFluxoGuiado({
   techHelpButton.hidden = true;
   header.querySelector(".flow-meta").appendChild(techHelpButton);
   const mascot = $("teczinho");
-  if (mascot) header.appendChild(mascot);
+  // O mascote permanece fora do cabeçalho, também disponível nas telas técnicas.
   function atualizarAjuda() {
     help.hidden = !techHelpOpen;
     if (activeHelpDetails)
@@ -177,15 +177,31 @@ export function iniciarFluxoGuiado({
     techHelpOpen = !techHelpOpen;
     atualizarAjuda();
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !techHelpOpen) return;
+    techHelpOpen = false;
+    mascot?.classList.add("teczinho-silencioso");
+    atualizarAjuda();
+    event.preventDefault();
+  });
   document.addEventListener("teczinho:ajuda", () => {
-    if (header.hidden) {
+    if (
+      header.hidden ||
+      document.body.hasAttribute("data-menu-assistencia") ||
+      $("bootScreen")?.open
+    ) {
       const mascote = $("teczinho");
-      mascote?.classList.remove("teczinho-silencioso");
-      $("teczinhoFala").textContent =
-        "Abra um atendimento para receber ajuda por etapa.";
+      techHelpOpen = !techHelpOpen;
+      mascote?.classList.toggle("teczinho-silencioso", !techHelpOpen);
+      const aba = document.querySelector('.mode-btn[aria-selected="true"]');
+      $("teczinhoFala").textContent = $("bootScreen")?.open
+        ? "Quando estiver pronto, comece seu atendimento."
+        : aba
+          ? `Confira os dados de ${aba.textContent.trim()} antes de continuar.`
+          : "Selecione uma seção para ver seus dados.";
       mascote
         ?.querySelector(".teczinho-avatar")
-        ?.setAttribute("aria-expanded", "false");
+        ?.setAttribute("aria-expanded", String(techHelpOpen));
       return;
     }
     techHelpOpen = !techHelpOpen;
@@ -458,7 +474,7 @@ export function iniciarFluxoGuiado({
     }
     clearProjection();
     if (!panel || key === "os") {
-      $("teczinho")?.classList.add("teczinho-inativo");
+      $("teczinho")?.classList.remove("teczinho-inativo");
       header.hidden = true;
       nav.hidden = true;
       document.body.removeAttribute("data-guided");
@@ -508,9 +524,9 @@ export function iniciarFluxoGuiado({
     const novoAtendimento = $("flowNewService");
     if (novoAtendimento) novoAtendimento.hidden = key !== "cliente";
     const mascote = $("teczinho");
-    mascote?.classList.toggle("teczinho-inativo", key !== "cliente");
+    mascote?.classList.remove("teczinho-inativo");
     const falaMascote = $("teczinhoFala");
-    if (falaMascote && key === "cliente" && contextualSpeechAllowed)
+    if (falaMascote && contextualSpeechAllowed)
       falaMascote.textContent =
         falaDaPergunta(active, key) ||
         "Vamos por partes; se precisar, você pode voltar.";

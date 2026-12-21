@@ -5,17 +5,11 @@
   right: max(0.65rem, env(safe-area-inset-right));
   bottom: max(0.55rem, env(safe-area-inset-bottom));
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: flex-end;
   gap: 0.35rem;
   max-width: min(70vw, 24rem);
   margin: 0;
-}
-
-/* O Teczinho não aparece nas telas técnicas. */
-body:has(#formOS[hidden]) .teczinho,
-body[data-menu-assistencia] .teczinho {
-  display: none;
 }
 
 .teczinho[data-moved] {
@@ -61,12 +55,14 @@ body[data-menu-assistencia] .teczinho {
   padding: 0.42rem 0.7rem;
   border: 1px solid var(--f5-borda);
   border-radius: var(--f5-raio);
-  background: color-mix(in srgb, var(--f5-carta) 88%, transparent);
-  color: var(--f5-texto);
+  background: #fff;
+  color: #000;
   font-family: var(--f5-fonte);
   font-size: 0.76rem;
   line-height: 1.25;
-  white-space: nowrap;
+  max-width: min(16rem, calc(100vw - 70px));
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: var(--f5-sombra);
 }
 
@@ -96,10 +92,8 @@ body[data-menu-assistencia] .teczinho {
 }
 
 @media (prefers-contrast: more) {
-  .teczinho-fala,
-  .teczinho-avatar {
-    background: var(--f5-fundo);
-    border-color: var(--f5-texto-suave);
+  .teczinho-fala {
+    border-color: #000;
   }
 }
 
@@ -118,9 +112,123 @@ body[data-menu-assistencia] .teczinho {
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--f5-borda);
   border-radius: var(--f5-raio);
-  background: var(--f5-carta);
-  color: var(--f5-texto);
+  background: #fff;
+  color: #000;
   box-shadow: var(--f5-sombra);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+/* Superfícies translúcidas da interface. Os controles mantêm suas cores
+   semânticas e indicadores de foco; o balão do Teczinho é a exceção opaca. */
+:root {
+  --vidro-painel: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--f5-superficie-4) 84%, transparent),
+    color-mix(in srgb, var(--f5-carta) 90%, transparent)
+  );
+}
+body {
+  background-color: var(--f5-fundo);
+  background-image:
+    radial-gradient(
+      ellipse at 12% 8%,
+      color-mix(in srgb, var(--f5-acao) 13%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 90% 32%,
+      color-mix(in srgb, var(--f5-sucesso) 11%, transparent),
+      transparent 46%
+    ),
+    linear-gradient(160deg, var(--f5-fundo), var(--f5-superficie-3));
+  background-attachment: scroll;
+}
+
+:is(
+  .tech-header,
+  .card,
+  .surface-box,
+  .site-footer,
+  .cartao-acompanhamento,
+  .politica-container,
+  .contato-box,
+  dialog:not(.boot-screen)
+) {
+  background: var(--vidro-painel);
+  border-color: color-mix(in srgb, var(--f5-acao) 28%, var(--f5-borda));
+  box-shadow:
+    inset 0 1px color-mix(in srgb, var(--f5-texto) 12%, transparent),
+    var(--f5-sombra);
+}
+
+body[data-guided]:not([data-menu-assistencia]) .tech-header,
+body[data-guided] #formOS > [role="tabpanel"],
+body[data-guided] #painelCliente > [data-flow-card] {
+  background: var(--vidro-painel);
+}
+
+:is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea
+) {
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 92%, transparent);
+  border-color: color-mix(in srgb, var(--f5-acao) 30%, var(--f5-borda));
+  color: var(--f5-texto);
+}
+
+button:not(.teczinho-avatar) {
+  border-color: color-mix(in srgb, var(--f5-acao) 28%, var(--f5-borda));
+  box-shadow:
+    inset 0 1px color-mix(in srgb, var(--f5-texto) 16%, transparent),
+    var(--f5-sombra);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  :is(.tech-header, .card, .site-footer, dialog:not(.boot-screen)) {
+    backdrop-filter: blur(8px) saturate(115%);
+  }
+}
+
+@media (max-width: 600px) {
+  @supports (backdrop-filter: blur(1px)) {
+    :is(.tech-header, .card, .site-footer, dialog:not(.boot-screen)) {
+      backdrop-filter: blur(4px);
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(
+    .tech-header,
+    .card,
+    .surface-box,
+    .site-footer,
+    .cartao-acompanhamento,
+    .politica-container,
+    .contato-box,
+    dialog:not(.boot-screen)
+  ) {
+    background: var(--f5-carta);
+    backdrop-filter: none;
+  }
+  body[data-guided]:not([data-menu-assistencia]) .tech-header,
+  body[data-guided] #formOS > [role="tabpanel"],
+  body[data-guided] #painelCliente > [data-flow-card] {
+    background: var(--f5-carta);
+    backdrop-filter: none;
+  }
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea
+  ) {
+    background-color: var(--f5-superficie-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    scroll-behavior: auto;
+  }
 }
