@@ -58,9 +58,7 @@ laudo) usam `--f5-mono` só quando necessário.
 
 ## Teczinho (mascote)
 
-Base: a imagem original recortada enviada pelo Angelo, copiada sem alterações
-para `assets/teczinho/teczinho-{acenando,pensando,comemorando}.png`; todas as
-poses usam o mesmo personagem e a mesma transparência, sem moldura ou fundo.
+Base: imagens originais em PNG em `assets/teczinho/`; os arquivos WebP publicados são derivados redimensionados e comprimidos. As poses usam o mesmo personagem e preservam a transparência, sem moldura ou fundo.
 
 **Onde aparece**: somente na área do cliente — na abertura (`index.html`) e no
 acompanhamento (`portal.html`). Nunca na área técnica: o CSS esconde o mascote

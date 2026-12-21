@@ -495,5 +495,7 @@ export function renderizarDiagnostico() {
     html += `<div class="diagnostico-warn"><strong class="diagnostico-warn-heading">ITENS NÃO TESTADOS:</strong><ul class="diagnostico-warn-list">${d.naoTestados.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   html += `<div class="diagnostico-success"><strong class="diagnostico-success-heading">SOLUÇÃO RECOMENDADA:</strong><div class="diagnostico-success-content">${arrumar || "A definir conforme aprovação do orçamento."}</div></div>`;
   html += `<div class="diagnostico-summary"><strong class="diagnostico-summary-heading">RESUMO DO CHECKLIST</strong><br>Itens avaliados: <strong>${total}</strong> · Aprovados: <strong class="diagnostico-count-success">${d.ok.length}</strong> · Defeitos: <strong class="diagnostico-count-danger">${d.defeitos.length}</strong> · Não testados: <strong class="diagnostico-count-warn">${d.naoTestados.length}</strong></div>`;
+  // Exceção legada: cada campo interpolado acima precisa passar por esc().
+  // eslint-disable-next-line html/sem-html-dinamico
   cont.innerHTML = html;
 }

@@ -64,8 +64,12 @@ function conferirFotos(ordens) {
   for (const os of registros) {
     for (const etapa of ["checkin", "checkout"])
       for (const foto of os.fotos?.[etapa] || []) {
-        // Decodifica o cabeçalho, não apenas a sintaxe de uma URL; recusa dados falsos.
-        const bytes = atob(foto.split(",")[1].slice(0, 349528));
+        // Verifica toda a codificação base64 em blocos, sem duplicar a foto inteira.
+        // O cabeçalho é inspecionado separadamente; isso não decodifica a imagem.
+        const dados = foto.split(",")[1];
+        for (let i = 0; i < dados.length; i += 65536)
+          atob(dados.slice(i, i + 65536));
+        const bytes = atob(dados.slice(0, 349528));
         validarCabecalhoFoto(Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
         fotos++;
       }

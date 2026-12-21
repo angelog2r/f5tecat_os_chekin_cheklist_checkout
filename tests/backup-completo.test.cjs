@@ -142,6 +142,17 @@ test("adulteração de conteúdo, fotos falsas, contador inválido e arquivo err
   contador[3] = '{"__proto__":1}';
   await assert.rejects(criarBackupCompleto(contador, "QA"), /Contador/);
 });
+test("backup recusa base64 inválido após o cabeçalho da foto", async () => {
+  const backup = await criarBackupCompleto(await fixture(), "QA");
+  const prefixo = imagem.replace(/=+$/, "");
+  const base64 = prefixo.split(",")[1];
+  // Mantém o início válido e termina com comprimento impossível para base64.
+  const complemento = "A".repeat(349529 - base64.length);
+  backup.payload.ordens[0].fotos.checkin = [prefixo + complemento];
+  backup.sha256 = await sha256(JSON.stringify(backup.payload));
+  await assert.rejects(validarBackupCompleto(backup));
+});
+
 test("mudança concorrente aborta antes do journal e contador não retrocede", async () => {
   const storage = armazenamento(),
     p = (await criarBackupCompleto(await fixture(), "QA")).payload;

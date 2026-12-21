@@ -67,7 +67,7 @@ As regras de quitação na entrega e a distinção entre aprovação do orçamen
 
 ## Executar e validar
 
-Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois workflows leem a mesma `.nvmrc`. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
+Use **Node 22.22.3 ou posterior da série 22** (`^22.22.3` em `engines`). A versão recomendada para desenvolvimento e CI está fixada em `.nvmrc`; os três workflows a utilizam. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
 
 ```sh
 npm ci

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Sistema de gestão de ordens de serviço da F5Tec",
   "engines": {
-    "node": "22.22.3"
+    "node": "^22.22.3"
   },
   "scripts": {
     "test": "node --test tests/*.test.cjs",

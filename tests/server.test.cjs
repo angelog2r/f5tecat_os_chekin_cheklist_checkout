@@ -15,6 +15,7 @@ test("servidor publica só arquivos da aplicação e envia cabeçalhos de segura
     "/boot.js",
     "/boot.css",
     "/logo-f5tec.png",
+    "/assets/teczinho/teczinho-acenando.webp",
     "/logo-f5tec-transparente.png",
     "/politica-privacidade.html",
     "/vendor/jspdf.umd.min.js",
@@ -26,6 +27,12 @@ test("servidor publica só arquivos da aplicação e envia cabeçalhos de segura
     assert.equal(r.status, 200);
     if (caminho.endsWith(".mjs"))
       assert.match(r.headers.get("content-type"), /^text\/javascript/);
+    if (caminho.endsWith(".webp"))
+      assert.equal(r.headers.get("content-type"), "image/webp");
+    if (caminho.endsWith(".png"))
+      assert.equal(r.headers.get("content-type"), "image/png");
+    if (caminho.endsWith(".html"))
+      assert.equal(r.headers.get("content-type"), "text/html; charset=utf-8");
     assert.equal(r.headers.get("referrer-policy"), "no-referrer");
     assert.equal(r.headers.get("x-content-type-options"), "nosniff");
     await r.arrayBuffer();

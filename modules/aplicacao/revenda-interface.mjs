@@ -9,6 +9,17 @@ import {
   TIPOS_CUSTO_REVENDA,
 } from "../revenda.mjs?v=26";
 
+// Identificadores de registros não dependem do relógio nem de Math.random.
+export function idRevenda(root, prefixo) {
+  if (root.crypto?.randomUUID) return `${prefixo}-${root.crypto.randomUUID()}`;
+  if (!root.crypto?.getRandomValues)
+    throw new Error(
+      "Este navegador não permite gerar identificadores seguros.",
+    );
+  const bytes = root.crypto.getRandomValues(new Uint8Array(16));
+  return `${prefixo}-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
 const parseMoeda = (valor) => {
   const texto = String(valor || "").trim();
   if (!texto) return NaN;
@@ -116,9 +127,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
     )
       throw new Error("Informe aparelho, data e valor da compra.");
     const revenda = {
-      id:
-        editandoId ||
-        `rev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: editandoId || idRevenda(root, "rev"),
       nome,
       compra,
       custos: custosEdicao,
@@ -228,7 +237,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
       return;
     }
     custosEdicao.push({
-      id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      id: idRevenda(root, "c"),
       tipo,
       descricao,
       centavos,

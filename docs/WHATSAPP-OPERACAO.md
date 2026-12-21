@@ -41,3 +41,9 @@ Revogação cancela pendentes; envio já iniciado pode terminar. Antes da reserv
 8. Registrar evidência sem telefone/token/senha em logs públicos. Aceitação HTTP não é entrega nem aceite do cliente.
 
 Para parar: desativar o worker imediatamente e desabilitar a empresa; pendentes são cancelados. Não apagar fila/auditoria. Não interromper nem limpar a base offline.
+
+## Rotação e recuperação operacional
+
+Para trocar o segredo de invocação, pause o agendador, gere um novo segredo no cofre do servidor, atualize o worker e o agendador, execute uma chamada controlada e só então retome a rotina. Para o token Meta, obtenha e configure primeiro um substituto válido, valide com destinatário autorizado e revogue o token anterior; nunca registre valores em logs ou em URL. Para credenciais Supabase, siga o procedimento oficial do projeto e avalie outros serviços afetados antes da rotação.
+
+Monitore falhas do agendador, itens pendentes e leases expirados sem expor telefones. Cada invocação reserva no máximo dez itens; dimensione a frequência ao volume e aos limites acordados. Não reprocesse automaticamente itens `incerto` ou um lote cuja confirmação falhou: confira o provedor e a auditoria primeiro. Esta documentação não ativa o worker nem cria um agendador.
