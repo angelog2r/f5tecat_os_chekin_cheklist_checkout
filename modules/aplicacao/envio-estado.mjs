@@ -153,9 +153,7 @@ export function atualizarEstadoEnvio() {
     atualizarIndicadoresPendencia(estado.validacaoIniciada);
     btn.classList.toggle("awaiting-completion", !pronto);
     btn.setAttribute("aria-disabled", String(!pronto));
-    txt.textContent = pronto
-      ? "Enviar para F5 Tec Assistência Técnica"
-      : "Verificar Preenchimento";
+    txt.textContent = pronto ? "Revisar respostas" : "Verificar Preenchimento";
     return pronto;
   }
   if (sessao.obterEstado().modoAtual === "tecnico") {

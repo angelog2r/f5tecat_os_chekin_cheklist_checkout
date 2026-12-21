@@ -80,7 +80,13 @@ test("decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas",
 test("CSP sem execução inline/CDNs e rede limitada a provedores autorizados e Supabase HTTPS", () => {
   const html = fs.readFileSync("index.html", "utf8");
   assert.match(html, /script-src 'self';/);
-  assert.match(html, /style-src 'self';/);
+  const estiloCritico = html.match(/<style data-critical>([\s\S]*?)<\/style>/);
+  assert.ok(estiloCritico);
+  const digest = require("node:crypto")
+    .createHash("sha256")
+    .update(estiloCritico[1])
+    .digest("base64");
+  assert.ok(html.includes(`style-src 'self' 'sha256-${digest}';`));
   assert.doesNotMatch(html, /style-src[^;]*unsafe-inline/);
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);

@@ -366,7 +366,7 @@ export function prepararGestaoLocal(root) {
       "Calendário mensal da assistência, distinto da agenda de clientes. Agendamentos da OS são somente leitura aqui. Agendas adicionais não confirmam atendimento nem alteram a OS.",
       pai,
     );
-    const m = campo(pai, "mes", "Mês (AAAA-MM)", mes, "month", true);
+    const m = campo(pai, "mes", "Mês e ano", mes, "month", true);
     m.addEventListener("change", () => {
       mes = m.value;
       render();
@@ -451,10 +451,7 @@ export function prepararGestaoLocal(root) {
     const grade = no("div", null, pai, "gestao-calendario");
     grade.tabIndex = 0;
     grade.setAttribute("role", "region");
-    grade.setAttribute(
-      "aria-label",
-      "Calendário mensal, role horizontalmente para mais dias",
-    );
+    grade.setAttribute("aria-label", "Calendário mensal da assistência");
     const dias = calendarioMensal(leitura.dados, ordens, mes);
     for (const nome of ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"])
       no("strong", nome, grade);
@@ -464,14 +461,20 @@ export function prepararGestaoLocal(root) {
     }
     for (const dia of dias) {
       const sec = no("section", null, grade, "gestao-dia");
-      no(
+      const dataDia = new Date(dia.dia + "T12:00:00");
+      const tituloDia = no(
         "h3",
-        new Date(dia.dia + "T12:00:00").toLocaleDateString("pt-BR", {
-          day: "2-digit",
-          month: "2-digit",
-          weekday: "short",
-        }),
+        dataDia.toLocaleDateString("pt-BR", { day: "2-digit" }),
         sec,
+      );
+      tituloDia.setAttribute(
+        "aria-label",
+        dataDia.toLocaleDateString("pt-BR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          weekday: "long",
+        }),
       );
       for (const ev of dia.eventos) {
         no(
@@ -937,6 +940,7 @@ export function prepararGestaoLocal(root) {
             "p",
             `${os.numero} · ${os.cliente?.nome || ""} · ${r.parada ? `Parada: ${r.parada.motivo} (${r.diasParada} dias)` : ""} ${r.atrasoDias ? `Atrasada ${r.atrasoDias} dias` : ""} ${coluna.etapa === "Pronto" ? "Pronta para combinar entrega" : ""}`,
             pai,
+            "gestao-os",
           );
       }
     const os = selecionarOS(pai);

@@ -105,6 +105,7 @@ export function horarioComercial(horario) {
 export function mostrarOpcoesDialogo(mensagem, titulo, opcoes) {
   return new Promise((resolve) => {
     const dlg = document.getElementById("dialogoModal");
+    dlg.classList.toggle("dialogo-reiniciar", titulo === "Novo Atendimento");
     const focoAnterior = document.activeElement;
     document.getElementById("dialogoTitulo").textContent = titulo;
     document.getElementById("dialogoMensagem").textContent = mensagem;

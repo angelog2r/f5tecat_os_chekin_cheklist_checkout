@@ -27,7 +27,10 @@ for (const ambiente of ["./", "./dark-tech/"])
         const css = (seletor) =>
           getComputedStyle(document.querySelector(seletor));
         return {
-          inline: document.querySelectorAll("[style],style").length,
+          inline: document.querySelectorAll(
+            "[style],style:not([data-critical])",
+          ).length,
+          critico: document.querySelectorAll("style[data-critical]").length,
           pdfMargin: getComputedStyle(
             document.getElementById("pdfIncluirCheckin").closest("label"),
           ).marginBottom,
@@ -42,6 +45,7 @@ for (const ambiente of ["./", "./dark-tech/"])
       });
       expect(estilos).toEqual({
         inline: 0,
+        critico: 1,
         pdfMargin: "6px",
         hiddenFile: "none",
         laudo: "4px",

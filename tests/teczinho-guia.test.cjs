@@ -209,7 +209,10 @@ test("explicações longas ficam sob Ajuda e continuam no DOM para acesso sob de
   const explicacao = doc.getElementById("ajudaSenhaDispositivo");
   const detalhes = explicacao.closest("details[data-help-details]");
   assert.ok(detalhes);
-  assert.equal(detalhes.querySelector("summary").textContent, "Ajuda");
+  assert.equal(
+    detalhes.querySelector("summary").textContent,
+    "Ajuda: Senha de Desbloqueio",
+  );
   assert.equal(detalhes.open, false);
   assert.match(
     detalhes.textContent,
