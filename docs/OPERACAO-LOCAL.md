@@ -92,3 +92,7 @@ O workflow manual exige a confirmação `PUBLICAR-PRODUCAO` e usa o publicador �
 - **Serviço externo indisponível:** não suponha que links temporários ou envios foram entregues. Confirme o estado pelo canal apropriado antes de repetir qualquer ação; nunca inclua dados reais em logs ou chamados públicos.
 
 Operações que envolvem várias abas exigem Web Locks em contexto seguro quando indicado pelo aplicativo. Sem esse recurso, a operação é recusada para evitar sobrescrita concorrente; use um navegador compatível e HTTPS, sem apagar o armazenamento.
+
+## Conferência de taxas
+
+As taxas de cartão em `config.mjs` são parâmetros locais de previsão, não uma consulta à operadora. A data de vigência e a fonte da tabela atual não estão registradas: não as presuma. Antes de informar uma condição ao cliente, confirme a tabela vigente no contrato da operadora. Ao atualizar os percentuais, registre fonte e vigência verificadas na documentação da mudança e teste as parcelas; não altere quitações ou repasses históricos já registrados.

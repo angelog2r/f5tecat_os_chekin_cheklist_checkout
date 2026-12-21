@@ -1,5 +1,25 @@
 import { totalItemOS } from "./itens-orcamento.mjs?v=26";
 // Financeiro em centavos: aprovação, quitação do cliente e crédito da operadora são eventos distintos.
+// Arredonda o percentual em centavos sem multiplicação de ponto flutuante.
+// As taxas chegam como números decimais configurados; não altera taxas históricas.
+export function calcularTaxaCentavos(total, percentual) {
+  if (!Number.isSafeInteger(total) || total < 0)
+    throw new Error("Total em centavos inválido.");
+  const pct = Number(percentual);
+  if (!(pct > 0) || !Number.isFinite(pct)) return 0;
+  const [mantissa, expoente = "0"] = String(pct).toLowerCase().split("e");
+  const [inteira, fracao = ""] = mantissa.split(".");
+  const digitos = BigInt(inteira + fracao);
+  const escala = fracao.length - Number(expoente);
+  let numerador = BigInt(total) * digitos;
+  let denominador = 100n;
+  if (escala > 0) denominador *= 10n ** BigInt(escala);
+  else if (escala < 0) numerador *= 10n ** BigInt(-escala);
+  const resultado = (numerador + denominador / 2n) / denominador;
+  if (resultado > BigInt(Number.MAX_SAFE_INTEGER))
+    throw new Error("Taxa em centavos excede o limite seguro.");
+  return Number(resultado);
+}
 const FORMAS = ["PIX", "Dinheiro", "Cartão de Crédito"];
 export function dataFinanceira(valor) {
   if (

@@ -288,3 +288,46 @@ for (const formato of ["A4", 58])
     assert.match(textos.join(" "), /desconto na linha/);
     assert.equal(JSON.stringify(base), antes);
   });
+
+test("taxas de cartão arredondam em centavos com aritmética decimal", () => {
+  const { calcularTaxaCentavos } = require("../modules/financeiro.mjs");
+  for (const [total, taxa, resultado] of [
+    [20000, 3.08, 616],
+    [100, 1.005, 1],
+    [1000, 1.005, 10],
+    [500, 0.1, 1],
+    [1, 50, 1],
+    [100, 0, 0],
+    [100, 1e-7, 0],
+    [999999999999, 28.7, 287000000000],
+  ])
+    assert.equal(
+      calcularTaxaCentavos(total, taxa),
+      resultado,
+      `${total}, ${taxa}`,
+    );
+  assert.throws(() => calcularTaxaCentavos(1.5, 5), /centavos/);
+  assert.throws(
+    () => calcularTaxaCentavos(Number.MAX_SAFE_INTEGER, 200),
+    /limite/,
+  );
+});
+
+test("previsões de OS e revenda aplicam a mesma taxa em centavos", () => {
+  const { eventosRecebidosVenda } = require("../modules/financeiro-vendas.mjs");
+  const { eventosRecebimentoRevenda } = require("../modules/revenda.mjs");
+  const data = "2026-12-10";
+  const os = { venda: { forma: "Cartão de Crédito" } };
+  const venda = {
+    forma: "Cartão de Crédito",
+    dataVenda: `${data}T12:00:00Z`,
+    totalCentavos: 500,
+    parcelas: 1,
+  };
+  const revenda = {
+    venda: { forma: "Cartão de Crédito", data, centavos: 500, parcelas: 1 },
+  };
+  const taxas = { 1: 0.1 };
+  assert.equal(eventosRecebidosVenda(os, venda, taxas)[0].centavos, 499);
+  assert.equal(eventosRecebimentoRevenda(revenda, taxas)[0].centavos, 499);
+});

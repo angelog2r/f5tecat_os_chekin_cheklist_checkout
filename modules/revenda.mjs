@@ -1,7 +1,7 @@
 // Revenda de aparelho comprado, consertado e vendido. Sem DOM nem storage.
 // Lucro = preço de venda − compra − peças − terceirizado − frete. A mão de
 // obra de manutenção do Angelo conta como lucro, nunca como custo.
-import { proximoDiaUtil } from "./financeiro.mjs?v=26";
+import { proximoDiaUtil, calcularTaxaCentavos } from "./financeiro.mjs?v=26";
 
 export const TIPOS_CUSTO_REVENDA = ["peca", "terceirizado", "frete"];
 const FORMAS = ["PIX", "Dinheiro", "Cartão de Crédito"];
@@ -138,7 +138,7 @@ export function eventosRecebimentoRevenda(r, taxas = {}) {
     ];
   if (v.forma === "Cartão de Crédito") {
     const pct = Number(taxas[v.parcelas] ?? taxas.padrao ?? 0);
-    const taxa = pct > 0 ? Math.round((v.centavos * pct) / 100) : 0;
+    const taxa = calcularTaxaCentavos(v.centavos, pct);
     return [
       {
         data: proximoDiaUtil(v.data),
