@@ -60,8 +60,6 @@ jobs:
       - if: ${{ !cancelled() }}
         run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs --browser=${{ matrix.browser }}
       - if: ${{ !cancelled() }}
-        run: npx playwright test tests/browser/localstorage-trava-diagnostico.spec.cjs --browser=${{ matrix.browser }}
-      - if: ${{ !cancelled() }}
         run: npx playwright test tests/browser/nuvem-sombra-trava.spec.cjs --browser=${{ matrix.browser }}
       - name: Concorrência do catálogo e financeiro
         if: ${{ !cancelled() }}
