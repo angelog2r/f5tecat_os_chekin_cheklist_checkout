@@ -6,6 +6,7 @@ import {
   planilhaItens,
 } from "../exportacao-planilha.mjs?v=26";
 import { CFG } from "./contexto.mjs?v=26";
+import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import {
   calcularFinanceiroFaixa,
   corrigirQuitacaoOS,
@@ -82,6 +83,7 @@ export function prepararFinanceiro(root) {
         throw new Error(
           "Há uma restauração interrompida. Recarregue para recuperá-la antes de alterar o Financeiro.",
         );
+      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
       return acao();
     });
   }

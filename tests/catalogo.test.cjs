@@ -229,3 +229,23 @@ test("restauração interrompida impede gravar catálogo e preserva formulário"
     /restauração interrompida/,
   );
 });
+
+test("journal de nuvem pendente impede gravar catálogo e preserva edição", async (t) => {
+  const w = abrir(t);
+  w.localStorage.setItem(
+    cfg.storageKey + "_catalogo_v1:nuvem-journal",
+    "journal pendente",
+  );
+  preencher(w, "Preservar edição", "10");
+  click(w, "catalogoSalvar");
+  await new Promise(setImmediate);
+  assert.equal(w.localStorage.getItem(chave), null);
+  assert.equal(
+    w.document.getElementById("catalogoDescricao").value,
+    "Preservar edição",
+  );
+  assert.match(
+    w.document.getElementById("catalogoAviso").textContent,
+    /operação interrompida/,
+  );
+});

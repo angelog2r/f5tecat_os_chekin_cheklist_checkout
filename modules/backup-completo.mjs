@@ -1,4 +1,7 @@
-import { exigirSemTransacaoLocal } from "./transacao-local.mjs?v=26";
+import {
+  exigirSemTransacaoLocal,
+  exigirSemRecuperacaoPendente,
+} from "./transacao-local.mjs?v=26";
 import {
   validarGestaoLocal,
   gestaoVazia,
@@ -30,6 +33,7 @@ export function chavesBackupCompleto(base) {
 }
 export function lerBaseCompleta(storage, base) {
   exigirSemTransacaoLocal(storage, base);
+  exigirSemRecuperacaoPendente(storage, base);
   return chavesBackupCompleto(base).map((k) => storage.getItem(k));
 }
 function sequencias(valor) {

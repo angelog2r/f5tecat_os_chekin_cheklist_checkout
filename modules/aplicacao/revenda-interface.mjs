@@ -1,6 +1,7 @@
 // Revenda de aparelhos: compra, custos, teto de venda e lucro. Persistência
 // local própria (base local é a verdade; nada aqui trava sem nuvem).
 import { CFG } from "./contexto.mjs?v=26";
+import { exigirSemRecuperacaoPendente } from "../transacao-local.mjs?v=26";
 import {
   validarRevendas,
   custoTotalCentavos,
@@ -85,6 +86,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
         throw new Error(
           "Há uma restauração interrompida. Recarregue para recuperá-la antes de alterar a revenda.",
         );
+      exigirSemRecuperacaoPendente(root.localStorage, CFG.storageKey);
       return acao();
     });
   }
