@@ -38,13 +38,25 @@ function validateProject(projectRoot = root) {
     /^\d+\.\d+\.\d+$/.test(node),
     ".nvmrc deve fixar uma versão exata do Node.",
   );
+  const engine = pkg.engines?.node;
+  const minimo = /^\^(\d+)\.(\d+)\.(\d+)$/.exec(engine || "");
+  const recomendado = /^(\d+)\.(\d+)\.(\d+)$/.exec(node);
+  const compativel =
+    minimo &&
+    recomendado &&
+    Number(minimo[1]) > 0 &&
+    Number(recomendado[1]) === Number(minimo[1]) &&
+    (Number(recomendado[2]) > Number(minimo[2]) ||
+      (Number(recomendado[2]) === Number(minimo[2]) &&
+        Number(recomendado[3]) >= Number(minimo[3])));
   check(
-    pkg.engines?.node === node && lock.packages?.[""]?.engines?.node === node,
-    "Node de engines/lockfile deve coincidir com .nvmrc.",
+    compativel && lock.packages?.[""]?.engines?.node === engine,
+    "Node de engines/lockfile deve incluir a versão recomendada em .nvmrc.",
   );
   for (const file of [
     ".github/workflows/test.yml",
     ".github/workflows/deploy.yml",
+    ".github/workflows/qa-diagnostic.yml",
   ]) {
     const workflow = read(file);
     check(

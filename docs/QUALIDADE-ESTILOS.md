@@ -40,3 +40,22 @@ Reverter sempre a entrega coerente (HTML, módulos, folhas, versão e allowlist)
 ## Diagnóstico Chromium no GitHub Actions
 
 O Playwright mantém `list` localmente e usa `list` + reporter nativo `github` quando `GITHUB_ACTIONS=true`. Falhas de teste passam a incluir cenário, caminho e assertion nas anotações da execução, consultáveis pela API de Checks; não dependem apenas do download ZIP dos logs. O reporter não muda os cenários, workers, timeouts, tentativas ou código de saída e não concede permissões adicionais ao workflow. Os testes de configuração protegem esse contrato. Uma repetição verde sem evidência da causa não deve ser descrita como correção de falha intermitente.
+
+## Orçamento de arquivos
+
+O teste `tests/orcamento-desempenho.test.cjs` limita o tamanho do HTML principal e das três imagens publicadas do mascote, para detectar regressões de peso no CI. É um limite de bytes, não uma medição de LCP, fluidez ou Lighthouse. Mudanças visuais legítimas que precisem superar o orçamento devem ser justificadas e medidas em navegador, especialmente em celular, antes de revisar o limite.
+
+O smoke de navegador também atrasa em 600 ms a entrega de três recursos locais, verifica a inicialização e a recuperação de rascunho sintético após recarregar. Esse ensaio cobre ordem e latência controlada, não simula taxa de transferência, CPU lenta ou rede móvel real; não mede LCP nem define meta de velocidade. Chromium roda na suíte principal, e Firefox/WebKit no CI de compatibilidade.
+
+### Amostra sintética de carregamento
+
+Em 21/12/2026, comparou-se a base anterior à alteração com o candidato no servidor de testes local, servindo o HTML sem instrumentação. Foram três carregamentos frios de cada, no Chromium, janela de 390 × 844 CSS px, escala 1, movimento reduzido, CPU simulada 4 vezes mais lenta e rede simulada com 100 ms de latência, 1,5 Mbit/s de download e 0,75 Mbit/s de upload. Conexões externas foram bloqueadas. Os valores variam com a máquina e não representam acesso real ao Pages ou a um celular físico:
+
+| Medida, em segundos | Base anterior | Candidato |
+| --- | --- | --- |
+| Primeira pintura com conteúdo | 1,19; 1,22; 1,16 | 1,21; 1,18; 1,20 |
+| Último LCP observado até o formulário ficar visível | 1,46; 1,45; 1,50 | 1,46; 1,44; 1,45 |
+| Evento de carregamento completo | 7,80; 7,75; 7,84 | 7,79; 7,82; 7,80 |
+| Formulário visível, observado pelo teste | 20,77; 20,73; 20,94 | 20,76; 20,86; 20,83 |
+
+O LCP observado nessas amostras foi uma imagem da apresentação inicial; **não caracteriza o LCP final da jornada nem mede a prontidão do formulário**. A espera até o formulário inclui o comportamento existente da apresentação e não foi alterada. Não há melhora demonstrada de tempo nessa amostra. Cada PNG do mascote passou de 1.073.945 para 453.349 bytes (redução de aproximadamente 58% por arquivo); o limite de bytes ajuda a manter a redução, mas não prova melhora de tempo ou qualidade visual em todos os aparelhos.

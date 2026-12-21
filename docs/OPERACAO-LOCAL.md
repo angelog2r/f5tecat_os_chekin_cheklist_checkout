@@ -83,3 +83,20 @@ Alteração concorrente em qualquer base invalida a prévia. A escrita usa locks
 ### Publicação administrativa
 
 O workflow manual exige a confirmação `PUBLICAR-PRODUCAO` e usa o publicador único `scripts/publicacao.cjs`, que autentica a produção pelo baseline fixo e gera o candidato somente com os arquivos públicos do build. Antes do deploy, o smoke testa retorno dos arquivos, encaminhamento, ausência de segundo app, backups/integração/cancelamento/conflito e recarga com dados sintéticos. Resultado do merge/deploy deve ser conferido no run e PR; arquivos do site não são backup das bases dos usuários.
+
+## Incidentes e recuperação
+
+- **Aparelho perdido ou compartilhado:** os dados locais não são protegidos pela senha visual. Se houver sessão de nuvem, revogue-a pelos meios administrativos disponíveis; avalie exposição de informações e siga o procedimento de privacidade aplicável. Não tente apagar remotamente dados que o sistema não controla.
+- **Armazenamento cheio ou erro ao salvar:** interrompa novas alterações, preserve os dados existentes e tente exportar um backup em um navegador com espaço livre. Antes de restaurar, teste o arquivo em um perfil isolado. Não limpe os dados do navegador como primeira medida.
+- **Computador substituído:** copie o backup por canal seguro e valide a restauração em um perfil isolado. Verifique ordens, fotos, financeiro e clientes antes de utilizar a base restaurada. Guarde o arquivo protegido; ele não é criptografado.
+- **Serviço externo indisponível:** não suponha que links temporários ou envios foram entregues. Confirme o estado pelo canal apropriado antes de repetir qualquer ação; nunca inclua dados reais em logs ou chamados públicos.
+
+Operações que envolvem várias abas exigem Web Locks em contexto seguro quando indicado pelo aplicativo. Sem esse recurso, a operação é recusada para evitar sobrescrita concorrente; use um navegador compatível e HTTPS, sem apagar o armazenamento.
+
+## Conferência de taxas
+
+As taxas de cartão em `config.mjs` são parâmetros locais de previsão, não uma consulta à operadora. A data de vigência e a fonte da tabela atual não estão registradas: não as presuma. Antes de informar uma condição ao cliente, confirme a tabela vigente no contrato da operadora. Ao atualizar os percentuais, registre fonte e vigência verificadas na documentação da mudança e teste as parcelas; não altere quitações ou repasses históricos já registrados.
+
+O painel, o saldo e o resumo financeiro convertem valores em reais para centavos pela mesma regra decimal; a consulta não regrava valores históricos. Como valores legados com mais de duas casas podem aparecer arredondados, confira as condições antes de cobrar. Recebimentos e repasses já registrados continuam sendo os valores efetivos, não uma nova previsão pela taxa atual.
+
+Nos resumos de itens, a quantidade é multiplicada pelo preço decimal antes do arredondamento da linha. Um total legado já salvo como número de ponto flutuante é convertido a partir do valor disponível: não é possível reconstruir com certeza a intenção original quando o número salvo já contém imprecisão. Revise divergências antes de cobrar; os valores registrados não são alterados automaticamente.

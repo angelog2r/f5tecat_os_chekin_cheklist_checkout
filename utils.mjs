@@ -11,6 +11,19 @@ import {
 } from "./modules/operacao-os.mjs?v=26";
 import { camposEntradaAparelho } from "./modules/atendimento-dados.mjs?v=26";
 // Utilitários puros: nenhuma instalação global ou efeito de DOM.
+// IDs operacionais independentes das chaves usadas para fotos.
+function novoIdentificadorOperacional(root = globalThis) {
+  if (root.crypto?.randomUUID) return root.crypto.randomUUID();
+  if (!root.crypto?.getRandomValues)
+    throw new Error(
+      "Este navegador não permite gerar identificadores seguros. Nenhum registro foi criado.",
+    );
+  const bytes = root.crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+}
+
 // ================= ESCAPE HTML =================
 // Não escapamos "/" porque:
 //   - em innerHTML, "/" é inofensivo;
@@ -839,6 +852,7 @@ function validarHistorico(valor) {
 }
 
 export {
+  novoIdentificadorOperacional,
   escapeHTML,
   sha256,
   validarCPF,

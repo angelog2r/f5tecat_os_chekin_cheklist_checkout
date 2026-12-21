@@ -9,15 +9,37 @@ import {
   TIPOS_CUSTO_REVENDA,
 } from "../revenda.mjs?v=26";
 
-const parseMoeda = (valor) => {
-  const texto = String(valor || "").trim();
-  if (!texto) return NaN;
+// Identificadores de registros não dependem do relógio nem de Math.random.
+export function idRevenda(root, prefixo) {
+  if (root.crypto?.randomUUID) return `${prefixo}-${root.crypto.randomUUID()}`;
+  if (!root.crypto?.getRandomValues)
+    throw new Error(
+      "Este navegador não permite gerar identificadores seguros.",
+    );
+  const bytes = root.crypto.getRandomValues(new Uint8Array(16));
+  return `${prefixo}-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+// Converte o texto diretamente para centavos; evita multiplicar float monetário.
+// Mantém as formas BR com milhar e decimal, ou decimal com ponto.
+export function parseMoedaCentavos(valor) {
+  const texto = String(valor ?? "").trim();
+  if (
+    texto.length > 32 ||
+    !/^(?:\d+(?:[.,]\d+)?|\d{1,3}(?:\.\d{3})+,\d+)$/.test(texto)
+  )
+    return NaN;
   const normalizado = texto.includes(",")
     ? texto.replace(/\./g, "").replace(",", ".")
     : texto;
-  const n = Number(normalizado);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
-};
+  const [inteiro, fracao = ""] = normalizado.split(".");
+  const centavos =
+    BigInt(inteiro) * 100n +
+    BigInt((fracao + "00").slice(0, 2)) +
+    (fracao.length > 2 && fracao[2] >= "5" ? 1n : 0n);
+  return centavos <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(centavos) : NaN;
+}
+const parseMoeda = parseMoedaCentavos;
 const moeda = (c) =>
   (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -116,9 +138,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
     )
       throw new Error("Informe aparelho, data e valor da compra.");
     const revenda = {
-      id:
-        editandoId ||
-        `rev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: editandoId || idRevenda(root, "rev"),
       nome,
       compra,
       custos: custosEdicao,
@@ -228,7 +248,7 @@ export function prepararRevenda(root, { aoMudar } = {}) {
       return;
     }
     custosEdicao.push({
-      id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      id: idRevenda(root, "c"),
       tipo,
       descricao,
       centavos,

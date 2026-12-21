@@ -53,6 +53,50 @@ function lista(raw, validar) {
   if (obj?.formato !== 1) throw new Error("Formato local desconhecido.");
   return validar(obj.itens);
 }
+// CRC dos blocos PNG detecta corrupção também depois do cabeçalho.
+const crcPngTabela = Uint32Array.from({ length: 256 }, (_, n) => {
+  let valor = n;
+  for (let bit = 0; bit < 8; bit++)
+    valor = valor & 1 ? 0xedb88320 ^ (valor >>> 1) : valor >>> 1;
+  return valor >>> 0;
+});
+function validarPngCompleto(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let posicao = 8,
+    imagem = false,
+    fim = false;
+  while (posicao + 12 <= bytes.length) {
+    const tamanho = view.getUint32(posicao);
+    const inicio = posicao + 4;
+    const fimDados = inicio + 4 + tamanho;
+    if (fimDados + 4 > bytes.length)
+      throw new Error(
+        "Foto PNG truncada: não pôde ser decodificada com segurança.",
+      );
+    let crc = 0xffffffff;
+    for (let i = inicio; i < fimDados; i++)
+      crc = crcPngTabela[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    if ((crc ^ 0xffffffff) >>> 0 !== view.getUint32(fimDados))
+      throw new Error(
+        "Integridade da foto PNG inválida: não pôde ser decodificada com segurança.",
+      );
+    const tipo = String.fromCharCode(...bytes.subarray(inicio, inicio + 4));
+    if (tipo === "IDAT") imagem = true;
+    if (tipo === "IEND") {
+      if (tamanho !== 0 || fimDados + 4 !== bytes.length)
+        throw new Error(
+          "Final da foto PNG inválido: não pôde ser decodificada com segurança.",
+        );
+      fim = true;
+      break;
+    }
+    posicao = fimDados + 4;
+  }
+  if (!imagem || !fim)
+    throw new Error(
+      "Foto PNG incompleta: não pôde ser decodificada com segurança.",
+    );
+}
 function conferirFotos(ordens) {
   let fotos = 0;
   const registros = ordens.flatMap((os) => [
@@ -64,9 +108,24 @@ function conferirFotos(ordens) {
   for (const os of registros) {
     for (const etapa of ["checkin", "checkout"])
       for (const foto of os.fotos?.[etapa] || []) {
-        // Decodifica o cabeçalho, não apenas a sintaxe de uma URL; recusa dados falsos.
-        const bytes = atob(foto.split(",")[1].slice(0, 349528));
+        // Verifica toda a codificação base64 em blocos, sem duplicar a foto inteira.
+        // O cabeçalho é inspecionado separadamente; isso não decodifica a imagem.
+        const dados = foto.split(",")[1];
+        const png = foto.startsWith("data:image/png;base64,");
+        const completos = png
+          ? new Uint8Array(Math.floor((dados.length * 3) / 4))
+          : null;
+        let escritos = 0;
+        for (let i = 0; i < dados.length; i += 65536) {
+          const bloco = atob(dados.slice(i, i + 65536));
+          if (completos) {
+            for (let j = 0; j < bloco.length; j++)
+              completos[escritos++] = bloco.charCodeAt(j);
+          }
+        }
+        const bytes = atob(dados.slice(0, 349528));
         validarCabecalhoFoto(Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
+        if (completos) validarPngCompleto(completos.subarray(0, escritos));
         fotos++;
       }
   }

@@ -80,6 +80,8 @@ test("decimal rejeita sintaxes não financeiras e pagamento normaliza parcelas",
 test("CSP sem execução inline/CDNs e rede limitada a provedores autorizados e Supabase HTTPS", () => {
   const html = fs.readFileSync("index.html", "utf8");
   assert.match(html, /script-src 'self';/);
+  assert.match(html, /style-src 'self';/);
+  assert.doesNotMatch(html, /style-src[^;]*unsafe-inline/);
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
   const js = require("./helpers/fontes-aplicacao.cjs")();

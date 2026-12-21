@@ -441,3 +441,19 @@ test("termos completos em botão separado abaixo do histórico: somente checkout
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test("sem fonte segura de identificador, aceite é desmarcado e usuário recebe aviso", async ({
+  page,
+}) => {
+  const erros = await abrir(page);
+  await page.evaluate(() => {
+    Object.defineProperty(window, "crypto", { configurable: true, value: {} });
+  });
+  await page.locator("#aceiteTermos").click();
+  await expect(page.locator("#aceiteTermos")).not.toBeChecked();
+  await expect(page.locator("#referenciaAceite")).toHaveValue("");
+  await expect(page.locator("#dialogoMensagem")).toContainText(
+    "não permite gerar identificadores seguros",
+  );
+  expect(erros).toEqual([]);
+});

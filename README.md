@@ -67,12 +67,14 @@ As regras de quitação na entrega e a distinção entre aprovação do orçamen
 
 ## Executar e validar
 
-Use **Node 22.22.3**, fixado em `.nvmrc` e `engines` em `package.json`. Os dois workflows leem a mesma `.nvmrc`. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
+Use **Node 22.22.3 ou posterior da série 22** (`^22.22.3` em `engines`). A versão recomendada para desenvolvimento e CI está fixada em `.nvmrc`; os workflows que precisam de Node a utilizam. Com nvm instalado, execute `nvm install && nvm use` antes dos comandos abaixo. Node é necessário apenas para desenvolvimento/CI, não para o site publicado.
 
 ```sh
 npm ci
 npm start                    # http://localhost:5173
-npm run check                # versão + lint + formato + sintaxe + testes Node
+npm run test:quick           # subconjunto rápido; não substitui a suíte completa
+npm run check                # configuração + lint + formato + sintaxe + testes Node
+npm run test:coverage        # cobertura mínima focalizada nos módulos financeiros
 npm run lint                 # zero avisos; lint:fix corrige o que for seguro
 npm run format               # formatação do escopo próprio (revisar diff)
 npx playwright install --with-deps chromium
@@ -80,6 +82,8 @@ npm run test:browser         # fluxos Chromium, duas abas, acessibilidade e PDFs
 npm audit --audit-level=high
 npm run build                # gera dist/ somente com os arquivos públicos
 ```
+
+Veja [decisões técnicas e navegadores verificados](docs/DECISOES-TECNICAS.md) e [recuperação operacional](docs/OPERACAO-LOCAL.md) para limites de compatibilidade, concorrência e dados.
 
 O servidor de desenvolvimento escuta em `0.0.0.0`; `PORT` permite trocar a porta. Para atualizar as cópias locais das bibliotecas, altere as dependências/lockfile e rode `npm run vendor`, revisando o diff. Não edite os arquivos de `vendor/` manualmente.
 

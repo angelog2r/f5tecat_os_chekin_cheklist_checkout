@@ -11,7 +11,7 @@ import {
   saidaPorEscolha,
   sessao,
 } from "./contexto.mjs?v=26";
-import { radioValor } from "./dialogos.mjs?v=26";
+import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=26";
 import { salvarFotoRascunho } from "./fotos-interface.mjs?v=26";
 import { atualizarCamposComodato } from "./comodato.mjs?v=26";
 import { atualizarStatusReparo } from "./status-reparo.mjs?v=26";
@@ -193,7 +193,14 @@ export function conectarEventosFormulario() {
           : "isentar";
       if (event.target.id === "aceiteTermos") {
         campoWorkflow("referenciaAceite").value = "";
-        if (event.target.checked) registrarAceiteLocal();
+        if (event.target.checked) {
+          try {
+            registrarAceiteLocal();
+          } catch (erro) {
+            event.target.checked = false;
+            mostrarAlerta(erro.message, "Aceite dos termos");
+          }
+        }
       }
       if (event.target.name === "comodatoEstadoDevolucao") {
         campoWorkflow("resolucaoAvaria").value = "";

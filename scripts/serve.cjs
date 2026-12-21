@@ -10,6 +10,7 @@ const types = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -46,9 +47,9 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const data = readPublicFile(file);
-    res.writeHead(200, {
-      "Content-Type": `${types[path.extname(file)]}; charset=utf-8`,
-    });
+    const tipo = types[path.extname(file)] || "application/octet-stream";
+    const charset = tipo.startsWith("text/") ? "; charset=utf-8" : "";
+    res.writeHead(200, { "Content-Type": tipo + charset });
     res.end(req.method === "HEAD" ? undefined : data);
   } catch {
     res.writeHead(500);

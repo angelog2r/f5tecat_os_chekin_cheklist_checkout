@@ -288,3 +288,140 @@ for (const formato of ["A4", 58])
     assert.match(textos.join(" "), /desconto na linha/);
     assert.equal(JSON.stringify(base), antes);
   });
+
+test("taxas de cartão arredondam em centavos com aritmética decimal", () => {
+  const { calcularTaxaCentavos } = require("../modules/financeiro.mjs");
+  for (const [total, taxa, resultado] of [
+    [20000, 3.08, 616],
+    [100, 1.005, 1],
+    [1000, 1.005, 10],
+    [500, 0.1, 1],
+    [1, 50, 1],
+    [100, 0, 0],
+    [100, 1e-7, 0],
+    [999999999999, 28.7, 287000000000],
+  ])
+    assert.equal(
+      calcularTaxaCentavos(total, taxa),
+      resultado,
+      `${total}, ${taxa}`,
+    );
+  assert.throws(() => calcularTaxaCentavos(1.5, 5), /centavos/);
+  assert.throws(
+    () => calcularTaxaCentavos(Number.MAX_SAFE_INTEGER, 200),
+    /limite/,
+  );
+});
+
+test("previsões de OS e revenda aplicam a mesma taxa em centavos", () => {
+  const { eventosRecebidosVenda } = require("../modules/financeiro-vendas.mjs");
+  const { eventosRecebimentoRevenda } = require("../modules/revenda.mjs");
+  const data = "2026-12-10";
+  const os = { venda: { forma: "Cartão de Crédito" } };
+  const venda = {
+    forma: "Cartão de Crédito",
+    dataVenda: `${data}T12:00:00Z`,
+    totalCentavos: 500,
+    parcelas: 1,
+  };
+  const revenda = {
+    venda: { forma: "Cartão de Crédito", data, centavos: 500, parcelas: 1 },
+  };
+  const taxas = { 1: 0.1 };
+  assert.equal(eventosRecebidosVenda(os, venda, taxas)[0].centavos, 499);
+  assert.equal(eventosRecebimentoRevenda(revenda, taxas)[0].centavos, 499);
+});
+
+test("troca da tabela não altera recebimentos e taxas já registrados", () => {
+  const { eventosRecebidosVenda } = require("../modules/financeiro-vendas.mjs");
+  const { eventosRecebimentoRevenda } = require("../modules/revenda.mjs");
+  const data = "2026-12-10";
+  const venda = {
+    forma: "Cartão de Crédito",
+    dataVenda: `${data}T12:00:00Z`,
+    totalCentavos: 20000,
+    parcelas: 1,
+  };
+  const os = {
+    financeiro: {
+      quitacao: {
+        forma: "Cartão de Crédito",
+        data,
+        centavos: 20000,
+        taxaOperadoraCentavos: 616,
+      },
+    },
+  };
+  const revenda = {
+    venda: {
+      forma: "Cartão de Crédito",
+      data,
+      centavos: 20000,
+      parcelas: 1,
+      recebimento: { data, centavos: 19384 },
+    },
+  };
+  for (const taxas of [{ 1: 3.08 }, { 1: 30 }, {}]) {
+    assert.equal(eventosRecebidosVenda(os, venda, taxas)[0].centavos, 19384);
+    assert.equal(eventosRecebimentoRevenda(revenda, taxas)[0].centavos, 19384);
+  }
+  // Sem recebimento registrado, o resultado é uma previsão com a tabela atual.
+  const prevista = { venda: { ...revenda.venda, recebimento: undefined } };
+  assert.notEqual(
+    eventosRecebimentoRevenda(prevista, { 1: 3.08 })[0].centavos,
+    eventosRecebimentoRevenda(prevista, { 1: 30 })[0].centavos,
+  );
+});
+
+test("painel, saldo e resumo usam a mesma conversão para centavos", () => {
+  const { reaisParaCentavos } = require("../modules/itens-orcamento.mjs");
+  const { valorRegistradoOS } = require("../modules/painel-os.mjs");
+  const { resumoItens } = require("../modules/financeiro-vendas.mjs");
+  const valores = [
+    [1.005, 101],
+    [2.675, 268],
+    [0.1 + 0.2, 30],
+    [1e-7, 0],
+  ];
+  for (const [valor, esperado] of valores) {
+    assert.equal(reaisParaCentavos(valor), esperado);
+    assert.equal(valorRegistradoOS({ pagamento: { total: valor } }), esperado);
+    assert.equal(
+      saldoClienteOS({ pagamento: { total: valor } }).totalCentavos,
+      esperado,
+    );
+    assert.equal(
+      resumoItens([{ categoria: "Peça", quantidade: 1, valor }]).totalCentavos,
+      esperado,
+    );
+  }
+  for (const valor of [-1, Infinity, NaN, 1e30])
+    assert.ok(Number.isNaN(reaisParaCentavos(valor)));
+  // Valores históricos permanecem intactos; só a apresentação é convertida.
+  const antigo = { pagamento: { total: 1.005 } };
+  const antes = JSON.stringify(antigo);
+  valorRegistradoOS(antigo);
+  assert.equal(JSON.stringify(antigo), antes);
+});
+
+test("quantidade multiplica preço decimal antes de arredondar a linha", () => {
+  const { centavosItemOS } = require("../modules/itens-orcamento.mjs");
+  const { valorRegistradoOS } = require("../modules/painel-os.mjs");
+  const { resumoItens } = require("../modules/financeiro-vendas.mjs");
+  for (const [valor, quantidade, esperado] of [
+    [1.005, 3, 302],
+    [0.015, 3, 5],
+    [0.1, 3, 30],
+  ]) {
+    const item = { categoria: "Peça", valor, quantidade };
+    const antes = JSON.stringify(item);
+    assert.equal(centavosItemOS(item), esperado);
+    assert.equal(valorRegistradoOS({ registros: [item] }), esperado);
+    assert.equal(resumoItens([item]).totalCentavos, esperado);
+    assert.equal(JSON.stringify(item), antes);
+  }
+  assert.equal(
+    centavosItemOS({ valor: 1.005, quantidade: 3, desconto: 0.02 }),
+    300,
+  );
+});

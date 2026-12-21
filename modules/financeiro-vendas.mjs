@@ -1,8 +1,12 @@
 // Vendas derivadas automaticamente da OS e da revenda. Sem DOM nem storage.
 // Modelo do Angelo: peça, serviço terceirizado e frete são custo repassado
 // pelo preço real pago; a mão de obra dele é o lucro. Vendido ≠ recebido.
-import { totalItemOS } from "./itens-orcamento.mjs?v=26";
-import { proximoDiaUtil, aptaParaCobranca } from "./financeiro.mjs?v=26";
+import { centavosItemOS } from "./itens-orcamento.mjs?v=26";
+import {
+  proximoDiaUtil,
+  aptaParaCobranca,
+  calcularTaxaCentavos,
+} from "./financeiro.mjs?v=26";
 
 // Mesma regra de dataEncerramentoOS (aplicacao/workflow.mjs), sem importar DOM.
 function dataEncerramentoFallback(os) {
@@ -14,7 +18,6 @@ function dataEncerramentoFallback(os) {
   );
 }
 
-const centavos = (valor) => Math.round((Number(valor) + Number.EPSILON) * 100);
 const dataLocal = (isoOuData) => {
   const d = new Date(isoOuData);
   if (!Number.isFinite(+d)) return null;
@@ -41,7 +44,7 @@ export function resumoItens(itens) {
   let custoRepassadoCentavos = 0,
     lucroMaoDeObraCentavos = 0;
   for (const item of itens) {
-    const c = centavos(totalItemOS(item));
+    const c = centavosItemOS(item);
     if (naturezaItem(item) === "custo") custoRepassadoCentavos += c;
     else lucroMaoDeObraCentavos += c;
   }
@@ -109,8 +112,7 @@ export function vendaDeOS(os) {
 // Taxa conhecida da maquininha sobre o total vendido, pela tabela de parcelas.
 function taxaConhecidaCentavos(totalCentavos, parcelas, taxas = {}) {
   const pct = Number(taxas[parcelas] ?? taxas.padrao ?? 0);
-  if (!(pct > 0)) return 0;
-  return Math.round((totalCentavos * pct) / 100);
+  return calcularTaxaCentavos(totalCentavos, pct);
 }
 
 /**

@@ -1,5 +1,5 @@
 // comodato: contratos ES explícitos, sem efeitos na importação.
-import { ehPCAtual, esc, sessao } from "./contexto.mjs?v=26";
+import { ehPCAtual, sessao } from "./contexto.mjs?v=26";
 import { radioValor } from "./dialogos.mjs?v=26";
 import { temComodatoDisponibilizado } from "./agendamento-entrega.mjs?v=26";
 import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=26";
@@ -170,7 +170,20 @@ export function atualizarAreaComodatoDevolucao() {
   const modelo = document.getElementById("comodatoModelo").value.trim();
   const cor = document.getElementById("comodatoCor").value.trim();
   const obs = document.getElementById("comodatoObservacao").value.trim();
-  info.innerHTML = `<div><strong>Aparelho emprestado:</strong> ${esc(marca)} ${esc(modelo)}${cor ? ` (${esc(cor)})` : ""}</div><div><strong>Descrição na entrega do comodato:</strong> ${esc(obs || "—")}</div>`;
+  const linha = (titulo, valor) => {
+    const div = document.createElement("div");
+    const rotulo = document.createElement("strong");
+    rotulo.textContent = titulo;
+    div.append(rotulo, document.createTextNode(` ${valor}`));
+    return div;
+  };
+  info.replaceChildren(
+    linha(
+      "Aparelho emprestado:",
+      `${marca} ${modelo}${cor ? ` (${cor})` : ""}`,
+    ),
+    linha("Descrição na entrega do comodato:", obs || "—"),
+  );
 }
 
 // Referências explícitas por posição: nunca confundir fotos do cliente e reserva.

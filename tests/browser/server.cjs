@@ -23,6 +23,16 @@ http
     const url = new URL(req.url, "http://teste.invalid");
     let file = url.pathname.slice(1);
     if (!file || file.endsWith("/")) file += "index.html";
+    // Folha exclusiva do harness: mesma origem, compatível com a CSP real.
+    if (file === "test-teczinho.css") {
+      res.writeHead(200, { "content-type": "text/css; charset=utf-8" });
+      res.end(
+        fs.readFileSync(
+          path.join(__dirname, "fixtures/teczinho-sem-ponteiro.css"),
+        ),
+      );
+      return;
+    }
     if (file === "test-entry.mjs") {
       res.writeHead(200, { "content-type": "text/javascript" });
       res.end(entrada({ navegador: true }));

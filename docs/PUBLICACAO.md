@@ -97,3 +97,7 @@ Os dois workflows preservam npm ci → vendor sem diff → check (release/lint/f
 A regressão em `tests/manutencao-projeto.test.cjs` confere referências revisadas, ordem de validação e limites de permissão. Não consulta rede nem afirma provar runtime remoto: mudanças futuras de versão exigem conferir release, tag/SHA e `action.yml`, atualizar referências/documentação/teste juntos e validar no CI. Não ampliar permissões nem usar tags móveis para resolver falhas de atualização.
 
 Esta é manutenção de infraestrutura, sem nova release do aplicativo: versão 1.15.0, fluxos, recursos públicos e dados permanecem inalterados. O êxito do PR só valida checkout/setup-node/CI; a confirmação de upload/deploy depende da execução posterior na `main`. Registrar resultados reais no PR, distinguindo aplicação integrada, deploy e configuração externa.
+
+## Limitações de cabeçalhos no Pages
+
+As políticas CSP presentes no HTML são entregues por meta tag. Essa forma não substitui todos os cabeçalhos HTTP: por exemplo, `frame-ancestors` e `Permissions-Policy` não são configuráveis nessa meta, e HSTS depende da hospedagem. O servidor de desenvolvimento não reproduz necessariamente os cabeçalhos enviados pelo GitHub Pages; confira a resposta HTTP da publicação ao validar uma mudança de hospedagem. A CSP da página principal não autoriza estilos inline em atributos ou folhas embutidas; alterações que dependam deles exigem revisão e testes no navegador, inclusive o gerador de QR.

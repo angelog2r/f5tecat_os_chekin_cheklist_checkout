@@ -1,0 +1,26 @@
+name: Agendador WhatsApp
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: whatsapp-agendador
+  cancel-in-progress: false
+jobs:
+  invocar:
+    if: vars.F5_WHATSAPP_AGENDADOR == 'CONFIRMADO'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Invocar worker sem registrar dados sensíveis
+        env:
+          F5_WHATSAPP_WORKER_URL: ${{ vars.F5_WHATSAPP_WORKER_URL }}
+          F5_WHATSAPP_WORKER_SECRET: ${{ secrets.F5_WHATSAPP_WORKER_SECRET }}
+        run: node scripts/agendar-whatsapp.cjs

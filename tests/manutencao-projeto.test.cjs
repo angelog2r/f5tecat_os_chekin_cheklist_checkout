@@ -23,6 +23,7 @@ test("guard rejeita divergências de lockfile, changelog e Node dos workflows", 
     "CHANGELOG.md",
     ".github/workflows/test.yml",
     ".github/workflows/deploy.yml",
+    ".github/workflows/qa-diagnostic.yml",
   ];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -57,6 +58,7 @@ test("CSP e política refletem o pipeline OnlyFiles restaurado na produção e l
       prefix + "politica-privacidade.html",
       "utf8",
     );
+    assert.doesNotMatch(policy, /style-src[^;]*unsafe-inline/);
     assert.match(policy, /expire=0/);
     assert.match(policy, /best-effort/);
     assert.match(policy, /não garantimos exclusão automática/);
@@ -75,7 +77,12 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
     const usadas = [
       ...workflow.matchAll(/uses:\s*actions\/([\w-]+)@([^\s]+)/g),
     ];
-    assert.equal(usadas.length, file === "test.yml" ? 2 : 6);
+    assert.equal(usadas.length, file === "test.yml" ? 4 : 6);
+    if (file === "test.yml") {
+      assert.match(workflow, /- run: npm run test:coverage/);
+      assert.match(workflow, /browser: \[firefox, webkit\]/);
+      assert.match(workflow, /navegadores-smoke\.spec\.cjs --browser=/);
+    }
     for (const [, nome, sha] of usadas) {
       assert.match(sha, /^[a-f0-9]{40}$/);
       assert.equal(sha, acoes[nome], `${file}: ${nome}`);
@@ -118,6 +125,7 @@ test("CI usa actions revisadas por SHA e preserva validação e permissões mín
   );
   assert.doesNotMatch(deploy, /verificar-nuvem-remota/);
   assert.match(deploy, /if: github.ref == 'refs\/heads\/main'/);
+  assert.doesNotMatch(deploy, /refs\/heads\/arena\//);
   assert.match(deploy, /cancel-in-progress: false/);
   assert.match(deploy, /path: dist/);
   assert.match(deploy, /qa-live:/);
