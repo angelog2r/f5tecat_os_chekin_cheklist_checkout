@@ -1,6 +1,11 @@
 // Experimento isolado de compare-and-swap em IndexedDB. Não integra a aplicação,
 // não migra localStorage e não oferece segurança contra código que não coopera.
 const LOJA = "registros";
+function conflitoRevisao() {
+  const erro = new Error("Conflito: o registro mudou antes da gravação.");
+  erro.codigo = "REVISAO_OBSOLETA";
+  return erro;
+}
 
 export async function abrirRepositorioTransacionalExperimental({
   indexedDB,
@@ -144,8 +149,7 @@ export async function abrirRepositorioTransacionalExperimental({
         return Promise.reject(erro);
       }
       return executar(chave, (anterior, loja) => {
-        if (anterior.revisao !== revisao)
-          throw new Error("Conflito: o registro mudou antes da gravação.");
+        if (anterior.revisao !== revisao) throw conflitoRevisao();
         const proximo = { revisao: revisao + 1, valor: valido };
         loja.put(proximo, chave);
         return proximo;
@@ -204,9 +208,7 @@ export async function abrirRepositorioTransacionalExperimental({
             try {
               const anterior = estado(pedido.result, operacao.chave);
               if (anterior.revisao !== operacao.revisao)
-                throw new Error(
-                  "Conflito: o registro mudou antes da gravação.",
-                );
+                throw conflitoRevisao();
               restantes--;
               if (restantes === 0) {
                 for (const item of preparadas)

@@ -34,7 +34,15 @@ test("revisão antiga é recusada atomicamente e preserva o registro mais novo",
   await a.gravar("catalogo", originalA.rev, [
     { id: "item", updatedAt: 100, tombstone: false },
   ]);
-  await assert.rejects(b.gravar("catalogo", originalB.rev, []), /Conflito/);
+  await assert.rejects(b.gravar("catalogo", originalB.rev, []), (erro) => {
+    assert.equal(erro.codigo, "REVISAO_OBSOLETA");
+    assert.equal(erro.atual.rev, 1);
+    assert.equal(erro.atual.writerId, "aba-a");
+    assert.deepEqual(erro.atual.dados, [
+      { id: "item", updatedAt: 100, tombstone: false },
+    ]);
+    return true;
+  });
   assert.deepEqual(await b.ler("catalogo"), {
     rev: 1,
     writerId: "aba-a",
@@ -98,4 +106,50 @@ test("camada experimental de revisão permanece fora dos arquivos públicos", ()
     arquivos.includes("modules/repositorio-revisao-experimental.mjs"),
     false,
   );
+});
+
+test("conjunto é rejeitado integralmente e releitura é coerente quando uma revisão mudou", async (t) => {
+  const indexedDB = new IDBFactory();
+  const abrir = (writerId) =>
+    abrirRepositorioRevisaoExperimental({
+      indexedDB,
+      nome: "conjunto",
+      writerId,
+      agora: () => 100,
+      validarDados,
+    });
+  const a = await abrir("aba-a"),
+    b = await abrir("aba-b");
+  t.after(() => {
+    a.fechar();
+    b.fechar();
+  });
+  await a.gravarConjunto([
+    { chave: "catalogo", revBase: 0, dados: ["inicial"] },
+    { chave: "historico", revBase: 0, dados: ["inicial"] },
+  ]);
+  const leituraAntiga = await b.lerConjunto(["catalogo", "historico"]);
+  await a.gravar("catalogo", 1, ["atualizado"]);
+  await assert.rejects(
+    b.gravarConjunto([
+      { chave: "catalogo", revBase: leituraAntiga[0].rev, dados: ["antigo"] },
+      {
+        chave: "historico",
+        revBase: leituraAntiga[1].rev,
+        dados: ["não gravar"],
+      },
+    ]),
+    (erro) => {
+      assert.equal(erro.codigo, "REVISAO_OBSOLETA");
+      assert.deepEqual(
+        erro.atual.map((v) => [v.chave, v.rev, v.dados]),
+        [
+          ["catalogo", 2, ["atualizado"]],
+          ["historico", 1, ["inicial"]],
+        ],
+      );
+      return true;
+    },
+  );
+  assert.deepEqual((await a.ler("historico")).dados, ["inicial"]);
 });

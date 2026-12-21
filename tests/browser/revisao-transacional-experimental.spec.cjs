@@ -60,11 +60,13 @@ test("revisão antiga é recusada e a aba relê a versão confirmada", async ({
     } catch (erro) {
       return {
         erro: erro.message,
-        atual: await window.repoRevisao.ler("catalogo"),
+        codigo: erro.codigo,
+        atual: erro.atual,
       };
     }
   }, b.rev);
   expect(resultado.erro).toMatch(/Conflito/);
+  expect(resultado.codigo).toBe("REVISAO_OBSOLETA");
   expect(resultado.atual).toEqual({
     rev: 1,
     updatedAt: 100,

@@ -54,22 +54,72 @@ export async function abrirRepositorioRevisaoExperimental({
           dados: valor.dados,
         };
   }
+  async function tratarConflito(erro, reler) {
+    if (erro?.codigo !== "REVISAO_OBSOLETA") throw erro;
+    const conflito = new Error(
+      "Conflito: outra aba atualizou os dados. Revise sua edição antes de tentar novamente.",
+      { cause: erro },
+    );
+    conflito.codigo = erro.codigo;
+    try {
+      conflito.atual = await reler();
+    } catch {
+      // Não inventar estado quando a releitura também falhar.
+      conflito.atual = null;
+    }
+    throw conflito;
+  }
+  async function lerConjunto(chaves) {
+    return (await repositorio.lerConjunto(chaves)).map(
+      ({ chave, ...estado }) => ({
+        chave,
+        ...apresentar(estado),
+      }),
+    );
+  }
   return Object.freeze({
     async ler(chave) {
       return apresentar(await repositorio.ler(chave));
     },
+    lerConjunto,
     async gravar(chave, revBase, dados) {
       const updatedAt = agora();
       if (!Number.isSafeInteger(updatedAt) || updatedAt < 0)
         throw new Error("Horário de revisão inválido.");
       // Sem mesclagem implícita: revisão antiga é recusada dentro da transação.
-      return apresentar(
-        await repositorio.compararEGravar(chave, revBase, {
-          updatedAt,
-          writerId,
-          dados,
-        }),
-      );
+      try {
+        return apresentar(
+          await repositorio.compararEGravar(chave, revBase, {
+            updatedAt,
+            writerId,
+            dados,
+          }),
+        );
+      } catch (erro) {
+        return tratarConflito(erro, async () =>
+          apresentar(await repositorio.ler(chave)),
+        );
+      }
+    },
+    async gravarConjunto(operacoes) {
+      if (!Array.isArray(operacoes)) throw new Error("Conjunto inválido.");
+      const updatedAt = agora();
+      if (!Number.isSafeInteger(updatedAt) || updatedAt < 0)
+        throw new Error("Horário de revisão inválido.");
+      const preparadas = operacoes.map((operacao) => ({
+        chave: operacao?.chave,
+        revisao: operacao?.revBase,
+        valor: { updatedAt, writerId, dados: operacao?.dados },
+      }));
+      try {
+        return (await repositorio.compararEGravarConjunto(preparadas)).map(
+          ({ chave, ...estado }) => ({ chave, ...apresentar(estado) }),
+        );
+      } catch (erro) {
+        return tratarConflito(erro, () =>
+          lerConjunto(preparadas.map(({ chave }) => chave)),
+        );
+      }
     },
     fechar() {
       repositorio.fechar();
