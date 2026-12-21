@@ -1,9 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { webcrypto } = require("node:crypto");
-const {
-  novoIdentificadorOperacional,
-} = require("../modules/identificadores-operacionais.mjs");
+const { novoIdentificadorOperacional } = require("../utils.mjs");
 const { validarRecebimentos } = require("../utils.mjs");
 
 test("identificadores operacionais usam aleatoriedade do navegador sem alterar chaves de fotos", () => {

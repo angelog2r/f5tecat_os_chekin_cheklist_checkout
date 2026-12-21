@@ -1,4 +1,4 @@
-import { novoIdentificadorOperacional } from "../identificadores-operacionais.mjs?v=26";
+import { novoIdentificadorOperacional } from "../../utils.mjs?v=26";
 import { reservarNumeroNuvem } from "../nuvem-ambiente.mjs?v=26";
 import { congelarEvidenciasOS } from "../evidencias-os.mjs?v=26";
 import { registrarEtapaOperacional } from "../operacao-os.mjs?v=26";

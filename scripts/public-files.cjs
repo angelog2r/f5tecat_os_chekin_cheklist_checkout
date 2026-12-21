@@ -46,7 +46,6 @@ const base = [
   "modules/financeiro-vendas.mjs",
   "modules/revenda.mjs",
   "modules/itens-orcamento.mjs",
-  "modules/identificadores-operacionais.mjs",
   "modules/catalogo.mjs",
   "modules/aplicacao/catalogo-interface.mjs",
   "index.html",
