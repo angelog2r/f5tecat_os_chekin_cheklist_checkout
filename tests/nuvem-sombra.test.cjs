@@ -463,3 +463,62 @@ test("falha de uma inclusão sombra não bloqueia inclusão posterior", async ()
     ["2026-9902"],
   );
 });
+
+test("confirmação em trânsito não apaga outra OS enfileirada, inclusive após reabrir", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const primeira = ordem("2026-9901"),
+    segunda = ordem("2026-9902");
+  storage.setItem(base, JSON.stringify([primeira]));
+  let liberar,
+    notificar,
+    atrasar = true;
+  const confirmou = new Promise((resolve) => {
+    notificar = resolve;
+  });
+  const espera = new Promise((resolve) => {
+    liberar = resolve;
+  });
+  const rpcOriginal = remoto.api.rpc;
+  remoto.api.rpc = async (nome, args) => {
+    const resultado = await rpcOriginal(nome, args);
+    if (nome === "f5_salvar_os" && atrasar) {
+      atrasar = false;
+      notificar();
+      await espera;
+    }
+    return resultado;
+  };
+  const fila = criar(storage, remoto);
+  await fila.enfileirar(primeira);
+  const original = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila[0]
+    .operacao;
+  const sincronizacao = fila.sincronizarAgora();
+  await confirmou;
+  storage.setItem(base, JSON.stringify([primeira, segunda]));
+  await fila.enfileirar(segunda);
+  liberar();
+  const resultado = await sincronizacao;
+  assert.equal(resultado.ok, false);
+  assert.match(resultado.erro, /Fila da cópia mudou/);
+  const pendentes = JSON.parse(storage.getItem(base + ":nuvem-sombra")).fila;
+  assert.deepEqual(
+    pendentes.map((m) => m.dados.numero),
+    ["2026-9901", "2026-9902"],
+  );
+  assert.equal(pendentes[0].operacao, original);
+  assert.deepEqual(
+    JSON.parse(storage.getItem(base)).map((o) => o.numero),
+    ["2026-9901", "2026-9902"],
+  );
+  const reaberta = criar(storage, remoto);
+  assert.equal(reaberta.pendencias(), 2);
+  assert.equal((await reaberta.sincronizarAgora()).ok, true);
+  assert.equal(reaberta.pendencias(), 0);
+  assert.equal(remoto.mutacoes.size, 2);
+  assert.deepEqual([...remoto.remotas.keys()].sort(), [
+    "2026-9901",
+    "2026-9902",
+  ]);
+});

@@ -182,11 +182,33 @@ export function criarFilaSombra({
   if (!["administrador", "tecnico", "atendente"].includes(papel))
     throw new Error("Papel de nuvem inválido.");
   const persistencia = criarPersistenciaSombra(storage, base);
+  const chaveEstado = base + ":nuvem-sombra";
+  let estadoEsperado;
+  function exigirEstadoInalterado() {
+    if (storage.getItem(chaveEstado) !== estadoEsperado)
+      throw new Error(
+        "Fila da cópia mudou durante a sincronização. Os dados locais e a fila atual foram preservados; tente sincronizar novamente.",
+      );
+  }
   const sincronizador = criarSincronizadorNuvem({
     api,
     empresa,
     papel,
     ...persistencia,
+    lerEstado() {
+      const resultado = persistencia.lerEstado();
+      estadoEsperado = storage.getItem(chaveEstado);
+      return resultado;
+    },
+    gravarEstado(estado) {
+      exigirEstadoInalterado();
+      persistencia.gravarEstado(estado);
+      estadoEsperado = storage.getItem(chaveEstado);
+    },
+    aplicarLocal(...args) {
+      exigirEstadoInalterado();
+      return persistencia.aplicarLocal(...args);
+    },
     novoId,
   });
   const lerFila = () =>
