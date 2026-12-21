@@ -203,3 +203,60 @@ test("outbox PostgreSQL: desativado, consentimento, RLS, dedupe, leases e sem re
     "cancelado",
   );
 });
+
+test("migração remove grants padrão de tabelas e mantém acesso do worker somente por RPC", async (t) => {
+  const { db } = await criarBancoNuvem();
+  t.after(() => db.close());
+  await db.exec(
+    "reset role; create role service_role; alter default privileges in schema public grant all on tables to public, anon, authenticated, service_role;",
+  );
+  await db.exec(
+    fs.readFileSync(
+      "supabase/migrations/202612030002_whatsapp_outbox.sql",
+      "utf8",
+    ),
+  );
+  const tabelas = [
+    "f5_whatsapp_config",
+    "f5_whatsapp_consentimentos",
+    "f5_whatsapp_fila",
+  ];
+  const privilegios = [
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "TRUNCATE",
+    "REFERENCES",
+    "TRIGGER",
+  ];
+  for (const tabela of tabelas) {
+    for (const papel of ["anon", "authenticated", "service_role"]) {
+      for (const privilegio of privilegios) {
+        const resultado = await db.query(
+          "select has_table_privilege($1,$2,$3) permitido",
+          [papel, `public.${tabela}`, privilegio],
+        );
+        assert.equal(
+          resultado.rows[0].permitido,
+          papel === "authenticated" && privilegio === "SELECT",
+          `${papel}: ${privilegio} ${tabela}`,
+        );
+      }
+    }
+  }
+  const funcoes = await db.query(
+    "select has_function_privilege('service_role','public.f5_whatsapp_reservar()','EXECUTE') reservar, has_function_privilege('service_role','public.f5_whatsapp_finalizar(uuid,uuid,text,text)','EXECUTE') finalizar",
+  );
+  assert.deepEqual(funcoes.rows[0], { reservar: true, finalizar: true });
+  await db.exec("set role service_role;");
+  assert.deepEqual(
+    (await db.query("select public.f5_whatsapp_reservar() resultado")).rows[0]
+      .resultado,
+    [],
+  );
+  await assert.rejects(
+    db.query("truncate public.f5_whatsapp_fila"),
+    /permission denied/,
+  );
+});

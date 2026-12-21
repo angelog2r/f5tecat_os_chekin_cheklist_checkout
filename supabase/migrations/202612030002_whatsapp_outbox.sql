@@ -31,7 +31,9 @@ alter table public.f5_whatsapp_fila enable row level security;
 create policy f5_wa_config_leitura on public.f5_whatsapp_config for select to authenticated using(public.f5_papel(empresa_id)='administrador');
 create policy f5_wa_consentimento_leitura on public.f5_whatsapp_consentimentos for select to authenticated using(public.f5_papel(empresa_id) in ('administrador','atendente'));
 create policy f5_wa_fila_leitura on public.f5_whatsapp_fila for select to authenticated using(public.f5_papel(empresa_id) in ('administrador','atendente'));
-revoke all on public.f5_whatsapp_config,public.f5_whatsapp_consentimentos,public.f5_whatsapp_fila from anon,authenticated;
+-- Remover também grants padrão do criador das tabelas; heranças de papéis exigem auditoria separada.
+-- O worker só precisa das funções SECURITY DEFINER de reserva e finalização.
+revoke all on public.f5_whatsapp_config,public.f5_whatsapp_consentimentos,public.f5_whatsapp_fila from public,anon,authenticated,service_role;
 grant select on public.f5_whatsapp_config,public.f5_whatsapp_consentimentos,public.f5_whatsapp_fila to authenticated;
 
 create function public.f5_configurar_whatsapp(p_empresa uuid,p_ativo boolean,p_modelo text,p_idioma text) returns void language plpgsql security definer set search_path='' as $$
