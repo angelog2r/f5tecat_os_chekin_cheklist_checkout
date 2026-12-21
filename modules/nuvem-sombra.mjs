@@ -187,6 +187,9 @@ export function criarFilaSombra({
   const comTrava = (acao) =>
     locks?.request ? locks.request(base, acao) : Promise.resolve().then(acao);
   const chaveEstado = base + ":nuvem-sombra";
+  // Marcador somente de alerta, sem conteúdo da OS. Não é uma fila nem uma
+  // trava e nunca é removido automaticamente por uma sincronização posterior.
+  const chaveAlertaInclusao = base + ":nuvem-sombra-alerta-inclusao";
   let estadoEsperado;
   function exigirEstadoInalterado() {
     if (storage.getItem(chaveEstado) !== estadoEsperado)
@@ -231,7 +234,31 @@ export function criarFilaSombra({
     timer = null,
     aoOnline = null,
     ocupado = false,
-    ultimaInclusao = Promise.resolve();
+    ultimaInclusao = Promise.resolve(),
+    alertaNaoPersistido = false,
+    consultaAlertaFalhou = false;
+
+  function registrarFalhaInclusao() {
+    inclusaoFalhou = true;
+    consultaAlertaFalhou = false;
+    try {
+      storage.setItem(chaveAlertaInclusao, "pendente");
+    } catch {
+      // Quota/permissão pode impedir o marcador. Ainda alertamos nesta página,
+      // sem prometer que o aviso sobreviverá a uma recarga.
+      alertaNaoPersistido = true;
+    }
+  }
+  function existeAlertaInclusao() {
+    if (inclusaoFalhou) return true;
+    try {
+      if (storage.getItem(chaveAlertaInclusao) !== null) inclusaoFalhou = true;
+    } catch {
+      inclusaoFalhou = true;
+      consultaAlertaFalhou = true;
+    }
+    return inclusaoFalhou;
+  }
 
   function enfileirar(os) {
     let valido, dados;
@@ -239,7 +266,7 @@ export function criarFilaSombra({
       [valido] = validarHistorico([os]);
       dados = dadosParaNuvem(valido, papel);
     } catch (erro) {
-      inclusaoFalhou = true;
+      registrarFalhaInclusao();
       throw erro;
     }
     const numero = dados.numero;
@@ -287,11 +314,10 @@ export function criarFilaSombra({
         gravarFila(fotos);
       }
     });
-    // O erro de inclusão não é apagado por uma sincronização posterior: ela
-    // não prova que o atendimento que falhou entrou na fila. O aviso é apenas
-    // em memória e não substitui uma recuperação durável da pendência.
+    // Sincronizar outras entradas não prova que a inclusão falhada foi refeita.
+    // O marcador conserva o alerta quando possível, não os dados da pendência.
     const inclusaoMonitorada = inclusao.catch((erro) => {
-      inclusaoFalhou = true;
+      registrarFalhaInclusao();
       throw erro;
     });
     ultimaInclusao = inclusaoMonitorada.catch(() => {});
@@ -391,11 +417,15 @@ export function criarFilaSombra({
     // O indicador só aparece com pendência real ou falha confirmada.
     indicador() {
       const n = pendencias();
-      if (inclusaoFalhou)
+      if (existeAlertaInclusao())
         return {
           tipo: "falha",
-          texto:
-            "Nuvem: não foi possível confirmar a inclusão completa de uma cópia. A cópia desse atendimento não está garantida. Preserve a base local e procure suporte antes de recarregar.",
+          texto: consultaAlertaFalhou
+            ? "Nuvem: não foi possível consultar o alerta de inclusão. Não é possível confirmar se houve uma falha anterior. Preserve a base local e procure suporte."
+            : "Nuvem: não foi possível confirmar a inclusão completa de uma cópia. A cópia desse atendimento não está garantida. Preserve a base local e procure suporte." +
+              (alertaNaoPersistido
+                ? " Não foi possível guardar o alerta; ele pode desaparecer ao recarregar."
+                : ""),
         };
       if (ultimoErro)
         return {
