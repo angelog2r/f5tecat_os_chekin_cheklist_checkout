@@ -54,7 +54,7 @@ jobs:
       - run: npx playwright test tests/browser/navegadores-smoke.spec.cjs --browser=${{ matrix.browser }}
       - run: npx playwright test tests/browser/sem-trava.spec.cjs --browser=${{ matrix.browser }}
       - run: npx playwright test tests/browser/indexeddb-exclusao.spec.cjs --browser=${{ matrix.browser }}
-      - run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs --browser=${{ matrix.browser }}
+      - run: npx playwright test tests/browser/trava-ordem-diagnostico.spec.cjs tests/browser/trava-visibilidade-diagnostico.spec.cjs --browser=${{ matrix.browser }}
       - run: npx playwright test tests/browser/localstorage-trava-diagnostico.spec.cjs --browser=${{ matrix.browser }}
       - run: npx playwright test tests/browser/nuvem-sombra-trava.spec.cjs --browser=${{ matrix.browser }}
       - name: Concorrência do catálogo e financeiro
