@@ -195,8 +195,13 @@ test("Catálogo aguarda a trava da restauração e rejeita snapshot alterado", a
   });
   await outra.evaluate((valor) => {
     localStorage.setItem(CFG.storageKey + "_catalogo_v1", valor);
-    window.soltarTravaTeste();
   }, restaurado);
+  // Espere o evento storage antes de liberar a trava: alguns navegadores o
+  // entregam depois do callback, substituindo a mensagem específica de erro.
+  await expect(page.locator("#catalogoAviso")).toContainText(
+    "Catálogo alterado em outra aba",
+  );
+  await outra.evaluate(() => window.soltarTravaTeste());
   await expect(page.locator("#catalogoAviso")).toContainText(
     "mudou em outra aba",
   );
