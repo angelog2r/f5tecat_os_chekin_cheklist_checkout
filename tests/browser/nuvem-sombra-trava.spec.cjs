@@ -4,6 +4,7 @@ test("fila sombra usa a trava do histórico entre abas", async ({
   page,
   context,
 }) => {
+  test.setTimeout(120000);
   await page.goto("./");
   await page.waitForFunction(
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
@@ -94,6 +95,23 @@ test("fila sombra usa a trava do histórico entre abas", async ({
   // precisam convergir para as três OS, não basta observar uma delas.
   await expect.poll(() => lerFila(page)).toEqual(esperado);
   await expect.poll(() => lerFila(outra)).toEqual(esperado);
+  for (let rodada = 0; rodada < 8; rodada++) {
+    const numeros = [`2026-${9910 + rodada * 2}`, `2026-${9911 + rodada * 2}`];
+    await Promise.all([
+      page.evaluate(
+        (numero) => window.filaSintetica.enfileirar(window.osSintetica(numero)),
+        numeros[0],
+      ),
+      outra.evaluate(
+        (numero) => window.filaSintetica.enfileirar(window.osSintetica(numero)),
+        numeros[1],
+      ),
+    ]);
+    esperado.push(...numeros);
+    esperado.sort();
+    await expect.poll(() => lerFila(page)).toEqual(esperado);
+    await expect.poll(() => lerFila(outra)).toEqual(esperado);
+  }
   await outra.close();
 });
 
