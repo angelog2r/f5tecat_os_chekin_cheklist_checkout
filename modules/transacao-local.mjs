@@ -9,13 +9,14 @@ export function exigirSemRecuperacaoPendente(storage, base) {
     chaveTransacaoLocal(base),
     base + ":restauracao-completa",
     base + ":nuvem-journal",
+    base + ":nuvem-sombra-journal",
     base + "_catalogo_v1:nuvem-journal",
     base + "_financeiro_v1:nuvem-journal",
     base + "_clientes_v1:nuvem-journal",
   ];
   if (chaves.some((chave) => storage.getItem(chave) !== null))
     throw new Error(
-      "Há uma operação interrompida. Recarregue para recuperar os dados antes de continuar.",
+      "Há uma operação interrompida. Recarregue para tentar recuperar os dados; se o aviso continuar, preserve a base e procure suporte antes de continuar.",
     );
 }
 export function exigirSemTransacaoLocal(storage, base) {

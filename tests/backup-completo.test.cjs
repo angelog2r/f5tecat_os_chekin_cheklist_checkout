@@ -271,6 +271,7 @@ test("backup e restauração recusam journals pendentes sem substituir dados", a
   for (const sufixo of [
     ":restauracao-completa",
     ":nuvem-journal",
+    ":nuvem-sombra-journal",
     "_catalogo_v1:nuvem-journal",
     "_financeiro_v1:nuvem-journal",
     "_clientes_v1:nuvem-journal",

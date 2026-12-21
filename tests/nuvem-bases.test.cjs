@@ -177,3 +177,42 @@ test("journal de base restaura cache e metadados juntos e rejeita adulteração"
   );
   assert.equal(s.getItem(k), '{"formato":1,"itens":[]}');
 });
+
+test("sincronização de base recusa recuperação pendente antes e durante a rede", async () => {
+  for (const duranteRede of [false, true]) {
+    const s = storage(),
+      base = "os:cloud:qa",
+      journal = base + ":restauracao-completa";
+    const usuario = randomUUID(),
+      empresa = randomUUID();
+    let chamadas = 0;
+    if (!duranteRede) s.setItem(journal, "recuperação pendente");
+    const api = {
+      projeto: "https://abcdefghijklmnopqrst.supabase.co",
+      usuario: () => ({ id: usuario }),
+      async rpc(nome) {
+        chamadas++;
+        assert.equal(nome, "f5_ler_base");
+        s.setItem(journal, "recuperação pendente");
+        return { revisao: 0, dados: [] };
+      },
+    };
+    await assert.rejects(
+      sincronizarBaseNuvem({
+        storage: s,
+        base,
+        tipo: "catalogo",
+        api,
+        empresa,
+        papel: "administrador",
+        novoId: randomUUID,
+      }),
+      /operação interrompida/,
+    );
+    assert.equal(chamadas, duranteRede ? 1 : 0);
+    assert.equal(s.getItem(journal), "recuperação pendente");
+    assert.equal(s.getItem(base + "_catalogo_v1"), null);
+    assert.equal(s.getItem(base + "_catalogo_v1:nuvem-sync"), null);
+    assert.equal(s.getItem(base + "_catalogo_v1:nuvem-journal"), null);
+  }
+});
