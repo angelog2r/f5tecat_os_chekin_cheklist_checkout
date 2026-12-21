@@ -401,3 +401,16 @@ test("QA-01: falha de persistência não incorpora recebimento só na tela e est
   assert.throws(() => a.w.registrarRecebimento(), /outra aba/);
   assert.equal(a.w.lerRecebimentos().length, 0);
 });
+
+test("aceite não permanece marcado se o navegador não gera identificador operacional", (t) => {
+  const a = abrir(t);
+  const avisos = [];
+  a.w.mostrarAlerta = (mensagem) => avisos.push(mensagem);
+  Object.defineProperty(a.w, "crypto", { configurable: true, value: {} });
+  const aceite = a.doc.getElementById("aceiteTermos");
+  aceite.checked = true;
+  aceite.dispatchEvent(new a.w.Event("change", { bubbles: true }));
+  assert.equal(aceite.checked, false);
+  assert.equal(a.doc.getElementById("referenciaAceite").value, "");
+  assert.match(avisos[0], /não permite gerar identificadores seguros/i);
+});
