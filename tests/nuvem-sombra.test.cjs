@@ -303,3 +303,63 @@ test("fila de fotos inválida nunca é aplicada silenciosamente", () => {
     enviadas: {},
   });
 });
+
+test("modo sombra preserva base e exibe falha quando há recuperação pendente", async () => {
+  const storage = memstorage(),
+    remoto = fakeRemoto(),
+    base = "f5tec_os_history_v1";
+  const original = JSON.stringify([ordem()]);
+  storage.setItem(base, original);
+  const fila = criar(storage, remoto),
+    persistencia = criarPersistenciaSombra(storage, base);
+  const { carimboNuvem } = require("../modules/nuvem-sincronizacao.mjs");
+  const hash = await carimboNuvem(persistencia.lerLocal());
+  const pendente = base + ":nuvem-sombra-journal";
+  storage.setItem(pendente, "journal sintético");
+  assert.throws(() => persistencia.lerLocal(), /operação interrompida/);
+  assert.throws(() => persistencia.lerEstado(), /operação interrompida/);
+  assert.throws(
+    () => persistencia.gravarEstado({ versao: 1, bases: {}, fila: [] }),
+    /operação interrompida/,
+  );
+  await assert.rejects(
+    persistencia.aplicarLocal(
+      [ordem("2026-9902")],
+      { versao: 1, bases: {}, fila: [] },
+      hash,
+    ),
+    /operação interrompida/,
+  );
+  assert.throws(() => fila.enfileirar(ordem()), /operação interrompida/);
+  const indicador = fila.indicador();
+  assert.equal(indicador.tipo, "falha");
+  assert.match(indicador.texto, /Preserve a base local/);
+  assert.doesNotMatch(indicador.texto, /base local está inteira/);
+  assert.equal(storage.getItem(base), original);
+  assert.equal(storage.getItem(pendente), "journal sintético");
+  assert.equal(storage.getItem(base + ":nuvem-sombra"), null);
+  assert.equal(remoto.remotas.size, 0);
+});
+
+test("modo sombra recusa aplicação se recuperação começa durante cálculo assíncrono", async () => {
+  const storage = memstorage(),
+    base = "f5tec_os_history_v1";
+  const original = JSON.stringify([ordem()]);
+  storage.setItem(base, original);
+  const persistencia = criarPersistenciaSombra(storage, base);
+  const { carimboNuvem } = require("../modules/nuvem-sincronizacao.mjs");
+  const hash = await carimboNuvem(persistencia.lerLocal());
+  const aplicacao = persistencia.aplicarLocal(
+    [ordem("2026-9902")],
+    { versao: 1, bases: {}, fila: [] },
+    hash,
+  );
+  storage.setItem(base + ":restauracao-completa", "journal sintético");
+  await assert.rejects(aplicacao, /operação interrompida/);
+  assert.equal(storage.getItem(base), original);
+  assert.equal(storage.getItem(base + ":nuvem-sombra-journal"), null);
+  assert.equal(
+    storage.getItem(base + ":restauracao-completa"),
+    "journal sintético",
+  );
+});

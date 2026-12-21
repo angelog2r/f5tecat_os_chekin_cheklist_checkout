@@ -749,9 +749,14 @@ export function prepararNuvem(root) {
   }
   d.addEventListener("f5tec:os-salva", (ev) => {
     if (!filaSombra) return;
-    Promise.resolve(filaSombra.enfileirar(ev.detail?.os))
-      .then(atualizarIndicadorSombra)
-      .catch((e) => aviso(e.message));
+    try {
+      Promise.resolve(filaSombra.enfileirar(ev.detail?.os))
+        .then(atualizarIndicadorSombra)
+        .catch((e) => aviso(e.message));
+    } catch (e) {
+      aviso(e.message);
+      atualizarIndicadorSombra();
+    }
   });
   el("SombraAtivar").addEventListener("click", () =>
     executar(async () => {
