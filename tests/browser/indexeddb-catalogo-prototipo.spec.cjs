@@ -217,3 +217,103 @@ test("protótipo mantém duas bases coerentes em restaurações concorrentes", a
   await page.evaluate((nome) => indexedDB.deleteDatabase(nome), nome);
   await outra.close();
 });
+
+test("protótipo desfaz as duas bases se a aba fecha durante a transação", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120000);
+  const outra = await context.newPage();
+  const nome = `ensaio-interrupcao-${Date.now()}-${Math.random()}`;
+  for (const aba of [page, outra]) {
+    await aba.addInitScript(() =>
+      Object.defineProperty(navigator, "locks", {
+        value: undefined,
+        configurable: true,
+      }),
+    );
+    await aba.goto("./politica-privacidade.html");
+    await aba.evaluate(async (nome) => {
+      const { abrirRepositorioTransacionalExperimental } =
+        await import("./test-repositorio-transacional.mjs");
+      window.repoInterrupcao = await abrirRepositorioTransacionalExperimental({
+        indexedDB,
+        nome,
+        validar(valor) {
+          if (
+            !Array.isArray(valor) ||
+            valor.some((item) => typeof item !== "string")
+          )
+            throw new Error("Valor inválido");
+          return [...valor];
+        },
+      });
+      const pedido = indexedDB.open(nome, 1);
+      window.bancoInterrupcao = await new Promise((resolve, reject) => {
+        pedido.onsuccess = () => resolve(pedido.result);
+        pedido.onerror = () => reject(pedido.error);
+      });
+    }, nome);
+  }
+  await page.evaluate(() =>
+    window.repoInterrupcao.compararEGravarConjunto([
+      { chave: "historico", revisao: 0, valor: ["anterior"] },
+      { chave: "catalogo", revisao: 0, valor: ["anterior"] },
+    ]),
+  );
+  await page.evaluate(() => {
+    window.transacaoIncompletaAtiva = false;
+    const tx = window.bancoInterrupcao.transaction("registros", "readwrite");
+    const loja = tx.objectStore("registros");
+    loja.put({ revisao: 2, valor: ["incompleto"] }, "historico");
+    loja.put({ revisao: 2, valor: ["incompleto"] }, "catalogo");
+    const manter = () => {
+      const pedido = loja.get("historico");
+      pedido.onsuccess = () => {
+        window.transacaoIncompletaAtiva = true;
+        manter();
+      };
+    };
+    manter();
+  });
+  await page.waitForFunction(() => window.transacaoIncompletaAtiva);
+  await outra.evaluate(() => {
+    window.estadoLeituraInterrupcao = "aguardando";
+    window.leituraAposInterrupcao = window.repoInterrupcao
+      .lerConjunto(["historico", "catalogo"])
+      .then((valor) => {
+        window.estadoLeituraInterrupcao = "terminou";
+        return valor;
+      });
+  });
+  await outra.waitForTimeout(500);
+  expect(await outra.evaluate(() => window.estadoLeituraInterrupcao)).toBe(
+    "aguardando",
+  );
+  await page.close();
+  const leitura = await outra.evaluate(() => window.leituraAposInterrupcao);
+  expect(leitura).toEqual([
+    { chave: "historico", revisao: 1, valor: ["anterior"] },
+    { chave: "catalogo", revisao: 1, valor: ["anterior"] },
+  ]);
+  await outra.evaluate(() =>
+    window.repoInterrupcao.compararEGravarConjunto([
+      { chave: "historico", revisao: 1, valor: ["confirmado"] },
+      { chave: "catalogo", revisao: 1, valor: ["confirmado"] },
+    ]),
+  );
+  expect(
+    await outra.evaluate(() =>
+      window.repoInterrupcao.lerConjunto(["historico", "catalogo"]),
+    ),
+  ).toEqual([
+    { chave: "historico", revisao: 2, valor: ["confirmado"] },
+    { chave: "catalogo", revisao: 2, valor: ["confirmado"] },
+  ]);
+  await outra.evaluate((nome) => {
+    window.bancoInterrupcao.close();
+    window.repoInterrupcao.fechar();
+    indexedDB.deleteDatabase(nome);
+  }, nome);
+  await outra.close();
+});
