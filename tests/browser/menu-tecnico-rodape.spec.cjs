@@ -18,9 +18,7 @@ for (const largura of [390, 1280])
     await configurarAcessoSintetico(page);
     await page.goto("./?sem-instrumentacao=1");
     await page.waitForFunction(() => window.F5TECBoot);
-    await page.addStyleTag({
-      content: "#teczinho, #teczinho * { pointer-events: none !important; }",
-    });
+    await page.addStyleTag({ url: "/f5tec-pages/test-teczinho.css" });
     await page.keyboard.press("Escape");
     const menu = page.locator("#acessoTecnico");
     const abas = menu.locator("#conteudoAssistencia .abas-principais");
