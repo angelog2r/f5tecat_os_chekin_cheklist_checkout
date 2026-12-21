@@ -226,21 +226,14 @@ export function criarFilaSombra({
   const gravarFila = (f) =>
     storage.setItem(base + ":nuvem-fotos", JSON.stringify(f));
   let ultimoErro = null,
-    inclusaoFalhou = false,
     timer = null,
     aoOnline = null,
     ocupado = false,
     ultimaInclusao = Promise.resolve();
 
   function enfileirar(os) {
-    let valido, dados;
-    try {
-      [valido] = validarHistorico([os]);
-      dados = dadosParaNuvem(valido, papel);
-    } catch (erro) {
-      inclusaoFalhou = true;
-      throw erro;
-    }
+    const [valido] = validarHistorico([os]);
+    const dados = dadosParaNuvem(valido, papel);
     const numero = dados.numero;
     const inclusao = ultimaInclusao.then(async () => {
       const hash = await calcularCarimbo(dados);
@@ -286,15 +279,9 @@ export function criarFilaSombra({
         gravarFila(fotos);
       }
     });
-    // O erro de inclusão não é apagado por uma sincronização posterior: ela
-    // não prova que o atendimento que falhou entrou na fila. O aviso é apenas
-    // em memória e não substitui uma recuperação durável da pendência.
-    const inclusaoMonitorada = inclusao.catch((erro) => {
-      inclusaoFalhou = true;
-      throw erro;
-    });
-    ultimaInclusao = inclusaoMonitorada.catch(() => {});
-    return inclusaoMonitorada;
+    // Uma falha é devolvida ao chamador, mas não interrompe inclusões futuras.
+    ultimaInclusao = inclusao.catch(() => {});
+    return inclusao;
   }
 
   async function processarFotos() {
@@ -390,12 +377,6 @@ export function criarFilaSombra({
     // O indicador só aparece com pendência real ou falha confirmada.
     indicador() {
       const n = pendencias();
-      if (inclusaoFalhou)
-        return {
-          tipo: "falha",
-          texto:
-            "Nuvem: não foi possível confirmar a inclusão completa de uma cópia. A cópia desse atendimento não está garantida. Preserve a base local e procure suporte antes de recarregar.",
-        };
       if (ultimoErro)
         return {
           tipo: "falha",
