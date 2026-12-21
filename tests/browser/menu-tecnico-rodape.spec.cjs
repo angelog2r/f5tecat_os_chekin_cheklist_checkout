@@ -91,8 +91,17 @@ for (const largura of [390, 1280])
       "true",
     );
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(abas).toBeHidden();
-    await expect(menu).toBeHidden();
+    if (largura >= 1024) {
+      await expect(abas).toBeVisible();
+      await expect(menu).toBeInViewport();
+      const bounds = await menu.boundingBox();
+      expect(bounds.x).toBe(0);
+      expect(bounds.y).toBeGreaterThanOrEqual(60);
+      expect(bounds.y).toBeLessThan(100);
+    } else {
+      await expect(abas).toBeHidden();
+      await expect(menu).toBeHidden();
+    }
     await expect(page.locator("#voltarMenuAssistencia")).toBeInViewport();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.mouse.move(0, 0);

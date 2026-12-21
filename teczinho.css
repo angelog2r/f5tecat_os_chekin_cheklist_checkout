@@ -689,3 +689,168 @@ body[data-acesso-tecnico]:not([data-guided]) #teczinho {
   outline: 3px solid var(--f5-acao);
   outline-offset: 2px;
 }
+
+/* Em telas amplas, reutiliza a navegação técnica existente como trilho fixo.
+   No cliente e no celular permanece o menu original, sem abrir acesso novo. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    ) {
+    padding-left: 224px;
+  }
+  /* O backdrop do rodapé criaria um bloco de referência para o trilho fixo. */
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .site-footer {
+    backdrop-filter: none;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    #acessoTecnico {
+    display: block !important;
+    position: fixed;
+    z-index: 35;
+    top: calc(64px + env(safe-area-inset-top));
+    bottom: 0;
+    left: 0;
+    width: 224px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+    margin: 0;
+    border-right: 1px solid var(--f5-borda);
+    background: var(--f5-fundo);
+    text-align: left;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    #acessoTecnico
+    > summary,
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    #tituloMenuAssistencia {
+    display: none;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-access
+    .abas-principais {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-access
+    .abas-principais
+    .mode-btn {
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-menu-icon {
+    flex: 0 0 24px;
+    font-size: 18px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    #sairAssistencia {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+  }
+}
+
+/* Visão geral com métricas explícitas; não confundir previsão com caixa. */
+.financeiro-panorama {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: var(--f5-superficie-3);
+}
+.financeiro-panorama h3 {
+  margin: 0 0 12px;
+}
+.financeiro-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+.financeiro-indicadores > div {
+  min-width: 0;
+  padding: 12px;
+  border-top: 1px solid var(--f5-borda);
+}
+.financeiro-indicadores dt {
+  color: var(--f5-texto);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.financeiro-indicadores dd {
+  margin: 4px 0;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.financeiro-indicadores small {
+  display: block;
+  color: var(--f5-texto-suave);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+@media (min-width: 850px) {
+  .financeiro-indicadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .financeiro-indicadores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-access
+    .abas-principais
+    .mode-btn:not(.active):not(#btnNovoAtendimento) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-access
+    .abas-principais
+    .mode-btn:not(.active):not(#btnNovoAtendimento):hover {
+    background: var(--f5-superficie-4);
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-access
+    .abas-principais
+    .mode-btn.active {
+    border-color: var(--f5-acao);
+    background: var(--f5-alerta-info-fundo);
+    color: var(--f5-texto);
+  }
+}

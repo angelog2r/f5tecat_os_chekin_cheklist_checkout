@@ -8,7 +8,7 @@ Fotos, fluxo de acesso, dados existentes, aceite e funcionalidades específicas 
 
 ## Referência e critérios
 
-A URL da referência direcionou para a tela de entrada. As telas internas e seus fluxos não puderam ser examinados nesta sessão; não se deve declarar equivalência nem copiar marca, conteúdo ou funcionalidades não verificadas. Para uma comparação confiável, são necessárias imagens autorizadas ou uma demonstração das telas internas, sem compartilhamento de credenciais.
+A URL da referência direcionou para a tela de entrada. Posteriormente, o usuário forneceu capturas autorizadas de criação de OS e Financeiro vazios e descreveu o início, lista e quadro. Nessas evidências observam-se navegação lateral persistente, resumo financeiro com números destacados e formulário lateral com divulgação progressiva. A F5 Tec conserva sua paleta, seu fluxo guiado e suas 19 funções: a candidata reaproveita os controles técnicos existentes como navegação lateral no desktop, mantém o menu móvel e apresenta quatro indicadores financeiros com escopo explícito. As demais telas e interações do PraticOS não foram verificadas diretamente; não se presume equivalência funcional nem se copia marca ou conteúdo.
 
 Critérios observáveis: navegação técnica e formulários funcionais por teclado e toque; zero rolagem horizontal acidental em 390 e 1280 pixels; entradas legíveis, foco visível e contraste; estados vazios, erro e sucesso; preservar dados, fotos, bloqueio e integrações; testar OS, checklist, checkout e regressões financeiras. Capturas sintéticas locais de cliente, menu e financeiro foram feitas nas duas larguras em `.cache/` (não versionadas).
 
@@ -20,4 +20,4 @@ Critérios observáveis: navegação técnica e formulários funcionais por tecl
 
 ## Revisão pendente
 
-A candidata não recebeu os dois pareceres independentes pedidos. Sem revisores disponíveis nesta sessão, não marcar como aprovada nem fazer merge por suposição. Também faltam a comparação com a referência autenticada e o redesign completo das demais áreas. As suites e o build precisam ser repetidos sobre a candidata congelada e os resultados registrados no PR antes de integrar.
+A candidata precisa de dois pareceres independentes sobre o commit congelado. Os revisores devem verificar a proteção e a inacessibilidade da navegação antes do desbloqueio; alternância, foco, estados desabilitados e reflow do trilho; exatidão e escopo dos indicadores financeiros, inclusive estornos e erros; preservação de OS, rascunhos, fotos e backup; acessibilidade, desempenho, contraste e qualidade visual em celular e desktop. Também devem comparar a hierarquia com as capturas fornecidas, sem presumir fluxos não observados. Não marcar como aprovada nem fazer merge por suposição. As suítes e o build precisam ser repetidos sobre a candidata congelada e os resultados registrados no PR antes de integrar.

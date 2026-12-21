@@ -6,6 +6,7 @@ import {
   planilhaItens,
 } from "../exportacao-planilha.mjs?v=26";
 import { CFG } from "./contexto.mjs?v=26";
+import { operacaoEncerrada } from "../operacao-os.mjs?v=26";
 import {
   calcularFinanceiroFaixa,
   corrigirQuitacaoOS,
@@ -131,6 +132,20 @@ export function prepararFinanceiro(root) {
         CFG.taxasParcelamento,
       );
       const resumoPeriodo = resumoVendas(vendas, revendas, faixa);
+      const totalPendente = resumo.pendentes.reduce((total, item) => {
+        const proximo = total + item.faltaCentavos;
+        if (!Number.isSafeInteger(proximo))
+          throw new Error("Limite de precisão dos saldos pendentes excedido.");
+        return proximo;
+      }, 0);
+      el("IndicadorVendido").textContent = moeda(
+        resumoPeriodo.totalVendidoCentavos,
+      );
+      el("IndicadorRecebido").textContent = moeda(resumo.recebidoCentavos);
+      el("IndicadorPendente").textContent = moeda(totalPendente);
+      el("IndicadorAbertas").textContent = String(
+        ordens.filter((os) => !operacaoEncerrada(os)).length,
+      );
       const serieRecebido = serieGrafico(
         vendas,
         revendas,
@@ -176,6 +191,7 @@ export function prepararFinanceiro(root) {
       vazio.textContent = "Selecione uma OS com saldo";
       select.append(vazio);
       el("Pendentes").replaceChildren();
+      el("PendentesVazio").hidden = resumo.pendentes.length !== 0;
       for (const p of resumo.pendentes) {
         const opt = d.createElement("option");
         opt.value = p.numero;
@@ -278,6 +294,16 @@ export function prepararFinanceiro(root) {
     } catch (erro) {
       leitura = null;
       resumo = null;
+      for (const nome of [
+        "IndicadorVendido",
+        "IndicadorRecebido",
+        "IndicadorPendente",
+        "IndicadorAbertas",
+      ])
+        el(nome).textContent = "—";
+      el("ResumoVendas").textContent = "";
+      el("PendentesVazio").hidden = true;
+      el("Grafico").replaceChildren();
       el("Relatorio").textContent = "";
       el("Resumo").textContent =
         "Financeiro indisponível — nenhum saldo calculado.";
