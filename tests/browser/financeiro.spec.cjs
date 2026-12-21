@@ -158,3 +158,128 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     ).toContainText("190,00");
   });
 }
+
+test("lançamento manual espera a restauração e rejeita base alterada", async ({
+  page,
+  context,
+}) => {
+  await abrir(page, "./");
+  const outra = await context.newPage();
+  await outra.goto("./");
+  await outra.waitForFunction(
+    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+  );
+  await outra.evaluate(async () => {
+    await new Promise((pronto) => {
+      navigator.locks.request(CFG.storageKey, () => {
+        pronto();
+        return new Promise((soltar) => {
+          window.soltarTravaTeste = soltar;
+        });
+      });
+    });
+  });
+  await page.locator("#finManualValor").fill("50");
+  await page.locator("#finManualCategoria").fill("Despesa sintética");
+  await page.locator("#finManualDataBR").fill("03/12/2026");
+  await page.locator("#finManualSalvar").click();
+  await page
+    .locator("#dialogoBotoes")
+    .getByRole("button", { name: "Registrar", exact: true })
+    .click();
+  await page.waitForFunction(async () =>
+    (await navigator.locks.query()).pending.some(
+      (t) => t.name === CFG.storageKey,
+    ),
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+    ),
+  ).toBeNull();
+  const restaurado = JSON.stringify({ formato: 1, itens: [] });
+  await outra.evaluate((valor) => {
+    localStorage.setItem(CFG.storageKey + "_financeiro_v1", valor);
+    window.soltarTravaTeste();
+  }, restaurado);
+  await expect(page.locator("#finAviso")).toContainText(
+    "Financeiro mudou em outra aba",
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+    ),
+  ).toBe(restaurado);
+  await expect(page.locator("#finManualValor")).toHaveValue("50");
+  await outra.close();
+});
+
+test("lançamento manual é recusado sem Web Locks", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "locks", { value: undefined }),
+  );
+  await abrir(page, "./");
+  await page.locator("#finManualValor").fill("50");
+  await page.locator("#finManualCategoria").fill("Despesa sintética");
+  await page.locator("#finManualDataBR").fill("03/12/2026");
+  await page.locator("#finManualSalvar").click();
+  await page
+    .locator("#dialogoBotoes")
+    .getByRole("button", { name: "Registrar", exact: true })
+    .click();
+  await expect(page.locator("#finAviso")).toContainText(
+    "exigem navegador com Web Locks",
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+    ),
+  ).toBeNull();
+  await expect(page.locator("#finManualValor")).toHaveValue("50");
+  await page.locator("#finArquivo").setInputFiles({
+    name: "financeiro.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ formato: 1, itens: [] })),
+  });
+  await page
+    .locator("#dialogoBotoes")
+    .getByRole("button", { name: "Substituir", exact: true })
+    .click();
+  await expect(page.locator("#finAviso")).toContainText(
+    "exigem navegador com Web Locks",
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+    ),
+  ).toBeNull();
+});
+
+test("restauração interrompida impede gravação de lançamento manual", async ({
+  page,
+}) => {
+  await abrir(page, "./");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      CFG.storageKey + ":restauracao-completa",
+      "journal de teste",
+    ),
+  );
+  await page.locator("#finManualValor").fill("50");
+  await page.locator("#finManualCategoria").fill("Despesa sintética");
+  await page.locator("#finManualDataBR").fill("03/12/2026");
+  await page.locator("#finManualSalvar").click();
+  await page
+    .locator("#dialogoBotoes")
+    .getByRole("button", { name: "Registrar", exact: true })
+    .click();
+  await expect(page.locator("#finAviso")).toContainText(
+    "restauração interrompida",
+  );
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem(CFG.storageKey + "_financeiro_v1"),
+    ),
+  ).toBeNull();
+  await expect(page.locator("#finManualValor")).toHaveValue("50");
+});
