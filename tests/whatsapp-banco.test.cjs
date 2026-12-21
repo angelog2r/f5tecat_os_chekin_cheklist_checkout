@@ -229,6 +229,7 @@ test("migração remove grants padrão de tabelas e mantém acesso do worker som
     "TRUNCATE",
     "REFERENCES",
     "TRIGGER",
+    "MAINTAIN",
   ];
   for (const tabela of tabelas) {
     for (const papel of ["anon", "authenticated", "service_role"]) {
