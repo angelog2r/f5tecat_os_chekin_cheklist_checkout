@@ -204,7 +204,7 @@ function timedBoot(t, { reducedMotion = false } = {}) {
   };
 }
 
-test("começar ou pular encerra a apresentação e evita repetição após recarga", (t) => {
+test("começar ou pular encerra a apresentação e a abertura repete após recarga", (t) => {
   const { w, doc, advance } = timedBoot(t);
   w.F5TECBoot.ready();
   advance(5000);
@@ -212,16 +212,21 @@ test("começar ou pular encerra a apresentação e evita repetição após recar
   doc.getElementById("skipPresentation").click();
   assert.equal(doc.getElementById("bootScreen").open, false);
   assert.equal(w.localStorage.getItem("f5tec:abertura-assistida"), "1");
+  // Visita anterior não pula o fluxo: boas-vindas → Sobre em toda carga.
   const recarga = boot(t, {
     initialize: false,
     configure(w) {
       w.localStorage.setItem("f5tec:abertura-assistida", "1");
     },
   });
-  assert.equal(recarga.doc.getElementById("bootScreen").open, false);
+  assert.equal(recarga.doc.getElementById("bootScreen").open, true);
+  assert.equal(
+    recarga.doc.getElementById("bootTitle").textContent,
+    "Bem-vindo",
+  );
 });
 
-test("atendimento já salvo não repete a abertura automática", (t) => {
+test("atendimento já salvo não pula a abertura automática", (t) => {
   const { doc } = boot(t, {
     initialize: false,
     configure(w) {
@@ -231,8 +236,33 @@ test("atendimento já salvo não repete a abertura automática", (t) => {
       );
     },
   });
+  assert.equal(doc.getElementById("bootScreen").open, true);
+  assert.equal(doc.body.classList.contains("boot-active"), true);
+  assert.equal(
+    doc.getElementById("presentationPanel").hidden,
+    true,
+    "boas-vindas primeiro; Sobre só depois",
+  );
+});
+
+test("Sobre reabre várias vezes na mesma carga pelo F5TECBoot", (t) => {
+  const { w, doc, advance } = timedBoot(t);
+  w.F5TECBoot.ready();
+  advance(5000);
+  assert.equal(doc.getElementById("presentationPanel").hidden, false);
+  doc.getElementById("fecharPresentation").click();
   assert.equal(doc.getElementById("bootScreen").open, false);
-  assert.equal(doc.body.classList.contains("boot-active"), false);
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    w.F5TECBoot.reapresentar();
+    assert.equal(
+      doc.getElementById("bootScreen").open,
+      true,
+      `reabertura ${tentativa}`,
+    );
+    assert.equal(doc.getElementById("presentationPanel").hidden, false);
+    doc.getElementById("fecharPresentation").click();
+    assert.equal(doc.getElementById("bootScreen").open, false);
+  }
 });
 
 test("passar de cinco segundos não dispensa a confirmação real do sistema", (t) => {

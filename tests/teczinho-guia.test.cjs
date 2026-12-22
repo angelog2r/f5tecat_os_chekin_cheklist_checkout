@@ -37,15 +37,15 @@ test("Teczinho começa com convite curto e toque abre ajuda contextual da etapa"
       clientY: 10,
     }),
   );
-  assert.equal(doc.getElementById("flowHelp").hidden, false);
+  // #flowHelp é só a fonte do texto; a ajuda aparece no balão do Teczinho.
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.match(
-    doc.getElementById("flowHelp").textContent,
+    doc.getElementById("teczinhoFala").textContent,
     /Qual é teu nome completo/,
   );
-  assert.equal(doc.getElementById("teczinhoFala").hidden, false);
   assert.equal(
     doc.getElementById("teczinho").classList.contains("teczinho-silencioso"),
-    true,
+    false,
   );
 });
 
@@ -71,6 +71,7 @@ test("arrastar move o mascote dentro da tela, persiste na sessão e não abre aj
   assert.equal(avatar.parentElement.dataset.moved, "");
   assert.equal(avatar.parentElement.dataset.x, "70");
   assert.equal(avatar.parentElement.dataset.y, "50");
+  assert.equal(avatar.parentElement.dataset.balao, "direita");
   assert.equal(chamadasAjuda, 0);
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.deepEqual(
@@ -190,10 +191,10 @@ test("Ajuda substitui a explicação longa por um painel contextual, sem caixa v
   event("pointerdown");
   event("pointerup");
   assert.equal(avatar.getAttribute("aria-expanded"), "true");
-  assert.equal(doc.getElementById("flowHelp").hidden, false);
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(detalhes.hidden, true);
   assert.match(
-    doc.getElementById("flowHelp").textContent,
+    doc.getElementById("teczinhoFala").textContent,
     /Uso somente no check-in/,
   );
   doc.getElementById("flowTechHelpButton").click();

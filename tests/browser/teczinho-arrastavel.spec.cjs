@@ -26,11 +26,11 @@ test("celular: toque abre ajuda; arrasto mantém a página parada e não abre aj
       +(await avatar.boundingBox()).x + 10,
       +(await avatar.boundingBox()).y + 10,
     );
-    await expect(page.locator("#flowHelp")).toBeVisible();
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
     await page.evaluate(() =>
       document.dispatchEvent(new CustomEvent("teczinho:ajuda")),
     );
-    await expect(page.locator("#flowHelp")).toBeHidden();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
 
     const box = await avatar.boundingBox();
     await page.evaluate(
@@ -58,7 +58,7 @@ test("celular: toque abre ajuda; arrasto mantém a página parada e não abre aj
         toY: Math.max(12, box.y + box.height / 2 - 55),
       },
     );
-    await expect(page.locator("#flowHelp")).toBeHidden();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const pos = await page.locator("#teczinho").evaluate((el) => ({
       left: parseFloat(el.dataset.x),
@@ -92,7 +92,7 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   await page.mouse.down();
   await page.mouse.move(start.x - 75, start.y - 55, { steps: 5 });
   await page.mouse.up();
-  await expect(page.locator("#flowHelp")).toBeHidden();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   const moved = await page.locator("#teczinho").boundingBox();
   expect(moved.x).toBeLessThan(before.x);
   expect(moved.y).toBeLessThan(before.y);
@@ -102,11 +102,12 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   expect(saved).toBeTruthy();
 
   await avatar.click();
-  await expect(page.locator("#flowHelp")).toBeVisible();
-  await expect(page.locator("#flowHelp")).not.toBeEmpty();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await expect(page.locator("#teczinhoFala")).not.toBeEmpty();
   const baloes = await page.evaluate(() => {
-    const mascot = document.getElementById("teczinho").getBoundingClientRect();
-    const help = document.getElementById("flowHelp").getBoundingClientRect();
+    const help = document
+      .getElementById("teczinhoFala")
+      .getBoundingClientRect();
     return {
       inside:
         help.left >= 0 &&
@@ -114,7 +115,6 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
         help.right <= innerWidth &&
         help.bottom <= innerHeight,
       livre: [
-        mascot,
         ...["#flowTitle", "#cliente", "#flowNext"].map((id) =>
           document.querySelector(id).getBoundingClientRect(),
         ),
@@ -129,6 +129,9 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   });
   expect(baloes.inside).toBe(true);
   expect(baloes.livre).toBe(true);
+  // Fecha o balão: o widget volta à posição sem balão, que é a persistida.
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#cliente").fill("Cliente QA persistente");
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);
@@ -266,10 +269,10 @@ test("mouse: quatro cantos e redimensionamento mantêm o Teczinho inteiro na tel
     const depois = await verificarDentroDaTela(page);
     expect(Math.abs(depois.x - alvo.x)).toBeLessThanOrEqual(3);
     expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(3);
-    await expect(page.locator("#flowHelp")).toBeHidden();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await avatar.click();
-    const ajuda = page.locator("#flowHelp");
+    const ajuda = page.locator("#teczinhoFala");
     await expect(ajuda).toBeVisible();
     const caixa = await ajuda.boundingBox();
     const viewport = page.viewportSize();
@@ -334,7 +337,7 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
       const depois = await verificarDentroDaTela(page);
       expect(Math.abs(depois.x - alvo.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(1);
-      await expect(page.locator("#flowHelp")).toBeHidden();
+      await expect(page.locator("#teczinhoFala")).toBeHidden();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
 
@@ -415,10 +418,10 @@ test("avançar de etapa recolhe o estado expandido do Teczinho", async ({
   await abrirCliente(page, { width: 1280, height: 900 });
   const avatar = page.locator("#teczinhoAvatar");
   await avatar.click();
-  await expect(page.locator("#flowHelp")).toBeVisible();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
   await expect(avatar).toHaveAttribute("aria-expanded", "true");
   await page.locator("#cliente").fill("Cliente teste de etapa");
   await page.locator("#flowNext").click();
   await expect(avatar).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("#flowHelp")).toBeHidden();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
 });

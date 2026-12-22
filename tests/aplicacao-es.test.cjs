@@ -49,7 +49,7 @@ test("produção publica imports diretos, sem núcleo clássico, ponte ou instru
 test("entrada de navegador para testes renderiza Termos canônicos como app-entry", () => {
   const source = entrada({ navegador: true });
   assert.match(source, /renderizarTermosCanonicos\(window\.document\)/);
-  assert.match(source, /modules\/termos-canonicos\.mjs\?v=1/);
+  assert.match(source, /modules\/termos-canonicos\.mjs\?v=2/);
 });
 
 test("configuração ES é pura, explícita e mantém destinos/namespaces em subdiretório", () => {

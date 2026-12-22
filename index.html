@@ -15,11 +15,11 @@
 
   <script src="./vendor/lz-string.min.js" defer></script>
   <link rel="stylesheet" href="./paleta.css?v=1">
-  <link rel="stylesheet" href="./style.css?v=41">
+  <link rel="stylesheet" href="./style.css?v=42">
   <link rel="stylesheet" href="./boot.css?v=13">
   <link rel="stylesheet" href="./dark-tech.css?v=10">
   <link rel="stylesheet" href="./componentes.css?v=14">
-  <link rel="stylesheet" href="./teczinho.css?v=3">
+  <link rel="stylesheet" href="./teczinho.css?v=4">
 </head>
 <body>
 
@@ -57,7 +57,7 @@
   </section>
   <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5 Tec OS</span></p>
 </dialog>
-<script src="./boot.js?v=16"></script>
+<script src="./boot.js?v=17"></script>
 
 
 
@@ -1247,6 +1247,11 @@
     </div>
   </div>
 </section>
+  <dialog id="dialogoTermos" class="dialogo-termos" aria-labelledby="tituloDialogoTermos">
+    <h2 id="tituloDialogoTermos">Termos de Serviço e Garantia</h2>
+    <div class="terms-box terms-box-dialogo" tabindex="0" role="region" aria-label="Texto completo dos termos"></div>
+    <button type="button" id="fecharDialogoTermos">Fechar termos</button>
+  </dialog>
 </main>
 
 <footer class="site-footer" role="contentinfo">
@@ -1316,11 +1321,12 @@
     </details>
     <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span><span id="buildSistema" class="site-footer-build"></span></small></p>
     <button type="button" id="btnSobreF5Tec" class="site-footer-btn-sobre">Sobre a F5 Tec</button>
+    <button type="button" id="btnTermosF5Tec" class="site-footer-btn-sobre">Termos de serviço e garantia</button>
 
   </div>
 </footer>
 
-<script type="module" src="./app-entry.mjs?v=31.2"></script>
+<script type="module" src="./app-entry.mjs?v=31.3"></script>
 </body>
 </html>
 <!-- #endregion [BLOCO 06: ABA 5, BOTÃO DE ENVIO, FOOTER E SCRIPTS] - FIM -->

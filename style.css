@@ -1387,6 +1387,24 @@ dialog p {
   color: var(--f5-texto-suave);
   opacity: 0.85;
 }
+.dialogo-termos {
+  width: min(92vw, 760px);
+  max-height: 88dvh;
+  padding: 20px;
+  border-radius: 12px;
+  color: var(--f5-texto);
+}
+.dialogo-termos .terms-box {
+  max-height: min(60dvh, 520px);
+  overflow: auto;
+  margin: 12px 0 16px;
+  text-align: left;
+}
+.dialogo-termos #fecharDialogoTermos {
+  min-height: 44px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
 
 /* ================= VISAO INICIO / LISTA / QUADRO ================= */
 .inicio-metricas {

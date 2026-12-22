@@ -178,8 +178,8 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
     "aria-expanded",
     "true",
   );
-  await expect(page.locator("#teczinhoFala")).toBeHidden();
-  await expect(page.locator("#flowHelp")).toBeVisible();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await expect(page.locator("#flowHelp")).toBeHidden();
 });
 
 test("logo e Teczinho usam exatamente PNGs com transparência, sem moldura branca", async ({

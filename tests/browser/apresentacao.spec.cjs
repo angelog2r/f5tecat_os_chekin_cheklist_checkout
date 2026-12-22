@@ -81,8 +81,15 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator(".tech-header img.abertura-neon-logo")).toHaveCount(
     1,
   );
+  // Recarga repete o fluxo completo: boas-vindas → Sobre → atendimento,
+  // mesmo já tendo visitado antes (sem pular por visita anterior).
   await page.reload();
   await page.waitForFunction(() => window.__f5guia);
+  await expect(page.locator("#bootScreen")).toHaveAttribute("open", "");
+  await expect(page.locator("#bootLoadingPanel")).toBeVisible();
+  await page.clock.runFor(5000);
+  await expect(page.locator("#presentationPanel")).toBeVisible();
+  await page.getByRole("button", { name: "Começar atendimento" }).click();
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
 });

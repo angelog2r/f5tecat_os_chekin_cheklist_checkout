@@ -16,30 +16,34 @@ function noSeguro(documento, tag, text) {
 }
 
 export function renderizarTermosCanonicos(documento = document) {
-  const caixa = documento.querySelector(".terms-box");
-  if (!caixa) return false;
-  caixa.replaceChildren();
+  // Renderiza o texto canônico, palavra por palavra e sem renumerar, em
+  // TODAS as .terms-box: o bloco do fluxo e o diálogo dedicado do rodapé.
+  const caixas = documento.querySelectorAll(".terms-box");
+  if (!caixas.length) return false;
   const linhas = TERMOS_CANONICOS.trimEnd().split("\n");
-  for (let i = 0; i < linhas.length;) {
-    const linha = linhas[i];
-    if (!linha.trim()) {
+  for (const caixa of caixas) {
+    caixa.replaceChildren();
+    for (let i = 0; i < linhas.length;) {
+      const linha = linhas[i];
+      if (!linha.trim()) {
+        i++;
+        continue;
+      }
+      if (linha.startsWith("• ")) {
+        const lista = documento.createElement("ul");
+        while (i < linhas.length && linhas[i].startsWith("• "))
+          lista.append(noSeguro(documento, "li", linhas[i++].slice(2)));
+        caixa.append(lista);
+        continue;
+      }
+      if (/^-{3,}$/.test(linha.trim())) {
+        caixa.append(documento.createElement("hr"));
+        i++;
+        continue;
+      }
+      caixa.append(noSeguro(documento, "p", linha));
       i++;
-      continue;
     }
-    if (linha.startsWith("• ")) {
-      const lista = documento.createElement("ul");
-      while (i < linhas.length && linhas[i].startsWith("• "))
-        lista.append(noSeguro(documento, "li", linhas[i++].slice(2)));
-      caixa.append(lista);
-      continue;
-    }
-    if (/^-{3,}$/.test(linha.trim())) {
-      caixa.append(documento.createElement("hr"));
-      i++;
-      continue;
-    }
-    caixa.append(noSeguro(documento, "p", linha));
-    i++;
   }
   return true;
 }
