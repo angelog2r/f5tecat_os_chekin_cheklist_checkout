@@ -79,9 +79,23 @@ for (const width of [320, 390, 1280]) {
       await expect(
         page.locator(`.mode-btn[data-modo="${modo}"]`),
       ).toHaveAttribute("aria-selected", "true");
-      // Nenhuma aba repete o menu embaixo do conteúdo.
-      await expect(page.locator("#acessoTecnico")).toBeHidden();
-      await expect(page.locator(".abas-principais")).toBeHidden();
+      // Em desktop técnico, as mesmas abas formam um trilho fixo; no cliente e no celular ficam recolhidas.
+      const acesso = page.locator("#acessoTecnico");
+      const abas = page.locator(".abas-principais");
+      if (width >= 1024 && modo !== "cliente") {
+        await expect(acesso).toBeVisible();
+        await expect(abas).toBeVisible();
+        const box = await acesso.boundingBox();
+        expect(box.x).toBe(0);
+        expect(box.y).toBeGreaterThanOrEqual(60);
+        expect(box.y).toBeLessThan(100);
+        expect(
+          await acesso.evaluate((el) => getComputedStyle(el).position),
+        ).toBe("fixed");
+      } else {
+        await expect(acesso).toBeHidden();
+        await expect(abas).toBeHidden();
+      }
       const retorno = page.locator("#voltarMenuAssistencia");
       await expect(retorno).toBeVisible();
       expect(
