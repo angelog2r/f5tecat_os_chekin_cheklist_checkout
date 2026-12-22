@@ -96,6 +96,10 @@ const estado = (page) =>
   );
 const enviar = (page, id) =>
   page.locator("#" + id + " button[type=submit]").click();
+// O aviso anterior continua na tela. Sem limpá-lo, uma espera pelo mesmo texto
+// passa antes de a operação atual gravar (a gravação aguarda uma Web Lock).
+const limparAviso = (page) =>
+  page.locator("#gestaoAviso").evaluate((el) => (el.textContent = ""));
 
 test("25 nativo offline: contrato por cliente/aparelho gera período sem duplicar na recarga e restaura no backup", async ({
   page,
@@ -212,6 +216,7 @@ test("26 nativo offline: associação, execução, baixa única, falha atômica,
   await page.locator("#gestao_vinculoItem").selectOption("1");
   await page.locator("#gestao_vinculoProduto").selectOption(p.id);
   await enviar(page, "gestaoVinculoEstoqueForm");
+  await limparAviso(page);
   await page
     .getByRole("button", { name: "Confirmar vínculo", exact: true })
     .click();
@@ -224,6 +229,7 @@ test("26 nativo offline: associação, execução, baixa única, falha atômica,
       .filter({ has: page.getByRole("heading", { name: new RegExp(num) }) });
     await card.getByLabel("Mover para etapa").selectOption("Em reparo");
     await card.getByRole("button", { name: "Mover OS", exact: true }).click();
+    await limparAviso(page);
     await page.getByRole("button", { name: "Mover", exact: true }).click();
     await expect(page.locator("#gestaoAviso")).toContainText(
       "Etapa atualizada",
