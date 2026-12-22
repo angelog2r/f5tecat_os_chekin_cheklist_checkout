@@ -78,6 +78,7 @@ async function main() {
       atendimento.numero,
       buildId,
     );
+    await verificarClienteSemLoginNemEtapas(page);
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
@@ -88,6 +89,7 @@ async function main() {
       atendimento.numero,
       buildId,
     );
+    await verificarClienteSemLoginNemEtapas(page);
 
     assert.equal(errosPagina.length, 0, errosPagina.join("\n"));
     assert.ok(
@@ -148,7 +150,7 @@ async function main() {
     );
     await context.close();
     console.log(
-      `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; termos, ajuda e Teczinho conferidos.`,
+      `QA público aprovado: visitante retornante abriu e recarregou sem erro; atendimento ${atendimento.numero} preservado; build ${urlsScripts[0].searchParams.get("build")}; cliente sem login e sem barra de etapas, termos, ajuda e Teczinho conferidos.`,
     );
   } finally {
     await browser.close();
@@ -206,6 +208,30 @@ async function verificarVisitaRetornante(page, chave, numero, buildId) {
     dados.restaurados.includes(numero),
     "o atendimento salvo foi restaurado pelo repositório da aplicação",
   );
+}
+
+// Cliente isolado: abre direto no check-in, sem senha e sem barra de etapas.
+async function verificarClienteSemLoginNemEtapas(page) {
+  const estado = await page.evaluate(() => {
+    const visivel = (seletor) =>
+      [...document.querySelectorAll(seletor)].some((el) =>
+        el.checkVisibility({ visibilityProperty: true }),
+      );
+    return {
+      checkin: visivel("#cliente"),
+      senha: visivel("#dialogAcessoProtegido"),
+      areaTecnicaAberta: document.getElementById("acessoTecnico").open,
+      barraDeEtapas: [
+        ".mode-switch",
+        "#flowHeader .flow-meta",
+        "#flowProgress",
+      ].filter(visivel),
+    };
+  });
+  assert.equal(estado.checkin, true, "cliente chega ao check-in sem login");
+  assert.equal(estado.senha, false, "senha da assistência nasce fechada");
+  assert.equal(estado.areaTecnicaAberta, false, "área técnica nasce recolhida");
+  assert.deepEqual(estado.barraDeEtapas, [], "cliente sem barra de etapas");
 }
 
 async function verificarNovoAtendimentoEResponsivo(page) {
