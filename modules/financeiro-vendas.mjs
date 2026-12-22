@@ -126,35 +126,18 @@ export function eventosRecebidosVenda(os, venda, taxas = {}) {
   const eventos = [];
   const quitacao = os?.financeiro?.quitacao;
   const repasse = os?.financeiro?.repasse;
-  if (repasse) {
-    eventos.push({
-      data: repasse.data,
-      centavos: repasse.centavos,
-      forma: "Cartão de Crédito",
-      previsto: false,
-    });
-    return eventos;
-  }
-  if (quitacao) {
-    if (quitacao.forma === "Cartão de Crédito") {
+  for (const r of os?.workflow?.recebimentos || []) {
+    if (r.centavos < 0 && r.forma !== "Cartão de Crédito") {
+      // Estorno reduz o recebido no dia em que ocorreu, sem apagar o original.
       eventos.push({
-        data: quitacao.repassePrevisto || proximoDiaUtil(quitacao.data),
-        centavos: quitacao.centavos - (quitacao.taxaOperadoraCentavos || 0),
-        forma: "Cartão de Crédito",
-        previsto: !quitacao.repassePrevisto,
-      });
-    } else {
-      eventos.push({
-        data: quitacao.data,
-        centavos: quitacao.centavos,
-        forma: quitacao.forma,
+        data: dataLocal(r.data),
+        centavos: r.centavos,
+        forma: r.forma,
         previsto: false,
       });
+      continue;
     }
-    return eventos;
-  }
-  for (const r of os?.workflow?.recebimentos || []) {
-    if (r.centavos <= 0) continue; // Estornos não são recebimento.
+    if (r.centavos <= 0) continue; // Estorno de cartão exige conciliação explícita.
     if (r.forma === "Cartão de Crédito") {
       const conciliado = (os?.financeiro?.conciliacoesLegadas || []).find(
         (c) => c.recebimentoId === r.id,
@@ -175,7 +158,35 @@ export function eventosRecebidosVenda(os, venda, taxas = {}) {
       });
     }
   }
-  if (eventos.length) return eventos;
+  if (repasse) {
+    eventos.push({
+      data: repasse.data,
+      centavos: repasse.centavos,
+      forma: "Cartão de Crédito",
+      previsto: false,
+    });
+    return eventos;
+  }
+  if (quitacao) {
+    if (quitacao.forma === "Cartão de Crédito") {
+      eventos.push({
+        data: quitacao.repassePrevisto || proximoDiaUtil(quitacao.data),
+        centavos: quitacao.centavos - (quitacao.taxaOperadoraCentavos || 0),
+        forma: "Cartão de Crédito",
+        previsto: true,
+      });
+    } else {
+      eventos.push({
+        data: quitacao.data,
+        centavos: quitacao.centavos,
+        forma: quitacao.forma,
+        previsto: false,
+      });
+    }
+    return eventos;
+  }
+  if (eventos.length || (os?.workflow?.recebimentos || []).length)
+    return eventos;
   // Nenhum registro contrário: regra do fechamento.
   const data = dataLocal(venda.dataVenda);
   if (venda.forma === "Cartão de Crédito") {

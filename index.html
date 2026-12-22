@@ -937,6 +937,15 @@
           <div class="field"><label for="finAncora">Data de referência</label><input type="date" id="finAncora"></div>
           <div class="field"><button type="button" id="finAtualizar">Atualizar Financeiro</button></div>
         </div>
+        <section class="financeiro-panorama" aria-labelledby="finPanoramaTitulo">
+          <h3 id="finPanoramaTitulo">Panorama financeiro</h3>
+          <dl class="financeiro-indicadores">
+            <div><dt>Vendido no período</dt><dd><span id="finIndicadorVendido">—</span><small>OS e revendas registradas</small></dd></div>
+            <div><dt>Entradas efetivas no período</dt><dd><span id="finIndicadorRecebido">—</span><small>Não inclui repasse previsto</small></dd></div>
+            <div><dt>Saldo a receber de clientes</dt><dd><span id="finIndicadorPendente">—</span><small>OS elegíveis com saldo, de toda a base</small></dd></div>
+            <div><dt>OS em andamento</dt><dd><span id="finIndicadorAbertas">—</span><small>Toda a base, não apenas o período</small></dd></div>
+          </dl>
+        </section>
         <p id="finResumo" role="status" aria-live="polite">Abra para calcular os saldos.</p>
         <p id="finRelatorio"></p>
         <h3>Vendas e serviços prestados</h3>
@@ -990,7 +999,7 @@
           <p id="RevAviso" role="status" aria-live="polite"></p>
         </div>
         <p>Ranking usa os itens atualmente registrados nas OS com nova quitação no mês; não é receita de caixa e não reconstrói documentos antigos. Ticket é a média dos saldos quitados registrados, sem misturar lançamentos manuais ou repasses.</p>
-        <h3>Quem falta pagar</h3><p>Aprovada sem quitação integral: falta pagar. Quitada: sai desta lista. Aprovação de orçamento não é recebimento. No cartão, o cliente quita o total; o crédito da operadora entra no caixa separadamente.</p><ul id="finPendentes" class="catalogo-lista"></ul>
+        <h3>Quem falta pagar</h3><p>Aprovada sem quitação integral: falta pagar. Quitada: sai desta lista. Aprovação de orçamento não é recebimento. No cartão, o cliente quita o total; o crédito da operadora entra no caixa separadamente.</p><p id="finPendentesVazio" hidden>Nenhuma OS elegível com saldo pendente.</p><ul id="finPendentes" class="catalogo-lista"></ul>
         <h3>Registrar quitação na entrega</h3>
         <div class="registro-grid">
           <div class="field"><label for="finOS">OS com saldo</label><select id="finOS"><option value="">Atualize o Financeiro</option></select></div>

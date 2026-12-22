@@ -242,3 +242,256 @@ test("período inválido é recusado", () => {
   assert.throws(() => faixaPeriodo("hora", "2026-12-10"), /Período inválido/);
   assert.throws(() => faixaPeriodo("dia", "nada"), /Período inválido/);
 });
+
+test("recebido inclui estorno Pix na data do estorno sem apagar o recebimento", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "r1",
+          data: "2026-12-10T12:00:00Z",
+          centavos: 20000,
+          forma: "PIX",
+        },
+        {
+          id: "r2",
+          data: "2027-01-04T12:00:00Z",
+          centavos: -20000,
+          forma: "PIX",
+          estornoDe: "r1",
+        },
+      ],
+    },
+  });
+  const [venda] = vendasDoHistorico([os]);
+  const eventos = eventosRecebidosVenda(os, venda, TAXAS);
+  assert.deepEqual(
+    eventos.map(({ data, centavos }) => ({ data, centavos })),
+    [
+      { data: "2026-12-10", centavos: 20000 },
+      { data: "2027-01-04", centavos: -20000 },
+    ],
+  );
+  assert.equal(
+    serieGrafico(
+      [venda],
+      [],
+      faixaPeriodo("mes", "2026-12"),
+      "recebido",
+      TAXAS,
+    )[0].totalCentavos,
+    20000,
+  );
+  assert.equal(
+    serieGrafico(
+      [venda],
+      [],
+      faixaPeriodo("mes", "2027-01"),
+      "recebido",
+      TAXAS,
+    )[0].totalCentavos,
+    -20000,
+  );
+});
+
+test("estorno parcial não transforma saldo restante em recebimento integral", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "r1",
+          data: "2026-12-10T12:00:00Z",
+          centavos: 8000,
+          forma: "Dinheiro",
+        },
+        {
+          id: "r2",
+          data: "2026-12-11T12:00:00Z",
+          centavos: 12000,
+          forma: "PIX",
+        },
+        {
+          id: "r3",
+          data: "2026-12-12T12:00:00Z",
+          centavos: -8000,
+          forma: "Dinheiro",
+          estornoDe: "r1",
+        },
+      ],
+    },
+  });
+  assert.equal(
+    eventosRecebidosVenda(os, vendaDeOS(os), TAXAS).reduce(
+      (s, e) => s + e.centavos,
+      0,
+    ),
+    12000,
+  );
+});
+
+test("série inclui recebimentos e estorno legados antes da quitação sem inventar venda extra", () => {
+  const { validarRecebimentos } = require("../utils.mjs");
+  const {
+    registrarQuitacaoOS,
+    calcularFinanceiro,
+    saldoClienteOS,
+  } = require("../modules/financeiro.mjs");
+  const os = osAprovada({
+    pagamento: { total: 200 },
+    workflow: {
+      recebimentos: [
+        {
+          id: "r80",
+          centavos: 8000,
+          forma: "PIX",
+          data: "2026-12-02T12:00:00Z",
+        },
+        {
+          id: "r20",
+          centavos: 2000,
+          forma: "PIX",
+          data: "2026-12-03T12:00:00Z",
+        },
+        {
+          id: "e20",
+          centavos: -2000,
+          forma: "PIX",
+          data: "2026-12-04T12:00:00Z",
+          estornoDe: "r20",
+        },
+      ],
+    },
+  });
+  assert.equal(validarRecebimentos(os.workflow.recebimentos).length, 3);
+  os.financeiro = registrarQuitacaoOS(os, {
+    id: "q1",
+    forma: "PIX",
+    data: "2026-12-05",
+  });
+  assert.equal(os.financeiro.quitacao.centavos, 12000);
+  assert.equal(saldoClienteOS(os).faltaCentavos, 0);
+  const caixa = calcularFinanceiro([os], [], "2026-12");
+  assert.equal(caixa.recebidoCentavos - caixa.despesasCentavos, 20000);
+  const [venda] = vendasDoHistorico([os]);
+  const eventos = eventosRecebidosVenda(os, venda, TAXAS);
+  assert.deepEqual(
+    eventos.map((e) => [e.data, e.centavos]),
+    [
+      ["2026-12-02", 8000],
+      ["2026-12-03", 2000],
+      ["2026-12-04", -2000],
+      ["2026-12-05", 12000],
+    ],
+  );
+  assert.equal(
+    serieGrafico(
+      [venda],
+      [],
+      faixaPeriodo("mes", "2026-12"),
+      "recebido",
+      TAXAS,
+    ).reduce((s, p) => s + p.totalCentavos, 0),
+    20000,
+  );
+});
+
+test("conciliação legada de cartão e quitação posterior aparecem uma vez cada", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "cartao",
+          centavos: 8000,
+          forma: "Cartão de Crédito",
+          data: "2026-12-02T12:00:00Z",
+        },
+      ],
+    },
+    financeiro: {
+      versao: 1,
+      conciliacoesLegadas: [
+        { recebimentoId: "cartao", data: "2026-12-03", centavos: 7800 },
+      ],
+      quitacao: {
+        id: "q1",
+        forma: "PIX",
+        centavos: 12000,
+        data: "2026-12-05",
+        parcelas: 1,
+        taxaOperadoraCentavos: 0,
+      },
+    },
+  });
+  const eventos = eventosRecebidosVenda(os, vendaDeOS(os), TAXAS);
+  assert.deepEqual(
+    eventos.map((e) => [e.data, e.centavos]),
+    [
+      ["2026-12-03", 7800],
+      ["2026-12-05", 12000],
+    ],
+  );
+});
+
+test("recebimento de cartão legado sem conciliação não vira valor previsto por fallback", () => {
+  const os = osAprovada({
+    workflow: {
+      recebimentos: [
+        {
+          id: "r1",
+          centavos: 20000,
+          forma: "Cartão de Crédito",
+          data: "2026-12-02T12:00:00Z",
+        },
+      ],
+    },
+  });
+  assert.deepEqual(eventosRecebidosVenda(os, vendaDeOS(os), TAXAS), []);
+});
+
+test("quitação em cartão soma repasse efetivo aos movimentos anteriores sem duplicar previsão", () => {
+  const {
+    registrarQuitacaoOS,
+    registrarRepasseOS,
+    calcularFinanceiro,
+  } = require("../modules/financeiro.mjs");
+  const os = osAprovada({
+    pagamento: { total: 200 },
+    workflow: {
+      recebimentos: [
+        {
+          id: "legado",
+          centavos: 8000,
+          forma: "Dinheiro",
+          data: "2026-12-02T12:00:00Z",
+        },
+      ],
+    },
+  });
+  os.financeiro = registrarQuitacaoOS(os, {
+    id: "q1",
+    forma: "Cartão de Crédito",
+    data: "2026-12-04",
+    parcelas: 1,
+    taxaOperadoraCentavos: 300,
+  });
+  let eventos = eventosRecebidosVenda(os, vendaDeOS(os), TAXAS);
+  assert.deepEqual(
+    eventos.map((e) => e.centavos),
+    [8000, 11700],
+  );
+  assert.equal(eventos[1].previsto, true);
+  os.financeiro = registrarRepasseOS(os, {
+    data: "2026-12-07",
+    centavos: 11700,
+  });
+  eventos = eventosRecebidosVenda(os, vendaDeOS(os), TAXAS);
+  assert.deepEqual(
+    eventos.map((e) => [e.data, e.centavos]),
+    [
+      ["2026-12-02", 8000],
+      ["2026-12-07", 11700],
+    ],
+  );
+  const caixa = calcularFinanceiro([os], [], "2026-12");
+  assert.equal(caixa.saldoCentavos, 19700);
+});
