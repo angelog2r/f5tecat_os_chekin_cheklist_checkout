@@ -6,7 +6,7 @@
 const { execFileSync } = require("node:child_process");
 const baseline = require("./producao-base.json");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const DEPLOYMENT = 8747544872;
+const DEPLOYMENT = 8758928917;
 const URL = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/";
 function validarDeployment(atuais, estados, run, jobs) {
   const execucoes = jobs?.jobs;
@@ -32,26 +32,118 @@ function validarDeployment(atuais, estados, run, jobs) {
     ) &&
     ((run?.conclusion === "success" && qa?.conclusion === "success") ||
       (run?.conclusion === "failure" && qa?.conclusion === "failure"));
-  if (
-    !Array.isArray(atuais) ||
-    atuais.length !== 1 ||
-    atuais[0]?.id !== DEPLOYMENT ||
-    atuais[0]?.sha !== baseline.commit ||
-    atuais[0]?.environment !== "github-pages" ||
-    !Array.isArray(estados) ||
-    estados[0]?.state !== "success" ||
-    estados[0]?.environment_url !== URL ||
-    run?.id !== baseline.run ||
-    run?.head_sha !== baseline.commit ||
-    run?.event !== "workflow_dispatch" ||
-    run?.status !== "completed" ||
-    !["success", "failure"].includes(run?.conclusion) ||
-    !conclusaoPublicacao("build") ||
-    !conclusaoPublicacao("deploy") ||
-    !execucaoConsistente
-  )
+  // Coleta todas as divergências (esperado x atual) para o diagnóstico, sem
+  // enfraquecer nenhuma condição de trava. Dados mostrados são metadados
+  // operacionais públicos: ids, sha, status, url do ambiente — sem segredo
+  // nem dado de cliente.
+  const divergencias = [];
+  const umDeployment =
+    Array.isArray(atuais) && atuais.length === 1 ? atuais[0] : null;
+  if (!Array.isArray(atuais) || atuais.length !== 1)
+    divergencias.push({
+      condição: "deployments",
+      esperado: "exatamente 1 deployment github-pages",
+      atual: Array.isArray(atuais)
+        ? `${atuais.length} encontrado(s)`
+        : "ausente",
+    });
+  else {
+    if (umDeployment.id !== DEPLOYMENT)
+      divergencias.push({
+        condição: "deployment.id",
+        esperado: String(DEPLOYMENT),
+        atual: String(umDeployment.id),
+      });
+    if (umDeployment.sha !== baseline.commit)
+      divergencias.push({
+        condição: "deployment.sha",
+        esperado: baseline.commit,
+        atual: umDeployment.sha,
+      });
+    if (umDeployment.environment !== "github-pages")
+      divergencias.push({
+        condição: "deployment.environment",
+        esperado: "github-pages",
+        atual: umDeployment.environment,
+      });
+  }
+  if (!Array.isArray(estados) || !estados[0])
+    divergencias.push({
+      condição: "statuses",
+      esperado: "ao menos 1 status",
+      atual: "ausente",
+    });
+  else {
+    if (estados[0].state !== "success")
+      divergencias.push({
+        condição: "status.state",
+        esperado: "success",
+        atual: estados[0].state,
+      });
+    if (estados[0].environment_url !== URL)
+      divergencias.push({
+        condição: "status.environment_url",
+        esperado: URL,
+        atual: estados[0].environment_url,
+      });
+  }
+  if (run?.id !== baseline.run)
+    divergencias.push({
+      condição: "run.id",
+      esperado: String(baseline.run),
+      atual: String(run?.id),
+    });
+  if (run?.head_sha !== baseline.commit)
+    divergencias.push({
+      condição: "run.head_sha",
+      esperado: baseline.commit,
+      atual: run?.head_sha,
+    });
+  if (run?.event !== "workflow_dispatch")
+    divergencias.push({
+      condição: "run.event",
+      esperado: "workflow_dispatch",
+      atual: run?.event,
+    });
+  if (run?.status !== "completed")
+    divergencias.push({
+      condição: "run.status",
+      esperado: "completed",
+      atual: run?.status,
+    });
+  if (!["success", "failure"].includes(run?.conclusion))
+    divergencias.push({
+      condição: "run.conclusion",
+      esperado: "success|failure",
+      atual: run?.conclusion,
+    });
+  if (!conclusaoPublicacao("build"))
+    divergencias.push({
+      condição: "jobs.build",
+      esperado: "completed/success",
+      atual: "ausente ou divergente",
+    });
+  if (!conclusaoPublicacao("deploy"))
+    divergencias.push({
+      condição: "jobs.deploy",
+      esperado: "completed/success",
+      atual: "ausente ou divergente",
+    });
+  if (!execucaoConsistente)
+    divergencias.push({
+      condição: "jobs.consistência",
+      esperado: "jobs concluídos e run/qa-live consistentes",
+      atual: "inconsistente",
+    });
+  if (divergencias.length > 0)
     throw new Error(
-      "Produção atual divergente: interrompa e revise deployment, status, jobs e baseline antes de publicar.",
+      "Produção atual divergente: interrompa e revise deployment, status, jobs e baseline antes de publicar.\n" +
+        divergencias
+          .map(
+            (d) =>
+              `  - ${d.condição}: esperado ${d.esperado}, atual ${d.atual}`,
+          )
+          .join("\n"),
     );
 }
 function conferir() {
