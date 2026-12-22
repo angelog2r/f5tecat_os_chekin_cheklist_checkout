@@ -36,7 +36,9 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     "Histórico",
     "Financeiro",
     "Catálogo",
+    "Início",
     "Quadro",
+    "Lista",
     "Calendário",
     "Clientes",
     "OS interna",
@@ -48,6 +50,7 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     "Backup completo",
     "Base anterior",
     "Nuvem e equipe",
+    "Configurações",
   ];
   botoes.forEach((b, i) =>
     assert.equal(

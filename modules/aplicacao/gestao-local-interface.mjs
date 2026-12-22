@@ -29,7 +29,12 @@ import {
 import { alterarStatusOS } from "./historico-acoes.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { validarClientes } from "../clientes-importacao.mjs?v=26";
-import { ETAPAS_OS } from "../operacao-os.mjs?v=26";
+import {
+  ETAPAS_OS,
+  operacaoEncerrada,
+  resumoOperacional,
+} from "../operacao-os.mjs?v=26";
+import { saldoClienteOS } from "../financeiro.mjs?v=26";
 import {
   lerGestaoLocal,
   gravarGestaoLocal,
@@ -38,6 +43,8 @@ import {
   registrarAvaliacao,
   resumoClienteLocal,
   projetarKanban,
+  projetarLista,
+  FILTROS_GESTAO,
   calendarioMensal,
   mensagemManualLocal,
   TIPOS_AGENDA,
@@ -253,6 +260,276 @@ export function prepararGestaoLocal(root) {
     aviso.textContent = "Cadastro salvo. Nenhuma OS antiga foi reescrita.";
     render();
   }
+  function inicio(pai) {
+    no(
+      "p",
+      "Visão inicial da assistência: resumo das ordens de serviço sobre a mesma base do quadro e da lista. Os números refletem os dados locais salvos; nada é recalculado nem duplicado.",
+      pai,
+    );
+    const resumoInicial = projetarKanban(ordens, {});
+    const tot = resumoInicial.reduce(
+      (acc, c) => ({
+        total: acc.total + c.ordens.length,
+        paradas: acc.paradas + c.ordens.filter((o) => o.resumo.parada).length,
+        atrasadas:
+          acc.atrasadas +
+          c.ordens.filter((o) => o.resumo.atrasoDias > 0).length,
+        semReceber:
+          acc.semReceber +
+          c.ordens.filter((o) => {
+            const s = saldoClienteOS(o.os);
+            return s.faltaCentavos !== null && s.faltaCentavos > 0;
+          }).length,
+        concluidas:
+          acc.concluidas +
+          c.ordens.filter((o) => operacaoEncerrada(o.os)).length,
+      }),
+      { total: 0, paradas: 0, atrasadas: 0, semReceber: 0, concluidas: 0 },
+    );
+    const metrica = (rotulo, valor, onde) => {
+      const c = no("div", null, onde || pai, "inicio-metrica");
+      no("strong", rotulo, c);
+      no("span", String(valor), c);
+    };
+    const grade = no("div", null, pai, "inicio-metricas");
+    for (const [r, v] of [
+      ["Total de OS", tot.total],
+      ["Paradas", tot.paradas],
+      ["Atrasadas", tot.atrasadas],
+      ["Sem receber", tot.semReceber],
+      ["Concluídas", tot.concluidas],
+    ])
+      metrica(r, v, grade);
+    const atalhos = no("div", null, pai, "inicio-atalhos");
+    no("h3", "Acesso rápido", atalhos);
+    botao(atalhos, "Ir para o Quadro", () => {
+      aba = "Quadro";
+      render();
+    });
+    botao(atalhos, "Ir para a Lista", () => {
+      aba = "Lista";
+      render();
+    });
+    botao(atalhos, "Criar nova OS", async () => {
+      await criarOSInterno();
+    });
+    const recentes = projetarLista(ordens, { apenas: "Todas" }).slice(0, 5);
+    if (recentes.length) {
+      no("h3", "Últimas OS", atalhos);
+      for (const { os } of recentes) {
+        const linha = no("div", null, atalhos, "inicio-os");
+        no("strong", os.numero, linha);
+        no("span", `${os.cliente?.nome || "Sem nome"} · ${os.status}`, linha);
+        botao(linha, "Abrir", () => {
+          numero = os.numero;
+          d.querySelector('.mode-btn[data-modo="interna"]').click();
+        });
+      }
+    }
+  }
+  function lista(pai) {
+    no(
+      "p",
+      "Lista plana das ordens de serviço. Mesma base e mesmos filtros do quadro; a seleção de etapa para mover OS permanece disponível.",
+      pai,
+    );
+    const b = campo(
+      pai,
+      "busca",
+      "Buscar OS, cliente ou aparelho",
+      busca,
+      "search",
+    );
+    const f = campo(
+      pai,
+      "filtro",
+      "Situação",
+      filtro,
+      "select",
+      false,
+      FILTROS_GESTAO,
+    );
+    const cont = no("div", null, pai, "gestao-lista");
+    cont.setAttribute("role", "region");
+    cont.setAttribute("aria-label", "Lista de ordens de serviço");
+    function listar() {
+      cont.replaceChildren();
+      const itens = projetarLista(ordens, { busca, apenas: filtro });
+      if (!itens.length) {
+        no("p", "Nenhuma OS nesta situação.", cont);
+        return;
+      }
+      for (const { os, resumo: r } of itens) {
+        const linha = no("article", null, cont, "gestao-os");
+        no("h4", `${os.numero} · ${os.cliente?.nome || "Sem nome"}`, linha);
+        no(
+          "p",
+          `${os.aparelho?.marca || ""} ${os.aparelho?.modelo || ""} · ${os.status}`,
+          linha,
+        );
+        if (r.parada)
+          no("p", `Parada há ${r.diasParada} dias: ${r.parada.motivo}`, linha);
+        if (r.atrasoDias)
+          no("p", `Prazo atrasado há ${r.atrasoDias} dias`, linha);
+        const sel = campo(
+          linha,
+          "mover_" + os.numero,
+          "Mover para etapa",
+          "",
+          "select",
+          false,
+          [{ valor: "", texto: "Escolha a etapa" }, ...ETAPAS_OS],
+        );
+        botao(linha, "Mover OS", async () => {
+          const destinos = [
+            "Recebido na Bancada",
+            "Em Diagnóstico",
+            "Em Orçamento",
+            "Aguardando Peça",
+            "Em Manutenção",
+            "Check-out Concluído",
+            "Entregue",
+          ];
+          const destino = destinos[ETAPAS_OS.indexOf(sel.value)];
+          if (!destino) throw new Error("Escolha a etapa de destino.");
+          if (
+            !(await confirmarAcao(
+              `Mover a OS ${os.numero} para ${sel.value}? As validações do fluxo serão aplicadas.`,
+              "Mover na lista",
+              "Mover",
+              "Cancelar",
+            ))
+          )
+            return;
+          await comTravaHistorico(() => {
+            exigirAcesso();
+            exigirRevisaoOS(
+              os.numero,
+              os,
+              getHistorico().find((o) => o.numero === os.numero),
+            );
+            alterarStatusOS(os.numero, destino);
+          });
+          aviso.textContent =
+            "Etapa atualizada, sem alterar aprovação, pagamento ou fotos.";
+          render();
+        });
+        botao(linha, "Detalhes internos", () => {
+          numero = os.numero;
+          d.querySelector('.mode-btn[data-modo="interna"]').click();
+        });
+      }
+    }
+    b.addEventListener("input", () => {
+      busca = b.value;
+      listar();
+    });
+    f.addEventListener("change", () => {
+      filtro = f.value;
+      listar();
+    });
+    listar();
+  }
+  async function criarOSInterno() {
+    const numeroNovo = await gerarNumeroOS(getHistorico());
+    const novo = {
+      numero: numeroNovo,
+      status: "Pré-Check-in Recebido",
+      criadoEm: new Date().toISOString(),
+      atualizadoEm: new Date().toISOString(),
+      cliente: { nome: "", cpf: "", telefone: "", telefoneAdicional: "" },
+      aparelho: {
+        marca: "",
+        modelo: "",
+        cor: "",
+        tipo: "",
+        defeito: "",
+        observacao: "",
+        possuiAcessorios: "",
+        acessorios: "",
+        situacaoAcessorios: "",
+        observacaoAcessorios: "",
+      },
+      entrega: {
+        servico: "",
+        endereco: "",
+        referencia: "",
+        dataHora: "",
+        agendamentoConfirmado: "",
+        dataHoraColetaTecnico: "",
+        origemNovaData: "",
+        clienteConfirmouAgendamento: "",
+      },
+      triagem: {},
+      preOrcamento: {
+        prioridades: [],
+        observacao: "",
+        enviado: false,
+        salvoLocal: false,
+      },
+      termosAceitos: false,
+      workflow: {},
+      checklist: { perfil: "movel", hw: {}, out: {} },
+      pagamento: {
+        forma: "",
+        valorTroco: "",
+        parcelas: 1,
+        taxa: 0,
+        acrescimo: 0,
+        total: 0,
+        precisaTroco: false,
+      },
+      diagnostico: {
+        statusReparo: "",
+        solucaoRecomendada: "",
+        solucaoCustom: "",
+        defeitos: [],
+        naoTestados: [],
+        ok: 0,
+      },
+      diagnosticoSaida: { defeitos: [], naoTestados: [], ok: 0 },
+      comodato: {
+        disponibilidade: "",
+        marca: "",
+        modelo: "",
+        cor: "",
+        observacao: "",
+        solicitado: false,
+        disponivel: false,
+        recolhido: false,
+      },
+      checkout: {
+        formatoComprovantePDF: "",
+        solicitacaoPDF: "",
+        confirmacaoAparelhoTestado: false,
+        confirmacaoComodatoRecolhido: false,
+        tipoEntregaFinal: "",
+        enderecoEntregaFinal: "",
+        dataHoraAgendamento: "",
+        servicosRealizados: [],
+        preferenciaPDF: "",
+        situacaoAcessoriosSaida: "",
+        observacaoAcessoriosSaida: "",
+        origemAgendamentoEntrega: "",
+        respostaAgendamentoEntrega: "",
+        aparelhoTestado: false,
+        pagamentoRecebido: false,
+        financeiroAprovado: false,
+        laudoSaidaSalvoLocal: false,
+        laudoSaidaEnviado: false,
+        resumoFinalEnviado: false,
+        saidaPorEscolha: [],
+        servicosAutomaticos: false,
+      },
+      fotos: [],
+    };
+    await comTravaHistorico(() => {
+      setHistorico([...getHistorico(), novo]);
+    });
+    renderizarHistorico();
+    aviso.textContent = `OS ${numeroNovo} criada. Abra a OS para preencher os dados do atendimento.`;
+    render();
+  }
   function quadro(pai) {
     no(
       "p",
@@ -266,12 +543,15 @@ export function prepararGestaoLocal(root) {
       busca,
       "search",
     );
-    const f = campo(pai, "filtro", "Situação", filtro, "select", false, [
-      "Todas",
-      "Paradas",
-      "Atrasadas",
-      "Prontas",
-    ]);
+    const f = campo(
+      pai,
+      "filtro",
+      "Situação",
+      filtro,
+      "select",
+      false,
+      FILTROS_GESTAO,
+    );
     const colunas = no("div", null, pai, "gestao-kanban");
     colunas.setAttribute("role", "region");
     colunas.setAttribute(
@@ -282,6 +562,46 @@ export function prepararGestaoLocal(root) {
       colunas.replaceChildren();
       for (const c of projetarKanban(ordens, { busca, apenas: filtro })) {
         const sec = no("section", null, colunas, "gestao-coluna");
+        sec.setAttribute("role", "group");
+        sec.setAttribute("aria-label", `Coluna ${c.etapa}`);
+        sec.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          sec.classList.add("gestao-coluna-alvo");
+        });
+        sec.addEventListener("dragleave", () => {
+          sec.classList.remove("gestao-coluna-alvo");
+        });
+        sec.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          sec.classList.remove("gestao-coluna-alvo");
+          const numeroArrastado = e.dataTransfer.getData("text/plain");
+          if (!numeroArrastado) return;
+          const destino = c.etapa;
+          const osArrastada = ordens.find((o) => o.numero === numeroArrastado);
+          if (!osArrastada) return;
+          if (
+            !(await confirmarAcao(
+              `Mover a OS ${numeroArrastado} para ${destino}? As validações do fluxo serão aplicadas.`,
+              "Mover no quadro",
+              "Mover",
+              "Cancelar",
+            ))
+          )
+            return;
+          await comTravaHistorico(() => {
+            exigirAcesso();
+            exigirRevisaoOS(
+              numeroArrastado,
+              osArrastada,
+              getHistorico().find((o) => o.numero === numeroArrastado),
+            );
+            alterarStatusOS(numeroArrastado, destino);
+          });
+          aviso.textContent =
+            "Etapa atualizada por arraste, sem alterar aprovação, pagamento ou fotos.";
+          render();
+        });
         no("h3", `${c.etapa} · ${c.ordens.length}`, sec);
         no(
           "p",
@@ -290,6 +610,16 @@ export function prepararGestaoLocal(root) {
         );
         for (const { os, resumo: r } of c.ordens) {
           const card = no("article", null, sec, "gestao-os");
+          card.setAttribute("draggable", "true");
+          card.dataset.numero = os.numero;
+          card.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", os.numero);
+            e.dataTransfer.effectAllowed = "move";
+            card.classList.add("gestao-os-arrastando");
+          });
+          card.addEventListener("dragend", () => {
+            card.classList.remove("gestao-os-arrastando");
+          });
           no("h4", `${os.numero} · ${os.cliente?.nome || "Sem nome"}`, card);
           no(
             "p",
@@ -363,14 +693,170 @@ export function prepararGestaoLocal(root) {
   function calendario(pai) {
     no(
       "p",
-      "Calendário mensal da assistência, distinto da agenda de clientes. Agendamentos da OS são somente leitura aqui. Agendas adicionais não confirmam atendimento nem alteram a OS.",
+      "Agenda da assistência: dia, semana e lista sobre a mesma base de compromissos. Trocar de visão não cria nem duplica compromisso; a origem é a agenda local já salva.",
       pai,
     );
+    let visaoCal = "Dia";
+    let filtroEquipe = "Todas";
+    let diaSelecionado = mes + "-01";
+    const v = campo(pai, "visao", "Visão", visaoCal, "select", true, [
+      "Dia",
+      "Semana",
+      "Lista",
+    ]);
+    const fe = campo(
+      pai,
+      "equipe",
+      "Filtro de equipe",
+      filtroEquipe,
+      "select",
+      false,
+      ["Todas", "Equipe A", "Equipe B"],
+    );
+    v.addEventListener("change", () => {
+      visaoCal = v.value;
+      render();
+    });
+    fe.addEventListener("change", () => {
+      filtroEquipe = fe.value;
+      render();
+    });
     const m = campo(pai, "mes", "Mês e ano", mes, "month", true);
     m.addEventListener("change", () => {
       mes = m.value;
       render();
     });
+    const eventosFiltrados = () => {
+      const eventos = calendarioMensal(leitura.dados, ordens, mes).flatMap(
+        (d) => d.eventos,
+      );
+      if (filtroEquipe === "Todas") return eventos;
+      return eventos.filter((e) =>
+        (e.observacao || "").toLowerCase().includes(filtroEquipe.toLowerCase()),
+      );
+    };
+    function renderVisao(pai2) {
+      const eventos = eventosFiltrados();
+      if (visaoCal === "Lista") {
+        const cont = no("div", null, pai2, "gestao-lista");
+        cont.setAttribute("role", "region");
+        cont.setAttribute("aria-label", "Lista de compromissos da agenda");
+        if (!eventos.length) {
+          no("p", "Nenhum compromisso neste mês.", cont);
+          return;
+        }
+        for (const ev of eventos.sort((a, b) =>
+          a.inicio.localeCompare(b.inicio),
+        )) {
+          const linha = no("article", null, cont, "gestao-os");
+          no(
+            "h4",
+            `${ev.inicio.slice(0, 10)} · ${ev.inicio.slice(11)} · ${ev.tipo}`,
+            linha,
+          );
+          no("p", `OS ${ev.numero} · ${ev.observacao} (${ev.origem})`, linha);
+          if (ev.origem === "Agenda da assistência")
+            botao(linha, "Excluir agendamento", async () => {
+              if (
+                await confirmarAcao(
+                  "Excluir somente este agendamento adicional? A OS não será alterada.",
+                  "Agenda",
+                  "Excluir",
+                  "Cancelar",
+                )
+              )
+                await alterar((a) => ({
+                  ...a,
+                  agenda: a.agenda.filter((e) => e.id !== ev.id),
+                }));
+            });
+        }
+        return;
+      }
+      const dias = calendarioMensal(leitura.dados, ordens, mes).flatMap(
+        (d) => d.eventos,
+      );
+      const eventosV =
+        filtroEquipe === "Todas"
+          ? dias
+          : dias.filter((e) =>
+              (e.observacao || "")
+                .toLowerCase()
+                .includes(filtroEquipe.toLowerCase()),
+            );
+      if (visaoCal === "Dia") {
+        const dataSel = no("input", null, pai2);
+        dataSel.type = "date";
+        dataSel.value = diaSelecionado;
+        dataSel.addEventListener("change", () => {
+          diaSelecionado = dataSel.value;
+          render();
+        });
+        const diaEventos = eventosV.filter(
+          (e) => e.inicio.slice(0, 10) === dataSel.value,
+        );
+        no("h3", dataSel.value, pai2);
+        if (!diaEventos.length) no("p", "Sem compromissos neste dia.", pai2);
+        for (const ev of diaEventos) {
+          no(
+            "p",
+            `${ev.inicio.slice(11)} · ${ev.tipo} · OS ${ev.numero} · ${ev.observacao} (${ev.origem})`,
+            pai2,
+          );
+        }
+      } else {
+        const semanaInicio = new Date(mes + "-01T12:00:00");
+        const diaSemana =
+          semanaInicio.getDay() === 0 ? 1 : semanaInicio.getDay();
+        semanaInicio.setDate(semanaInicio.getDate() - diaSemana + 1);
+        const diasSemana = [];
+        for (let i = 0; i < 7; i++) {
+          const d2 = new Date(semanaInicio);
+          d2.setDate(semanaInicio.getDate() + i);
+          const iso = d2.toISOString().slice(0, 10);
+          diasSemana.push({
+            data: iso,
+            eventos: eventosV.filter((e) => e.inicio.slice(0, 10) === iso),
+          });
+        }
+        for (const d2 of diasSemana) {
+          const sec = no("section", null, pai2, "gestao-dia");
+          no("h3", d2.data, sec);
+          if (!d2.eventos.length) no("p", "Sem compromissos.", sec);
+          for (const ev of d2.eventos)
+            no(
+              "p",
+              `${ev.inicio.slice(11)} · ${ev.tipo} · OS ${ev.numero} · ${ev.observacao}`,
+              sec,
+            );
+        }
+      }
+    }
+    renderVisao(pai);
+    // Mini-calendário: navegação rápida entre dias sem criar compromisso.
+    const mini = no("div", null, pai, "gestao-mini-calendario");
+    mini.setAttribute("role", "group");
+    mini.setAttribute("aria-label", "Mini-calendário para seleção de dia");
+    const diasMes = calendarioMensal(leitura.dados, ordens, mes);
+    for (const nome of ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"])
+      no("strong", nome, mini);
+    for (let i = 0; i < new Date(mes + "-01T12:00:00").getDay(); i++) {
+      const vazio = no("button", null, mini);
+      vazio.type = "button";
+      vazio.setAttribute("aria-hidden", "true");
+      vazio.disabled = true;
+    }
+    for (const dia of diasMes) {
+      const btn = no("button", null, mini);
+      btn.type = "button";
+      btn.textContent = dia.dia.slice(8);
+      if (dia.dia === diaSelecionado) btn.classList.add("ativo");
+      if (dia.eventos.length) btn.classList.add("tem-evento");
+      btn.addEventListener("click", () => {
+        diaSelecionado = dia.dia;
+        render();
+      });
+    }
     const expediente = no("details", null, pai);
     no("summary", "Feriados e fechamentos locais (offline)", expediente);
     no(
@@ -378,7 +864,7 @@ export function prepararGestaoLocal(root) {
       "Atendimento mediante agendamento, inclusive domingos e feriados, das 09:00 às 17:00. As datas especiais cadastradas são referências locais, não bloqueiam agendamento. O backup completo preserva esta configuração e as previsões financeiras de repasse não mudam.",
       expediente,
     );
-    const fe = formulario(
+    const fef = formulario(
       expediente,
       "Cadastrar fechamento",
       async (v) => {
@@ -398,9 +884,9 @@ export function prepararGestaoLocal(root) {
       },
       "gestaoFeriadoForm",
     );
-    campo(fe, "nome", "Nome do feriado/fechamento", "", "text", true);
+    campo(fef, "nome", "Nome do feriado/fechamento", "", "text", true);
     campo(
-      fe,
+      fef,
       "regra",
       "Regra do fechamento",
       "data",
@@ -416,9 +902,9 @@ export function prepararGestaoLocal(root) {
         ][i],
       })),
     );
-    campo(fe, "data", "Data (para regra Data informada)", "", "date");
+    campo(fef, "data", "Data (para regra Data informada)", "", "date");
     campo(
-      fe,
+      fef,
       "anual",
       "Repetir data informada a cada ano (regras móveis são anuais)",
       "Não",
@@ -426,7 +912,7 @@ export function prepararGestaoLocal(root) {
       true,
       ["Não", "Sim"],
     );
-    enviar(fe, "Salvar fechamento local");
+    enviar(fef, "Salvar fechamento local");
     for (const feriado of leitura.dados.feriados) {
       const linha = no(
         "p",
@@ -809,6 +1295,64 @@ export function prepararGestaoLocal(root) {
     if (!os) return;
     const g = leitura.dados,
       vinculo = g.vinculos.find((v) => v.numero === os.numero);
+    // Ficha completa da OS: status, itens, total/saldo, fotos, documentos,
+    // prazo, visita, responsável e local. Reutiliza os dados já salvos; não
+    // inventa campos nem altera aprovação, pagamento ou fotos.
+    const r = resumoOperacional(os);
+    no("h3", "Ficha da OS", pai);
+    const ficha = no("div", null, pai, "ficha-os");
+    const linha = (rotulo, valor) => {
+      const p = no("div", null, ficha, "ficha-linha");
+      no("span", rotulo, p);
+      no("strong", valor, p);
+    };
+    linha("Status", os.status);
+    linha("Etapa", r.etapa);
+    linha(
+      "Pausa",
+      r.parada
+        ? `Ativa: ${r.parada.motivo} (${r.diasParada} dia(s))`
+        : "Nenhuma",
+    );
+    linha("Prazo", r.prazo || "Sem prazo");
+    if (r.atrasoDias) linha("Atrasada", `${r.atrasoDias} dia(s)`);
+    const saldo = saldoClienteOS(os);
+    if (saldo.totalCentavos !== null) {
+      linha("Total", moeda(saldo.totalCentavos));
+      linha("Recebido", moeda(saldo.pagoCentavos));
+      linha("Saldo", moeda(saldo.faltaCentavos ?? 0));
+    } else {
+      linha("Total", "Sem valor identificado");
+    }
+    const itens = os.itens || [];
+    linha("Itens", `${itens.length} linha(s)`);
+    for (const it of itens) {
+      no(
+        "p",
+        `${it.categoria} · ${it.descricao} · qtd ${it.quantidade} · ${moeda(it.valor * it.quantidade)}`,
+        ficha,
+      );
+    }
+    linha("Fotos", `${(os.fotos || []).length} arquivo(s)`);
+    linha(
+      "Documentos",
+      os.termosSnapshot ? "Termos snapshot presente" : "Sem snapshot de termos",
+    );
+    const visita =
+      os.entrega?.dataHora || os.entrega?.dataHoraColetaTecnico || "";
+    linha("Visita/agenda", visita || "Sem agendamento");
+    linha("Responsável", os.cliente?.nome || "Sem nome");
+    linha("Local", os.entrega?.endereco || "Sem endereço");
+    if (vinculo)
+      linha(
+        "Cadastro vinculado",
+        `${clientes.find((c) => c.id === vinculo.clienteId)?.nome || "Cliente não disponível"}`,
+      );
+    no(
+      "p",
+      "Comentários internos nunca aparecem para o cliente nem no PDF. A aprovação de orçamento pelo link do cliente é limitada à própria OS.",
+      pai,
+    );
     if (vinculo)
       no(
         "p",
@@ -1519,7 +2063,9 @@ export function prepararGestaoLocal(root) {
       const painel = no("section", null, conteudo);
       no("h2", aba, painel);
       ({
+        Início: inicio,
         Quadro: quadro,
+        Lista: lista,
         Calendário: calendario,
         "Clientes e aparelhos": cadastros,
         "OS interna": interna,

@@ -11,6 +11,7 @@ import {
   dataCivilValida,
   ETAPAS_OS,
   etapaOperacional,
+  operacaoEncerrada,
   resumoOperacional,
 } from "./operacao-os.mjs?v=26";
 import { valorRegistradoOS } from "./painel-os.mjs?v=26";
@@ -244,6 +245,18 @@ export function resumoClienteLocal(dados, clienteId, ordens) {
     );
   return { historico, gastoCentavos, saldoCentavos, semTotal };
 }
+// Situações de filtro do quadro/lista. Reutiliza o resumo operacional e o
+// saldo financeiro já existentes; não cria fonte de verdade nova.
+export const FILTROS_GESTAO = Object.freeze([
+  "Todas",
+  "Abertas",
+  "Atrasadas",
+  "Orçamentos",
+  "Paradas",
+  "Sem receber",
+  "Concluídas",
+]);
+
 export function projetarKanban(
   ordens,
   { busca = "", apenas = "Todas", agora = new Date() } = {},
@@ -262,12 +275,7 @@ export function projetarKanban(
     )
       continue;
     const r = resumoOperacional(os, agora);
-    if (
-      (apenas === "Paradas" && !r.parada) ||
-      (apenas === "Atrasadas" && !r.atrasoDias) ||
-      (apenas === "Prontas" && etapaOperacional(os) !== "Pronto")
-    )
-      continue;
+    if (!situacaoPassaFiltro(os, r, apenas)) continue;
     const coluna =
       colunas.find((c) => c.etapa === etapaOperacional(os)) || colunas.at(-1);
     const valor = valorRegistradoOS(os);
@@ -279,6 +287,38 @@ export function projetarKanban(
     coluna.ordens.push({ os, resumo: r });
   }
   return colunas;
+}
+
+// Filtro unificado para quadro e lista, sem duplicar lógica de cálculo.
+export function situacaoPassaFiltro(os, resumo, apenas) {
+  if (apenas === "Todas") return true;
+  if (apenas === "Abertas")
+    return !operacaoEncerrada(os) && etapaOperacional(os) !== "Pronto";
+  if (apenas === "Atrasadas") return resumo.atrasoDias > 0;
+  if (apenas === "Orçamentos") {
+    const etapa = etapaOperacional(os);
+    return etapa === "Em Orçamento" || etapa === "Aguardando Peça";
+  }
+  if (apenas === "Paradas") return !!resumo.parada;
+  if (apenas === "Sem receber") {
+    const saldo = saldoClienteOS(os);
+    return saldo.faltaCentavos !== null && saldo.faltaCentavos > 0;
+  }
+  if (apenas === "Concluídas") return operacaoEncerrada(os);
+  return true;
+}
+
+// Lista plana das OS após o mesmo filtro/busca do quadro. A ordenação segue
+// data de criação decrescente; não recalcula valores, reutiliza o resumo.
+export function projetarLista(
+  ordens,
+  { busca = "", apenas = "Todas", agora = new Date() } = {},
+) {
+  return projetarKanban(ordens, { busca, apenas, agora })
+    .flatMap((c) => c.ordens)
+    .sort(
+      (a, b) => new Date(b.os.criadoEm || 0) - new Date(a.os.criadoEm || 0),
+    );
 }
 export function calendarioMensal(dados, ordens, mes) {
   if (

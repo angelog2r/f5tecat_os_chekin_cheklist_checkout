@@ -1,6 +1,7 @@
 import { prepararDatasPtBR } from "./datas-ptbr.mjs?v=26";
 import { prepararValidacaoValores } from "./validacao-valores.mjs?v=26";
 import { prepararGestaoLocal } from "./aplicacao/gestao-local-interface.mjs?v=31.1";
+import { prepararConfiguracoes } from "./aplicacao/configuracoes-interface.mjs?v=31.1";
 import { prepararSalvamentoLocal } from "./aplicacao/salvar-local.mjs?v=26";
 import { prepararUnificacao } from "./unificacao-interface.mjs?v=26";
 import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=26";
@@ -53,6 +54,7 @@ export function iniciarAplicacao(root) {
   prepararImportacaoPraticOS(root);
   prepararSalvamentoLocal(root);
   prepararGestaoLocal(root);
+  prepararConfiguracoes(root);
   const pronto = inicializarAtendimento();
   prepararDatasPtBR(root);
   prepararValidacaoValores(root);
