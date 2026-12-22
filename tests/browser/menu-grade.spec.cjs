@@ -34,7 +34,7 @@ for (const width of [320, 390, 1280]) {
       '.technical-menu-tabs [role="tab"]:not([hidden])',
     );
     const acaoNovo = page.locator("#btnNovoAtendimento");
-    await expect(cards).toHaveCount(19);
+    await expect(cards).toHaveCount(22);
     await expect(acaoNovo).toBeVisible();
     await expect(acaoNovo).not.toHaveAttribute("role", "tab");
     const labels = await cards
@@ -114,7 +114,7 @@ for (const width of [320, 390, 1280]) {
       ).toBe(true);
       await retorno.click();
       await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
-      await expect(cards).toHaveCount(19);
+      await expect(cards).toHaveCount(22);
     }
     // Só a navegação mudou: a aba 4 não aprova nem envia o atendimento.
     expect(
@@ -127,7 +127,7 @@ for (const width of [320, 390, 1280]) {
     await page.locator("#btnModoCheckout").evaluate((e) => {
       e.disabled = true;
     });
-    await expect(cards).toHaveCount(19);
+    await expect(cards).toHaveCount(22);
     await expect(page.locator("#btnModoCheckout")).toBeVisible();
     await expect(page.locator("#btnModoCheckout")).toBeDisabled();
     await page.locator("#btnModoCheckout").evaluate((e) => {

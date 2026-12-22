@@ -21,7 +21,10 @@ import { validarCPF } from "../utils.mjs?v=26";
 import { prepararContexto } from "./aplicacao/contexto.mjs?v=26";
 import { prepararChecklists } from "./aplicacao/checklists.mjs?v=26";
 import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=27";
-import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=27";
+import {
+  prepararAcessoNavegacao,
+  prepararConfiguracoes,
+} from "./aplicacao/acesso-navegacao.mjs?v=27";
 import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=26";
 import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=26";
 import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=26";
@@ -53,6 +56,7 @@ export function iniciarAplicacao(root) {
   prepararImportacaoPraticOS(root);
   prepararSalvamentoLocal(root);
   prepararGestaoLocal(root);
+  prepararConfiguracoes(root);
   const pronto = inicializarAtendimento();
   prepararDatasPtBR(root);
   prepararValidacaoValores(root);

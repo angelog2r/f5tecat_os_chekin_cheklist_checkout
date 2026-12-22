@@ -6,7 +6,9 @@ export const MODOS_ATENDIMENTO = Object.freeze([
   "historico",
 ]);
 export const ABAS_GESTAO = Object.freeze({
+  inicio: "Início",
   quadro: "Quadro",
+  lista: "Lista",
   calendario: "Calendário",
   cadastros: "Clientes e aparelhos",
   interna: "OS interna",
@@ -24,6 +26,7 @@ export const MODOS_SISTEMA = Object.freeze([
   "backup",
   "recuperacao",
   "equipe",
+  "configuracoes",
 ]);
 // Estado efêmero por documento. Não importa DOM, storage, rede ou credenciais.
 // As ações não autenticam ninguém: senha e regras de transição seguem no núcleo.

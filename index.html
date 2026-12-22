@@ -9,12 +9,12 @@
   <meta name="description" content="Sistema de Gestão de Ordens de Serviço - F5 Tec Assistência Técnica">
   <meta name="color-scheme" content="dark">
 
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-8z3gTkH2qEz/dHBCseBTIlo4PUNIaLs59cDbA2AGhHk='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-8OW1u9MkftWyCZKDJBepKdhPw6P8sEvU/5abfZvP/tg='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.onlyfiles.com https://litterbox.catbox.moe https://catbox.moe https://tmpfiles.org; form-action 'self'; base-uri 'none'; object-src 'none'">
   <title>F5 Tec | Sistema de Gestão de OS</title>
-  <style data-critical>html,body{margin:0;background:#080d11;color:#e0ecef;font-family:system-ui,sans-serif}main{width:100%;box-sizing:border-box}.tech-header,.card,.site-footer{background:#10191f;color:#e0ecef}input,select,textarea,button{font:inherit}</style>
+  <style data-critical>html,body{margin:0;background:#080d11;color:#e0ecef;font-family:system-ui,sans-serif}main{width:100%;box-sizing:border-box}.tech-header,.card,.site-footer{background:#10191f;color:#e0ecef}input,select,textarea,button{font:inherit}body:not(.f5tec-pronto) main>:not(dialog),body:not(.f5tec-pronto) header.tech-header,body:not(.f5tec-pronto) footer.site-footer,body:not(.f5tec-pronto) nav#retornoMenuAssistencia,body:not(.f5tec-pronto) .skip-link{display:none}</style>
 
   <script src="./vendor/lz-string.min.js" defer></script>
-  <link rel="stylesheet" href="./paleta.css">
+  <link rel="stylesheet" href="./paleta.css?v=1">
   <link rel="stylesheet" href="./style.css?v=41">
   <link rel="stylesheet" href="./boot.css?v=13">
   <link rel="stylesheet" href="./dark-tech.css?v=10">
@@ -51,6 +51,7 @@
     <div class="presentation-actions">
       <button type="button" id="startPresentation">Começar atendimento</button>
       <button type="button" id="skipPresentation">Pular abertura</button>
+      <button type="button" id="fecharPresentation" class="presentation-fechar">Fechar</button>
     </div>
     <span class="presentation-timer" aria-hidden="true"></span>
   </section>
@@ -1220,6 +1221,32 @@
         </div>
       </details>
 </section>
+<section id="abaConfiguracoes" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="configuracoes" aria-labelledby="btnModoConfiguracoes"><h2>Configurações</h2>
+  <div class="configuracoes">
+    <div class="configuracoes-grupo">
+      <h3>Aparência</h3>
+      <div class="campo">
+        <label for="seletorTema">Tema</label>
+        <select id="seletorTema" data-config-key="tema">
+          <option value="escuro">Escuro (padrão)</option>
+          <option value="claro">Claro</option>
+        </select>
+      </div>
+    </div>
+    <div class="configuracoes-grupo">
+      <h3>Empresa</h3>
+      <div class="campo">
+        <label for="seletorEmpresa">Empresa em uso</label>
+        <select id="seletorEmpresa" data-config-key="empresa"></select>
+      </div>
+      <p class="field-note">O sistema já está pronto para a empresa F5 Tec. O seletor reflete a base local isolada em uso. Para mudar a base, use a seção de nuvem e equipe.</p>
+    </div>
+    <div class="configuracoes-grupo">
+      <h3>Atalhos</h3>
+      <p class="field-note">Pressione <kbd>Ctrl</kbd>+<kbd>K</kbd> em qualquer lugar para a busca de funções.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="site-footer" role="contentinfo">
@@ -1246,9 +1273,10 @@
       <button type="button" id="entrarAssistencia">Acessar com senha local</button>
       <div id="conteudoAssistencia" hidden inert>
       <h2 id="tituloMenuAssistencia" class="technical-menu-title" tabindex="-1">Menu da assistência</h2>
+      <button type="button" id="btnRecolherNav" class="technical-nav-toggle" aria-expanded="true" aria-controls="conteudoAssistencia">Recolher navegação</button>
       <nav class="mode-switch" aria-label="Funções do sistema">
         <select id="menuEtapas" hidden aria-hidden="true" tabindex="-1">
-          <option value="cliente">Triagem</option><option value="tecnico">Diagnóstico</option><option value="os">Orçamento</option><option value="checkout" disabled>Execução</option><option value="historico">Histórico</option><option value="financeiro">Financeiro</option><option value="catalogo">Catálogo</option><option value="quadro">Quadro</option><option value="calendario">Calendário</option><option value="cadastros">Clientes</option><option value="interna">OS interna</option><option value="lembretes">Lembretes</option><option value="contratos">Contratos</option><option value="estoque">Estoque</option><option value="importacao">Importar clientes</option><option value="assinatura">Assinaturas</option><option value="backup">Backup completo</option><option value="recuperacao">Base anterior</option><option value="equipe">Nuvem e equipe</option>
+          <option value="cliente">Triagem</option><option value="tecnico">Diagnóstico</option><option value="os">Orçamento</option><option value="checkout" disabled>Execução</option><option value="historico">Histórico</option><option value="financeiro">Financeiro</option><option value="catalogo">Catálogo</option><option value="inicio">Início</option><option value="quadro">Quadro</option><option value="lista">Lista</option><option value="calendario">Calendário</option><option value="cadastros">Clientes</option><option value="interna">OS interna</option><option value="lembretes">Lembretes</option><option value="contratos">Contratos</option><option value="estoque">Estoque</option><option value="importacao">Importar clientes</option><option value="assinatura">Assinaturas</option><option value="backup">Backup completo</option><option value="recuperacao">Base anterior</option><option value="equipe">Nuvem e equipe</option><option value="configuracoes">Configurações</option>
         </select>
         <div class="abas-principais">
           <div role="tablist" aria-label="Funções do sistema" class="technical-menu-tabs">
@@ -1259,7 +1287,9 @@
         <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗂️"></span><span class="technical-menu-label">Histórico</span></button>
 <button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro"><span class="technical-menu-icon" aria-hidden="true" data-icone="📊"></span><span class="technical-menu-label">Financeiro</span></button>
 <button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏷️"></span><span class="technical-menu-label">Catálogo</span></button>
-<button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📌"></span><span class="technical-menu-label">Quadro</span></button>
+        <button type="button" class="mode-btn" id="btnModoInicio" role="tab" data-modo="inicio" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏠"></span><span class="technical-menu-label">Início</span></button>
+        <button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📌"></span><span class="technical-menu-label">Quadro</span></button>
+        <button type="button" class="mode-btn" id="btnModoLista" role="tab" data-modo="lista" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="☰"></span><span class="technical-menu-label">Lista</span></button>
 <button type="button" class="mode-btn" id="btnModoCalendario" role="tab" data-modo="calendario" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📅"></span><span class="technical-menu-label">Calendário</span></button>
 <button type="button" class="mode-btn" id="btnModoCadastros" role="tab" data-modo="cadastros" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="👥"></span><span class="technical-menu-label">Clientes</span></button>
 <button type="button" class="mode-btn" id="btnModoInterna" role="tab" data-modo="interna" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗄️"></span><span class="technical-menu-label">OS interna</span></button>
@@ -1270,7 +1300,8 @@
 <button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura"><span class="technical-menu-icon" aria-hidden="true" data-icone="✒️"></span><span class="technical-menu-label">Assinaturas</span></button>
 <button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span></button>
 <button type="button" class="mode-btn" id="btnModoRecuperacao" role="tab" data-modo="recuperacao" tabindex="-1" aria-selected="false" aria-controls="abaRecuperacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🕘"></span><span class="technical-menu-label">Base anterior</span></button>
-<button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span></button>
+        <button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span></button>
+        <button type="button" class="mode-btn" id="btnModoConfiguracoes" role="tab" data-modo="configuracoes" tabindex="-1" aria-selected="false" aria-controls="abaConfiguracoes"><span class="technical-menu-icon" aria-hidden="true" data-icone="⚙️"></span><span class="technical-menu-label">Configurações</span></button>
           </div>
           <button type="button" id="btnNovoAtendimento" class="mode-btn"><span class="technical-menu-icon" aria-hidden="true" data-icone="＋"></span><span class="technical-menu-label">Novo Atendimento</span></button>
         </div>
@@ -1283,7 +1314,8 @@
 
       </div>
     </details>
-    <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span></small></p>
+    <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span><span id="buildSistema" class="site-footer-build"></span></small></p>
+    <button type="button" id="btnSobreF5Tec" class="site-footer-btn-sobre">Sobre a F5 Tec</button>
 
   </div>
 </footer>

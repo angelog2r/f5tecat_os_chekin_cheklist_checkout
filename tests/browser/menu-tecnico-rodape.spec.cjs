@@ -66,7 +66,7 @@ for (const largura of [390, 1280])
       fullPage: false,
     });
     const botoes = abas.locator('[role="tab"]:not([hidden])');
-    await expect(botoes).toHaveCount(19);
+    await expect(botoes).toHaveCount(22);
     const rotulos = await botoes
       .locator(".technical-menu-label")
       .allTextContents();

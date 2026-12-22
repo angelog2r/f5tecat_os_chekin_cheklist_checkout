@@ -44,3 +44,37 @@
     sans-serif;
   --f5-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
+
+/* Tema claro: overrides dos mesmos tokens, sem duplicar a paleta.
+   O vidro e a identidade visual permanecem intactos — só as cores mudam. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --f5-fundo: #eef2f5;
+  --f5-carta: #ffffff;
+  --f5-borda: #c3cdd4;
+  --f5-texto: #1a2530;
+  --f5-texto-suave: #5c6b76;
+  --f5-acao: #0d8ba8;
+  --f5-sucesso: #1a9c5f;
+  --f5-aviso: #b8860b;
+  --f5-erro: #d63a44;
+  --f5-acao-claro: #ffffff;
+  --f5-acao-texto: #ffffff;
+  --f5-superficie-2: #e2e8ec;
+  --f5-superficie-3: #eef2f5;
+  --f5-superficie-4: #d1dae0;
+  --f5-alerta-info-fundo: #d9edf2;
+  --f5-alerta-info-borda: #9cc7d1;
+  --f5-alerta-info-texto: #14525e;
+  --f5-alerta-ok-fundo: #d8f3e4;
+  --f5-alerta-ok-borda: #9bd9b8;
+  --f5-alerta-ok-texto: #15603a;
+  --f5-alerta-aviso-fundo: #f6ecc9;
+  --f5-alerta-aviso-borda: #d4b85e;
+  --f5-alerta-aviso-texto: #6e5310;
+  --f5-alerta-erro-fundo: #fbdadd;
+  --f5-alerta-erro-borda: #e3a3ab;
+  --f5-alerta-erro-texto: #7a242c;
+  --f5-sombra: 0 8px 32px #00000015;
+  --f5-sombra-alta: 0 12px 40px #00000026;
+}

@@ -646,6 +646,23 @@ export function prepararAcessoNavegacao() {
     guardarSessaoAssistencia();
     alternarModo("cliente");
   });
+  // Navegação lateral recolhível: o trilho fixo do desktop dobra para um
+  // fio de ícones, liberando a largura do conteúdo sem perder o acesso.
+  const btnRecolherNav = document.getElementById("btnRecolherNav");
+  if (btnRecolherNav) {
+    const sincronizarRecolhimento = () => {
+      const recolhido = document.body.hasAttribute("data-nav-recolhido");
+      btnRecolherNav.setAttribute("aria-expanded", String(!recolhido));
+      btnRecolherNav.textContent = recolhido
+        ? "Expandir navegação"
+        : "Recolher navegação";
+    };
+    sincronizarRecolhimento();
+    btnRecolherNav.addEventListener("click", () => {
+      document.body.toggleAttribute("data-nav-recolhido");
+      sincronizarRecolhimento();
+    });
+  }
   document.addEventListener("darktech:reiniciar", guardarSessaoAssistencia);
   // A mudança de posição não retira o bloqueio das ferramentas locais.
   for (const area of document.querySelectorAll(
@@ -766,5 +783,72 @@ export function prepararAcessoNavegacao() {
     const botao = document.querySelector(`.mode-btn[data-modo="${destino}"]`);
     if (botao && !botao.disabled) alternarModo(destino);
     sincronizarMenuEtapas();
+  });
+}
+
+// Configurações locais: tema, empresa em uso e atalho Ctrl+K. Não toca em
+// senhas nem em configurações da nuvem. O tema é preferência local deste
+// navegador/perfil; a empresa reflete apenas a base local isolada.
+let temaConfiguracao = "escuro";
+function aplicarTemaConfiguracao(valor) {
+  temaConfiguracao = valor === "claro" ? "claro" : "escuro";
+  document.documentElement.dataset.tema = temaConfiguracao;
+}
+function preencherEmpresaConfiguracao() {
+  const seletor = document.getElementById("seletorEmpresa");
+  if (!seletor) return;
+  const locais = ["F5 Tec", "Base local", "Homologação"];
+  seletor.replaceChildren();
+  for (const n of locais) {
+    const o = document.createElement("option");
+    o.value = n;
+    o.textContent = n;
+    if (n === "F5 Tec") o.selected = true;
+    seletor.append(o);
+  }
+}
+function mostrarPainelConfiguracoes() {
+  const panel = document.getElementById("abaConfiguracoes");
+  if (!panel) return;
+  preencherEmpresaConfiguracao();
+  const selTema = document.getElementById("seletorTema");
+  if (selTema) {
+    selTema.value = temaConfiguracao;
+    selTema.addEventListener("change", () => {
+      aplicarTemaConfiguracao(selTema.value);
+    });
+  }
+  const selEmpresa = document.getElementById("seletorEmpresa");
+  if (selEmpresa) {
+    selEmpresa.addEventListener("change", () => {
+      const note = document.getElementById("nuvemSombraAviso");
+      if (note && note.textContent && !note.hidden) return;
+    });
+  }
+}
+export function prepararConfiguracoes() {
+  aplicarTemaConfiguracao(document.documentElement.dataset.tema || "escuro");
+  // Ctrl+K: foca o seletor de funções do menu técnico.
+  document.addEventListener("keydown", (ev) => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== "k") return;
+    ev.preventDefault();
+    const tablist = document.querySelector(".technical-menu-tabs");
+    if (!tablist) return;
+    const primeiro = tablist.querySelector(".mode-btn[data-modo]");
+    primeiro?.focus();
+  });
+  document.addEventListener("change", (ev) => {
+    if (ev.target.id === "seletorTema")
+      aplicarTemaConfiguracao(ev.target.value);
+  });
+  // Exibe o painel quando a aba Configurações é ativada.
+  const observar = new MutationObserver(() => {
+    const panel = document.getElementById("abaConfiguracoes");
+    if (panel && !panel.hidden && panel.offsetParent !== null)
+      mostrarPainelConfiguracoes();
+  });
+  observar.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["data-modo-ativo"],
   });
 }
