@@ -9,7 +9,6 @@ const base = [
   "modules/transacao-local.mjs",
   "modules/gestao-local.mjs",
   "modules/aplicacao/gestao-local-interface.mjs",
-  "modules/aplicacao/configuracoes-interface.mjs",
   "modules/endereco-principal.mjs",
   "modules/unificacao-local.mjs",
   "modules/unificacao-interface.mjs",

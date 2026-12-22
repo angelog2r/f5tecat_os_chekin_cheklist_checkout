@@ -1,7 +1,6 @@
 import { prepararDatasPtBR } from "./datas-ptbr.mjs?v=26";
 import { prepararValidacaoValores } from "./validacao-valores.mjs?v=26";
 import { prepararGestaoLocal } from "./aplicacao/gestao-local-interface.mjs?v=31.1";
-import { prepararConfiguracoes } from "./aplicacao/configuracoes-interface.mjs?v=31.1";
 import { prepararSalvamentoLocal } from "./aplicacao/salvar-local.mjs?v=26";
 import { prepararUnificacao } from "./unificacao-interface.mjs?v=26";
 import { prepararClientes } from "./aplicacao/clientes-interface.mjs?v=26";
@@ -22,7 +21,10 @@ import { validarCPF } from "../utils.mjs?v=26";
 import { prepararContexto } from "./aplicacao/contexto.mjs?v=26";
 import { prepararChecklists } from "./aplicacao/checklists.mjs?v=26";
 import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=27";
-import { prepararAcessoNavegacao } from "./aplicacao/acesso-navegacao.mjs?v=27";
+import {
+  prepararAcessoNavegacao,
+  prepararConfiguracoes,
+} from "./aplicacao/acesso-navegacao.mjs?v=27";
 import { prepararLinksAtendimento } from "./aplicacao/links-atendimento.mjs?v=26";
 import { prepararFotosInterface } from "./aplicacao/fotos-interface.mjs?v=26";
 import { prepararHistoricoRepositorio } from "./aplicacao/historico-repositorio.mjs?v=26";
