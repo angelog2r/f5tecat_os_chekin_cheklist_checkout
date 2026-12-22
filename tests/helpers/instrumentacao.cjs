@@ -36,7 +36,7 @@ function instrumentar(source) {
 }
 function entrada({ navegador = false } = {}) {
   let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=27';\n`;
-  source += `import { renderizarTermosCanonicos } from './modules/termos-canonicos.mjs?v=1';\n`;
+  source += `import { renderizarTermosCanonicos } from './modules/termos-canonicos.mjs?v=2';\n`;
   // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
   source += `import { iniciarTeczinho } from './modules/teczinho.mjs?v=26';\n`;
   arquivos.forEach((f, i) => {
@@ -67,7 +67,7 @@ renderizarTermosCanonicos(window.document);
 const app = iniciarAplicacao(window);
 `;
   if (navegador)
-    source += `await app.pronto;\nif (window.document.getElementById('formOS')) iniciarTeczinho(window.document, { momento: 'chegada' });\ntry { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=26'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\n`;
+    source += `await app.pronto;\ndocument.body.dataset.aplicacaoPronta = '1';\ndocument.body.classList.add('f5tec-pronto');\ndocument.getElementById('btnSobreF5Tec')?.addEventListener('click', () => window.F5TECBoot?.reapresentar());\nconst __dialogoTermos = document.getElementById('dialogoTermos');\ndocument.getElementById('btnTermosF5Tec')?.addEventListener('click', () => { if (__dialogoTermos && !__dialogoTermos.open) { renderizarTermosCanonicos(document); __dialogoTermos.showModal(); document.getElementById('fecharDialogoTermos')?.focus(); } });\ndocument.getElementById('fecharDialogoTermos')?.addEventListener('click', () => __dialogoTermos?.close());\ndocument.getElementById('buildSistema')?.append(document.createTextNode(' · build local'));\nif (window.document.getElementById('formOS')) iniciarTeczinho(window.document, { momento: 'chegada' });\ntry { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=32'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\n`;
   return navegador ? marcarImports(source) : source;
 }
 function marcarImports(source) {
