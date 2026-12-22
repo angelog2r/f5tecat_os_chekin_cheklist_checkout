@@ -242,7 +242,7 @@ test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da ta
   await page.locator("#cliente").fill("Cliente fictício da identidade");
   await entrarAssistenciaSintetica(page);
   const cards = page.locator('.technical-menu-tabs [role="tab"]:not([hidden])');
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(22);
   await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
   const rotulos = await cards
     .locator(".technical-menu-label")
