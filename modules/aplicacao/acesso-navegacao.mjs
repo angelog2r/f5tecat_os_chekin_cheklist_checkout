@@ -646,6 +646,23 @@ export function prepararAcessoNavegacao() {
     guardarSessaoAssistencia();
     alternarModo("cliente");
   });
+  // Navegação lateral recolhível: o trilho fixo do desktop dobra para um
+  // fio de ícones, liberando a largura do conteúdo sem perder o acesso.
+  const btnRecolherNav = document.getElementById("btnRecolherNav");
+  if (btnRecolherNav) {
+    const sincronizarRecolhimento = () => {
+      const recolhido = document.body.hasAttribute("data-nav-recolhido");
+      btnRecolherNav.setAttribute("aria-expanded", String(!recolhido));
+      btnRecolherNav.textContent = recolhido
+        ? "Expandir navegação"
+        : "Recolher navegação";
+    };
+    sincronizarRecolhimento();
+    btnRecolherNav.addEventListener("click", () => {
+      document.body.toggleAttribute("data-nav-recolhido");
+      sincronizarRecolhimento();
+    });
+  }
   document.addEventListener("darktech:reiniciar", guardarSessaoAssistencia);
   // A mudança de posição não retira o bloqueio das ferramentas locais.
   for (const area of document.querySelectorAll(

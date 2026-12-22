@@ -153,6 +153,14 @@ header p {
   margin: 16px auto;
   padding: 0 12px;
 }
+/* Estrutura de tela ampla: o conteúdo principal acompanha a moldura do
+   cabeçalho técnico (1056px) em equipamentos de mesa, sem afetar o celular. */
+@media (min-width: 1024px) {
+  .container {
+    max-width: 960px;
+    padding: 0 24px;
+  }
+}
 
 /* ================= NAV / TABLIST ================= */
 .mode-switch {
@@ -764,11 +772,11 @@ dialog {
   margin: auto;
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.72);
 }
 @supports (backdrop-filter: blur(2px)) {
   dialog::backdrop {
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(8px) saturate(120%);
   }
 }
 dialog form {
@@ -1353,6 +1361,31 @@ dialog p {
   gap: 8px;
   justify-content: center;
   align-items: center;
+}
+.site-footer-btn-sobre {
+  display: inline-flex;
+  margin: 6px 0 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--f5-texto);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.site-footer-btn-sobre:hover,
+.site-footer-btn-sobre:focus-visible {
+  border-color: var(--f5-acao);
+  background: var(--surface-3);
+}
+.site-footer-btn-sobre:active {
+  transform: translateY(1px);
+}
+.site-footer-build {
+  margin-left: 4px;
+  color: var(--f5-texto-suave);
+  opacity: 0.85;
 }
 
 /* ================= MOTION / CONTRASTE / FORCED-COLORS ================= */

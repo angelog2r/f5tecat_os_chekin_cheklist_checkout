@@ -75,6 +75,9 @@ function app({
       dom.getInternalVMContext(),
       { filename: "aplicacao-testes.js" },
     );
+    // A aplicação iniciada libera o conteúdo (CSS crítica esconderia o corpo
+    // até esta classe), igual ao app-entry.mjs na execução real.
+    w.document.body.classList.add("f5tec-pronto");
   }
   return { dom, w, doc: w.document, errors };
 }

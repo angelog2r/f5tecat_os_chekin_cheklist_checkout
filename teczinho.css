@@ -491,7 +491,13 @@ body[data-acesso-tecnico] .gestao-calendario strong {
 /* Vidro iluminado: contraste preservado e refração restrita ao cabeçalho,
    com fallback CSS quando o navegador não aceita filtros SVG no backdrop. */
 @supports (backdrop-filter: blur(1px)) {
-  :is(.tech-header, .card, .site-footer, dialog:not(.boot-screen)) {
+  :is(
+    .tech-header,
+    .card,
+    .surface-box,
+    .site-footer,
+    dialog:not(.boot-screen)
+  ) {
     background-image:
       linear-gradient(
         132deg,
@@ -508,13 +514,13 @@ body[data-acesso-tecnico] .gestao-calendario strong {
       inset 1px 0 0 #ffffff20,
       inset 0 -2px 5px #5eddb01a,
       0 12px 30px #0005;
-    backdrop-filter: blur(8px) saturate(175%) brightness(1.08);
+    backdrop-filter: blur(12px) saturate(185%) brightness(1.08);
   }
 }
 @supports (backdrop-filter: url("#vidro-refracao")) {
   body[data-acesso-tecnico]:not([data-menu-assistencia])
     .technical-menu-return {
-    backdrop-filter: blur(5px) saturate(175%) brightness(1.08)
+    backdrop-filter: blur(8px) saturate(185%) brightness(1.08)
       url("#vidro-refracao");
     background: #092a24cc;
   }
@@ -770,6 +776,95 @@ body[data-acesso-tecnico]:not([data-guided]) #teczinho {
     width: 100%;
     min-height: 44px;
     margin-top: 12px;
+  }
+  /* Estado recolhido: o trilho vira um fio de ícones à esquerda. */
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido] {
+    padding-left: 64px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    #acessoTecnico {
+    width: 64px;
+    overflow: hidden;
+    padding: 8px 4px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    #acessoTecnico
+    .technical-menu-label {
+    display: none;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    #acessoTecnico
+    .technical-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 8px;
+    padding: 8px 4px;
+    border: 1px solid var(--f5-borda);
+    border-radius: 8px;
+    background: var(--f5-superficie-2);
+    color: var(--f5-texto);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    #acessoTecnico
+    .technical-menu-tabs {
+    gap: 2px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    .technical-access
+    .abas-principais
+    .mode-btn {
+    justify-content: center;
+    padding: 10px 0;
+    min-height: 44px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    .technical-menu-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )[data-nav-recolhido]
+    #sairAssistencia {
+    display: none;
+  }
+  /* Botão de recolhimento visível só no trilho fixo. */
+  body[data-acesso-tecnico]:not([data-menu-assistencia]):not(
+      [data-modo-ativo="cliente"]
+    )
+    .technical-nav-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--f5-borda);
+    border-radius: 8px;
+    background: var(--f5-superficie-2);
+    color: var(--f5-texto);
+    font-size: 0.78rem;
+    cursor: pointer;
   }
 }
 
