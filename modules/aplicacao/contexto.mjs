@@ -4,7 +4,7 @@ import { getHistorico } from "./historico-repositorio.mjs?v=26";
 import { configuracao } from "../ambiente.mjs?v=26";
 import * as utilitarios from "../../utils.mjs?v=26";
 import { sessaoDocumento } from "../ambiente.mjs?v=26";
-import { TERMOS_CANONICOS } from "../termos-canonicos.mjs?v=1";
+import { TERMOS_CANONICOS } from "../termos-canonicos.mjs?v=2";
 import * as dadosAtendimento from "../atendimento-dados.mjs?v=26";
 
 export let CFG;

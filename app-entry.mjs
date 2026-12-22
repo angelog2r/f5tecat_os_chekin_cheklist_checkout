@@ -1,7 +1,7 @@
 import { recuperarBackupNoInicio } from "./modules/aplicacao/backup-completo-interface.mjs?v=26";
 import { iniciarAplicacao } from "./modules/aplicacao.mjs?v=27";
-import { iniciarTeczinho } from "./modules/teczinho.mjs?v=31.0";
-import { renderizarTermosCanonicos } from "./modules/termos-canonicos.mjs?v=1";
+import { iniciarTeczinho } from "./modules/teczinho.mjs?v=32";
+import { renderizarTermosCanonicos } from "./modules/termos-canonicos.mjs?v=2";
 
 // Ambos ambientes compartilham o mesmo grafo ES; o HTML declara o ambiente.
 // Repetir a recuperação transacional evita recarga manual em falha transitória
@@ -32,28 +32,49 @@ try {
   // A restauração e a montagem do formulário devem terminar antes que o guia
   // altere a apresentação dos campos, evitando a corrida da abertura sem cache.
   await aplicacao.pronto;
+  // Sinaliza ao boot que o formulário já é o final (não o estático do HTML):
+  // só então a abertura pode revelar o conteúdo sem flash antigo/novo.
+  window.document.body.dataset.aplicacaoPronta = "1";
   // Sobre / boas-vindas reaprouvado por decisão real: qualquer visitante
   // pode reexibir a abertura (botão no rodapé), sem depender de configuração.
   window.document
     .getElementById("btnSobreF5Tec")
     ?.addEventListener("click", () => window.F5TECBoot?.reapresentar());
+  // Botão dedicado aos Termos canônicos integrais (mesma fonte do bloco do
+  // fluxo), acessível sem senha e sem depender da etapa atual.
+  const dialogoTermos = window.document.getElementById("dialogoTermos");
+  window.document
+    .getElementById("btnTermosF5Tec")
+    ?.addEventListener("click", () => {
+      if (!dialogoTermos || dialogoTermos.open) return;
+      renderizarTermosCanonicos(window.document);
+      dialogoTermos.showModal();
+      window.document.getElementById("fecharDialogoTermos")?.focus();
+    });
+  window.document
+    .getElementById("fecharDialogoTermos")
+    ?.addEventListener("click", () => dialogoTermos?.close());
   // Identificar a impressão do build no rodapé: o build público injeta
   // build=<id> em todas as referências locais do HTML (o entry pode ser
   // app-entry.mjs no repositório ou endereco-principal.mjs na publicação).
-  const entryScript = window.document.querySelector(
-    'script[type="module"][src*="[?&]build="]',
+  // Sem build injetado (servidor local/testes), o rodapé diz isso explicitamente
+  // em vez de deixar o campo vazio.
+  const refComBuild = window.document.querySelector(
+    'script[src*="[?&]build="], link[href*="[?&]build="]',
   );
-  const buildId = entryScript
+  const buildId = refComBuild
     ? new URL(
-        entryScript.getAttribute("src"),
+        refComBuild.getAttribute("src") || refComBuild.getAttribute("href"),
         window.location.href,
       ).searchParams.get("build")
     : null;
-  if (buildId) {
-    window.document
-      .getElementById("buildSistema")
-      ?.append(document.createTextNode(` · build ${buildId}`));
-  }
+  window.document
+    .getElementById("buildSistema")
+    ?.append(
+      document.createTextNode(
+        buildId ? ` · build ${buildId}` : " · build local",
+      ),
+    );
   // Registrar a versão publicada para reposar a abertura aprovada em update.
   const versaoPublicada = window.document
     .getElementById("versaoSistema")
@@ -67,7 +88,7 @@ try {
     iniciarTeczinho(window.document, { momento: "chegada" });
   try {
     const { iniciarFluxoGuiado } =
-      await import("./modules/fluxo-guiado.mjs?v=31.2");
+      await import("./modules/fluxo-guiado.mjs?v=32");
     aplicacao.iniciarGuia(iniciarFluxoGuiado);
   } catch (error) {
     console.warn("Guia indisponível; formulário completo mantido.", error);

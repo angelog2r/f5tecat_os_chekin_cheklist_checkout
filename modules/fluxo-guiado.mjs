@@ -266,14 +266,26 @@ export function iniciarFluxoGuiado({
     }
   }
   // O mascote permanece fora do cabeçalho, também disponível nas telas técnicas.
+  // A ajuda contextual é exibida no balão-quadrinho do Teczinho (#teczinho),
+  // para andar junto com ele ao arrastar; #flowHelp fica como fonte do texto.
   function atualizarAjuda() {
-    help.hidden = !techHelpOpen;
+    help.hidden = true;
     if (activeHelpDetails)
       activeHelpDetails.hidden = techHelpOpen && Boolean(help.textContent);
     techHelpButton.setAttribute("aria-expanded", String(techHelpOpen));
     mascot
       ?.querySelector(".teczinho-avatar")
       ?.setAttribute("aria-expanded", String(techHelpOpen));
+    if (techHelpOpen && help.textContent.trim()) {
+      const fala = $("teczinhoFala");
+      if (fala) fala.textContent = help.textContent;
+      mascot?.classList.remove("teczinho-silencioso");
+      document.dispatchEvent(
+        new window.CustomEvent("teczinho:balao-abrir", { bubbles: true }),
+      );
+    } else {
+      mascot?.classList.add("teczinho-silencioso");
+    }
   }
   techHelpButton.addEventListener("click", () => {
     techHelpOpen = !techHelpOpen;
@@ -687,11 +699,11 @@ export function iniciarFluxoGuiado({
       "aria-expanded",
       String(Boolean(helpContent) && techHelpOpen),
     );
-    const flowHelpVisible = Boolean(contextualHelp) && techHelpOpen;
-    $("flowHelp").hidden = !flowHelpVisible;
+    // #flowHelp é a fonte do texto; a exibição é o balão do Teczinho.
+    $("flowHelp").hidden = true;
     mascot
       ?.querySelector(".teczinho-avatar")
-      ?.setAttribute("aria-expanded", String(flowHelpVisible));
+      ?.setAttribute("aria-expanded", String(techHelpOpen));
     const privacy = $("avisoPrivacidadeCliente");
     if (privacy) {
       const primeiraPerguntaCliente = key === "cliente" && state.index === 0;

@@ -53,14 +53,14 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
     () => window.F5TECBoot && !document.getElementById("bootScreen").open,
   );
   await page.locator("#teczinhoAvatar").click();
-  await expect(page.locator("#flowHelp")).toBeVisible();
-  const cores = await page.locator("#flowHelp").evaluate((el) => ({
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  const cores = await page.locator("#teczinhoFala").evaluate((el) => ({
     fundo: getComputedStyle(el).backgroundColor,
     texto: getComputedStyle(el).color,
   }));
   expect(cores).toEqual({ fundo: "rgb(255, 255, 255)", texto: "rgb(0, 0, 0)" });
   await page.keyboard.press("Escape");
-  await expect(page.locator("#flowHelp")).toBeHidden();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
     "false",

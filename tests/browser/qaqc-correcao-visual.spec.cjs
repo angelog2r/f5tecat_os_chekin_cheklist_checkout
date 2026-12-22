@@ -14,7 +14,7 @@ test("ajuda fica recolhida ao trocar etapa, alterna em um clique e aceita teclad
 }) => {
   await abrir(page);
   const avatar = page.locator("#teczinhoAvatar");
-  const ajuda = page.locator("#flowHelp");
+  const ajuda = page.locator("#teczinhoFala");
   await expect(avatar).toHaveAttribute("aria-expanded", "false");
   await expect(ajuda).toBeHidden();
   await avatar.click();

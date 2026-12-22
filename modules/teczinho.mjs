@@ -167,15 +167,22 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     if (!inicial) fala.textContent = m.fala;
   }
 
+  // Clamp puro (sem efeitos): garante avatar + balão inteiros na viewport,
+  // medindo o widget no estado atual (com ou sem o balão visível).
+  function limitar(left, top) {
+    const limites = limitesVisiveis();
+    return {
+      x: Math.round(Math.min(limites.maxLeft, Math.max(limites.minLeft, left))),
+      y: Math.round(Math.min(limites.maxTop, Math.max(limites.minTop, top))),
+    };
+  }
+
   function aplicarPosicao(left, top) {
     if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
-    const limites = limitesVisiveis();
-    const x = Math.round(
-      Math.min(limites.maxLeft, Math.max(limites.minLeft, left)),
-    );
-    const y = Math.round(
-      Math.min(limites.maxTop, Math.max(limites.minTop, top)),
-    );
+    const { x, y } = limitar(left, top);
+    // Balão-quadrinho: se o widget está na metade direita, o balão fica à
+    // esquerda do avatar (rabinho voltado para o avatar); senão, à direita.
+    raiz.dataset.balao = x >= win.innerWidth / 2 ? "esquerda" : "direita";
     const mudou =
       !posicaoAtual ||
       posicaoAtual.x !== x ||
@@ -213,7 +220,6 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     } catch {
       /* A posição continua em memória durante esta página. */
     }
-    posicionarAjudaContextual?.();
     return posicaoAtual;
   }
 
@@ -247,39 +253,82 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.removeAttribute("data-moved");
   }
 
-  function posicionarAjudaContextual() {
-    const ajuda = doc.getElementById("flowHelp");
-    if (!ajuda || ajuda.hidden || raiz.classList.contains("teczinho-inativo"))
-      return;
-    const mascot = raiz.getBoundingClientRect();
-    const caixa = ajuda.getBoundingClientRect();
-    const gap = 10;
-    const margem = 12;
-    const aDireita =
-      mascot.right + gap + caixa.width <= win.innerWidth - margem;
-    const left = aDireita
-      ? mascot.right + gap
-      : Math.max(margem, mascot.left - caixa.width - gap);
-    const top = Math.max(
-      margem,
-      Math.min(mascot.top, win.innerHeight - caixa.height - margem),
+  // O balão é o .teczinho-fala dentro do mesmo #teczinho fixo: arrastar o
+  // avatar move avatar + balão juntos, sem reposição por CSSOM.
+  function balaoVisivel() {
+    return (
+      !raiz.classList.contains("teczinho-silencioso") &&
+      !raiz.classList.contains("teczinho-inativo") &&
+      raiz.getClientRects().length > 0
     );
-    if (!stylesheet) return;
-    try {
-      const selector = "#flowHelp[data-positioned]";
-      const previousIndex = [...stylesheet.cssRules].findIndex(
-        (rule) => rule.selectorText === selector,
-      );
-      if (previousIndex >= 0) stylesheet.deleteRule(previousIndex);
-      ajuda.dataset.positioned = "";
-      stylesheet.insertRule(
-        `${selector} { left: ${left}px; top: ${top}px; }`,
-        stylesheet.cssRules.length,
-      );
-    } catch {
-      /* Fallback de CSS mantém o balão visível se o navegador recusar CSSOM. */
-    }
   }
+
+  function contarSobreposicoes(rect) {
+    if (!rect.width || !rect.height) return 0;
+    let total = 0;
+    const alvos = doc.querySelectorAll(
+      "h1, h2, button, input, select, textarea, a[href]",
+    );
+    for (const alvo of alvos) {
+      if (!alvo.getClientRects().length || alvo.closest("#teczinho")) continue;
+      const r = alvo.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom < 0 || r.right < 0) continue;
+      if (
+        rect.left < r.right &&
+        r.left < rect.right &&
+        rect.top < r.bottom &&
+        r.top < rect.bottom
+      )
+        total++;
+    }
+    return total;
+  }
+
+  // Ao abrir o balão, procura um deslocamento vertical que mantenha avatar +
+  // balão dentro da tela cobrindo o menor número de títulos, campos e botões
+  // (ideal: nenhum). O clamp usa a largura real com o balão visível.
+  function posicionarBalaoSeguro() {
+    if (!balaoVisivel() || !posicaoAtual) return;
+    const anterior = { ...posicaoAtual };
+    let melhor = null;
+    for (const dy of [0, 96, 192, 288, 384, -96, -192, -288]) {
+      const candidato = limitar(anterior.x, anterior.y + dy);
+      if (candidato.x === anterior.x && candidato.y === anterior.y && dy !== 0)
+        continue;
+      aplicarPosicao(candidato.x, candidato.y);
+      const rect = raiz.getBoundingClientRect();
+      if (
+        rect.left < 0 ||
+        rect.top < 0 ||
+        rect.right > win.innerWidth + 0.5 ||
+        rect.bottom > win.innerHeight + 0.5
+      )
+        continue;
+      const sobreposicoes = contarSobreposicoes(rect);
+      if (
+        !melhor ||
+        sobreposicoes < melhor.sobreposicoes ||
+        (sobreposicoes === melhor.sobreposicoes &&
+          Math.abs(dy) < Math.abs(melhor.dy))
+      )
+        melhor = { candidato, sobreposicoes, dy };
+      if (sobreposicoes === 0) break;
+    }
+    if (melhor) aplicarPosicao(melhor.candidato.x, melhor.candidato.y);
+    else aplicarPosicao(anterior.x, anterior.y);
+  }
+
+  function posicionarAjudaContextual() {
+    if (!balaoVisivel() || !posicaoAtual) return;
+    aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
+  }
+
+  doc.addEventListener("teczinho:balao-abrir", () => {
+    // O balão acabou de ser exibido: a largura do widget mudou. Re-limita
+    // com o balão visível e procura um slot sem cobrir a página.
+    if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
+    posicionarBalaoSeguro();
+  });
 
   function posicionarInicialNoTitulo(forcar = false) {
     if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))

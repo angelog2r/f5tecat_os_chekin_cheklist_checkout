@@ -49,12 +49,16 @@
   background: transparent;
 }
 
+/* Balão de história em quadrinho: caixa branca, contorno firme e rabinho
+   (pseudo-elementos) voltado para o avatar. O lado do rabinho segue
+   data-balao, definido pelo código conforme a posição do widget. */
 .teczinho-fala {
+  position: relative;
   pointer-events: none;
   margin: 0;
-  padding: 0.42rem 0.7rem;
-  border: 1px solid var(--f5-borda);
-  border-radius: var(--f5-raio);
+  padding: 0.5rem 0.7rem;
+  border: 2px solid #111;
+  border-radius: 14px;
   background: #fff;
   color: #000;
   font-family: var(--f5-fonte);
@@ -64,6 +68,40 @@
   white-space: normal;
   overflow-wrap: anywhere;
   box-shadow: var(--f5-sombra);
+}
+.teczinho[data-balao="esquerda"] {
+  flex-direction: row-reverse;
+}
+.teczinho-fala::before,
+.teczinho-fala::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background: #fff;
+  border: 2px solid #111;
+  transform: rotate(45deg);
+  z-index: 0;
+}
+.teczinho-fala::before {
+  /* Rabinho padrão: balão à direita do avatar, rabinho na borda esquerda. */
+  left: -9px;
+  bottom: 8px;
+}
+.teczinho-fala::after {
+  /* Preenchimento branco que cobre a borda interna do rabinho. */
+  left: -6px;
+  bottom: 11px;
+  border-color: transparent;
+  z-index: 1;
+}
+.teczinho[data-balao="esquerda"] .teczinho-fala::before {
+  left: auto;
+  right: -9px;
+}
+.teczinho[data-balao="esquerda"] .teczinho-fala::after {
+  left: auto;
+  right: -6px;
 }
 
 .teczinho-silencioso .teczinho-fala {

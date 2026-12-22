@@ -41,16 +41,30 @@
     document.body.classList.remove("boot-active");
   }
 
-  // O conteúdo só aparece após a abertura ser encerrada: a CSS crítica já
-  // esconde a interface até esta classe, eliminando o flash do sistema antigo
-  // antes da primeira pintura, com ou sem atendimento salvo.
+  // O conteúdo só aparece após a abertura ser encerrada E a aplicação ter
+  // concluído a restauração/montagem (app-entry marca body[data-aplicacao-pronta]).
+  // Sem esse portão, fechar a abertura cedo revelaria o formulário estático
+  // do HTML antes da montagem guiada — o flash antigo/novo. A abertura
+  // (boas-vindas → Sobre) permanece visível enquanto o app termina.
+  function aplicacaoPronta() {
+    return (
+      document.body.dataset.aplicacaoPronta === "1" ||
+      displayed >= messages.length
+    );
+  }
+
   function revelarConteudo() {
+    if (!aplicacaoPronta()) return;
     document.body.classList.add("f5tec-pronto");
   }
 
   function dismiss({ focusPage = true } = {}) {
     if (finished) return;
     finished = true;
+    // Reseta o estado da apresentação: sem isto, `presenting` e
+    // data-phase ficavam presos e o Sobre nunca reabria na mesma carga.
+    presenting = false;
+    delete dialog.dataset.phase;
     const hadFocus = dialog.contains(document.activeElement);
     cleanup();
     try {
@@ -58,7 +72,8 @@
       const versao = document
         .getElementById("versaoSistema")
         ?.textContent?.trim();
-      if (versao) localStorage.setItem("f5tec:abertura-versao", versao);
+      if (versao && versao !== "—")
+        localStorage.setItem("f5tec:abertura-versao", versao);
     } catch {
       // A abertura segue normalmente se a persistência local estiver bloqueada.
     }
@@ -70,29 +85,16 @@
     }
   }
 
-  // Registrar a versão vista na última abertura concluída. Se a versão
-  // publicada mudou, a boas-vindas aprovada é mostrada novamente.
+  // Registra a versão/build vista para conferência. A abertura completa
+  // (boas-vindas → Sobre → atendimento) é exibida em TODA carga — visita
+  // anterior, OS salva, histórico ou autosave nunca pulam o fluxo; a
+  // detecção de mudança de versão/build não é mais usada para pular.
   function registrarVersao(versao) {
-    if (!versao) return;
-    let anterior = null;
-    try {
-      anterior = localStorage.getItem("f5tec:abertura-versao");
-    } catch {
-      // Sem persistência: a abertura segue sem histórico de versão.
-    }
+    if (!versao || versao === "—") return;
     try {
       localStorage.setItem("f5tec:abertura-versao", versao);
     } catch {
-      // Ignora falha de gravação; a versão não é reposta.
-    }
-    if (
-      anterior &&
-      anterior !== versao &&
-      localStorage.getItem("f5tec:abertura-assistida") === "1" &&
-      !presenting &&
-      !failed
-    ) {
-      reapresentar();
+      // Ignora falha de gravação; a abertura segue normalmente.
     }
   }
 
@@ -114,6 +116,7 @@
   function reapresentar() {
     if (presenting || dialog.dataset.phase === "presentation") return;
     if (failed) return;
+    clearTimeout(presentationTimer);
     presenting = true;
     finished = false;
     if (!dialog.open) dialog.showModal();
@@ -143,21 +146,6 @@
       );
     }
     presentationTimer = setTimeout(dismiss, PRESENTATION_MS);
-  }
-
-  function temAtendimentoSalvo() {
-    const chaveHistorico =
-      document.documentElement.dataset.ambiente === "laboratorio"
-        ? "f5tec_darktech_os_history_v1"
-        : "f5tec_os_history_v1";
-    try {
-      const historico = JSON.parse(
-        localStorage.getItem(chaveHistorico) || "null",
-      );
-      return Array.isArray(historico) && historico.length > 0;
-    } catch {
-      return false;
-    }
   }
 
   function render() {
@@ -279,15 +267,9 @@
   });
   dialog.addEventListener("close", () => dismiss());
   try {
-    if (
-      localStorage.getItem("f5tec:abertura-assistida") === "1" ||
-      temAtendimentoSalvo()
-    ) {
-      finished = true;
-      cleanup();
-      revelarConteudo();
-      return;
-    }
+    // Fluxo obrigatório em toda carga: boas-vindas (loading) → Sobre
+    // (apresentação) → atendimento. Nenhum estado persistido (visita
+    // anterior, OS salva, histórico, autosave) pula a abertura.
     dialog.showModal();
     shownAt = performance.now();
     document.body.classList.add("boot-active");
