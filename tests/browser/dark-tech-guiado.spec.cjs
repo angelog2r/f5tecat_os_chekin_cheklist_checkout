@@ -30,9 +30,11 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
   ]) {
     await page.setViewportSize({ width, height });
     if (viewportIndex++) {
-      // Aguarda o ajuste de layout antes de limpar a posição da próxima abertura.
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-      await page.evaluate(() => {
+      // Limpa as posições já na próxima abertura, antes de a aplicação lê-las.
+      // Apagar no documento anterior perde a corrida: o autosave pendente
+      // (350 ms) roda durante a navegação, o guia redesenha e regrava a posição
+      // (CPF), escondendo #cliente na largura seguinte.
+      await page.addInitScript(() => {
         sessionStorage.removeItem("f5tec:teczinho:posicao:v1");
         sessionStorage.removeItem(
           `f5tec:guia-posicao:${window.location.pathname}`,
