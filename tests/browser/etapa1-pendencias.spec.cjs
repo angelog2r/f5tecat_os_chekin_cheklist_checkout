@@ -219,6 +219,9 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
     .locator("#gestaoFeriadoForm [name=regra]")
     .selectOption("carnaval-terca");
   await page.locator("#gestaoFeriadoForm button[type=submit]").click();
+  await expect(page.locator("#gestaoConteudo")).toContainText(
+    "Carnaval municipal QA",
+  );
   const avisos = await page.evaluate(async () => {
     const { avisoDiaComercial } =
       await import("./modules/aplicacao/calendario.mjs?v=26");
@@ -236,6 +239,9 @@ test("15/17: cadastro offline de feriado anual/móvel, validação de agenda e b
   expect(origem.feriados).toHaveLength(2);
   await page.locator("#gestao_osSelecionada").selectOption("2026-0001");
   await page.locator("#gestao_inicioBR").fill("20/09/2027 10:00");
+  // Os feriados deixaram na tela este mesmo aviso. Sem limpá-lo, a espera
+  // abaixo passa antes de o agendamento gravar (a gravação aguarda a Web Lock).
+  await page.locator("#gestaoAviso").evaluate((el) => (el.textContent = ""));
   await page.locator("#gestaoAgendaForm button[type=submit]").click();
   await expect(page.locator("#gestaoAviso")).toContainText(
     "salva somente neste navegador",
