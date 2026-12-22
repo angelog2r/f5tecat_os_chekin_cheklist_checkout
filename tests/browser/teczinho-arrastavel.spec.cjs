@@ -129,6 +129,9 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   });
   expect(baloes.inside).toBe(true);
   expect(baloes.livre).toBe(true);
+  // Fecha o balão: o widget volta à posição sem balão, que é a persistida.
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#cliente").fill("Cliente QA persistente");
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);

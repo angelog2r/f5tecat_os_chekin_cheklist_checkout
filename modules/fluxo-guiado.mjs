@@ -285,6 +285,9 @@ export function iniciarFluxoGuiado({
       );
     } else {
       mascot?.classList.add("teczinho-silencioso");
+      document.dispatchEvent(
+        new window.CustomEvent("teczinho:balao-fechar", { bubbles: true }),
+      );
     }
   }
   techHelpButton.addEventListener("click", () => {
@@ -667,6 +670,9 @@ export function iniciarFluxoGuiado({
     if (lastMode !== key || lastUnit !== active) {
       techHelpOpen = false;
       mascot?.classList.add("teczinho-silencioso");
+      document.dispatchEvent(
+        new window.CustomEvent("teczinho:balao-fechar", { bubbles: true }),
+      );
       posicionarAjudaTecnica(false);
     }
     const nextHelpDetails =

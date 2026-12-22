@@ -323,11 +323,21 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
 
+  let posicaoAntesDoBalao = null;
   doc.addEventListener("teczinho:balao-abrir", () => {
-    // O balão acabou de ser exibido: a largura do widget mudou. Re-limita
-    // com o balão visível e procura um slot sem cobrir a página.
+    // O balão acabou de ser exibido: a largura do widget mudou. Guarda a
+    // posição sem balão (para voltar ao fechar) e re-limita com ele visível.
+    if (posicaoAtual && !posicaoAntesDoBalao)
+      posicaoAntesDoBalao = { ...posicaoAtual };
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
     posicionarBalaoSeguro();
+  });
+  doc.addEventListener("teczinho:balao-fechar", () => {
+    // Sem o balão, o widget volta à posição do avatar, sem salto lateral.
+    if (posicaoAntesDoBalao) {
+      aplicarPosicao(posicaoAntesDoBalao.x, posicaoAntesDoBalao.y);
+      posicaoAntesDoBalao = null;
+    }
   });
 
   function posicionarInicialNoTitulo(forcar = false) {
