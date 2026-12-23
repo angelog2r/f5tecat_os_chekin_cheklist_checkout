@@ -351,7 +351,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     if (posicaoAntesDoBalao) {
       aplicarPosicao(posicaoAntesDoBalao.x, posicaoAntesDoBalao.y);
       posicaoAntesDoBalao = null;
+      return;
     }
+    // O balão abriu por padrão antes do alinhamento inicial (não havia posição
+    // guardada): sem arraste do usuário, volta à posição de repouso no título.
+    if (!restaurouPosicao) posicionarInicialNoTitulo(true);
   });
 
   function posicionarInicialNoTitulo(forcar = false) {

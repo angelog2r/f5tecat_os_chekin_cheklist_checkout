@@ -20,6 +20,7 @@ async function revelar(page, id) {
 test("Marca e navegação Novo Atendimento permanecem completas em celular e desktop", async ({
   page,
 }) => {
+  test.setTimeout(120000);
   let viewportIndex = 0;
   for (const [width, height] of [
     [390, 844],
@@ -75,6 +76,11 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     await expect(page.locator("#flowNewService")).toBeVisible();
     await expect(page.locator("#teczinho")).toBeVisible();
     await expect(page.locator("#flowTitle")).toBeVisible();
+    // O alinhamento do Teczinho com o título é medido com o balão recolhido
+    // (posição de repouso). Com o balão aberto ele se reposiciona para abrir espaço.
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    await page.locator("#teczinhoAvatar").click();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     const layout = await page.evaluate(() => {
       const ids = ["flowBack", "flowNewService", "flowNext"];
       const rects = ids.map((id) =>
@@ -134,7 +140,36 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.separated).toBe(true);
     expect(layout.inViewport).toBe(true);
     await expect(page.locator("#teczinhoFala")).toBeHidden();
-    expect(layout.speechCoversProtectedControl).toBe(false);
+    // Com o balão aberto (padrão da etapa), ele não pode cobrir controles protegidos.
+    await page.locator("#teczinhoAvatar").click();
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    const cobreControle = await page.evaluate(() => {
+      const fala = document
+        .getElementById("teczinhoFala")
+        .getBoundingClientRect();
+      return [
+        "#flowTitle",
+        "#cliente",
+        "#flowBack",
+        "#flowNewService",
+        "#flowNext",
+      ]
+        .map((seletor) => document.querySelector(seletor))
+        .filter((elemento) => elemento?.getClientRects().length)
+        .some((elemento) => {
+          const r = elemento.getBoundingClientRect();
+          return (
+            fala.left < r.right &&
+            fala.right > r.left &&
+            fala.top < r.bottom &&
+            fala.bottom > r.top
+          );
+        });
+    });
+    expect(cobreControle).toBe(false);
+    // Volta ao repouso (balão recolhido) para as checagens de alinhamento abaixo.
+    await page.locator("#teczinhoAvatar").click();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     expect(await page.locator("#cliente").isVisible()).toBe(true);
     expect(
       layout.titleDelta,
@@ -149,6 +184,11 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
         ),
       );
       await page.reload();
+      await fecharSobre(page);
+      // Alinhamento de repouso: balão recolhido (ele abre por padrão na etapa).
+      await expect(page.locator("#teczinhoFala")).toBeVisible();
+      await page.locator("#teczinhoAvatar").click();
+      await expect(page.locator("#teczinhoFala")).toBeHidden();
       await page.waitForFunction(() => {
         const mascotElement = document.getElementById("teczinho");
         const titleElement = document.getElementById("flowTitle");

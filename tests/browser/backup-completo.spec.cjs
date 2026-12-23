@@ -185,7 +185,11 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         "Conjunto restaurado",
       );
       await expect(destino.locator("#backupCompletoExportar")).toBeDisabled();
-      await destino.locator("#backupCompletoRecarregar").click();
+      // "Recarregar" chama location.reload(): espera o load do novo documento.
+      await Promise.all([
+        destino.waitForEvent("load"),
+        destino.locator("#backupCompletoRecarregar").click(),
+      ]);
       await fecharSobre(destino);
       const restaurado = await destino.evaluate(() => ({
         ordens: JSON.parse(

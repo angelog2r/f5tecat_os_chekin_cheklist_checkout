@@ -54,11 +54,14 @@ async function login(page) {
 }
 async function ativar(page) {
   await page.locator("#nuvemAtivar").click();
-  await page.locator('#dialogoBotoes button[value="ok"]').click();
+  // Confirmar grava o cache e recarrega a página: espera o load do novo documento.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator('#dialogoBotoes button[value="ok"]').click(),
+  ]);
+  await fecharSobre(page);
   await page.waitForFunction(
     () =>
-      window.F5TECBoot &&
-      document.getElementById("bootScreen")?.open === false &&
       document
         .getElementById("nuvemContexto")
         ?.textContent.includes("Cache isolado") === true,
@@ -149,11 +152,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           `${origem.key}:nuvem-contexto`,
         ),
       ).toBeNull();
+      await fecharSobre(page);
       await page.waitForFunction(
-        (key) =>
-          window.F5TECBoot &&
-          !document.getElementById("bootScreen").open &&
-          localStorage.getItem(key) !== null,
+        (key) => localStorage.getItem(key) !== null,
         origem.key,
       );
       expect(

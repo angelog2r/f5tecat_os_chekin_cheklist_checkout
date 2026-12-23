@@ -199,9 +199,11 @@ test("trocar para outra empresa não reativa a cópia da empresa anterior", asyn
   // Trocar para a empresa B e abrir o cache isolado dela (recarrega a página).
   await page.locator("#nuvemEmpresa").selectOption(EMPRESA_B.id);
   await page.locator("#nuvemAtivar").click();
-  await page
-    .locator("#dialogoBotoes button", { hasText: "Abrir cache" })
-    .click();
+  // "Abrir cache" recarrega a página: espera o load do novo documento.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator("#dialogoBotoes button", { hasText: "Abrir cache" }).click(),
+  ]);
   await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
   await expect(page.locator("#nuvemIdentidade")).toContainText(
