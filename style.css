@@ -1757,3 +1757,50 @@ textarea:focus-visible,
 #resumoEscolhasCliente {
   white-space: pre-line;
 }
+
+/* ===== Vidro 3D (Liquid Glass) nos botões: pílula arredondada como no rodapé ===== */
+button:not(.teczinho-avatar) {
+  border-radius: 999px !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 6px 14px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+@supports (backdrop-filter: blur(2px)) {
+  button:not(.teczinho-avatar) {
+    backdrop-filter: blur(10px) saturate(170%);
+    -webkit-backdrop-filter: blur(10px) saturate(170%);
+  }
+}
+button:not(.teczinho-avatar):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 9px 18px rgba(0, 0, 0, 0.34);
+}
+button:not(.teczinho-avatar):not(:disabled):active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+button:not(.teczinho-avatar):disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(.teczinho-avatar) {
+    transition: none;
+  }
+}
