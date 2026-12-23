@@ -18,7 +18,7 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await page.screenshot({ path: "evidencias-aceite/celular-sobre.png" });
   // Sobre sem botões: fecha pelo tempo da apresentação (ou Esc).
-  await page.clock.runFor(10000);
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
   await page.screenshot({ path: "evidencias-aceite/celular-atendimento.png" });
@@ -57,7 +57,7 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   await expect(page.locator("#bootLoadingPanel")).toBeVisible();
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
-  await page.clock.runFor(10000);
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
 });

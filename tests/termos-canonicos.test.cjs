@@ -8,12 +8,12 @@ test("conteúdo integral dos termos corresponde ao anexo canônico e renderiza c
     await import("../modules/termos-canonicos.mjs");
   assert.equal(
     createHash("sha256").update(TERMOS_CANONICOS, "utf8").digest("hex"),
-    "340dc9c4408845fa1c4f10c7499c82b512a39a40c7c1a8ca55e163b9e014c239",
+    "bea04cd5a1299616f4cb8a98dda93f7871f3c879a0e89e6a5ad3e862c833c324",
   );
   const dom = new JSDOM('<div class="terms-box"></div>');
   assert.equal(renderizarTermosCanonicos(dom.window.document), true);
   const box = dom.window.document.querySelector(".terms-box");
-  assert.match(box.textContent, /📝 2 CONDIÇÕES GERAIS DE SERVIÇO/);
+  assert.match(box.textContent, /1 Pedimos que leia com atenção nossas políticas de atendimento:[\s\S]*📝 2 CONDIÇÕES GERAIS DE SERVIÇO/);
   assert.match(box.textContent, /🛡️ 3 TERMO DE GARANTIA/);
   assert.match(
     box.textContent,

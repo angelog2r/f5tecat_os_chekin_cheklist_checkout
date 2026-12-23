@@ -12,8 +12,7 @@
   const status = document.getElementById("bootStatus");
   const MIN_VISIBLE_MS = 5000,
     STEP_INTERVAL_MS = 1125,
-    READY_HOLD_MS = 500,
-    PRESENTATION_MS = 10000;
+    READY_HOLD_MS = 500;
   let shownAt = 0;
   let completed = 0,
     displayed = 0,
@@ -107,7 +106,6 @@
     dialog.setAttribute("aria-labelledby", "presentationTitle");
     dialog.setAttribute("aria-describedby", "presentationDescription");
     document.getElementById("presentationTitle").focus({ preventScroll: true });
-    presentationTimer = setTimeout(dismiss, PRESENTATION_MS);
   }
 
   // Reabrir a apresentação aprovada (Sobre / boas-vindas) por decisão real do
@@ -145,7 +143,6 @@
         12000,
       );
     }
-    presentationTimer = setTimeout(dismiss, PRESENTATION_MS);
   }
 
   function render() {
@@ -255,6 +252,21 @@
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     dismiss();
+  });
+  // Sobre não fecha sozinho: fecha por Esc, por toque fora do cartão ou pelo
+  // acesso permanente "Sobre a F5 Tec". Na abertura inicial (carregamento),
+  // toques não fecham nada.
+  dialog.addEventListener("click", (event) => {
+    if (dialog.dataset.phase !== "presentation") return;
+    const r = document
+      .getElementById("presentationPanel")
+      .getBoundingClientRect();
+    const dentro =
+      event.clientX >= r.left &&
+      event.clientX <= r.right &&
+      event.clientY >= r.top &&
+      event.clientY <= r.bottom;
+    if (!dentro) dismiss();
   });
   dialog.addEventListener("close", () => dismiss());
   try {

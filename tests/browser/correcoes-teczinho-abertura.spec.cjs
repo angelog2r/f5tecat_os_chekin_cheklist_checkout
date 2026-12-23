@@ -394,7 +394,7 @@ for (const comOS of [false, true]) {
     await page.clock.runFor(200);
     // Primeira abertura: conclui o fluxo e grava uma OS de teste.
     await page.clock.runFor(5000);
-    await page.clock.runFor(10000);
+    await page.keyboard.press("Escape");
     await expect(page.locator("#cliente")).toBeVisible();
     if (comOS)
       await page.evaluate(() =>
@@ -421,7 +421,7 @@ for (const comOS of [false, true]) {
         document.body.classList.contains("f5tec-pronto"),
       ),
     ).toBe(false);
-    await page.clock.runFor(10000);
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
 
