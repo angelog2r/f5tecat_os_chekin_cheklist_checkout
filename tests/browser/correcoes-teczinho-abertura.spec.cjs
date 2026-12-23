@@ -466,3 +466,45 @@ for (const comOS of [false, true]) {
     expect(osSalvas).toBe(comOS ? 1 : 0);
   });
 }
+
+// Mesma regra do QA ao vivo: o balão de ajuda aberto por um clique não pode
+// cobrir título, cliente, voltar, novo atendimento nem próximo.
+test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botões", async ({
+  page,
+}) => {
+  await abrirCliente(page, { width: 390, height: 844 });
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  const resultado = await page.locator("#teczinhoFala").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const cobertos = [
+      "#flowTitle",
+      "#cliente",
+      "#flowBack",
+      "#flowNewService",
+      "#flowNext",
+    ]
+      .map((seletor) => document.querySelector(seletor))
+      .filter((elemento) => elemento?.getClientRects().length)
+      .filter((elemento) => {
+        const r = elemento.getBoundingClientRect();
+        return (
+          box.left < r.right &&
+          box.right > r.left &&
+          box.top < r.bottom &&
+          box.bottom > r.top
+        );
+      })
+      .map((elemento) => elemento.id);
+    return {
+      cobertos,
+      dentro:
+        box.left >= 0 &&
+        box.top >= 0 &&
+        box.right <= document.documentElement.clientWidth &&
+        box.bottom <= innerHeight,
+    };
+  });
+  expect(resultado.dentro).toBe(true);
+  expect(resultado.cobertos).toEqual([]);
+});
