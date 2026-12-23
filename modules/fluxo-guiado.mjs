@@ -298,6 +298,9 @@ export function iniciarFluxoGuiado({
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !techHelpOpen) return;
+    // Com um diálogo aberto (Sobre, acesso, revisão), o Esc é dele: não é
+    // consumido aqui, para que o diálogo feche normalmente.
+    if (document.querySelector("dialog[open]")) return;
     techHelpOpen = false;
     mascot?.classList.add("teczinho-silencioso");
     posicionarAjudaTecnica(false);

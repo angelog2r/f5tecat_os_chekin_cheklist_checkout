@@ -1,5 +1,6 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Financeiro: correção auditável, filtro sem receber, legado conciliado e exclusão protegida em ${ambiente}`, async ({
     page,
@@ -7,9 +8,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     test.setTimeout(120000);
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => {
       const os = {
         numero: "2026-9901",
@@ -141,9 +140,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       }),
     ).toContain("histórico financeiro");
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     expect(
       await page.evaluate(() => ({
         correcoes: getHistorico()[0].financeiro.correcoes.length,

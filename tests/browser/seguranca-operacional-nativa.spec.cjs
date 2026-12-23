@@ -1,5 +1,6 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const imagem =
@@ -28,9 +29,7 @@ async function iniciar(context, ambiente) {
       "http://127.0.0.1:5174/f5tec-pages/",
     ).href,
   );
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   expect(
     await page.evaluate(() => "setHistorico" in window || "__f5guia" in window),
   ).toBe(false);
@@ -275,9 +274,7 @@ for (const [ambiente, key, outra] of [
       expect(await ler(p, outra)).toBe(JSON.stringify(separada));
       expect(await ler(origem.page, key)).toBe(JSON.stringify([os]));
       await p.locator("#backupCompletoRecarregar").click();
-      await p.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(p);
       expect(JSON.parse(await ler(p, key))).toEqual(exportado.payload.ordens);
       expect([
         ...origem.erros,

@@ -183,12 +183,16 @@ for (const [rotulo, viewport, toque] of [
       await abrirCliente(page, viewport);
       for (const canto of CANTOS) {
         await arrastarComMouse(page, canto);
+        // O balão começa aberto: um clique esconde, outro reabre.
+        await expect(page.locator("#teczinhoFala")).toBeVisible();
+        await page.locator("#teczinhoAvatar").click();
+        await expect(page.locator("#teczinhoFala")).toBeHidden();
         await page.locator("#teczinhoAvatar").click();
         await expect(page.locator("#teczinhoFala")).toBeVisible();
         expectInteiro(await medirBalao(page), `${rotulo} ${canto}`);
-        await page.keyboard.press("Escape");
-        await expect(page.locator("#teczinhoFala")).toBeHidden();
       }
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#teczinhoFala")).toBeHidden();
     } finally {
       await context.close();
     }
@@ -212,13 +216,18 @@ test("celular: arrasto com toque real move o Teczinho; toque curto abre com um t
     const depois = await page.locator("#teczinho").boundingBox();
     expect(depois.x).toBeLessThan(antes.x);
     expect(depois.y).toBeLessThan(antes.y);
-    await expect(page.locator("#teczinhoFala")).toBeHidden();
-    // Toque curto: um toque abre a ajuda, outro toque fecha.
+    // Após o arrasto o balão continua aberto (começa aberto em cada etapa).
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    // Toque curto: um toque esconde a fala, outro toque reabre.
     const avatar = await page.locator("#teczinhoAvatar").boundingBox();
-    await page.touchscreen.tap(
-      avatar.x + avatar.width / 2,
-      avatar.y + avatar.height / 2,
-    );
+    const toque = () =>
+      page.touchscreen.tap(
+        avatar.x + avatar.width / 2,
+        avatar.y + avatar.height / 2,
+      );
+    await toque();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    await toque();
     await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoFala")).not.toBeEmpty();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
@@ -250,6 +259,8 @@ test("computador: arrasto real com mouse move o Teczinho, sem abrir a ajuda; cli
   const depois = await page.locator("#teczinho").boundingBox();
   expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
   expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
@@ -458,6 +469,10 @@ test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botõ
   page,
 }) => {
   await abrirCliente(page, { width: 390, height: 844 });
+  // Começa aberto: um clique esconde e o próximo reabre a ajuda.
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   const resultado = await page.locator("#teczinhoFala").evaluate((el) => {

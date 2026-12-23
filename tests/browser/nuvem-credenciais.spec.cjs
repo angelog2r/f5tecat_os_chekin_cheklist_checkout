@@ -1,5 +1,6 @@
 const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 // Somente credencial sintética; as requisições nunca chegam ao Auth real.
 const senhaFicticia = "  QA ç🔒  ";
 for (const ambiente of ["./", "./dark-tech/"]) {
@@ -73,9 +74,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       return route.abort();
     });
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await abrirNuvemLegadaSimulada(page);
     await expect(page.locator("#nuvemLoginForm")).toBeVisible();
     await expect(page.locator("#nuvemConfiguracaoConexao")).not.toHaveAttribute(
@@ -137,9 +136,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(sessaoGuardada[1]).not.toContain(senhaFicticia);
     // Recarregar mantém a conta sem digitar senha de novo (restauração via token).
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await abrirNuvemLegadaSimulada(page);
     await expect(page.locator("#nuvemIdentidade")).toContainText(
       "Conectado como",

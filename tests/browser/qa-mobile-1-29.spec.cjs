@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const {
   configurarAcessoSintetico,
@@ -13,9 +14,7 @@ async function abrir(page) {
   await page.route("https://**/*", (r) => r.abort());
   await configurarAcessoSintetico(page);
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
     alternarModo("historico", true);
@@ -209,9 +208,7 @@ test("QA 1.29-4: revenda completa entra no estoque, na venda e no mesmo gráfico
   );
   // Persistência: recarrega e a revenda continua lá.
   await page.reload();
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
     alternarModo("historico", true);

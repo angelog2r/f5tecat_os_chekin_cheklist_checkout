@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 test("Pipeline restaurado: OnlyFiles primeiro, alternativas anteriores e falha sem laudo incompleto", async ({
   page,
@@ -37,9 +38,7 @@ test("Pipeline restaurado: OnlyFiles primeiro, alternativas anteriores e falha s
     await route.abort();
   });
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   const upload = () =>
     page.evaluate(() =>
       uploadFotoPublica(

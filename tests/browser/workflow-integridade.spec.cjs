@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 async function abrir(page) {
   const erros = [];
   page.on("pageerror", (e) => erros.push(e.message));
@@ -8,9 +9,7 @@ async function abrir(page) {
     route.abort(),
   );
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.evaluate(() => {
     window.mensagensTeste = [];
     reservarJanelaWhatsApp = () => null;
@@ -207,9 +206,7 @@ test("link transporta apenas declaração identificada de aceite; nunca senha ou
   const outra = await context.newPage();
   await outra.route("https://**/*", (r) => r.abort());
   await outra.goto("./" + hash);
-  await outra.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(outra);
   expect(await outra.locator("#aceiteTermos").isChecked()).toBe(false);
   expect(await outra.locator("#senha").inputValue()).toBe("");
   expect(await outra.evaluate(() => textoEvidenciaAceite())).toContain(

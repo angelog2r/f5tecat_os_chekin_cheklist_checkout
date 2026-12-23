@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const axe = require("axe-core");
 const {
   configurarAcessoSintetico,
@@ -6,12 +7,8 @@ const {
 async function abrir(page) {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto("./");
-  await page.waitForFunction(
-    () =>
-      window.__f5guia &&
-      window.F5TECBoot &&
-      !document.getElementById("bootScreen").open,
-  );
+  await page.waitForFunction(() => window.__f5guia);
+  await fecharSobre(page);
 }
 async function revelar(page, id) {
   await page.evaluate(
@@ -629,9 +626,7 @@ test("Guiado: falha de carregamento do guia mantém o formulário funcional comp
 }) => {
   await page.route("**/modules/fluxo-guiado.mjs*", (route) => route.abort());
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await expect(page.locator("#cliente")).toBeVisible();
   await expect(page.locator("#cpf")).toBeVisible();
   await expect(page.locator("#flowHeader")).toHaveCount(0);

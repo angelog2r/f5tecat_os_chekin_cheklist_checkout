@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const esperados =
   require("../../modules/atendimento-dados.mjs").itensHardwarePC;
 for (const ambiente of ["./", "./dark-tech/"]) {
@@ -9,9 +10,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     page.on("pageerror", (e) => erros.push(e.message));
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(page.locator("#tipo")).toHaveValue("Smartphone");
     // O select está numa pergunta posterior do guia; força apenas a visibilidade,
     // sem substituir eventos, estado ou funções do grafo nativo.
@@ -50,9 +49,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       )
       .toBe("PC / Notebook");
     await page.reload();
-    await page.waitForFunction(
-      () => !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(page.locator("#tipo")).toHaveValue("PC / Notebook");
     await expect(page.locator("#listaHardware legend")).toHaveText(esperados);
     await page.locator("#tipo").selectOption("Smartphone", { force: true });
@@ -74,9 +71,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     page.on("pageerror", (e) => erros.push(e.message));
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.__f5guia && !document.getElementById("bootScreen").open,
-    );
+    await page.waitForFunction(() => window.__f5guia);
+    await fecharSobre(page);
     await page.evaluate(() =>
       __f5guia.revelar(document.getElementById("tipo")),
     );
