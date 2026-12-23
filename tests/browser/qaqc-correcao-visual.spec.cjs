@@ -10,12 +10,16 @@ async function abrir(page) {
   await expect(page.locator("#cliente")).toBeVisible();
 }
 
-test("ajuda fica recolhida ao trocar etapa, alterna em um clique e aceita teclado", async ({
+test("ajuda abre ao trocar etapa, alterna em um clique e aceita teclado", async ({
   page,
 }) => {
   await abrir(page);
   const avatar = page.locator("#teczinhoAvatar");
   const ajuda = page.locator("#teczinhoFala");
+  // Aberto por padrão; um clique esconde e o próximo clique reabre.
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await expect(ajuda).toBeVisible();
+  await avatar.click();
   await expect(avatar).toHaveAttribute("aria-expanded", "false");
   await expect(ajuda).toBeHidden();
   await avatar.click();
@@ -40,8 +44,9 @@ test("ajuda fica recolhida ao trocar etapa, alterna em um clique e aceita teclad
   await expect(ajuda).toBeHidden();
   await page.locator("#cliente").fill("Cliente de teste");
   await page.locator("#flowNext").click();
-  await expect(ajuda).toBeHidden();
-  await expect(avatar).toHaveAttribute("aria-expanded", "false");
+  // Nova etapa: o balão abre de novo.
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await expect(ajuda).toBeVisible();
   const antes = await avatar.boundingBox();
   expect(antes.width).toBeGreaterThanOrEqual(44);
   expect(antes.height).toBeGreaterThanOrEqual(44);
@@ -49,7 +54,8 @@ test("ajuda fica recolhida ao trocar etapa, alterna em um clique e aceita teclad
   await page.keyboard.press("ArrowLeft");
   const depois = await avatar.boundingBox();
   expect(depois.x).toBeLessThan(antes.x);
-  await expect(ajuda).toBeHidden();
+  // Mover pelo teclado não altera o estado do balão.
+  await expect(ajuda).toBeVisible();
 });
 
 test("rodapé e espaçamento mantêm ordem, grade compacta e alvos acessíveis", async ({

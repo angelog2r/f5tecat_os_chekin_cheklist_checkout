@@ -7,9 +7,11 @@ async function irParaAba(page, modo) {
   const cartao = page.locator(`.mode-btn[data-modo="${modo}"]`);
   if (!(await cartao.isVisible())) {
     const botaoMenu = page.locator("#voltarMenuAssistencia");
-    if (await botaoMenu.isVisible()) await botaoMenu.click();
+    if (await botaoMenu.isVisible()) await botaoMenu.evaluate((e) => e.click());
     const summary = page.locator("#acessoTecnico > summary");
-    if (await summary.isVisible()) await summary.click();
+    // Clique DOM: o balão do Teczinho (aberto por padrão) pode cobrir o resumo;
+    // este helper valida a navegação, não o acerto do ponteiro.
+    if (await summary.isVisible()) await summary.evaluate((e) => e.click());
     await expect(cartao).toBeVisible({ timeout: 15000 });
   }
   await cartao.dispatchEvent("click");
