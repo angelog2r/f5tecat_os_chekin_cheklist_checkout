@@ -5,6 +5,7 @@ const {
   configurarAcessoSintetico,
 } = require("../helpers/acesso-sintetico.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
+const { VERSAO_SISTEMA } = require("../helpers/versao.cjs");
 const evidencias = path.resolve(
   require("node:os").tmpdir(),
   "f5tec-evidencias/correcoes-1512",
@@ -54,7 +55,7 @@ test("15/12 itens 1/3/5: cliente isolado, recuperação automática e acesso por
     fullPage: true,
   });
   await tecnico(page);
-  await expect(page.locator("#versaoSistema")).toHaveText("1.31.0");
+  await expect(page.locator("#versaoSistema")).toHaveText(VERSAO_SISTEMA);
 });
 test("15/12 item 2: três calendários, domingo/feriado, máscara, limites e erros sem resumo inválido", async ({
   page,

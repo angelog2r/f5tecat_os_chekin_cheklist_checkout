@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { bustLocalReferences } = require("../../scripts/cache-bust.cjs");
+const { VERSAO_SISTEMA } = require("../helpers/versao.cjs");
 
 async function termosCanonicos() {
   const { TERMOS_CANONICOS } =
@@ -277,7 +278,7 @@ test("rodapé mostra a versão e o SHA (impressão) do build publicado", async (
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
   await expect(page.locator("#buildSistema")).toHaveText(` · build ${build}`);
-  await expect(page.locator("#versaoSistema")).toHaveText("1.31.0");
+  await expect(page.locator("#versaoSistema")).toHaveText(VERSAO_SISTEMA);
 });
 
 test("termos abrem do começo, texto integral e sem rolagem", async ({

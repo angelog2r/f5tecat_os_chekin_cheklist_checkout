@@ -85,9 +85,10 @@ async function main() {
       ` · build ${buildId}`,
       "rodapé mostra o build realmente publicado (SHA do build)",
     );
+    const { VERSAO_SISTEMA } = await import("../modules/versao.mjs");
     assert.equal(
       (await page.locator("#versaoSistema").textContent()).trim(),
-      "1.31.0",
+      VERSAO_SISTEMA,
     );
 
     await page.reload({ waitUntil: "domcontentloaded" });

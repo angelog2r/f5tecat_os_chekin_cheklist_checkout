@@ -1,4 +1,4 @@
-# Identidade visual — F5 Tec (1.31.0)
+# Identidade visual — F5 Tec (1.32.0)
 
 Identidade visual única, simples, imersiva e futurista para todo o sistema.
 A camada visual mudou; nenhuma regra de negócio mudou com ela.

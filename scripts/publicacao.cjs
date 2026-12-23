@@ -66,9 +66,20 @@ function preparar(origem, build, destino, { baseline = BASELINE } = {}) {
     JSON.stringify([...require("./public-files.cjs")].sort())
   )
     throw new Error("Lista pública divergente.");
+  // A versão vem só de modules/versao.mjs (fonte única): o build precisa levar
+  // exatamente esse arquivo, e a configuração precisa usá-lo.
+  const versaoFonte = fs.readFileSync(
+    path.join(__dirname, "..", "modules", "versao.mjs"),
+    "utf8",
+  );
+  if (
+    fs.readFileSync(path.join(build, "modules", "versao.mjs"), "utf8") !==
+    versaoFonte
+  )
+    throw new Error("Versão do sistema divergente da fonte única.");
   const cfg = fs.readFileSync(path.join(build, "config.mjs"), "utf8");
   for (const texto of [
-    'versao: "1.31.0"',
+    "versao: VERSAO_SISTEMA",
     '"f5tec_os_history_v1"',
     '"f5tec_os_rascunho_v1"',
     '"f5tec_fotos_rascunho_v1"',

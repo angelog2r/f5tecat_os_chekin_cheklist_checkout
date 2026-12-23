@@ -1,10 +1,12 @@
+import { VERSAO_SISTEMA } from "./modules/versao.mjs";
+
 // Configuração explícita por ambiente. Não consulta DOM nem instala globais.
 export function criarConfiguracao(
   laboratorio = false,
   baseRecursos = "https://angelog2r.github.io/f5tecat_os_chekin_cheklist_checkout/",
 ) {
   const CONFIG = Object.freeze({
-    versao: "1.31.0" + (laboratorio ? " · Dark Tech" : ""),
+    versao: VERSAO_SISTEMA + (laboratorio ? " · Dark Tech" : ""),
 
     // ================= IDENTIDADE E CONTATO =================
     numeroWhatsapp: "5551997371944",
