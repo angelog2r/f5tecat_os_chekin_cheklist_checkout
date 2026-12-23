@@ -13,7 +13,10 @@ test("conteúdo integral dos termos corresponde ao anexo canônico e renderiza c
   const dom = new JSDOM('<div class="terms-box"></div>');
   assert.equal(renderizarTermosCanonicos(dom.window.document), true);
   const box = dom.window.document.querySelector(".terms-box");
-  assert.match(box.textContent, /1 Pedimos que leia com atenção nossas políticas de atendimento:[\s\S]*📝 2 CONDIÇÕES GERAIS DE SERVIÇO/);
+  assert.match(
+    box.textContent,
+    /1 Pedimos que leia com atenção nossas políticas de atendimento:[\s\S]*📝 2 CONDIÇÕES GERAIS DE SERVIÇO/,
+  );
   assert.match(box.textContent, /🛡️ 3 TERMO DE GARANTIA/);
   assert.match(
     box.textContent,
