@@ -1,30 +1,60 @@
 "use strict";
-// Artefato da última publicação bem-sucedida, sem acessar dados de usuários.
-// A extração valida digest e caminhos antes de qualquer cópia.
+// Artefato da última publicação legítima do GitHub Pages (âncora verificada ->
+// deployment vivo -> main), sem acessar dados de usuários. A extração valida
+// metadados, digest SHA-256 e caminhos antes de qualquer cópia.
 const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const { hash, arquivos } = require("./publicacao.cjs");
+const { conferir } = require("./conferir-deployment.cjs");
+const ANCORA = require("./producao-base.json");
 const ARQUIVOS_PUBLICOS = require("./public-files.cjs");
 const REPO = "angelog2r/f5tecat_os_chekin_cheklist_checkout";
-const ARTEFATO = 17548279742;
-const DIGEST =
-  "d97efd76308404e43c632a98407cc69b2d9cb7a88a9955394c54cdef497b46a5";
-const RUN = 51061336531;
-function validarArtefato(meta, bytes) {
+
+function selecionarArtefatoPages(artifacts) {
+  const encontrados = Array.isArray(artifacts)
+    ? artifacts.filter((item) => item?.name === "github-pages")
+    : [];
+  if (encontrados.length !== 1)
+    throw new Error(
+      `Artefato Pages anterior divergente ou ausente: esperado 1, encontrado(s) ${encontrados.length}.`,
+    );
+  return encontrados[0];
+}
+
+function validarArtefato(meta, bytes, esperado = {}) {
+  const digestMeta =
+    typeof meta?.digest === "string" &&
+    /^sha256:([a-f0-9]{64})$/.test(meta.digest)
+      ? meta.digest.slice(7)
+      : null;
+  const idEsperado = esperado.id ?? null;
+  const runEsperado = esperado.run ?? null;
+  const shaEsperado = esperado.sha ?? null;
+  const digestEsperado = esperado.digest ?? null;
   if (
-    meta.id !== ARTEFATO ||
+    !meta ||
     meta.name !== "github-pages" ||
-    meta.expired ||
-    meta.workflow_run?.id !== RUN ||
-    meta.digest !== "sha256:" + DIGEST ||
-    hash(bytes) !== DIGEST
+    meta.expired !== false ||
+    !digestMeta ||
+    !Number.isSafeInteger(meta.id) ||
+    meta.id <= 0 ||
+    !Number.isSafeInteger(meta.workflow_run?.id) ||
+    meta.workflow_run.head_branch !== "main" ||
+    !Number.isSafeInteger(meta.workflow_run?.repository_id) ||
+    meta.workflow_run.repository_id !== meta.workflow_run.head_repository_id ||
+    (idEsperado !== null && meta.id !== idEsperado) ||
+    (runEsperado !== null && meta.workflow_run.id !== runEsperado) ||
+    (shaEsperado !== null && meta.workflow_run.head_sha !== shaEsperado) ||
+    (digestEsperado !== null && digestMeta !== digestEsperado) ||
+    hash(bytes) !== digestMeta
   )
     throw new Error(
       "Artefato Pages anterior divergente ou expirado; revisar origem antes de publicar.",
     );
 }
+
 function manifestarProducao(origem, metadata, lista = ARQUIVOS_PUBLICOS) {
   if (
     !metadata ||
@@ -42,13 +72,25 @@ function manifestarProducao(origem, metadata, lista = ARQUIVOS_PUBLICOS) {
     const conteudo = fs.readFileSync(path.join(origem, arquivo));
     return { arquivo, sha256: hash(conteudo), bytes: conteudo.length };
   });
+  const extras = {};
+  if (Number.isSafeInteger(metadata.deployment))
+    extras.deployment = metadata.deployment;
+  if (Number.isSafeInteger(metadata.artefato))
+    extras.artefato = metadata.artefato;
+  if (
+    typeof metadata.digest === "string" &&
+    /^[a-f0-9]{64}$/.test(metadata.digest)
+  )
+    extras.digest = metadata.digest;
   return {
     commit: metadata.commit,
     run: metadata.run,
+    ...extras,
     bytesTotal: atuais.reduce((total, arquivo) => total + arquivo.bytes, 0),
     atuais,
   };
 }
+
 function obter(destino) {
   if (!destino || fs.existsSync(destino))
     throw new Error("Destino inválido ou já existe.");
@@ -58,16 +100,34 @@ function obter(destino) {
   );
   if (fs.existsSync(caminhoBaseline))
     throw new Error("Baseline temporário já existe.");
+  const producao = conferir();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "f5tec-pages-"));
   try {
-    const endpoint = `repos/${REPO}/actions/artifacts/${ARTEFATO}`;
-    const meta = JSON.parse(
-      execFileSync("gh", ["api", endpoint], { encoding: "utf8" }),
+    const respostaArtefatos = JSON.parse(
+      execFileSync(
+        "gh",
+        [
+          "api",
+          `repos/${REPO}/actions/runs/${producao.run}/artifacts?per_page=100`,
+        ],
+        { encoding: "utf8" },
+      ),
     );
-    const bytes = execFileSync("gh", ["api", endpoint + "/zip"], {
-      maxBuffer: 32 * 1024 * 1024,
-    });
-    validarArtefato(meta, bytes);
+    const meta = selecionarArtefatoPages(respostaArtefatos.artifacts);
+    const bytes = execFileSync(
+      "gh",
+      ["api", `repos/${REPO}/actions/artifacts/${meta.id}/zip`],
+      { maxBuffer: 32 * 1024 * 1024 },
+    );
+    const esperado = {
+      run: producao.run,
+      sha: producao.sha,
+      ...(producao.run === ANCORA.run
+        ? { id: ANCORA.artefato, digest: ANCORA.digest }
+        : {}),
+    };
+    validarArtefato(meta, bytes, esperado);
+    const digest = meta.digest.slice(7);
     const zip = path.join(temp, "pages.zip");
     fs.writeFileSync(zip, bytes);
     const lista = execFileSync("unzip", ["-Z1", zip], {
@@ -95,16 +155,20 @@ with tarfile.open(sys.argv[1]) as t:
       origem,
     ]);
     const baseline = manifestarProducao(origem, {
-      commit: require("./producao-base.json").commit,
-      run: RUN,
+      commit: producao.sha,
+      run: producao.run,
+      deployment: producao.deployment,
+      artefato: meta.id,
+      digest,
     });
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     fs.writeFileSync(caminhoBaseline, `${JSON.stringify(baseline, null, 2)}\n`);
     fs.cpSync(origem, destino, { recursive: true });
     return {
-      run: RUN,
-      artefato: ARTEFATO,
-      digest: DIGEST,
+      run: producao.run,
+      deployment: producao.deployment,
+      artefato: meta.id,
+      digest,
       baseline: caminhoBaseline,
       arquivos: baseline.atuais.length,
       bytesTotal: baseline.bytesTotal,
@@ -113,6 +177,7 @@ with tarfile.open(sys.argv[1]) as t:
     fs.rmSync(temp, { recursive: true, force: true });
   }
 }
+
 if (require.main === module) {
   try {
     const resultado = obter(process.argv[2]);
@@ -125,4 +190,10 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { obter, validarArtefato, manifestarProducao };
+
+module.exports = {
+  obter,
+  validarArtefato,
+  selecionarArtefatoPages,
+  manifestarProducao,
+};

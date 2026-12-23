@@ -22,20 +22,22 @@ existe no repositório (se os status "Vercel" aparecerem nos commits, eles vêm
 da integração instalada na conta do GitHub — desconectar é ajuste fora do
 repositório, ver relatório da entrega 1.29.1).
 
-## Renovação do baseline após cada publicação
+## Âncora de produção e verificação automática da origem
 
-O baseline (`scripts/producao-base.json` + pins de
-`scripts/obter-producao.cjs` e `scripts/conferir-deployment.cjs`) descreve **a
-produção viva que está sendo substituída** e autentica a origem antes de
-publicar. Após cada publicação bem-sucedida — e **antes** da seguinte — renovar
-os pins para a produção recém-publicada: `ARTEFATO`, `DIGEST` e `RUN` do
-artefato `github-pages` do run publicador (`gh api repos/…/actions/runs/<run>/artifacts`),
-`DEPLOYMENT` do Pages (`gh api repos/…/deployments?environment=github-pages&per_page=1`),
-e `commit`/`run`/`atuais` (hashes SHA-256 dos arquivos públicos do build daquele
-commit) em `producao-base.json`. Sem essa renovação o workflow de publicação
-trava com "Produção atual divergente" — é o comportamento esperado. O check do
-PR (etapa "Ensaiar publicação") valida o baseline renovado contra o artefato
-real antes do merge.
+O arquivo `scripts/producao-base.json` concentra a **âncora verificada** da
+produção (`commit`, `run`, `deployment`, `artefato` e `digest` SHA-256). Não é
+mais necessário renovar pins manualmente a cada publicação: `scripts/conferir-deployment.cjs`
+valida o deployment vivo do ambiente `github-pages` exigindo:
+
+1. Exatamente 1 deployment em `github-pages`, com `ref: main`, `task: deploy` e `id >= ancora.deployment`.
+2. Status mais recente `success`, URL exata do GitHub Pages e `log_url` oficial apontando para `<run>/<deployJob>` deste repositório.
+3. Run concluído de `.github/workflows/deploy.yml`, disparado via `workflow_dispatch` na branch `main`, com `repository`/`head_repository` iguais ao repositório oficial, `run.id >= ancora.run`, `build` e `deploy` com `success` e `qa-live` consistente com a conclusão geral do run.
+4. Linhagem Git estrita: o SHA do deployment vivo precisa ser igual ou descendente direto (`behind_by: 0`) da âncora **e** ancestral ou igual à `main` atual.
+5. Artefato `github-pages` único naquele run, não expirado, da branch `main` e do mesmo repositório, com digest SHA-256 conferido sobre os bytes baixados (e pin exato de `id`/`digest` quando o run for o próprio run da âncora).
+
+No `deploy.yml`, o passo **Preparar produção** chama `node scripts/conferir-deployment.cjs .cache/producao-base.json` logo antes de `publicacao.cjs preparar`, impedindo publicação caso outro deployment entre durante a execução dos testes.
+
+Quando houver mudança de origem, rollback manual anterior à âncora, branch divergente ou falha fora do `qa-live`, o workflow continua travando com `"Produção atual divergente"`. Só é preciso editar `scripts/producao-base.json` se houver decisão deliberada de rotacionar a âncora.
 
 ## Configuração externa do Pages — regularizada e verificada
 
@@ -65,6 +67,8 @@ A publicação do Teczinho arrastável foi concluída após o PR #108 no run `50
 
 A correção do Teczinho foi mergeada no PR #110 (merge commit `a7d1b088b3547df595b8f5acc015a08a31ad35c2`) e publicada no run `50638647102`; `build`, `deploy` e `qa-live` terminaram `success`. O deployment `8706489479` e o artefato `github-pages` `17371209882` (digest `sha256:28a81ed0189a5d96baa902304b5569c575788e868de3cca3d29a8865ba3c94b6`) correspondem ao mesmo SHA. O QA público verificou o perfil salvo após recargas, os quatro cantos com eventos de toque e o tratamento de posição inválida. Baseline e pins foram alinhados novamente à produção aprovada.
 
+Atualização recente (PRs #132–#137): a publicação viva atual pertence ao commit `ffb94ad3fe52ed28f8c3e9de2f824112729aaf4f` (PR #136, app **1.31.0**), workflow `51146690792` (`build`, `deploy` e `qa-live` com `success`), deployment `8769652503` e artefato `github-pages` `17586057793` (digest `sha256:29436aa8c4f3e9a9747f34842696be66957570402a91a6734240882e000e30ac`). Após o merge do PR #137 (`6e72ab062edcd8d7086700f3bfdaf1d044155f79`), o disparo de publicação `51193547822` travou porque os pins estáticos ainda apontavam para `284d3324b1d8519b89f93697c7fc90dfe4d3a048` (run `51061336531`, deployment `8758928917`). A âncora em `scripts/producao-base.json` foi atualizada para `ffb94ad` e a conferência passou a validar dinamicamente o deployment vivo e sua linhagem Git até a `main`.
+
 Para conferir uma entrega futura:
 
 1. Verificar que o SHA da `main`, o `headSha` do workflow e o SHA do deployment correspondem à mesma entrega.
@@ -92,11 +96,11 @@ O runtime interno das actions **não troca o Node do projeto**: instalação/tes
 
 ## Validação e atualização futura
 
-Os dois workflows preservam npm ci → vendor sem diff → check (release/lint/formato/sintaxe/Node) → Chromium → audit → build. O deploy só recebe permissões de Pages/OIDC depois do build aprovado e publica o artefato `dist/`. Continua restrito à `main`, inclusive execução manual, e usa grupo de concorrência sem cancelar deploy em curso.
+Os dois workflows preservam npm ci → vendor sem diff → check (release/lint/formato/sintaxe/Node) → Chromium → audit → build, com permissões somente leitura (`contents: read`, `actions: read` e `deployments: read` nos jobs que conferem a produção viva). O deploy só recebe permissões de Pages/OIDC depois do build aprovado e publica o artefato `dist/`. Continua restrito à `main`, disparado manualmente via `workflow_dispatch`, e usa grupo de concorrência sem cancelar deploy em curso.
 
 A regressão em `tests/manutencao-projeto.test.cjs` confere referências revisadas, ordem de validação e limites de permissão. Não consulta rede nem afirma provar runtime remoto: mudanças futuras de versão exigem conferir release, tag/SHA e `action.yml`, atualizar referências/documentação/teste juntos e validar no CI. Não ampliar permissões nem usar tags móveis para resolver falhas de atualização.
 
-Esta é manutenção de infraestrutura, sem nova release do aplicativo: versão 1.15.0, fluxos, recursos públicos e dados permanecem inalterados. O êxito do PR só valida checkout/setup-node/CI; a confirmação de upload/deploy depende da execução posterior na `main`. Registrar resultados reais no PR, distinguindo aplicação integrada, deploy e configuração externa.
+O repositório usa Dependabot **somente para alertas e atualizações de segurança** (sem `.github/dependabot.yml` de atualizações automáticas de versão). A nota histórica desta revisão foi feita originalmente na release 1.15.0; o aplicativo atual está na **1.31.0**. O êxito do PR só valida checkout/setup-node/CI; a confirmação de upload/deploy depende da execução posterior na `main`. Registrar resultados reais no PR, distinguindo aplicação integrada, deploy e configuração externa.
 
 ## Limitações de cabeçalhos no Pages
 
