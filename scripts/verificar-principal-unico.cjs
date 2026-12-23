@@ -44,6 +44,7 @@ function ordem(numero, nome) {
   return o;
 }
 (async () => {
+  const { VERSAO_SISTEMA } = await import("../modules/versao.mjs");
   let browser;
   await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + servidor.address().port + "/";
@@ -60,7 +61,10 @@ function ordem(numero, nome) {
     await page.waitForFunction(
       () => window.F5TECBoot && !document.getElementById("bootScreen").open,
     );
-    assert.equal(await page.locator("#versaoSistema").textContent(), "1.31.0");
+    assert.equal(
+      await page.locator("#versaoSistema").textContent(),
+      VERSAO_SISTEMA,
+    );
     assert.equal(
       await page.evaluate(
         () => "setHistorico" in window || "__f5guia" in window,
@@ -256,7 +260,7 @@ function ordem(numero, nome) {
     assert.deepEqual(erros, []);
     assert.deepEqual(externos, []);
     console.log(
-      "1.31.0: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
+      `${VERSAO_SISTEMA}: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.`,
     );
   } finally {
     if (browser) await browser.close();

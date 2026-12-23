@@ -5,6 +5,14 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.32.0]
+
+### Versão em fonte única
+
+- `modules/versao.mjs` é a única fonte da versão. Configuração, rodapé, checagem
+  de publicação, QA publicado e testes leem esse arquivo; nenhum teste trava número
+  próprio. Cada entrega/publicação sobe esse valor.
+
 ## [1.31.0]
 
 ### Ajustes do redesenho após uso no celular
