@@ -85,6 +85,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   foto.alt = "";
   foto.width = 55;
   foto.height = 70;
+  // Sem arrasto nativo da imagem: ele tomava o gesto do mascote no computador.
+  foto.draggable = false;
 
   const fala = doc.createElement("p");
   fala.className = "teczinho-fala";
@@ -93,6 +95,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   fala.textContent = "Ajuda?";
 
   avatar.append(foto);
+  avatar.addEventListener("dragstart", (event) => event.preventDefault());
   raiz.append(avatar, fala);
   doc.body.append(raiz);
   // Um diálogo modal pertence à top layer: o mascote precisa acompanhá-lo

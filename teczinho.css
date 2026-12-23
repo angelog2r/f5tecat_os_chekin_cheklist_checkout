@@ -8,6 +8,10 @@
   align-items: flex-start;
   justify-content: flex-end;
   gap: 0.35rem;
+  /* Largura pelo conteúdo, não pelo espaço livre à direita da posição: com
+     left fixo, o encolhimento automático espremia o balão e empurrava o
+     avatar para fora da tela na borda direita. */
+  width: max-content;
   max-width: min(70vw, 24rem);
   margin: 0;
 }
@@ -47,6 +51,11 @@
   height: 2.7rem;
   object-fit: contain;
   background: transparent;
+  /* A imagem nunca inicia arrasto nativo do navegador: ele cancelava o gesto
+     do mascote no computador. O toque e o clique passam ao botão. */
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 /* Balão de história em quadrinho: caixa branca, contorno firme e rabinho
