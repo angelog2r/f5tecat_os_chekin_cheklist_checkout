@@ -85,7 +85,7 @@ async function main() {
       ` · build ${buildId}`,
       "rodapé mostra o build realmente publicado (SHA do build)",
     );
-    const { VERSAO_SISTEMA } = await import("../modules/versao.mjs");
+    const { VERSAO_SISTEMA } = await import("../config.mjs");
     assert.equal(
       (await page.locator("#versaoSistema").textContent()).trim(),
       VERSAO_SISTEMA,

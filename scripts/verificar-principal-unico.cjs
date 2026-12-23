@@ -44,7 +44,7 @@ function ordem(numero, nome) {
   return o;
 }
 (async () => {
-  const { VERSAO_SISTEMA } = await import("../modules/versao.mjs");
+  const { VERSAO_SISTEMA } = await import("../config.mjs");
   let browser;
   await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + servidor.address().port + "/";

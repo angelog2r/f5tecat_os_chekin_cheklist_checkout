@@ -9,7 +9,7 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
 ### Versão em fonte única
 
-- `modules/versao.mjs` é a única fonte da versão. Configuração, rodapé, checagem
+- `VERSAO_SISTEMA` em `config.mjs` é a única fonte da versão. Rodapé, checagem
   de publicação, QA publicado e testes leem esse arquivo; nenhum teste trava número
   próprio. Cada entrega/publicação sobe esse valor.
 - **Rodapé e Sobre**: botão Termos removido do rodapé (o texto integral segue na
