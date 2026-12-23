@@ -1,14 +1,11 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () =>
-      window.__f5guia &&
-      window.F5TECBoot &&
-      !document.getElementById("bootScreen").open,
-  );
+  await page.waitForFunction(() => window.__f5guia);
+  await fecharSobre(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`QA cancelamento: Não fecha sem mentir, só uma vez em ${ambiente}`, async ({
@@ -80,9 +77,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(page.locator("#dialogoEditarCadastro")).not.toBeVisible();
     await expect(page.locator(".status-select")).toHaveValue("Concluído");
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => alternarModo("historico", true));
     await expect(page.locator(".status-select")).toHaveValue("Concluído");
     expect(await page.evaluate(() => getHistorico()[0].cliente.telefone)).toBe(

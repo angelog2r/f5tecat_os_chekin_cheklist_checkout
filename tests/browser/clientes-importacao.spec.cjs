@@ -1,6 +1,7 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { zipSync, strToU8 } = require("fflate");
 function xlsx() {
@@ -22,9 +23,7 @@ function xlsx() {
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   // Este cenário instrumentado valida importação/backup, não a senha.
   // O gate e a comparação SHA-256 são exercitados nos cenários nativos.
   await page.evaluate(() => alternarModo("historico", true));
@@ -124,9 +123,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         "Conjunto restaurado",
       );
       await destino.locator("#backupCompletoRecarregar").click();
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       await abrirFerramentaInterna(destino, "clientesLocal");
       await expect(destino.locator("#clientesLista")).toContainText(
         "Pessoa XLSX QA",

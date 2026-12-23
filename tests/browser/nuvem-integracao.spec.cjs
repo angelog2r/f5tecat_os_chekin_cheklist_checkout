@@ -1,5 +1,6 @@
 const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const chave = "sb_publishable_chave_ficticia_para_testes";
@@ -32,9 +33,7 @@ async function rede(context, banco) {
 }
 async function abrir(page, ambiente) {
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {

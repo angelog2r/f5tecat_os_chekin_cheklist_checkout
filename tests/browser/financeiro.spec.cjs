@@ -1,12 +1,11 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.evaluate(() => {
     setHistorico([
       {
@@ -88,9 +87,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(dados[0].financeiro.repasse.centavos).toBe(19000);
     expect(dados[0].registros[0].desconto).toBe(10);
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => alternarModo("historico", true));
     await irParaAba(page, "financeiro");
     await page.locator("#finUnidade").selectOption("mes");

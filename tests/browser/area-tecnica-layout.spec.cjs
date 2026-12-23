@@ -3,6 +3,7 @@ const {
   configurarAcessoSintetico,
 } = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const axe = require("axe-core");
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Navegação nativa: cinco abas originais, funções independentes e financeiro protegido em ${ambiente}`, async ({
@@ -123,9 +124,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     }
     await irParaAba(page, "financeiro");
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
     await irParaAba(page, "financeiro");
     await expect(page.locator("#abaFinanceiro")).toBeVisible();

@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 for (const ambiente of ["./", "./dark-tech/"])
   test(`Tipo antes de marca, modelo e cor no guia nativo em ${ambiente}`, async ({
@@ -8,9 +9,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     page.on("pageerror", (erro) => erros.push(erro.message));
     await page.route("https://**/*", (route) => route.abort());
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     for (const [id, valor] of [
       ["cliente", "Cliente sintético"],
       ["cpf", "0"],
@@ -60,9 +59,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.route("https://**/*", (route) => route.abort());
     await page.route("**/modules/fluxo-guiado.mjs*", (route) => route.abort());
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     const ids = [
       "cliente",
       "cpf",

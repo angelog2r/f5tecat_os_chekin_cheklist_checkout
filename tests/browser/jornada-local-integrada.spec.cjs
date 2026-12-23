@@ -1,5 +1,6 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const imagem =
@@ -12,9 +13,7 @@ async function abrir(page, ambiente, externos) {
   // Fallback de formulário completo suportado. Domínio instrumentado para fixture/orquestradores.
   await page.route("**/modules/fluxo-guiado.mjs*", (r) => r.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.addStyleTag({ url: "/f5tec-pages/test-teczinho.css" });
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
@@ -326,9 +325,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         "Conjunto restaurado",
       );
       await destino.locator("#backupCompletoRecarregar").click();
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       const storageBase = ambiente.includes("dark-tech")
         ? "f5tec_darktech_os_history_v1"
         : "f5tec_os_history_v1";

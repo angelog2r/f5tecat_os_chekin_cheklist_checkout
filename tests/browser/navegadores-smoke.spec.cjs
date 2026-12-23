@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 test("aplicação e política carregam no navegador sem erros de inicialização", async ({
   page,
@@ -40,9 +41,7 @@ test("recursos com latência permitem preencher e recuperar um rascunho", async 
     });
   }
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await expect(page.locator("#cliente")).toBeVisible();
   await page.locator("#cliente").fill("Pessoa fictícia sob latência");
   await expect
@@ -57,9 +56,7 @@ test("recursos com latência permitem preencher e recuperar um rascunho", async 
     )
     .toBe(true);
   await page.reload();
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await expect(page.locator("#cliente")).toHaveValue(
     "Pessoa fictícia sob latência",
   );

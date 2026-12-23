@@ -4,6 +4,7 @@ const {
   entrarAssistenciaSintetica,
 } = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { createHash } = require("node:crypto");
 const imagem =
@@ -12,9 +13,7 @@ async function abrir(page, ambiente) {
   await page.route("https://**/*", (r) => r.abort());
   await configurarAcessoSintetico(page);
   await page.goto(ambiente + "?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await entrarAssistenciaSintetica(page);
   await irParaAba(page, "historico");
 }
@@ -187,9 +186,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
       await expect(destino.locator("#backupCompletoExportar")).toBeDisabled();
       await destino.locator("#backupCompletoRecarregar").click();
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       const restaurado = await destino.evaluate(() => ({
         ordens: JSON.parse(
           localStorage.getItem(
@@ -302,9 +299,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
         return { base, chaves, antes };
       });
       await destino.goto(ambiente + "?sem-instrumentacao=1");
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       expect(
         await destino.evaluate(
           ({ chaves }) => chaves.map((k) => localStorage.getItem(k)),

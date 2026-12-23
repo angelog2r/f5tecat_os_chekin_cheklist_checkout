@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs");
 const foto =
   "data:image/jpeg;base64," +
@@ -12,9 +13,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.route("https://**/*", (r) => r.abort());
     await page.route("**/modules/fluxo-guiado.mjs*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate((foto) => {
       setHistorico([
         {

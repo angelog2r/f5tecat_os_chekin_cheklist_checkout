@@ -1,12 +1,11 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const fs = require("node:fs");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Operação: prazo, parada, retomada e backup real em ${ambiente}`, async ({
@@ -43,9 +42,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await page.evaluate(() => getHistorico()[0].checkout.financeiroAprovado),
     ).toBe(true);
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => alternarModo("historico", true));
     await expect(card.locator(".operacao-resumo")).toContainText("Atrasada");
     await card.locator(".os-operacao > details > summary").click();

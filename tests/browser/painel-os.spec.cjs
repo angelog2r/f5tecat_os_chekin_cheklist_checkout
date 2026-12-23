@@ -1,11 +1,10 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const demo = require("../fixtures/OS-DEMO-1190.json");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Painel: base integral, facetas, filtros combinados e paginação sem gravar em ${ambiente}`, async ({

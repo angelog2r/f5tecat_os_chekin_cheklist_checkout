@@ -1,12 +1,11 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.evaluate(() => alternarModo("os", true));
   await irParaAba(page, "catalogo");
 }
@@ -77,9 +76,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await page.locator("#catalogoPreco").fill("0");
     await page.locator("#catalogoSalvar").click();
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => alternarModo("os", true));
     await irParaAba(page, "catalogo");
     await expect(page.locator("#catalogoLista")).toContainText("0,00");

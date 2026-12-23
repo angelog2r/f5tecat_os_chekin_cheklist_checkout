@@ -1,14 +1,13 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Assinatura opcional: desenho real, vínculo do PDF, backup e conteúdo alterado em ${ambiente}`, async ({
     page,
   }) => {
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => {
       setHistorico([
         {
@@ -92,9 +91,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       ).toBe(false);
     }
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     expect(
       await page.evaluate(() => getHistorico()[0].assinatura.contextoSHA256),
     ).toBe(assinatura.contextoSHA256);

@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 for (const width of [390, 1280]) {
   test(`topo compacto preserva marca e não cobre a etapa em ${width}px`, async ({
@@ -6,9 +7,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("./?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(
       page.locator(".tech-header .abertura-neon-logo"),
     ).toBeVisible();
@@ -49,9 +48,7 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   const cores = await page.locator("#teczinhoFala").evaluate((el) => ({
@@ -71,9 +68,7 @@ test("rodapé começa com contatos expandidos em grade compacta", async ({
   page,
 }) => {
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   const contatos = page.locator(".site-footer-extra");
   await expect(contatos).toHaveAttribute("open", "");
   await expect(contatos.locator("a")).toHaveCount(6);
@@ -139,9 +134,7 @@ test("ajuda acompanha navegação da área técnica", async ({ page }) => {
   } = require("../helpers/acesso-sintetico.cjs");
   await configurarAcessoSintetico(page);
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await entrarAssistenciaSintetica(page);
   const avatar = page.locator("#teczinhoAvatar");
   await expect(avatar).toBeVisible();
