@@ -114,7 +114,6 @@ const base = [
   "modules/rascunhos.mjs",
   "modules/rascunho-fotos.mjs",
   "config.mjs",
-  "modules/versao.mjs",
   "paleta.css",
   "teczinho.css",
   "modules/teczinho.mjs",
