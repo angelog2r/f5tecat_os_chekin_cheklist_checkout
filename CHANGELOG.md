@@ -12,6 +12,12 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - `modules/versao.mjs` é a única fonte da versão. Configuração, rodapé, checagem
   de publicação, QA publicado e testes leem esse arquivo; nenhum teste trava número
   próprio. Cada entrega/publicação sobe esse valor.
+- **Rodapé e Sobre**: botão Termos removido do rodapé (o texto integral segue na
+  etapa de aceite); a tela Sobre perde Começar, Pular e Fechar e encerra pelo tempo
+  (Esc também fecha); o acesso permanente "Sobre a F5 Tec" continua.
+- **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
+  "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
+  segue para leitores de tela.
 
 ## [1.31.0]
 

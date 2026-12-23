@@ -252,15 +252,6 @@
   document
     .getElementById("bootRetry")
     .addEventListener("click", () => window.location.reload());
-  document
-    .getElementById("startPresentation")
-    .addEventListener("click", () => dismiss());
-  document
-    .getElementById("skipPresentation")
-    .addEventListener("click", () => dismiss());
-  document
-    .getElementById("fecharPresentation")
-    .addEventListener("click", () => dismiss());
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     dismiss();
