@@ -13,8 +13,15 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
   de publicação, QA publicado e testes leem esse arquivo; nenhum teste trava número
   próprio. Cada entrega/publicação sobe esse valor.
 - **Rodapé e Sobre**: botão Termos removido do rodapé (o texto integral segue na
-  etapa de aceite); a tela Sobre perde Começar, Pular e Fechar e encerra pelo tempo
-  (Esc também fecha); o acesso permanente "Sobre a F5 Tec" continua.
+  etapa de aceite); a tela Sobre perde Começar, Pular e Fechar e não fecha sozinha:
+  fecha por Esc, clique fora ou pelo acesso permanente "Sobre a F5 Tec".
+- **Balão do Teczinho**: abre por padrão em cada etapa e aba, com a pergunta da
+  etapa; um clique na fala ou no avatar esconde, outro clique reabre; arrastar
+  mantém o estado e, ao soltar, o balão é reposicionado para não cobrir campos.
+  Esconder com o balão aberto antes do alinhamento inicial volta ao título.
+- **Botões**: cantos arredondados e acabamento de vidro 3D em todos os botões
+  (respeita movimento reduzido); cores de cada variante preservadas.
+- **Revisão de respostas**: cartão de vidro e botão verde "Enviar pelo WhatsApp".
 - **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
   "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
   segue para leitores de tela.

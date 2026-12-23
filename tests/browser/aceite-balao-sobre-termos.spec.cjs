@@ -89,8 +89,7 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
   await abrirCliente(page, { width: 1280, height: 900 });
   const avatar = page.locator("#teczinhoAvatar");
   const root = page.locator("#teczinho");
-  // Na posição inicial, o balão aberto não cobre título nem controles.
-  await avatar.click();
+  // Na posição inicial, o balão (aberto por padrão) não cobre título nem controles.
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   expect(
     await page.evaluate(() => {
