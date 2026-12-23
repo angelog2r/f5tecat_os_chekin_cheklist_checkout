@@ -7,6 +7,7 @@ const fs = require("node:fs"),
 const { preparar, conferirProducao } = require("../scripts/publicacao.cjs");
 const {
   validarArtefato,
+  selecionarArtefatoPages,
   manifestarProducao,
 } = require("../scripts/obter-producao.cjs");
 const hash = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -139,27 +140,82 @@ test("destino destrutivo e artefato Pages adulterado são recusados", (t) => {
     () => preparar(origem, build, origem, { baseline }),
     /destrutivo/,
   );
+  const bytes = Buffer.from("ARTEFATO-VALIDO");
+  const digest = hash(bytes);
+  const sha = "a".repeat(40);
   const meta = {
-    id: 17046393150,
+    id: 17586057793,
     name: "github-pages",
     expired: false,
-    workflow_run: { id: 49896151799 },
-    digest:
-      "sha256:341788debba72cc8efd391bab2343d2854972e1fe64f642c8f91af07a4cf578a",
+    workflow_run: {
+      id: 51146690792,
+      head_branch: "main",
+      head_sha: sha,
+      repository_id: 1464187393,
+      head_repository_id: 1464187393,
+    },
+    digest: `sha256:${digest}`,
   };
+  assert.equal(selecionarArtefatoPages([meta, { name: "outro" }]), meta);
+  assert.throws(() => selecionarArtefatoPages([]), /divergente ou ausente/);
+  assert.throws(
+    () => selecionarArtefatoPages([meta, { ...meta, id: meta.id + 1 }]),
+    /divergente ou ausente/,
+  );
+  assert.doesNotThrow(() =>
+    validarArtefato(meta, bytes, {
+      id: meta.id,
+      run: meta.workflow_run.id,
+      sha,
+      digest,
+    }),
+  );
+  assert.doesNotThrow(() =>
+    validarArtefato(meta, bytes, { run: meta.workflow_run.id, sha }),
+  );
   for (const alteracao of [
-    {},
     { expired: true },
+    { name: "outro" },
     { id: 1 },
-    { workflow_run: { id: 1 } },
+    {
+      workflow_run: {
+        ...meta.workflow_run,
+        id: 1,
+      },
+    },
+    {
+      workflow_run: {
+        ...meta.workflow_run,
+        head_branch: "feature",
+      },
+    },
+    {
+      workflow_run: {
+        ...meta.workflow_run,
+        head_sha: "b".repeat(40),
+      },
+    },
+    {
+      workflow_run: {
+        ...meta.workflow_run,
+        head_repository_id: 999,
+      },
+    },
     { digest: "sha256:" + "0".repeat(64) },
+    { digest: "invalido" },
   ])
     assert.throws(
       () =>
-        validarArtefato(
-          { ...meta, ...alteracao },
-          Buffer.from("ARTEFATO-FALSO"),
-        ),
+        validarArtefato({ ...meta, ...alteracao }, bytes, {
+          id: meta.id,
+          run: meta.workflow_run.id,
+          sha,
+          digest,
+        }),
       /divergente/,
     );
+  assert.throws(
+    () => validarArtefato(meta, Buffer.from("ARTEFATO-FALSO"), { sha }),
+    /divergente/,
+  );
 });

@@ -102,7 +102,7 @@ O servidor de desenvolvimento escuta em `0.0.0.0`; `PORT` permite trocar a porta
 | `vendor/` | jsPDF, LZString, QRCode e licenças; a licença Bootstrap Icons cobre os ícones SVG incorporados |
 | `scripts/serve.cjs`, `build.cjs`, `public-files.cjs`, `public-content.cjs` | Servidor local e publicação por lista explícita de arquivos permitidos |
 | `scripts/laboratorio.cjs` | Renderizador das páginas `/dark-tech/` (compatibilidade de endereço) no build/servidor; fixture de regressão de contratos legados |
-| `scripts/publicacao.cjs`, `obter-producao.cjs`, `conferir-deployment.cjs`, `producao-base.json` | Publicador único, conferência do artefato anterior e baseline da produção |
+| `scripts/publicacao.cjs`, `obter-producao.cjs`, `conferir-deployment.cjs`, `producao-base.json` | Publicador único, âncora verificada da produção e checagem dinâmica da linhagem na `main` |
 | `scripts/vendor.cjs` | Atualização reproduzível das bibliotecas e suas licenças |
 | `tests/`, `playwright.config.cjs` | Regressões automatizadas; `tests/fixtures/` contém uma imagem sintética usada nos testes de fotos |
 | `.github/workflows/test.yml` | Validação em push/pull request |
@@ -122,7 +122,7 @@ O servidor de desenvolvimento escuta em `0.0.0.0`; `PORT` permite trocar a porta
 
 ## Publicação
 
-Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz do repositório: testes, ferramentas e documentos técnicos não são conteúdo do site. A lista única está em `scripts/public-files.cjs`. No GitHub Pages, a origem é **GitHub Actions**. O workflow `deploy.yml` testa, gera e publica o artefato em cada push na `main`; a execução manual também é limitada à `main`.
+Publique **somente `dist/`** em hospedagem estática HTTPS. Não publique a raiz do repositório: testes, ferramentas e documentos técnicos não são conteúdo do site. A lista única está em `scripts/public-files.cjs`. No GitHub Pages, a origem é **GitHub Actions**. O workflow `test.yml` valida cada push e pull request; o workflow `deploy.yml` é disparado **manualmente** (`workflow_dispatch`, com confirmação `PUBLICAR-PRODUCAO`) e exclusivamente na `main`.
 
 **Regra de entrega:** PR só é mergeado com **todos os checks verdes** (mesmo com publicação autorizada); check que falhar é corrigido na mesma entrega antes do merge. Detalhe em [Publicação](docs/PUBLICACAO.md). A hospedagem é exclusivamente o GitHub Pages — a Vercel não é usada (nenhuma configuração dela existe no repositório).
 
