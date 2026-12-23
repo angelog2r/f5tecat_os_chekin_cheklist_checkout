@@ -511,7 +511,7 @@ export function iniciarFluxoGuiado({
     const falas = {
       cliente:
         "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
-      cpf: "Pode informar teu CPF. Se preferir não passar, digita zero.",
+      cpf: "Teu CPF ajuda a validar a garantia certinho. Se preferir não informar, digita zero.",
       telefone:
         "Qual WhatsApp fica melhor pra gente falar contigo? Confere o DDD também.",
       telefoneAdicional:

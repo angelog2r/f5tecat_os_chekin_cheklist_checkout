@@ -40,27 +40,6 @@ try {
   window.document
     .getElementById("btnSobreF5Tec")
     ?.addEventListener("click", () => window.F5TECBoot?.reapresentar());
-  // Botão dedicado aos Termos canônicos integrais (mesma fonte do bloco do
-  // fluxo), acessível sem senha e sem depender da etapa atual.
-  const dialogoTermos = window.document.getElementById("dialogoTermos");
-  window.document
-    .getElementById("btnTermosF5Tec")
-    ?.addEventListener("click", () => {
-      if (!dialogoTermos || dialogoTermos.open) return;
-      renderizarTermosCanonicos(window.document);
-      // Os termos abrem do começo: focar o botão de fechar (no fim do diálogo)
-      // rolava tudo para o final. O foco vai ao próprio texto, sem rolagem.
-      const caixa = dialogoTermos.querySelector(".terms-box");
-      dialogoTermos.showModal();
-      dialogoTermos.scrollTop = 0;
-      if (caixa) {
-        caixa.scrollTop = 0;
-        caixa.focus({ preventScroll: true });
-      }
-    });
-  window.document
-    .getElementById("fecharDialogoTermos")
-    ?.addEventListener("click", () => dialogoTermos?.close());
   // Identificar a impressão do build no rodapé: o build público injeta
   // build=<id> em todas as referências locais do HTML (o entry pode ser
   // app-entry.mjs no repositório ou endereco-principal.mjs na publicação).

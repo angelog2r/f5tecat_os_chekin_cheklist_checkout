@@ -145,7 +145,7 @@ test("nome tem apenas balão; CPF usa uma fala própria sem repetir a nota", (t)
   assert.equal(guia.revelar(doc.getElementById("cpf")), true);
   assert.equal(
     doc.getElementById("teczinhoFala").textContent,
-    "Pode informar teu CPF. Se preferir não passar, digita zero.",
+    "Teu CPF ajuda a validar a garantia certinho. Se preferir não informar, digita zero.",
   );
   assert.equal(
     doc.getElementById("ajudaCPF").textContent,

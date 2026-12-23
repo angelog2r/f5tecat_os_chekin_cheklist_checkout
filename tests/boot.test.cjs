@@ -37,19 +37,12 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura inicia com loading e oferece começar ou pular na apresentação", (t) => {
+test("abertura inicia com loading; a apresentação não tem botões (fecha pelo tempo)", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
   assert.equal(doc.getElementById("presentationPanel").hidden, true);
-  assert.equal(
-    doc.getElementById("startPresentation").textContent,
-    "Começar atendimento",
-  );
-  assert.equal(
-    doc.getElementById("skipPresentation").textContent,
-    "Pular abertura",
-  );
+  assert.equal(doc.querySelectorAll("#presentationPanel button").length, 0);
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {
@@ -204,12 +197,12 @@ function timedBoot(t, { reducedMotion = false } = {}) {
   };
 }
 
-test("começar ou pular encerra a apresentação e a abertura repete após recarga", (t) => {
+test("a apresentação encerra pelo tempo e a abertura repete após recarga", (t) => {
   const { w, doc, advance } = timedBoot(t);
   w.F5TECBoot.ready();
   advance(5000);
   assert.equal(doc.getElementById("presentationPanel").hidden, false);
-  doc.getElementById("skipPresentation").click();
+  advance(10000);
   assert.equal(doc.getElementById("bootScreen").open, false);
   assert.equal(w.localStorage.getItem("f5tec:abertura-assistida"), "1");
   // Visita anterior não pula o fluxo: boas-vindas → Sobre em toda carga.
@@ -250,7 +243,7 @@ test("Sobre reabre várias vezes na mesma carga pelo F5TECBoot", (t) => {
   w.F5TECBoot.ready();
   advance(5000);
   assert.equal(doc.getElementById("presentationPanel").hidden, false);
-  doc.getElementById("fecharPresentation").click();
+  advance(10000);
   assert.equal(doc.getElementById("bootScreen").open, false);
   for (let tentativa = 1; tentativa <= 3; tentativa++) {
     w.F5TECBoot.reapresentar();
@@ -260,7 +253,7 @@ test("Sobre reabre várias vezes na mesma carga pelo F5TECBoot", (t) => {
       `reabertura ${tentativa}`,
     );
     assert.equal(doc.getElementById("presentationPanel").hidden, false);
-    doc.getElementById("fecharPresentation").click();
+    advance(10000);
     assert.equal(doc.getElementById("bootScreen").open, false);
   }
 });

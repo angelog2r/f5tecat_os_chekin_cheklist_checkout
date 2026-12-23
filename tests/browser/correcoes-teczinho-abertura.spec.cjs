@@ -285,13 +285,11 @@ test("termos abrem do começo, texto integral e sem rolagem", async ({
   page,
 }) => {
   await abrirCliente(page, { width: 390, height: 844 });
-  await page.locator("#btnTermosF5Tec").click();
-  await expect(page.locator("#dialogoTermos")).toHaveAttribute("open", "");
+  // Sem botão de Termos no rodapé: o texto integral fica na etapa de aceite.
+  await expect(page.locator("#btnTermosF5Tec")).toHaveCount(0);
   const TERMOS_CANONICOS = await termosCanonicos();
   const estado = await page.evaluate((TERMOS_CANONICOS) => {
-    const dialogo = document.getElementById("dialogoTermos");
-    const caixa = dialogo.querySelector(".terms-box");
-    const titulo = dialogo.querySelector("h2").getBoundingClientRect();
+    const caixa = document.querySelector("#blocoTermos .terms-box");
     const renderizados = [...caixa.children].flatMap((el) =>
       el.tagName === "UL"
         ? [...el.children].map((item) => item.textContent)
@@ -304,28 +302,14 @@ test("termos abrem do começo, texto integral e sem rolagem", async ({
       .filter((linha) => linha.trim() && !/^-{3,}$/.test(linha.trim()))
       .map((linha) => linha.replace(/^• /, "").replace(/\*\*/g, ""));
     return {
-      dialogoScroll: dialogo.scrollTop,
       caixaScroll: caixa.scrollTop,
-      tituloVisivel: titulo.top >= 0 && titulo.top < innerHeight,
       integral: JSON.stringify(renderizados) === JSON.stringify(canonicos),
       primeiro: renderizados[0],
     };
   }, TERMOS_CANONICOS);
-  expect(estado.dialogoScroll).toBe(0);
   expect(estado.caixaScroll).toBe(0);
-  expect(estado.tituloVisivel).toBe(true);
   expect(estado.integral).toBe(true);
   expect(estado.primeiro).toContain("TERMOS DE SERVIÇO E GARANTIA");
-  // Rolar, fechar e reabrir: continua do começo.
-  await page.locator("#dialogoTermos .terms-box").evaluate((el) => {
-    el.scrollTop = 400;
-  });
-  await page.locator("#fecharDialogoTermos").click();
-  await page.locator("#btnTermosF5Tec").click();
-  await expect(page.locator("#dialogoTermos .terms-box")).toHaveJSProperty(
-    "scrollTop",
-    0,
-  );
 });
 
 test("computador: arrasto a partir da posição padrão move o Teczinho, sem arrasto nativo da imagem", async ({
@@ -410,7 +394,7 @@ for (const comOS of [false, true]) {
     await page.clock.runFor(200);
     // Primeira abertura: conclui o fluxo e grava uma OS de teste.
     await page.clock.runFor(5000);
-    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await page.clock.runFor(10000);
     await expect(page.locator("#cliente")).toBeVisible();
     if (comOS)
       await page.evaluate(() =>
@@ -437,7 +421,7 @@ for (const comOS of [false, true]) {
         document.body.classList.contains("f5tec-pronto"),
       ),
     ).toBe(false);
-    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await page.clock.runFor(10000);
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
 
@@ -457,7 +441,7 @@ for (const comOS of [false, true]) {
     // Sobre reabre pelo caminho permanente, com e sem OS salva.
     await page.locator("#btnSobreF5Tec").click();
     await expect(page.locator("#presentationPanel")).toBeVisible();
-    await page.locator("#fecharPresentation").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
     const osSalvas = await page.evaluate(

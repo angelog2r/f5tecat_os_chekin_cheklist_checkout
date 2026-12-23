@@ -48,11 +48,6 @@
       <p class="presentation-tagline"><strong>F5 Tec: conforto, agilidade e tecnologia ao seu alcance!</strong></p>
     </div>
     <p class="presentation-next">Seu atendimento começa quando você escolher.</p>
-    <div class="presentation-actions">
-      <button type="button" id="startPresentation">Começar atendimento</button>
-      <button type="button" id="skipPresentation">Pular abertura</button>
-      <button type="button" id="fecharPresentation" class="presentation-fechar">Fechar</button>
-    </div>
     <span class="presentation-timer" aria-hidden="true"></span>
   </section>
   <p class="boot-footer">Sistema de ordens de serviço <span aria-hidden="true">·</span> <span id="bootVersion">F5 Tec OS</span></p>
@@ -239,7 +234,7 @@
       <div class="field">
         <label for="cpf">CPF *</label>
         <input type="text" id="cpf" required inputmode="numeric" maxlength="14" pattern="(?:0|\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})" autocomplete="off" placeholder="000.000.000-00" aria-describedby="ajudaCPF">
-        <small id="ajudaCPF" class="field-note">Se não quiser informar o CPF, digite 0.</small>
+        <small id="ajudaCPF" class="visually-hidden">Se não quiser informar o CPF, digite 0.</small>
       </div>
       <div class="field">
         <label for="telefone">Telefone / WhatsApp *</label>
@@ -1247,11 +1242,6 @@
     </div>
   </div>
 </section>
-  <dialog id="dialogoTermos" class="dialogo-termos" aria-labelledby="tituloDialogoTermos">
-    <h2 id="tituloDialogoTermos">Termos de Serviço e Garantia</h2>
-    <div class="terms-box terms-box-dialogo" tabindex="0" role="region" aria-label="Texto completo dos termos"></div>
-    <button type="button" id="fecharDialogoTermos">Fechar termos</button>
-  </dialog>
 </main>
 
 <footer class="site-footer" role="contentinfo">
@@ -1321,7 +1311,6 @@
     </details>
     <p class="site-footer-versao"><small>Versão do sistema: <span id="versaoSistema">—</span><span id="buildSistema" class="site-footer-build"></span></small></p>
     <button type="button" id="btnSobreF5Tec" class="site-footer-btn-sobre">Sobre a F5 Tec</button>
-    <button type="button" id="btnTermosF5Tec" class="site-footer-btn-sobre">Termos de serviço e garantia</button>
 
   </div>
 </footer>
