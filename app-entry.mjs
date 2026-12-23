@@ -48,8 +48,15 @@ try {
     ?.addEventListener("click", () => {
       if (!dialogoTermos || dialogoTermos.open) return;
       renderizarTermosCanonicos(window.document);
+      // Os termos abrem do começo: focar o botão de fechar (no fim do diálogo)
+      // rolava tudo para o final. O foco vai ao próprio texto, sem rolagem.
+      const caixa = dialogoTermos.querySelector(".terms-box");
       dialogoTermos.showModal();
-      window.document.getElementById("fecharDialogoTermos")?.focus();
+      dialogoTermos.scrollTop = 0;
+      if (caixa) {
+        caixa.scrollTop = 0;
+        caixa.focus({ preventScroll: true });
+      }
     });
   window.document
     .getElementById("fecharDialogoTermos")
@@ -59,15 +66,21 @@ try {
   // app-entry.mjs no repositório ou endereco-principal.mjs na publicação).
   // Sem build injetado (servidor local/testes), o rodapé diz isso explicitamente
   // em vez de deixar o campo vazio.
-  const refComBuild = window.document.querySelector(
-    'script[src*="[?&]build="], link[href*="[?&]build="]',
-  );
-  const buildId = refComBuild
-    ? new URL(
-        refComBuild.getAttribute("src") || refComBuild.getAttribute("href"),
-        window.location.href,
-      ).searchParams.get("build")
-    : null;
+  // (Seletor CSS não compara parte de query; por isso o atributo é lido e o
+  // parâmetro build é extraído com URL. Só identificadores de 20 hex contam.)
+  const referencias = [
+    ...window.document.querySelectorAll("script[src], link[href]"),
+  ].map((el) => el.getAttribute("src") || el.getAttribute("href") || "");
+  const buildId =
+    referencias
+      .map((ref) => {
+        try {
+          return new URL(ref, window.location.href).searchParams.get("build");
+        } catch {
+          return null;
+        }
+      })
+      .find((valor) => /^[a-f0-9]{20}$/.test(valor || "")) || null;
   window.document
     .getElementById("buildSistema")
     ?.append(
@@ -80,9 +93,9 @@ try {
     .getElementById("versaoSistema")
     ?.textContent?.trim();
   if (versaoPublicada) window.F5TECBoot?.registrarVersao(versaoPublicada);
-  // A CSS crítica esconde a interface até a abertura ser encerrada; a
-  // conclusão da aplicação também libera o conteúdo, mesmo sem o boot.
-  window.document.body.classList.add("f5tec-pronto");
+  // A CSS crítica esconde a interface até a abertura ser encerrada. O conteúdo
+  // NÃO é liberado aqui: quem libera é o fim da abertura (boas-vindas → Sobre),
+  // para nunca aparecer atrás do diálogo nem em outra ordem.
   // Teczinho acompanha só a área do cliente (a página do formulário).
   if (window.document.getElementById("formOS"))
     iniciarTeczinho(window.document, { momento: "chegada" });

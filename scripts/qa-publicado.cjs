@@ -24,6 +24,7 @@ async function main() {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
+      hasTouch: true,
     });
     await context.addInitScript(
       ({ chave, os }) => {
@@ -79,6 +80,15 @@ async function main() {
       buildId,
     );
     await verificarClienteSemLoginNemEtapas(page);
+    assert.equal(
+      await page.locator("#buildSistema").textContent(),
+      ` · build ${buildId}`,
+      "rodapé mostra o build realmente publicado (SHA do build)",
+    );
+    assert.equal(
+      (await page.locator("#versaoSistema").textContent()).trim(),
+      "1.31.0",
+    );
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await esperarInicializacao(page);
@@ -311,42 +321,44 @@ async function verificarNovoAtendimentoEResponsivo(page) {
 
   await confirmarMarca();
   await page.locator("#teczinhoAvatar").click();
-  assert.equal(await page.locator("#flowHelp").isVisible(), true);
+  assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "true",
   );
-  const ajudaDentroDaTela = await page.locator("#flowHelp").evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const protegidos = [
-      "#flowTitle",
-      "#cliente",
-      "#flowBack",
-      "#flowNewService",
-      "#flowNext",
-    ]
-      .map((seletor) => document.querySelector(seletor))
-      .filter((elemento) => elemento?.getClientRects().length)
-      .map((elemento) => elemento.getBoundingClientRect());
-    return {
-      within:
-        box.left >= 0 &&
-        box.top >= 0 &&
-        box.right <= innerWidth &&
-        box.bottom <= innerHeight,
-      cobreControle: protegidos.some(
-        (r) =>
-          box.left < r.right &&
-          box.right > r.left &&
-          box.top < r.bottom &&
-          box.bottom > r.top,
-      ),
-    };
-  });
+  const ajudaDentroDaTela = await page
+    .locator("#teczinhoFala")
+    .evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const protegidos = [
+        "#flowTitle",
+        "#cliente",
+        "#flowBack",
+        "#flowNewService",
+        "#flowNext",
+      ]
+        .map((seletor) => document.querySelector(seletor))
+        .filter((elemento) => elemento?.getClientRects().length)
+        .map((elemento) => elemento.getBoundingClientRect());
+      return {
+        within:
+          box.left >= 0 &&
+          box.top >= 0 &&
+          box.right <= innerWidth &&
+          box.bottom <= innerHeight,
+        cobreControle: protegidos.some(
+          (r) =>
+            box.left < r.right &&
+            box.right > r.left &&
+            box.top < r.bottom &&
+            box.bottom > r.top,
+        ),
+      };
+    });
   assert.equal(ajudaDentroDaTela.within, true);
   assert.equal(ajudaDentroDaTela.cobreControle, false);
   await page.locator("#teczinhoAvatar").click();
-  assert.equal(await page.locator("#flowHelp").isVisible(), false);
+  assert.equal(await page.locator("#teczinhoFala").isVisible(), false);
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "false",
@@ -411,8 +423,11 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   await confirmarMarca();
 }
 
+// Arrasto de verdade: mouse real nos cantos pares e toque real (CDP) nos
+// ímpares. Eventos sintéticos não reproduzem o arrasto nativo do navegador.
 async function verificarArrastoTeczinho(page) {
   const viewport = page.viewportSize();
+  const cdp = await page.context().newCDPSession(page);
   for (const [indice, canto] of [
     "superior esquerda",
     "superior direita",
@@ -430,32 +445,40 @@ async function verificarArrastoTeczinho(page) {
         ? Math.max(margem, viewport.height - antes.height - margem)
         : margem,
     };
-    await page.evaluate(
-      ({ x, y, dx, dy, pointerId }) => {
-        const botao = document.getElementById("teczinhoAvatar");
-        const enviar = (target, type, clientX, clientY) =>
-          target.dispatchEvent(
-            new window.PointerEvent(type, {
-              bubbles: true,
-              cancelable: true,
-              pointerId,
-              pointerType: "touch",
-              clientX,
-              clientY,
-            }),
-          );
-        enviar(botao, "pointerdown", x, y);
-        enviar(document, "pointermove", x + dx, y + dy);
-        enviar(document, "pointerup", x + dx, y + dy);
-      },
-      {
-        x: avatar.x + avatar.width / 2,
-        y: avatar.y + avatar.height / 2,
-        dx: alvo.x - antes.x,
-        dy: alvo.y - antes.y,
-        pointerId: indice + 41,
-      },
-    );
+    const inicio = {
+      x: avatar.x + avatar.width / 2,
+      y: avatar.y + avatar.height / 2,
+    };
+    const destino = {
+      x: inicio.x + (alvo.x - antes.x),
+      y: inicio.y + (alvo.y - antes.y),
+    };
+    if (indice % 2 === 0) {
+      await page.mouse.move(inicio.x, inicio.y);
+      await page.mouse.down();
+      await page.mouse.move(destino.x, destino.y, { steps: 8 });
+      await page.mouse.up();
+    } else {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: inicio.x, y: inicio.y, id: 1 }],
+      });
+      for (let passo = 1; passo <= 8; passo++)
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [
+            {
+              x: inicio.x + ((destino.x - inicio.x) * passo) / 8,
+              y: inicio.y + ((destino.y - inicio.y) * passo) / 8,
+              id: 1,
+            },
+          ],
+        });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    }
     const depois = await page.locator("#teczinho").boundingBox();
     assert.ok(depois.x >= 0 && depois.y >= 0, `${canto} sem corte`);
     assert.ok(
@@ -463,10 +486,12 @@ async function verificarArrastoTeczinho(page) {
         depois.y + depois.height <= viewport.height,
       `${canto} permanece dentro da área visível`,
     );
-    assert.ok(Math.abs(depois.x - alvo.x) <= 1, `${canto} alcançado`);
-    assert.ok(Math.abs(depois.y - alvo.y) <= 1, `${canto} alcançado`);
+    assert.ok(
+      Math.abs(depois.x - alvo.x) <= 1 && Math.abs(depois.y - alvo.y) <= 1,
+      `${canto} alcançado pelo ${indice % 2 === 0 ? "mouse" : "toque"} real`,
+    );
     assert.equal(await page.evaluate(() => window.scrollY), 0);
-    assert.equal(await page.locator("#flowHelp").isVisible(), false);
+    assert.equal(await page.locator("#teczinhoFala").isVisible(), false);
   }
 }
 
@@ -606,15 +631,20 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   });
   assert.equal(ajuda.painelOculto, true, "ajuda não aparece antes do clique");
   assert.equal(
+    await page.locator("#teczinhoFala").isVisible(),
+    false,
+    "balão do Teczinho começa fechado",
+  );
+  assert.equal(
     ajuda.detalhesAbertos,
     0,
     "explicações de ajuda iniciam recolhidas",
   );
   if (ajuda.disponivel) {
     await page.locator("#flowTechHelpButton").click();
-    assert.equal(await page.locator("#flowHelp").isVisible(), true);
+    assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
     await page.locator("#flowTechHelpButton").click();
-    assert.equal(await page.locator("#flowHelp").isVisible(), false);
+    assert.equal(await page.locator("#teczinhoFala").isVisible(), false);
   }
 
   await page.locator("#teczinho").waitFor({ state: "visible" });
@@ -669,9 +699,14 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   );
   await page.locator("#teczinhoAvatar").click();
   assert.equal(
-    await page.locator("#flowHelp").isVisible(),
+    await page.locator("#teczinhoFala").isVisible(),
     true,
     "um clique abre a ajuda",
+  );
+  assert.notEqual(
+    (await page.locator("#teczinhoFala").textContent()).trim(),
+    "",
+    "o balão abre com o texto da ajuda",
   );
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
@@ -679,7 +714,7 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   );
   await page.locator("#teczinhoAvatar").click();
   assert.equal(
-    await page.locator("#flowHelp").isVisible(),
+    await page.locator("#teczinhoFala").isVisible(),
     false,
     "um clique fecha a ajuda",
   );

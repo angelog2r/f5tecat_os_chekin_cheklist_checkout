@@ -1,0 +1,468 @@
+const { test, expect } = require("@playwright/test");
+const { bustLocalReferences } = require("../../scripts/cache-bust.cjs");
+
+async function termosCanonicos() {
+  const { TERMOS_CANONICOS } =
+    await import("../../modules/termos-canonicos.mjs");
+  return TERMOS_CANONICOS;
+}
+
+// Correções do Teczinho (balão inteiro, arrasto real com mouse e toque),
+// rodapé com o build publicado, termos do começo e abertura sem flash.
+
+const CANTOS = [
+  "superior esquerda",
+  "superior direita",
+  "inferior direita",
+  "inferior esquerda",
+];
+
+async function abrirCliente(page, viewport) {
+  await page.setViewportSize(viewport);
+  await page.route("https://**/*", (route) => route.abort());
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#teczinhoAvatar")).toBeVisible();
+}
+
+function alvoDoCanto(viewport, box, nome) {
+  const margem = 4;
+  return {
+    x: nome.endsWith("direita")
+      ? Math.max(margem, viewport.width - box.width - margem)
+      : margem,
+    y: nome.startsWith("inferior")
+      ? Math.max(margem, viewport.height - box.height - margem)
+      : margem,
+  };
+}
+
+async function arrastarComMouse(page, nome) {
+  const viewport = page.viewportSize();
+  const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+  const antes = await page.locator("#teczinho").boundingBox();
+  const alvo = alvoDoCanto(viewport, antes, nome);
+  const inicio = {
+    x: avatar.x + avatar.width / 2,
+    y: avatar.y + avatar.height / 2,
+  };
+  await page.mouse.move(inicio.x, inicio.y);
+  await page.mouse.down();
+  await page.mouse.move(
+    inicio.x + alvo.x - antes.x,
+    inicio.y + alvo.y - antes.y,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+}
+
+async function arrastarComToque(page, cdp, nome) {
+  const viewport = page.viewportSize();
+  const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+  const antes = await page.locator("#teczinho").boundingBox();
+  const alvo = alvoDoCanto(viewport, antes, nome);
+  const inicio = {
+    x: avatar.x + avatar.width / 2,
+    y: avatar.y + avatar.height / 2,
+  };
+  const fim = {
+    x: inicio.x + alvo.x - antes.x,
+    y: inicio.y + alvo.y - antes.y,
+  };
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: inicio.x, y: inicio.y, id: 1 }],
+  });
+  for (let passo = 1; passo <= 8; passo++)
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [
+        {
+          x: inicio.x + ((fim.x - inicio.x) * passo) / 8,
+          y: inicio.y + ((fim.y - inicio.y) * passo) / 8,
+          id: 1,
+        },
+      ],
+    });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+}
+
+async function medirBalao(page) {
+  return page.evaluate(() => {
+    const caixa = (el) => {
+      const b = el.getBoundingClientRect();
+      return {
+        left: b.left,
+        top: b.top,
+        right: b.right,
+        bottom: b.bottom,
+        width: b.width,
+      };
+    };
+    const fala = document.getElementById("teczinhoFala");
+    const cobertos = [
+      ...document.querySelectorAll("input,select,textarea,button"),
+    ]
+      .filter((el) => !el.closest("#teczinho") && el.getClientRects().length)
+      .filter((el) => !el.closest("[hidden], [inert], dialog:not([open])"))
+      .filter((el) => {
+        const a = caixa(fala);
+        const b = caixa(el);
+        return (
+          a.left < b.right &&
+          b.left < a.right &&
+          a.top < b.bottom &&
+          b.top < a.bottom
+        );
+      })
+      .map((el) => el.id || el.tagName);
+    return {
+      vw: innerWidth,
+      vh: innerHeight,
+      root: caixa(document.getElementById("teczinho")),
+      avatar: caixa(document.getElementById("teczinhoAvatar")),
+      fala: caixa(fala),
+      visivel: getComputedStyle(fala).display !== "none",
+      cauda: getComputedStyle(fala, "::before").content,
+      balao: document.getElementById("teczinho").dataset.balao,
+      cobertos,
+    };
+  });
+}
+
+function expectInteiro(medida, rotulo) {
+  const tolerancia = 0.5;
+  expect(medida.root.left, `${rotulo}: borda esquerda`).toBeGreaterThanOrEqual(
+    0,
+  );
+  expect(medida.root.top, `${rotulo}: borda superior`).toBeGreaterThanOrEqual(
+    0,
+  );
+  expect(medida.root.right, `${rotulo}: borda direita`).toBeLessThanOrEqual(
+    medida.vw + tolerancia,
+  );
+  expect(medida.root.bottom, `${rotulo}: borda inferior`).toBeLessThanOrEqual(
+    medida.vh + tolerancia,
+  );
+  // O avatar inteiro (nunca cortado) e o balão inteiro estão na tela.
+  expect(medida.avatar.right).toBeLessThanOrEqual(medida.vw + tolerancia);
+  expect(medida.avatar.left).toBeGreaterThanOrEqual(0);
+  expect(medida.fala.left).toBeGreaterThanOrEqual(0);
+  expect(medida.fala.right).toBeLessThanOrEqual(medida.vw + tolerancia);
+  expect(medida.fala.top).toBeGreaterThanOrEqual(0);
+  expect(medida.fala.bottom).toBeLessThanOrEqual(medida.vh + tolerancia);
+  // Balão de quadrinho com rabinho (pseudo-elemento presente) e sem espremer.
+  expect(medida.cauda, `${rotulo}: rabinho`).not.toBe("none");
+  expect(
+    medida.fala.width,
+    `${rotulo}: balão não espremido`,
+  ).toBeGreaterThanOrEqual(150);
+  expect(medida.cobertos, `${rotulo}: sem cobrir campos ou botões`).toEqual([]);
+}
+
+for (const [rotulo, viewport, toque] of [
+  ["computador 1280", { width: 1280, height: 900 }, false],
+  ["celular 390", { width: 390, height: 844 }, true],
+]) {
+  test(`${rotulo}: balão inteiro e avatar inteiro nos quatro cantos, com mouse`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport,
+      isMobile: toque,
+      hasTouch: toque,
+    });
+    const page = await context.newPage();
+    try {
+      await abrirCliente(page, viewport);
+      for (const canto of CANTOS) {
+        await arrastarComMouse(page, canto);
+        await page.locator("#teczinhoAvatar").click();
+        await expect(page.locator("#teczinhoFala")).toBeVisible();
+        expectInteiro(await medirBalao(page), `${rotulo} ${canto}`);
+        await page.keyboard.press("Escape");
+        await expect(page.locator("#teczinhoFala")).toBeHidden();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("celular: arrasto com toque real move o Teczinho; toque curto abre com um toque", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  try {
+    await abrirCliente(page, { width: 390, height: 844 });
+    const cdp = await context.newCDPSession(page);
+    const antes = await page.locator("#teczinho").boundingBox();
+    await arrastarComToque(page, cdp, "superior esquerda");
+    const depois = await page.locator("#teczinho").boundingBox();
+    expect(depois.x).toBeLessThan(antes.x);
+    expect(depois.y).toBeLessThan(antes.y);
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    // Toque curto: um toque abre a ajuda, outro toque fecha.
+    const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+    await page.touchscreen.tap(
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+    );
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    await expect(page.locator("#teczinhoFala")).not.toBeEmpty();
+    await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+test("computador: arrasto real com mouse move o Teczinho, sem abrir a ajuda; clique curto abre com um clique", async ({
+  page,
+}) => {
+  await abrirCliente(page, { width: 1280, height: 900 });
+  // O navegador não pode cancelar o gesto (arrasto nativo da imagem).
+  await page.evaluate(() => {
+    window.__cancelamentos = 0;
+    window.__arrastoNativo = 0;
+    document.addEventListener("pointercancel", () => window.__cancelamentos++);
+    document
+      .getElementById("teczinhoAvatar")
+      .addEventListener("dragstart", () => window.__arrastoNativo++);
+  });
+  const antes = await page.locator("#teczinho").boundingBox();
+  await arrastarComMouse(page, "inferior esquerda");
+  expect(await page.evaluate(() => window.__arrastoNativo)).toBe(0);
+  expect(await page.evaluate(() => window.__cancelamentos)).toBe(0);
+  const depois = await page.locator("#teczinho").boundingBox();
+  expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
+  expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+});
+
+test("rodapé mostra a versão e o SHA (impressão) do build publicado", async ({
+  page,
+}) => {
+  const build = "0123456789abcdef0123";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (route) => route.abort());
+  await page.route("**/f5tec-pages/?sem-instrumentacao=1", async (route) => {
+    const resposta = await route.fetch();
+    const html = bustLocalReferences(await resposta.text(), build);
+    await route.fulfill({
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: html,
+    });
+  });
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#buildSistema")).toHaveText(` · build ${build}`);
+  await expect(page.locator("#versaoSistema")).toHaveText("1.31.0");
+});
+
+test("termos abrem do começo, texto integral e sem rolagem", async ({
+  page,
+}) => {
+  await abrirCliente(page, { width: 390, height: 844 });
+  await page.locator("#btnTermosF5Tec").click();
+  await expect(page.locator("#dialogoTermos")).toHaveAttribute("open", "");
+  const TERMOS_CANONICOS = await termosCanonicos();
+  const estado = await page.evaluate((TERMOS_CANONICOS) => {
+    const dialogo = document.getElementById("dialogoTermos");
+    const caixa = dialogo.querySelector(".terms-box");
+    const titulo = dialogo.querySelector("h2").getBoundingClientRect();
+    const renderizados = [...caixa.children].flatMap((el) =>
+      el.tagName === "UL"
+        ? [...el.children].map((item) => item.textContent)
+        : el.tagName === "P"
+          ? [el.textContent]
+          : [],
+    );
+    const canonicos = TERMOS_CANONICOS.trimEnd()
+      .split("\n")
+      .filter((linha) => linha.trim() && !/^-{3,}$/.test(linha.trim()))
+      .map((linha) => linha.replace(/^• /, "").replace(/\*\*/g, ""));
+    return {
+      dialogoScroll: dialogo.scrollTop,
+      caixaScroll: caixa.scrollTop,
+      tituloVisivel: titulo.top >= 0 && titulo.top < innerHeight,
+      integral: JSON.stringify(renderizados) === JSON.stringify(canonicos),
+      primeiro: renderizados[0],
+    };
+  }, TERMOS_CANONICOS);
+  expect(estado.dialogoScroll).toBe(0);
+  expect(estado.caixaScroll).toBe(0);
+  expect(estado.tituloVisivel).toBe(true);
+  expect(estado.integral).toBe(true);
+  expect(estado.primeiro).toContain("TERMOS DE SERVIÇO E GARANTIA");
+  // Rolar, fechar e reabrir: continua do começo.
+  await page.locator("#dialogoTermos .terms-box").evaluate((el) => {
+    el.scrollTop = 400;
+  });
+  await page.locator("#fecharDialogoTermos").click();
+  await page.locator("#btnTermosF5Tec").click();
+  await expect(page.locator("#dialogoTermos .terms-box")).toHaveJSProperty(
+    "scrollTop",
+    0,
+  );
+});
+
+test("computador: arrasto a partir da posição padrão move o Teczinho, sem arrasto nativo da imagem", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.route("https://**/*", (r) => r.abort());
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await page.evaluate(() => {
+    window.__cancelamentos = 0;
+    window.__arrastoNativo = 0;
+    document.addEventListener("pointercancel", () => window.__cancelamentos++);
+    document
+      .getElementById("teczinhoAvatar")
+      .addEventListener("dragstart", () => window.__arrastoNativo++);
+  });
+  const antes = await page.locator("#teczinho").boundingBox();
+  const avatar = await page.locator("#teczinhoAvatar").boundingBox();
+  const inicio = {
+    x: avatar.x + avatar.width / 2,
+    y: avatar.y + avatar.height / 2,
+  };
+  await page.mouse.move(inicio.x, inicio.y);
+  await page.mouse.down();
+  await page.mouse.move(inicio.x - 75, inicio.y + 55, { steps: 8 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.__arrastoNativo)).toBe(0);
+  expect(await page.evaluate(() => window.__cancelamentos)).toBe(0);
+  const depois = await page.locator("#teczinho").boundingBox();
+  expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
+  expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+});
+
+// Abertura: boas-vindas → Sobre → atendimento, sem flash do conteúdo antigo.
+// Usa o código de produção (?sem-instrumentacao=1): o harness de testes libera
+// o conteúdo sozinho e não representa a abertura real.
+async function linhaDoTempo(page) {
+  return page.evaluate(() => window.__linhaAbertura || []);
+}
+
+for (const comOS of [false, true]) {
+  test(`recarga ${comOS ? "com" : "sem"} OS salva: boas-vindas → Sobre → atendimento, sem pular nem flash`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("https://**/*", (r) => r.abort());
+    await page.clock.install();
+    await page.addInitScript(() => {
+      window.__linhaAbertura = [];
+      const registrar = () => {
+        const boot = document.getElementById("bootScreen");
+        if (!boot) return;
+        const pres = document.getElementById("presentationPanel");
+        const cliente = document.getElementById("cliente");
+        const estado = {
+          aberta: boot.open,
+          fase: boot.dataset.phase || "carregando",
+          apresentacao: Boolean(pres && !pres.hidden),
+          conteudoLiberado: document.body.classList.contains("f5tec-pronto"),
+          clienteVisivel: cliente
+            ? cliente.checkVisibility({ visibilityProperty: true })
+            : false,
+        };
+        const ultimo = window.__linhaAbertura.at(-1);
+        if (!ultimo || JSON.stringify(ultimo) !== JSON.stringify(estado))
+          window.__linhaAbertura.push(estado);
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        new MutationObserver(registrar).observe(document.body, {
+          subtree: true,
+          attributes: true,
+          childList: true,
+        });
+        registrar();
+      });
+    });
+    await page.goto("./?sem-instrumentacao=1");
+    await page.waitForFunction(() => window.F5TECBoot);
+    await page.clock.runFor(200);
+    // Primeira abertura: conclui o fluxo e grava uma OS de teste.
+    await page.clock.runFor(5000);
+    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await expect(page.locator("#cliente")).toBeVisible();
+    if (comOS)
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "f5tec_os_history_v1",
+          JSON.stringify([{ numero: "2026-0001" }]),
+        ),
+      );
+
+    await page.reload();
+    await page.waitForFunction(() => window.F5TECBoot);
+    await expect(page.locator("#bootScreen")).toHaveAttribute("open", "");
+    await expect(page.locator("#bootLoadingPanel")).toBeVisible();
+    // Sem flash: nada do atendimento liberado enquanto a abertura está aberta.
+    expect(
+      await page.evaluate(() =>
+        document.body.classList.contains("f5tec-pronto"),
+      ),
+    ).toBe(false);
+    await page.clock.runFor(5000);
+    await expect(page.locator("#presentationPanel")).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        document.body.classList.contains("f5tec-pronto"),
+      ),
+    ).toBe(false);
+    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#cliente")).toBeVisible();
+
+    const linha = await linhaDoTempo(page);
+    const primeiroSobre = linha.findIndex((e) => e.apresentacao);
+    const primeiroAtendimento = linha.findIndex(
+      (e) => !e.aberta && e.clienteVisivel,
+    );
+    const boasVindas = linha.findIndex((e) => e.aberta && !e.apresentacao);
+    expect(boasVindas).toBeGreaterThan(-1);
+    expect(primeiroSobre).toBeGreaterThan(boasVindas);
+    expect(primeiroAtendimento).toBeGreaterThan(primeiroSobre);
+    // Nunca conteúdo liberado nem visível enquanto a abertura está aberta.
+    expect(linha.filter((e) => e.aberta && e.conteudoLiberado)).toEqual([]);
+    expect(linha.filter((e) => e.aberta && e.clienteVisivel)).toEqual([]);
+
+    // Sobre reabre pelo caminho permanente, com e sem OS salva.
+    await page.locator("#btnSobreF5Tec").click();
+    await expect(page.locator("#presentationPanel")).toBeVisible();
+    await page.locator("#fecharPresentation").click();
+    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#cliente")).toBeVisible();
+    const osSalvas = await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("f5tec_os_history_v1") || "[]").length,
+    );
+    expect(osSalvas).toBe(comOS ? 1 : 0);
+  });
+}
