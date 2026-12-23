@@ -1,3 +1,4 @@
+/* global document, window */
 // O Sobre (#bootScreen) não fecha sozinho: o teste o fecha como o usuário
 // faria (Esc). Espera o app inicializar e fecha o Sobre só se estiver aberto.
 async function fecharSobre(page) {
