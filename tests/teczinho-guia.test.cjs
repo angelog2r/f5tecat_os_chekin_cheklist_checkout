@@ -178,14 +178,6 @@ test("Ajuda substitui a explicação longa por um painel contextual, sem caixa v
     .getElementById("ajudaSenhaDispositivo")
     .closest("details[data-help-details]");
   assert.ok(detalhes);
-  const event = (type) =>
-    avatar.dispatchEvent(
-      new doc.defaultView.MouseEvent(type, {
-        bubbles: true,
-        clientX: 10,
-        clientY: 10,
-      }),
-    );
   // Ao chegar na etapa, o balão já está aberto com a frase da etapa.
   assert.equal(avatar.getAttribute("aria-expanded"), "true");
   assert.equal(doc.getElementById("flowHelp").hidden, true);
