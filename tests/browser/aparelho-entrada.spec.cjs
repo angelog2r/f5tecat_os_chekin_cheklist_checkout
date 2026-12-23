@@ -73,7 +73,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     expect(await page.evaluate(() => window.__mensagensEntrada.length)).toBe(0);
     await page
-      .getByRole("button", { name: "Enviar para F5 Tec", exact: true })
+      .getByRole("button", { name: "Enviar pelo WhatsApp", exact: true })
       .click();
     await expect
       .poll(() => page.evaluate(() => window.__mensagensEntrada.length))

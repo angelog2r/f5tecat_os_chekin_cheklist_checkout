@@ -516,6 +516,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
       toqueProcessado = true;
+      // Ao soltar, com o balão aberto, ele procura o lugar mais próximo sem
+      // cobrir títulos, campos ou botões (não fica permanentemente em cima).
+      agendarPosicionamento(posicionarBalaoSeguro);
       return;
     }
     if (Date.now() - atual.startedAt >= TEMPO_ARRASTO) {
@@ -544,6 +547,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     restaurouPosicao = true;
     posicaoAutomatica = false;
     aplicarPosicao(box.left + direcao[0], box.top + direcao[1]);
+  });
+  // Clicar no balão aberto esconde a fala (mesmo gesto de alternar do avatar).
+  fala.addEventListener("click", () => {
+    doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
   });
   avatar.addEventListener("pointerdown", iniciarGesto);
   doc.addEventListener("pointermove", moverGesto);

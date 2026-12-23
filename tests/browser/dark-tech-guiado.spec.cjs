@@ -536,7 +536,7 @@ test("Guiado: check-in completo percorre perguntas e só compartilha no envio ex
   );
   expect(await page.evaluate(() => window.__envios.length)).toBe(0);
   await page
-    .getByRole("button", { name: "Enviar para F5 Tec", exact: true })
+    .getByRole("button", { name: "Enviar pelo WhatsApp", exact: true })
     .click();
   await expect.poll(() => page.evaluate(() => window.__envios.length)).toBe(1);
   expect(await page.evaluate(() => getHistorico().length)).toBe(1);
