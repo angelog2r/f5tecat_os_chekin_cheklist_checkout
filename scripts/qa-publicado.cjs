@@ -253,6 +253,36 @@ async function verificarClienteSemLoginNemEtapas(page) {
 
 async function verificarNovoAtendimentoEResponsivo(page) {
   const confirmarMarca = async (mascoteNoTitulo = true) => {
+    // A marca é conferida com o mascote em repouso, ancorado no título.
+    // Com o balão aberto, o posicionamento seguro o desloca de propósito
+    // para não cobrir título, campos e botões — nesse estado ele não está
+    // no título por projeto, então a medição é feita com a ajuda escondida
+    // (o widget volta à âncora) e sincronizada pela própria âncora.
+    if (await page.locator("#teczinhoFala").isVisible()) {
+      await page.locator("#teczinhoAvatar").click();
+      assert.equal(
+        await page.locator("#teczinhoFala").isVisible(),
+        false,
+        "um clique esconde a ajuda antes de conferir a marca",
+      );
+    }
+    if (mascoteNoTitulo) {
+      await page.waitForFunction(() => {
+        const mascot = document
+          .getElementById("teczinho")
+          .getBoundingClientRect();
+        const title = document
+          .getElementById("flowTitle")
+          .getBoundingClientRect();
+        return (
+          mascot.left >= 0 &&
+          mascot.right <= innerWidth &&
+          mascot.top >= 0 &&
+          mascot.bottom <= innerHeight &&
+          Math.abs(mascot.top - title.top) < 18
+        );
+      });
+    }
     assert.equal(await page.locator(".tech-header").isVisible(), true);
     assert.equal(
       await page.locator(".tech-edition strong").textContent(),
@@ -327,8 +357,9 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   };
 
   await confirmarMarca();
-  // O balão já começa aberto por etapa: a geometria abaixo é medida nele
-  // aberto, e o clique seguinte é o que esconde.
+  // confirmarMarca conferiu a marca com a ajuda escondida; para a geometria
+  // do balão aberto, reabrimos explicitamente (o clique seguinte esconde).
+  await page.locator("#teczinhoAvatar").click();
   assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
@@ -398,17 +429,8 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   assert.match(await page.locator("#flowCount").textContent(), /Pergunta 1/);
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.waitForFunction(() => {
-    const mascot = document.getElementById("teczinho").getBoundingClientRect();
-    const title = document.getElementById("flowTitle").getBoundingClientRect();
-    return (
-      mascot.left >= 0 &&
-      mascot.right <= innerWidth &&
-      mascot.top >= 0 &&
-      mascot.bottom <= innerHeight &&
-      Math.abs(mascot.top - title.top) < 18
-    );
-  });
+  // confirmarMarca esconde o balão se a reinicialização o reabriu e espera
+  // a âncora no título na nova largura antes de medir.
   await confirmarMarca();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   assert.equal(
