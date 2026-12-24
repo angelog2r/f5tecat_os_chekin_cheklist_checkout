@@ -28,7 +28,8 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - **Cliques sob o balão**: a caixa transparente do Teczinho não captura mais o
   ponteiro (só avatar e a caixa da fala capturam), a fala clicável esconde de
   verdade e o posicionamento seguro também evita resumos clicáveis (summary),
-  como o do acesso técnico.
+  como o do acesso técnico. Nas abas técnicas sem etapa, o balão aberto entra
+  no fluxo da página em vez de ficar fixo sobre os controles.
 - **Termos**: o bloco do fluxo ganhou "Ler os termos completos", que abre o
   diálogo integral com botão próprio de fechamento; o rodapé segue sem botão
   de Termos e o texto é o mesmo texto canônico do bloco do fluxo.

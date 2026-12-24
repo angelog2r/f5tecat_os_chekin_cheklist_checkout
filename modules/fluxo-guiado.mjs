@@ -599,9 +599,10 @@ export function iniciarFluxoGuiado({
     clearProjection();
     if (!panel || key === "os") {
       if (lastMode !== key) {
-        // Abas sem etapa também começam com o balão aberto.
+        // Abas sem etapa também começam com o balão aberto, mas no fluxo da
+        // página (não fixo sobre os controles da tela técnica).
         techHelpOpen = true;
-        posicionarAjudaTecnica(false);
+        posicionarAjudaTecnica(true);
         const fala = $("teczinhoFala");
         if (fala) fala.textContent = "Selecione uma seção para ver seus dados.";
         mascot?.classList.remove("teczinho-silencioso");
