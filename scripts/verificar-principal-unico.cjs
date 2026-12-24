@@ -267,6 +267,14 @@ function ordem(numero, nome) {
     await new Promise((resolve) => servidor.close(resolve));
   }
 })().catch((e) => {
+  // Anotação visível no check: o log completo do step nem sempre está
+  // acessível a partir de todos os ambientes de CI.
+  const detalhe = String(e?.stack || e)
+    .slice(0, 3500)
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+  console.log(`::error title=verificar-principal-unico falhou::${detalhe}`);
   console.error(e);
   servidor.close();
   process.exitCode = 1;
