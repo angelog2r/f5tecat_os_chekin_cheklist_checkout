@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 async function abrir(page) {
   const erros = [];
   page.on("pageerror", (erro) => erros.push(erro.message));
@@ -8,9 +9,7 @@ async function abrir(page) {
     route.abort(),
   );
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   return erros;
 }
 test("histórico paginado reutiliza cards, debounce pesquisa com acentos e storage real atualiza outra aba", async ({

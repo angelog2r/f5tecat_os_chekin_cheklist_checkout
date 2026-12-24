@@ -1,5 +1,6 @@
 const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const chave = "sb_publishable_chave_ficticia_para_testes";
@@ -32,9 +33,7 @@ async function rede(context, banco) {
 }
 async function abrir(page, ambiente) {
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
@@ -54,11 +53,14 @@ async function login(page) {
 }
 async function ativar(page) {
   await page.locator("#nuvemAtivar").click();
-  await page.locator('#dialogoBotoes button[value="ok"]').click();
+  // Confirmar grava o cache e recarrega a página: espera o load do novo documento.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator('#dialogoBotoes button[value="ok"]').click(),
+  ]);
+  await fecharSobre(page);
   await page.waitForFunction(
     () =>
-      window.F5TECBoot &&
-      document.getElementById("bootScreen")?.open === false &&
       document
         .getElementById("nuvemContexto")
         ?.textContent.includes("Cache isolado") === true,

@@ -42,7 +42,7 @@ for (const width of [390, 1280]) {
       await irParaAba(page, modo);
       if (modo === "calendario") {
         const avatar = page.locator("#teczinhoAvatar");
-        await avatar.click();
+        // Contrato atual: o balão já começa aberto ao entrar na aba.
         await expect(avatar).toHaveAttribute("aria-expanded", "true");
         await expect(page.locator("#teczinhoFala")).toBeVisible();
         const posicionamento = await page.evaluate(() => {
@@ -78,12 +78,17 @@ for (const width of [390, 1280]) {
             !el.closest("[hidden], [inert]")
           );
         };
+        // O avatar do Teczinho entra no fluxo nas telas técnicas; imagem
+        // transparente por design (travado em identidade-visual), fora da
+        // varredura de controles de formulário.
+        const naoMascote = (el) => el.id !== "teczinhoAvatar";
         const pequenos = [
           ...document.querySelectorAll(
             'main button, main select, main textarea, main input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
           ),
         ]
           .filter(visivel)
+          .filter(naoMascote)
           .filter((el) => el.getBoundingClientRect().height < 44)
           .map(
             (el) =>
@@ -91,6 +96,7 @@ for (const width of [390, 1280]) {
           );
         const semEstilo = [...document.querySelectorAll("main button")]
           .filter(visivel)
+          .filter(naoMascote)
           .filter(
             (el) =>
               (getComputedStyle(el).borderStyle === "none" &&

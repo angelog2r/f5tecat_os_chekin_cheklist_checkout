@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 for (const blocked of [
   "app-entry.mjs",
@@ -61,12 +62,8 @@ test("Grafo ES de compatibilidade tem MIME correto e exclui entradas independent
   });
   await page.route("https://**/*", (r) => r.abort());
   await page.goto("./dark-tech/");
-  await page.waitForFunction(
-    () =>
-      window.__f5guia &&
-      window.F5TECBoot &&
-      !document.getElementById("bootScreen").open,
-  );
+  await page.waitForFunction(() => window.__f5guia);
+  await fecharSobre(page);
   // Entradas de páginas independentes não pertencem ao grafo do aplicativo.
   // O encaminhamento é exercitado pelo smoke do build público real.
   const entradasSeparadas = new Set([
@@ -110,9 +107,8 @@ for (const ambiente of ["./", "./dark-tech/"])
   }) => {
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.__f5guia && !document.getElementById("bootScreen").open,
-    );
+    await page.waitForFunction(() => window.__f5guia);
+    await fecharSobre(page);
     expect(
       await page.evaluate(() => [typeof modoAtual, typeof enviando]),
     ).toEqual(["undefined", "undefined"]);

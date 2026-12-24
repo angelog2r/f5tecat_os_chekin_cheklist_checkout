@@ -1,12 +1,11 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const path = require("node:path");
 const axe = require("axe-core");
 async function abrir(page, url = "./dark-tech/") {
   await page.route("https://**/*", (r) => r.abort());
   await page.goto(url);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 
 test("Dark Tech: cinco abas responsivas, acessibilidade, foco e diálogos", async ({

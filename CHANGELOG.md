@@ -5,6 +5,37 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.32.0]
+
+### Versão em fonte única
+
+- `VERSAO_SISTEMA` em `config.mjs` é a única fonte da versão. Rodapé, checagem
+  de publicação, QA publicado e testes leem esse arquivo; nenhum teste trava número
+  próprio. Cada entrega/publicação sobe esse valor.
+- **Rodapé e Sobre**: botão Termos removido do rodapé (o texto integral segue na
+  etapa de aceite); a tela Sobre perde Começar, Pular e Fechar e não fecha sozinha:
+  fecha por Esc, clique fora ou pelo acesso permanente "Sobre a F5 Tec".
+- **Balão do Teczinho**: abre por padrão em cada etapa e aba, com a pergunta da
+  etapa; um clique na fala ou no avatar esconde, outro clique reabre; arrastar
+  mantém o estado e, ao soltar, o balão é reposicionado para não cobrir campos.
+  Esconder com o balão aberto antes do alinhamento inicial volta ao título.
+- **Botões**: cantos arredondados e acabamento de vidro 3D em todos os botões
+  (respeita movimento reduzido); cores de cada variante preservadas.
+- **Revisão de respostas**: cartão de vidro e botão verde "Enviar pelo WhatsApp".
+- **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
+  "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
+  segue para leitores de tela.
+- **Cliques sob o balão**: a caixa transparente do Teczinho não captura mais o
+  ponteiro (só avatar e a caixa da fala capturam), a fala clicável esconde de
+  verdade e o posicionamento seguro também evita resumos clicáveis (summary),
+  como o do acesso técnico. Nas abas técnicas sem etapa, o balão aberto entra
+  no fluxo da página em vez de ficar fixo sobre os controles.
+- **Termos**: o bloco do fluxo ganhou "Ler os termos completos", que abre o
+  diálogo integral com botão próprio de fechamento; o rodapé segue sem botão
+  de Termos e o texto é o mesmo texto canônico do bloco do fluxo.
+- **Calendário do fluxo**: o `aria-invalid` marcado pelo fluxo guiado não é mais
+  apagado pela rotina de pendências enquanto o campo seguir vazio.
+
 ## [1.31.0]
 
 ### Ajustes do redesenho após uso no celular

@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs");
 const foto =
   "data:image/jpeg;base64," +
@@ -14,9 +15,8 @@ for (const ambiente of ["./", "./dark-tech/"])
       page.on("download", () => downloads++);
       await page.route("https://**/*", (r) => r.abort());
       await page.goto(ambiente);
-      await page.waitForFunction(
-        () => window.__f5guia && !document.getElementById("bootScreen").open,
-      );
+      await page.waitForFunction(() => window.__f5guia);
+      await fecharSobre(page);
       await page.evaluate((foto) => {
         setHistorico([
           {

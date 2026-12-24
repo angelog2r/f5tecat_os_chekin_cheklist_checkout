@@ -17,7 +17,8 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await page.screenshot({ path: "evidencias-aceite/celular-sobre.png" });
-  await page.getByRole("button", { name: "Começar atendimento" }).click();
+  // Sobre sem botões: fecha pelo tempo da apresentação (ou Esc).
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
   await page.screenshot({ path: "evidencias-aceite/celular-atendimento.png" });
@@ -29,23 +30,40 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
     await page.locator("#btnSobreF5Tec").click();
     await expect(page.locator("#presentationPanel")).toBeVisible();
     await expect(page.locator("#presentationTitle")).toBeVisible();
-    await page.locator("#fecharPresentation").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
   }
-  // Termos canônicos integrais por botão dedicado, sem senha.
-  await page.locator("#btnTermosF5Tec").click();
-  await expect(page.locator("#dialogoTermos")).toHaveAttribute("open", "");
-  const caixa = page.locator("#dialogoTermos .terms-box");
+  // Termos canônicos integrais ficam na etapa de aceite (sem botão no rodapé).
+  await expect(page.locator("#btnTermosF5Tec")).toHaveCount(0);
+  const caixa = page.locator("#blocoTermos .terms-box");
   await expect(caixa).toContainText("2 CONDIÇÕES GERAIS DE SERVIÇO");
   await expect(caixa).toContainText("3 TERMO DE GARANTIA");
   await expect(caixa).toContainText(
     "4 DECLARAÇÃO DE RECEBIMENTO E ACEITE LEGAL",
   );
   await expect(caixa).toContainText("2.1 Pré-Orçamento e Avaliação Técnica");
-  expect((await caixa.innerText()).length).toBeGreaterThan(2000);
+  expect((await caixa.textContent()).length).toBeGreaterThan(2000);
+  // Diálogo de Termos: gatilho no bloco do fluxo (não no rodapé) e botão de
+  // fechamento próprio, com o texto integral começando pelo item 1.
+  await page.evaluate(() =>
+    window.__f5guia.revelar(document.getElementById("aceiteTermos")),
+  );
+  await page.locator("#btnLerTermosDialogo").click();
+  await expect(page.locator("#dialogoTermos")).toBeVisible();
+  const caixaDialogo = page.locator("#dialogoTermos .terms-box");
+  await expect(caixaDialogo).toContainText(
+    "1 Pedimos que leia com atenção nossas políticas de atendimento:",
+  );
+  await expect(caixaDialogo).toContainText("2 CONDIÇÕES GERAIS DE SERVIÇO");
+  expect((await caixaDialogo.textContent()).length).toBeGreaterThan(2000);
   await page.locator("#fecharDialogoTermos").click();
-  await expect(page.locator("#dialogoTermos")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#dialogoTermos")).not.toBeVisible();
+  // Volta à primeira etapa antes da recarga: a posição da etapa persiste na
+  // sessão, e a recarga abaixo espera o campo de nome visível ao abrir.
+  await page.evaluate(() =>
+    window.__f5guia.revelar(document.getElementById("cliente")),
+  );
   // Recarga com OS salva repete o fluxo (não pula por histórico/autosave).
   await page.evaluate(() => {
     localStorage.setItem(
@@ -59,7 +77,8 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   await expect(page.locator("#bootLoadingPanel")).toBeVisible();
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
-  await page.getByRole("button", { name: "Começar atendimento" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
 });
 
@@ -90,8 +109,7 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
   await abrirCliente(page, { width: 1280, height: 900 });
   const avatar = page.locator("#teczinhoAvatar");
   const root = page.locator("#teczinho");
-  // Na posição inicial, o balão aberto não cobre título nem controles.
-  await avatar.click();
+  // Na posição inicial, o balão (aberto por padrão) não cobre título nem controles.
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   expect(
     await page.evaluate(() => {

@@ -82,7 +82,7 @@ for (const [width, height] of [
     );
     await fs.mkdir(pasta, { recursive: true });
     await page.screenshot({ path: path.join(pasta, `abertura-${width}.png`) });
-    await page.clock.runFor(10000);
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   });
 }

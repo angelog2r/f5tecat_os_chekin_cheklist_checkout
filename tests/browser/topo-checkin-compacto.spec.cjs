@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 for (const width of [390, 1280]) {
   test(`topo compacto preserva marca e não cobre a etapa em ${width}px`, async ({
@@ -6,9 +7,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("./?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(
       page.locator(".tech-header .abertura-neon-logo"),
     ).toBeVisible();
@@ -49,10 +48,8 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
-  await page.locator("#teczinhoAvatar").click();
+  await fecharSobre(page);
+  // Aberto por padrão na etapa.
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   const cores = await page.locator("#teczinhoFala").evaluate((el) => ({
     fundo: getComputedStyle(el).backgroundColor,
@@ -71,9 +68,7 @@ test("rodapé começa com contatos expandidos em grade compacta", async ({
   page,
 }) => {
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   const contatos = page.locator(".site-footer-extra");
   await expect(contatos).toHaveAttribute("open", "");
   await expect(contatos.locator("a")).toHaveCount(6);
@@ -124,12 +119,16 @@ test("mascote acompanha a abertura sem alterar o diálogo", async ({ page }) => 
   await expect(abertura).toHaveAttribute("open", "");
   const avatar = abertura.locator("#teczinhoAvatar");
   await expect(avatar).toBeVisible();
+  // O balão já abre com o Sobre; um clique esconde e outro reabre, sem fechar o Sobre.
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await avatar.click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
   await avatar.click();
   await expect(avatar).toHaveAttribute("aria-expanded", "true");
   await expect(abertura.locator("#teczinhoFala")).toBeVisible();
+  // Esc fecha o Sobre (o diálogo), não só o balão.
   await page.keyboard.press("Escape");
-  await expect(avatar).toHaveAttribute("aria-expanded", "false");
-  await expect(abertura).toHaveAttribute("open", "");
+  await expect(abertura).not.toHaveAttribute("open", "");
 });
 
 test("ajuda acompanha navegação da área técnica", async ({ page }) => {
@@ -139,12 +138,15 @@ test("ajuda acompanha navegação da área técnica", async ({ page }) => {
   } = require("../helpers/acesso-sintetico.cjs");
   await configurarAcessoSintetico(page);
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await entrarAssistenciaSintetica(page);
   const avatar = page.locator("#teczinhoAvatar");
   await expect(avatar).toBeVisible();
+  // Aberto ao chegar na área técnica; um clique esconde, outro reabre.
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await avatar.click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
   await avatar.click();
   await expect(avatar).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#teczinhoFala")).toBeVisible();

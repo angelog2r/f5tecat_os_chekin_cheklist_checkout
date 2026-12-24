@@ -1,5 +1,6 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const imagem =
@@ -42,9 +43,7 @@ for (const [ambiente, forma] of [
       { key, os },
     );
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
       JSON.stringify([os]),
     );
@@ -120,9 +119,7 @@ for (const [ambiente, forma] of [
       const destino = await contexto.newPage();
       await bloquear(destino);
       await destino.goto(page.url());
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       await destino.evaluate(async () => {
         const base =
           document.documentElement.dataset.ambiente === "laboratorio"
@@ -151,9 +148,7 @@ for (const [ambiente, forma] of [
         "Conjunto restaurado",
       );
       await destino.locator("#backupCompletoRecarregar").click();
-      await destino.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(destino);
       expect(
         JSON.parse(
           await destino.evaluate((key) => localStorage.getItem(key), key),

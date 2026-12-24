@@ -44,11 +44,23 @@ function ordem(numero, nome) {
   return o;
 }
 (async () => {
+  const { VERSAO_SISTEMA } = await import("../config.mjs");
   let browser;
   await new Promise((resolve) => servidor.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + servidor.address().port + "/";
   const erros = [],
     externos = [];
+  // A abertura (boas-vindas → Sobre) não fecha sozinha: Esc dispensa, como
+  // faria o visitante; só então o boot está encerrado.
+  async function fecharAbertura(page) {
+    await page.waitForFunction(
+      () => window.F5TECBoot && document.getElementById("bootScreen")?.open,
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    );
+  }
   async function abrir(context, endereco = url) {
     const page = await context.newPage();
     page.on("pageerror", (e) => erros.push(e.message));
@@ -57,10 +69,11 @@ function ordem(numero, nome) {
       return r.abort();
     });
     await page.goto(endereco);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    await fecharAbertura(page);
+    assert.equal(
+      await page.locator("#versaoSistema").textContent(),
+      VERSAO_SISTEMA,
     );
-    assert.equal(await page.locator("#versaoSistema").textContent(), "1.31.0");
     assert.equal(
       await page.evaluate(
         () => "setHistorico" in window || "__f5guia" in window,
@@ -215,10 +228,7 @@ function ordem(numero, nome) {
             "RASCUNHO-ANTIGO-PRESERVADO",
           );
           await page.locator("#unificarRecarregar").click();
-          await page.waitForFunction(
-            () =>
-              window.F5TECBoot && !document.getElementById("bootScreen").open,
-          );
+          await fecharAbertura(page);
           assert.equal(JSON.parse(await base(page, principal)).length, 2);
           console.log(
             "Redirecionamento, prévia, backups, cancelamento, integração e recarga no único principal: PASS.",
@@ -256,13 +266,21 @@ function ordem(numero, nome) {
     assert.deepEqual(erros, []);
     assert.deepEqual(externos, []);
     console.log(
-      "1.31.0: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.",
+      `${VERSAO_SISTEMA}: um único principal; sem instrumentação, erros JS ou serviços externos: PASS.`,
     );
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => servidor.close(resolve));
   }
 })().catch((e) => {
+  // Anotação visível no check: o log completo do step nem sempre está
+  // acessível a partir de todos os ambientes de CI.
+  const detalhe = String(e?.stack || e)
+    .slice(0, 3500)
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+  console.log(`::error title=verificar-principal-unico falhou::${detalhe}`);
   console.error(e);
   servidor.close();
   process.exitCode = 1;

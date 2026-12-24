@@ -1,5 +1,6 @@
 const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 // Somente credencial sintética; a rede é totalmente simulada e nada chega ao
 // Auth real. Sessão persistente no aparelho + cópia em segundo plano que volta
 // sozinha após recarregar e após novo login da mesma conta.
@@ -58,9 +59,7 @@ function simularNuvem(page, empresas) {
 }
 async function abrirAreaDaEquipe(page) {
   await page.goto("./?sem-instrumentacao=1");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
 }
 async function entrar(page) {
@@ -101,9 +100,7 @@ test("sessão e cópia em segundo plano continuam ativas após recarregar, sem n
   // Recarregar: a conta continua autenticada e a cópia continua ativa SEM
   // nenhum clique (retomada silenciosa) e sem digitar a senha de novo.
   await page.reload();
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
   await expect(page.locator("#nuvemIdentidade")).toContainText(
     "Conectado como",
@@ -202,12 +199,12 @@ test("trocar para outra empresa não reativa a cópia da empresa anterior", asyn
   // Trocar para a empresa B e abrir o cache isolado dela (recarrega a página).
   await page.locator("#nuvemEmpresa").selectOption(EMPRESA_B.id);
   await page.locator("#nuvemAtivar").click();
-  await page
-    .locator("#dialogoBotoes button", { hasText: "Abrir cache" })
-    .click();
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  // "Abrir cache" recarrega a página: espera o load do novo documento.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator("#dialogoBotoes button", { hasText: "Abrir cache" }).click(),
+  ]);
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
   await expect(page.locator("#nuvemIdentidade")).toContainText(
     "Conectado como",

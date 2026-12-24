@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const {
   configurarAcessoSintetico,
   entrarAssistenciaSintetica,
@@ -15,9 +16,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.route("https://**/*", (route) => route.abort());
     await configurarAcessoSintetico(page);
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     const nomes = [
       "alternarModo",
       "salvarRascunho",
@@ -69,9 +68,7 @@ for (const ambiente of ["./", "./dark-tech/"])
       )
       .toBe("Atendimento nativo sintético");
     await page.reload();
-    await page.waitForFunction(
-      () => !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await expect(page.locator("#cliente")).toHaveValue(
       "Atendimento nativo sintético",
     );
@@ -135,9 +132,7 @@ for (const ambiente of ["./", "./dark-tech/"])
     page.on("pageerror", (erro) => erros.push(erro.message));
     await page.route("https://**/*", (route) => route.abort());
     await page.goto(ambiente + "?sem-instrumentacao=1");
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.locator("#cliente").fill("Cliente sintético sem CPF");
     await page.locator("#flowNext").click();
     await expect(page.locator("#ajudaCPF")).toContainText("digite 0");

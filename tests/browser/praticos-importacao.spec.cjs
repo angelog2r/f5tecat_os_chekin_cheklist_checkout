@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { abrirFerramentaInterna } = require("../helpers/area-tecnica.cjs");
 
 for (const ambiente of ["./", "./dark-tech/"]) {
@@ -7,9 +8,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
   }) => {
     await page.route("https://**/*", (route) => route.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     await page.evaluate(() => alternarModo("historico", true));
     await abrirFerramentaInterna(page, "praticosImportacao");
     await page.locator("#praticosArquivo").setInputFiles({

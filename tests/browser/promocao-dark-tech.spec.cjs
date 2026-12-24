@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 
 for (const lab of [false, true])
   test(`assets compartilhados preservam dados legados ${lab ? "do laboratório" : "da produção"} sem importar outro ambiente`, async ({
@@ -68,12 +69,8 @@ for (const lab of [false, true])
       return { ano, historico, sequencia, outroHistorico, outro };
     }, lab);
     await page.goto(lab ? "./dark-tech/" : "./");
-    await page.waitForFunction(
-      () =>
-        window.__f5guia &&
-        window.F5TECBoot &&
-        !document.getElementById("bootScreen").open,
-    );
+    await page.waitForFunction(() => window.__f5guia);
+    await fecharSobre(page);
     await expect(page.locator("#cliente")).toBeVisible();
     await expect(page.locator("#cliente")).toHaveValue(
       "Rascunho anterior sintético",

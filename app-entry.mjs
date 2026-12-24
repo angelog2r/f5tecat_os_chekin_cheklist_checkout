@@ -40,11 +40,11 @@ try {
   window.document
     .getElementById("btnSobreF5Tec")
     ?.addEventListener("click", () => window.F5TECBoot?.reapresentar());
-  // Botão dedicado aos Termos canônicos integrais (mesma fonte do bloco do
-  // fluxo), acessível sem senha e sem depender da etapa atual.
+  // Termos integrais em diálogo, com botão de fechamento próprio. O gatilho
+  // fica no bloco de Termos do fluxo (onde o texto é aceito), não no rodapé.
   const dialogoTermos = window.document.getElementById("dialogoTermos");
   window.document
-    .getElementById("btnTermosF5Tec")
+    .getElementById("btnLerTermosDialogo")
     ?.addEventListener("click", () => {
       if (!dialogoTermos || dialogoTermos.open) return;
       renderizarTermosCanonicos(window.document);

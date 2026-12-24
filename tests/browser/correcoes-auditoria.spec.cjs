@@ -135,7 +135,7 @@ test("R03: aba aberta com sessionStorage herdado separa identidade e fotos antes
   const b = await popup;
   await b.waitForLoadState();
   await b.waitForFunction(
-    () => document.getElementById("fotoEntrada1").files.length === 1,
+    () => document.getElementById("fotoEntrada1")?.files.length === 1,
   );
   expect(await id(b)).not.toBe(chaveOrigem);
   expect(await b.evaluate(() => chaveFotosRascunho)).not.toBe(fotosOrigem);
@@ -144,7 +144,7 @@ test("R03: aba aberta com sessionStorage herdado separa identidade e fotos antes
   await b.evaluate(() => window.open(location.href, "_blank"));
   const c = await popupC;
   await c.waitForFunction(
-    () => document.getElementById("fotoEntrada1").files.length === 1,
+    () => document.getElementById("fotoEntrada1")?.files.length === 1,
   );
   expect(await id(c)).not.toBe(await id(b));
   await c.close();

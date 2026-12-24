@@ -85,9 +85,10 @@ async function main() {
       ` · build ${buildId}`,
       "rodapé mostra o build realmente publicado (SHA do build)",
     );
+    const { VERSAO_SISTEMA } = await import("../config.mjs");
     assert.equal(
       (await page.locator("#versaoSistema").textContent()).trim(),
-      "1.31.0",
+      VERSAO_SISTEMA,
     );
 
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -182,6 +183,12 @@ async function esperarInicializacao(page) {
   await page.waitForFunction(() => window.__f5qaAtendimentoPronto === true, {
     timeout: 60000,
   });
+  // A abertura (boas-vindas → Sobre) não fecha sozinha: Esc dispensa, como
+  // faria o visitante, antes de esperar o boot encerrado.
+  const aberta = await page.evaluate(
+    () => document.getElementById("bootScreen")?.open === true,
+  );
+  if (aberta) await page.keyboard.press("Escape");
   await page.waitForFunction(
     () => !document.getElementById("bootScreen")?.open,
     { timeout: 60000 },

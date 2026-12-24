@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 const dados = {
@@ -9,9 +10,7 @@ const dados = {
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Aparelho: check-in guiado leva dados à assistência sem senha no link em ${ambiente}`, async ({
@@ -73,7 +72,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     expect(await page.evaluate(() => window.__mensagensEntrada.length)).toBe(0);
     await page
-      .getByRole("button", { name: "Enviar para F5 Tec", exact: true })
+      .getByRole("button", { name: "Enviar pelo WhatsApp", exact: true })
       .click();
     await expect
       .poll(() => page.evaluate(() => window.__mensagensEntrada.length))
@@ -100,9 +99,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await recebido.route("https://**/*", (route) => route.abort());
     // O link usa a URL pública configurada; só a origem/base é trocada para o servidor isolado.
     await recebido.goto(ambiente + new URL(link).hash);
-    await recebido.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(recebido);
     await expect(recebido.locator("#identificacaoAparelho")).toBeHidden();
     await expect(recebido.locator("#identificacaoAparelho")).toHaveValue("");
     await expect(recebido.locator("#estadoEntrada")).toHaveValue("");
@@ -224,9 +221,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     );
     await expect(page.locator("#fotoEntrada6")).toHaveAttribute("type", "file");
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     for (const [id, valor] of [
       ["marca", "Marca QA"],
       ["modelo", "Notebook QA"],

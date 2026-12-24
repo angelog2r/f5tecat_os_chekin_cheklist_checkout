@@ -19,34 +19,32 @@ function abrir(t) {
   return { doc, w, estado, guia };
 }
 
-test("Teczinho começa com convite curto e toque abre ajuda contextual da etapa", (t) => {
+test("Teczinho começa aberto com a frase da etapa; toque esconde e outro toque reabre", (t) => {
   const { doc } = abrir(t);
   const avatar = doc.getElementById("teczinhoAvatar");
-  assert.equal(doc.getElementById("teczinhoFala").textContent, "Ajuda?");
-  avatar.dispatchEvent(
-    new doc.defaultView.MouseEvent("pointerdown", {
-      bubbles: true,
-      clientX: 10,
-      clientY: 10,
-    }),
-  );
-  avatar.dispatchEvent(
-    new doc.defaultView.MouseEvent("pointerup", {
-      bubbles: true,
-      clientX: 10,
-      clientY: 10,
-    }),
-  );
-  // #flowHelp é só a fonte do texto; a ajuda aparece no balão do Teczinho.
-  assert.equal(doc.getElementById("flowHelp").hidden, true);
+  const mascote = doc.getElementById("teczinho");
+  // Primeira etapa: balão aberto com a pergunta, sem #flowHelp visível.
+  assert.equal(mascote.classList.contains("teczinho-silencioso"), false);
+  assert.equal(avatar.getAttribute("aria-expanded"), "true");
   assert.match(
     doc.getElementById("teczinhoFala").textContent,
     /Qual é teu nome completo/,
   );
-  assert.equal(
-    doc.getElementById("teczinho").classList.contains("teczinho-silencioso"),
-    false,
-  );
+  assert.equal(doc.getElementById("flowHelp").hidden, true);
+  const toque = () =>
+    avatar.dispatchEvent(
+      new doc.defaultView.MouseEvent("click", { bubbles: true, detail: 0 }),
+    );
+  toque();
+  assert.equal(mascote.classList.contains("teczinho-silencioso"), true);
+  assert.equal(avatar.getAttribute("aria-expanded"), "false");
+  toque();
+  assert.equal(mascote.classList.contains("teczinho-silencioso"), false);
+  // Clicar no próprio balão também esconde.
+  doc
+    .getElementById("teczinhoFala")
+    .dispatchEvent(new doc.defaultView.MouseEvent("click", { bubbles: true }));
+  assert.equal(mascote.classList.contains("teczinho-silencioso"), true);
 });
 
 test("arrastar move o mascote dentro da tela, persiste na sessão e não abre ajuda", (t) => {
@@ -145,7 +143,7 @@ test("nome tem apenas balão; CPF usa uma fala própria sem repetir a nota", (t)
   assert.equal(guia.revelar(doc.getElementById("cpf")), true);
   assert.equal(
     doc.getElementById("teczinhoFala").textContent,
-    "Pode informar teu CPF. Se preferir não passar, digita zero.",
+    "Teu CPF ajuda a validar a garantia certinho. Se preferir não informar, digita zero.",
   );
   assert.equal(
     doc.getElementById("ajudaCPF").textContent,
@@ -180,22 +178,14 @@ test("Ajuda substitui a explicação longa por um painel contextual, sem caixa v
     .getElementById("ajudaSenhaDispositivo")
     .closest("details[data-help-details]");
   assert.ok(detalhes);
-  const event = (type) =>
-    avatar.dispatchEvent(
-      new doc.defaultView.MouseEvent(type, {
-        bubbles: true,
-        clientX: 10,
-        clientY: 10,
-      }),
-    );
-  event("pointerdown");
-  event("pointerup");
+  // Ao chegar na etapa, o balão já está aberto com a frase da etapa.
   assert.equal(avatar.getAttribute("aria-expanded"), "true");
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(detalhes.hidden, true);
+  // A frase de abertura é a pergunta da etapa; a ajuda longa fica no painel.
   assert.match(
     doc.getElementById("teczinhoFala").textContent,
-    /Uso somente no check-in/,
+    /Qual é a senha que desbloqueia/,
   );
   doc.getElementById("flowTechHelpButton").click();
   assert.equal(avatar.getAttribute("aria-expanded"), "false");

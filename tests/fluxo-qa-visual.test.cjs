@@ -37,7 +37,7 @@ test("fluxo cliente não duplica orientações, recolhe privacidade e usa termos
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.equal(
     doc.getElementById("teczinhoFala").textContent,
-    "Pode informar teu CPF. Se preferir não passar, digita zero.",
+    "Teu CPF ajuda a validar a garantia certinho. Se preferir não informar, digita zero.",
   );
 
   assert.equal(guia.revelar(doc.getElementById("tipo")), true);

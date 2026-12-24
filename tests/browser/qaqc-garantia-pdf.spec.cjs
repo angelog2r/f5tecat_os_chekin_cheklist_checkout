@@ -1,11 +1,10 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
 async function abrir(page, ambiente) {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`QA F01/F02/F04: PDF real A4/58mm, validação e garantia imutável em ${ambiente}`, async ({
@@ -53,9 +52,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       "2026-11-03T10:00:00Z",
     );
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     expect(
       await page.evaluate(() =>
         calcularDataGarantia(getHistorico()[0]).toISOString(),

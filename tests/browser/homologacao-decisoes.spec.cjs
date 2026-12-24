@@ -1,4 +1,5 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
+const { VERSAO_SISTEMA } = require("../helpers/versao.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -31,7 +32,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   });
   await page.goto("./?sem-instrumentacao=1");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#versaoSistema")).toHaveText("1.31.0");
+  await expect(page.locator("#versaoSistema")).toHaveText(VERSAO_SISTEMA);
   await page.locator("#acessoTecnico > summary").click();
   await expect(page.locator("#clientesLocal")).toBeHidden();
   await expect(page.locator("#conteudoAssistencia")).toBeHidden();

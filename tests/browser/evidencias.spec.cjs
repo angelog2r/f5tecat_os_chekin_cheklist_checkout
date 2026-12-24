@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 for (const ambiente of ["./", "./dark-tech/"]) {
   test(`Evidências: salvar, corrigir cadastro, baixar original e PDF real com termos em ${ambiente}`, async ({
@@ -7,9 +8,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     test.setTimeout(120000);
     await page.route("https://**/*", (r) => r.abort());
     await page.goto(ambiente);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     const antes = await page.evaluate(async () => {
       const foto =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==";
@@ -90,9 +89,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     expect(pdf.tamanho).toBeGreaterThan(1000);
     expect(pdf.termosPreservados).toBe(true);
     await page.reload();
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharSobre(page);
     expect(await page.evaluate(() => getHistorico()[0].evidencias)).toEqual(
       antes.evidencias,
     );

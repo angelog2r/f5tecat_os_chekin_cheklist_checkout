@@ -16,12 +16,8 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await expect(page.locator("#bootLoadingPanel")).toBeHidden();
   await expect(page.locator("#presentationTitle")).toBeFocused();
-  await expect(
-    page.getByRole("button", { name: "Começar atendimento" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Pular abertura" }),
-  ).toBeVisible();
+  // Sobre sem botões: a apresentação fecha sozinha em dez segundos.
+  await expect(page.locator("#presentationPanel button")).toHaveCount(0);
   // A marca também está presente no cabeçalho da assistência.
   await expect(
     page.locator('img[src^="./logo-f5tec-transparente.png"]'),
@@ -73,7 +69,9 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   // Relógio parado: testes de layout não consomem os dez segundos da apresentação.
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
-  await page.clock.runFor(4000);
+  // Sobre não fecha sozinho: ainda aberto após o tempo; Esc encerra.
+  await expect(page.locator("#bootScreen")).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
   // Identidade visual (1.31.0): a abertura do cliente mostra o logo do hero.
@@ -89,7 +87,7 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#bootLoadingPanel")).toBeVisible();
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
-  await page.getByRole("button", { name: "Começar atendimento" }).click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
 });

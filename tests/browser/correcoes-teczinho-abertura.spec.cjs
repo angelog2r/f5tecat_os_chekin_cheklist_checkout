@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { bustLocalReferences } = require("../../scripts/cache-bust.cjs");
+const { VERSAO_SISTEMA } = require("../helpers/versao.cjs");
 
 async function termosCanonicos() {
   const { TERMOS_CANONICOS } =
@@ -182,12 +183,16 @@ for (const [rotulo, viewport, toque] of [
       await abrirCliente(page, viewport);
       for (const canto of CANTOS) {
         await arrastarComMouse(page, canto);
+        // O balão começa aberto: um clique esconde, outro reabre.
+        await expect(page.locator("#teczinhoFala")).toBeVisible();
+        await page.locator("#teczinhoAvatar").click();
+        await expect(page.locator("#teczinhoFala")).toBeHidden();
         await page.locator("#teczinhoAvatar").click();
         await expect(page.locator("#teczinhoFala")).toBeVisible();
         expectInteiro(await medirBalao(page), `${rotulo} ${canto}`);
-        await page.keyboard.press("Escape");
-        await expect(page.locator("#teczinhoFala")).toBeHidden();
       }
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#teczinhoFala")).toBeHidden();
     } finally {
       await context.close();
     }
@@ -211,13 +216,18 @@ test("celular: arrasto com toque real move o Teczinho; toque curto abre com um t
     const depois = await page.locator("#teczinho").boundingBox();
     expect(depois.x).toBeLessThan(antes.x);
     expect(depois.y).toBeLessThan(antes.y);
-    await expect(page.locator("#teczinhoFala")).toBeHidden();
-    // Toque curto: um toque abre a ajuda, outro toque fecha.
+    // Após o arrasto o balão continua aberto (começa aberto em cada etapa).
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    // Toque curto: um toque esconde a fala, outro toque reabre.
     const avatar = await page.locator("#teczinhoAvatar").boundingBox();
-    await page.touchscreen.tap(
-      avatar.x + avatar.width / 2,
-      avatar.y + avatar.height / 2,
-    );
+    const toque = () =>
+      page.touchscreen.tap(
+        avatar.x + avatar.width / 2,
+        avatar.y + avatar.height / 2,
+      );
+    await toque();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    await toque();
     await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoFala")).not.toBeEmpty();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
@@ -249,6 +259,8 @@ test("computador: arrasto real com mouse move o Teczinho, sem abrir a ajuda; cli
   const depois = await page.locator("#teczinho").boundingBox();
   expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
   expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
@@ -277,20 +289,18 @@ test("rodapé mostra a versão e o SHA (impressão) do build publicado", async (
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
   await expect(page.locator("#buildSistema")).toHaveText(` · build ${build}`);
-  await expect(page.locator("#versaoSistema")).toHaveText("1.31.0");
+  await expect(page.locator("#versaoSistema")).toHaveText(VERSAO_SISTEMA);
 });
 
 test("termos abrem do começo, texto integral e sem rolagem", async ({
   page,
 }) => {
   await abrirCliente(page, { width: 390, height: 844 });
-  await page.locator("#btnTermosF5Tec").click();
-  await expect(page.locator("#dialogoTermos")).toHaveAttribute("open", "");
+  // Sem botão de Termos no rodapé: o texto integral fica na etapa de aceite.
+  await expect(page.locator("#btnTermosF5Tec")).toHaveCount(0);
   const TERMOS_CANONICOS = await termosCanonicos();
   const estado = await page.evaluate((TERMOS_CANONICOS) => {
-    const dialogo = document.getElementById("dialogoTermos");
-    const caixa = dialogo.querySelector(".terms-box");
-    const titulo = dialogo.querySelector("h2").getBoundingClientRect();
+    const caixa = document.querySelector("#blocoTermos .terms-box");
     const renderizados = [...caixa.children].flatMap((el) =>
       el.tagName === "UL"
         ? [...el.children].map((item) => item.textContent)
@@ -303,28 +313,14 @@ test("termos abrem do começo, texto integral e sem rolagem", async ({
       .filter((linha) => linha.trim() && !/^-{3,}$/.test(linha.trim()))
       .map((linha) => linha.replace(/^• /, "").replace(/\*\*/g, ""));
     return {
-      dialogoScroll: dialogo.scrollTop,
       caixaScroll: caixa.scrollTop,
-      tituloVisivel: titulo.top >= 0 && titulo.top < innerHeight,
       integral: JSON.stringify(renderizados) === JSON.stringify(canonicos),
       primeiro: renderizados[0],
     };
   }, TERMOS_CANONICOS);
-  expect(estado.dialogoScroll).toBe(0);
   expect(estado.caixaScroll).toBe(0);
-  expect(estado.tituloVisivel).toBe(true);
   expect(estado.integral).toBe(true);
   expect(estado.primeiro).toContain("TERMOS DE SERVIÇO E GARANTIA");
-  // Rolar, fechar e reabrir: continua do começo.
-  await page.locator("#dialogoTermos .terms-box").evaluate((el) => {
-    el.scrollTop = 400;
-  });
-  await page.locator("#fecharDialogoTermos").click();
-  await page.locator("#btnTermosF5Tec").click();
-  await expect(page.locator("#dialogoTermos .terms-box")).toHaveJSProperty(
-    "scrollTop",
-    0,
-  );
 });
 
 test("computador: arrasto a partir da posição padrão move o Teczinho, sem arrasto nativo da imagem", async ({
@@ -409,7 +405,7 @@ for (const comOS of [false, true]) {
     await page.clock.runFor(200);
     // Primeira abertura: conclui o fluxo e grava uma OS de teste.
     await page.clock.runFor(5000);
-    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("#cliente")).toBeVisible();
     if (comOS)
       await page.evaluate(() =>
@@ -436,7 +432,7 @@ for (const comOS of [false, true]) {
         document.body.classList.contains("f5tec-pronto"),
       ),
     ).toBe(false);
-    await page.getByRole("button", { name: "Começar atendimento" }).click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
 
@@ -456,7 +452,7 @@ for (const comOS of [false, true]) {
     // Sobre reabre pelo caminho permanente, com e sem OS salva.
     await page.locator("#btnSobreF5Tec").click();
     await expect(page.locator("#presentationPanel")).toBeVisible();
-    await page.locator("#fecharPresentation").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
     const osSalvas = await page.evaluate(
@@ -473,6 +469,10 @@ test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botõ
   page,
 }) => {
   await abrirCliente(page, { width: 390, height: 844 });
+  // Começa aberto: um clique esconde e o próximo reabre a ajuda.
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   const resultado = await page.locator("#teczinhoFala").evaluate((el) => {

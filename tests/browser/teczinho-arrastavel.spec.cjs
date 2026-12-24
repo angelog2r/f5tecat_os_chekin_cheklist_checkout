@@ -9,7 +9,7 @@ async function abrirCliente(page, viewport = { width: 390, height: 844 }) {
   await expect(page.locator("#teczinhoAvatar")).toBeVisible();
 }
 
-test("celular: toque abre ajuda; arrasto mantém a página parada e não abre ajuda", async ({
+test("celular: toque alterna a ajuda; arrasto mantém a página parada e não muda a ajuda", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -21,16 +21,17 @@ test("celular: toque abre ajuda; arrasto mantém a página parada e não abre aj
   try {
     await abrirCliente(page);
     const avatar = page.locator("#teczinhoAvatar");
-    await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+    // O balão começa aberto: um toque esconde, outro reabre.
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
     await page.touchscreen.tap(
       +(await avatar.boundingBox()).x + 10,
       +(await avatar.boundingBox()).y + 10,
     );
-    await expect(page.locator("#teczinhoFala")).toBeVisible();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     await page.evaluate(() =>
       document.dispatchEvent(new CustomEvent("teczinho:ajuda")),
     );
-    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
 
     const box = await avatar.boundingBox();
     await page.evaluate(
@@ -58,7 +59,7 @@ test("celular: toque abre ajuda; arrasto mantém a página parada e não abre aj
         toY: Math.max(12, box.y + box.height / 2 - 55),
       },
     );
-    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const pos = await page.locator("#teczinho").evaluate((el) => ({
       left: parseFloat(el.dataset.x),
@@ -77,7 +78,7 @@ test("celular: toque abre ajuda; arrasto mantém a página parada e não abre aj
   }
 });
 
-test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posição persiste", async ({
+test("computador: arrasto com mouse não alterna a ajuda; clique curto alterna e a posição persiste", async ({
   page,
 }) => {
   await abrirCliente(page, { width: 1280, height: 900 });
@@ -92,7 +93,8 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   await page.mouse.down();
   await page.mouse.move(start.x - 75, start.y - 55, { steps: 5 });
   await page.mouse.up();
-  await expect(page.locator("#teczinhoFala")).toBeHidden();
+  // Arrasto preserva o estado (aberto por padrão).
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
   const moved = await page.locator("#teczinho").boundingBox();
   expect(moved.x).toBeLessThan(before.x);
   expect(moved.y).toBeLessThan(before.y);
@@ -101,6 +103,8 @@ test("computador: arrasto com mouse não abre ajuda; clique curto abre e a posi�
   );
   expect(saved).toBeTruthy();
 
+  await avatar.click();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await avatar.click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   await expect(page.locator("#teczinhoFala")).not.toBeEmpty();
@@ -252,6 +256,7 @@ test("mouse: quatro cantos e redimensionamento mantêm o Teczinho inteiro na tel
   ]) {
     const inicio = await avatar.boundingBox();
     const antes = await root.boundingBox();
+    const abertoAntes = await page.locator("#teczinhoFala").isVisible();
     const alvo = canto(page.viewportSize(), antes, nome);
     const dx = alvo.x - antes.x;
     const dy = alvo.y - antes.y;
@@ -269,10 +274,11 @@ test("mouse: quatro cantos e redimensionamento mantêm o Teczinho inteiro na tel
     const depois = await verificarDentroDaTela(page);
     expect(Math.abs(depois.x - alvo.x)).toBeLessThanOrEqual(3);
     expect(Math.abs(depois.y - alvo.y)).toBeLessThanOrEqual(3);
-    await expect(page.locator("#teczinhoFala")).toBeHidden();
+    // Arrasto não alterna a ajuda: o estado é o mesmo de antes.
+    expect(await page.locator("#teczinhoFala").isVisible()).toBe(abertoAntes);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await avatar.click();
     const ajuda = page.locator("#teczinhoFala");
+    if (!(await ajuda.isVisible())) await avatar.click();
     await expect(ajuda).toBeVisible();
     const caixa = await ajuda.boundingBox();
     const viewport = page.viewportSize();
@@ -308,6 +314,10 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
       "inferior direita",
       "inferior esquerda",
     ];
+    // Cantos exatos: balão fechado (com balão aberto ele se reposiciona para
+    // não cobrir campos; isso é coberto nos testes do balão).
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
     for (let i = 0; i < nomes.length; i++) {
       const avatar = await page.locator("#teczinhoAvatar").boundingBox();
       const antes = await page.locator("#teczinho").boundingBox();
@@ -344,10 +354,10 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     await page.reload();
     await page.waitForFunction(() => window.F5TECBoot);
     await verificarDentroDaTela(page);
-    await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
       "aria-expanded",
-      "false",
+      "true",
     );
 
     await page.setViewportSize({ width: 844, height: 390 });
@@ -402,26 +412,26 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     expect(
       Math.abs(posicoesIniciais.mascote - posicoesIniciais.titulo),
     ).toBeLessThan(8);
-    await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+    // Esc fecha só o diálogo Sobre; o balão continua aberto.
+    await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
       "aria-expanded",
-      "false",
+      "true",
     );
   } finally {
     await context.close();
   }
 });
 
-test("avançar de etapa recolhe o estado expandido do Teczinho", async ({
-  page,
-}) => {
+test("avançar de etapa abre o balão da nova etapa", async ({ page }) => {
   await abrirCliente(page, { width: 1280, height: 900 });
   const avatar = page.locator("#teczinhoAvatar");
-  await avatar.click();
-  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  // Aberto por padrão; um clique esconde.
   await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await avatar.click();
+  await expect(avatar).toHaveAttribute("aria-expanded", "false");
   await page.locator("#cliente").fill("Cliente teste de etapa");
   await page.locator("#flowNext").click();
-  await expect(avatar).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("#teczinhoFala")).toBeHidden();
+  await expect(avatar).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
 });

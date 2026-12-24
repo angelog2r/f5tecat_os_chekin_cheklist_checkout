@@ -66,9 +66,13 @@ function preparar(origem, build, destino, { baseline = BASELINE } = {}) {
     JSON.stringify([...require("./public-files.cjs")].sort())
   )
     throw new Error("Lista pública divergente.");
+  // A versão tem fonte única: a constante exportada por config.mjs. O build
+  // precisa declará-la com um número válido e usá-la na configuração.
   const cfg = fs.readFileSync(path.join(build, "config.mjs"), "utf8");
+  if (!/^export const VERSAO_SISTEMA = "\d+\.\d+\.\d+";$/m.test(cfg))
+    throw new Error("Versão do sistema ausente ou fora da fonte única.");
   for (const texto of [
-    'versao: "1.31.0"',
+    "versao: VERSAO_SISTEMA",
     '"f5tec_os_history_v1"',
     '"f5tec_os_rascunho_v1"',
     '"f5tec_fotos_rascunho_v1"',

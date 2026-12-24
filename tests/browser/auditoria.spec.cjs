@@ -1,4 +1,5 @@
 const { test: base, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const path = require("node:path");
 const axe = require("axe-core");
 const test = base.extend({
@@ -21,9 +22,7 @@ async function abrir(page) {
     route.abort(),
   );
   await page.goto("./");
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
 }
 async function carregarAprovada(page) {
   await page.evaluate(() => {

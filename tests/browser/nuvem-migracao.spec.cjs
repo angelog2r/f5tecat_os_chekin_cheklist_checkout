@@ -1,5 +1,6 @@
 const { abrirNuvemLegadaSimulada } = require("../helpers/area-tecnica.cjs");
 const { test, expect } = require("@playwright/test");
+const { fecharSobre } = require("../helpers/sobre.cjs");
 const fs = require("node:fs/promises");
 const { criarBancoNuvem } = require("../helpers/nuvem-banco.cjs");
 const { fixture } = require("../helpers/qaqc-fixture.cjs");
@@ -33,9 +34,7 @@ async function rede(context, banco) {
 }
 async function abrir(page, ambiente) {
   await page.goto(ambiente);
-  await page.waitForFunction(
-    () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-  );
+  await fecharSobre(page);
   await abrirNuvemLegadaSimulada(page);
 }
 async function login(page) {
@@ -55,11 +54,14 @@ async function login(page) {
 }
 async function ativar(page) {
   await page.locator("#nuvemAtivar").click();
-  await page.locator('#dialogoBotoes button[value="ok"]').click();
+  // Confirmar grava o cache e recarrega a página: espera o load do novo documento.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator('#dialogoBotoes button[value="ok"]').click(),
+  ]);
+  await fecharSobre(page);
   await page.waitForFunction(
     () =>
-      window.F5TECBoot &&
-      document.getElementById("bootScreen")?.open === false &&
       document
         .getElementById("nuvemContexto")
         ?.textContent.includes("Cache isolado") === true,
@@ -122,9 +124,7 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           .length,
       ).toBe(0);
       await page.locator("#nuvemRecarregar").click();
-      await page.waitForFunction(
-        () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-      );
+      await fecharSobre(page);
       await abrirNuvemLegadaSimulada(page);
       await login(page);
       expect(
@@ -152,11 +152,9 @@ for (const ambiente of ["./", "./dark-tech/"]) {
           `${origem.key}:nuvem-contexto`,
         ),
       ).toBeNull();
+      await fecharSobre(page);
       await page.waitForFunction(
-        (key) =>
-          window.F5TECBoot &&
-          !document.getElementById("bootScreen").open &&
-          localStorage.getItem(key) !== null,
+        (key) => localStorage.getItem(key) !== null,
         origem.key,
       );
       expect(
