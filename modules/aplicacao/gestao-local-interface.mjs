@@ -430,14 +430,21 @@ export function prepararGestaoLocal(root) {
     });
     listar();
   }
-  async function criarOSInterno() {
-    const numeroNovo = await gerarNumeroOS(getHistorico());
-    const novo = {
+  // Forma única da OS nova (manual ou assistida): nasce válida para o
+  // validador do histórico, para criar/salvar nunca falhar por campos.
+  function montarNovaOS(numeroNovo, extras = {}) {
+    return {
       numero: numeroNovo,
       status: "Pré-Check-in Recebido",
       criadoEm: new Date().toISOString(),
       atualizadoEm: new Date().toISOString(),
-      cliente: { nome: "", cpf: "", telefone: "", telefoneAdicional: "" },
+      cliente: {
+        nome: "",
+        cpf: "",
+        telefone: "",
+        telefoneAdicional: "",
+        ...(extras.cliente || {}),
+      },
       aparelho: {
         marca: "",
         modelo: "",
@@ -449,6 +456,7 @@ export function prepararGestaoLocal(root) {
         acessorios: "",
         situacaoAcessorios: "",
         observacaoAcessorios: "",
+        ...(extras.aparelho || {}),
       },
       entrega: {
         servico: "",
@@ -506,7 +514,7 @@ export function prepararGestaoLocal(root) {
         tipoEntregaFinal: "",
         enderecoEntregaFinal: "",
         dataHoraAgendamento: "",
-        servicosRealizados: [],
+        servicosRealizados: "",
         preferenciaPDF: "",
         situacaoAcessoriosSaida: "",
         observacaoAcessoriosSaida: "",
@@ -521,8 +529,12 @@ export function prepararGestaoLocal(root) {
         saidaPorEscolha: [],
         servicosAutomaticos: false,
       },
-      fotos: [],
+      fotos: extras.fotos || {},
     };
+  }
+  async function criarOSInterno() {
+    const numeroNovo = await gerarNumeroOS(getHistorico());
+    const novo = montarNovaOS(numeroNovo);
     await comTravaHistorico(() => {
       setHistorico([...getHistorico(), novo]);
     });
