@@ -77,7 +77,10 @@ for (const largura of [390, 1280])
     expect(
       await abas.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     ).toBe(true);
-    // Tocar em um bloco abre a aba sozinha, sem o menu embaixo do conteúdo.
+    // Primeiro toque descreve o bloco; o segundo abre a aba sozinha, sem o
+    // menu embaixo do conteúdo.
+    await page.locator("#btnModoCheckout").click();
+    await expect(page.locator("#menuAssistenciaDescricao")).toBeVisible();
     await page.locator("#btnModoCheckout").click();
     await expect(page.locator("#blocoCheckout")).toBeVisible();
     expect(

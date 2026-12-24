@@ -53,7 +53,7 @@ for (const width of [320, 390, 1280]) {
           b.scrollWidth <= b.clientWidth + 1,
       ),
     }));
-    expect(medidas.colunas).toBe(width < 850 ? 3 : 4);
+    expect(medidas.colunas).toBe(2);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
     const pasta = path.resolve(
@@ -71,7 +71,20 @@ for (const width of [320, 390, 1280]) {
       es.map((e) => e.dataset.modo),
     );
     for (const modo of modos) {
-      await page.locator(`.mode-btn[data-modo="${modo}"]`).click();
+      const cartao = page.locator(`.mode-btn[data-modo="${modo}"]`);
+      // Primeiro toque só descreve: a grade continua e o texto aparece.
+      await cartao.click();
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-menu-assistencia",
+        "",
+      );
+      await expect(page.locator("#menuAssistenciaDescricao")).toBeVisible();
+      await expect(cartao).toHaveAttribute(
+        "aria-describedby",
+        "menuAssistenciaDescricao",
+      );
+      // Segundo toque no mesmo item abre a aba.
+      await cartao.click();
       await expect(page.locator("body")).not.toHaveAttribute(
         "data-menu-assistencia",
         "",
@@ -141,6 +154,7 @@ for (const width of [320, 390, 1280]) {
       "",
     );
     await page.locator("#btnModoCliente").click();
+    await page.locator("#btnModoCliente").click();
     await expect(page.locator("#cliente")).toHaveValue(
       "Cliente fictício da grade",
     );
@@ -189,16 +203,21 @@ test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#tituloMenuAssistencia")).toBeFocused();
   await page.locator("#btnModoTecnico").focus();
+  // Grade de 2 em 2: ArrowDown salta uma linha (duas posições).
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("#btnModoHistorico")).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
   await expect(page.locator("#btnModoCheckout")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#btnModoOS")).toBeFocused();
+  // Primeiro Enter descreve sem abrir; o segundo abre.
   await page.keyboard.press("Enter");
-  await expect(page.locator("#blocoCheckout")).toBeVisible();
+  await expect(page.locator("#menuAssistenciaDescricao")).toBeVisible();
+  await expect(page.locator("#blocoOS")).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#blocoOS")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page.locator("#voltarMenuAssistencia")).toBeInViewport();
   await page.locator("#voltarMenuAssistencia").click();
-  await expect(page.locator("#btnModoCheckout")).toHaveAttribute(
+  await expect(page.locator("#btnModoOS")).toHaveAttribute(
     "aria-selected",
     "true",
   );
@@ -208,6 +227,7 @@ test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
     "",
   );
   await expect(page.locator(".abas-principais")).toBeVisible();
+  await page.locator("#btnModoHistorico").click();
   await page.locator("#btnModoHistorico").click();
   await expect(page.locator("#blocoHistorico")).toBeVisible();
   await expect(page.locator("#acessoTecnico")).toBeHidden();

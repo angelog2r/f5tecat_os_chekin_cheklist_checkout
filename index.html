@@ -1073,7 +1073,7 @@
         <ul id="catalogoLista" class="catalogo-lista"></ul>
       </details>
 </section>
-<section id="abaGestao" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="quadro calendario cadastros interna lembretes contratos estoque" aria-labelledby="btnModoQuadro"><h2>Gestão</h2>
+<section id="abaGestao" class="card hidden" inert role="tabpanel" tabindex="0" data-aba-funcao="inicio lista quadro calendario cadastros interna lembretes contratos estoque" aria-labelledby="btnModoQuadro"><h2>Gestão</h2>
 <details data-aba-direta id="gestaoLocal" class="card" data-fora-rascunho>
         <summary hidden>Gestão local — quadro, calendário e cadastros</summary>
         <p>Dados internos da assistência, incluídos no backup completo. Senhas e IMEI não pertencem a estes cadastros.</p>
@@ -1276,13 +1276,13 @@
         </select>
         <div class="abas-principais">
           <div role="tablist" aria-label="Funções do sistema" class="technical-menu-tabs">
+        <span class="technical-menu-agrupador">Etapas da OS</span>
         <button type="button" class="mode-btn active" id="btnModoCliente" role="tab" data-modo="cliente" tabindex="0" aria-selected="true" aria-controls="painelCliente"><span class="technical-menu-icon" aria-hidden="true" data-icone="📋"></span><span class="technical-menu-label">Triagem</span></button>
         <button type="button" class="mode-btn" id="btnModoTecnico" role="tab" data-modo="tecnico" tabindex="-1" aria-selected="false" aria-controls="blocoTecnico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔍"></span><span class="technical-menu-label">Diagnóstico</span></button>
         <button type="button" class="mode-btn" id="btnModoOS" role="tab" data-modo="os" tabindex="-1" aria-selected="false" aria-controls="blocoOS"><span class="technical-menu-icon" aria-hidden="true" data-icone="🧾"></span><span class="technical-menu-label">Orçamento</span></button>
         <button type="button" class="mode-btn" id="btnModoCheckout" role="tab" data-modo="checkout" tabindex="-1" aria-selected="false" aria-controls="blocoCheckout"><span class="technical-menu-icon" aria-hidden="true" data-icone="🛠️"></span><span class="technical-menu-label">Execução</span></button>
         <button type="button" class="mode-btn" id="btnModoHistorico" role="tab" data-modo="historico" tabindex="-1" aria-selected="false" aria-controls="blocoHistorico"><span class="technical-menu-icon" aria-hidden="true" data-icone="🗂️"></span><span class="technical-menu-label">Histórico</span></button>
-<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro"><span class="technical-menu-icon" aria-hidden="true" data-icone="📊"></span><span class="technical-menu-label">Financeiro</span></button>
-<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏷️"></span><span class="technical-menu-label">Catálogo</span></button>
+<span class="technical-menu-agrupador">Gestão</span>
         <button type="button" class="mode-btn" id="btnModoInicio" role="tab" data-modo="inicio" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏠"></span><span class="technical-menu-label">Início</span></button>
         <button type="button" class="mode-btn" id="btnModoQuadro" role="tab" data-modo="quadro" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📌"></span><span class="technical-menu-label">Quadro</span></button>
         <button type="button" class="mode-btn" id="btnModoLista" role="tab" data-modo="lista" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="☰"></span><span class="technical-menu-label">Lista</span></button>
@@ -1292,6 +1292,9 @@
 <button type="button" class="mode-btn" id="btnModoLembretes" role="tab" data-modo="lembretes" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="🔔"></span><span class="technical-menu-label">Lembretes</span></button>
 <button type="button" class="mode-btn" id="btnModoContratos" role="tab" data-modo="contratos" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📄"></span><span class="technical-menu-label">Contratos</span></button>
 <button type="button" class="mode-btn" id="btnModoEstoque" role="tab" data-modo="estoque" tabindex="-1" aria-selected="false" aria-controls="abaGestao"><span class="technical-menu-icon" aria-hidden="true" data-icone="📦"></span><span class="technical-menu-label">Estoque</span></button>
+<span class="technical-menu-agrupador">Administração</span>
+<button type="button" class="mode-btn" id="btnModoFinanceiro" role="tab" data-modo="financeiro" tabindex="-1" aria-selected="false" aria-controls="abaFinanceiro"><span class="technical-menu-icon" aria-hidden="true" data-icone="📊"></span><span class="technical-menu-label">Financeiro</span></button>
+<button type="button" class="mode-btn" id="btnModoCatalogo" role="tab" data-modo="catalogo" tabindex="-1" aria-selected="false" aria-controls="abaCatalogo"><span class="technical-menu-icon" aria-hidden="true" data-icone="🏷️"></span><span class="technical-menu-label">Catálogo</span></button>
 <button type="button" class="mode-btn" id="btnModoImportacao" role="tab" data-modo="importacao" tabindex="-1" aria-selected="false" aria-controls="abaImportacao"><span class="technical-menu-icon" aria-hidden="true" data-icone="⬇️"></span><span class="technical-menu-label">Importações técnicas</span></button>
 <button type="button" class="mode-btn" id="btnModoAssinatura" role="tab" data-modo="assinatura" tabindex="-1" aria-selected="false" aria-controls="abaAssinatura"><span class="technical-menu-icon" aria-hidden="true" data-icone="✒️"></span><span class="technical-menu-label">Assinaturas</span></button>
 <button type="button" class="mode-btn" id="btnModoBackup" role="tab" data-modo="backup" tabindex="-1" aria-selected="false" aria-controls="abaBackup"><span class="technical-menu-icon" aria-hidden="true" data-icone="💾"></span><span class="technical-menu-label">Backup completo</span></button>
@@ -1299,6 +1302,7 @@
         <button type="button" class="mode-btn" id="btnModoEquipe" role="tab" data-modo="equipe" tabindex="-1" aria-selected="false" aria-controls="abaEquipe" hidden><span class="technical-menu-icon" aria-hidden="true" data-icone="☁️"></span><span class="technical-menu-label">Nuvem e equipe</span></button>
         <button type="button" class="mode-btn" id="btnModoConfiguracoes" role="tab" data-modo="configuracoes" tabindex="-1" aria-selected="false" aria-controls="abaConfiguracoes"><span class="technical-menu-icon" aria-hidden="true" data-icone="⚙️"></span><span class="technical-menu-label">Configurações</span></button>
           </div>
+          <p id="menuAssistenciaDescricao" class="technical-menu-descricao" role="status" aria-live="polite" hidden></p>
           <button type="button" id="btnNovoAtendimento" class="mode-btn"><span class="technical-menu-icon" aria-hidden="true" data-icone="＋"></span><span class="technical-menu-label">Novo Atendimento</span></button>
         </div>
       </nav>

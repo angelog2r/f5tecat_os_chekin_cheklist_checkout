@@ -87,6 +87,7 @@ for (const ambiente of ["./", "./dark-tech/"])
       await page.locator("#voltarMenuAssistencia").click();
     await expect(page.locator("#btnNovoAtendimento")).toBeVisible();
     await page.locator("#btnNovoAtendimento").click();
+    await page.locator("#btnNovoAtendimento").click();
     await page.locator('#dialogoBotoes button[value="ok"]').click();
     await expect(page.locator("#cliente")).toHaveValue("");
     expect(erros).toEqual([]);

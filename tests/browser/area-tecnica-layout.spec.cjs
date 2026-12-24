@@ -74,6 +74,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await expect(page.locator("#finAtualizar")).toBeVisible();
     await expect(page.locator("#formOS")).toBeHidden();
     for (const [modo, titulo] of [
+      ["inicio", "Início"],
+      ["lista", "Lista"],
       ["quadro", "Quadro"],
       ["calendario", "Calendário"],
       ["cadastros", "Clientes e aparelhos"],

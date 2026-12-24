@@ -118,6 +118,7 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
     .toBe(true);
   await entrarAssistenciaSintetica(page);
   await page.locator("#btnModoOS").click();
+  await page.locator("#btnModoOS").click();
   await expect(page.locator(".tech-header")).toBeHidden();
 });
 

@@ -470,8 +470,105 @@ export function conectarEventosFormulario() {
       copiarEnderecoColeta();
       atualizarVisibilidadeChecklistFinalizacao();
     });
+  // Menu da assistência em dois toques: o primeiro clique/toque (ou
+  // Enter/Espaço) só mostra a descrição do item, sem abrir a aba; o segundo
+  // no mesmo item abre; clicar em outro troca a descrição. Clique sintético
+  // sem ponteiro/teclado (dispatch de testes e da própria aplicação) abre
+  // direto, como sempre foi. A descrição fica visível na grade, anunciada
+  // por aria-live e ligada ao botão descrito por aria-describedby.
+  const DESCRICOES_MENU = {
+    cliente:
+      "Atendimento do cliente: dados, triagem, fotos e aceite dos termos.",
+    tecnico: "Vistoria e diagnóstico do aparelho recebido.",
+    os: "Itens, valores e aprovação do orçamento com o cliente.",
+    checkout: "Reparo, checklist de saída e entrega ao cliente.",
+    historico: "Ordens salvas e acompanhamento dos atendimentos.",
+    financeiro: "Quitação, repasse e caixa do atendimento.",
+    catalogo: "Serviços e peças com preços padrão para o orçamento.",
+    inicio: "Resumo do dia: totais, OS paradas, atrasadas e últimas OS.",
+    quadro: "Ordens por etapa em colunas, para acompanhar a bancada.",
+    lista: "Ordens em lista plana, com busca e filtros.",
+    calendario: "Agenda de coletas, entregas e compromissos.",
+    cadastros: "Clientes e aparelhos cadastrados localmente.",
+    interna: "Ordem interna da assistência, sem passar pelo cliente.",
+    lembretes: "Lembretes e avisos internos da equipe.",
+    contratos: "Contratos e comodatos registrados.",
+    estoque: "Peças, produtos e movimentações de estoque.",
+    importacao: "Importar clientes por CSV ou planilha, com prévia.",
+    assinatura: "Desenho de assinatura no documento final da OS.",
+    backup: "Exportar e restaurar a cópia completa dos dados salvos.",
+    recuperacao: "Conferir e integrar dados da base anterior deste navegador.",
+    equipe: "Conta da equipe e cache de nuvem.",
+    configuracoes: "Tema, empresa em uso e atalhos do sistema.",
+    btnNovoAtendimento: "Reinicia os campos e começa um atendimento do zero.",
+  };
+  const descricaoMenuEl = document.getElementById("menuAssistenciaDescricao");
+  let botaoDescritoMenu = null;
+  let ponteiroMenu = null;
+  let espacoSeguradoMenu = false;
+  function limparDescricaoMenu() {
+    botaoDescritoMenu?.classList.remove("menu-descrito");
+    botaoDescritoMenu?.removeAttribute("aria-describedby");
+    botaoDescritoMenu = null;
+    if (descricaoMenuEl) {
+      descricaoMenuEl.hidden = true;
+      descricaoMenuEl.textContent = "";
+    }
+  }
+  function descreverBotaoMenu(btn) {
+    const rotulo =
+      btn.querySelector(".technical-menu-label")?.textContent.trim() ||
+      btn.textContent.trim();
+    const descricao =
+      DESCRICOES_MENU[btn.getAttribute("data-modo")] ||
+      DESCRICOES_MENU[btn.id] ||
+      "";
+    if (botaoDescritoMenu && botaoDescritoMenu !== btn) {
+      botaoDescritoMenu.classList.remove("menu-descrito");
+      botaoDescritoMenu.removeAttribute("aria-describedby");
+    }
+    botaoDescritoMenu = btn;
+    btn.classList.add("menu-descrito");
+    btn.setAttribute("aria-describedby", "menuAssistenciaDescricao");
+    if (descricaoMenuEl) {
+      const acao = btn.id === "btnNovoAtendimento" ? "começar" : "abrir";
+      descricaoMenuEl.textContent = `${rotulo}: ${descricao} Clique ou toque de novo para ${acao}.`;
+      descricaoMenuEl.hidden = false;
+    }
+  }
+  function registrarDoisToquesMenu(btn, aoAbrir) {
+    btn.addEventListener("pointerdown", () => {
+      ponteiroMenu = { btn, em: performance.now() };
+    });
+    btn.addEventListener("click", () => {
+      const veioDoPonteiro =
+        ponteiroMenu?.btn === btn && performance.now() - ponteiroMenu.em < 1500;
+      ponteiroMenu = null;
+      if (veioDoPonteiro && botaoDescritoMenu !== btn) {
+        descreverBotaoMenu(btn);
+        return;
+      }
+      limparDescricaoMenu();
+      aoAbrir();
+    });
+    btn.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (botaoDescritoMenu === btn) return;
+      event.preventDefault();
+      descreverBotaoMenu(btn);
+      if (event.key === " ") espacoSeguradoMenu = true;
+    });
+    btn.addEventListener("keyup", (event) => {
+      if (event.key !== " " || !espacoSeguradoMenu) return;
+      espacoSeguradoMenu = false;
+      event.preventDefault();
+    });
+  }
+  document
+    .getElementById("voltarMenuAssistencia")
+    ?.addEventListener("click", limparDescricaoMenu);
   document.querySelectorAll(".mode-btn[data-modo]").forEach((btn) => {
-    btn.addEventListener("click", () =>
+    registrarDoisToquesMenu(btn, () =>
       alternarModo(btn.getAttribute("data-modo")),
     );
   });
@@ -595,9 +692,8 @@ export function conectarEventosFormulario() {
       if (await resetarAtendimento())
         document.getElementById("btnModoCliente")?.click();
     });
-  document
-    .getElementById("btnNovoAtendimento")
-    ?.addEventListener("click", iniciarNovoAtendimento);
+  const btnNovoMenu = document.getElementById("btnNovoAtendimento");
+  if (btnNovoMenu) registrarDoisToquesMenu(btnNovoMenu, iniciarNovoAtendimento);
   document.addEventListener("f5tec:novo-atendimento", iniciarNovoAtendimento);
   document.querySelectorAll(".dot-btn").forEach((btn) => {
     btn.addEventListener("click", function (e) {
