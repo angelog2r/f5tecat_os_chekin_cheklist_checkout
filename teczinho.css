@@ -268,7 +268,6 @@ summary,
     inset 0 1px 0 rgb(255 255 255 / 0.22),
     inset 0 -2px 5px rgb(0 0 0 / 0.28),
     var(--f5-sombra);
-  backdrop-filter: blur(10px) saturate(160%);
 }
 body[data-guided] .radio-pill,
 .site-footer-extra summary,
@@ -290,7 +289,12 @@ body[data-guided] .radio-pill,
     .btn-link
   ):not(:disabled):hover {
   border-color: var(--f5-acao);
-  filter: brightness(1.1);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.32),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.12)
+  );
 }
 :is(
     button:not(.teczinho-avatar),
@@ -317,7 +321,6 @@ body[data-guided] .radio-pill,
   .site-footer-links a,
   .btn-link {
     background-color: var(--f5-superficie-2);
-    backdrop-filter: none;
   }
 }
 /* O input invisível da pill cobre a pill inteira: clique/toque e tecnologia

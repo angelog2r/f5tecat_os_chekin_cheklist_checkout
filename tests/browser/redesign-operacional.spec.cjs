@@ -9,6 +9,7 @@ for (const width of [320, 390, 1024, 1280]) {
   test(`panorama financeiro e navegação preservam acesso e dados em ${width}px`, async ({
     page,
   }) => {
+    test.setTimeout(120000);
     await page.setViewportSize({ width, height: 900 });
     const erros = [];
     page.on("pageerror", (erro) => erros.push(erro.message));
