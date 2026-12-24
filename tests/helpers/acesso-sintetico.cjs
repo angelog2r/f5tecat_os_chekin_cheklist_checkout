@@ -19,7 +19,10 @@ async function configurarAcessoSintetico(page) {
 async function esconderBalao(page) {
   const fala = page.locator("#teczinhoFala");
   if (await fala.isVisible().catch(() => false)) {
-    await page.locator("#teczinhoAvatar").click();
+    // Clique via JS: specs com o fixture sem-ponteiro anulam o ponteiro do
+    // Teczinho inteiro; o toggle do balão é exercitado com clique real nos
+    // specs dedicados do mascote.
+    await page.locator("#teczinhoAvatar").evaluate((e) => e.click());
     await expect(fala).toBeHidden();
   }
 }
