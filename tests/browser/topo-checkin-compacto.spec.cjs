@@ -113,22 +113,20 @@ for (const url of ["./conta.html", "./politica-privacidade.html"]) {
   });
 }
 
-test("mascote acompanha a abertura sem alterar o diálogo", async ({ page }) => {
+test("mascote fica escondido na abertura e aparece no atendimento", async ({
+  page,
+}) => {
   await page.goto("./?sem-instrumentacao=1");
   const abertura = page.locator("#bootScreen");
   await expect(abertura).toHaveAttribute("open", "");
-  const avatar = abertura.locator("#teczinhoAvatar");
-  await expect(avatar).toBeVisible();
-  // O balão já abre com o Sobre; um clique esconde e outro reabre, sem fechar o Sobre.
-  await expect(avatar).toHaveAttribute("aria-expanded", "true");
-  await avatar.click();
-  await expect(avatar).toHaveAttribute("aria-expanded", "false");
-  await avatar.click();
-  await expect(avatar).toHaveAttribute("aria-expanded", "true");
-  await expect(abertura.locator("#teczinhoFala")).toBeVisible();
-  // Esc fecha o Sobre (o diálogo), não só o balão.
+  // O mascote acompanha a top layer do diálogo, mas invisível e sem clique
+  // nas telas de boas-vindas/Sobre.
+  await expect(abertura.locator("#teczinho")).toBeHidden();
+  await expect(page.locator("#teczinhoAvatar")).toBeHidden();
+  // Esc fecha o Sobre (o diálogo); a partir do atendimento ele aparece.
   await page.keyboard.press("Escape");
   await expect(abertura).not.toHaveAttribute("open", "");
+  await expect(page.locator("#teczinhoAvatar")).toBeVisible();
 });
 
 test("ajuda acompanha navegação da área técnica", async ({ page }) => {

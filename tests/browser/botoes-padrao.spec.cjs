@@ -30,7 +30,6 @@ for (const width of [390, 1280]) {
       };
       return {
         avancar: medir("#flowNext"),
-        voltar: medir("#flowBack"),
         novo: medir("#flowNewService"),
         sobre: medir("#btnSobreF5Tec"),
         contato: medir(".site-footer-extra summary"),
@@ -43,6 +42,22 @@ for (const width of [390, 1280]) {
       expect(estilo.sombra, nome).not.toBe("none");
       expect(estilo.brilho, nome).toContain("linear-gradient");
     }
+    // "Voltar" nasce desabilitado no primeiro passo (sem sombra por
+    // projeto); habilitado no segundo, segue o mesmo padrão.
+    await page.locator("#cliente").fill("Cliente sintético dos botões");
+    await page.locator("#flowNext").click();
+    await expect(page.locator("#flowBack")).toBeEnabled();
+    const voltar = await page.evaluate(() => {
+      const css = getComputedStyle(document.querySelector("#flowBack"));
+      return {
+        raio: css.borderRadius,
+        sombra: css.boxShadow,
+        brilho: css.backgroundImage,
+      };
+    });
+    expect(voltar.raio).toBe("999px");
+    expect(voltar.sombra).not.toBe("none");
+    expect(voltar.brilho).toContain("linear-gradient");
     // Pills Sim/Não: arredondadas; selecionado positivo verde, negativo
     // vermelho (sobreposição 3D não apaga a cor semântica).
     const cores = await page.evaluate(() => {
