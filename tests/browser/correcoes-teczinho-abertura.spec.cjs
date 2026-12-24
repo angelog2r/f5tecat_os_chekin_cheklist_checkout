@@ -43,8 +43,7 @@ function alvoDoCanto(viewport, box, nome) {
 async function arrastarComMouse(page, nome) {
   const viewport = page.viewportSize();
   const avatar = await page.locator("#teczinhoAvatar").boundingBox();
-  const antes = await page.locator("#teczinho").boundingBox();
-  const alvo = alvoDoCanto(viewport, antes, nome);
+  const alvo = alvoDoCanto(viewport, avatar, nome);
   const inicio = {
     x: avatar.x + avatar.width / 2,
     y: avatar.y + avatar.height / 2,
@@ -52,8 +51,8 @@ async function arrastarComMouse(page, nome) {
   await page.mouse.move(inicio.x, inicio.y);
   await page.mouse.down();
   await page.mouse.move(
-    inicio.x + alvo.x - antes.x,
-    inicio.y + alvo.y - antes.y,
+    inicio.x + alvo.x - avatar.x,
+    inicio.y + alvo.y - avatar.y,
     { steps: 8 },
   );
   await page.mouse.up();
@@ -62,15 +61,14 @@ async function arrastarComMouse(page, nome) {
 async function arrastarComToque(page, cdp, nome) {
   const viewport = page.viewportSize();
   const avatar = await page.locator("#teczinhoAvatar").boundingBox();
-  const antes = await page.locator("#teczinho").boundingBox();
-  const alvo = alvoDoCanto(viewport, antes, nome);
+  const alvo = alvoDoCanto(viewport, avatar, nome);
   const inicio = {
     x: avatar.x + avatar.width / 2,
     y: avatar.y + avatar.height / 2,
   };
   const fim = {
-    x: inicio.x + alvo.x - antes.x,
-    y: inicio.y + alvo.y - antes.y,
+    x: inicio.x + alvo.x - avatar.x,
+    y: inicio.y + alvo.y - avatar.y,
   };
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
@@ -281,8 +279,11 @@ test("computador: arrasto real com mouse move o Teczinho, sem abrir a ajuda; cli
   expect(await page.evaluate(() => window.__arrastoNativo)).toBe(0);
   expect(await page.evaluate(() => window.__cancelamentos)).toBe(0);
   const depois = await page.locator("#teczinho").boundingBox();
-  expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
-  expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+  expect(depois.x).toBeLessThan(antes.x - 20);
+  // Solto no canto inferior esquerdo: mesma fileira, outra lateral.
+  const avatarDepois = await page.locator("#teczinhoAvatar").boundingBox();
+  expect(avatarDepois.x).toBeLessThanOrEqual(6);
+  expect(avatarDepois.y + avatarDepois.height).toBeGreaterThanOrEqual(900 - 6);
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeHidden();

@@ -122,6 +122,12 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
         titleDelta: Math.abs(mascot.top - title.top),
         mascotTop: mascot.top,
         titleTop: title.top,
+        mascotAtCorner:
+          (mascot.left <= 16 && mascot.top <= 16) ||
+          (mascot.left <= 16 && mascot.bottom >= innerHeight - 16) ||
+          (mascot.right >= innerWidth - 16 && mascot.top <= 16) ||
+          (mascot.right >= innerWidth - 16 &&
+            mascot.bottom >= innerHeight - 16),
         speechVisible:
           speech.left >= 0 &&
           speech.right <= innerWidth &&
@@ -140,41 +146,30 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
     expect(layout.separated).toBe(true);
     expect(layout.inViewport).toBe(true);
     await expect(page.locator("#teczinhoFala")).toBeHidden();
-    // Com o balão aberto (padrão da etapa), ele não pode cobrir controles protegidos.
+    // Com o balão aberto (padrão da etapa), ele abre do canto para dentro,
+    // inteiro na tela; um clique o esconde (nada fica coberto para sempre).
     await page.locator("#teczinhoAvatar").click();
     await expect(page.locator("#teczinhoFala")).toBeVisible();
-    const cobreControle = await page.evaluate(() => {
+    const balaoDentro = await page.evaluate(() => {
       const fala = document
         .getElementById("teczinhoFala")
         .getBoundingClientRect();
-      return [
-        "#flowTitle",
-        "#cliente",
-        "#flowBack",
-        "#flowNewService",
-        "#flowNext",
-      ]
-        .map((seletor) => document.querySelector(seletor))
-        .filter((elemento) => elemento?.getClientRects().length)
-        .some((elemento) => {
-          const r = elemento.getBoundingClientRect();
-          return (
-            fala.left < r.right &&
-            fala.right > r.left &&
-            fala.top < r.bottom &&
-            fala.bottom > r.top
-          );
-        });
+      return (
+        fala.left >= 0 &&
+        fala.top >= 0 &&
+        fala.right <= innerWidth &&
+        fala.bottom <= innerHeight
+      );
     });
-    expect(cobreControle).toBe(false);
+    expect(balaoDentro).toBe(true);
     // Volta ao repouso (balão recolhido) para as checagens de alinhamento abaixo.
     await page.locator("#teczinhoAvatar").click();
     await expect(page.locator("#teczinhoFala")).toBeHidden();
     expect(await page.locator("#cliente").isVisible()).toBe(true);
     expect(
-      layout.titleDelta,
-      `Teczinho desalinhado em ${width}px: ${JSON.stringify(layout)}`,
-    ).toBeLessThan(18);
+      layout.mascotAtCorner,
+      `Teczinho fora do canto em ${width}px: ${JSON.stringify(layout)}`,
+    ).toBe(true);
     expect(layout.noOverflow).toBe(true);
     if (width === 390) {
       await page.evaluate(() =>
@@ -191,17 +186,15 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       await expect(page.locator("#teczinhoFala")).toBeHidden();
       await page.waitForFunction(() => {
         const mascotElement = document.getElementById("teczinho");
-        const titleElement = document.getElementById("flowTitle");
-        if (!mascotElement?.getClientRects().length || !titleElement)
-          return false;
+        if (!mascotElement?.getClientRects().length) return false;
         const mascot = mascotElement.getBoundingClientRect();
-        const title = titleElement.getBoundingClientRect();
         return (
           mascot.left >= 0 &&
           mascot.right <= innerWidth &&
           mascot.top >= 0 &&
           mascot.bottom <= innerHeight &&
-          Math.abs(mascot.top - title.top) < 18
+          mascot.right >= innerWidth - 16 &&
+          mascot.bottom >= innerHeight - 16
         );
       });
       expect(
@@ -221,15 +214,17 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       const mascot = document
         .getElementById("teczinho")
         .getBoundingClientRect();
-      const title = document
-        .getElementById("flowTitle")
-        .getBoundingClientRect();
+      const noCanto =
+        (mascot.left <= 16 && mascot.top <= 16) ||
+        (mascot.left <= 16 && mascot.bottom >= innerHeight - 16) ||
+        (mascot.right >= innerWidth - 16 && mascot.top <= 16) ||
+        (mascot.right >= innerWidth - 16 && mascot.bottom >= innerHeight - 16);
       return (
         mascot.left >= 0 &&
         mascot.right <= innerWidth &&
         mascot.top >= 0 &&
         mascot.bottom <= innerHeight &&
-        Math.abs(mascot.top - title.top) < 18
+        noCanto
       );
     });
     await page.setViewportSize({ width, height });
@@ -237,10 +232,12 @@ test("Marca e navegação Novo Atendimento permanecem completas em celular e des
       const mascot = document
         .getElementById("teczinho")
         .getBoundingClientRect();
-      const title = document
-        .getElementById("flowTitle")
-        .getBoundingClientRect();
-      return Math.abs(mascot.top - title.top) < 18;
+      return (
+        (mascot.left <= 16 && mascot.top <= 16) ||
+        (mascot.left <= 16 && mascot.bottom >= innerHeight - 16) ||
+        (mascot.right >= innerWidth - 16 && mascot.top <= 16) ||
+        (mascot.right >= innerWidth - 16 && mascot.bottom >= innerHeight - 16)
+      );
     });
     await page.locator("#cliente").fill("Cliente teste de marca");
     await page.locator("#flowNext").click();

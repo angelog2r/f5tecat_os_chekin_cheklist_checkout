@@ -118,20 +118,24 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
   await abrirCliente(page, { width: 1280, height: 900 });
   const avatar = page.locator("#teczinhoAvatar");
   const root = page.locator("#teczinho");
-  // Na posição inicial, o balão (aberto por padrão) não cobre título nem controles.
+  // Na posição inicial, o avatar está ancorado no canto inferior direito
+  // e o balão (aberto por padrão) abre para dentro, inteiro na tela.
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   expect(
     await page.evaluate(() => {
       const a = document.getElementById("teczinhoFala").getBoundingClientRect();
-      return ["#flowTitle", "#cliente", "#flowNext"].every((id) => {
-        const b = document.querySelector(id).getBoundingClientRect();
-        return (
-          a.right <= b.left ||
-          b.right <= a.left ||
-          a.bottom <= b.top ||
-          b.bottom <= a.top
-        );
-      });
+      const avatar = document
+        .getElementById("teczinhoAvatar")
+        .getBoundingClientRect();
+      return (
+        a.left >= 0 &&
+        a.top >= 0 &&
+        a.right <= innerWidth &&
+        a.bottom <= innerHeight &&
+        avatar.right >= innerWidth - 6 &&
+        avatar.bottom >= innerHeight - 6 &&
+        a.right <= avatar.left + 1
+      );
     }),
   ).toBe(true);
   await page.keyboard.press("Escape");
@@ -176,14 +180,15 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
     expect(balao.y + balao.height).toBeLessThanOrEqual(vp.height + 0.5);
     const estilo = await fala.evaluate((el) => ({
       balao: el.closest("#teczinho").dataset.balao,
-      rabinho: getComputedStyle(el, "::after").position,
+      rabinho: getComputedStyle(el, "::before").position,
       fundo: getComputedStyle(el).backgroundColor,
       texto: getComputedStyle(el).color,
     }));
     expect(["esquerda", "direita"]).toContain(estilo.balao);
     expect(estilo.rabinho).toBe("absolute");
-    expect(estilo.fundo).toBe("rgb(255, 255, 255)");
-    expect(estilo.texto).toBe("rgb(0, 0, 0)");
+    // Vidro fosco translúcido escuro, texto claro (nunca fundo opaco claro).
+    expect(estilo.fundo).toBe("rgba(8, 22, 18, 0.48)");
+    expect(estilo.texto).toBe("rgb(242, 248, 245)");
     // O widget inteiro permanece dentro da tela neste canto (o balão fica
     // junto do avatar, arrastado pelo usuário para cá).
     if (nome === "superior esquerda")
