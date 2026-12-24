@@ -69,9 +69,11 @@ body.boot-active #teczinho {
   user-select: none;
 }
 
-/* Balão de história em quadrinho: caixa branca, contorno firme e rabinho
-   (pseudo-elementos) voltado para o avatar. O lado do rabinho segue
-   data-balao, definido pelo código conforme a posição do widget. */
+/* Balão de conversa em vidro líquido 3D, no mesmo padrão dos botões:
+   fundo transparente de verdade, levemente embaçado pelo que está atrás,
+   realces internos e sombra projetada — nunca fundo opaco. O tom escuro
+   translúcido com texto claro mantém o contraste sobre qualquer fundo
+   da página, nos dois temas. O rabinho inteiro segue data-balao. */
 .teczinho-fala {
   position: relative;
   /* A fala visível captura o clique para esconder (mesmo gesto do avatar);
@@ -79,51 +81,63 @@ body.boot-active #teczinho {
   pointer-events: auto;
   margin: 0;
   padding: 0.5rem 0.7rem;
-  border: 2px solid #111;
-  border-radius: 14px;
-  background: #fff;
-  color: #000;
+  border: 1px solid rgb(255 255 255 / 0.38);
+  border-radius: 18px;
+  background-color: rgb(8 22 18 / 0.48);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.2),
+    rgb(255 255 255 / 0.03) 45%,
+    rgb(0 0 0 / 0.16)
+  );
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  color: #f2f8f5;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   font-family: var(--f5-fonte);
   font-size: 0.76rem;
   line-height: 1.25;
   max-width: min(16rem, calc(100vw - 70px));
   white-space: normal;
   overflow-wrap: anywhere;
-  box-shadow: var(--f5-sombra);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    var(--f5-sombra);
 }
 .teczinho[data-balao="esquerda"] {
   flex-direction: row-reverse;
 }
-.teczinho-fala::before,
-.teczinho-fala::after {
+.teczinho-fala::before {
+  /* Rabinho: losango de vidro com o mesmo embaçado do balão. Só as duas
+     bordas externas aparecem; a metade interna fica sob o vidro do balão,
+     sem linhas dentro da caixa. */
   content: "";
   position: absolute;
   width: 13px;
   height: 13px;
-  background: #fff;
-  border: 2px solid #111;
+  background-color: rgb(8 22 18 / 0.48);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid transparent;
   transform: rotate(45deg);
-  z-index: 0;
-}
-.teczinho-fala::before {
-  /* Rabinho padrão: balão à direita do avatar, rabinho na borda esquerda. */
-  left: -9px;
-  bottom: 8px;
-}
-.teczinho-fala::after {
-  /* Preenchimento branco que cobre a borda interna do rabinho. */
-  left: -6px;
-  bottom: 11px;
-  border-color: transparent;
-  z-index: 1;
+  z-index: -1;
+  /* Padrão: balão à direita do avatar, ponta do rabinho para a esquerda
+     (bordas externas do losango = esquerda + inferior do quadrado). */
+  left: -8px;
+  bottom: 10px;
+  border-left-color: rgb(255 255 255 / 0.38);
+  border-bottom-color: rgb(255 255 255 / 0.38);
 }
 .teczinho[data-balao="esquerda"] .teczinho-fala::before {
+  /* Balão à esquerda do avatar: ponta para a direita (bordas externas =
+     direita + superior). */
   left: auto;
-  right: -9px;
-}
-.teczinho[data-balao="esquerda"] .teczinho-fala::after {
-  left: auto;
-  right: -6px;
+  right: -8px;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: rgb(255 255 255 / 0.38);
+  border-top-color: rgb(255 255 255 / 0.38);
 }
 
 .teczinho-silencioso .teczinho-fala {
@@ -151,7 +165,30 @@ body.boot-active #teczinho {
 
 @media (prefers-contrast: more) {
   .teczinho-fala {
-    border-color: #000;
+    background-color: rgb(6 16 13 / 0.82);
+    border-color: #fff;
+  }
+  .teczinho-fala::before {
+    background-color: rgb(6 16 13 / 0.82);
+    border-left-color: #fff;
+    border-bottom-color: #fff;
+  }
+  .teczinho[data-balao="esquerda"] .teczinho-fala::before {
+    border-right-color: #fff;
+    border-top-color: #fff;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .teczinho-fala {
+    background-color: #122329;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .teczinho-fala::before {
+    background-color: #122329;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -177,7 +214,7 @@ body.boot-active #teczinho {
   overflow-wrap: anywhere;
 }
 /* Superfícies translúcidas da interface. Os controles mantêm suas cores
-   semânticas e indicadores de foco; o balão do Teczinho é a exceção opaca. */
+   semânticas e indicadores de foco; o balão do Teczinho é vidro fosco. */
 :root {
   --vidro-painel: linear-gradient(
     145deg,

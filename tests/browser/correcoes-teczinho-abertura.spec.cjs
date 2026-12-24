@@ -130,6 +130,15 @@ async function medirBalao(page) {
       fala: caixa(fala),
       visivel: getComputedStyle(fala).display !== "none",
       cauda: getComputedStyle(fala, "::before").content,
+      vidro: (() => {
+        const css = getComputedStyle(fala);
+        return {
+          desfoque: css.backdropFilter,
+          fundo: css.backgroundColor,
+          cor: css.color,
+          raio: css.borderRadius,
+        };
+      })(),
       balao: document.getElementById("teczinho").dataset.balao,
       cobertos,
     };
@@ -159,6 +168,17 @@ function expectInteiro(medida, rotulo) {
   expect(medida.fala.bottom).toBeLessThanOrEqual(medida.vh + tolerancia);
   // Balão de quadrinho com rabinho (pseudo-elemento presente) e sem espremer.
   expect(medida.cauda, `${rotulo}: rabinho`).not.toBe("none");
+  // Vidro líquido fosco: transparente de verdade, levemente embaçado,
+  // com texto claro legível sobre o tom escuro translúcido.
+  expect(medida.vidro.desfoque, `${rotulo}: embaçado`).toContain("blur(12px)");
+  const alfa = Number(/[\d.]+\)$/.exec(medida.vidro.fundo)?.[0].slice(0, -1));
+  expect(alfa, `${rotulo}: fundo transparente`).toBeGreaterThan(0.3);
+  expect(alfa, `${rotulo}: fundo não opaco`).toBeLessThan(0.7);
+  const [vermelho] = medida.vidro.cor
+    .replace(/[^\d,]/g, "")
+    .split(",")
+    .map(Number);
+  expect(vermelho, `${rotulo}: texto claro`).toBeGreaterThanOrEqual(220);
   expect(
     medida.fala.width,
     `${rotulo}: balão não espremido`,
