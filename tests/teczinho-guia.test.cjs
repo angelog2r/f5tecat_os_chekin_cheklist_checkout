@@ -47,7 +47,7 @@ test("Teczinho começa aberto com a frase da etapa; toque esconde e outro toque 
   assert.equal(mascote.classList.contains("teczinho-silencioso"), true);
 });
 
-test("arrastar move o mascote dentro da tela, persiste na sessão e não abre ajuda", (t) => {
+test("arrastar ancora o mascote no canto mais próximo, persiste na sessão e não abre ajuda", (t) => {
   const { doc, w } = abrir(t);
   let chamadasAjuda = 0;
   doc.addEventListener("teczinho:ajuda", () => chamadasAjuda++);
@@ -67,16 +67,19 @@ test("arrastar move o mascote dentro da tela, persiste na sessão e não abre aj
   ponteiro("pointermove", fim);
   ponteiro("pointerup", fim);
   assert.equal(avatar.parentElement.dataset.moved, "");
-  assert.equal(avatar.parentElement.dataset.x, "70");
-  assert.equal(avatar.parentElement.dataset.y, "50");
+  // Solto no meio da tela simulada, o avatar termina ancorado no canto
+  // mais próximo (superior esquerdo, margem de 4px).
+  assert.equal(avatar.parentElement.dataset.x, "4");
+  assert.equal(avatar.parentElement.dataset.y, "4");
+  assert.equal(avatar.parentElement.dataset.canto, "superior-esquerda");
   assert.equal(avatar.parentElement.dataset.balao, "direita");
   assert.equal(chamadasAjuda, 0);
   assert.equal(doc.getElementById("flowHelp").hidden, true);
   assert.deepEqual(
     JSON.parse(w.sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
     {
-      x: 70,
-      y: 50,
+      x: 4,
+      y: 4,
     },
   );
 });

@@ -106,22 +106,6 @@ async function medirBalao(page) {
       };
     };
     const fala = document.getElementById("teczinhoFala");
-    const cobertos = [
-      ...document.querySelectorAll("input,select,textarea,button"),
-    ]
-      .filter((el) => !el.closest("#teczinho") && el.getClientRects().length)
-      .filter((el) => !el.closest("[hidden], [inert], dialog:not([open])"))
-      .filter((el) => {
-        const a = caixa(fala);
-        const b = caixa(el);
-        return (
-          a.left < b.right &&
-          b.left < a.right &&
-          a.top < b.bottom &&
-          b.top < a.bottom
-        );
-      })
-      .map((el) => el.id || el.tagName);
     return {
       vw: innerWidth,
       vh: innerHeight,
@@ -140,12 +124,11 @@ async function medirBalao(page) {
         };
       })(),
       balao: document.getElementById("teczinho").dataset.balao,
-      cobertos,
     };
   });
 }
 
-function expectInteiro(medida, rotulo) {
+function expectInteiro(medida, rotulo, cantoNome) {
   const tolerancia = 0.5;
   expect(medida.root.left, `${rotulo}: borda esquerda`).toBeGreaterThanOrEqual(
     0,
@@ -183,7 +166,28 @@ function expectInteiro(medida, rotulo) {
     medida.fala.width,
     `${rotulo}: balão não espremido`,
   ).toBeGreaterThanOrEqual(150);
-  expect(medida.cobertos, `${rotulo}: sem cobrir campos ou botões`).toEqual([]);
+  // Avatar ancorado no canto nomeado; o balão abre para dentro a partir dele.
+  const toleranciaCanto = 6;
+  if (cantoNome.endsWith("esquerda"))
+    expect(
+      medida.avatar.left,
+      `${rotulo}: avatar encostado à esquerda`,
+    ).toBeLessThanOrEqual(toleranciaCanto);
+  else
+    expect(
+      medida.vw - medida.avatar.right,
+      `${rotulo}: avatar encostado à direita`,
+    ).toBeLessThanOrEqual(toleranciaCanto);
+  if (cantoNome.startsWith("inferior"))
+    expect(
+      medida.vh - medida.avatar.bottom,
+      `${rotulo}: avatar encostado embaixo`,
+    ).toBeLessThanOrEqual(toleranciaCanto);
+  else
+    expect(
+      medida.avatar.top,
+      `${rotulo}: avatar encostado em cima`,
+    ).toBeLessThanOrEqual(toleranciaCanto);
 }
 
 for (const [rotulo, viewport, toque] of [
@@ -209,7 +213,7 @@ for (const [rotulo, viewport, toque] of [
         await expect(page.locator("#teczinhoFala")).toBeHidden();
         await page.locator("#teczinhoAvatar").click();
         await expect(page.locator("#teczinhoFala")).toBeVisible();
-        expectInteiro(await medirBalao(page), `${rotulo} ${canto}`);
+        expectInteiro(await medirBalao(page), `${rotulo} ${canto}`, canto);
       }
       await page.keyboard.press("Escape");
       await expect(page.locator("#teczinhoFala")).toBeHidden();
@@ -343,7 +347,7 @@ test("termos abrem do começo, texto integral e sem rolagem", async ({
   expect(estado.primeiro).toContain("TERMOS DE SERVIÇO E GARANTIA");
 });
 
-test("computador: arrasto a partir da posição padrão move o Teczinho, sem arrasto nativo da imagem", async ({
+test("computador: arrasto curto termina ancorado no canto padrão, sem arrasto nativo da imagem", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -360,7 +364,6 @@ test("computador: arrasto a partir da posição padrão move o Teczinho, sem arr
       .getElementById("teczinhoAvatar")
       .addEventListener("dragstart", () => window.__arrastoNativo++);
   });
-  const antes = await page.locator("#teczinho").boundingBox();
   const avatar = await page.locator("#teczinhoAvatar").boundingBox();
   const inicio = {
     x: avatar.x + avatar.width / 2,
@@ -372,9 +375,10 @@ test("computador: arrasto a partir da posição padrão move o Teczinho, sem arr
   await page.mouse.up();
   expect(await page.evaluate(() => window.__arrastoNativo)).toBe(0);
   expect(await page.evaluate(() => window.__cancelamentos)).toBe(0);
-  const depois = await page.locator("#teczinho").boundingBox();
-  expect(Math.abs(depois.x - antes.x)).toBeGreaterThan(20);
-  expect(Math.abs(depois.y - antes.y)).toBeGreaterThan(20);
+  // Arrasto curto termina ancorado no mesmo canto (inferior direito).
+  const avatarDepois = await page.locator("#teczinhoAvatar").boundingBox();
+  expect(avatarDepois.x + avatarDepois.width).toBeGreaterThanOrEqual(1280 - 6);
+  expect(avatarDepois.y + avatarDepois.height).toBeGreaterThanOrEqual(900 - 6);
 });
 
 // Abertura: boas-vindas → Sobre → atendimento, sem flash do conteúdo antigo.
@@ -486,9 +490,10 @@ for (const comOS of [false, true]) {
   });
 }
 
-// Mesma regra do QA ao vivo: o balão de ajuda aberto por um clique não pode
-// cobrir título, cliente, voltar, novo atendimento nem próximo.
-test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botões", async ({
+// Novo contrato: avatar ancorado no canto, balão abrindo para dentro e
+// inteiro na tela; um clique no balão o esconde — nada fica coberto de
+// forma permanente.
+test("celular 390: balão abre do canto para dentro e um clique no balão o esconde", async ({
   page,
 }) => {
   await abrirCliente(page, { width: 390, height: 844 });
@@ -498,38 +503,29 @@ test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botõ
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeVisible();
-  const resultado = await page.locator("#teczinhoFala").evaluate((el) => {
+  const medida = await page.locator("#teczinhoFala").evaluate((el) => {
     const box = el.getBoundingClientRect();
-    const cobertos = [
-      "#flowTitle",
-      "#cliente",
-      "#flowBack",
-      "#flowNewService",
-      "#flowNext",
-    ]
-      .map((seletor) => document.querySelector(seletor))
-      .filter((elemento) => elemento?.getClientRects().length)
-      .filter((elemento) => {
-        const r = elemento.getBoundingClientRect();
-        return (
-          box.left < r.right &&
-          box.right > r.left &&
-          box.top < r.bottom &&
-          box.bottom > r.top
-        );
-      })
-      .map((elemento) => elemento.id);
+    const avatar = document
+      .getElementById("teczinhoAvatar")
+      .getBoundingClientRect();
     return {
-      cobertos,
       dentro:
         box.left >= 0 &&
         box.top >= 0 &&
         box.right <= document.documentElement.clientWidth &&
         box.bottom <= innerHeight,
+      // Canto padrão: inferior direito, encostado nas duas bordas.
+      avatarNoCanto:
+        avatar.right >= innerWidth - 6 && avatar.bottom >= innerHeight - 6,
+      // Balão para dentro: termina antes da borda esquerda do avatar.
+      balaoParaDentro: box.right <= avatar.left + 1,
     };
   });
-  expect(resultado.dentro).toBe(true);
-  expect(resultado.cobertos).toEqual([]);
+  expect(medida.dentro).toBe(true);
+  expect(medida.avatarNoCanto).toBe(true);
+  expect(medida.balaoParaDentro).toBe(true);
+  await page.locator("#teczinhoFala").click();
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
 });
 
 // Escondido nas boas-vindas e no Sobre (inclusive reaberto); aparece só no

@@ -89,9 +89,15 @@ test("computador: arrasto com mouse não alterna a ajuda; clique curto alterna e
     x: avatarBox.x + avatarBox.width / 2,
     y: avatarBox.y + avatarBox.height / 2,
   };
+  // Arrasta até o canto superior esquerdo: ao soltar, ancora nele.
+  const alvo = canto(page.viewportSize(), before, "superior esquerda");
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(start.x - 75, start.y - 55, { steps: 5 });
+  await page.mouse.move(
+    start.x + (alvo.x - before.x),
+    start.y + (alvo.y - before.y),
+    { steps: 5 },
+  );
   await page.mouse.up();
   // Arrasto preserva o estado (aberto por padrão).
   await expect(page.locator("#teczinhoFala")).toBeVisible();
@@ -112,28 +118,24 @@ test("computador: arrasto com mouse não alterna a ajuda; clique curto alterna e
     const help = document
       .getElementById("teczinhoFala")
       .getBoundingClientRect();
+    const avatar = document
+      .getElementById("teczinhoAvatar")
+      .getBoundingClientRect();
     return {
       inside:
         help.left >= 0 &&
         help.top >= 0 &&
         help.right <= innerWidth &&
         help.bottom <= innerHeight,
-      livre: [
-        ...["#flowTitle", "#cliente", "#flowNext"].map((id) =>
-          document.querySelector(id).getBoundingClientRect(),
-        ),
-      ].every(
-        (alvo) =>
-          help.right <= alvo.left ||
-          alvo.right <= help.left ||
-          help.bottom <= alvo.top ||
-          alvo.bottom <= help.top,
-      ),
+      // Ancorado no canto superior esquerdo, balão abrindo para dentro.
+      avatarNoCanto: avatar.left <= 6 && avatar.top <= 6,
+      balaoParaDentro: help.left >= avatar.right - 2,
     };
   });
   expect(baloes.inside).toBe(true);
-  expect(baloes.livre).toBe(true);
-  // Fecha o balão: o widget volta à posição sem balão, que é a persistida.
+  expect(baloes.avatarNoCanto).toBe(true);
+  expect(baloes.balaoParaDentro).toBe(true);
+  // Fecha o balão: o avatar continua ancorado no mesmo canto.
   await page.keyboard.press("Escape");
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#cliente").fill("Cliente QA persistente");
@@ -187,7 +189,7 @@ test("portal do cliente: CSS protegido não impede arrasto nem ajuda contextual"
   };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(start.x - 55, start.y - 45, { steps: 5 });
+  await page.mouse.move(90, 90, { steps: 5 });
   await page.mouse.up();
   const after = await page.locator("#teczinho").boundingBox();
   expect(after.x).toBeLessThan(before.x);
@@ -365,7 +367,8 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     );
 
     await page.setViewportSize({ width: 844, height: 390 });
-    const redimensionado = await aguardarDentroDaTela(page);
+    await aguardarDentroDaTela(page);
+    const redimensionado = await page.locator("#teczinhoAvatar").boundingBox();
     const salvo = await page.evaluate(() =>
       JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
     );
@@ -383,7 +386,7 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     );
     await page.reload();
     await page.waitForFunction(() => window.F5TECBoot);
-    const normalizada = await verificarDentroDaTela(page);
+    const normalizada = await page.locator("#teczinhoAvatar").boundingBox();
     const normalizadaSalva = await page.evaluate(() =>
       JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
     );
@@ -409,13 +412,17 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     );
     await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
-    const posicoesIniciais = await page.evaluate(() => ({
-      mascote: document.getElementById("teczinho").getBoundingClientRect().top,
-      titulo: document.getElementById("flowTitle").getBoundingClientRect().top,
-    }));
-    expect(
-      Math.abs(posicoesIniciais.mascote - posicoesIniciais.titulo),
-    ).toBeLessThan(8);
+    // Posição inválida descartada: volta ao canto padrão (inferior direito).
+    const dimensoesFinais = page.viewportSize();
+    await expect
+      .poll(async () => {
+        const avatarFinal = await page.locator("#teczinhoAvatar").boundingBox();
+        return (
+          avatarFinal.x + avatarFinal.width >= dimensoesFinais.width - 6 &&
+          avatarFinal.y + avatarFinal.height >= dimensoesFinais.height - 6
+        );
+      })
+      .toBe(true);
     // Esc fecha só o diálogo Sobre; o balão continua aberto.
     await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(

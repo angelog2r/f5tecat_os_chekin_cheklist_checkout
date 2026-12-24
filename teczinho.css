@@ -108,6 +108,11 @@ body.boot-active #teczinho {
 .teczinho[data-balao="esquerda"] {
   flex-direction: row-reverse;
 }
+/* Cantos inferiores: balão e avatar alinham pela base — o balão, mais alto
+   que o avatar, cresce para cima a partir do canto, sem vazar da tela. */
+.teczinho[data-canto^="inferior"] {
+  align-items: flex-end;
+}
 .teczinho-fala::before {
   /* Rabinho: losango de vidro com o mesmo embaçado do balão. Só as duas
      bordas externas aparecem; a metade interna fica sob o vidro do balão,
