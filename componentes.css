@@ -847,8 +847,19 @@ body[data-menu-assistencia] {
 }
 body[data-menu-assistencia] > .tech-header,
 body[data-menu-assistencia] #main > :not(dialog),
-body[data-menu-assistencia] .site-footer-content > :not(#acessoTecnico) {
+body[data-menu-assistencia]
+  .site-footer-content
+  > :not(#acessoTecnico):not(.site-footer-versao) {
   display: none !important;
+}
+/* Versão/build visíveis também no menu da assistência (atrás da senha),
+   sem ficarem sob o Teczinho no canto. */
+body[data-menu-assistencia] .site-footer-versao {
+  padding-inline-end: 4.5rem;
+}
+/* O conteúdo da seção aberta não nasce sob a barra fixa de retorno. */
+body[data-menu-assistencia] #conteudoAssistencia {
+  padding-top: calc(84px + env(safe-area-inset-top));
 }
 body[data-menu-assistencia] #main {
   padding: 0;

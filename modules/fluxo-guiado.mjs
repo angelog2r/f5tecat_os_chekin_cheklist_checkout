@@ -162,6 +162,7 @@ export function iniciarFluxoGuiado({
   help.setAttribute("role", "status");
   help.setAttribute("aria-live", "polite");
   help.dataset.flowUi = "";
+  help.hidden = true;
   header.appendChild(help);
   const revisao = document.createElement("dialog");
   revisao.id = "flowRevisao";

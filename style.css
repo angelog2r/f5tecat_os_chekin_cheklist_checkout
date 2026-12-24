@@ -1456,6 +1456,11 @@ dialog p {
   color: var(--f5-texto-suave);
   font-size: 0.85rem;
 }
+/* "Abrir" nunca quebra em duas linhas na linha da OS recente. */
+.inicio-os button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .gestao-lista {
   display: flex;
   flex-direction: column;

@@ -704,7 +704,9 @@ export function prepararGestaoLocal(root) {
     );
     let visaoCal = "Dia";
     let filtroEquipe = "Todas";
-    let diaSelecionado = mes + "-01";
+    let diaSelecionado = `${hoje.getFullYear()}-${String(
+      hoje.getMonth() + 1,
+    ).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
     const v = campo(pai, "visao", "Visão", visaoCal, "select", true, [
       "Dia",
       "Semana",

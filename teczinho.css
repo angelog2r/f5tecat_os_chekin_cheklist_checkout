@@ -100,7 +100,7 @@ body.boot-active #teczinho {
   font-family: var(--f5-fonte);
   font-size: 0.76rem;
   line-height: 1.25;
-  max-width: min(16rem, calc(100vw - 70px));
+  max-width: min(16rem, calc(100vw - 24px));
   white-space: normal;
   overflow-wrap: anywhere;
   box-shadow:
@@ -208,6 +208,12 @@ body.boot-active #teczinho {
 
 /* A fala contextual é posicionada pelo código ao lado do mascote, dentro da
    viewport; a direção muda conforme o espaço disponível. */
+/* A fonte da fala (#flowHelp) é sempre oculta — a exibição é o balão do
+   Teczinho. Sem isto, .field-note (display:block) anularia o [hidden] e a
+   ajuda apareceria duplicada (Financeiro e demais painéis). */
+.flow-tech-speech[hidden] {
+  display: none !important;
+}
 .flow-tech-speech {
   position: fixed !important;
   z-index: 45;
