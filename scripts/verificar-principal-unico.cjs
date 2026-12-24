@@ -50,6 +50,18 @@ function ordem(numero, nome) {
   const url = "http://127.0.0.1:" + servidor.address().port + "/";
   const erros = [],
     externos = [];
+  // A abertura (boas-vindas → Sobre) não fecha sozinha: Esc dispensa, como
+  // faria o visitante; só então o boot está encerrado.
+  async function fecharAbertura(page) {
+    await page.waitForFunction(
+      () =>
+        window.F5TECBoot && document.getElementById("bootScreen")?.open,
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
+    );
+  }
   async function abrir(context, endereco = url) {
     const page = await context.newPage();
     page.on("pageerror", (e) => erros.push(e.message));
@@ -58,9 +70,7 @@ function ordem(numero, nome) {
       return r.abort();
     });
     await page.goto(endereco);
-    await page.waitForFunction(
-      () => window.F5TECBoot && !document.getElementById("bootScreen").open,
-    );
+    await fecharAbertura(page);
     assert.equal(
       await page.locator("#versaoSistema").textContent(),
       VERSAO_SISTEMA,
@@ -219,10 +229,7 @@ function ordem(numero, nome) {
             "RASCUNHO-ANTIGO-PRESERVADO",
           );
           await page.locator("#unificarRecarregar").click();
-          await page.waitForFunction(
-            () =>
-              window.F5TECBoot && !document.getElementById("bootScreen").open,
-          );
+          await fecharAbertura(page);
           assert.equal(JSON.parse(await base(page, principal)).length, 2);
           console.log(
             "Redirecionamento, prévia, backups, cancelamento, integração e recarga no único principal: PASS.",
