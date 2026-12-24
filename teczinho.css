@@ -1,6 +1,9 @@
 /* Mascote preso ao fluxo do cliente; a navegação reserva espaço para não cobrir controles. */
 .teczinho {
   position: fixed;
+  /* Só avatar e fala capturam o ponteiro: a caixa transparente do widget
+     não pode interceptar cliques em campos e botões sob ela. */
+  pointer-events: none;
   z-index: 40;
   right: max(0.65rem, env(safe-area-inset-right));
   bottom: max(0.55rem, env(safe-area-inset-bottom));
@@ -63,7 +66,9 @@
    data-balao, definido pelo código conforme a posição do widget. */
 .teczinho-fala {
   position: relative;
-  pointer-events: none;
+  /* A fala visível captura o clique para esconder (mesmo gesto do avatar);
+     fora da caixa da fala, o clique atravessa para o controle abaixo. */
+  pointer-events: auto;
   margin: 0;
   padding: 0.5rem 0.7rem;
   border: 2px solid #111;

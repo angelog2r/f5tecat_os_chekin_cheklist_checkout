@@ -358,7 +358,18 @@ export function atualizarIndicadoresPendencia(mostrar) {
       if (!botao || !direto(botao)) return;
       const obrigatorio = (campo?.required || false) && !campo?.value,
         alvo = rotuloDe(c, botao, botao);
-      if (obrigatorio) marcar(botao, alvo);
+      // Erro marcado pelo fluxo guiado (aria-invalid + flowFeedback) é do
+      // fluxo: esta rotina não pode apagá-lo enquanto o campo seguir vazio;
+      // o fluxo o limpa no input/change do controle.
+      const erroDoFluxo =
+        botao.getAttribute("aria-invalid") === "true" &&
+        (botao.getAttribute("aria-describedby") || "")
+          .split(/\s+/)
+          .includes("flowFeedback");
+      if (erroDoFluxo && !campo?.value) {
+        marcar(botao, alvo);
+        botao.setAttribute("aria-invalid", "true");
+      } else if (obrigatorio) marcar(botao, alvo);
       else limpar(botao, alvo);
     });
   });

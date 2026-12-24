@@ -279,7 +279,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function obstaculosDoBalao() {
     return [
       ...doc.querySelectorAll(
-        "h1, h2, button, input, select, textarea, a[href]",
+        "h1, h2, button, input, select, textarea, summary, a[href]",
       ),
     ]
       .filter(

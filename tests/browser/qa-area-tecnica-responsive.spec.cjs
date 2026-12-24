@@ -42,7 +42,7 @@ for (const width of [390, 1280]) {
       await irParaAba(page, modo);
       if (modo === "calendario") {
         const avatar = page.locator("#teczinhoAvatar");
-        await avatar.click();
+        // Contrato atual: o balão já começa aberto ao entrar na aba.
         await expect(avatar).toHaveAttribute("aria-expanded", "true");
         await expect(page.locator("#teczinhoFala")).toBeVisible();
         const posicionamento = await page.evaluate(() => {
