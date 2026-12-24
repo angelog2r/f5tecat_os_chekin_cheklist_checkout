@@ -69,14 +69,21 @@ for (const width of [320, 390, 1280]) {
         esquerdaUtil: conteudoRect.left + parseFloat(conteudoCss.paddingLeft),
       };
     });
-    expect(medidas.colunas).toBe(2);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
-    expect(medidas.larguraGrade).toBeGreaterThan(medidas.larguraUtil * 0.9);
-    expect(
-      Math.abs(medidas.esquerdaGrade - medidas.esquerdaUtil),
-    ).toBeLessThanOrEqual(28);
-    if (width === 1280) expect(medidas.larguraGrade).toBeGreaterThan(1100);
+    if (width === 1280) {
+      // Computador: trilho lateral de uma coluna (mesmo do painel aberto).
+      expect(medidas.colunas).toBe(1);
+      expect(medidas.larguraGrade).toBeLessThanOrEqual(300);
+      expect(medidas.esquerdaGrade).toBeLessThanOrEqual(28);
+    } else {
+      // Celular: grade de dois por linha ocupando a tela inteira.
+      expect(medidas.colunas).toBe(2);
+      expect(medidas.larguraGrade).toBeGreaterThan(medidas.larguraUtil * 0.9);
+      expect(
+        Math.abs(medidas.esquerdaGrade - medidas.esquerdaUtil),
+      ).toBeLessThanOrEqual(28);
+    }
     const pasta = path.resolve(
       require("node:os").tmpdir(),
       "f5tec-evidencias/menu-grade",

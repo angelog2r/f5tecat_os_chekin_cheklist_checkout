@@ -303,12 +303,25 @@ export function prepararGestaoLocal(root) {
       metrica(r, v, grade);
     const atalhos = no("div", null, pai, "inicio-atalhos");
     no("h3", "Acesso rápido", atalhos);
+    // A seleção do menu acompanha a tela aberta pelo Acesso rápido.
+    function sincronizarSelecaoMenu(modo) {
+      d.querySelectorAll(".abas-principais .mode-btn[data-modo]").forEach(
+        (b) => {
+          const ativo = b.getAttribute("data-modo") === modo;
+          b.classList.toggle("active", ativo);
+          b.setAttribute("aria-selected", String(ativo));
+          b.tabIndex = ativo ? 0 : -1;
+        },
+      );
+    }
     botao(atalhos, "Ir para o Quadro", () => {
       aba = "Quadro";
+      sincronizarSelecaoMenu("quadro");
       render();
     });
     botao(atalhos, "Ir para a Lista", () => {
       aba = "Lista";
+      sincronizarSelecaoMenu("lista");
       render();
     });
     botao(atalhos, "Criar nova OS", async () => {
