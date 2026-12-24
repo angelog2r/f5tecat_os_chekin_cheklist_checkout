@@ -19,6 +19,11 @@ async function abrir(page, nativo = false) {
   await fs.mkdir(evidencias, { recursive: true });
 }
 async function tecnico(page) {
+  // O balão aberto por padrão pode cobrir o rodapé: esconde antes do clique.
+  if (await page.locator("#teczinhoFala").isVisible()) {
+    await page.locator("#teczinhoAvatar").click();
+    await expect(page.locator("#teczinhoFala")).toBeHidden();
+  }
   await page.locator("#acessoTecnico > summary").click();
   await page.locator("#entrarAssistencia").click();
   await page.locator("#senhaAbas").fill("regressao-acesso-sintetico");

@@ -252,12 +252,10 @@ async function verificarClienteSemLoginNemEtapas(page) {
 }
 
 async function verificarNovoAtendimentoEResponsivo(page) {
-  const confirmarMarca = async (mascoteNoTitulo = true) => {
-    // A marca é conferida com o mascote em repouso, ancorado no título.
-    // Com o balão aberto, o posicionamento seguro o desloca de propósito
-    // para não cobrir título, campos e botões — nesse estado ele não está
-    // no título por projeto, então a medição é feita com a ajuda escondida
-    // (o widget volta à âncora) e sincronizada pela própria âncora.
+  const confirmarMarca = async (mascoteNoCanto = true) => {
+    // A marca é conferida com o mascote em repouso, ancorado num canto da
+    // tela (o balão abre para dentro a partir dele). A medição é feita com
+    // a ajuda escondida e sincronizada pela própria ancoragem no canto.
     if (await page.locator("#teczinhoFala").isVisible()) {
       await page.locator("#teczinhoAvatar").click();
       assert.equal(
@@ -266,20 +264,23 @@ async function verificarNovoAtendimentoEResponsivo(page) {
         "um clique esconde a ajuda antes de conferir a marca",
       );
     }
-    if (mascoteNoTitulo) {
+    if (mascoteNoCanto) {
       await page.waitForFunction(() => {
         const mascot = document
           .getElementById("teczinho")
           .getBoundingClientRect();
-        const title = document
-          .getElementById("flowTitle")
-          .getBoundingClientRect();
+        const noCanto =
+          (mascot.left <= 16 && mascot.top <= 16) ||
+          (mascot.left <= 16 && mascot.bottom >= innerHeight - 16) ||
+          (mascot.right >= innerWidth - 16 && mascot.top <= 16) ||
+          (mascot.right >= innerWidth - 16 &&
+            mascot.bottom >= innerHeight - 16);
         return (
           mascot.left >= 0 &&
           mascot.right <= innerWidth &&
           mascot.top >= 0 &&
           mascot.bottom <= innerHeight &&
-          Math.abs(mascot.top - title.top) < 18
+          noCanto
         );
       });
     }
@@ -312,9 +313,6 @@ async function verificarNovoAtendimentoEResponsivo(page) {
       const mascot = document
         .getElementById("teczinho")
         .getBoundingClientRect();
-      const title = document
-        .getElementById("flowTitle")
-        .getBoundingClientRect();
       const policy = document
         .getElementById("linkPoliticaPrivacidade")
         .getBoundingClientRect();
@@ -337,7 +335,12 @@ async function verificarNovoAtendimentoEResponsivo(page) {
           mascot.top >= 0 &&
           mascot.right <= innerWidth &&
           mascot.bottom <= innerHeight,
-        mascotAtTitle: Math.abs(mascot.top - title.top) < 20,
+        mascotAtCorner:
+          (mascot.left <= 16 && mascot.top <= 16) ||
+          (mascot.left <= 16 && mascot.bottom >= innerHeight - 16) ||
+          (mascot.right >= innerWidth - 16 && mascot.top <= 16) ||
+          (mascot.right >= innerWidth - 16 &&
+            mascot.bottom >= innerHeight - 16),
         footerStacked:
           policy.top < year.top &&
           year.top < access.top &&
@@ -350,7 +353,7 @@ async function verificarNovoAtendimentoEResponsivo(page) {
     assert.equal(layout.heights[1], layout.heights[2]);
     assert.equal(layout.buttonsInOrder, true);
     assert.equal(layout.mascotInViewport, true);
-    if (mascoteNoTitulo) assert.equal(layout.mascotAtTitle, true);
+    if (mascoteNoCanto) assert.equal(layout.mascotAtCorner, true);
     assert.equal(layout.footerStacked, true);
     assert.equal(layout.footerTechnicalClosed, true);
     assert.equal(layout.noHorizontalScroll, true);
@@ -365,37 +368,32 @@ async function verificarNovoAtendimentoEResponsivo(page) {
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "true",
   );
+  // Novo contrato: avatar ancorado no canto, balão abrindo para dentro e
+  // inteiro na tela; um clique no avatar o esconde (nada fica coberto de
+  // forma permanente).
   const ajudaDentroDaTela = await page
     .locator("#teczinhoFala")
     .evaluate((el) => {
       const box = el.getBoundingClientRect();
-      const protegidos = [
-        "#flowTitle",
-        "#cliente",
-        "#flowBack",
-        "#flowNewService",
-        "#flowNext",
-      ]
-        .map((seletor) => document.querySelector(seletor))
-        .filter((elemento) => elemento?.getClientRects().length)
-        .map((elemento) => elemento.getBoundingClientRect());
+      const avatar = document
+        .getElementById("teczinhoAvatar")
+        .getBoundingClientRect();
+      const avatarNoCanto =
+        (avatar.left <= 16 && avatar.top <= 16) ||
+        (avatar.left <= 16 && avatar.bottom >= innerHeight - 16) ||
+        (avatar.right >= innerWidth - 16 && avatar.top <= 16) ||
+        (avatar.right >= innerWidth - 16 && avatar.bottom >= innerHeight - 16);
       return {
         within:
           box.left >= 0 &&
           box.top >= 0 &&
           box.right <= innerWidth &&
           box.bottom <= innerHeight,
-        cobreControle: protegidos.some(
-          (r) =>
-            box.left < r.right &&
-            box.right > r.left &&
-            box.top < r.bottom &&
-            box.bottom > r.top,
-        ),
+        avatarNoCanto,
       };
     });
   assert.equal(ajudaDentroDaTela.within, true);
-  assert.equal(ajudaDentroDaTela.cobreControle, false);
+  assert.equal(ajudaDentroDaTela.avatarNoCanto, true);
   await page.locator("#teczinhoAvatar").click();
   assert.equal(await page.locator("#teczinhoFala").isVisible(), false);
   assert.equal(
@@ -430,7 +428,7 @@ async function verificarNovoAtendimentoEResponsivo(page) {
 
   await page.setViewportSize({ width: 1280, height: 900 });
   // confirmarMarca esconde o balão se a reinicialização o reabriu e espera
-  // a âncora no título na nova largura antes de medir.
+  // a âncora no canto na nova largura antes de medir.
   await confirmarMarca();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   assert.equal(
@@ -542,8 +540,7 @@ async function verificarLimitePersistido(page) {
 }
 
 async function verificarPosicaoInvalida(page) {
-  const box = await page.locator("#teczinho").boundingBox();
-  const title = await page.locator("#flowTitle").boundingBox();
+  const box = await page.locator("#teczinhoAvatar").boundingBox();
   const viewport = page.viewportSize();
   assert.ok(
     box.x >= 0 &&
@@ -553,8 +550,9 @@ async function verificarPosicaoInvalida(page) {
     "a posição inválida é descartada sem cortar o Teczinho",
   );
   assert.ok(
-    Math.abs(box.y - title.y) < 18,
-    "a posição inválida volta ao alinhamento inicial do título",
+    box.x + box.width >= viewport.width - 16 &&
+      box.y + box.height >= viewport.height - 16,
+    "a posição inválida volta ao canto inferior direito",
   );
   assert.equal(
     await page.locator("#teczinhoFala").textContent(),

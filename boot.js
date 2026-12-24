@@ -12,7 +12,10 @@
   const status = document.getElementById("bootStatus");
   const MIN_VISIBLE_MS = 5000,
     STEP_INTERVAL_MS = 1125,
-    READY_HOLD_MS = 500;
+    READY_HOLD_MS = 500,
+    // Tempo da página Sobre: o mesmo da barrinha de contagem
+    // (.presentation-timer, 10s). Ao terminar, o atendimento começa sozinho.
+    APRESENTACAO_MS = 10000;
   let shownAt = 0;
   let completed = 0,
     displayed = 0,
@@ -106,6 +109,13 @@
     dialog.setAttribute("aria-labelledby", "presentationTitle");
     dialog.setAttribute("aria-describedby", "presentationDescription");
     document.getElementById("presentationTitle").focus({ preventScroll: true });
+    // A página Sobre avança sozinha ao fim do seu tempo (contagem da
+    // barrinha): dispensa para o atendimento sem clique, na primeira
+    // abertura e em toda recarga. O Sobre reaberto pelo botão
+    // (reapresentar) não arma este timer: continua fechável na mão e
+    // volta para onde estava, sem reiniciar o atendimento.
+    clearTimeout(presentationTimer);
+    presentationTimer = setTimeout(() => dismiss(), APRESENTACAO_MS);
   }
 
   // Reabrir a apresentação aprovada (Sobre / boas-vindas) por decisão real do
@@ -253,9 +263,10 @@
     event.preventDefault();
     dismiss();
   });
-  // Sobre não fecha sozinho: fecha por Esc, por toque fora do cartão ou pelo
-  // acesso permanente "Sobre a F5 Tec". Na abertura inicial (carregamento),
-  // toques não fecham nada.
+  // Na abertura inicial, o Sobre avança sozinho ao fim do seu tempo (timer
+  // armado em present()) e também fecha por Esc ou por toque fora do cartão;
+  // reaberto pelo acesso permanente "Sobre a F5 Tec", fecha só na mão, sem
+  // avançar sozinho. Na fase de carregamento, toques não fecham nada.
   dialog.addEventListener("click", (event) => {
     if (dialog.dataset.phase !== "presentation") return;
     const r = document

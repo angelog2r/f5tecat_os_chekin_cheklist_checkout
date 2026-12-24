@@ -44,18 +44,39 @@ for (const width of [320, 390, 1280]) {
       expect(label.trim()).not.toBe("");
       expect(/^\d+\./.test(label.trim())).toBe(false);
     });
-    const medidas = await page.locator(".abas-principais").evaluate((el) => ({
-      colunas: getComputedStyle(el).gridTemplateColumns.split(" ").length,
-      largura: el.scrollWidth <= el.clientWidth,
-      nomesInteiros: [...el.querySelectorAll(".mode-btn:not([hidden])")].every(
-        (b) =>
-          b.scrollHeight <= b.clientHeight + 1 &&
-          b.scrollWidth <= b.clientWidth + 1,
-      ),
-    }));
+    const medidas = await page.locator(".abas-principais").evaluate((el) => {
+      const conteudo = document.querySelector(".site-footer-content");
+      const conteudoRect = conteudo.getBoundingClientRect();
+      const conteudoCss = getComputedStyle(conteudo);
+      const larguraUtil =
+        conteudoRect.width -
+        parseFloat(conteudoCss.paddingLeft) -
+        parseFloat(conteudoCss.paddingRight);
+      return {
+        colunas: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        largura: el.scrollWidth <= el.clientWidth,
+        nomesInteiros: [
+          ...el.querySelectorAll(".mode-btn:not([hidden])"),
+        ].every(
+          (b) =>
+            b.scrollHeight <= b.clientHeight + 1 &&
+            b.scrollWidth <= b.clientWidth + 1,
+        ),
+        // A grade ocupa a tela inteira disponível, sem sobra dos lados.
+        larguraGrade: el.getBoundingClientRect().width,
+        larguraUtil,
+        esquerdaGrade: el.getBoundingClientRect().left,
+        esquerdaUtil: conteudoRect.left + parseFloat(conteudoCss.paddingLeft),
+      };
+    });
     expect(medidas.colunas).toBe(2);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
+    expect(medidas.larguraGrade).toBeGreaterThan(medidas.larguraUtil * 0.9);
+    expect(
+      Math.abs(medidas.esquerdaGrade - medidas.esquerdaUtil),
+    ).toBeLessThanOrEqual(28);
+    if (width === 1280) expect(medidas.larguraGrade).toBeGreaterThan(1100);
     const pasta = path.resolve(
       require("node:os").tmpdir(),
       "f5tec-evidencias/menu-grade",
