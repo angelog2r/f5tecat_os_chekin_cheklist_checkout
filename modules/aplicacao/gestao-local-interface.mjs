@@ -30,7 +30,8 @@ import { alterarStatusOS } from "./historico-acoes.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { validarClientes } from "../clientes-importacao.mjs?v=26";
 import {
-  ETAPAS_OS,
+  ETAPAS_QUADRO,
+  STATUS_POR_ETAPA_QUADRO,
   operacaoEncerrada,
   resumoOperacional,
 } from "../operacao-os.mjs?v=26";
@@ -378,19 +379,13 @@ export function prepararGestaoLocal(root) {
           "",
           "select",
           false,
-          [{ valor: "", texto: "Escolha a etapa" }, ...ETAPAS_OS],
+          [
+            { valor: "", texto: "Escolha a etapa" },
+            ...ETAPAS_QUADRO.filter((e) => STATUS_POR_ETAPA_QUADRO[e]),
+          ],
         );
         botao(linha, "Mover OS", async () => {
-          const destinos = [
-            "Recebido na Bancada",
-            "Em Diagnóstico",
-            "Em Orçamento",
-            "Aguardando Peça",
-            "Em Manutenção",
-            "Check-out Concluído",
-            "Entregue",
-          ];
-          const destino = destinos[ETAPAS_OS.indexOf(sel.value)];
+          const destino = STATUS_POR_ETAPA_QUADRO[sel.value];
           if (!destino) throw new Error("Escolha a etapa de destino.");
           if (
             !(await confirmarAcao(
@@ -589,12 +584,17 @@ export function prepararGestaoLocal(root) {
           sec.classList.remove("gestao-coluna-alvo");
           const numeroArrastado = e.dataTransfer.getData("text/plain");
           if (!numeroArrastado) return;
-          const destino = c.etapa;
+          const destinoEtapa = c.etapa;
+          const destino = STATUS_POR_ETAPA_QUADRO[destinoEtapa];
+          if (!destino) {
+            aviso.textContent = `A coluna ${destinoEtapa} é automática ou para status desconhecidos: solte em uma etapa do fluxo para mover a OS.`;
+            return;
+          }
           const osArrastada = ordens.find((o) => o.numero === numeroArrastado);
           if (!osArrastada) return;
           if (
             !(await confirmarAcao(
-              `Mover a OS ${numeroArrastado} para ${destino}? As validações do fluxo serão aplicadas.`,
+              `Mover a OS ${numeroArrastado} para ${destinoEtapa}? As validações do fluxo serão aplicadas.`,
               "Mover no quadro",
               "Mover",
               "Cancelar",
@@ -649,19 +649,13 @@ export function prepararGestaoLocal(root) {
             "",
             "select",
             false,
-            [{ valor: "", texto: "Escolha a etapa" }, ...ETAPAS_OS],
+            [
+              { valor: "", texto: "Escolha a etapa" },
+              ...ETAPAS_QUADRO.filter((e) => STATUS_POR_ETAPA_QUADRO[e]),
+            ],
           );
           botao(card, "Mover OS", async () => {
-            const destinos = [
-              "Recebido na Bancada",
-              "Em Diagnóstico",
-              "Em Orçamento",
-              "Aguardando Peça",
-              "Em Manutenção",
-              "Check-out Concluído",
-              "Entregue",
-            ];
-            const destino = destinos[ETAPAS_OS.indexOf(sel.value)];
+            const destino = STATUS_POR_ETAPA_QUADRO[sel.value];
             if (!destino) throw new Error("Escolha a etapa de destino.");
             if (
               !(await confirmarAcao(

@@ -9,7 +9,7 @@ import {
 // Fase 2 local: dados internos separados da evidência da OS e de mensagens/PDFs.
 import {
   dataCivilValida,
-  ETAPAS_OS,
+  ETAPAS_QUADRO,
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
@@ -261,12 +261,14 @@ export function projetarKanban(
   ordens,
   { busca = "", apenas = "Todas", agora = new Date() } = {},
 ) {
-  const colunas = [...ETAPAS_OS, "Outros estados / legados"].map((etapa) => ({
-    etapa,
-    ordens: [],
-    centavos: 0,
-    semValor: 0,
-  }));
+  const colunas = [...ETAPAS_QUADRO, "Outros estados / legados"].map(
+    (etapa) => ({
+      etapa,
+      ordens: [],
+      centavos: 0,
+      semValor: 0,
+    }),
+  );
   for (const os of ordens) {
     if (
       !`${os.numero} ${os.cliente?.nome || ""} ${os.aparelho?.marca || ""} ${os.aparelho?.modelo || ""}`
@@ -297,7 +299,7 @@ export function situacaoPassaFiltro(os, resumo, apenas) {
   if (apenas === "Atrasadas") return resumo.atrasoDias > 0;
   if (apenas === "Orçamentos") {
     const etapa = etapaOperacional(os);
-    return etapa === "Em Orçamento" || etapa === "Aguardando Peça";
+    return etapa === "Aguardando aprovação" || etapa === "Aguardando peça";
   }
   if (apenas === "Paradas") return !!resumo.parada;
   if (apenas === "Sem receber") {

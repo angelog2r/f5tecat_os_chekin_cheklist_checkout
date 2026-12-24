@@ -159,7 +159,7 @@ test("fase 2: comentários e avaliação são internos, sem acrescentar dados à
   assert.equal(JSON.stringify(os), antes);
   assert.ok(!mensagemManualLocal(os, "Pronto").includes("INTERNO"));
 });
-test("fase 2: quadro mantém sete colunas + legado, filtros e parada paralela", () => {
+test("fase 2: quadro com todas as etapas do fluxo + legado, filtros e parada paralela", () => {
   const a = ordem("Em Diagnóstico"),
     b = { ...ordem("Status antigo"), numero: "2026-0002" };
   a.operacao = {
@@ -170,12 +170,13 @@ test("fase 2: quadro mantém sete colunas + legado, filtros e parada paralela", 
   const quadro = projetarKanban([a, b], {
     agora: new Date("2026-12-05T12:00:00Z"),
   });
-  assert.equal(quadro.length, 8);
-  assert.equal(quadro[1].ordens.length, 1);
-  assert.equal(quadro[1].centavos, 5000);
+  assert.equal(quadro.length, 15);
+  const emAnalise = quadro.find((c) => c.etapa === "Em análise");
+  assert.equal(emAnalise.ordens.length, 1);
+  assert.equal(emAnalise.centavos, 5000);
   assert.equal(quadro.at(-1).ordens.length, 1);
   assert.equal(
-    quadro[1].ordens[0].resumo.parada.motivo,
+    emAnalise.ordens[0].resumo.parada.motivo,
     "Aguardando informação",
   );
   assert.equal(
@@ -190,6 +191,26 @@ test("fase 2: quadro mantém sete colunas + legado, filtros e parada paralela", 
   );
   assert.equal(JSON.stringify([a, b]), antes);
 });
+test("item 4: pré-check-in e recebido nas colunas certas; desconhecido só em Outros", () => {
+  const pre = ordem("Pré-Check-in Recebido");
+  pre.numero = "2026-1001";
+  const rec = ordem("Recebido na Bancada");
+  rec.numero = "2026-1002";
+  const desc = ordem("Status antigo");
+  desc.numero = "2026-1003";
+  const q = projetarKanban([pre, rec, desc], {
+    agora: new Date("2026-12-05T12:00:00Z"),
+  });
+  const porEtapa = Object.fromEntries(
+    q.map((c) => [c.etapa, c.ordens.map((o) => o.os.numero)]),
+  );
+  assert.deepEqual(porEtapa["Pré-check-in"], ["2026-1001"]);
+  assert.deepEqual(porEtapa["Recebido"], ["2026-1002"]);
+  assert.deepEqual(porEtapa["Outros estados / legados"], ["2026-1003"]);
+  for (const c of q.slice(0, -1))
+    assert.ok(!c.ordens.some((o) => o.os.numero === "2026-1003"));
+});
+
 test("fase 2: calendário mensal combina agenda e OS sem alterar nenhuma origem", () => {
   const g = dados(),
     os = ordem();

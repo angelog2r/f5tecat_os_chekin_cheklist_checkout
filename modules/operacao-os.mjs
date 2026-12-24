@@ -29,6 +29,41 @@ const POR_STATUS = Object.freeze({
   Cancelado: "Cancelado",
   "Sem Reparo": "Sem reparo",
 });
+// Colunas do Quadro na ordem do fluxo, cobrindo todos os status reais;
+// "Outros estados / legados" fica só para status desconhecido.
+export const ETAPAS_QUADRO = Object.freeze([
+  "Pré-check-in",
+  "Agendamento",
+  "Aguardando recebimento",
+  "Recebido",
+  "Em análise",
+  "Aguardando aprovação",
+  "Aprovado — aguardando execução",
+  "Aguardando peça",
+  "Em reparo",
+  "Pronto",
+  "Devolução sem reparo",
+  "Sem reparo",
+  "Cancelado",
+  "Entregue",
+]);
+// Etapa do quadro -> status canônico (CFG.statusOS). "Aguardando recebimento"
+// é derivada do workflow (confirmação sem posse), não é um status: fica fora.
+export const STATUS_POR_ETAPA_QUADRO = Object.freeze({
+  "Pré-check-in": "Pré-Check-in Recebido",
+  Agendamento: "Agendamento Pendente",
+  Recebido: "Recebido na Bancada",
+  "Em análise": "Em Diagnóstico",
+  "Aguardando aprovação": "Em Orçamento",
+  "Aprovado — aguardando execução": "Aprovado",
+  "Aguardando peça": "Aguardando Peça",
+  "Em reparo": "Em Manutenção",
+  Pronto: "Check-out Concluído",
+  "Devolução sem reparo": "Reprovado",
+  "Sem reparo": "Sem Reparo",
+  Cancelado: "Cancelado",
+  Entregue: "Entregue",
+});
 export const operacaoEncerrada = (os) => ENCERRADOS.includes(os?.status);
 export function etapaOperacional(os) {
   const etapa = Object.hasOwn(POR_STATUS, os?.status)
