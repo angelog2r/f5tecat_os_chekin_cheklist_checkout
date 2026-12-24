@@ -876,6 +876,20 @@ body[data-menu-assistencia] .technical-access {
   margin: 0;
   width: 100%;
 }
+/* A descrição do item tocado fica numa faixa fixa visível na tela (sem
+   exigir rolagem até o fim da grade), centrada na borda inferior e sem
+   capturar o toque: sai no segundo clique do item ou ao trocar de item. */
+body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(92vw, 36rem);
+  margin: 0;
+  z-index: 130;
+  pointer-events: none;
+  text-align: center;
+}
 body[data-menu-assistencia] .technical-access > summary {
   list-style: none;
   padding: 8px 0;
