@@ -327,7 +327,8 @@ async function verificarNovoAtendimentoEResponsivo(page) {
   };
 
   await confirmarMarca();
-  await page.locator("#teczinhoAvatar").click();
+  // O balão já começa aberto por etapa: a geometria abaixo é medida nele
+  // aberto, e o clique seguinte é o que esconde.
   assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
@@ -533,10 +534,13 @@ async function verificarPosicaoInvalida(page) {
     Math.abs(box.y - title.y) < 18,
     "a posição inválida volta ao alinhamento inicial do título",
   );
-  assert.equal(await page.locator("#teczinhoFala").textContent(), "Ajuda?");
+  assert.equal(
+    await page.locator("#teczinhoFala").textContent(),
+    "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
+  );
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
-    "false",
+    "true",
   );
   const salvo = await page.evaluate(() =>
     JSON.parse(sessionStorage.getItem("f5tec:teczinho:posicao:v1")),
@@ -639,8 +643,8 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   assert.equal(ajuda.painelOculto, true, "ajuda não aparece antes do clique");
   assert.equal(
     await page.locator("#teczinhoFala").isVisible(),
-    false,
-    "balão do Teczinho começa fechado",
+    true,
+    "balão do Teczinho começa aberto por etapa",
   );
   assert.equal(
     ajuda.detalhesAbertos,
@@ -649,9 +653,9 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   );
   if (ajuda.disponivel) {
     await page.locator("#flowTechHelpButton").click();
-    assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
-    await page.locator("#flowTechHelpButton").click();
     assert.equal(await page.locator("#teczinhoFala").isVisible(), false);
+    await page.locator("#flowTechHelpButton").click();
+    assert.equal(await page.locator("#teczinhoFala").isVisible(), true);
   }
 
   await page.locator("#teczinho").waitFor({ state: "visible" });
@@ -699,22 +703,7 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
     };
   });
   assert.equal(cobertura.position, "fixed", "Teczinho deve permanecer fixo");
-  assert.equal(cobertura.falaVisivel, false, "balão começa fechado");
-  assert.equal(
-    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
-    "false",
-  );
-  await page.locator("#teczinhoAvatar").click();
-  assert.equal(
-    await page.locator("#teczinhoFala").isVisible(),
-    true,
-    "um clique abre a ajuda",
-  );
-  assert.notEqual(
-    (await page.locator("#teczinhoFala").textContent()).trim(),
-    "",
-    "o balão abre com o texto da ajuda",
-  );
+  assert.equal(cobertura.falaVisivel, true, "balão começa aberto por etapa");
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "true",
@@ -723,11 +712,26 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
   assert.equal(
     await page.locator("#teczinhoFala").isVisible(),
     false,
-    "um clique fecha a ajuda",
+    "um clique esconde a ajuda",
   );
   assert.equal(
     await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
     "false",
+  );
+  await page.locator("#teczinhoAvatar").click();
+  assert.equal(
+    await page.locator("#teczinhoFala").isVisible(),
+    true,
+    "outro clique reabre a ajuda",
+  );
+  assert.notEqual(
+    (await page.locator("#teczinhoFala").textContent()).trim(),
+    "",
+    "o balão reabre com o texto da ajuda",
+  );
+  assert.equal(
+    await page.locator("#teczinhoAvatar").getAttribute("aria-expanded"),
+    "true",
   );
   assert.deepEqual(
     cobertura.sobreposicoes,
