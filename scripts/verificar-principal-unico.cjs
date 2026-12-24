@@ -54,8 +54,7 @@ function ordem(numero, nome) {
   // faria o visitante; só então o boot está encerrado.
   async function fecharAbertura(page) {
     await page.waitForFunction(
-      () =>
-        window.F5TECBoot && document.getElementById("bootScreen")?.open,
+      () => window.F5TECBoot && document.getElementById("bootScreen")?.open,
     );
     await page.keyboard.press("Escape");
     await page.waitForFunction(
