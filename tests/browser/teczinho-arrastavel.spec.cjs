@@ -129,7 +129,8 @@ test("computador: arrasto com mouse não alterna a ajuda; clique curto alterna e
         help.bottom <= innerHeight,
       // Ancorado no canto superior esquerdo, balão abrindo para dentro.
       avatarNoCanto: avatar.left <= 6 && avatar.top <= 6,
-      balaoParaDentro: help.left >= avatar.right - 2,
+      // Canto superior: o balão abre abaixo do avatar, para dentro.
+      balaoParaDentro: help.top >= avatar.bottom - 2,
     };
   });
   expect(baloes.inside).toBe(true);

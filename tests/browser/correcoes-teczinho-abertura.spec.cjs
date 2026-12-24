@@ -517,8 +517,8 @@ test("celular 390: balão abre do canto para dentro e um clique no balão o esco
       // Canto padrão: inferior direito, encostado nas duas bordas.
       avatarNoCanto:
         avatar.right >= innerWidth - 6 && avatar.bottom >= innerHeight - 6,
-      // Balão para dentro: termina antes da borda esquerda do avatar.
-      balaoParaDentro: box.right <= avatar.left + 1,
+      // Balão para dentro: abre acima do avatar ancorado embaixo.
+      balaoParaDentro: box.bottom <= avatar.top + 1,
     };
   });
   expect(medida.dentro).toBe(true);

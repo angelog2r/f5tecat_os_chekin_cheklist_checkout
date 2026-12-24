@@ -862,6 +862,11 @@ body[data-menu-assistencia] .site-footer {
 }
 /* A grade de menus ocupa a largura inteira disponível (sem coluna
    centralizada com sobra dos lados), mantidos os dois cliques por item. */
+body[data-menu-assistencia] .site-footer {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
 body[data-menu-assistencia] .site-footer-content {
   max-width: none;
   margin: 0;

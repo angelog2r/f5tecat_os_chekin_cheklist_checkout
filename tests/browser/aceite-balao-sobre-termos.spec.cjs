@@ -134,7 +134,7 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
         a.bottom <= innerHeight &&
         avatar.right >= innerWidth - 6 &&
         avatar.bottom >= innerHeight - 6 &&
-        a.right <= avatar.left + 1
+        a.bottom <= avatar.top + 1
       );
     }),
   ).toBe(true);

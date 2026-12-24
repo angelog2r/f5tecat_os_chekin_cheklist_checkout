@@ -8,7 +8,10 @@
   right: max(0.65rem, env(safe-area-inset-right));
   bottom: max(0.55rem, env(safe-area-inset-bottom));
   display: flex;
-  align-items: flex-start;
+  /* Padrão (antes do primeiro posicionamento): canto inferior direito —
+     avatar embaixo, balão acima dele abrindo para o meio da tela. */
+  flex-direction: column-reverse;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: 0.35rem;
   /* Largura pelo conteúdo, não pelo espaço livre à direita da posição: com
@@ -73,7 +76,7 @@ body.boot-active #teczinho {
    fundo transparente de verdade, levemente embaçado pelo que está atrás,
    realces internos e sombra projetada — nunca fundo opaco. O tom escuro
    translúcido com texto claro mantém o contraste sobre qualquer fundo
-   da página, nos dois temas. O rabinho inteiro segue data-balao. */
+   da página, nos dois temas. O rabinho inteiro segue o canto (data-canto). */
 .teczinho-fala {
   position: relative;
   /* A fala visível captura o clique para esconder (mesmo gesto do avatar);
@@ -105,13 +108,13 @@ body.boot-active #teczinho {
     inset 0 -2px 5px rgb(0 0 0 / 0.28),
     var(--f5-sombra);
 }
-.teczinho[data-balao="esquerda"] {
-  flex-direction: row-reverse;
+/* O balão abre na vertical para dentro: acima do avatar nos cantos
+   inferiores, abaixo dele nos superiores, alinhado à lateral do canto. */
+.teczinho[data-canto^="superior"] {
+  flex-direction: column;
 }
-/* Cantos inferiores: balão e avatar alinham pela base — o balão, mais alto
-   que o avatar, cresce para cima a partir do canto, sem vazar da tela. */
-.teczinho[data-canto^="inferior"] {
-  align-items: flex-end;
+.teczinho[data-canto$="esquerda"] {
+  align-items: flex-start;
 }
 .teczinho-fala::before {
   /* Rabinho: losango de vidro com o mesmo embaçado do balão. Só as duas
@@ -127,22 +130,26 @@ body.boot-active #teczinho {
   border: 1px solid transparent;
   transform: rotate(45deg);
   z-index: -1;
-  /* Padrão: balão à direita do avatar, ponta do rabinho para a esquerda
-     (bordas externas do losango = esquerda + inferior do quadrado). */
-  left: -8px;
-  bottom: 10px;
-  border-left-color: rgb(255 255 255 / 0.38);
+  /* Padrão (cantos inferiores): balão acima do avatar, ponta do rabinho
+     para baixo na base do balão (bordas externas = inferior + direita). */
+  bottom: -8px;
+  right: 12px;
   border-bottom-color: rgb(255 255 255 / 0.38);
-}
-.teczinho[data-balao="esquerda"] .teczinho-fala::before {
-  /* Balão à esquerda do avatar: ponta para a direita (bordas externas =
-     direita + superior). */
-  left: auto;
-  right: -8px;
-  border-left-color: transparent;
-  border-bottom-color: transparent;
   border-right-color: rgb(255 255 255 / 0.38);
+}
+.teczinho[data-canto$="esquerda"] .teczinho-fala::before {
+  right: auto;
+  left: 12px;
+}
+.teczinho[data-canto^="superior"] .teczinho-fala::before {
+  /* Cantos superiores: balão abaixo do avatar, ponta para cima no topo
+     do balão (bordas externas = superior + esquerda). */
+  bottom: auto;
+  top: -8px;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
   border-top-color: rgb(255 255 255 / 0.38);
+  border-left-color: rgb(255 255 255 / 0.38);
 }
 
 .teczinho-silencioso .teczinho-fala {
@@ -175,12 +182,14 @@ body.boot-active #teczinho {
   }
   .teczinho-fala::before {
     background-color: rgb(6 16 13 / 0.82);
-    border-left-color: #fff;
     border-bottom-color: #fff;
-  }
-  .teczinho[data-balao="esquerda"] .teczinho-fala::before {
     border-right-color: #fff;
+  }
+  .teczinho[data-canto^="superior"] .teczinho-fala::before {
+    border-bottom-color: transparent;
+    border-right-color: transparent;
     border-top-color: #fff;
+    border-left-color: #fff;
   }
 }
 
@@ -764,6 +773,17 @@ body #teczinho[data-inline-ajuda] .teczinho-fala {
   flex: 0 1 22rem;
   width: auto;
   max-width: calc(100% - 52px);
+}
+/* Inline (assistência): balão ao lado do avatar — rabinho lateral. */
+body #teczinho[data-inline-ajuda] .teczinho-fala::before {
+  top: auto;
+  bottom: 10px;
+  left: auto;
+  right: -8px;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: rgb(255 255 255 / 0.38);
+  border-top-color: rgb(255 255 255 / 0.38);
 }
 
 /* Ferramentas auxiliares não usam mais os botões e campos cinza nativos. */
