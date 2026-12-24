@@ -83,6 +83,8 @@ for (const width of [320, 390, 1024, 1280]) {
       await expect(page.locator("#abaGestao")).toBeHidden();
       await page.keyboard.press("Enter");
       await expect(page.locator("#abaGestao")).toBeVisible();
+      // A gestão reabre na visão inicial; volta ao Financeiro para o clique.
+      await irParaAba(page, "financeiro");
     }
     await page.evaluate(() =>
       localStorage.setItem(CFG.storageKey + "_financeiro_v1", "{inválido"),
