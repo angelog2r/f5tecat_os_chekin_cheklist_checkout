@@ -901,6 +901,37 @@ body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
   pointer-events: none;
   text-align: center;
 }
+/* Criação assistida de OS: campos revisáveis antes de salvar. */
+.assistida-dialog {
+  width: min(94vw, 34rem);
+}
+.assistida-dialog label {
+  display: block;
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+.assistida-dialog input,
+.assistida-dialog textarea {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.assistida-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.assistida-foto-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+.assistida-aviso {
+  min-height: 1.2em;
+}
 body[data-menu-assistencia] .technical-access > summary {
   list-style: none;
   padding: 8px 0;

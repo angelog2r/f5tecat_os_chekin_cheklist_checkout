@@ -27,6 +27,8 @@ import {
   exigirRevisaoOS,
 } from "./historico-atendimento.mjs?v=26";
 import { alterarStatusOS } from "./historico-acoes.mjs?v=26";
+import { processarFotoArquivo } from "./fotos-processamento.mjs?v=26";
+import { extrairCamposAssistidos } from "../criacao-assistida.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { validarClientes } from "../clientes-importacao.mjs?v=26";
 import {
@@ -327,6 +329,7 @@ export function prepararGestaoLocal(root) {
     botao(atalhos, "Criar nova OS", async () => {
       await criarOSInterno();
     });
+    botao(atalhos, "Criar OS assistida", () => abrirCriacaoAssistida());
     const recentes = projetarLista(ordens, { apenas: "Todas" }).slice(0, 5);
     if (recentes.length) {
       no("h3", "Últimas OS", atalhos);
@@ -549,6 +552,162 @@ export function prepararGestaoLocal(root) {
     renderizarHistorico();
     aviso.textContent = `OS ${numeroNovo} criada. Abra a OS para preencher os dados do atendimento.`;
     render();
+  }
+  // Criação assistida: texto, voz (quando o navegador oferece) e foto
+  // preenchem campos revisáveis; salvar só acontece no clique explícito,
+  // depois da revisão. Sem serviço pago e sem envio a terceiros: o texto
+  // fica no aparelho e a foto é reduzida localmente pelo pipeline atual.
+  let dialogoAssistida = null;
+  let fotoAssistida = "";
+  function ouvirAssistida(textarea, avisoEl) {
+    const Reconhecimento =
+      root.SpeechRecognition || root.webkitSpeechRecognition;
+    if (!Reconhecimento) {
+      avisoEl.textContent =
+        "Voz não disponível neste navegador: digite a descrição ou use a foto. Os campos manuais continuam completos.";
+      return;
+    }
+    avisoEl.textContent =
+      "O navegador vai pedir permissão de microfone e pode processar a voz pelo serviço dele. Nada é salvo sem você revisar os campos.";
+    const rec = new Reconhecimento();
+    rec.lang = "pt-BR";
+    rec.interimResults = false;
+    rec.onresult = (evento) => {
+      const trecho = evento.results?.[0]?.[0]?.transcript || "";
+      if (trecho) textarea.value = `${textarea.value} ${trecho}`.trim();
+      avisoEl.textContent =
+        "Texto ditado recebido. Extraia os campos e revise antes de salvar.";
+    };
+    rec.onerror = () =>
+      (avisoEl.textContent =
+        "Não deu para ouvir desta vez. Digite a descrição ou tente de novo.");
+    rec.start();
+  }
+  function abrirCriacaoAssistida() {
+    if (!dialogoAssistida) {
+      dialogoAssistida = d.createElement("dialog");
+      dialogoAssistida.className = "assistida-dialog";
+      dialogoAssistida.setAttribute("aria-labelledby", "assistidaTitulo");
+      const titulo = no("h2", "Criar OS assistida", dialogoAssistida);
+      titulo.id = "assistidaTitulo";
+      no(
+        "p",
+        "Descreva o atendimento por texto, voz ou foto. Os campos são extraídos para revisão: nada é salvo sem você conferir.",
+        dialogoAssistida,
+      );
+      const campo = (rotulo, id, etiqueta = "input") => {
+        const label = no("label", rotulo, dialogoAssistida);
+        label.htmlFor = id;
+        const el = d.createElement(etiqueta);
+        el.id = id;
+        if (etiqueta === "textarea") el.rows = 3;
+        dialogoAssistida.append(el);
+        return el;
+      };
+      const texto = campo(
+        "Descrição do atendimento (texto ou ditado)",
+        "assistidaTexto",
+        "textarea",
+      );
+      texto.rows = 4;
+      const avisoEl = no("p", "", dialogoAssistida, "assistida-aviso");
+      avisoEl.setAttribute("role", "status");
+      const acoes = no("div", null, dialogoAssistida, "assistida-acoes");
+      const botaoDialogo = (pai, rotulo, acao) => {
+        const b = no("button", rotulo, pai);
+        b.type = "button";
+        b.addEventListener("click", acao);
+        return b;
+      };
+      botaoDialogo(acoes, "Falar descrição", () =>
+        ouvirAssistida(texto, avisoEl),
+      );
+      const rotuloFoto = no("label", "Foto do aparelho", acoes);
+      rotuloFoto.htmlFor = "assistidaFoto";
+      const foto = d.createElement("input");
+      foto.type = "file";
+      foto.id = "assistidaFoto";
+      foto.accept = "image/*";
+      dialogoAssistida.append(foto);
+      const previa = d.createElement("img");
+      previa.className = "assistida-foto-preview";
+      previa.alt = "Pré-visualização da foto anexada";
+      previa.hidden = true;
+      dialogoAssistida.append(previa);
+      foto.addEventListener("change", async () => {
+        const arquivo = foto.files?.[0];
+        if (!arquivo) return;
+        try {
+          fotoAssistida = await processarFotoArquivo(
+            arquivo,
+            "foto do aparelho",
+          );
+          previa.src = fotoAssistida;
+          previa.hidden = false;
+          avisoEl.textContent =
+            "Foto anexada. Confira os campos antes de salvar.";
+        } catch (erro) {
+          avisoEl.textContent = erro.message;
+        }
+      });
+      const nome = campo("Nome", "assistidaNome");
+      const telefone = campo("Telefone", "assistidaTelefone");
+      const marca = campo("Marca", "assistidaMarca");
+      const modelo = campo("Modelo", "assistidaModelo");
+      const defeito = campo("Defeito", "assistidaDefeito");
+      const observacao = campo("Observação", "assistidaObservacao", "textarea");
+      const botoes = no("div", null, dialogoAssistida, "assistida-acoes");
+      botaoDialogo(botoes, "Extrair campos do texto", () => {
+        const c = extrairCamposAssistidos(texto.value);
+        nome.value = c.nome;
+        telefone.value = c.telefone;
+        marca.value = c.marca;
+        modelo.value = c.modelo;
+        defeito.value = c.defeito;
+        observacao.value = c.observacao;
+        avisoEl.textContent =
+          "Campos extraídos. Revise e edite antes de salvar.";
+      });
+      botaoDialogo(botoes, "Salvar OS", async () => {
+        try {
+          const numeroNovo = await gerarNumeroOS(getHistorico());
+          const novo = montarNovaOS(numeroNovo, {
+            cliente: {
+              nome: nome.value.trim(),
+              telefone: telefone.value.trim(),
+            },
+            aparelho: {
+              marca: marca.value.trim(),
+              modelo: modelo.value.trim(),
+              defeito: defeito.value.trim(),
+              observacao: observacao.value.trim(),
+            },
+            ...(fotoAssistida ? { fotos: { checkin: [fotoAssistida] } } : {}),
+          });
+          await comTravaHistorico(() =>
+            setHistorico([...getHistorico(), novo]),
+          );
+          dialogoAssistida.close();
+          aviso.textContent = `OS ${numeroNovo} criada pela criação assistida. Revise os campos na ficha da OS.`;
+          render();
+        } catch (erro) {
+          avisoEl.textContent = erro.message || "Não foi possível salvar a OS.";
+        }
+      });
+      botaoDialogo(botoes, "Cancelar", () => dialogoAssistida.close());
+      d.body.append(dialogoAssistida);
+    }
+    fotoAssistida = "";
+    const previaEl = dialogoAssistida.querySelector(
+      "img.assistida-foto-preview",
+    );
+    if (previaEl) {
+      previaEl.hidden = true;
+      previaEl.removeAttribute("src");
+    }
+    const fotoEl = dialogoAssistida.querySelector("#assistidaFoto");
+    if (fotoEl) fotoEl.value = "";
+    if (!dialogoAssistida.open) dialogoAssistida.showModal();
   }
   function quadro(pai) {
     no(
