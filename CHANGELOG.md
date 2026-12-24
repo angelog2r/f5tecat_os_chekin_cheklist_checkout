@@ -25,6 +25,15 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
   "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
   segue para leitores de tela.
+- **Cliques sob o balão**: a caixa transparente do Teczinho não captura mais o
+  ponteiro (só avatar e a caixa da fala capturam), a fala clicável esconde de
+  verdade e o posicionamento seguro também evita resumos clicáveis (summary),
+  como o do acesso técnico.
+- **Termos**: o bloco do fluxo ganhou "Ler os termos completos", que abre o
+  diálogo integral com botão próprio de fechamento; o rodapé segue sem botão
+  de Termos e o texto é o mesmo texto canônico do bloco do fluxo.
+- **Calendário do fluxo**: o `aria-invalid` marcado pelo fluxo guiado não é mais
+  apagado pela rotina de pendências enquanto o campo seguir vazio.
 
 ## [1.31.0]
 

@@ -343,6 +343,7 @@
     <!-- TERMOS -->
     <section class="card" id="blocoTermos" aria-label="Termos de Serviço e Garantia">
       <div class="terms-box" tabindex="0" role="region" aria-label="Texto completo dos termos"></div>
+      <button type="button" id="btnLerTermosDialogo" class="btn-secondary" aria-haspopup="dialog" aria-controls="dialogoTermos">Ler os termos completos</button>
       <label class="checkbox-row" for="aceiteTermos">
         <input type="checkbox" id="aceiteTermos" required>
         <span>Li e concordo integralmente com os Termos de Serviço e Garantia.</span>
@@ -1242,6 +1243,12 @@
     </div>
   </div>
 </section>
+
+  <dialog id="dialogoTermos" class="dialogo-termos" aria-labelledby="tituloDialogoTermos">
+    <h2 id="tituloDialogoTermos">Termos de Serviço e Garantia</h2>
+    <div class="terms-box terms-box-dialogo" tabindex="0" role="region" aria-label="Texto completo dos termos"></div>
+    <button type="button" id="fecharDialogoTermos">Fechar termos</button>
+  </dialog>
 </main>
 
 <footer class="site-footer" role="contentinfo">

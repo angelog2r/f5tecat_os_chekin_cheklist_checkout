@@ -44,6 +44,21 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   );
   await expect(caixa).toContainText("2.1 Pré-Orçamento e Avaliação Técnica");
   expect((await caixa.textContent()).length).toBeGreaterThan(2000);
+  // Diálogo de Termos: gatilho no bloco do fluxo (não no rodapé) e botão de
+  // fechamento próprio, com o texto integral começando pelo item 1.
+  await page.evaluate(() =>
+    window.__f5guia.revelar(document.getElementById("aceiteTermos")),
+  );
+  await page.locator("#btnLerTermosDialogo").click();
+  await expect(page.locator("#dialogoTermos")).toBeVisible();
+  const caixaDialogo = page.locator("#dialogoTermos .terms-box");
+  await expect(caixaDialogo).toContainText(
+    "1 Pedimos que leia com atenção nossas políticas de atendimento:",
+  );
+  await expect(caixaDialogo).toContainText("2 CONDIÇÕES GERAIS DE SERVIÇO");
+  expect((await caixaDialogo.textContent()).length).toBeGreaterThan(2000);
+  await page.locator("#fecharDialogoTermos").click();
+  await expect(page.locator("#dialogoTermos")).not.toBeVisible();
   // Recarga com OS salva repete o fluxo (não pula por histórico/autosave).
   await page.evaluate(() => {
     localStorage.setItem(
