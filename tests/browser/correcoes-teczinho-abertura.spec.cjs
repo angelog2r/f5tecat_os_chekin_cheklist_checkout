@@ -432,7 +432,10 @@ for (const comOS of [false, true]) {
         document.body.classList.contains("f5tec-pronto"),
       ),
     ).toBe(false);
-    await page.keyboard.press("Escape");
+    // O Sobre avança sozinho ao fim dos seus 10s: nenhum clique ou Esc.
+    await page.clock.runFor(9999);
+    await expect(page.locator("#bootScreen")).toHaveAttribute("open", "");
+    await page.clock.runFor(1);
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
 
