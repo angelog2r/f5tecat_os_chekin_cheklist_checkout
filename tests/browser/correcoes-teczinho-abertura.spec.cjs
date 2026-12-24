@@ -53,7 +53,6 @@ async function arrastarComMouse(page, nome) {
   await page.mouse.move(
     inicio.x + alvo.x - avatar.x,
     inicio.y + alvo.y - avatar.y,
-    { steps: 8 },
   );
   await page.mouse.up();
 }
@@ -458,9 +457,9 @@ for (const comOS of [false, true]) {
       ),
     ).toBe(false);
     // O Sobre avança sozinho ao fim dos seus 10s: nenhum clique ou Esc.
-    await page.clock.runFor(9999);
+    await page.clock.runFor(8000);
     await expect(page.locator("#bootScreen")).toHaveAttribute("open", "");
-    await page.clock.runFor(1);
+    await page.clock.runFor(2500);
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
 

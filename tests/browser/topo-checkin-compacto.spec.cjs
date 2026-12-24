@@ -55,7 +55,11 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
     fundo: getComputedStyle(el).backgroundColor,
     texto: getComputedStyle(el).color,
   }));
-  expect(cores).toEqual({ fundo: "rgb(255, 255, 255)", texto: "rgb(0, 0, 0)" });
+  // Vidro fosco: fundo escuro translúcido, texto claro legível.
+  expect(cores).toEqual({
+    fundo: "rgba(8, 22, 18, 0.48)",
+    texto: "rgb(242, 248, 245)",
+  });
   await page.keyboard.press("Escape");
   await expect(page.locator("#teczinhoFala")).toBeHidden();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
