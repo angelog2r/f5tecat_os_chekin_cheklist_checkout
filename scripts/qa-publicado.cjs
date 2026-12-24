@@ -313,9 +313,6 @@ async function verificarNovoAtendimentoEResponsivo(page) {
       const mascot = document
         .getElementById("teczinho")
         .getBoundingClientRect();
-      const title = document
-        .getElementById("flowTitle")
-        .getBoundingClientRect();
       const policy = document
         .getElementById("linkPoliticaPrivacidade")
         .getBoundingClientRect();
@@ -356,7 +353,7 @@ async function verificarNovoAtendimentoEResponsivo(page) {
     assert.equal(layout.heights[1], layout.heights[2]);
     assert.equal(layout.buttonsInOrder, true);
     assert.equal(layout.mascotInViewport, true);
-    if (mascoteNoTitulo) assert.equal(layout.mascotAtTitle, true);
+    if (mascoteNoCanto) assert.equal(layout.mascotAtCorner, true);
     assert.equal(layout.footerStacked, true);
     assert.equal(layout.footerTechnicalClosed, true);
     assert.equal(layout.noHorizontalScroll, true);
