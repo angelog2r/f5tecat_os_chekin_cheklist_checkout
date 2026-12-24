@@ -14,10 +14,20 @@ async function configurarAcessoSintetico(page) {
     });
   });
 }
+// O balão aberto por padrão pode cobrir o rodapé: esconde antes de clicar
+// no resumo da área técnica (um clique no avatar o recolhe).
+async function esconderBalao(page) {
+  const fala = page.locator("#teczinhoFala");
+  if (await fala.isVisible().catch(() => false)) {
+    await page.locator("#teczinhoAvatar").click();
+    await expect(fala).toBeHidden();
+  }
+}
 async function entrarAssistenciaSintetica(page) {
   const area = page.locator("#acessoTecnico");
   const conteudo = page.locator("#conteudoAssistencia");
   if (await conteudo.isVisible()) return;
+  await esconderBalao(page);
   if (!(await area.evaluate((e) => e.open))) {
     await area.locator(":scope > summary").click();
     if (!(await area.evaluate((e) => e.open)))
@@ -37,4 +47,8 @@ async function entrarAssistenciaSintetica(page) {
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
 }
-module.exports = { configurarAcessoSintetico, entrarAssistenciaSintetica };
+module.exports = {
+  configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
+  esconderBalao,
+};
