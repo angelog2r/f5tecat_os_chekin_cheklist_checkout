@@ -9,6 +9,8 @@ test("aplicação e política carregam no navegador sem erros de inicialização
   await page.goto("./index.html?sem-instrumentacao=1");
   await expect(page.locator("#bootError")).toBeHidden();
   await expect(page.locator(".app-startup-error")).toHaveCount(0);
+  // Teczinho só aparece a partir do atendimento (nada na abertura/Sobre).
+  await fecharSobre(page);
   await expect(page.locator("#teczinho")).toBeVisible();
   await expect(page.locator("#teczinhoFoto")).toHaveJSProperty(
     "complete",
