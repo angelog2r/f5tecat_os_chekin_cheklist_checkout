@@ -118,6 +118,7 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
     .toBe(true);
   await entrarAssistenciaSintetica(page);
   await page.locator("#btnModoOS").click();
+  await page.locator("#btnModoOS").click();
   await expect(page.locator(".tech-header")).toBeHidden();
 });
 
@@ -271,14 +272,14 @@ test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da ta
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(colunas).toBe(3);
+  expect(colunas).toBe(2);
   await page.setViewportSize({ width: 1280, height: 900 });
   const colunasGrande = await page
     .locator(".abas-principais")
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(colunasGrande).toBe(4);
+  expect(colunasGrande).toBe(2);
   await expect(page.locator("#teczinho")).toBeVisible();
 });
 

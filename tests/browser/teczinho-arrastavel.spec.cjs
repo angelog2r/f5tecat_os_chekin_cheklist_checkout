@@ -354,6 +354,10 @@ test("toque: quatro cantos, recarga, posição inválida e giro ficam totalmente
     await page.reload();
     await page.waitForFunction(() => window.F5TECBoot);
     await verificarDentroDaTela(page);
+    // Na abertura o Teczinho fica escondido; ao dispensar, aparece com o
+    // balão aberto da etapa.
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#teczinhoFala")).toBeVisible();
     await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
       "aria-expanded",

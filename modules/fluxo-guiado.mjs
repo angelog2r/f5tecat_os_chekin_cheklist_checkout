@@ -686,6 +686,11 @@ export function iniciarFluxoGuiado({
       techHelpOpen = true;
       abrirBalaoNestaEtapa = true;
       posicionarAjudaTecnica(false);
+      // Ao abrir a etapa de Termos, a caixa integral volta ao começo (§1).
+      if (active?.closest?.("#blocoTermos")) {
+        const caixaTermos = document.querySelector("#blocoTermos .terms-box");
+        if (caixaTermos) caixaTermos.scrollTop = 0;
+      }
     }
     const nextHelpDetails =
       active?.querySelector("details[data-help-details]") || null;

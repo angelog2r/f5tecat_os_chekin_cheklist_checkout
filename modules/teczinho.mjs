@@ -104,6 +104,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   const acompanharAbertura = () => {
     const destino = abertura?.open ? abertura : doc.body;
     if (raiz.parentElement !== destino) destino.append(raiz);
+    // Boas-vindas e Sobre (inclusive o Sobre reaberto) não mostram o
+    // Teczinho: ele só aparece a partir do atendimento. Ao fechar, a classe
+    // sai e o widget reaparece exatamente na posição guardada.
+    raiz.classList.toggle("teczinho-na-abertura", Boolean(abertura?.open));
   };
   if (abertura && win.MutationObserver) {
     new win.MutationObserver(acompanharAbertura).observe(abertura, {
@@ -344,7 +348,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     if (posicaoAtual && !posicaoAntesDoBalao)
       posicaoAntesDoBalao = { ...posicaoAtual };
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
-    posicionarBalaoSeguro();
+    // Posição escolhida pelo usuário (arrasto, setas ou restaurada da
+    // sessão) fica fixa ao trocar de etapa: o balão acompanha ao lado do
+    // avatar, dentro da área visível, sem o widget pular de lugar.
+    if (!restaurouPosicao) posicionarBalaoSeguro();
   });
   doc.addEventListener("teczinho:balao-fechar", () => {
     // Sem o balão, o widget volta à posição do avatar, sem salto lateral.
@@ -520,9 +527,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
       toqueProcessado = true;
-      // Ao soltar, com o balão aberto, ele procura o lugar mais próximo sem
-      // cobrir títulos, campos ou botões (não fica permanentemente em cima).
-      agendarPosicionamento(posicionarBalaoSeguro);
+      // Solto pelo usuário, fica onde foi solto (balão junto, dentro da
+      // tela pelo limite de posição); não procurar outro lugar ao trocar
+      // de etapa nem ao reabrir o balão.
       return;
     }
     if (Date.now() - atual.startedAt >= TEMPO_ARRASTO) {
