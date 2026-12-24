@@ -59,6 +59,11 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   expect((await caixaDialogo.textContent()).length).toBeGreaterThan(2000);
   await page.locator("#fecharDialogoTermos").click();
   await expect(page.locator("#dialogoTermos")).not.toBeVisible();
+  // Volta à primeira etapa antes da recarga: a posição da etapa persiste na
+  // sessão, e a recarga abaixo espera o campo de nome visível ao abrir.
+  await page.evaluate(() =>
+    window.__f5guia.revelar(document.getElementById("cliente")),
+  );
   // Recarga com OS salva repete o fluxo (não pula por histórico/autosave).
   await page.evaluate(() => {
     localStorage.setItem(
