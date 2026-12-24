@@ -14,13 +14,19 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   // Boas-vindas primeiro, Sobre só depois.
   await expect(page.locator("#bootLoadingPanel")).toBeVisible();
   await expect(page.locator("#presentationPanel")).toBeHidden();
+  // Boas-vindas sem Teczinho.
+  await expect(page.locator("#teczinho")).toBeHidden();
   await page.clock.runFor(5000);
   await expect(page.locator("#presentationPanel")).toBeVisible();
+  // Sobre também sem Teczinho.
+  await expect(page.locator("#teczinho")).toBeHidden();
   await page.screenshot({ path: "evidencias-aceite/celular-sobre.png" });
   // Sobre sem botões: fecha pelo tempo da apresentação (ou Esc).
   await page.keyboard.press("Escape");
   await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
   await expect(page.locator("#cliente")).toBeVisible();
+  // A partir do atendimento, o Teczinho aparece.
+  await expect(page.locator("#teczinhoAvatar")).toBeVisible();
   await page.screenshot({ path: "evidencias-aceite/celular-atendimento.png" });
   // Rodapé: versão e build sempre presentes.
   await expect(page.locator("#versaoSistema")).not.toHaveText("—");
@@ -30,6 +36,8 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
     await page.locator("#btnSobreF5Tec").click();
     await expect(page.locator("#presentationPanel")).toBeVisible();
     await expect(page.locator("#presentationTitle")).toBeVisible();
+    // Sobre reaberto continua sem Teczinho.
+    await expect(page.locator("#teczinho")).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
     await expect(page.locator("#cliente")).toBeVisible();
@@ -44,21 +52,22 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
   );
   await expect(caixa).toContainText("2.1 Pré-Orçamento e Avaliação Técnica");
   expect((await caixa.textContent()).length).toBeGreaterThan(2000);
-  // Diálogo de Termos: gatilho no bloco do fluxo (não no rodapé) e botão de
-  // fechamento próprio, com o texto integral começando pelo item 1.
+  // Termos integrais direto na etapa de aceite, sem botão nem diálogo:
+  // caixa rolável aberta no começo (§1), com a caixa de aceite logo abaixo.
+  await expect(page.locator("#btnLerTermosDialogo")).toHaveCount(0);
+  await expect(page.locator("#dialogoTermos")).toHaveCount(0);
   await page.evaluate(() =>
     window.__f5guia.revelar(document.getElementById("aceiteTermos")),
   );
-  await page.locator("#btnLerTermosDialogo").click();
-  await expect(page.locator("#dialogoTermos")).toBeVisible();
-  const caixaDialogo = page.locator("#dialogoTermos .terms-box");
-  await expect(caixaDialogo).toContainText(
+  await expect(caixa).toBeVisible();
+  await expect(caixa).toContainText(
     "1 Pedimos que leia com atenção nossas políticas de atendimento:",
   );
-  await expect(caixaDialogo).toContainText("2 CONDIÇÕES GERAIS DE SERVIÇO");
-  expect((await caixaDialogo.textContent()).length).toBeGreaterThan(2000);
-  await page.locator("#fecharDialogoTermos").click();
-  await expect(page.locator("#dialogoTermos")).not.toBeVisible();
+  expect(await caixa.evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await caixa.evaluate((el) => getComputedStyle(el).overflowY)).toBe(
+    "auto",
+  );
+  await expect(page.locator("#aceiteTermos")).toBeVisible();
   // Volta à primeira etapa antes da recarga: a posição da etapa persiste na
   // sessão, e a recarga abaixo espera o campo de nome visível ao abrir.
   await page.evaluate(() =>

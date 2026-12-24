@@ -44,6 +44,8 @@ export function renderizarTermosCanonicos(documento = document) {
       caixa.append(noSeguro(documento, "p", linha));
       i++;
     }
+    // A caixa abre do começo: título e seção 1 visíveis ao chegar na etapa.
+    caixa.scrollTop = 0;
   }
   return true;
 }

@@ -508,3 +508,46 @@ test("celular 390: ajuda aberta pelo clique não cobre título, campos nem botõ
   expect(resultado.dentro).toBe(true);
   expect(resultado.cobertos).toEqual([]);
 });
+
+// Escondido nas boas-vindas e no Sobre (inclusive reaberto); aparece só no
+// atendimento. Arrastado, fica onde foi solto ao trocar de etapa e ao
+// voltar do Sobre, com o balão aberto junto e dentro da tela.
+test("celular 390: sem Teczinho no Sobre; arrasto persiste entre etapas e ao voltar do Sobre", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (route) => route.abort());
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.locator("#teczinho").waitFor({ state: "attached" });
+  await expect(page.locator("#teczinho")).toBeHidden();
+  await expect(page.locator("#presentationPanel")).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.locator("#teczinho")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#teczinhoAvatar")).toBeVisible();
+  await arrastarComMouse(page, "superior esquerda");
+  const solto = await page.locator("#teczinho").boundingBox();
+  await page.locator("#cliente").fill("Cliente sintético do arrasto");
+  await page.locator("#flowNext").click();
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  const depoisDaEtapa = await page.locator("#teczinho").boundingBox();
+  expect(Math.abs(depoisDaEtapa.x - solto.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(depoisDaEtapa.y - solto.y)).toBeLessThanOrEqual(1);
+  const balao = await page.locator("#teczinhoFala").boundingBox();
+  expect(balao.x).toBeGreaterThanOrEqual(0);
+  expect(balao.y).toBeGreaterThanOrEqual(0);
+  expect(balao.x + balao.width).toBeLessThanOrEqual(390.5);
+  expect(balao.y + balao.height).toBeLessThanOrEqual(844.5);
+  await page.locator("#btnSobreF5Tec").click();
+  await expect(page.locator("#presentationPanel")).toBeVisible();
+  await expect(page.locator("#teczinho")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#bootScreen")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#teczinhoAvatar")).toBeVisible();
+  const depoisDoSobre = await page.locator("#teczinho").boundingBox();
+  expect(Math.abs(depoisDoSobre.x - depoisDaEtapa.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(depoisDoSobre.y - depoisDaEtapa.y)).toBeLessThanOrEqual(1);
+});

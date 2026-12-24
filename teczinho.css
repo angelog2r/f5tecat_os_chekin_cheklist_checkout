@@ -43,6 +43,14 @@
   display: none !important;
 }
 
+/* Escondido nas telas de boas-vindas e Sobre (inclusive reaberto): só
+   aparece a partir do atendimento, na posição em que estiver guardada. */
+.teczinho-na-abertura,
+body.boot-active #teczinho {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .teczinho-avatar:focus-visible {
   outline: 3px solid var(--f5-acao);
   outline-offset: 2px;
@@ -339,8 +347,9 @@ body[data-guided] [aria-invalid="true"] {
   border: 2px solid var(--f5-erro) !important;
 }
 body[data-guided] .terms-box {
-  max-height: none;
-  overflow: visible;
+  max-height: min(54dvh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: left;
 }
 .pattern-helper {
