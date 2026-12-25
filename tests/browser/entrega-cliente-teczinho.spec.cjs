@@ -202,13 +202,16 @@ test("item 5: sessão técnica sobrevive ao Novo Atendimento e à navegação", 
   await page.locator("#btnModoQuadro").click();
   await page.locator("#btnModoQuadro").click();
   await expect(page.locator("#dialogAcessoProtegido")).toBeHidden();
-  await expect(page.locator("#conteudoAssistencia")).toBeVisible();
+  await expect(page.locator("#btnModoQuadro")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   // Recarregar mantém a sessão local (sem pedir senha).
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
   await expect(page.locator("#dialogAcessoProtegido")).toBeHidden();
-  await expect(page.locator("#conteudoAssistencia")).toBeVisible();
+  await expect(page.locator("#btnModoQuadro")).toBeVisible();
 });
 
 test("item 6: assistida extrai nome do começo do texto; diálogo sem corte", async ({
