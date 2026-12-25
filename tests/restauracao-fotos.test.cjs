@@ -12,7 +12,8 @@ test("Novo Atendimento fica como cartão único na grade técnica", (t) => {
   const { w, doc } = abrir(t);
   const btn = doc.getElementById("btnNovoAtendimento");
   assert.equal(doc.querySelectorAll("#btnNovoAtendimento").length, 1);
-  assert.equal(btn.parentElement.classList.contains("abas-principais"), true);
+  assert.equal(btn.parentElement.classList.contains("mode-switch"), true);
+  assert.equal(btn.closest(".abas-principais"), null);
   assert.equal(btn.closest("#painelCliente"), null);
   assert.equal(btn.classList.contains("hidden"), false);
   assert.equal(
