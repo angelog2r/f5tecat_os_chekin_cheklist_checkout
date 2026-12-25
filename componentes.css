@@ -891,54 +891,48 @@ body[data-menu-assistencia] .technical-access {
    a página do menu vira uma coluna de altura cheia, a grade rola por
    dentro e a faixa fica sempre visível sem rolar — sem cobrir item,
    rodapé ou versão. Sai no segundo clique do item ou ao trocar de item. */
-body[data-menu-assistencia][data-acesso-tecnico] .site-footer {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
+body[data-menu-assistencia] .site-footer {
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
-body[data-menu-assistencia][data-acesso-tecnico] .site-footer-content {
+body[data-menu-assistencia] .site-footer-content {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-body[data-menu-assistencia][data-acesso-tecnico] .technical-access {
+body[data-menu-assistencia] .technical-access {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-body[data-menu-assistencia][data-acesso-tecnico] #conteudoAssistencia {
+body[data-menu-assistencia] #conteudoAssistencia {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-body[data-menu-assistencia][data-acesso-tecnico] .mode-switch {
+/* O display do nav é disputado com o tema claro (grid); o !important
+   garante a coluna flexível do menu em qualquer ordem de folhas. */
+body[data-menu-assistencia] .mode-switch {
   flex: 1;
   min-height: 0;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
 }
-body[data-menu-assistencia][data-acesso-tecnico]
-  .technical-access
-  .abas-principais {
+body[data-menu-assistencia] .technical-access .abas-principais {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
-body[data-menu-assistencia][data-acesso-tecnico]
-  .technical-menu-descricao:not([hidden]) {
+body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
   flex: none;
   margin: 8px 0 0;
   pointer-events: none;
 }
-body[data-menu-assistencia][data-acesso-tecnico] #btnNovoAtendimento {
+body[data-menu-assistencia] #btnNovoAtendimento {
   flex: none;
 }
 /* Criação assistida de OS: campos revisáveis antes de salvar. */

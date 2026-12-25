@@ -93,6 +93,19 @@ test("item 3: faixa de descrição não sobrepõe menu, rodapé nem versão", as
     "data-menu-assistencia",
     "",
   );
+  const estilos = await page.evaluate(() => ({
+    nav: getComputedStyle(document.querySelector(".mode-switch")).display,
+    grade: getComputedStyle(document.querySelector(".abas-principais"))
+      .overflowY,
+    rodapeAltura: document.querySelector(".site-footer").getBoundingClientRect()
+      .height,
+    viewport: innerHeight,
+  }));
+  expect(estilos.nav).toBe("flex");
+  expect(estilos.grade).toBe("auto");
+  expect(Math.round(estilos.rodapeAltura)).toBeLessThanOrEqual(
+    estilos.viewport,
+  );
   const geometry = await page.evaluate(() => {
     const rect = (sel) => {
       const el = document.querySelector(sel);
