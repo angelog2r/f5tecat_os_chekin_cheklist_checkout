@@ -898,7 +898,7 @@ body[data-menu-assistencia] .site-footer {
   overflow: hidden;
 }
 body[data-menu-assistencia] .site-footer-content {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex !important;
   flex-direction: column;
@@ -914,21 +914,23 @@ body[data-menu-assistencia] .technical-access > button {
   flex: none;
 }
 body[data-menu-assistencia] #conteudoAssistencia {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex !important;
   flex-direction: column;
 }
 /* Os displays da cadeia são disputados com os temas (grid/bloco); o
-   !important garante a coluna flexível do menu em qualquer ordem. */
+   !important garante a coluna flexível do menu em qualquer ordem.
+   flex-basis auto (não 0%): em cadeia aninhada o % não resolve e o item
+   não encolhe; com auto + min-height 0, o shrink encolhe até caber. */
 body[data-menu-assistencia] .mode-switch {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex !important;
   flex-direction: column;
 }
 body[data-menu-assistencia] .technical-access .abas-principais {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto !important;
 }
