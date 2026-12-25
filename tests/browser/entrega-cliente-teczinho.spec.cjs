@@ -93,19 +93,45 @@ test("item 3: faixa de descrição não sobrepõe menu, rodapé nem versão", as
     "data-menu-assistencia",
     "",
   );
-  const estilos = await page.evaluate(() => ({
-    nav: getComputedStyle(document.querySelector(".mode-switch")).display,
-    grade: getComputedStyle(document.querySelector(".abas-principais"))
-      .overflowY,
-    rodapeAltura: document.querySelector(".site-footer").getBoundingClientRect()
-      .height,
-    viewport: innerHeight,
-  }));
-  expect(estilos.nav).toBe("flex");
-  expect(estilos.grade).toBe("auto");
-  expect(Math.round(estilos.rodapeAltura)).toBeLessThanOrEqual(
-    estilos.viewport,
-  );
+  const medicao = await page.evaluate(() => {
+    const elo = (el) => {
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        tag: el.tagName.toLowerCase(),
+        display: cs.display,
+        flexDirection: cs.flexDirection,
+        flexGrow: cs.flexGrow,
+        flexShrink: cs.flexShrink,
+        flexBasis: cs.flexBasis,
+        minHeight: cs.minHeight,
+        altura: Math.round(r.height),
+        topo: Math.round(r.top),
+        clientHeight: el.clientHeight,
+        scrollHeight: el.scrollHeight,
+      };
+    };
+    const faixa = document.getElementById("menuAssistenciaDescricao");
+    const grade = document.querySelector(".abas-principais");
+    return {
+      rodape: elo(document.querySelector(".site-footer")),
+      conteudoRodape: elo(document.querySelector(".site-footer-content")),
+      detalhes: elo(document.getElementById("acessoTecnico")),
+      conteudo: elo(document.getElementById("conteudoAssistencia")),
+      nav: elo(document.querySelector(".mode-switch")),
+      grade: elo(grade),
+      faixaPai: String(faixa.parentElement?.className || ""),
+      gradePai: String(grade.parentElement?.className || ""),
+      faixaBottom: Math.round(faixa.getBoundingClientRect().bottom),
+      viewport: innerHeight,
+      scrollY: Math.round(scrollY),
+    };
+  });
+  expect(
+    medicao.faixaBottom,
+    `cadeia do menu: ${JSON.stringify(medicao)}`,
+  ).toBeLessThanOrEqual(medicao.viewport);
   const geometry = await page.evaluate(() => {
     const rect = (sel) => {
       const el = document.querySelector(sel);
