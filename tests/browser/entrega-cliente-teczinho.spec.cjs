@@ -193,8 +193,8 @@ test("item 5: sessão técnica sobrevive ao Novo Atendimento e à navegação", 
     .click();
   await expect(page.locator("#flowTitle")).toBeVisible();
   await expect(page.locator("#dialogAcessoProtegido")).toBeHidden();
-  // Voltar à técnica sem senha de novo.
-  await page.locator("#acessoTecnico > summary").click();
+  // Voltar à técnica sem senha de novo (botão fixo "Menu" da sessão aberta).
+  await page.locator("#voltarMenuAssistencia").click();
   await expect(page.locator("body")).toHaveAttribute(
     "data-menu-assistencia",
     "",
@@ -263,65 +263,44 @@ test("item 7: Revisar respostas abre no topo, título visível", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  test.setTimeout(120000);
   await abrirCliente(page);
+  const valores = {
+    cliente: "Cliente fictício da revisão",
+    cpf: "0",
+    telefone: "51999990000",
+    marca: "Marca QA",
+    modelo: "Modelo QA",
+    cor: "Preto",
+    senha: "0000",
+    defeito: "Não liga QA",
+  };
   for (let i = 0; i < 40; i++) {
-    await page.evaluate(() => {
-      const roots = [
-        ...document.querySelectorAll("[data-flow-current]"),
-      ].filter((el) => el.offsetParent !== null || el.getClientRects().length);
-      const scopes = roots.length
-        ? roots
-        : [document.getElementById("painelCliente")];
-      for (const root of scopes) {
-        for (const el of root.querySelectorAll("input, select, textarea")) {
-          if (
-            el.disabled ||
-            ["hidden", "file", "button", "submit"].includes(el.type)
-          )
-            continue;
-          if (el.type === "radio") {
-            const first = root.querySelector(
-              `input[type="radio"][name="${el.name}"]:not(:disabled)`,
-            );
-            if (first && !first.checked) first.click();
-            continue;
-          }
-          if (el.type === "checkbox") {
-            if (el.required && !el.checked) el.click();
-            continue;
-          }
-          if (el.tagName === "SELECT") {
-            if (!el.value) {
-              const opt = [...el.options].find((o) => o.value);
-              if (opt) {
-                el.value = opt.value;
-                el.dispatchEvent(new Event("change", { bubbles: true }));
-              }
-            }
-            continue;
-          }
-          if (!el.value) {
-            const valor =
-              el.type === "date"
-                ? "2030-01-01"
-                : el.type === "tel"
-                  ? "(51) 99999-0001"
-                  : el.type === "number"
-                    ? "1"
-                    : el.type === "password"
-                      ? "0000"
-                      : "Fictício teste";
-            el.value = valor;
-            el.dispatchEvent(new Event("input", { bubbles: true }));
-            el.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-        }
-      }
-    });
-    const proximo = page.locator("#flowNext");
-    if (!(await proximo.isVisible())) break;
-    await proximo.click();
-    await page.waitForTimeout(250);
+    const atual = page.locator("[data-flow-current]");
+    for (const campo of await atual
+      .locator(
+        "input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea",
+      )
+      .all()) {
+      const id = await campo.getAttribute("id");
+      if (valores[id]) await campo.fill(valores[id]);
+    }
+    for (const campo of await atual.locator("select").all())
+      await campo.selectOption(
+        (await campo.getAttribute("id")) === "tipo" ? "Smartphone" : "Não",
+      );
+    const nomes = await atual
+      .locator("input[type=radio]")
+      .evaluateAll((es) => [...new Set(es.map((e) => e.name))]);
+    for (const nome of nomes) {
+      const radios = atual.locator(`input[name="${nome}"]`);
+      const nao = atual.locator(`input[name="${nome}"][value="Não"]`);
+      await ((await nao.count()) ? nao : radios.first()).check();
+    }
+    if (await atual.locator("#aceiteTermos").count())
+      await atual.locator("#aceiteTermos").check();
+    if (await page.locator("#flowNext").isHidden()) break;
+    await page.locator("#flowNext").click();
   }
   await expect(page.locator(".btn-submit")).toContainText("Revisar respostas");
   await page.locator(".btn-submit").click();

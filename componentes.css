@@ -930,6 +930,9 @@ body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
   margin: 8px 0 0;
   pointer-events: none;
 }
+body[data-menu-assistencia] #btnNovoAtendimento {
+  flex: none;
+}
 /* Criação assistida de OS: campos revisáveis antes de salvar. */
 .assistida-dialog {
   width: min(92vw, 34rem);
