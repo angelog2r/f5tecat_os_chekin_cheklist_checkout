@@ -847,8 +847,19 @@ body[data-menu-assistencia] {
 }
 body[data-menu-assistencia] > .tech-header,
 body[data-menu-assistencia] #main > :not(dialog),
-body[data-menu-assistencia] .site-footer-content > :not(#acessoTecnico) {
+body[data-menu-assistencia]
+  .site-footer-content
+  > :not(#acessoTecnico):not(.site-footer-versao) {
   display: none !important;
+}
+/* Versão/build visíveis também no menu da assistência (atrás da senha),
+   sem ficarem sob o Teczinho no canto. */
+body[data-menu-assistencia] .site-footer-versao {
+  padding-inline-end: 4.5rem;
+}
+/* O conteúdo da seção aberta não nasce sob a barra fixa de retorno. */
+body[data-menu-assistencia] #conteudoAssistencia {
+  padding-top: calc(84px + env(safe-area-inset-top));
 }
 body[data-menu-assistencia] #main {
   padding: 0;
@@ -875,6 +886,51 @@ body[data-menu-assistencia] .site-footer-content {
 body[data-menu-assistencia] .technical-access {
   margin: 0;
   width: 100%;
+}
+/* A descrição do item tocado fica numa faixa fixa visível na tela (sem
+   exigir rolagem até o fim da grade), centrada na borda inferior e sem
+   capturar o toque: sai no segundo clique do item ou ao trocar de item. */
+body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(92vw, 36rem);
+  margin: 0;
+  z-index: 130;
+  pointer-events: none;
+  text-align: center;
+}
+/* Criação assistida de OS: campos revisáveis antes de salvar. */
+.assistida-dialog {
+  width: min(94vw, 34rem);
+}
+.assistida-dialog label {
+  display: block;
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+.assistida-dialog input,
+.assistida-dialog textarea {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.assistida-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.assistida-foto-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+.assistida-aviso {
+  min-height: 1.2em;
 }
 body[data-menu-assistencia] .technical-access > summary {
   list-style: none;

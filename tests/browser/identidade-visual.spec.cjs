@@ -279,7 +279,8 @@ test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da ta
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(colunasGrande).toBe(2);
+  // No computador o menu vira trilho lateral de uma coluna.
+  expect(colunasGrande).toBe(1);
   await expect(page.locator("#teczinho")).toBeVisible();
 });
 

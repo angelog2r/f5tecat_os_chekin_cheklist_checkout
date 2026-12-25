@@ -242,8 +242,20 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     // só desloca a caixa; o avatar ancorado nunca pula de lugar.
     const caixa = raiz.getBoundingClientRect();
     const avatarRect = avatar.getBoundingClientRect();
-    const caixaX = Math.round(x - (avatarRect.left - caixa.left));
-    const caixaY = Math.round(y - (avatarRect.top - caixa.top));
+    // A caixa inteira (balão aberto inclusive) fica dentro da viewport:
+    // nenhum corte lateral quando o balão é mais largo que o avatar.
+    const caixaX = Math.round(
+      Math.min(
+        Math.max(x - (avatarRect.left - caixa.left), 0),
+        Math.max(0, larguraVisivel() - caixa.width),
+      ),
+    );
+    const caixaY = Math.round(
+      Math.min(
+        Math.max(y - (avatarRect.top - caixa.top), 0),
+        Math.max(0, alturaVisivel() - caixa.height),
+      ),
+    );
     const mudouCaixa =
       !posicaoCaixa || posicaoCaixa.x !== caixaX || posicaoCaixa.y !== caixaY;
     if (mudouCaixa) posicaoCaixa = { x: caixaX, y: caixaY };

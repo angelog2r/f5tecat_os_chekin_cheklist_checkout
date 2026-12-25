@@ -64,7 +64,17 @@ test("mudança incompatível nos marcadores da fonte falha explicitamente na ger
 test("build publica as mesmas páginas geradas do servidor, sem cópias de assets ou ferramentas", () => {
   execFileSync(process.execPath, ["scripts/build.cjs"]);
   const originais = files.map((file) => [file, readPublicFile(file)]);
-  const buildId = fingerprint(originais);
+  // Mesma derivação do build.cjs: SHA do HEAD quando há repositório;
+  // sem git, a impressão de conteúdo.
+  let buildId = fingerprint(originais);
+  try {
+    const sha = execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+    if (/^[a-f0-9]{40}$/.test(sha)) buildId = sha.slice(0, 20);
+  } catch {
+    /* sem git: mantém a impressão de conteúdo */
+  }
   for (const [file, original] of originais) {
     const esperado = /\.(?:m?js|css|html)$/.test(file)
       ? Buffer.from(bustLocalReferences(original.toString("utf8"), buildId))

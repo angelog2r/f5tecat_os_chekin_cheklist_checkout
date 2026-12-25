@@ -69,14 +69,21 @@ for (const width of [320, 390, 1280]) {
         esquerdaUtil: conteudoRect.left + parseFloat(conteudoCss.paddingLeft),
       };
     });
-    expect(medidas.colunas).toBe(2);
     expect(medidas.largura).toBe(true);
     expect(medidas.nomesInteiros).toBe(true);
-    expect(medidas.larguraGrade).toBeGreaterThan(medidas.larguraUtil * 0.9);
-    expect(
-      Math.abs(medidas.esquerdaGrade - medidas.esquerdaUtil),
-    ).toBeLessThanOrEqual(28);
-    if (width === 1280) expect(medidas.larguraGrade).toBeGreaterThan(1100);
+    if (width === 1280) {
+      // Computador: trilho lateral de uma coluna (mesmo do painel aberto).
+      expect(medidas.colunas).toBe(1);
+      expect(medidas.larguraGrade).toBeLessThanOrEqual(300);
+      expect(medidas.esquerdaGrade).toBeLessThanOrEqual(28);
+    } else {
+      // Celular: grade de dois por linha ocupando a tela inteira.
+      expect(medidas.colunas).toBe(2);
+      expect(medidas.larguraGrade).toBeGreaterThan(medidas.larguraUtil * 0.9);
+      expect(
+        Math.abs(medidas.esquerdaGrade - medidas.esquerdaUtil),
+      ).toBeLessThanOrEqual(28);
+    }
     const pasta = path.resolve(
       require("node:os").tmpdir(),
       "f5tec-evidencias/menu-grade",
@@ -199,6 +206,36 @@ for (const width of [320, 390, 1280]) {
     expect(erros).toEqual([]);
   });
 }
+
+test("descrição do item tocado aparece na tela sem rolar (topo e fim da grade)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (r) => r.abort());
+  await configurarAcessoSintetico(page);
+  await page.goto("./?sem-instrumentacao=1");
+  await page.waitForFunction(() => window.F5TECBoot);
+  await page.keyboard.press("Escape");
+  await page.locator("#cliente").fill("Cliente fictício da descrição");
+  await entrarAssistenciaSintetica(page);
+  const descricao = page.locator("#menuAssistenciaDescricao");
+  async function descreverEMedirNaTela(seletor) {
+    await page.locator(seletor).click();
+    await expect(descricao).toBeVisible();
+    return descricao.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, alturaViewport: innerHeight };
+    });
+  }
+  // Primeiro item da grade: a descrição fica na tela, sem rolagem.
+  const noTopo = await descreverEMedirNaTela("#btnModoInicio");
+  expect(noTopo.top).toBeGreaterThanOrEqual(0);
+  expect(noTopo.bottom).toBeLessThanOrEqual(noTopo.alturaViewport);
+  // Último item (depois da grade): idem, sem rolar até o fim da página.
+  const noFim = await descreverEMedirNaTela("#btnNovoAtendimento");
+  expect(noFim.top).toBeGreaterThanOrEqual(0);
+  expect(noFim.bottom).toBeLessThanOrEqual(noFim.alturaViewport);
+});
 
 test("senha, teclado da grade e retorno fixo preservam acesso local", async ({
   page,

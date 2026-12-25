@@ -19,7 +19,17 @@ const conteudos = files.map((file) => [
   file,
   fs.readFileSync(path.join(dest, file)),
 ]);
-const buildId = fingerprint(conteudos);
+// O build publicado corresponde ao commit: usa o SHA do HEAD quando há
+// repositório; sem git, volta à impressão de conteúdo (determinística).
+let buildId = fingerprint(conteudos);
+try {
+  const sha = require("node:child_process")
+    .execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" })
+    .trim();
+  if (/^[a-f0-9]{40}$/.test(sha)) buildId = sha.slice(0, 20);
+} catch {
+  /* sem git disponível: mantém a impressão de conteúdo */
+}
 for (const file of files) {
   if (!/\.(?:m?js|css|html)$/.test(file)) continue;
   const alvo = path.join(dest, file);

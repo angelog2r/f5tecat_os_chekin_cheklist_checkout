@@ -57,7 +57,7 @@ async function iniciar(page) {
   await page.locator("#senhaAbas").fill("fase2-sintetica");
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await irParaAba(page, "quadro");
-  await expect(page.locator(".gestao-coluna")).toHaveCount(8);
+  await expect(page.locator(".gestao-coluna")).toHaveCount(15);
   const quadro = await page.locator(".gestao-kanban").evaluate((el) => ({
     display: getComputedStyle(el).display,
     largura: el.clientWidth,
@@ -261,9 +261,11 @@ test("fase 2 nativa: quadro move usando regras existentes e mantém fotos/parada
   await card.getByRole("button", { name: "Mover OS", exact: true }).click();
   await page.getByRole("button", { name: "Mover", exact: true }).click();
   await expect(page.locator("#gestaoAviso")).toContainText("Etapa atualizada");
-  await expect(page.locator(".gestao-coluna").nth(1)).toContainText(
-    "2026-0001",
-  );
+  await expect(
+    page
+      .locator(".gestao-coluna")
+      .filter({ has: page.getByRole("heading", { name: "Em análise · 1" }) }),
+  ).toContainText("2026-0001");
   const atual = await page.evaluate(
     (b) => JSON.parse(localStorage.getItem(b))[0],
     base,

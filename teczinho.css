@@ -100,7 +100,7 @@ body.boot-active #teczinho {
   font-family: var(--f5-fonte);
   font-size: 0.76rem;
   line-height: 1.25;
-  max-width: min(16rem, calc(100vw - 70px));
+  max-width: min(16rem, calc(100vw - 24px));
   white-space: normal;
   overflow-wrap: anywhere;
   box-shadow:
@@ -208,6 +208,12 @@ body.boot-active #teczinho {
 
 /* A fala contextual é posicionada pelo código ao lado do mascote, dentro da
    viewport; a direção muda conforme o espaço disponível. */
+/* A fonte da fala (#flowHelp) é sempre oculta — a exibição é o balão do
+   Teczinho. Sem isto, .field-note (display:block) anularia o [hidden] e a
+   ajuda apareceria duplicada (Financeiro e demais painéis). */
+.flow-tech-speech[hidden] {
+  display: none !important;
+}
 .flow-tech-speech {
   position: fixed !important;
   z-index: 45;
@@ -852,6 +858,52 @@ body[data-menu-assistencia]
   box-shadow:
     inset 0 2px 0 #ffffff80,
     0 0 0 2px var(--f5-sucesso);
+}
+/* Estoque fecha a fileira ocupando a largura da grade (não fica sozinho
+   numa célula); Novo Atendimento tem a mesma largura do padrão abaixo. */
+body[data-menu-assistencia] .technical-access #btnModoEstoque {
+  grid-column: 1 / -1;
+}
+body[data-menu-assistencia] .technical-access #btnNovoAtendimento {
+  width: 100%;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* No computador, a home da assistência usa o mesmo trilho lateral do
+     painel aberto (navegação vertical); a grade de dois por linha e o
+     gesto de descrever/abrir ficam para o celular. */
+  body[data-menu-assistencia] .site-footer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 264px;
+    max-width: 264px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top)) 12px 16px
+      max(12px, env(safe-area-inset-left));
+    background: var(--f5-fundo);
+    border-right: 1px solid var(--f5-borda);
+    z-index: 35;
+  }
+  body[data-menu-assistencia] .site-footer .technical-access .abas-principais {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  body[data-menu-assistencia]
+    .site-footer
+    .technical-access
+    .abas-principais
+    .mode-btn {
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+    left: calc(264px + 12px);
+    transform: none;
+  }
 }
 @media (min-width: 850px) {
   body[data-menu-assistencia] .technical-access .abas-principais {

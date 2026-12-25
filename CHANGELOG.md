@@ -5,6 +5,29 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.33.0]
+
+### Menu, criação de OS e navegação técnica
+
+- **Menu da assistência**: a descrição do item tocado fica numa faixa fixa
+  visível na tela (sem rolar até o fim da grade); primeiro clique descreve,
+  segundo abre, outro item troca a descrição.
+- **Criar nova OS**: o registro novo nasce válido para o validador do
+  histórico (criação pelo Início não falha mais ao salvar).
+- **Criação assistida de OS**: texto, voz (onde o navegador oferece) e foto
+  preenchem nome, telefone, aparelho e defeito para revisão; nada é salvo
+  sem clique explícito após a revisão. Sem serviço pago.
+- **Quadro**: todas as etapas reais do fluxo são colunas (pré-check-in e
+  recebido nas colunas certas); "Outros estados / legados" só para status
+  desconhecido. Arrastar ou mover usa o status canônico da etapa.
+- **Navegação técnica**: no computador, trilho lateral também na home da
+  assistência; no celular, grade de dois por linha. A seleção do menu
+  acompanha a tela aberta pelo Acesso rápido. Estoque e Novo Atendimento
+  ocupam a largura da grade.
+- **Defeitos menores**: Calendário abre na data de hoje; "Abrir" não quebra
+  em duas linhas; ajuda do Teczinho sem duplicar nos painéis; balão sem
+  corte lateral; rodapé com versão e build do commit visíveis no menu.
+
 ## [1.32.0]
 
 ### Versão em fonte única
