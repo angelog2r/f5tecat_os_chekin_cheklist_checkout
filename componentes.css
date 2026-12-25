@@ -887,23 +887,54 @@ body[data-menu-assistencia] .technical-access {
   margin: 0;
   width: 100%;
 }
-/* A descrição do item tocado fica numa faixa fixa visível na tela (sem
-   exigir rolagem até o fim da grade), centrada na borda inferior e sem
-   capturar o toque: sai no segundo clique do item ou ao trocar de item. */
+/* A descrição do item tocado é uma faixa no fluxo, logo após a grade:
+   a página do menu vira uma coluna de altura cheia, a grade rola por
+   dentro e a faixa fica sempre visível sem rolar — sem cobrir item,
+   rodapé ou versão. Sai no segundo clique do item ou ao trocar de item. */
+body[data-menu-assistencia] .site-footer {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .site-footer-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .technical-access {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body[data-menu-assistencia] #conteudoAssistencia {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .mode-switch {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .technical-access .abas-principais {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
 body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  width: min(92vw, 36rem);
-  margin: 0;
-  z-index: 130;
+  flex: none;
+  margin: 8px 0 0;
   pointer-events: none;
-  text-align: center;
 }
 /* Criação assistida de OS: campos revisáveis antes de salvar. */
 .assistida-dialog {
-  width: min(94vw, 34rem);
+  width: min(92vw, 34rem);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
 }
 .assistida-dialog label {
   display: block;
@@ -913,6 +944,8 @@ body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
 .assistida-dialog input,
 .assistida-dialog textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 0.25rem;
 }
 .assistida-acoes {

@@ -524,7 +524,11 @@ test("celular 390: balão abre do canto para dentro e um clique no balão o esco
   expect(medida.dentro).toBe(true);
   expect(medida.avatarNoCanto).toBe(true);
   expect(medida.balaoParaDentro).toBe(true);
-  await page.locator("#teczinhoFala").click();
+  // O balão não bloqueia a tela: o clique atravessa (não esconde);
+  // esconder/reabrir continua sendo só pelo avatar.
+  await page.locator("#teczinhoFala").click({ force: true });
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
+  await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoFala")).toBeHidden();
 });
 

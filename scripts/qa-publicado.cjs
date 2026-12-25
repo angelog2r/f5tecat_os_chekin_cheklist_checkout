@@ -420,11 +420,23 @@ async function verificarNovoAtendimentoEResponsivo(page) {
     () => document.getElementById("cliente")?.value === "",
     { timeout: 10000 },
   );
-  await page.waitForFunction(() =>
-    /Pergunta 1/.test(document.getElementById("flowCount")?.textContent || ""),
+  await page.waitForFunction(
+    () =>
+      !document.getElementById("flowCount") &&
+      !document.getElementById("flowProgress") &&
+      document.getElementById("flowTitle")?.textContent,
   );
   assert.equal(await page.locator("#cliente").inputValue(), "");
-  assert.match(await page.locator("#flowCount").textContent(), /Pergunta 1/);
+  assert.equal(
+    await page.locator("#flowCount").count(),
+    0,
+    "cliente sem contagem de perguntas",
+  );
+  assert.equal(
+    await page.locator("#flowProgress").count(),
+    0,
+    "cliente sem barra de progresso",
+  );
 
   await page.setViewportSize({ width: 1280, height: 900 });
   // confirmarMarca esconde o balão se a reinicialização o reabriu e espera
@@ -585,13 +597,10 @@ async function verificarTermosAjudaETeczinho(page, textoTermosCanonicos) {
     false,
     "as abas de etapas técnicas não aparecem ao cliente",
   );
-  const progresso = await page.locator("#flowProgress").evaluate((el) => ({
-    valor: Number(el.value),
-    maximo: Number(el.max),
-  }));
-  assert.ok(
-    progresso.valor > 0 && progresso.maximo > 0,
-    "a barra de progresso não pode nascer vazia",
+  assert.equal(
+    await page.locator("#flowProgress").count(),
+    0,
+    "cliente sem barra de progresso",
   );
 
   const canonicos = textoTermosCanonicos

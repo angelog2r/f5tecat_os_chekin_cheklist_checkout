@@ -29,6 +29,34 @@ export function iniciarFluxoGuiado({
     os: "Orçamento e aprovação",
     checkout: "Execução e check-out",
   };
+  // Balão do Teczinho atrás da senha: um texto por painel, sempre trocado
+  // ao abrir o painel (nada de frase genérica ou da etapa anterior).
+  const AJUDA_PAINEL_TECNICO = {
+    os: "Orçamento e aprovação: serviços, mão de obra e aceite do cliente antes da execução.",
+    historico:
+      "Histórico: todas as OS salvas neste navegador. Abra uma ficha para ver detalhes e status.",
+    inicio: "Início: resumo do dia e atalhos do atendimento.",
+    quadro:
+      "Quadro: as OS por etapa, da pré-check-in à entrega. Abra a ficha para avançar cada uma.",
+    lista: "Lista: as OS em linhas, com busca e filtros.",
+    calendario: "Calendário: entregas e retiradas por data.",
+    cadastros:
+      "Clientes: contatos salvos; o mesmo telefone reúne o histórico da pessoa.",
+    interna: "OS interna: ordens rápidas sem o atendimento completo.",
+    lembretes: "Lembretes: avisos e pendências do dia.",
+    contratos: "Contratos: modelos e contratos gerados.",
+    estoque: "Estoque: peças e acessórios, com entrada e saída.",
+    financeiro:
+      "Financeiro: valores orçados e registrados; não é controle de recebimento.",
+    catalogo: "Catálogo: serviços e preços usados no orçamento.",
+    importacao:
+      "Importações técnicas: entrada de dados em lote neste navegador.",
+    assinatura: "Assinaturas: coleta e conferência das assinaturas.",
+    backup: "Backup completo: exportar e restaurar os dados deste navegador.",
+    recuperacao: "Base anterior: conferir e integrar dados da base anterior.",
+    equipe: "Nuvem e equipe: conta da equipe e cache local.",
+    configuracoes: "Configurações: tema, empresa em uso e atalhos do sistema.",
+  };
   const states = new Map();
   const chavePosicao = `f5tec:guia-posicao:${root.location.pathname}`;
   let posicoes = {};
@@ -142,7 +170,7 @@ export function iniciarFluxoGuiado({
   header.setAttribute("aria-label", "Progresso do atendimento");
   header.dataset.flowUi = "";
   header.innerHTML =
-    '<div class="flow-meta"><span id="flowStage"></span><span id="flowCount"></span></div><progress id="flowProgress" max="1" value="0" aria-label="Posição nesta etapa"></progress><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div></div>';
+    '<div class="flow-meta"><span id="flowStage"></span></div><div class="flow-heading"><div><p class="flow-kicker">UMA COISA DE CADA VEZ</p><h2 id="flowTitle" tabindex="-1"></h2></div></div>';
   form.before(header);
   const nav = document.createElement("nav");
   nav.id = "flowNavigation";
@@ -239,7 +267,14 @@ export function iniciarFluxoGuiado({
       listaRevisao.append(termo, resposta);
     }
     revisao.showModal();
-    voltarRevisao.focus();
+    // A revisão sempre nasce no topo: zera a rolagem do diálogo e dos
+    // descendentes e foca sem rolar (o foco não arrasta a vista para o fim).
+    revisao.scrollTop = 0;
+    revisao.querySelectorAll("*").forEach((el) => {
+      el.scrollTop = 0;
+    });
+    voltarRevisao.focus({ preventScroll: true });
+    revisao.scrollTop = 0;
   }
   const techHelpButton = document.createElement("button");
   techHelpButton.type = "button";
@@ -604,8 +639,12 @@ export function iniciarFluxoGuiado({
         // página (não fixo sobre os controles da tela técnica).
         techHelpOpen = true;
         posicionarAjudaTecnica(true);
+        const textoAjuda =
+          AJUDA_PAINEL_TECNICO[key] ||
+          "Selecione uma seção para ver seus dados.";
+        $("flowHelp").textContent = textoAjuda;
         const fala = $("teczinhoFala");
-        if (fala) fala.textContent = "Selecione uma seção para ver seus dados.";
+        if (fala) fala.textContent = textoAjuda;
         mascot?.classList.remove("teczinho-silencioso");
         mascot
           ?.querySelector(".teczinho-avatar")
@@ -756,9 +795,6 @@ export function iniciarFluxoGuiado({
         privacyDetails.removeAttribute("open");
     }
     $("flowStage").textContent = names[key];
-    $("flowCount").textContent = list.length
-      ? `Pergunta ${state.index + 1} de ${list.length}`
-      : "";
     const flowTitle = active ? title(active) : names[key];
     $("flowTitle").textContent = flowTitle;
     const nextTitleLabel =
@@ -784,8 +820,6 @@ export function iniciarFluxoGuiado({
         "flow-redundant-label",
         labelRepeatsHeading,
       );
-    $("flowProgress").max = Math.max(1, list.length);
-    $("flowProgress").value = list.length ? state.index + 1 : 1;
     $("flowBack").disabled = isBusy() || state.index === 0;
     $("flowNext").hidden = state.ready;
     $("flowNext").disabled = isBusy();

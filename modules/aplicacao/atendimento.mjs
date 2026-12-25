@@ -117,7 +117,8 @@ export function reiniciarFormulario() {
   estado.referenciaLinkPendente = null;
   estado.statusOSAtual = "Pré-Check-in Recebido";
   estado.validacaoIniciada = false;
-  sessao.definirAcessoDesbloqueado(false);
+  // Reiniciar o atendimento não bloqueia a área técnica: a sessão só cai
+  // na ação explícita de bloquear/sair.
   sessao.finalizarEnvio();
   sincronizarStatusEtapas(estado.statusOSAtual);
   try {

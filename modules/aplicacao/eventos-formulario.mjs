@@ -531,10 +531,8 @@ export function conectarEventosFormulario() {
     btn.classList.add("menu-descrito");
     btn.setAttribute("aria-describedby", "menuAssistenciaDescricao");
     if (descricaoMenuEl) {
-      // Fora do rodapé (que tem backdrop-filter e seguraria o fixed):
-      // só assim a faixa fica realmente fixa na tela, sem rolar.
-      if (descricaoMenuEl.parentElement !== document.body)
-        document.body.append(descricaoMenuEl);
+      // Faixa no fluxo, logo após a grade: visível sem rolar e sem cobrir
+      // itens do menu, rodapé ou versão.
       const acao = btn.id === "btnNovoAtendimento" ? "começar" : "abrir";
       descricaoMenuEl.textContent = `${rotulo}: ${descricao} Clique ou toque de novo para ${acao}.`;
       descricaoMenuEl.hidden = false;

@@ -384,7 +384,8 @@ test("Guiado: Novo Atendimento confirma, cancela sem perder dados e reinicia no 
     .click();
   await expect(page.locator("#cliente")).toBeVisible();
   await expect(page.locator("#cliente")).toHaveValue("");
-  await expect(page.locator("#flowCount")).toContainText("Pergunta 1");
+  await expect(page.locator("#flowCount")).toHaveCount(0);
+  await expect(page.locator("#flowProgress")).toHaveCount(0);
 });
 
 test("Guiado: bloqueios da bancada, modo, pagamento condicional e histórico fora do questionário", async ({

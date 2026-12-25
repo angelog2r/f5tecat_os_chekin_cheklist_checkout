@@ -85,7 +85,12 @@ test("6/12: ferramentas bloqueadas, erro inicial oculto, sessão local e bloquei
   assert.equal(w.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
   w.alternarModo("tecnico", true);
   w.reiniciarFormulario();
-  assert.equal(area.hidden, true, "novo atendimento não herda desbloqueio");
+  assert.equal(area.hidden, false, "novo atendimento mantém a sessão técnica");
+  assert.equal(
+    w.sessao.obterEstado().abasProtegidasDesbloqueadas,
+    true,
+    "reiniciar não bloqueia; só bloquear/sair derruba a sessão",
+  );
 });
 test("10: excluir OS sem movimentação atualiza pendentes no financeiro aberto na mesma aba", async (t) => {
   const { w, doc } = abrir(t);
