@@ -1,6 +1,6 @@
 // Fonte única da versão do sistema. Toda entrega/publicação sobe este valor;
 // rodapé, checagens de publicação, QA e testes leem daqui.
-export const VERSAO_SISTEMA = "1.33.0";
+export const VERSAO_SISTEMA = "1.34.0";
 
 // Configuração explícita por ambiente. Não consulta DOM nem instala globais.
 export function criarConfiguracao(
