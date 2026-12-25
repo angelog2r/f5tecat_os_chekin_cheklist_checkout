@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { extrairCamposAssistidos } = require("../modules/criacao-assistida.mjs");
+const { extrairCamposAssistidos } = require("../modules/gestao-local.mjs");
 
 test("assistida: extrai nome, telefone, marca/modelo e defeito do texto", () => {
   const a = extrairCamposAssistidos(

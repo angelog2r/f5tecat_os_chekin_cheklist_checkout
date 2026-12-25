@@ -28,7 +28,6 @@ import {
 } from "./historico-atendimento.mjs?v=26";
 import { alterarStatusOS } from "./historico-acoes.mjs?v=26";
 import { processarFotoArquivo } from "./fotos-processamento.mjs?v=26";
-import { extrairCamposAssistidos } from "../criacao-assistida.mjs?v=26";
 import { confirmarAcao } from "./dialogos.mjs?v=26";
 import { validarClientes } from "../clientes-importacao.mjs?v=26";
 import {
@@ -52,6 +51,7 @@ import {
   mensagemManualLocal,
   TIPOS_AGENDA,
   TIPOS_APARELHO,
+  extrairCamposAssistidos,
 } from "../gestao-local.mjs?v=26";
 
 export function prepararGestaoLocal(root) {
