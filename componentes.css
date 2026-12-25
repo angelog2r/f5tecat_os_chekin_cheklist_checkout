@@ -914,10 +914,15 @@ body[data-menu-assistencia] .technical-access > button {
   flex: none;
 }
 body[data-menu-assistencia] #conteudoAssistencia {
-  flex: 1 1 auto;
+  /* Altura explícita: nesta cadeia o encolhimento flex aninhado não
+     resolve (medição: item fica com a altura do conteúdo e estoura a
+     tela). A reserva cobre summary, sair, versão, sobre e respiros do
+     rodapé; com altura definida, nav e grade encolhem certo abaixo. */
+  height: calc(100dvh - 215px);
   min-height: 0;
   display: flex !important;
   flex-direction: column;
+  overflow: hidden;
 }
 /* Os displays da cadeia são disputados com os temas (grid/bloco); o
    !important garante a coluna flexível do menu em qualquer ordem.

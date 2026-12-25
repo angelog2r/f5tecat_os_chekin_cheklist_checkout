@@ -114,64 +114,7 @@ test("item 3: faixa de descrição não sobrepõe menu, rodapé nem versão", as
     };
     const faixa = document.getElementById("menuAssistenciaDescricao");
     const grade = document.querySelector(".abas-principais");
-    const conteudoEl = document.getElementById("conteudoAssistencia");
-    const coletar = (alvo) => {
-      const achados = [];
-      const ver = (regra) => {
-        if (regra.selectorText && alvo.matches(regra.selectorText)) {
-          const props = {};
-          for (const prop of [
-            "display",
-            "flex",
-            "flex-grow",
-            "flex-shrink",
-            "flex-basis",
-            "min-height",
-            "max-height",
-            "height",
-            "overflow",
-            "overflow-y",
-            "position",
-            "padding-top",
-          ]) {
-            const valor = regra.style.getPropertyValue(prop);
-            if (valor)
-              props[prop] =
-                valor + (regra.style.getPropertyPriority(prop) ? "!" : "");
-          }
-          if (Object.keys(props).length)
-            achados.push({ sel: regra.selectorText.slice(0, 70), props });
-        }
-        if (regra.cssRules) for (const sub of regra.cssRules) ver(sub);
-      };
-      for (const folha of document.styleSheets) {
-        try {
-          for (const regra of folha.cssRules) ver(regra);
-        } catch {
-          /* folha externa sem acesso neste teste */
-        }
-      }
-      return achados;
-    };
-    const csConteudo = getComputedStyle(conteudoEl);
     return {
-      regrasConteudo: coletar(conteudoEl),
-      alturaCssConteudo: csConteudo.height,
-      maxAlturaConteudo: csConteudo.maxHeight,
-      overflowConteudo: csConteudo.overflow,
-      posicaoConteudo: csConteudo.position,
-      quantosConteudo: document.querySelectorAll("#conteudoAssistencia").length,
-      cadeiaConteudo: [
-        conteudoEl.parentElement,
-        conteudoEl.parentElement?.parentElement,
-        conteudoEl.parentElement?.parentElement?.parentElement,
-      ]
-        .filter(Boolean)
-        .map(
-          (el) =>
-            `${el.tagName.toLowerCase()}.${String(el.className || "").slice(0, 30)}:${getComputedStyle(el).display}`,
-        )
-        .join(" < "),
       rodape: elo(document.querySelector(".site-footer")),
       conteudoRodape: elo(document.querySelector(".site-footer-content")),
       detalhes: elo(document.getElementById("acessoTecnico")),
