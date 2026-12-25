@@ -903,11 +903,15 @@ body[data-menu-assistencia] .site-footer-content {
   display: flex !important;
   flex-direction: column;
 }
+/* O <details> não encolhe os filhos como container flex (medição em
+   teste: altura de conteúdo estoura a coluna). Com display:contents, os
+   filhos participam direto da coluna do rodapé, que encolhe certo. */
 body[data-menu-assistencia] .technical-access {
-  flex: 1;
-  min-height: 0;
-  display: flex !important;
-  flex-direction: column;
+  display: contents !important;
+}
+body[data-menu-assistencia] .technical-access > summary,
+body[data-menu-assistencia] .technical-access > button {
+  flex: none;
 }
 body[data-menu-assistencia] #conteudoAssistencia {
   flex: 1;
