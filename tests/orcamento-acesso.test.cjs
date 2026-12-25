@@ -89,8 +89,10 @@ test("passagem pelo histórico não deixa o botão principal desabilitado ao ret
   assert.equal(doc.getElementById("btnModoOS").disabled, false);
   w.reiniciarFormulario();
   assert.equal(doc.getElementById("btnModoOS").disabled, false);
+  // Novo atendimento não derruba a sessão: sem senha de novo.
   doc.getElementById("entrarAssistencia").click();
-  assert.equal(doc.getElementById("dialogAcessoProtegido").open, true);
+  assert.equal(doc.getElementById("dialogAcessoProtegido").open, false);
+  assert.equal(doc.getElementById("conteudoAssistencia").hidden, false);
 });
 
 test("endereço no check-in usa negrito WhatsApp sem espaços/asteriscos duplicados e aceite destaca a resposta", (t) => {

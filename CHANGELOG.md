@@ -5,6 +5,36 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.0]
+
+### Cliente limpo, Teczinho sem atrapalhar e sessão técnica preservada
+
+- **Check-in do cliente**: sem contagem de perguntas e sem barra de
+  progresso em nenhuma etapa — título, ajuda do Teczinho, validação e
+  acessibilidade continuam; cliente segue sem login, sem e-mail e sem IMEI.
+- **Balão do Teczinho**: o clique atravessa o balão (ele não bloqueia
+  botão, campo nem rodapé em nenhum painel, inclusive Termos e Revisar
+  respostas); altura limitada com rolagem interna. Esconder/reabrir segue
+  no avatar e a posição arrastada continua entre etapas.
+- **Ajuda atrás da senha**: balão com um texto por painel (Quadro,
+  Calendário, Início e demais), atualizado ao abrir cada tela, sem
+  duplicar com o bloco de ajuda. Faixa de descrição do menu agora vive no
+  fluxo, após a grade: visível sem rolar e sem cobrir item, rodapé ou
+  versão; a grade rola por dentro.
+- **Acesso Restrito**: nenhum erro antes de tentativa inválida de verdade;
+  envio vazio não conta como tentativa e digitar limpa o erro.
+- **Sessão técnica**: abrir Novo Atendimento e navegar pelos painéis não
+  derruba mais o desbloqueio; a senha volta a ser pedida só ao bloquear
+  ou sair. Trava do modo cliente preservada.
+- **Criação assistida**: a extração também encontra o nome no começo do
+  texto e após "para ...", além de rótulos usuais — sempre revisável
+  antes de salvar, nada salva sozinho. Diálogo com altura limitada e
+  rolagem interna: nada encosta ou corta nas bordas no celular e no
+  computador; voz e foto seguem só com ação explícita. Leitura de texto
+  da foto (OCR) continua não entregue.
+- **Revisar respostas**: o diálogo abre sempre no topo, com título e
+  início visíveis, no celular e no computador.
+
 ## [1.33.0]
 
 ### Menu, criação de OS e navegação técnica

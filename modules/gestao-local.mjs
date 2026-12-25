@@ -436,7 +436,10 @@ function limparNome(bruto) {
 }
 
 function extrairNome(texto) {
-  const rotulo = /(?:^|[\n;])\s*(?:nome|cliente)\s*:\s*([^\n,;]+)/i.exec(texto);
+  const rotulo =
+    /(?:^|[\n;])\s*(?:nome|cliente|responsável|responsavel|contato|pessoa)\s*[:\-–—]\s*([^\n,;]+)/i.exec(
+      texto,
+    );
   if (rotulo) return limparNome(rotulo[1]);
   const pronome =
     /\b(?:[Mm]e chamo|[Ss]ou)\s+(?:o|a)?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){0,3})/.exec(
@@ -448,6 +451,49 @@ function extrairNome(texto) {
       texto,
     );
   if (tratamento) return limparNome(tratamento[1]);
+  const para =
+    /\bpara\s+(?:o|a)?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+(?:de\s+)?[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){1,3})\b/.exec(
+      texto,
+    );
+  if (para) {
+    const limpo = limparNome(para[1]);
+    if (limpo) return limpo;
+  }
+  // Nome no começo do texto ("Maria Exemplo — (51) 99999-0000, iPhone 12"):
+  // palavras capitalizadas seguidas de separador, telefone ou marca.
+  const inicio =
+    /^\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+(?:de|da|do|das|dos)\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+|\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){1,3})\s*(?:[-–—,;:|]|\b(?:tel|telefone|whats|whatsapp|celular)\b|\(\d{2}\)|\d{2}[\s.]\d{4,})/.exec(
+      texto,
+    );
+  if (inicio) {
+    const limpo = limparNome(inicio[1]);
+    const primeiro = limpo.split(" ")[0].toLowerCase();
+    const naoNome = new Set([
+      "preciso",
+      "precisa",
+      "quero",
+      "quer",
+      "meu",
+      "minha",
+      "o",
+      "a",
+      "esse",
+      "essa",
+      "este",
+      "esta",
+      "aparelho",
+      "celular",
+      "telefone",
+      "problema",
+      "defeito",
+      "atendimento",
+      "cliente",
+    ]);
+    const ehMarca = MARCAS.some(
+      ([nomeMarca]) => nomeMarca.toLowerCase() === primeiro,
+    );
+    if (limpo && !naoNome.has(primeiro) && !ehMarca) return limpo;
+  }
   return "";
 }
 

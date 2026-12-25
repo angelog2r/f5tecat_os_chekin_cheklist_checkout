@@ -887,23 +887,71 @@ body[data-menu-assistencia] .technical-access {
   margin: 0;
   width: 100%;
 }
-/* A descrição do item tocado fica numa faixa fixa visível na tela (sem
-   exigir rolagem até o fim da grade), centrada na borda inferior e sem
-   capturar o toque: sai no segundo clique do item ou ao trocar de item. */
+/* A descrição do item tocado é uma faixa no fluxo, logo após a grade:
+   a página do menu vira uma coluna de altura cheia, a grade rola por
+   dentro e a faixa fica sempre visível sem rolar — sem cobrir item,
+   rodapé ou versão. Sai no segundo clique do item ou ao trocar de item. */
+body[data-menu-assistencia] .site-footer {
+  height: 100dvh;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden;
+}
+body[data-menu-assistencia] .site-footer-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+}
+/* O <details> não encolhe os filhos como container flex (medição em
+   teste: altura de conteúdo estoura a coluna). Com display:contents, os
+   filhos participam direto da coluna do rodapé, que encolhe certo. */
+body[data-menu-assistencia] .technical-access {
+  display: contents !important;
+}
+body[data-menu-assistencia] .technical-access > summary,
+body[data-menu-assistencia] .technical-access > button {
+  flex: none;
+}
+body[data-menu-assistencia] #conteudoAssistencia {
+  /* Altura explícita: nesta cadeia o encolhimento flex aninhado não
+     resolve (medição: item fica com a altura do conteúdo e estoura a
+     tela). A reserva cobre summary, sair, versão, sobre e respiros do
+     rodapé; com altura definida, nav e grade encolhem certo abaixo. */
+  height: calc(100dvh - 215px);
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Os displays da cadeia são disputados com os temas (grid/bloco); o
+   !important garante a coluna flexível do menu em qualquer ordem.
+   flex-basis auto (não 0%): em cadeia aninhada o % não resolve e o item
+   não encolhe; com auto + min-height 0, o shrink encolhe até caber. */
+body[data-menu-assistencia] .mode-switch {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .technical-access .abas-principais {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto !important;
+}
 body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  width: min(92vw, 36rem);
-  margin: 0;
-  z-index: 130;
+  flex: none;
+  margin: 8px 0 0;
   pointer-events: none;
-  text-align: center;
+}
+body[data-menu-assistencia] #btnNovoAtendimento {
+  flex: none;
 }
 /* Criação assistida de OS: campos revisáveis antes de salvar. */
 .assistida-dialog {
-  width: min(94vw, 34rem);
+  width: min(92vw, 34rem);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
 }
 .assistida-dialog label {
   display: block;
@@ -913,6 +961,8 @@ body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
 .assistida-dialog input,
 .assistida-dialog textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 0.25rem;
 }
 .assistida-acoes {
