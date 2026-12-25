@@ -893,29 +893,30 @@ body[data-menu-assistencia] .technical-access {
    rodapé ou versão. Sai no segundo clique do item ou ao trocar de item. */
 body[data-menu-assistencia] .site-footer {
   height: 100dvh;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
+  overflow: hidden;
 }
 body[data-menu-assistencia] .site-footer-content {
   flex: 1;
   min-height: 0;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
 }
 body[data-menu-assistencia] .technical-access {
   flex: 1;
   min-height: 0;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
 }
 body[data-menu-assistencia] #conteudoAssistencia {
   flex: 1;
   min-height: 0;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
 }
-/* O display do nav é disputado com o tema claro (grid); o !important
-   garante a coluna flexível do menu em qualquer ordem de folhas. */
+/* Os displays da cadeia são disputados com os temas (grid/bloco); o
+   !important garante a coluna flexível do menu em qualquer ordem. */
 body[data-menu-assistencia] .mode-switch {
   flex: 1;
   min-height: 0;
@@ -925,7 +926,7 @@ body[data-menu-assistencia] .mode-switch {
 body[data-menu-assistencia] .technical-access .abas-principais {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: auto !important;
 }
 body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
   flex: none;
