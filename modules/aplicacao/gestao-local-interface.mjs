@@ -520,8 +520,8 @@ export function prepararGestaoLocal(root) {
       checkout: {
         formatoComprovantePDF: "",
         solicitacaoPDF: "",
-        confirmacaoAparelhoTestado: false,
-        confirmacaoComodatoRecolhido: false,
+        confirmacaoAparelhoTestado: "",
+        confirmacaoComodatoRecolhido: "",
         tipoEntregaFinal: "",
         enderecoEntregaFinal: "",
         dataHoraAgendamento: "",
