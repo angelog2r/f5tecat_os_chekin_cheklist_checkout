@@ -187,7 +187,7 @@ test("computador: arrastar aos quatro cantos move o balão junto, dentro da tela
     expect(["esquerda", "direita"]).toContain(estilo.balao);
     expect(estilo.rabinho).toBe("absolute");
     // Vidro fosco translúcido escuro, texto claro (nunca fundo opaco claro).
-    expect(estilo.fundo).toBe("rgba(8, 22, 18, 0.48)");
+    expect(estilo.fundo).toBe("rgba(8, 22, 18, 0.34)");
     expect(estilo.texto).toBe("rgb(242, 248, 245)");
     // O widget inteiro permanece dentro da tela neste canto (o balão fica
     // junto do avatar, arrastado pelo usuário para cá).

@@ -1430,14 +1430,6 @@ body[data-menu-assistencia] .technical-access > summary {
 body[data-menu-assistencia] .technical-access .abas-principais {
   padding-bottom: var(--f5-espaco);
 }
-/* Na grade do menu o Teczinho não compete com os cartões nem com o
-   Bloquear: volta a aparecer no painel aberto, onde foi solto. */
-@media (max-width: 1023px) {
-  body[data-menu-assistencia] .teczinho {
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
 body[data-guided] .flow-controls {
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 1.08fr);
   gap: 8px;
