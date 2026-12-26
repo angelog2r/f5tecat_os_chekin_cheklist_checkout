@@ -78,3 +78,30 @@ test("assistida: sem campos inventados e sem e-mail/IMEI; vazio é vazio", () =>
   });
   assert.deepEqual(extrairCamposAssistidos(undefined).nome, "");
 });
+
+test("assistida: meu nome é, nome antes de para conserto e nome seguido de verbo", () => {
+  const a = extrairCamposAssistidos(
+    "Meu nome é João Exemplo, telefone 51 98765-4321, Motorola Moto G84, não carrega",
+  );
+  assert.equal(a.nome, "João Exemplo");
+  assert.equal(a.telefone, "51 98765-4321");
+  assert.equal(a.marca, "Motorola");
+  assert.equal(a.modelo, "Moto G84");
+  assert.equal(a.defeito, "não carrega");
+  const b = extrairCamposAssistidos(
+    "Pedro Exemplo para conserto, tel 51987654321, Xiaomi Redmi Note 13, tela azul",
+  );
+  assert.equal(b.nome, "Pedro Exemplo");
+  assert.equal(b.telefone, "51987654321");
+  assert.equal(b.marca, "Xiaomi");
+  assert.equal(b.modelo, "Redmi Note 13");
+  assert.equal(b.defeito, "tela azul");
+  const c = extrairCamposAssistidos(
+    "Carlos Exemplo ligou do 51 91234-5678, aparelho LG K62 com defeito na placa, não liga",
+  );
+  assert.equal(c.nome, "Carlos Exemplo");
+  assert.equal(c.telefone, "51 91234-5678");
+  assert.equal(c.marca, "LG");
+  assert.equal(c.modelo, "K62");
+  assert.equal(c.defeito, "não liga");
+});

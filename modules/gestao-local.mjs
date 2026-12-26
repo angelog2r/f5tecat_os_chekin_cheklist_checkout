@@ -416,12 +416,13 @@ const MODELOS_CONHECIDOS = Object.freeze([
   [/galaxy\s+([a-z0-9][\w-]*)/i, "Galaxy "],
   [/iphone\s+([a-z0-9][\w]*(?:\s+(?:pro|max|plus|mini))?)/i, "iPhone "],
   [/moto\s+([a-z0-9][\w-]*(?:\s+(?:plus|power|play|edge))?)/i, "Moto "],
-  [/redmi\s+([a-z0-9][\w-]*)/i, "Redmi "],
-  [/poco\s+([a-z0-9][\w-]*)/i, "Poco "],
+  [/redmi\s+((?:note\s+)?\d{1,3}|[a-z0-9][\w-]*(?:\s+\d{1,3})?)/i, "Redmi "],
+  [/poco\s+([a-z0-9][\w-]*(?:\s+(?:pro|max|plus))?)/i, "Poco "],
 ]);
 
-const PALAVRAS_DEFEITO =
-  /(não liga|nao liga|tela (?:quebrada|trincada|rachada)|bateria|carrega|molh|ca[ií]u|trav|reinicia|sem sinal|não funciona|nao funciona|quebrad|trincad|deslig|superaquec|esquenta|defeito|problema|consert|reparo)/i;
+const PALAVRAS_DEFEITO_FORTE =
+  /(não liga|nao liga|tela|bateria|carrega|molh|ca[ií]u|trav|reinicia|sem sinal|não funciona|nao funciona|quebrad|trincad|deslig|superaquec|esquenta)/i;
+const PALAVRAS_DEFEITO_GENERICO = /(defeito|problema|consert|reparo)/i;
 
 function limparNome(bruto) {
   if (!bruto) return "";
@@ -441,6 +442,35 @@ function extrairNome(texto) {
       texto,
     );
   if (rotulo) return limparNome(rotulo[1]);
+  const meuNome =
+    /\bmeu nome (?:é|e)\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+(?:de|da|do|das|dos)\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+|\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){0,3})/i.exec(
+      texto,
+    );
+  if (meuNome) return limparNome(meuNome[1]);
+  const nomeParaConserto =
+    /^\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+(?:de|da|do|das|dos)\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+|\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){1,2})\s+para\s+(?:conserto|reparo|consertar|arrumar|avalia)/i.exec(
+      texto,
+    );
+  if (nomeParaConserto) {
+    const limpo = limparNome(nomeParaConserto[1]);
+    const primeiro = limpo.split(" ")[0].toLowerCase();
+    const ehMarca = MARCAS.some(
+      ([nomeMarca]) => nomeMarca.toLowerCase() === primeiro,
+    );
+    if (limpo && !ehMarca) return limpo;
+  }
+  const nomeVerbo =
+    /^\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+(?:de|da|do|das|dos)\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+|\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){1,2})\s+(?:ligou|chamou|mandou|enviou|disse|pediu|compareceu|entrou em contato)\b/i.exec(
+      texto,
+    );
+  if (nomeVerbo) {
+    const limpo = limparNome(nomeVerbo[1]);
+    const primeiro = limpo.split(" ")[0].toLowerCase();
+    const ehMarca = MARCAS.some(
+      ([nomeMarca]) => nomeMarca.toLowerCase() === primeiro,
+    );
+    if (limpo && !ehMarca) return limpo;
+  }
   const pronome =
     /\b(?:[Mm]e chamo|[Ss]ou)\s+(?:o|a)?\s*([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]+){0,3})/.exec(
       texto,
@@ -543,17 +573,24 @@ function extrairMarcaModelo(texto) {
   return { marca, modelo };
 }
 
-function extrairDefeito(texto) {
+function extrairDefeito(texto, nome = "") {
   const rotulo = /(?:defeito|problema|sintoma)\s*:\s*([^\n;]+)/i.exec(texto);
   if (rotulo) return rotulo[1].trim().slice(0, 200);
+  const partes = [];
   for (const clausula of texto.split(/[\n;.]/)) {
     for (const sub of clausula.split(",")) {
       const parte = sub
         .replace(/^\s*(?:e|mas|porém)\s+/i, "")
         .replace(/^\s*(?:meu|minha|o|a|ele|ela)\s+/i, "")
         .trim();
-      if (parte && PALAVRAS_DEFEITO.test(parte)) return parte.slice(0, 200);
+      if (!parte) continue;
+      if (nome && parte.toLowerCase().startsWith(nome.toLowerCase())) continue;
+      partes.push(parte);
     }
+  }
+  for (const padrao of [PALAVRAS_DEFEITO_FORTE, PALAVRAS_DEFEITO_GENERICO]) {
+    const achado = partes.find((parte) => padrao.test(parte));
+    if (achado) return achado.slice(0, 200);
   }
   return "";
 }
@@ -561,12 +598,13 @@ function extrairDefeito(texto) {
 export function extrairCamposAssistidos(texto) {
   const limpo = typeof texto === "string" ? texto : "";
   const { marca, modelo } = extrairMarcaModelo(limpo);
+  const nome = extrairNome(limpo);
   return {
-    nome: extrairNome(limpo),
+    nome,
     telefone: extrairTelefone(limpo),
     marca,
     modelo,
-    defeito: extrairDefeito(limpo),
+    defeito: extrairDefeito(limpo, nome),
     observacao: limpo.trim().slice(0, 2000),
   };
 }
