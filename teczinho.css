@@ -1725,3 +1725,16 @@ body[data-acesso-tecnico]:not([data-menu-assistencia])
   border-color: var(--f5-sucesso);
   color: var(--f5-acao-texto);
 }
+/* Telas estreitas: balão um pouco mais largo (menos linhas, caixa mais
+   baixa) e respiro menor entre balão e avatar, para a caixa inteira do
+   Teczinho não alcançar o botão do rodapé logo acima. */
+@media (max-width: 480px) {
+  #teczinhoFala {
+    width: min(88vw, 340px);
+    max-width: none;
+    padding: 7px 10px;
+  }
+  #teczinho {
+    gap: 2px;
+  }
+}
