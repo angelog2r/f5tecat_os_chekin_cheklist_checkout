@@ -1738,3 +1738,8 @@ body[data-acesso-tecnico]:not([data-menu-assistencia])
     gap: 2px;
   }
 }
+/* Revisão aberta: o Teczinho se recolhe para não ficar sobre as ações do
+   diálogo (Voltar para corrigir / Enviar pelo WhatsApp). */
+body:has(#flowRevisao[open]) #teczinho {
+  display: none;
+}
