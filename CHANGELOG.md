@@ -15,6 +15,11 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
   do cliente e revisar respostas com envio pelo WhatsApp.
 - Correções apenas do que essa conferência achar, sem tocar em dados
   existentes, fotos, Termos ou nos temas fora do escopo.
+- **Criação assistida clicada**: a conferência achou nome vazio em
+  "meu nome é ...", em nome seguido de "para conserto" e em nome seguido
+  de verbo ("ligou do ..."), além de modelo perdendo o número final
+  ("Redmi Note 13") e defeito trocado pelo trecho de apresentação.
+  Corrigido no extrator, sempre com revisão antes de salvar.
 
 ## [1.34.0]
 
