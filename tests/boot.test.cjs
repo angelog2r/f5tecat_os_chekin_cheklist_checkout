@@ -49,12 +49,15 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura inicia com loading; a apresentação não tem botões (fecha pelo tempo)", (t) => {
+test("abertura inicia com loading; apresentação fecha pelo tempo e Voltar só existe reaberta", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
   assert.equal(doc.getElementById("presentationPanel").hidden, true);
-  assert.equal(doc.querySelectorAll("#presentationPanel button").length, 0);
+  // Único botão da apresentação: oculto na primeira abertura (fecha pelo
+  // tempo); aparece só no Sobre reaberto, para voltar de onde estava.
+  assert.equal(doc.querySelectorAll("#presentationPanel button").length, 1);
+  assert.equal(doc.getElementById("presentationVoltar").hidden, true);
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {

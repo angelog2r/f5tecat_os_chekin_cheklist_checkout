@@ -1432,9 +1432,11 @@ body[data-menu-assistencia] .technical-access .abas-principais {
 }
 /* Na grade do menu o Teczinho não compete com os cartões nem com o
    Bloquear: volta a aparecer no painel aberto, onde foi solto. */
-body[data-menu-assistencia] .teczinho {
-  visibility: hidden;
-  pointer-events: none;
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .teczinho {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 body[data-guided] .flow-controls {
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 1.08fr);
