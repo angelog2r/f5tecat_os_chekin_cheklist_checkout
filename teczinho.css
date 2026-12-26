@@ -1443,8 +1443,25 @@ body[data-guided] .flow-controls button {
   line-height: 1.2;
   white-space: nowrap;
 }
-body[data-guided] .flow-controls #flowNewService {
+#flowBack,
+#flowNewService,
+#flowNext {
   font-size: 14px;
+}
+@media (max-width: 480px) {
+  body[data-guided] .flow-controls {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.05fr);
+  }
+  #flowBack,
+  #flowNewService,
+  #flowNext {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  body[data-guided] .flow-controls #flowNewService,
+  body[data-guided] .flow-controls #flowNext {
+    white-space: normal;
+  }
 }
 body[data-guided] .flow-controls #flowNext {
   background-color: var(--f5-sucesso);
@@ -1635,6 +1652,9 @@ body[data-guided] .radio-pill.option-negative:has(input:checked),
 }
 /* Revisar respostas: título fixo no topo, dados rolando no meio e ações
    sempre visíveis no rodapé do diálogo, sem corte na borda inferior. */
+#flowRevisao:not([open]) {
+  display: none;
+}
 #flowRevisao {
   display: flex;
   flex-direction: column;
