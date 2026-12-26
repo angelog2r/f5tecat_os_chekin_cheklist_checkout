@@ -26,6 +26,7 @@
     watchdog = null,
     presentationTimer = null;
   let presenting = false;
+  let ultimoFoco = null;
   const messages = [
     "Interface e configuração carregadas.",
     "Calendário e módulos preparados.",
@@ -63,6 +64,8 @@
   function dismiss({ focusPage = true } = {}) {
     if (finished) return;
     finished = true;
+    const eraReaberto = dialog.dataset.modo === "reaberto";
+    delete dialog.dataset.modo;
     // Reseta o estado da apresentação: sem isto, `presenting` e
     // data-phase ficavam presos e o Sobre nunca reabria na mesma carga.
     presenting = false;
@@ -81,9 +84,15 @@
     }
     if (dialog.open) dialog.close();
     revelarConteudo();
-    // Nunca rouba o foco de diálogos de acesso/erro abertos pela aplicação.
-    if (focusPage && hadFocus && !document.querySelector("dialog[open]")) {
-      document.getElementById("formOS")?.focus({ preventScroll: true });
+    // Sobre reaberto volta o foco para onde o usuário estava; a abertura
+    // inicial foca o formulário. Nunca rouba o foco de outros diálogos.
+    if (!document.querySelector("dialog[open]")) {
+      if (eraReaberto && ultimoFoco && ultimoFoco.isConnected) {
+        ultimoFoco.focus({ preventScroll: true });
+        ultimoFoco = null;
+      } else if (focusPage && hadFocus) {
+        document.getElementById("formOS")?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -103,6 +112,9 @@
   function present() {
     if (finished || failed || presenting) return;
     presenting = true;
+    delete dialog.dataset.modo;
+    const voltarInicial = document.getElementById("presentationVoltar");
+    if (voltarInicial) voltarInicial.hidden = true;
     dialog.dataset.phase = "presentation";
     document.getElementById("bootLoadingPanel").hidden = true;
     document.getElementById("presentationPanel").hidden = false;
@@ -127,6 +139,10 @@
     clearTimeout(presentationTimer);
     presenting = true;
     finished = false;
+    ultimoFoco = document.activeElement;
+    dialog.dataset.modo = "reaberto";
+    const voltarReaberto = document.getElementById("presentationVoltar");
+    if (voltarReaberto) voltarReaberto.hidden = false;
     if (!dialog.open) dialog.showModal();
     dialog.dataset.phase = "presentation";
     document.getElementById("bootLoadingPanel").hidden = true;
@@ -259,6 +275,9 @@
   document
     .getElementById("bootRetry")
     .addEventListener("click", () => window.location.reload());
+  document
+    .getElementById("presentationVoltar")
+    ?.addEventListener("click", () => dismiss());
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     dismiss();
