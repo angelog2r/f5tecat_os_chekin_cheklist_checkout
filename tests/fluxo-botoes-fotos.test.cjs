@@ -47,14 +47,25 @@ test("todos os botões de envio usam a classe WhatsApp e o mesmo ícone completo
     "btnEnviarConfirmacaoAgendamento",
     "btnEnviarTermosCompletos",
   ];
-  const principal = doc.querySelector(".btn-submit");
-  for (const btn of [principal, ...ids.map((id) => doc.getElementById(id))]) {
+  // O botão principal do fluxo é "Revisar respostas": não é envio, então
+  // não usa a classe nem o ícone do WhatsApp (o envio real fica na revisão).
+  const revisar = doc.querySelector(".btn-submit");
+  assert.ok(
+    ["Revisar respostas", "Verificar Preenchimento"].includes(
+      revisar.querySelector("#textoBotaoEnvio")?.textContent.trim(),
+    ),
+    "Botão principal só revisa/verifica, não envia",
+  );
+  assert.ok(!revisar.classList.contains("btn-whatsapp"));
+  assert.equal(revisar.querySelector("svg"), null);
+  const envios = ids.map((id) => doc.getElementById(id));
+  for (const btn of envios) {
     assert.ok(btn.classList.contains("btn-whatsapp"));
     assert.ok(!btn.classList.contains("btn-quick"));
     const svg = btn.querySelector("svg");
     assert.equal(svg.getAttribute("width"), "24");
     assert.equal(svg.getAttribute("height"), "24");
-    assert.equal(svg.innerHTML, principal.querySelector("svg").innerHTML);
+    assert.equal(svg.innerHTML, envios[0].querySelector("svg").innerHTML);
     assert.ok(
       svg.querySelector("path").getAttribute("d").length > 1000,
       "Ícone inclui o telefone, não só o balão",

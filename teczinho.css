@@ -1686,3 +1686,42 @@ body[data-guided] .radio-pill.option-negative:has(input:checked),
     background-image: none;
   }
 }
+/* Checklist do cliente: 2 opções ocupam a linha inteira em 2 colunas;
+   3 opções seguem em 3 colunas iguais (a regra antiga forçava 3 colunas
+   sempre, deixando um terço vazio nas perguntas de Sim/Não). */
+#perguntasTriagem .radio-group {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#perguntasTriagem .radio-group:has(> .radio-pill:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#perguntasTriagem .radio-pill {
+  min-height: var(--f5-altura-opcao);
+  max-height: none;
+  padding: 10px 8px;
+}
+/* Trilho lateral dos painéis (computador): mesmo vidro e altura dos demais
+   botões, sem linhas chapadas de alturas variadas. */
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn {
+  min-height: var(--f5-altura-botao);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 32%, var(--f5-borda));
+  border-radius: var(--f5-raio-pilula);
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 82%, transparent);
+  box-shadow: var(--f5-vidro-sombra);
+}
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn.active,
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn[aria-selected="true"] {
+  background-color: var(--f5-sucesso);
+  border-color: var(--f5-sucesso);
+  color: var(--f5-acao-texto);
+}
