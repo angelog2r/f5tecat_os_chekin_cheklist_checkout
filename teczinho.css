@@ -1743,3 +1743,122 @@ body[data-acesso-tecnico]:not([data-menu-assistencia])
 body:has(#flowRevisao[open]) #teczinho {
   display: none;
 }
+
+/* ===== Menu da assistência: página rola inteira a partir do topo =====
+   Sem cadeia de altura fixa (100dvh) nem rolagem interna da grade: título,
+   Recolher, grade, Novo Atendimento e Bloquear fluem no documento, sem
+   nada fixo por cima dos itens e sem vazio de centralização em nenhuma
+   altura de tela. A descrição do item tocado segue sempre visível sem
+   rolar (sticky no fundo da tela enquanto a grade passa). */
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .site-footer {
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body[data-menu-assistencia] .site-footer-content {
+    display: block !important;
+    flex: none !important;
+    min-height: 0 !important;
+  }
+  body[data-menu-assistencia] .technical-access {
+    display: block !important;
+  }
+  body[data-menu-assistencia] #conteudoAssistencia {
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body[data-menu-assistencia] .mode-switch {
+    display: block !important;
+    flex: none !important;
+    min-height: 0 !important;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  body[data-menu-assistencia] .technical-access .abas-principais {
+    flex: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    align-content: start;
+  }
+}
+/* O nav base é flex row wrap (barra de abas); no menu ele é coluna, e o
+   wrap empurrava o Novo Atendimento para uma segunda coluna invisível. */
+body[data-menu-assistencia] .mode-switch {
+  flex-wrap: nowrap !important;
+}
+/* Descrição do item tocado: sempre visível sem rolar, grudada no fundo da
+   tela enquanto o menu rola; assenta no fluxo ao chegar ao fim da grade. */
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+  }
+}
+/* Recolher/Expandir no menu: esconde e mostra a grade de verdade, nos dois
+   tamanhos de tela; título, Novo Atendimento e Bloquear ficam. */
+body[data-menu-assistencia][data-nav-recolhido]
+  .technical-access
+  .abas-principais,
+body[data-menu-assistencia][data-nav-recolhido] .technical-menu-descricao {
+  display: none !important;
+}
+/* Item sozinho no fim do grupo (fileira ímpar) ocupa a largura da grade:
+   a fileira fecha sem célula vazia ao lado, sem apagar item. */
+body[data-menu-assistencia]
+  .technical-access
+  .abas-principais
+  .mode-btn:has(+ .technical-menu-agrupador),
+body[data-menu-assistencia] .technical-access .abas-principais #btnModoEstoque {
+  grid-column: 1 / -1;
+}
+/* Rail do computador: o vão abaixo do conteúdo usa o mesmo fundo da
+   página, sem faixa escura vazia até o fim da tela. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-menu-assistencia] .site-footer {
+    background: linear-gradient(
+      155deg,
+      var(--f5-alerta-ok-fundo),
+      var(--f5-superficie-2)
+    );
+  }
+}
+/* Anel do item selecionado/descrito para dentro da caixa: o anel externo
+   era cortado pelo overflow da grade rolável do rail, achatando a borda
+   esquerda da pílula. Recolher volta à largura total do menu. */
+body[data-menu-assistencia] .technical-access .abas-principais .mode-btn.active,
+body[data-menu-assistencia]
+  .technical-access
+  .abas-principais
+  .mode-btn[aria-selected="true"] {
+  box-shadow:
+    var(--f5-vidro-sombra),
+    inset 0 0 0 2px var(--f5-sucesso);
+}
+body[data-menu-assistencia] .abas-principais .mode-btn.menu-descrito {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    inset 0 0 0 3px color-mix(in srgb, var(--f5-acao) 55%, transparent),
+    var(--f5-sombra);
+}
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .technical-nav-toggle {
+    width: 100%;
+  }
+}
+/* Descrição visível no menu: o balão do Teczinho se recolhe para não
+   cobrir a faixa; no rail, a faixa usa raio de cartão (sem virar ovo). */
+body[data-menu-assistencia]:has(.technical-menu-descricao:not([hidden]))
+  #teczinhoFala {
+  display: none !important;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-menu-assistencia] .technical-menu-descricao {
+    border-radius: 16px;
+  }
+}
