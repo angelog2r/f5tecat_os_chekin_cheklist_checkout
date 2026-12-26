@@ -5,6 +5,20 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.3]
+
+### Correção do Menu da assistência (área técnica)
+
+- Menu ocupando a tela a partir do topo, sem centralização vertical nem
+  vazio grande em cima ou embaixo, no celular e no computador.
+- Grade 2 em 2 fechando sem célula vazia ao lado de item sozinho, sem
+  apagar função nem item; primeiro clique descrição, segundo abre.
+- Título, Recolher navegação e Bloquear área técnica sem ficar fixos por
+  cima da grade nem cortar itens ao rolar.
+- Botão Novo Atendimento visível no menu; Recolher esconde a grade e
+  Expandir mostra de volta; corte na borda esquerda do item selecionado
+  corrigido; cabeçalho alinhado sem texto cortado.
+
 ## [1.34.2]
 
 ### Padronização visual total e Teczinho inteiro
