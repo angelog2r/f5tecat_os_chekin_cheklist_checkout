@@ -5,6 +5,22 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.1]
+
+### Prova de uso real com dados fictícios
+
+- Conferência clicando nos dois tamanhos de tela (celular e computador),
+  com e sem OS salva e após recarregar a página: criação manual e
+  assistida de OS fictícia, sessão técnica, balão do Teczinho, check-in
+  do cliente e revisar respostas com envio pelo WhatsApp.
+- Correções apenas do que essa conferência achar, sem tocar em dados
+  existentes, fotos, Termos ou nos temas fora do escopo.
+- **Criação assistida clicada**: a conferência achou nome vazio em
+  "meu nome é ...", em nome seguido de "para conserto" e em nome seguido
+  de verbo ("ligou do ..."), além de modelo perdendo o número final
+  ("Redmi Note 13") e defeito trocado pelo trecho de apresentação.
+  Corrigido no extrator, sempre com revisão antes de salvar.
+
 ## [1.34.0]
 
 ### Cliente limpo, Teczinho sem atrapalhar e sessão técnica preservada
