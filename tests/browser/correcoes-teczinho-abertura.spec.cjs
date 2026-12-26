@@ -150,7 +150,7 @@ function expectInteiro(medida, rotulo, cantoNome) {
   expect(medida.cauda, `${rotulo}: rabinho`).not.toBe("none");
   // Vidro líquido fosco: transparente de verdade, levemente embaçado,
   // com texto claro legível sobre o tom escuro translúcido.
-  expect(medida.vidro.desfoque, `${rotulo}: embaçado`).toContain("blur(12px)");
+  expect(medida.vidro.desfoque, `${rotulo}: embaçado`).toContain("blur(14px)");
   const alfa = Number(/[\d.]+\)$/.exec(medida.vidro.fundo)?.[0].slice(0, -1));
   expect(alfa, `${rotulo}: fundo transparente`).toBeGreaterThan(0.3);
   expect(alfa, `${rotulo}: fundo não opaco`).toBeLessThan(0.7);
@@ -526,6 +526,11 @@ test("celular 390: balão abre do canto para dentro e um clique no balão o esco
   expect(medida.balaoParaDentro).toBe(true);
   // O balão não bloqueia a tela: o clique atravessa (não esconde);
   // esconder/reabrir continua sendo só pelo avatar.
+  await page.evaluate(() =>
+    document
+      .getElementById("linkPoliticaPrivacidade")
+      ?.addEventListener("click", (e) => e.preventDefault()),
+  );
   await page.locator("#teczinhoFala").click({ force: true });
   await expect(page.locator("#teczinhoFala")).toBeVisible();
   await page.locator("#teczinhoAvatar").click();

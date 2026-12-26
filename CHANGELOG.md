@@ -5,6 +5,21 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.2]
+
+### Padronização visual total e Teczinho inteiro
+
+- Tokens únicos de tamanho, altura, padding, raio, fonte, espaçamento e
+  vidro aplicados a todos os botões e controles clicáveis do fluxo do
+  cliente e da área técnica, com uma paleta só.
+- Rodapé, etapas de pergunta, tipo e senha do aparelho, checklist,
+  Termos, Revisar respostas, menu da assistência e demais menus no mesmo
+  padrão; selecionado verde para Sim e vermelho nítido para Não.
+- Boas-vindas e Sobre sem vazios gigantes; Sobre reaberto só para ler,
+  voltando de onde estava.
+- Teczinho inteiro visível no canto, balão de vidro com rabinho ligando
+  ao personagem, texto sempre da etapa atual, arrasto fixo onde solto.
+
 ## [1.34.1]
 
 ### Prova de uso real com dados fictícios

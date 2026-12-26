@@ -57,7 +57,7 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
   }));
   // Vidro fosco: fundo escuro translúcido, texto claro legível.
   expect(cores).toEqual({
-    fundo: "rgba(8, 22, 18, 0.48)",
+    fundo: "rgba(8, 22, 18, 0.34)",
     texto: "rgb(242, 248, 245)",
   });
   await page.keyboard.press("Escape");

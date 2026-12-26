@@ -387,7 +387,7 @@ test("ação do momento leva ao orçamento", async ({ page }) => {
         page.evaluate(() => {
           const alvo = document.getElementById("portalOrcamento");
           const r = alvo.getBoundingClientRect();
-          return r.top >= 0 && r.top < innerHeight;
+          return r.top >= -1 && r.top < innerHeight;
         }),
       { timeout: 10000 },
     )

@@ -370,19 +370,23 @@ dialog.boot-screen {
     radial-gradient(ellipse at 85% 15%, #163b2b90, transparent 60%),
     var(--f5-fundo);
   overflow-y: auto;
+  justify-content: flex-start;
+}
+.boot-screen[data-phase="presentation"] .boot-footer {
+  margin-top: auto;
 }
 .presentation-content {
   width: min(100%, 700px);
-  margin: auto;
-  padding: 12px 0;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
 }
 .presentation-logo {
   display: block;
-  width: clamp(220px, 70vw, 380px);
+  width: clamp(190px, 58vw, 320px);
   height: auto;
-  max-height: 25dvh;
+  max-height: 20dvh;
   object-fit: contain;
-  margin: 0 auto 24px;
+  margin: 0 auto 16px;
 }
 .presentation-eyebrow {
   color: var(--f5-alerta-ok-borda);
@@ -530,4 +534,39 @@ dialog.boot-screen {
 
 .boot-screen[data-phase="presentation"] :focus-visible {
   outline-color: var(--f5-sucesso);
+}
+
+/* Sobre reaberto pelo rodapé: leitura sem contagem regressiva, com Voltar
+   para onde o usuário estava (o botão nasce oculto e só aparece na
+   reabertura). Na primeira abertura a contagem continua como está. */
+.boot-screen[data-modo="reaberto"] .presentation-next,
+.boot-screen[data-modo="reaberto"] .presentation-timer {
+  display: none;
+}
+.presentation-voltar {
+  display: block;
+  min-height: var(--f5-altura-botao);
+  margin: 22px auto 0;
+  padding: var(--f5-pad-botao);
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 32%, var(--f5-borda));
+  border-radius: var(--f5-raio-pilula);
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 82%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.3),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.24)
+  );
+  box-shadow: var(--f5-vidro-sombra);
+  color: var(--f5-texto);
+  font-size: var(--f5-fonte-botao);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.presentation-voltar:hover,
+.presentation-voltar:focus-visible {
+  border-color: var(--f5-acao);
+}
+.presentation-voltar:active {
+  transform: translateY(1px);
 }
