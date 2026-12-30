@@ -266,6 +266,13 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.removeAttribute("data-moved");
   }
 
+  // Posição escolhida pelo usuário (arrasto, inclusive restaurada da sessão):
+  // nenhum reposicionamento automático a altera.
+  let fixadaPeloUsuario = false;
+  function posicaoFixadaPeloUsuario() {
+    return fixadaPeloUsuario || restaurouPosicao;
+  }
+
   // O balão é o .teczinho-fala dentro do mesmo #teczinho fixo: arrastar o
   // avatar move avatar + balão juntos, sem reposição por CSSOM.
   function balaoVisivel() {
@@ -276,29 +283,35 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     );
   }
 
+  // Títulos, campos, botões e similares pesam 1; cabeçalho e logotipo pesam
+  // pouco: o balão pode ficar sobre eles, mas nunca sobre um controle ou título.
+  const PESO_LEVE = "header, img";
   function obstaculosDoBalao() {
     return [
       ...doc.querySelectorAll(
-        "h1, h2, button, input, select, textarea, a[href]",
+        "header, img, h1, h2, h3, button, input, select, textarea, summary, label, a[href]",
       ),
     ]
       .filter(
         (alvo) => alvo.getClientRects().length && !alvo.closest("#teczinho"),
       )
-      .map((alvo) => alvo.getBoundingClientRect())
-      .filter((r) => r.width && r.height && r.bottom >= 0 && r.right >= 0);
+      .map((alvo) => ({
+        r: alvo.getBoundingClientRect(),
+        peso: alvo.matches(PESO_LEVE) ? 0.1 : 1,
+      }))
+      .filter(({ r }) => r.width && r.height && r.bottom >= 0 && r.right >= 0);
   }
 
   function contarSobreposicoes(rect, obstaculos) {
     let total = 0;
-    for (const r of obstaculos)
+    for (const { r, peso } of obstaculos)
       if (
         rect.left < r.right &&
         r.left < rect.right &&
         rect.top < r.bottom &&
         r.top < rect.bottom
       )
-        total++;
+        total += peso;
     return total;
   }
 
@@ -309,27 +322,30 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   // widget; só a posição escolhida é aplicada.
   function posicionarBalaoSeguro() {
     if (!balaoVisivel() || !posicaoAtual) return;
+    if (posicaoFixadaPeloUsuario()) return;
     const anterior = { ...posicaoAtual };
     const { width, height } = raiz.getBoundingClientRect();
     const obstaculos = obstaculosDoBalao();
+    const limites = limitesVisiveis();
+    // Procura em toda a área útil: o menor encaixe sem cobrir título, campo ou
+    // botão; em empate, a posição mais próxima da escolhida pelo usuário.
     let melhor = null;
-    for (let passo = 0; passo <= 40; passo++) {
-      for (const dy of passo === 0 ? [0] : [passo * 8, -passo * 8]) {
-        const candidato = limitar(anterior.x, anterior.y + dy);
+    for (let y = limites.minTop; y <= limites.maxTop + 0.5; y += 8) {
+      for (let x = limites.minLeft; x <= limites.maxLeft + 0.5; x += 8) {
         const rect = {
-          left: candidato.x,
-          top: candidato.y,
-          right: candidato.x + width,
-          bottom: candidato.y + height,
+          left: x,
+          top: y,
+          right: x + width,
+          bottom: y + height,
         };
         const sobreposicoes = contarSobreposicoes(rect, obstaculos);
-        if (!melhor || sobreposicoes < melhor.sobreposicoes)
-          melhor = { candidato, sobreposicoes };
-        if (sobreposicoes === 0) break;
+        const distancia = Math.abs(x - anterior.x) + Math.abs(y - anterior.y);
+        const custo = sobreposicoes * 1e6 + distancia;
+        if (!melhor || custo < melhor.custo)
+          melhor = { x: Math.round(x), y: Math.round(y), custo };
       }
-      if (melhor.sobreposicoes === 0) break;
     }
-    aplicarPosicao(melhor.candidato.x, melhor.candidato.y);
+    if (melhor) aplicarPosicao(melhor.x, melhor.y);
   }
 
   function posicionarAjudaContextual() {
@@ -520,9 +536,9 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
       toqueProcessado = true;
-      // Ao soltar, com o balão aberto, ele procura o lugar mais próximo sem
-      // cobrir títulos, campos ou botões (não fica permanentemente em cima).
-      agendarPosicionamento(posicionarBalaoSeguro);
+      // Arrastar fixa a posição escolhida: o balão não é reposicionado sozinho
+      // depois de solto (ver posicaoFixadaPeloUsuario).
+      fixadaPeloUsuario = true;
       return;
     }
     if (Date.now() - atual.startedAt >= TEMPO_ARRASTO) {
@@ -601,6 +617,37 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   }
   win.addEventListener("resize", programarReajuste);
   win.visualViewport?.addEventListener("resize", programarReajuste);
+  // Com o balão aberto, o conteúdo por baixo muda (checklist que surge, texto
+  // que cresce, rolagem). Reescolhe a posição sem cobrir botões ou campos.
+  let reposicionamentoAgendado = false;
+  function reposicionarSeBalaoAberto() {
+    if (reposicionamentoAgendado || !balaoVisivel() || !posicaoAtual) return;
+    if (posicaoFixadaPeloUsuario()) return;
+    reposicionamentoAgendado = true;
+    const agendar = win.requestAnimationFrame || ((callback) => callback());
+    agendar(() => {
+      reposicionamentoAgendado = false;
+      if (balaoVisivel() && posicaoAtual && !gesto) posicionarBalaoSeguro();
+    });
+  }
+  win.addEventListener("scroll", reposicionarSeBalaoAberto, {
+    passive: true,
+    capture: true,
+  });
+  if (win.MutationObserver) {
+    new win.MutationObserver(reposicionarSeBalaoAberto).observe(doc.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: [
+        "hidden",
+        "class",
+        "data-menu-assistencia",
+        "data-guided",
+      ],
+    });
+  }
   if (win.ResizeObserver) {
     const observador = new win.ResizeObserver(programarReajuste);
     observador.observe(raiz);

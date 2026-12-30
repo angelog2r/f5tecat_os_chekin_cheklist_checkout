@@ -247,6 +247,7 @@ input[type="text"],
 input[type="tel"],
 input[type="number"],
 input[type="url"],
+input[type="email"],
 input[type="file"],
 input[type="password"],
 input[type="datetime-local"],
@@ -1803,4 +1804,14 @@ button:not(.teczinho-avatar):disabled {
   button:not(.teczinho-avatar) {
     transition: none;
   }
+}
+
+/* Mensagem de senha incorreta só aparece depois de uma tentativa. */
+#erroSenhaAbas[hidden] {
+  display: none !important;
+}
+
+/* Título da etapa nunca fica atrás da barra do topo ao avançar. */
+#flowTitle {
+  scroll-margin-top: 96px;
 }

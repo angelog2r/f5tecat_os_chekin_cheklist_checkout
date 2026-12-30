@@ -25,6 +25,21 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
   "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
   segue para leitores de tela.
+- **Teczinho no celular e no computador**: o balão nunca cobre título, campo,
+  botão, aba, rodapé, Termos, checklist, Execução ou menu, e se reposiciona ao
+  rolar ou quando o conteúdo muda; arrastar fixa a posição escolhida.
+- **Balão e perguntas**: a fala de Tele-Busca e Entrega segue a pergunta da
+  etapa; a ajuda duplicada \"Ajuda desta etapa\" saiu de Histórico, Backup e Base
+  anterior.
+- **Títulos**: o título de cada etapa não fica atrás da barra do topo.
+- **Acesso técnico**: a sessão técnica não persiste; recarregar ou fechar pede a
+  senha de novo. Cancelar recolhe a área técnica, e o campo de senha só mostra
+  erro depois de tentar.
+- **Layout**: logo completo e alinhado; cabeçalho, formulário, Sobre, revisão e
+  rodapé usam a mesma largura no computador e as mesmas margens no celular.
+- **Novo atendimento**: o campo Nome vem vazio, sem exemplo pré-preenchido; o
+  rascunho em andamento e os dados reais seguem preservados.
+- **Nuvem e equipe**: o campo de e-mail segue o mesmo estilo dos demais campos.
 
 ## [1.31.0]
 

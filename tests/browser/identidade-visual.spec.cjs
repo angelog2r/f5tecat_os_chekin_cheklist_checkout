@@ -157,7 +157,10 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await expect(page.locator("#flowStage")).toBeHidden();
   await expect(page.locator("#flowProgress")).toBeHidden();
   await expect(page.locator("#teczinho")).toBeVisible();
-  await expect(page.locator("#teczinhoFala")).toHaveText("Ajuda?");
+  // O balão abre na etapa com a pergunta da etapa (nome completo).
+  await expect(page.locator("#teczinhoFala")).toContainText(
+    "Qual é teu nome completo",
+  );
   await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
@@ -173,6 +176,12 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   }));
   expect(protecao.interativo).toBe(true);
   expect(protecao.semCorte).toBe(true);
+  // Um clique esconde a fala; outro clique reabre.
+  await page.locator("#teczinhoAvatar").click();
+  await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",

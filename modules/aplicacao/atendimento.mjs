@@ -1,4 +1,3 @@
-import { restaurarSessaoAssistencia } from "./acesso-navegacao.mjs?v=27";
 import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
@@ -178,7 +177,6 @@ export async function inicializarAtendimento() {
         if (aviso) setTimeout(() => aviso.classList.add("hidden"), 4000);
       }, 100);
     }
-    restaurarSessaoAssistencia();
     window.F5TECBoot?.checkpoint(3);
     atualizarBloqueioBancada();
     atualizarEstadoEnvio();

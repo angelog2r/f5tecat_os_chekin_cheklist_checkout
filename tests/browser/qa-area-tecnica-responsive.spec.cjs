@@ -41,7 +41,11 @@ for (const width of [390, 1280]) {
     for (const modo of modos) {
       await irParaAba(page, modo);
       if (modo === "calendario") {
+        // O balão abre por padrão nesta aba; um clique esconde e outro reabre.
         const avatar = page.locator("#teczinhoAvatar");
+        await expect(avatar).toHaveAttribute("aria-expanded", "true");
+        await avatar.click();
+        await expect(avatar).toHaveAttribute("aria-expanded", "false");
         await avatar.click();
         await expect(avatar).toHaveAttribute("aria-expanded", "true");
         await expect(page.locator("#teczinhoFala")).toBeVisible();

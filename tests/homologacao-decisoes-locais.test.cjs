@@ -74,14 +74,12 @@ test("6/12: ferramentas bloqueadas, erro inicial oculto, sessão local e bloquei
   w.alternarModo("tecnico", true); // seam de teste; não prova a senha real
   assert.equal(area.hidden, false);
   w.alternarModo("os");
-  w.sessao.definirAcessoDesbloqueado(false);
-  w.restaurarSessaoAssistencia();
   assert.equal(w.sessao.obterEstado().modoAtual, "os");
   assert.equal(w.sessao.obterEstado().abasProtegidasDesbloqueadas, true);
   doc.getElementById("sairAssistencia").click();
   assert.equal(area.hidden, true);
   assert.equal(w.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
-  w.restaurarSessaoAssistencia();
+  // Recarregar não restaura a sessão técnica: a senha é pedida de novo.
   assert.equal(w.sessao.obterEstado().abasProtegidasDesbloqueadas, false);
   w.alternarModo("tecnico", true);
   w.reiniciarFormulario();

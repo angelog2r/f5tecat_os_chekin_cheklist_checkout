@@ -80,16 +80,9 @@ function chaveSessaoAssistencia() {
 function guardarSessaoAssistencia() {
   const autorizada = sessao.obterEstado().abasProtegidasDesbloqueadas;
   if (!autorizada) definirPaginaMenu(false);
+  // A autorização vale só nesta página: recarregar ou fechar exige a senha de novo.
   try {
-    if (autorizada)
-      sessionStorage.setItem(
-        chaveSessaoAssistencia(),
-        JSON.stringify({
-          modo: sessao.obterEstado().modoAtual,
-          expira: Date.now() + 8 * 60 * 60 * 1000,
-        }),
-      );
-    else sessionStorage.removeItem(chaveSessaoAssistencia());
+    sessionStorage.removeItem(chaveSessaoAssistencia());
   } catch {
     /* Sem sessão persistente, a senha será solicitada após recarregar. */
   }
@@ -102,19 +95,26 @@ function guardarSessaoAssistencia() {
   const entrar = document.getElementById("entrarAssistencia");
   if (entrar) entrar.hidden = autorizada;
 }
-export function restaurarSessaoAssistencia() {
+// Sem senha válida nesta página, a área técnica volta recolhida.
+function recolherAreaTecnicaSemAcesso() {
+  if (sessao.obterEstado().abasProtegidasDesbloqueadas) return;
+  const menu = document.getElementById("acessoTecnico");
+  if (menu) menu.open = false;
+}
+// Após fechar o diálogo, o foco volta ao controle de origem. Se ele ficou
+// oculto (dentro da área técnica recolhida), o foco vai para o resumo dela.
+function devolverFocoAposFechar(alvo) {
+  const menu = document.getElementById("acessoTecnico");
+  // Dentro de <details> fechado o controle ainda tem retângulos, mas não recebe foco.
+  const oculto = Boolean(menu && !menu.open && alvo && menu.contains(alvo));
+  const destino =
+    alvo?.isConnected && !oculto && alvo.getClientRects().length
+      ? alvo
+      : menu?.querySelector(":scope > summary");
   try {
-    const dados = JSON.parse(
-      sessionStorage.getItem(chaveSessaoAssistencia()) || "null",
-    );
-    if (!dados || !Number.isFinite(dados.expira) || dados.expira <= Date.now())
-      return;
-    if (!MODOS_SISTEMA.includes(dados.modo)) return;
-    sessao.definirAcessoDesbloqueado(true);
-    alternarModo(dados.modo);
-    abrirMenuAssistencia();
+    destino?.focus();
   } catch {
-    /* Sessão inválida não desbloqueia acesso. */
+    /* Destino removido da página: não interromper o fechamento. */
   }
 }
 export let formAcesso;
@@ -723,17 +723,15 @@ export function prepararAcessoNavegacao() {
   if (cancelarSenha)
     cancelarSenha.addEventListener("click", () => {
       abrirHomeAposSenha = false;
+      const focoAnterior = estado.ultimoFocoAntesDialog;
       sessao.cancelarModoProtegido();
+      recolherAreaTecnicaSemAcesso();
       document.getElementById("formAcessoProtegido").reset();
       document.getElementById("dialogAcessoProtegido").close();
       document.getElementById("erroSenhaAbas").classList.add("hidden");
       document.getElementById("erroSenhaAbas").hidden = true;
-      if (estado.ultimoFocoAntesDialog?.focus)
-        try {
-          estado.ultimoFocoAntesDialog.focus();
-        } catch {
-          /* Foco anterior pode ter sido removido; não interromper o fechamento. */
-        }
+      // Adiado: enquanto o diálogo modal está ativo, o foco fora dele é ignorado.
+      setTimeout(() => devolverFocoAposFechar(focoAnterior), 0);
       estado.ultimoFocoAntesDialog = null;
     });
   document
@@ -741,6 +739,7 @@ export function prepararAcessoNavegacao() {
     .addEventListener("close", () => {
       abrirHomeAposSenha = false;
       sessao.cancelarModoProtegido();
+      recolherAreaTecnicaSemAcesso();
       formAcesso.reset();
       document.getElementById("erroSenhaAbas").classList.add("hidden");
       document.getElementById("erroSenhaAbas").hidden = true;

@@ -538,7 +538,7 @@ export function iniciarFluxoGuiado({
       tipoEntregaFinal:
         "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
       servicoEntrega:
-        "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
+        "Deseja Tele-Busca e Entrega? Se sim, eu busco o aparelho contigo e levo de volta; se não, você retira na loja.",
     };
     const id = ids.find((value) => falas[value]);
     if (id) return falas[id];
@@ -725,8 +725,12 @@ export function iniciarFluxoGuiado({
     if (activeHelpDetails && activeHelpDetails.hidden !== hideInlineHelp)
       activeHelpDetails.hidden = hideInlineHelp;
     $("flowHelp").textContent = contextualHelp;
+    // Nas abas técnicas (Histórico, Backup, Base anterior) o balão já traz a
+    // ajuda: o "?" não aparece de novo, para não duplicar.
     techHelpButton.hidden =
-      (key === "cliente" && state.index === 0) || !helpContent;
+      (key === "cliente" && state.index === 0) ||
+      !helpContent ||
+      document.body.hasAttribute("data-menu-assistencia");
     techHelpButton.setAttribute(
       "aria-expanded",
       String(Boolean(helpContent) && techHelpOpen),

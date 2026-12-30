@@ -637,7 +637,8 @@ test("Menu nativo protege acesso e aviso de rascunho fica abaixo do formulário"
   await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
   await expect(page.locator("#menuEtapas")).toBeHidden();
   await page.locator("#cancelarSenha").click();
-  await expect(page.locator("#entrarAssistencia")).toBeFocused();
+  await expect(page.locator("#acessoTecnico")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#acessoTecnico > summary")).toBeFocused();
   await page.locator("#cliente").fill("Cliente sintético");
   await expect
     .poll(() =>
