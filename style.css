@@ -1809,3 +1809,12 @@ button:not(.teczinho-avatar):disabled {
     transition: none;
   }
 }
+
+/* Senha incorreta/vazia: o alerta só aparece depois de tentar. */
+#erroSenhaAbas[hidden] {
+  display: none !important;
+}
+/* O título da etapa não fica atrás da barra fixa do topo. */
+#flowTitle {
+  scroll-margin-top: 96px;
+}

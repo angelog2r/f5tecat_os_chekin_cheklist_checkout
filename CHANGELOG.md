@@ -5,6 +5,28 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.4]
+
+### Teczinho, títulos, logo e larguras
+
+- **Teczinho**: o balão não cobre título, campo, botão, aba, rodapé, Termos,
+  checklist, Execução ou menu nas telas de check-in e revisão; a posição escolhida
+  ao arrastar segue fixa.
+- **Balão e perguntas**: a fala de Tele-Busca e Entrega segue a pergunta da
+  etapa; o "?" de ajuda da etapa não se repete no menu da assistência.
+- **Títulos**: o título de cada etapa não fica atrás da barra do topo.
+- **Ajuda**: explicações da mesma seção (ex.: Backup completo) ficam em um só
+  painel "Ajuda", sem repetir o rótulo.
+- **Acesso técnico**: a sessão técnica não persiste; recarregar ou fechar pede
+  a senha de novo. Cancelar recolhe a área técnica com o foco no resumo dela, e
+  o campo de senha só mostra erro depois de tentar.
+- **Layout**: logo completo e alinhado no computador; cabeçalho, formulário,
+  Sobre, revisão e rodapé usam a mesma largura no computador e as mesmas
+  margens no celular.
+- **Novo atendimento**: o campo Nome vem vazio, sem exemplo pré-preenchido; o
+  rascunho em andamento e os dados reais seguem preservados.
+- **Nuvem e equipe**: o campo de e-mail segue o mesmo estilo dos demais campos.
+
 ## [1.34.3]
 
 ### Correção do Menu da assistência (área técnica)

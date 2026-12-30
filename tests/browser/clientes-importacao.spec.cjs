@@ -122,8 +122,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "Conjunto restaurado",
       );
+      const recarregou = destino.waitForEvent("load");
       await destino.locator("#backupCompletoRecarregar").click();
+      await recarregou;
       await fecharSobre(destino);
+      // Recarregar exige a senha de novo; este cenário valida a restauração, não o bloqueio.
+      await destino.evaluate(() => alternarModo("historico", true));
       await abrirFerramentaInterna(destino, "clientesLocal");
       await expect(destino.locator("#clientesLista")).toContainText(
         "Pessoa XLSX QA",

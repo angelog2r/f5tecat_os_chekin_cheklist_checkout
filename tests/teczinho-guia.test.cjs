@@ -129,7 +129,7 @@ test("Teczinho acompanha nome, modelo, defeito, senha e entrega com falas curtas
     ],
     [
       "servicoEntrega",
-      "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
+      "Deseja Tele-Busca e Entrega? Se sim, eu busco o aparelho contigo e levo de volta; se não, você retira na loja.",
     ],
   ];
   for (const [id, fala] of falas) {

@@ -30,7 +30,7 @@ test("fluxo cliente não duplica orientações, recolhe privacidade e usa termos
     true,
   );
   assert.equal(doc.getElementById("cliente").value, "");
-  assert.equal(doc.getElementById("cliente").placeholder, "João da Silva");
+  assert.equal(doc.getElementById("cliente").placeholder, "Nome e sobrenome");
 
   assert.equal(guia.revelar(doc.getElementById("cpf")), true);
   assert.equal(doc.getElementById("avisoPrivacidadeCliente").hidden, true);

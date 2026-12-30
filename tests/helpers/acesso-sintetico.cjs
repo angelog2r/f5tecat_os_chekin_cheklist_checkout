@@ -26,7 +26,7 @@ async function esconderBalao(page) {
     await expect(fala).toBeHidden();
   }
 }
-async function entrarAssistenciaSintetica(page) {
+async function entrarAssistenciaSintetica(page, senhaUsada = senha) {
   const area = page.locator("#acessoTecnico");
   const conteudo = page.locator("#conteudoAssistencia");
   if (await conteudo.isVisible()) return;
@@ -46,7 +46,7 @@ async function entrarAssistenciaSintetica(page) {
     return;
   }
   await entrar.evaluate((elemento) => elemento.click());
-  await page.locator("#senhaAbas").fill(senha);
+  await page.locator("#senhaAbas").fill(senhaUsada);
   await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
 }

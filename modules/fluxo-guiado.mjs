@@ -109,7 +109,21 @@ export function iniciarFluxoGuiado({
         el.closest(".field")?.querySelector("label, legend") ||
         el.closest("section, fieldset")?.querySelector("h2, h3, legend");
       const nome = contexto?.textContent?.trim().replace(/\s*\*\s*$/, "");
-      summary.textContent = nome ? `Ajuda: ${nome}` : "Ajuda desta seção";
+      const rotulo = nome ? `Ajuda: ${nome}` : "Ajuda desta seção";
+      // Duas explicações da mesma seção viram um só painel "Ajuda", sem repetir o rótulo.
+      const escopo =
+        el.closest("[data-aba-funcao], section, fieldset, form") ||
+        document.body;
+      const existente = [
+        ...escopo.querySelectorAll("details[data-help-details]"),
+      ].find(
+        (d) => d.querySelector(":scope > summary")?.textContent === rotulo,
+      );
+      if (existente) {
+        existente.append(el);
+        return;
+      }
+      summary.textContent = rotulo;
       el.before(details);
       details.append(summary, el);
     };
@@ -574,7 +588,7 @@ export function iniciarFluxoGuiado({
       tipoEntregaFinal:
         "Pronto! Teu aparelho tá de volta, com garantia de 90 dias.",
       servicoEntrega:
-        "Como prefere receber o aparelho? Escolhe a opção mais prática pra ti.",
+        "Deseja Tele-Busca e Entrega? Se sim, eu busco o aparelho contigo e levo de volta; se não, você retira na loja.",
     };
     const id = ids.find((value) => falas[value]);
     if (id) return falas[id];
@@ -771,8 +785,12 @@ export function iniciarFluxoGuiado({
     if (activeHelpDetails && activeHelpDetails.hidden !== hideInlineHelp)
       activeHelpDetails.hidden = hideInlineHelp;
     $("flowHelp").textContent = contextualHelp;
+    // No menu da assistência, a ajuda já aparece no próprio cabeçalho da aba:
+    // o "?" da etapa não se repete nesses painéis.
     techHelpButton.hidden =
-      (key === "cliente" && state.index === 0) || !helpContent;
+      (key === "cliente" && state.index === 0) ||
+      !helpContent ||
+      document.body.hasAttribute("data-menu-assistencia");
     techHelpButton.setAttribute(
       "aria-expanded",
       String(Boolean(helpContent) && techHelpOpen),

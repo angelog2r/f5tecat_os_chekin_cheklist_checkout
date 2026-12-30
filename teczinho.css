@@ -547,7 +547,7 @@ body[data-guided]:not([data-menu-assistencia]) .abertura-neon-logo {
   max-width: min(190px, 50vw);
 }
 body[data-guided] #flowTitle {
-  scroll-margin-top: 68px;
+  scroll-margin-top: 96px;
 }
 #entrarAssistencia {
   min-height: 44px;
@@ -565,7 +565,8 @@ textarea::placeholder {
   opacity: 1;
 }
 .flow-review {
-  max-width: 620px;
+  /* Mesma largura da coluna do formulário; no celular, cabe na tela. */
+  max-width: min(816px, calc(100vw - 24px));
   max-height: min(85dvh, 720px);
   overflow: auto;
   padding: 24px;
@@ -1860,5 +1861,27 @@ body[data-menu-assistencia]:has(.technical-menu-descricao:not([hidden]))
 @media (min-width: 1024px) and (min-height: 600px) {
   body[data-menu-assistencia] .technical-menu-descricao {
     border-radius: 16px;
+  }
+}
+
+/* Coluna única na tela guiada: cabeçalho, formulário, revisão e rodapé usam a
+   mesma largura e as mesmas margens laterais, no computador e no celular. */
+body[data-guided]:not([data-menu-assistencia]) .tech-hero {
+  box-sizing: border-box;
+  max-width: 880px;
+  padding: 6px 32px 2px;
+}
+body[data-guided] .site-footer {
+  box-sizing: border-box;
+  max-width: 816px;
+  padding-inline: 0;
+}
+@media (max-width: 600px) {
+  body[data-guided]:not([data-menu-assistencia]) .tech-hero {
+    padding-inline: 12px;
+  }
+  body[data-guided] .site-footer {
+    max-width: none;
+    margin-inline: 12px;
   }
 }

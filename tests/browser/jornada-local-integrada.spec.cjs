@@ -324,8 +324,12 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       await expect(destino.locator("#backupCompletoAviso")).toContainText(
         "Conjunto restaurado",
       );
+      const recarregou = destino.waitForEvent("load");
       await destino.locator("#backupCompletoRecarregar").click();
+      await recarregou;
       await fecharSobre(destino);
+      // Recarregar exige a senha de novo; este cenário valida a restauração, não o bloqueio.
+      await destino.evaluate(() => alternarModo("historico", true));
       const storageBase = ambiente.includes("dark-tech")
         ? "f5tec_darktech_os_history_v1"
         : "f5tec_os_history_v1";

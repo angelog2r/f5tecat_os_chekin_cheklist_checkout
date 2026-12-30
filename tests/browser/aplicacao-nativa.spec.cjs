@@ -77,7 +77,9 @@ for (const ambiente of ["./", "./dark-tech/"])
     await page.locator("#entrarAssistencia").click();
     await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
     await page.locator("#cancelarSenha").click();
-    await expect(page.locator("#entrarAssistencia")).toBeFocused();
+    // Cancelar recolhe a área técnica: o foco vai para o resumo dela.
+    await expect(page.locator("#acessoTecnico > summary")).toBeFocused();
+    await page.locator("#acessoTecnico > summary").click();
     await entrarAssistenciaSintetica(page);
     if (
       !(await page

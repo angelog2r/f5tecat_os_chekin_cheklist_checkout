@@ -1,4 +1,7 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
+const {
+  entrarAssistenciaSintetica,
+} = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -134,6 +137,8 @@ test("25 nativo offline: contrato por cliente/aparelho gera período sem duplica
   await page.reload();
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
+  // Recarregar exige a senha de novo; este trecho testa a geração, não o bloqueio.
+  await entrarAssistenciaSintetica(page, "contratos-estoque-sintetico");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
   await irParaAba(page, "quadro");
   await aba(page, "Contratos");
@@ -343,6 +348,8 @@ test("25 nativo: geração ao desbloquear a aplicação é idempotente entre abe
   await page.reload();
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
+  // Recarregar exige a senha de novo; este trecho testa a geração, não o bloqueio.
+  await entrarAssistenciaSintetica(page, "contratos-estoque-sintetico");
   await expect(page.locator("#conteudoAssistencia")).toBeVisible();
   await irParaAba(page, "quadro");
   await aba(page, "Contratos");

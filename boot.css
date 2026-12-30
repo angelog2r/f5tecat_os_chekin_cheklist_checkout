@@ -376,7 +376,7 @@ dialog.boot-screen {
   margin-top: auto;
 }
 .presentation-content {
-  width: min(100%, 700px);
+  width: min(100%, 816px);
   margin: 0 auto;
   padding: 28px 20px 40px;
 }
@@ -417,7 +417,7 @@ dialog.boot-screen {
   font-weight: 600;
 }
 .presentation-about {
-  max-width: 590px;
+  max-width: 816px;
   margin: 20px auto;
   color: var(--f5-texto-suave);
   font-size: clamp(15px, 2vw, 18px);
