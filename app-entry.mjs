@@ -40,6 +40,8 @@ try {
   window.document
     .getElementById("btnSobreF5Tec")
     ?.addEventListener("click", () => window.F5TECBoot?.reapresentar());
+  // Termos integrais ficam direto na etapa de aceite (caixa rolável que abre
+  // na seção 1, renderizada acima): nenhum botão ou diálogo intermediário.
   // Identificar a impressão do build no rodapé: o build público injeta
   // build=<id> em todas as referências locais do HTML (o entry pode ser
   // app-entry.mjs no repositório ou endereco-principal.mjs na publicação).

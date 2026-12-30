@@ -2,6 +2,7 @@ import { clienteFaltaPagar } from "./financeiro.mjs?v=26";
 import { centavosItemOS, reaisParaCentavos } from "./itens-orcamento.mjs?v=26";
 import {
   ETAPAS_OS,
+  ETAPAS_QUADRO,
   etapaOperacional,
   operacaoEncerrada,
   resumoOperacional,
@@ -9,13 +10,7 @@ import {
 
 export const ETAPAS_PAINEL = Object.freeze([
   ...ETAPAS_OS,
-  "Pré-check-in",
-  "Agendamento",
-  "Aguardando recebimento",
-  "Aprovado — aguardando execução",
-  "Devolução sem reparo",
-  "Cancelado",
-  "Sem reparo",
+  ...ETAPAS_QUADRO.filter((e) => !ETAPAS_OS.includes(e)),
   "Não informada",
 ]);
 export const SITUACOES_PAINEL = Object.freeze([

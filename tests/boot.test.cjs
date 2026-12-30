@@ -49,12 +49,15 @@ test("sem confirmação de conclusão o boot não inventa progresso", async (t) 
   assert.match(doc.getElementById("bootStatus").textContent, /Interface/);
 });
 
-test("abertura inicia com loading; a apresentação não tem botões (fecha pelo tempo)", (t) => {
+test("abertura inicia com loading; apresentação fecha pelo tempo e Voltar só existe reaberta", (t) => {
   const { doc } = boot(t);
   assert.equal(doc.getElementById("bootTitle").textContent, "Bem-vindo");
   assert.ok(doc.querySelector('.boot-spinner[aria-hidden="true"]'));
   assert.equal(doc.getElementById("presentationPanel").hidden, true);
-  assert.equal(doc.querySelectorAll("#presentationPanel button").length, 0);
+  // Único botão da apresentação: oculto na primeira abertura (fecha pelo
+  // tempo); aparece só no Sobre reaberto, para voltar de onde estava.
+  assert.equal(doc.querySelectorAll("#presentationPanel button").length, 1);
+  assert.equal(doc.getElementById("presentationVoltar").hidden, true);
 });
 
 test("boot mantém rolagem bloqueada e logo fica reservado à apresentação", (t) => {
@@ -97,12 +100,32 @@ for (const reducedMotion of [false, true])
     );
     assert.equal(doc.getElementById("bootLoadingPanel").hidden, true);
     assert.equal(doc.getElementById("presentationPanel").hidden, false);
-    advance(60000);
+    // Ao fim dos 10s da página Sobre, ela avança sozinha para o
+    // atendimento: sem clique, sem Esc.
+    advance(9999);
     assert.equal(doc.getElementById("bootScreen").open, true);
-    fecharSobre(doc);
+    advance(1);
     assert.equal(doc.getElementById("bootScreen").open, false);
     assert.equal(doc.body.classList.contains("boot-active"), false);
   });
+
+test("Sobre reaberto pelo botão não avança sozinho e continua fechável", (t) => {
+  const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
+  w.F5TECBoot.ready();
+  for (let i = 1; i <= 4; i++) advance(1125);
+  advance(500);
+  assert.equal(doc.getElementById("presentationPanel").hidden, false);
+  fecharSobre(doc);
+  assert.equal(doc.getElementById("bootScreen").open, false);
+  // Reabrir pelo acesso permanente: nenhum timer de avanço é armado.
+  w.F5TECBoot.reapresentar();
+  advance(60000);
+  assert.equal(doc.getElementById("bootScreen").open, true);
+  assert.equal(doc.getElementById("presentationPanel").hidden, false);
+  fecharSobre(doc);
+  assert.equal(doc.getElementById("bootScreen").open, false);
+  assert.equal(doc.body.classList.contains("boot-active"), false);
+});
 
 test("falha mostra recuperação, não marca pronto e permite sair", (t) => {
   const { w, doc, advance } = timedBoot(t, { reducedMotion: true });
@@ -276,10 +299,11 @@ test("passar de cinco segundos não dispensa a confirmação real do sistema", (
   assert.equal(doc.getElementById("bootScreen").open, true);
   assert.equal(doc.getElementById("bootProgress").value, 0);
   w.F5TECBoot.ready();
-  advance(15000);
-  // Sobre não fecha sozinho: só sai pelo usuário (Esc, toque fora ou acesso).
+  advance(13874);
+  // Apresentação dentro do seu tempo: continua aberta sem clique.
   assert.equal(doc.getElementById("bootScreen").open, true);
-  fecharSobre(doc);
+  advance(1);
+  // Fim dos 10s do Sobre: avança sozinho para o atendimento.
   assert.equal(doc.getElementById("bootScreen").open, false);
 });
 

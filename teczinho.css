@@ -1,11 +1,17 @@
 /* Mascote preso ao fluxo do cliente; a navegação reserva espaço para não cobrir controles. */
 .teczinho {
   position: fixed;
+  /* Só avatar e fala capturam o ponteiro: a caixa transparente do widget
+     não pode interceptar cliques em campos e botões sob ela. */
+  pointer-events: none;
   z-index: 40;
-  right: max(0.65rem, env(safe-area-inset-right));
-  bottom: max(0.55rem, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   display: flex;
-  align-items: flex-start;
+  /* Padrão (antes do primeiro posicionamento): canto inferior direito —
+     avatar embaixo, balão acima dele abrindo para o meio da tela. */
+  flex-direction: column-reverse;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: 0.35rem;
   /* Largura pelo conteúdo, não pelo espaço livre à direita da posição: com
@@ -40,6 +46,14 @@
   display: none !important;
 }
 
+/* Escondido nas telas de boas-vindas e Sobre (inclusive reaberto): só
+   aparece a partir do atendimento, na posição em que estiver guardada. */
+.teczinho-na-abertura,
+body.boot-active #teczinho {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .teczinho-avatar:focus-visible {
   outline: 3px solid var(--f5-acao);
   outline-offset: 2px;
@@ -47,8 +61,8 @@
 
 .teczinho-foto {
   display: block;
-  width: 2.1rem;
-  height: 2.7rem;
+  width: 2.8rem;
+  height: 3.5rem;
   object-fit: contain;
   background: transparent;
   /* A imagem nunca inicia arrasto nativo do navegador: ele cancelava o gesto
@@ -58,59 +72,90 @@
   user-select: none;
 }
 
-/* Balão de história em quadrinho: caixa branca, contorno firme e rabinho
-   (pseudo-elementos) voltado para o avatar. O lado do rabinho segue
-   data-balao, definido pelo código conforme a posição do widget. */
+/* Balão de conversa em vidro líquido 3D, no mesmo padrão dos botões:
+   fundo transparente de verdade, levemente embaçado pelo que está atrás,
+   realces internos e sombra projetada — nunca fundo opaco. O tom escuro
+   translúcido com texto claro mantém o contraste sobre qualquer fundo
+   da página, nos dois temas. O rabinho inteiro segue o canto (data-canto). */
 .teczinho-fala {
   position: relative;
+  /* O balão nunca bloqueia a tela: o clique atravessa para o controle
+     abaixo (esconder/reabrir continua só pelo avatar), sem precisar
+     esconder a ajuda para clicar em botão, campo ou rodapé. */
   pointer-events: none;
   margin: 0;
   padding: 0.5rem 0.7rem;
-  border: 2px solid #111;
-  border-radius: 14px;
-  background: #fff;
-  color: #000;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 18px;
+  background-color: rgb(8 22 18 / 0.34);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.26),
+    rgb(255 255 255 / 0.05) 45%,
+    rgb(0 0 0 / 0.12)
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #f2f8f5;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   font-family: var(--f5-fonte);
-  font-size: 0.76rem;
-  line-height: 1.25;
-  max-width: min(16rem, calc(100vw - 70px));
+  font-size: 0.85rem;
+  line-height: 1.35;
+  max-width: min(16rem, calc(100vw - 24px));
+  /* Sem rolagem interna: o rabinho (::before) precisa aparecer inteiro
+     fora da caixa, ligando o balão ao personagem. Os textos de ajuda são
+     curtos e o posicionamento mantém o conjunto dentro da tela. */
+  overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
-  box-shadow: var(--f5-sombra);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    var(--f5-sombra);
 }
-.teczinho[data-balao="esquerda"] {
-  flex-direction: row-reverse;
+/* O balão abre na vertical para dentro: acima do avatar nos cantos
+   inferiores, abaixo dele nos superiores, alinhado à lateral do canto. */
+.teczinho[data-canto^="superior"] {
+  flex-direction: column;
 }
-.teczinho-fala::before,
-.teczinho-fala::after {
-  content: "";
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  background: #fff;
-  border: 2px solid #111;
-  transform: rotate(45deg);
-  z-index: 0;
+.teczinho[data-canto$="esquerda"] {
+  align-items: flex-start;
 }
 .teczinho-fala::before {
-  /* Rabinho padrão: balão à direita do avatar, rabinho na borda esquerda. */
-  left: -9px;
-  bottom: 8px;
+  /* Rabinho: losango de vidro com o mesmo embaçado do balão. Só as duas
+     bordas externas aparecem; a metade interna fica sob o vidro do balão,
+     sem linhas dentro da caixa. */
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background-color: rgb(8 22 18 / 0.34);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid transparent;
+  transform: rotate(45deg);
+  z-index: -1;
+  /* Padrão (cantos inferiores): balão acima do avatar, ponta do rabinho
+     para baixo na base do balão (bordas externas = inferior + direita). */
+  bottom: -9px;
+  right: 16px;
+  border-bottom-color: rgb(255 255 255 / 0.45);
+  border-right-color: rgb(255 255 255 / 0.45);
 }
-.teczinho-fala::after {
-  /* Preenchimento branco que cobre a borda interna do rabinho. */
-  left: -6px;
-  bottom: 11px;
-  border-color: transparent;
-  z-index: 1;
+.teczinho[data-canto$="esquerda"] .teczinho-fala::before {
+  right: auto;
+  left: 12px;
 }
-.teczinho[data-balao="esquerda"] .teczinho-fala::before {
-  left: auto;
-  right: -9px;
-}
-.teczinho[data-balao="esquerda"] .teczinho-fala::after {
-  left: auto;
-  right: -6px;
+.teczinho[data-canto^="superior"] .teczinho-fala::before {
+  /* Cantos superiores: balão abaixo do avatar, ponta para cima no topo
+     do balão (bordas externas = superior + esquerda). */
+  bottom: auto;
+  top: -9px;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+  border-top-color: rgb(255 255 255 / 0.45);
+  border-left-color: rgb(255 255 255 / 0.45);
 }
 
 .teczinho-silencioso .teczinho-fala {
@@ -138,12 +183,43 @@
 
 @media (prefers-contrast: more) {
   .teczinho-fala {
-    border-color: #000;
+    background-color: rgb(6 16 13 / 0.82);
+    border-color: #fff;
+  }
+  .teczinho-fala::before {
+    background-color: rgb(6 16 13 / 0.82);
+    border-bottom-color: #fff;
+    border-right-color: #fff;
+  }
+  .teczinho[data-canto^="superior"] .teczinho-fala::before {
+    border-bottom-color: transparent;
+    border-right-color: transparent;
+    border-top-color: #fff;
+    border-left-color: #fff;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .teczinho-fala {
+    background-color: #122329;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .teczinho-fala::before {
+    background-color: #122329;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
 /* A fala contextual é posicionada pelo código ao lado do mascote, dentro da
    viewport; a direção muda conforme o espaço disponível. */
+/* A fonte da fala (#flowHelp) é sempre oculta — a exibição é o balão do
+   Teczinho. Sem isto, .field-note (display:block) anularia o [hidden] e a
+   ajuda apareceria duplicada (Financeiro e demais painéis). */
+.flow-tech-speech[hidden] {
+  display: none !important;
+}
 .flow-tech-speech {
   position: fixed !important;
   z-index: 45;
@@ -164,7 +240,7 @@
   overflow-wrap: anywhere;
 }
 /* Superfícies translúcidas da interface. Os controles mantêm suas cores
-   semânticas e indicadores de foco; o balão do Teczinho é a exceção opaca. */
+   semânticas e indicadores de foco; o balão do Teczinho é vidro fosco. */
 :root {
   --vidro-painel: linear-gradient(
     145deg,
@@ -222,11 +298,114 @@ body[data-guided] #painelCliente > [data-flow-card] {
   color: var(--f5-texto);
 }
 
-button:not(.teczinho-avatar) {
-  border-color: color-mix(in srgb, var(--f5-acao) 28%, var(--f5-borda));
+/* Padrão único de botão (o do botão "Sobre a F5 Tec"): todo clicável —
+   botões do fluxo e da área técnica, pills Sim/Não/Não sei, resumos
+   recolhíveis ("Contato e redes da F5 Tec", "Área técnica — assistência")
+   e links-botão do rodapé — arredondado, vidro 3D bem perceptível.
+   O brilho é só sobreposição translúcida: a cor semântica de cada controle
+   (selecionado verde/vermelho, enviar, WhatsApp) continua por baixo e os
+   estados seguem distinguíveis. */
+:where(
+  button:not(.teczinho-avatar),
+  .radio-pill,
+  summary,
+  .site-footer-links a,
+  .btn-link
+) {
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 82%, transparent);
+}
+button:not(.teczinho-avatar),
+.radio-pill,
+summary,
+.site-footer-links a,
+.btn-link {
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.22),
+    rgb(255 255 255 / 0.03) 42%,
+    rgb(0 0 0 / 0.18)
+  );
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 32%, var(--f5-borda));
   box-shadow:
-    inset 0 1px color-mix(in srgb, var(--f5-texto) 16%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
     var(--f5-sombra);
+}
+body[data-guided] .radio-pill,
+.site-footer-extra summary,
+.site-footer .technical-access > summary {
+  border-radius: 999px;
+}
+.technical-access .abas-principais .mode-btn {
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    var(--f5-sombra);
+}
+:is(
+    button:not(.teczinho-avatar),
+    .radio-pill,
+    summary,
+    .site-footer-links a,
+    .btn-link
+  ):not(:disabled):hover {
+  border-color: var(--f5-acao);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.32),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.12)
+  );
+}
+:is(
+    button:not(.teczinho-avatar),
+    .radio-pill,
+    .site-footer-links a,
+    .btn-link
+  ):not(:disabled):active {
+  transform: translateY(1px);
+}
+:is(
+  button:not(.teczinho-avatar),
+  .radio-pill,
+  summary,
+  .site-footer-links a,
+  .btn-link
+):focus-visible {
+  outline: 3px solid var(--f5-acao);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  button:not(.teczinho-avatar),
+  .radio-pill,
+  summary,
+  .site-footer-links a,
+  .btn-link {
+    background-color: var(--f5-superficie-2);
+  }
+}
+/* O input invisível da pill cobre a pill inteira: clique/toque e tecnologia
+   assistiva acertam o próprio controle (a pill arredondada não desvia o
+   ponto de clique para o rótulo). */
+.radio-pill input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+/* Brilho 3D também sobre os fundos semânticos definidos com ID/classe
+   forte (regra posterior, mesma especificidade): a cor continua por baixo. */
+.flow-controls #flowNext,
+.dialog-actions button.btn-primary {
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.22),
+    rgb(255 255 255 / 0.03) 42%,
+    rgb(0 0 0 / 0.18)
+  );
 }
 
 @supports (backdrop-filter: blur(1px)) {
@@ -334,8 +513,9 @@ body[data-guided] [aria-invalid="true"] {
   border: 2px solid var(--f5-erro) !important;
 }
 body[data-guided] .terms-box {
-  max-height: none;
-  overflow: visible;
+  max-height: min(54dvh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: left;
 }
 .pattern-helper {
@@ -607,6 +787,17 @@ body #teczinho[data-inline-ajuda] .teczinho-fala {
   width: auto;
   max-width: calc(100% - 52px);
 }
+/* Inline (assistência): balão ao lado do avatar — rabinho lateral. */
+body #teczinho[data-inline-ajuda] .teczinho-fala::before {
+  top: auto;
+  bottom: 10px;
+  left: auto;
+  right: -8px;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: rgb(255 255 255 / 0.38);
+  border-top-color: rgb(255 255 255 / 0.38);
+}
 
 /* Ferramentas auxiliares não usam mais os botões e campos cinza nativos. */
 body[data-acesso-tecnico]
@@ -659,7 +850,7 @@ body[data-acesso-tecnico]:not([data-menu-assistencia]) .site-footer-content {
   margin-inline: auto;
 }
 body[data-menu-assistencia] .technical-access .abas-principais {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 body[data-menu-assistencia] .technical-access .abas-principais .mode-btn {
   min-height: 56px;
@@ -675,10 +866,98 @@ body[data-menu-assistencia]
     inset 0 2px 0 #ffffff80,
     0 0 0 2px var(--f5-sucesso);
 }
+/* Estoque fecha a fileira ocupando a largura da grade (não fica sozinho
+   numa célula); Novo Atendimento tem a mesma largura do padrão abaixo. */
+body[data-menu-assistencia] .technical-access #btnModoEstoque {
+  grid-column: 1 / -1;
+}
+body[data-menu-assistencia] .technical-access #btnNovoAtendimento {
+  width: 100%;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* No computador, a home da assistência usa o mesmo trilho lateral do
+     painel aberto (navegação vertical); a grade de dois por linha e o
+     gesto de descrever/abrir ficam para o celular. */
+  body[data-menu-assistencia] .site-footer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 264px;
+    max-width: 264px;
+    right: auto;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top)) 12px 16px
+      max(12px, env(safe-area-inset-left));
+    background: var(--f5-fundo);
+    border-right: 1px solid var(--f5-borda);
+    z-index: 35;
+  }
+  body[data-menu-assistencia] .site-footer .technical-access .abas-principais {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  body[data-menu-assistencia]
+    .site-footer
+    .technical-access
+    .abas-principais
+    .mode-btn {
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
 @media (min-width: 850px) {
   body[data-menu-assistencia] .technical-access .abas-principais {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Grupos do menu (etapas da OS, gestão, administração) e a descrição do
+   item tocado: primeiro toque descreve, segundo abre. */
+.technical-menu-agrupador {
+  grid-column: 1 / -1;
+  padding-top: 0.35rem;
+  color: var(--f5-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.technical-menu-descricao {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 45%, var(--f5-borda));
+  border-radius: 999px;
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.02) 45%,
+    rgb(0 0 0 / 0.14)
+  );
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 85%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -2px 5px rgb(0 0 0 / 0.22),
+    var(--f5-sombra);
+  color: var(--f5-texto);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.technical-menu-descricao[hidden] {
+  display: none;
+}
+.abas-principais .mode-btn.menu-descrito {
+  border-color: var(--f5-acao);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    0 0 0 3px color-mix(in srgb, var(--f5-acao) 55%, transparent),
+    var(--f5-sombra);
 }
 
 body[data-acesso-tecnico] #clientesLista {
@@ -1022,6 +1301,567 @@ body[data-acesso-tecnico]:not([data-guided]) #teczinho {
 }
 .flow-review::backdrop {
   background: rgba(0, 0, 0, 0.42);
+}
+
+/* ===== PADRÃO ÚNICO DE CONTROLES (tokens --f5-*) =====
+   Mesma altura/padding/fonte/raio dentro de cada hierarquia: botão,
+   botão de rodapé, opção, cartão de menu e campo. O vidro 3D da camada
+   acima ganha reforço aqui (brilho e sombra sobressaltados). */
+button:not(.teczinho-avatar),
+.radio-pill,
+summary,
+.site-footer-links a,
+.btn-link {
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.3),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.24)
+  );
+  box-shadow: var(--f5-vidro-sombra);
+}
+button:not(.teczinho-avatar):not(.mode-btn):not(.radio-pill):not(.dot-btn):not(
+    .calendar-day
+  ):not(.flow-help-button) {
+  min-height: var(--f5-altura-botao);
+  padding: var(--f5-pad-botao);
+  border-radius: var(--f5-raio-pilula);
+  font-size: var(--f5-fonte-botao);
+  line-height: 1.2;
+}
+.flow-help-button {
+  min-width: var(--f5-altura-botao-rodape);
+  min-height: var(--f5-altura-botao-rodape);
+  border-radius: var(--f5-raio-pilula);
+}
+summary {
+  min-height: var(--f5-altura-botao-rodape);
+  padding: 10px 18px 10px 20px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--f5-altura-botao-rodape);
+  padding: 10px 16px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+  line-height: 1.2;
+}
+#btnSobreF5Tec {
+  min-height: var(--f5-altura-botao-rodape);
+  padding: 10px 18px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+}
+.btn-link {
+  min-height: var(--f5-altura-botao-rodape);
+  padding: 8px 16px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+  text-decoration: none;
+}
+.mode-switch .abas-principais .mode-btn {
+  min-height: var(--f5-altura-botao);
+  padding: 10px 14px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+}
+.technical-access .abas-principais .mode-btn {
+  min-height: var(--f5-altura-cartao-menu);
+  padding: 8px 6px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+}
+.technical-access .mode-switch .technical-menu-icon {
+  font-size: 20px;
+}
+.technical-access .abas-principais .mode-btn.active,
+.technical-access .abas-principais .mode-btn[aria-selected="true"] {
+  background-color: var(--f5-sucesso);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.42),
+    rgb(255 255 255 / 0.08) 42%,
+    rgb(0 0 0 / 0.26)
+  );
+  border-color: var(--f5-sucesso);
+  color: var(--f5-acao-texto);
+  box-shadow:
+    var(--f5-vidro-sombra),
+    0 0 0 2px var(--f5-sucesso);
+}
+/* Item ímpar no fim do grupo ocupa só a célula dele: o 2 em 2 não quebra. */
+body[data-menu-assistencia] .technical-access #btnModoEstoque {
+  grid-column: auto;
+}
+body[data-menu-assistencia] #btnNovoAtendimento,
+#sairAssistencia,
+.technical-nav-toggle,
+#voltarMenuAssistencia {
+  min-height: var(--f5-altura-botao);
+  padding: 10px 18px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: var(--f5-fonte-botao);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#sairAssistencia {
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 88%, transparent);
+}
+#voltarMenuAssistencia {
+  font-size: 15px;
+}
+body[data-menu-assistencia] #conteudoAssistencia {
+  padding-top: var(--f5-espaco);
+}
+body[data-menu-assistencia]:has(.technical-menu-return:not([hidden]))
+  #conteudoAssistencia {
+  padding-top: calc(84px + env(safe-area-inset-top));
+}
+body[data-menu-assistencia] .technical-access > summary {
+  margin-top: calc(4px + env(safe-area-inset-top));
+  padding: 12px 18px;
+  line-height: 1.3;
+}
+body[data-menu-assistencia] .technical-access .abas-principais {
+  padding-bottom: var(--f5-espaco);
+}
+body[data-guided] .flow-controls {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr) minmax(0, 1.08fr);
+  gap: 8px;
+}
+body[data-guided] .flow-controls button {
+  min-height: var(--f5-altura-botao);
+  padding: 10px 6px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#flowBack,
+#flowNewService,
+#flowNext {
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  body[data-guided] .flow-controls {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.05fr);
+  }
+  #flowBack,
+  #flowNewService,
+  #flowNext {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  body[data-guided] .flow-controls #flowNewService,
+  body[data-guided] .flow-controls #flowNext {
+    white-space: normal;
+  }
+}
+body[data-guided] .flow-controls #flowNext {
+  background-color: var(--f5-sucesso);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.45),
+    rgb(255 255 255 / 0.08) 42%,
+    rgb(0 0 0 / 0.28)
+  );
+  border-color: var(--f5-sucesso);
+  color: var(--f5-acao-texto);
+  font-weight: 700;
+  box-shadow: var(--f5-vidro-sombra);
+}
+body[data-guided]
+  input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+body[data-guided] select,
+body[data-guided] textarea {
+  min-height: var(--f5-altura-campo);
+}
+body[data-guided]
+  [data-flow-current]
+  > label:not(.radio-pill):not(.checkbox-row),
+body[data-guided] [data-flow-current] > legend {
+  margin-bottom: 10px;
+}
+input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+select {
+  min-height: var(--f5-altura-campo);
+}
+input[type="file"] {
+  min-height: var(--f5-altura-campo);
+  padding: 10px 14px;
+  border-radius: var(--f5-raio-pilula);
+}
+.radio-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.radio-group:has(> .radio-pill:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.radio-group:has(> .radio-pill:nth-child(4)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+body[data-guided] .radio-pill,
+.radio-pill {
+  min-height: var(--f5-altura-opcao);
+  padding: 10px 8px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.radio-pill:has(input:checked) {
+  background-color: var(--f5-superficie-4);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.32),
+    rgb(255 255 255 / 0.06) 42%,
+    rgb(0 0 0 / 0.24)
+  );
+  border-color: var(--f5-acao);
+  color: var(--f5-texto);
+  font-weight: 700;
+  box-shadow: var(--f5-vidro-sombra);
+}
+body[data-guided] .radio-pill.option-positive:has(input:checked),
+.radio-pill.option-positive:has(input:checked) {
+  background-color: var(--f5-selecionado-sim);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.34),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.26)
+  );
+  border-color: var(--f5-selecionado-sim-borda);
+  color: #fff;
+  box-shadow:
+    var(--f5-vidro-sombra),
+    0 0 0 2px var(--f5-selecionado-sim-borda);
+}
+body[data-guided] .radio-pill.option-negative:has(input:checked),
+.radio-pill.option-negative:has(input:checked) {
+  background-color: var(--f5-selecionado-nao);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.3),
+    rgb(255 255 255 / 0.05) 42%,
+    rgb(0 0 0 / 0.28)
+  );
+  border-color: var(--f5-selecionado-nao-borda);
+  color: #fff;
+  box-shadow:
+    var(--f5-vidro-sombra),
+    0 0 0 2px var(--f5-selecionado-nao-borda);
+}
+.radio-pill.option-indecisive:has(input:checked) {
+  background-color: var(--f5-alerta-info-fundo);
+  border-color: var(--f5-acao);
+  color: var(--f5-alerta-info-texto);
+}
+.pattern-helper {
+  border: 1px solid var(--f5-borda);
+  border-radius: var(--f5-raio);
+  background: var(--f5-superficie-2);
+  padding: 14px;
+}
+.pattern-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 15rem);
+  margin: 10px auto;
+}
+.dot-btn {
+  width: auto;
+  height: var(--f5-altura-opcao);
+  min-height: var(--f5-altura-opcao);
+  border-radius: var(--f5-raio-pilula);
+  border-width: 1px;
+  border-color: var(--f5-borda);
+  font-size: 16px;
+}
+.dot-btn.selected {
+  background-color: var(--f5-selecionado-sim);
+  border-color: var(--f5-selecionado-sim-borda);
+  color: #fff;
+}
+#btnLimparPadrao {
+  color: var(--f5-texto);
+}
+.terms-box {
+  padding: 16px 16px 26px;
+  border-radius: var(--f5-raio);
+  scroll-padding-bottom: 18px;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--f5-selecionado-sim);
+}
+#flowFeedback {
+  background: var(--f5-alerta-erro-fundo);
+  border: 1px solid var(--f5-alerta-erro-borda);
+  border-radius: var(--f5-raio);
+  color: var(--f5-alerta-erro-texto);
+  padding: 10px 14px;
+}
+#flowFeedback:empty {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+.validation-summary,
+.aviso-danger {
+  border-radius: var(--f5-raio);
+}
+.btn-submit,
+.btn-whatsapp {
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: var(--f5-raio-pilula);
+  font-size: 16px;
+  box-shadow: var(--f5-vidro-sombra);
+}
+.btn-submit {
+  background-color: var(--f5-acao);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.4),
+    rgb(255 255 255 / 0.07) 42%,
+    rgb(0 0 0 / 0.22)
+  );
+  border-color: var(--f5-acao-claro);
+  color: var(--f5-acao-texto);
+}
+.btn-whatsapp {
+  background-color: var(--f5-selecionado-sim);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.36),
+    rgb(255 255 255 / 0.06) 42%,
+    rgb(0 0 0 / 0.26)
+  );
+  border-color: var(--f5-selecionado-sim-borda);
+  color: #fff;
+}
+/* Revisar respostas: título fixo no topo, dados rolando no meio e ações
+   sempre visíveis no rodapé do diálogo, sem corte na borda inferior. */
+#flowRevisao:not([open]) {
+  display: none;
+}
+#flowRevisao {
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 560px);
+  max-height: calc(100dvh - 24px);
+  padding: var(--f5-espaco-painel);
+  overflow: hidden;
+}
+#flowRevisao > h2,
+#flowRevisao > p {
+  flex: none;
+}
+#flowRevisaoDados {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+#flowRevisao > button {
+  flex: none;
+  width: 100%;
+  margin-top: 10px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  button:not(.teczinho-avatar),
+  .radio-pill,
+  .site-footer-links a,
+  .btn-link {
+    background-image: none;
+  }
+}
+/* Checklist do cliente: 2 opções ocupam a linha inteira em 2 colunas;
+   3 opções seguem em 3 colunas iguais (a regra antiga forçava 3 colunas
+   sempre, deixando um terço vazio nas perguntas de Sim/Não). */
+#perguntasTriagem .radio-group {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#perguntasTriagem .radio-group:has(> .radio-pill:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#perguntasTriagem .radio-pill {
+  min-height: var(--f5-altura-opcao);
+  max-height: none;
+  padding: 10px 8px;
+}
+/* Trilho lateral dos painéis (computador): mesmo vidro e altura dos demais
+   botões, sem linhas chapadas de alturas variadas. */
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn {
+  min-height: var(--f5-altura-botao);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 32%, var(--f5-borda));
+  border-radius: var(--f5-raio-pilula);
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 82%, transparent);
+  box-shadow: var(--f5-vidro-sombra);
+}
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn.active,
+body[data-acesso-tecnico]:not([data-menu-assistencia])
+  .technical-access
+  .abas-principais
+  .mode-btn[aria-selected="true"] {
+  background-color: var(--f5-sucesso);
+  border-color: var(--f5-sucesso);
+  color: var(--f5-acao-texto);
+}
+/* Telas estreitas: balão um pouco mais largo (menos linhas, caixa mais
+   baixa) e respiro menor entre balão e avatar, para a caixa inteira do
+   Teczinho não alcançar o botão do rodapé logo acima. */
+@media (max-width: 480px) {
+  #teczinhoFala {
+    width: min(88vw, 340px);
+    max-width: none;
+    padding: 7px 10px;
+  }
+  #teczinho {
+    gap: 2px;
+  }
+}
+/* Revisão aberta: o Teczinho se recolhe para não ficar sobre as ações do
+   diálogo (Voltar para corrigir / Enviar pelo WhatsApp). */
+body:has(#flowRevisao[open]) #teczinho {
+  display: none;
+}
+
+/* ===== Menu da assistência: página rola inteira a partir do topo =====
+   Sem cadeia de altura fixa (100dvh) nem rolagem interna da grade: título,
+   Recolher, grade, Novo Atendimento e Bloquear fluem no documento, sem
+   nada fixo por cima dos itens e sem vazio de centralização em nenhuma
+   altura de tela. A descrição do item tocado segue sempre visível sem
+   rolar (sticky no fundo da tela enquanto a grade passa). */
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .site-footer {
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body[data-menu-assistencia] .site-footer-content {
+    display: block !important;
+    flex: none !important;
+    min-height: 0 !important;
+  }
+  body[data-menu-assistencia] .technical-access {
+    display: block !important;
+  }
+  body[data-menu-assistencia] #conteudoAssistencia {
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  body[data-menu-assistencia] .mode-switch {
+    display: block !important;
+    flex: none !important;
+    min-height: 0 !important;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  body[data-menu-assistencia] .technical-access .abas-principais {
+    flex: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    align-content: start;
+  }
+}
+/* O nav base é flex row wrap (barra de abas); no menu ele é coluna, e o
+   wrap empurrava o Novo Atendimento para uma segunda coluna invisível. */
+body[data-menu-assistencia] .mode-switch {
+  flex-wrap: nowrap !important;
+}
+/* Descrição do item tocado: sempre visível sem rolar, grudada no fundo da
+   tela enquanto o menu rola; assenta no fluxo ao chegar ao fim da grade. */
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+  }
+}
+/* Recolher/Expandir no menu: esconde e mostra a grade de verdade, nos dois
+   tamanhos de tela; título, Novo Atendimento e Bloquear ficam. */
+body[data-menu-assistencia][data-nav-recolhido]
+  .technical-access
+  .abas-principais,
+body[data-menu-assistencia][data-nav-recolhido] .technical-menu-descricao {
+  display: none !important;
+}
+/* Item sozinho no fim do grupo (fileira ímpar) ocupa a largura da grade:
+   a fileira fecha sem célula vazia ao lado, sem apagar item. */
+body[data-menu-assistencia]
+  .technical-access
+  .abas-principais
+  .mode-btn:has(+ .technical-menu-agrupador),
+body[data-menu-assistencia] .technical-access .abas-principais #btnModoEstoque {
+  grid-column: 1 / -1;
+}
+/* Rail do computador: o vão abaixo do conteúdo usa o mesmo fundo da
+   página, sem faixa escura vazia até o fim da tela. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-menu-assistencia] .site-footer {
+    background: linear-gradient(
+      155deg,
+      var(--f5-alerta-ok-fundo),
+      var(--f5-superficie-2)
+    );
+  }
+}
+/* Anel do item selecionado/descrito para dentro da caixa: o anel externo
+   era cortado pelo overflow da grade rolável do rail, achatando a borda
+   esquerda da pílula. Recolher volta à largura total do menu. */
+body[data-menu-assistencia] .technical-access .abas-principais .mode-btn.active,
+body[data-menu-assistencia]
+  .technical-access
+  .abas-principais
+  .mode-btn[aria-selected="true"] {
+  box-shadow:
+    var(--f5-vidro-sombra),
+    inset 0 0 0 2px var(--f5-sucesso);
+}
+body[data-menu-assistencia] .abas-principais .mode-btn.menu-descrito {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -2px 5px rgb(0 0 0 / 0.28),
+    inset 0 0 0 3px color-mix(in srgb, var(--f5-acao) 55%, transparent),
+    var(--f5-sombra);
+}
+@media (max-width: 1023px) {
+  body[data-menu-assistencia] .technical-nav-toggle {
+    width: 100%;
+  }
+}
+/* Descrição visível no menu: o balão do Teczinho se recolhe para não
+   cobrir a faixa; no rail, a faixa usa raio de cartão (sem virar ovo). */
+body[data-menu-assistencia]:has(.technical-menu-descricao:not([hidden]))
+  #teczinhoFala {
+  display: none !important;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  body[data-menu-assistencia] .technical-menu-descricao {
+    border-radius: 16px;
+  }
 }
 
 /* Coluna única na tela guiada: cabeçalho, formulário, revisão e rodapé usam a

@@ -153,6 +153,11 @@ test("sem confirmação de pagamento: somente avaria pendente bloqueia encerrame
   expect(await page.evaluate(() => comodatoLiberado(getHistorico()[0]))).toBe(
     true,
   );
+  await expect
+    .poll(() => page.evaluate(() => window.mensagensTeste.length), {
+      timeout: 10000,
+    })
+    .toBeGreaterThan(0);
   const mensagem = await page.evaluate(() => window.mensagensTeste.at(-1));
   expect(mensagem).toContain("Avalie nosso atendimento");
   expect(mensagem).toContain("https://g.page/");

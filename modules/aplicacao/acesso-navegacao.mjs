@@ -187,6 +187,7 @@ export function alternarModo(modo, senhaOk) {
     document.getElementById("senhaAbas").value = "";
     document.getElementById("erroSenhaAbas").classList.add("hidden");
     document.getElementById("erroSenhaAbas").hidden = true;
+    document.getElementById("senhaAbas").removeAttribute("aria-invalid");
     document.getElementById("dialogAcessoProtegido").showModal();
     document.getElementById("senhaAbas").focus();
     sincronizarMenuEtapas();
@@ -679,12 +680,23 @@ export function prepararAcessoNavegacao() {
       true,
     );
   }
+  const senhaInput = document.getElementById("senhaAbas");
+  if (senhaInput)
+    senhaInput.addEventListener("input", () => {
+      // Digitar limpa o erro na hora: ele só volta após uma tentativa real.
+      const erro = document.getElementById("erroSenhaAbas");
+      erro.classList.add("hidden");
+      erro.hidden = true;
+      senhaInput.removeAttribute("aria-invalid");
+    });
   formAcesso = document.getElementById("formAcessoProtegido");
   if (formAcesso)
     formAcesso.addEventListener("submit", async (e) => {
       e.preventDefault();
       const senha = document.getElementById("senhaAbas"),
         erro = document.getElementById("erroSenhaAbas");
+      // Submissão vazia não é tentativa: sem erro falso e sem conferir nada.
+      if (!senha.value.trim()) return;
       let hash;
       try {
         hash = await sha256(senha.value);

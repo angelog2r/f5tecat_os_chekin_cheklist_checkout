@@ -104,6 +104,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   const acompanharAbertura = () => {
     const destino = abertura?.open ? abertura : doc.body;
     if (raiz.parentElement !== destino) destino.append(raiz);
+    // Boas-vindas e Sobre (inclusive o Sobre reaberto) não mostram o
+    // Teczinho: ele só aparece a partir do atendimento. Ao fechar, a classe
+    // sai e o widget reaparece exatamente na posição guardada.
+    raiz.classList.toggle("teczinho-na-abertura", Boolean(abertura?.open));
   };
   if (abertura && win.MutationObserver) {
     new win.MutationObserver(acompanharAbertura).observe(abertura, {
@@ -137,12 +141,20 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     return doc.documentElement?.clientHeight || win.innerHeight;
   }
 
+  // A posição guardada é a do AVATAR: ele fica sempre encostado num canto
+  // da tela e o balão cresce para dentro a partir dele, sem movê-lo.
+  function dimensoesAvatar() {
+    const rect = avatar.getBoundingClientRect();
+    return {
+      width: rect.width || avatar.offsetWidth || 0,
+      height: rect.height || avatar.offsetHeight || 0,
+    };
+  }
+
   function limitesVisiveis() {
-    const rect = raiz.getBoundingClientRect();
-    const largura = rect.width || raiz.offsetWidth;
-    const altura = rect.height || raiz.offsetHeight;
-    const maxLeft = Math.max(0, larguraVisivel() - largura);
-    const maxTop = Math.max(0, alturaVisivel() - altura);
+    const { width, height } = dimensoesAvatar();
+    const maxLeft = Math.max(0, larguraVisivel() - width);
+    const maxTop = Math.max(0, alturaVisivel() - height);
     const margemX = Math.min(MARGEM_VISIVEL, maxLeft);
     const margemY = Math.min(MARGEM_VISIVEL, maxTop);
     return {
@@ -155,23 +167,45 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   function ajustarPosicaoParaViewport(left) {
     try {
-      const salvo = JSON.parse(armazenamento.getItem(POSICAO_SESSAO));
       const viewport = JSON.parse(armazenamento.getItem(VIEWPORT_SESSAO));
-      const largura = raiz.getBoundingClientRect().width;
+      const { width } = dimensoesAvatar();
       if (
         viewport &&
         Number.isFinite(viewport.width) &&
         viewport.width > 0 &&
         viewport.width !== larguraVisivel() &&
-        viewport.width - (left + largura) <= MARGEM_VISIVEL * 3
+        viewport.width - (left + width) <= MARGEM_VISIVEL * 3
       )
-        return larguraVisivel() - largura - MARGEM_VISIVEL;
+        return larguraVisivel() - width - MARGEM_VISIVEL;
       // Arquivos antigos armazenam apenas x/y; continuam aceitos sem migração.
-      if (salvo && typeof salvo.x === "number") return left;
     } catch {
-      /* Posição malformada é corrigida pelo clamp abaixo. */
+      /* Posição malformada é corrigida pelo canto abaixo. */
     }
     return left;
+  }
+
+  // Canto da tela de uma posição do avatar e coordenadas do avatar nesse
+  // canto: soltar o arrasto, restaurar a sessão e redimensionar terminam
+  // sempre aqui, encostados na borda.
+  function cantoDe(left, top) {
+    const { width, height } = dimensoesAvatar();
+    const direita = left + width / 2 >= larguraVisivel() / 2;
+    const inferior = top + height / 2 >= alturaVisivel() / 2;
+    return `${inferior ? "inferior" : "superior"}-${direita ? "direita" : "esquerda"}`;
+  }
+
+  function posicaoNoCanto(left, top) {
+    const { width, height } = dimensoesAvatar();
+    const canto = cantoDe(left, top);
+    return {
+      canto,
+      x: canto.endsWith("direita")
+        ? Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL)
+        : MARGEM_VISIVEL,
+      y: canto.startsWith("inferior")
+        ? Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL)
+        : MARGEM_VISIVEL,
+    };
   }
 
   function definirMomento(nome, inicial = false) {
@@ -180,8 +214,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     if (!inicial) fala.textContent = m.fala;
   }
 
-  // Clamp puro (sem efeitos): garante avatar + balão inteiros na viewport,
-  // medindo o widget no estado atual (com ou sem o balão visível).
+  // Clamp puro (sem efeitos): garante o avatar inteiro na viewport.
   function limitar(left, top) {
     const limites = limitesVisiveis();
     return {
@@ -190,22 +223,43 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     };
   }
 
+  let posicaoCaixa = null;
   function aplicarPosicao(left, top) {
     if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
     const { x, y } = limitar(left, top);
-    // Balão-quadrinho: se o widget está na metade direita, o balão fica à
-    // esquerda do avatar (rabinho voltado para o avatar); senão, à direita.
-    raiz.dataset.balao = x >= larguraVisivel() / 2 ? "esquerda" : "direita";
-    const mudou =
-      !posicaoAtual ||
-      posicaoAtual.x !== x ||
-      posicaoAtual.y !== y ||
-      !raiz.hasAttribute("data-moved");
+    // Balão-quadrinho para dentro: avatar na metade direita → balão à
+    // esquerda dele (rabinho voltado para o avatar); senão, à direita.
+    const { width } = dimensoesAvatar();
+    raiz.dataset.balao =
+      x + width / 2 >= larguraVisivel() / 2 ? "esquerda" : "direita";
+    raiz.dataset.canto = cantoDe(x, y);
     posicaoAtual = { x, y };
     raiz.dataset.moved = "";
     raiz.dataset.x = String(x);
     raiz.dataset.y = String(y);
-    if (mudou && stylesheet) {
+    // A posição aplicada à caixa é calculada para o avatar ficar exatamente
+    // em (x, y) no estado atual (com ou sem balão): abrir ou fechar o balão
+    // só desloca a caixa; o avatar ancorado nunca pula de lugar.
+    const caixa = raiz.getBoundingClientRect();
+    const avatarRect = avatar.getBoundingClientRect();
+    // A caixa inteira (balão aberto inclusive) fica dentro da viewport:
+    // nenhum corte lateral quando o balão é mais largo que o avatar.
+    const caixaX = Math.round(
+      Math.min(
+        Math.max(x - (avatarRect.left - caixa.left), 0),
+        Math.max(0, larguraVisivel() - caixa.width),
+      ),
+    );
+    const caixaY = Math.round(
+      Math.min(
+        Math.max(y - (avatarRect.top - caixa.top), 0),
+        Math.max(0, alturaVisivel() - caixa.height),
+      ),
+    );
+    const mudouCaixa =
+      !posicaoCaixa || posicaoCaixa.x !== caixaX || posicaoCaixa.y !== caixaY;
+    if (mudouCaixa) posicaoCaixa = { x: caixaX, y: caixaY };
+    if (mudouCaixa && stylesheet) {
       try {
         const selector = "#teczinho[data-moved]";
         const previousIndex = [...stylesheet.cssRules].findIndex(
@@ -213,7 +267,7 @@ export function iniciarTeczinho(doc, opcoes = {}) {
         );
         if (previousIndex >= 0) stylesheet.deleteRule(previousIndex);
         stylesheet.insertRule(
-          `${selector} { left: ${x}px; top: ${y}px; right: auto; bottom: auto; }`,
+          `${selector} { left: ${caixaX}px; top: ${caixaY}px; right: auto; bottom: auto; }`,
           stylesheet.cssRules.length,
         );
       } catch {
@@ -251,7 +305,12 @@ export function iniciarTeczinho(doc, opcoes = {}) {
           armazenamento.getItem(POSICAO_AUTOMATICA_SESSAO) === "true";
         restaurouPosicao = !posicaoAutomatica;
         ancoragemInicialAtiva = posicaoAutomatica;
-        aplicarPosicao(ajustarPosicaoParaViewport(salvo.x), salvo.y);
+        // Restaurar é reancorar: o canto salvo mais próximo na tela atual.
+        const restaurado = posicaoNoCanto(
+          ajustarPosicaoParaViewport(salvo.x),
+          salvo.y,
+        );
+        aplicarPosicao(restaurado.x, restaurado.y);
       } else {
         armazenamento.removeItem(POSICAO_SESSAO);
         raiz.removeAttribute("data-moved");
@@ -266,13 +325,6 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     raiz.removeAttribute("data-moved");
   }
 
-  // Posição escolhida pelo usuário (arrasto, inclusive restaurada da sessão):
-  // nenhum reposicionamento automático a altera.
-  let fixadaPeloUsuario = false;
-  function posicaoFixadaPeloUsuario() {
-    return fixadaPeloUsuario || restaurouPosicao;
-  }
-
   // O balão é o .teczinho-fala dentro do mesmo #teczinho fixo: arrastar o
   // avatar move avatar + balão juntos, sem reposição por CSSOM.
   function balaoVisivel() {
@@ -283,150 +335,42 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     );
   }
 
-  // Títulos, campos, botões e similares pesam 1; cabeçalho e logotipo pesam
-  // pouco: o balão pode ficar sobre eles, mas nunca sobre um controle ou título.
-  const PESO_LEVE = "header, img";
-  function obstaculosDoBalao() {
-    return [
-      ...doc.querySelectorAll(
-        "header, img, h1, h2, h3, button, input, select, textarea, summary, label, a[href]",
-      ),
-    ]
-      .filter(
-        (alvo) => alvo.getClientRects().length && !alvo.closest("#teczinho"),
-      )
-      .map((alvo) => ({
-        r: alvo.getBoundingClientRect(),
-        peso: alvo.matches(PESO_LEVE) ? 0.1 : 1,
-      }))
-      .filter(({ r }) => r.width && r.height && r.bottom >= 0 && r.right >= 0);
-  }
-
-  function contarSobreposicoes(rect, obstaculos) {
-    let total = 0;
-    for (const { r, peso } of obstaculos)
-      if (
-        rect.left < r.right &&
-        r.left < rect.right &&
-        rect.top < r.bottom &&
-        r.top < rect.bottom
-      )
-        total += peso;
-    return total;
-  }
-
-  // Ao abrir o balão, procura a altura mais próxima da posição atual em que
-  // avatar + balão ficam dentro da tela sem cobrir títulos, campos ou botões.
-  // Passos de 8 px: com passos maiores, a faixa livre entre o título e o
-  // cartão (no celular) era pulada. Os retângulos são medidos sem mover o
-  // widget; só a posição escolhida é aplicada.
-  function posicionarBalaoSeguro() {
-    if (!balaoVisivel() || !posicaoAtual) return;
-    if (posicaoFixadaPeloUsuario()) return;
-    const anterior = { ...posicaoAtual };
-    const { width, height } = raiz.getBoundingClientRect();
-    const obstaculos = obstaculosDoBalao();
-    const limites = limitesVisiveis();
-    // Procura em toda a área útil: o menor encaixe sem cobrir título, campo ou
-    // botão; em empate, a posição mais próxima da escolhida pelo usuário.
-    let melhor = null;
-    for (let y = limites.minTop; y <= limites.maxTop + 0.5; y += 8) {
-      for (let x = limites.minLeft; x <= limites.maxLeft + 0.5; x += 8) {
-        const rect = {
-          left: x,
-          top: y,
-          right: x + width,
-          bottom: y + height,
-        };
-        const sobreposicoes = contarSobreposicoes(rect, obstaculos);
-        const distancia = Math.abs(x - anterior.x) + Math.abs(y - anterior.y);
-        const custo = sobreposicoes * 1e6 + distancia;
-        if (!melhor || custo < melhor.custo)
-          melhor = { x: Math.round(x), y: Math.round(y), custo };
-      }
-    }
-    if (melhor) aplicarPosicao(melhor.x, melhor.y);
-  }
-
   function posicionarAjudaContextual() {
     if (!balaoVisivel() || !posicaoAtual) return;
     aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
 
-  let posicaoAntesDoBalao = null;
+  // Avatar ancorado no canto: abrir ou fechar o balão só desloca a caixa
+  // para dentro; o avatar fica exatamente no canto, inclusive ao trocar
+  // de etapa (o balão da nova etapa abre a partir do mesmo canto).
   doc.addEventListener("teczinho:balao-abrir", () => {
-    // O balão acabou de ser exibido: a largura do widget mudou. Guarda a
-    // posição sem balão (para voltar ao fechar) e re-limita com ele visível.
-    if (posicaoAtual && !posicaoAntesDoBalao)
-      posicaoAntesDoBalao = { ...posicaoAtual };
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
-    posicionarBalaoSeguro();
   });
   doc.addEventListener("teczinho:balao-fechar", () => {
-    // Sem o balão, o widget volta à posição do avatar, sem salto lateral.
-    if (posicaoAntesDoBalao) {
-      aplicarPosicao(posicaoAntesDoBalao.x, posicaoAntesDoBalao.y);
-      posicaoAntesDoBalao = null;
-      return;
-    }
-    // O balão abriu por padrão antes do alinhamento inicial (não havia posição
-    // guardada): sem arraste do usuário, volta à posição de repouso no título.
-    if (!restaurouPosicao) posicionarInicialNoTitulo(true);
+    if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   });
 
-  function posicionarInicialNoTitulo(forcar = false) {
-    if (restaurouPosicao || (posicaoAtual && !forcar && !ancoragemInicialAtiva))
+  // Sem posição escolhida, o Teczinho nasce ancorado no canto inferior
+  // direito; com posição, reancora no canto dela (volta do Sobre, troca de
+  // etapa e redimensionamento mantêm o canto, nunca o meio da tela).
+  function posicionarNoCantoInicial(forcar = false) {
+    if (posicaoAtual) {
+      if (!forcar && !ancoragemInicialAtiva) return;
+      const canto = posicaoNoCanto(posicaoAtual.x, posicaoAtual.y);
+      aplicarPosicao(canto.x, canto.y);
       return;
-    // Com a ajuda aberta, o balão define a própria posição (ver
-    // posicionarBalaoSeguro): nenhuma reancoragem no título enquanto ela está
-    // aberta, nem por redimensionamento ou mudança de página.
-    if (posicaoAntesDoBalao) return;
-    if (
-      doc.body.hasAttribute("data-acesso-tecnico") &&
-      !doc.body.hasAttribute("data-menu-assistencia") &&
-      !doc.body.hasAttribute("data-guided")
-    ) {
-      const botaoMenu = doc.getElementById("voltarMenuAssistencia");
-      const cabecalho = doc.getElementById("retornoMenuAssistencia");
-      if (
-        botaoMenu?.getClientRects().length &&
-        cabecalho?.getClientRects().length
-      ) {
-        const menu = botaoMenu.getBoundingClientRect();
-        const barra = cabecalho.getBoundingClientRect();
-        const box = raiz.getBoundingClientRect();
-        posicaoAutomatica = true;
-        aplicarPosicao(
-          menu.left - box.width - 12,
-          barra.top + (barra.height - box.height) / 2,
-        );
-        return;
-      }
     }
-    const titulo = doc.body.hasAttribute("data-menu-assistencia")
-      ? doc.getElementById("tituloMenuAssistencia")
-      : doc.body.hasAttribute("data-guided")
-        ? doc.getElementById("flowTitle")
-        : doc.querySelector("main h1");
-    if (
-      !titulo ||
-      !titulo.textContent.trim() ||
-      !titulo.getClientRects().length
-    )
-      return;
-    const tituloRect = titulo.getBoundingClientRect();
-    const box = raiz.getBoundingClientRect();
-    const x = Math.max(
-      MARGEM_VISIVEL,
-      larguraVisivel() - box.width - MARGEM_VISIVEL,
-    );
-    const y = tituloRect.top;
+    if (restaurouPosicao) return;
+    const { width, height } = dimensoesAvatar();
     posicaoAutomatica = true;
-    aplicarPosicao(x, y);
+    aplicarPosicao(
+      Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL),
+      Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL),
+    );
   }
   let observadorInicial;
   if (!restaurouPosicao && win.MutationObserver) {
-    observadorInicial = new win.MutationObserver(posicionarInicialNoTitulo);
+    observadorInicial = new win.MutationObserver(posicionarNoCantoInicial);
     observadorInicial.observe(doc.body, {
       childList: true,
       subtree: true,
@@ -443,38 +387,25 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     agendarPosicionamento(() =>
       agendarPosicionamento(() => {
         posicionamentoLayoutAgendado = false;
-        posicionarInicialNoTitulo(true);
+        posicionarNoCantoInicial(true);
       }),
     );
   };
-  agendarPosicionamento(posicionarInicialNoTitulo);
+  agendarPosicionamento(posicionarNoCantoInicial);
   posicionarAposLayout();
   win.document.fonts?.ready?.then(posicionarAposLayout);
   win.addEventListener("load", posicionarAposLayout, { once: true });
   doc.addEventListener("darktech:modo", () => {
     if (ancoragemInicialAtiva && !restaurouPosicao) posicionarAposLayout();
   });
-  if (!restaurouPosicao && win.ResizeObserver) {
-    const tituloInicial = doc.getElementById("flowTitle");
-    const cabecalhoInicial = doc.querySelector(".flow-header");
-    if (tituloInicial || cabecalhoInicial) {
-      const observadorLayout = new win.ResizeObserver(() => {
-        if (ancoragemInicialAtiva) posicionarAposLayout();
-      });
-      if (tituloInicial) observadorLayout.observe(tituloInicial);
-      if (cabecalhoInicial) observadorLayout.observe(cabecalhoInicial);
-      const marcaInicial = doc.querySelector(".tech-header");
-      if (marcaInicial) observadorLayout.observe(marcaInicial);
-    }
-  }
   doc.addEventListener(
     "teczinho:posicionar-no-titulo",
-    () => posicionarInicialNoTitulo(true),
+    () => posicionarNoCantoInicial(true),
     { once: true },
   );
   doc
     .getElementById("bootScreen")
-    ?.addEventListener("close", () => posicionarInicialNoTitulo(true), {
+    ?.addEventListener("close", () => posicionarNoCantoInicial(true), {
       once: true,
     });
 
@@ -487,8 +418,8 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      left: raiz.getBoundingClientRect().left,
-      top: raiz.getBoundingClientRect().top,
+      left: avatar.getBoundingClientRect().left,
+      top: avatar.getBoundingClientRect().top,
       startedAt: Date.now(),
       moved: false,
     };
@@ -530,15 +461,18 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     gesto = null;
     raiz.classList.remove("teczinho-arrastando");
     if (atual.moved) {
+      // Solto pelo usuário, termina ancorado no canto mais próximo: o
+      // balão abre daí para dentro e o canto persiste entre etapas.
+      if (posicaoAtual) {
+        const canto = posicaoNoCanto(posicaoAtual.x, posicaoAtual.y);
+        aplicarPosicao(canto.x, canto.y);
+      }
       try {
         armazenamento.setItem(POSICAO_SESSAO, JSON.stringify(posicaoAtual));
       } catch {
         /* A posição permanece durante a página mesmo sem sessionStorage. */
       }
       toqueProcessado = true;
-      // Arrastar fixa a posição escolhida: o balão não é reposicionado sozinho
-      // depois de solto (ver posicaoFixadaPeloUsuario).
-      fixadaPeloUsuario = true;
       return;
     }
     if (Date.now() - atual.startedAt >= TEMPO_ARRASTO) {
@@ -552,21 +486,35 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     agendarPosicionamento(posicionarAjudaContextual);
     if (posicaoAtual) aplicarPosicao(posicaoAtual.x, posicaoAtual.y);
   }
+  // Pelo teclado, as setas movem o Teczinho entre os cantos da tela
+  // (esquerda/direita trocam a lateral, cima/baixo trocam a fileira).
   avatar.addEventListener("keydown", (event) => {
     const direcoes = {
-      ArrowLeft: [-16, 0],
-      ArrowRight: [16, 0],
-      ArrowUp: [0, -16],
-      ArrowDown: [0, 16],
+      ArrowLeft: "esquerda",
+      ArrowRight: "direita",
+      ArrowUp: "superior",
+      ArrowDown: "inferior",
     };
     const direcao = direcoes[event.key];
-    if (!direcao) return;
+    if (!direcao || !posicaoAtual) return;
     event.preventDefault();
-    const box = raiz.getBoundingClientRect();
     ancoragemInicialAtiva = false;
     restaurouPosicao = true;
     posicaoAutomatica = false;
-    aplicarPosicao(box.left + direcao[0], box.top + direcao[1]);
+    let [vertical, horizontal] = cantoDe(posicaoAtual.x, posicaoAtual.y).split(
+      "-",
+    );
+    if (direcao === "esquerda" || direcao === "direita") horizontal = direcao;
+    else vertical = direcao;
+    const { width, height } = dimensoesAvatar();
+    aplicarPosicao(
+      horizontal === "direita"
+        ? Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL)
+        : MARGEM_VISIVEL,
+      vertical === "inferior"
+        ? Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL)
+        : MARGEM_VISIVEL,
+    );
   });
   // Clicar no balão aberto esconde a fala (mesmo gesto de alternar do avatar).
   fala.addEventListener("click", () => {
@@ -605,49 +553,18 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     const agendar = win.requestAnimationFrame || ((callback) => callback());
     agendar(() => {
       reajusteAgendado = false;
-      if (ancoragemInicialAtiva && !restaurouPosicao)
-        posicionarInicialNoTitulo(true);
-      else if (posicaoAtual && raiz.getClientRects().length)
-        aplicarPosicao(
+      if (posicaoAtual && raiz.getClientRects().length) {
+        const canto = posicaoNoCanto(
           ajustarPosicaoParaViewport(posicaoAtual.x),
           posicaoAtual.y,
         );
+        aplicarPosicao(canto.x, canto.y);
+      }
       posicionarAjudaContextual();
     });
   }
   win.addEventListener("resize", programarReajuste);
   win.visualViewport?.addEventListener("resize", programarReajuste);
-  // Com o balão aberto, o conteúdo por baixo muda (checklist que surge, texto
-  // que cresce, rolagem). Reescolhe a posição sem cobrir botões ou campos.
-  let reposicionamentoAgendado = false;
-  function reposicionarSeBalaoAberto() {
-    if (reposicionamentoAgendado || !balaoVisivel() || !posicaoAtual) return;
-    if (posicaoFixadaPeloUsuario()) return;
-    reposicionamentoAgendado = true;
-    const agendar = win.requestAnimationFrame || ((callback) => callback());
-    agendar(() => {
-      reposicionamentoAgendado = false;
-      if (balaoVisivel() && posicaoAtual && !gesto) posicionarBalaoSeguro();
-    });
-  }
-  win.addEventListener("scroll", reposicionarSeBalaoAberto, {
-    passive: true,
-    capture: true,
-  });
-  if (win.MutationObserver) {
-    new win.MutationObserver(reposicionarSeBalaoAberto).observe(doc.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: [
-        "hidden",
-        "class",
-        "data-menu-assistencia",
-        "data-guided",
-      ],
-    });
-  }
   if (win.ResizeObserver) {
     const observador = new win.ResizeObserver(programarReajuste);
     observador.observe(raiz);

@@ -74,18 +74,13 @@ async function andar(page, responder, rotulo) {
     passos.push(titulo);
     await responder(titulo);
     if (!(await page.locator("#flowNext").isVisible())) return passos;
-    const antes = (await page.locator("#flowCount").textContent()) + titulo;
+    const antes = titulo;
     await page.locator("#flowNext").click();
     await expect
-      .poll(
-        async () =>
-          (await page.locator("#flowCount").textContent()) +
-          (await page.locator("#flowTitle").textContent()),
-        {
-          timeout: 3000,
-          message: `${rotulo}: ${titulo}; passos ${passos.join(" → ")}`,
-        },
-      )
+      .poll(async () => await page.locator("#flowTitle").textContent(), {
+        timeout: 3000,
+        message: `${rotulo}: ${titulo}; passos ${passos.join(" → ")}`,
+      })
       .not.toBe(antes);
   }
   throw new Error(`${rotulo}: guia não terminou: ${passos.join(" → ")}`);

@@ -847,8 +847,19 @@ body[data-menu-assistencia] {
 }
 body[data-menu-assistencia] > .tech-header,
 body[data-menu-assistencia] #main > :not(dialog),
-body[data-menu-assistencia] .site-footer-content > :not(#acessoTecnico) {
+body[data-menu-assistencia]
+  .site-footer-content
+  > :not(#acessoTecnico):not(.site-footer-versao) {
   display: none !important;
+}
+/* Versão/build visíveis também no menu da assistência (atrás da senha),
+   sem ficarem sob o Teczinho no canto. */
+body[data-menu-assistencia] .site-footer-versao {
+  padding-inline-end: 4.5rem;
+}
+/* O conteúdo da seção aberta não nasce sob a barra fixa de retorno. */
+body[data-menu-assistencia] #conteudoAssistencia {
+  padding-top: calc(84px + env(safe-area-inset-top));
 }
 body[data-menu-assistencia] #main {
   padding: 0;
@@ -860,12 +871,116 @@ body[data-menu-assistencia] .site-footer {
   border: 0;
   background: transparent;
 }
+/* A grade de menus ocupa a largura inteira disponível (sem coluna
+   centralizada com sobra dos lados), mantidos os dois cliques por item. */
+body[data-menu-assistencia] .site-footer {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
 body[data-menu-assistencia] .site-footer-content {
-  max-width: 740px;
-  margin: auto;
+  max-width: none;
+  margin: 0;
+  align-items: stretch;
 }
 body[data-menu-assistencia] .technical-access {
-  margin: 0 auto;
+  margin: 0;
+  width: 100%;
+}
+/* A descrição do item tocado é uma faixa no fluxo, logo após a grade:
+   a página do menu vira uma coluna de altura cheia, a grade rola por
+   dentro e a faixa fica sempre visível sem rolar — sem cobrir item,
+   rodapé ou versão. Sai no segundo clique do item ou ao trocar de item. */
+body[data-menu-assistencia] .site-footer {
+  height: 100dvh;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden;
+}
+body[data-menu-assistencia] .site-footer-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+}
+/* O <details> não encolhe os filhos como container flex (medição em
+   teste: altura de conteúdo estoura a coluna). Com display:contents, os
+   filhos participam direto da coluna do rodapé, que encolhe certo. */
+body[data-menu-assistencia] .technical-access {
+  display: contents !important;
+}
+body[data-menu-assistencia] .technical-access > summary,
+body[data-menu-assistencia] .technical-access > button {
+  flex: none;
+}
+body[data-menu-assistencia] #conteudoAssistencia {
+  /* Altura explícita: nesta cadeia o encolhimento flex aninhado não
+     resolve (medição: item fica com a altura do conteúdo e estoura a
+     tela). A reserva cobre summary, sair, versão, sobre e respiros do
+     rodapé; com altura definida, nav e grade encolhem certo abaixo. */
+  height: calc(100dvh - 215px);
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Os displays da cadeia são disputados com os temas (grid/bloco); o
+   !important garante a coluna flexível do menu em qualquer ordem.
+   flex-basis auto (não 0%): em cadeia aninhada o % não resolve e o item
+   não encolhe; com auto + min-height 0, o shrink encolhe até caber. */
+body[data-menu-assistencia] .mode-switch {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+}
+body[data-menu-assistencia] .technical-access .abas-principais {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto !important;
+}
+body[data-menu-assistencia] .technical-menu-descricao:not([hidden]) {
+  flex: none;
+  margin: 8px 0 0;
+  pointer-events: none;
+}
+body[data-menu-assistencia] #btnNovoAtendimento {
+  flex: none;
+}
+/* Criação assistida de OS: campos revisáveis antes de salvar. */
+.assistida-dialog {
+  width: min(92vw, 34rem);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.assistida-dialog label {
+  display: block;
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+.assistida-dialog input,
+.assistida-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0.25rem;
+}
+.assistida-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.assistida-foto-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+.assistida-aviso {
+  min-height: 1.2em;
 }
 body[data-menu-assistencia] .technical-access > summary {
   list-style: none;

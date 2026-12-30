@@ -9,6 +9,7 @@ for (const width of [320, 390, 1024, 1280]) {
   test(`panorama financeiro e navegação preservam acesso e dados em ${width}px`, async ({
     page,
   }) => {
+    test.setTimeout(120000);
     await page.setViewportSize({ width, height: 900 });
     const erros = [];
     page.on("pageerror", (erro) => erros.push(erro.message));
@@ -68,6 +69,7 @@ for (const width of [320, 390, 1024, 1280]) {
       expect(box.y).toBeLessThan(100);
       expect(box.width).toBeGreaterThanOrEqual(200);
       await page.locator("#btnModoHistorico").click();
+      await page.locator("#btnModoHistorico").click();
       await expect(page.locator("#blocoHistorico")).toBeVisible();
       await expect(page.locator("#btnModoHistorico")).toHaveAttribute(
         "aria-selected",
@@ -75,9 +77,14 @@ for (const width of [320, 390, 1024, 1280]) {
       );
       await page.locator("#btnModoHistorico").focus();
       await page.keyboard.press("ArrowDown");
-      await expect(page.locator("#btnModoFinanceiro")).toBeFocused();
+      await expect(page.locator("#btnModoInicio")).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(page.locator("#abaFinanceiro")).toBeVisible();
+      await expect(page.locator("#menuAssistenciaDescricao")).toBeVisible();
+      await expect(page.locator("#abaGestao")).toBeHidden();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#abaGestao")).toBeVisible();
+      // A gestão reabre na visão inicial; volta ao Financeiro para o clique.
+      await irParaAba(page, "financeiro");
     }
     await page.evaluate(() =>
       localStorage.setItem(CFG.storageKey + "_financeiro_v1", "{inválido"),

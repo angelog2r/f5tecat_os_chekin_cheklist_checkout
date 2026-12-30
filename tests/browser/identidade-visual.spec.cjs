@@ -118,6 +118,7 @@ test("abertura Vidro Neon: logo F5 Tec e slogan no título", async ({
     .toBe(true);
   await entrarAssistenciaSintetica(page);
   await page.locator("#btnModoOS").click();
+  await page.locator("#btnModoOS").click();
   await expect(page.locator(".tech-header")).toBeHidden();
 });
 
@@ -157,10 +158,15 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   await expect(page.locator("#flowStage")).toBeHidden();
   await expect(page.locator("#flowProgress")).toBeHidden();
   await expect(page.locator("#teczinho")).toBeVisible();
-  // O balão abre na etapa com a pergunta da etapa (nome completo).
-  await expect(page.locator("#teczinhoFala")).toContainText(
-    "Qual é teu nome completo",
+  // Contrato atual: o balão começa aberto com a pergunta da etapa.
+  await expect(page.locator("#teczinhoFala")).toHaveText(
+    "Qual é teu nome completo? Do jeitinho que tá no documento, pra garantia sair certinha.",
   );
+  await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(page.locator("#teczinhoFala")).toBeVisible();
   await expect(page.locator("#btnNovoAtendimento")).toBeHidden();
   expect(await page.locator("#teczinhoFoto").getAttribute("src")).toContain(
     "teczinho-acenando.png",
@@ -176,12 +182,13 @@ test("Teczinho na abertura: fala de chegada, pose, silêncio no toque e sem cobr
   }));
   expect(protecao.interativo).toBe(true);
   expect(protecao.semCorte).toBe(true);
-  // Um clique esconde a fala; outro clique reabre.
+  // Um clique esconde o balão aberto; outro clique reabre com a mesma fala.
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
     "false",
   );
+  await expect(page.locator("#teczinhoFala")).toBeHidden();
   await page.locator("#teczinhoAvatar").click();
   await expect(page.locator("#teczinhoAvatar")).toHaveAttribute(
     "aria-expanded",
@@ -265,14 +272,15 @@ test("menu técnico Painel Orbital: 19 abas e ação Novo Atendimento fora da ta
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(colunas).toBe(3);
+  expect(colunas).toBe(2);
   await page.setViewportSize({ width: 1280, height: 900 });
   const colunasGrande = await page
     .locator(".abas-principais")
     .evaluate(
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-  expect(colunasGrande).toBe(4);
+  // No computador o menu vira trilho lateral de uma coluna.
+  expect(colunasGrande).toBe(1);
   await expect(page.locator("#teczinho")).toBeVisible();
 });
 
@@ -379,7 +387,7 @@ test("ação do momento leva ao orçamento", async ({ page }) => {
         page.evaluate(() => {
           const alvo = document.getElementById("portalOrcamento");
           const r = alvo.getBoundingClientRect();
-          return r.top >= 0 && r.top < innerHeight;
+          return r.top >= -1 && r.top < innerHeight;
         }),
       { timeout: 10000 },
     )

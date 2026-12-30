@@ -12,7 +12,10 @@
   const status = document.getElementById("bootStatus");
   const MIN_VISIBLE_MS = 5000,
     STEP_INTERVAL_MS = 1125,
-    READY_HOLD_MS = 500;
+    READY_HOLD_MS = 500,
+    // Tempo da página Sobre: o mesmo da barrinha de contagem
+    // (.presentation-timer, 10s). Ao terminar, o atendimento começa sozinho.
+    APRESENTACAO_MS = 10000;
   let shownAt = 0;
   let completed = 0,
     displayed = 0,
@@ -23,6 +26,7 @@
     watchdog = null,
     presentationTimer = null;
   let presenting = false;
+  let ultimoFoco = null;
   const messages = [
     "Interface e configuração carregadas.",
     "Calendário e módulos preparados.",
@@ -60,6 +64,8 @@
   function dismiss({ focusPage = true } = {}) {
     if (finished) return;
     finished = true;
+    const eraReaberto = dialog.dataset.modo === "reaberto";
+    delete dialog.dataset.modo;
     // Reseta o estado da apresentação: sem isto, `presenting` e
     // data-phase ficavam presos e o Sobre nunca reabria na mesma carga.
     presenting = false;
@@ -78,9 +84,15 @@
     }
     if (dialog.open) dialog.close();
     revelarConteudo();
-    // Nunca rouba o foco de diálogos de acesso/erro abertos pela aplicação.
-    if (focusPage && hadFocus && !document.querySelector("dialog[open]")) {
-      document.getElementById("formOS")?.focus({ preventScroll: true });
+    // Sobre reaberto volta o foco para onde o usuário estava; a abertura
+    // inicial foca o formulário. Nunca rouba o foco de outros diálogos.
+    if (!document.querySelector("dialog[open]")) {
+      if (eraReaberto && ultimoFoco && ultimoFoco.isConnected) {
+        ultimoFoco.focus({ preventScroll: true });
+        ultimoFoco = null;
+      } else if (focusPage && hadFocus) {
+        document.getElementById("formOS")?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -100,12 +112,22 @@
   function present() {
     if (finished || failed || presenting) return;
     presenting = true;
+    delete dialog.dataset.modo;
+    const voltarInicial = document.getElementById("presentationVoltar");
+    if (voltarInicial) voltarInicial.hidden = true;
     dialog.dataset.phase = "presentation";
     document.getElementById("bootLoadingPanel").hidden = true;
     document.getElementById("presentationPanel").hidden = false;
     dialog.setAttribute("aria-labelledby", "presentationTitle");
     dialog.setAttribute("aria-describedby", "presentationDescription");
     document.getElementById("presentationTitle").focus({ preventScroll: true });
+    // A página Sobre avança sozinha ao fim do seu tempo (contagem da
+    // barrinha): dispensa para o atendimento sem clique, na primeira
+    // abertura e em toda recarga. O Sobre reaberto pelo botão
+    // (reapresentar) não arma este timer: continua fechável na mão e
+    // volta para onde estava, sem reiniciar o atendimento.
+    clearTimeout(presentationTimer);
+    presentationTimer = setTimeout(() => dismiss(), APRESENTACAO_MS);
   }
 
   // Reabrir a apresentação aprovada (Sobre / boas-vindas) por decisão real do
@@ -117,6 +139,10 @@
     clearTimeout(presentationTimer);
     presenting = true;
     finished = false;
+    ultimoFoco = document.activeElement;
+    dialog.dataset.modo = "reaberto";
+    const voltarReaberto = document.getElementById("presentationVoltar");
+    if (voltarReaberto) voltarReaberto.hidden = false;
     if (!dialog.open) dialog.showModal();
     dialog.dataset.phase = "presentation";
     document.getElementById("bootLoadingPanel").hidden = true;
@@ -249,13 +275,17 @@
   document
     .getElementById("bootRetry")
     .addEventListener("click", () => window.location.reload());
+  document
+    .getElementById("presentationVoltar")
+    ?.addEventListener("click", () => dismiss());
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     dismiss();
   });
-  // Sobre não fecha sozinho: fecha por Esc, por toque fora do cartão ou pelo
-  // acesso permanente "Sobre a F5 Tec". Na abertura inicial (carregamento),
-  // toques não fecham nada.
+  // Na abertura inicial, o Sobre avança sozinho ao fim do seu tempo (timer
+  // armado em present()) e também fecha por Esc ou por toque fora do cartão;
+  // reaberto pelo acesso permanente "Sobre a F5 Tec", fecha só na mão, sem
+  // avançar sozinho. Na fase de carregamento, toques não fecham nada.
   dialog.addEventListener("click", (event) => {
     if (dialog.dataset.phase !== "presentation") return;
     const r = document

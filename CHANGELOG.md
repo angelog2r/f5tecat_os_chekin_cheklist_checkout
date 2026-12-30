@@ -5,6 +5,124 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.4]
+
+### Teczinho, títulos, logo e larguras
+
+- **Teczinho**: o balão não cobre título, campo, botão, aba, rodapé, Termos,
+  checklist, Execução ou menu nas telas de check-in e revisão; a posição escolhida
+  ao arrastar segue fixa.
+- **Balão e perguntas**: a fala de Tele-Busca e Entrega segue a pergunta da
+  etapa; o "?" de ajuda da etapa não se repete no menu da assistência.
+- **Títulos**: o título de cada etapa não fica atrás da barra do topo.
+- **Acesso técnico**: a sessão técnica não persiste; recarregar ou fechar pede
+  a senha de novo. Cancelar recolhe a área técnica com o foco no resumo dela, e
+  o campo de senha só mostra erro depois de tentar.
+- **Layout**: logo completo e alinhado no computador; cabeçalho, formulário,
+  Sobre, revisão e rodapé usam a mesma largura no computador e as mesmas
+  margens no celular.
+- **Novo atendimento**: o campo Nome vem vazio, sem exemplo pré-preenchido; o
+  rascunho em andamento e os dados reais seguem preservados.
+- **Nuvem e equipe**: o campo de e-mail segue o mesmo estilo dos demais campos.
+
+## [1.34.3]
+
+### Correção do Menu da assistência (área técnica)
+
+- Menu ocupando a tela a partir do topo, sem centralização vertical nem
+  vazio grande em cima ou embaixo, no celular e no computador.
+- Grade 2 em 2 fechando sem célula vazia ao lado de item sozinho, sem
+  apagar função nem item; primeiro clique descrição, segundo abre.
+- Título, Recolher navegação e Bloquear área técnica sem ficar fixos por
+  cima da grade nem cortar itens ao rolar.
+- Botão Novo Atendimento visível no menu; Recolher esconde a grade e
+  Expandir mostra de volta; corte na borda esquerda do item selecionado
+  corrigido; cabeçalho alinhado sem texto cortado.
+
+## [1.34.2]
+
+### Padronização visual total e Teczinho inteiro
+
+- Tokens únicos de tamanho, altura, padding, raio, fonte, espaçamento e
+  vidro aplicados a todos os botões e controles clicáveis do fluxo do
+  cliente e da área técnica, com uma paleta só.
+- Rodapé, etapas de pergunta, tipo e senha do aparelho, checklist,
+  Termos, Revisar respostas, menu da assistência e demais menus no mesmo
+  padrão; selecionado verde para Sim e vermelho nítido para Não.
+- Boas-vindas e Sobre sem vazios gigantes; Sobre reaberto só para ler,
+  voltando de onde estava.
+- Teczinho inteiro visível no canto, balão de vidro com rabinho ligando
+  ao personagem, texto sempre da etapa atual, arrasto fixo onde solto.
+
+## [1.34.1]
+
+### Prova de uso real com dados fictícios
+
+- Conferência clicando nos dois tamanhos de tela (celular e computador),
+  com e sem OS salva e após recarregar a página: criação manual e
+  assistida de OS fictícia, sessão técnica, balão do Teczinho, check-in
+  do cliente e revisar respostas com envio pelo WhatsApp.
+- Correções apenas do que essa conferência achar, sem tocar em dados
+  existentes, fotos, Termos ou nos temas fora do escopo.
+- **Criação assistida clicada**: a conferência achou nome vazio em
+  "meu nome é ...", em nome seguido de "para conserto" e em nome seguido
+  de verbo ("ligou do ..."), além de modelo perdendo o número final
+  ("Redmi Note 13") e defeito trocado pelo trecho de apresentação.
+  Corrigido no extrator, sempre com revisão antes de salvar.
+
+## [1.34.0]
+
+### Cliente limpo, Teczinho sem atrapalhar e sessão técnica preservada
+
+- **Check-in do cliente**: sem contagem de perguntas e sem barra de
+  progresso em nenhuma etapa — título, ajuda do Teczinho, validação e
+  acessibilidade continuam; cliente segue sem login, sem e-mail e sem IMEI.
+- **Balão do Teczinho**: o clique atravessa o balão (ele não bloqueia
+  botão, campo nem rodapé em nenhum painel, inclusive Termos e Revisar
+  respostas); altura limitada com rolagem interna. Esconder/reabrir segue
+  no avatar e a posição arrastada continua entre etapas.
+- **Ajuda atrás da senha**: balão com um texto por painel (Quadro,
+  Calendário, Início e demais), atualizado ao abrir cada tela, sem
+  duplicar com o bloco de ajuda. Faixa de descrição do menu agora vive no
+  fluxo, após a grade: visível sem rolar e sem cobrir item, rodapé ou
+  versão; a grade rola por dentro.
+- **Acesso Restrito**: nenhum erro antes de tentativa inválida de verdade;
+  envio vazio não conta como tentativa e digitar limpa o erro.
+- **Sessão técnica**: abrir Novo Atendimento e navegar pelos painéis não
+  derruba mais o desbloqueio; a senha volta a ser pedida só ao bloquear
+  ou sair. Trava do modo cliente preservada.
+- **Criação assistida**: a extração também encontra o nome no começo do
+  texto e após "para ...", além de rótulos usuais — sempre revisável
+  antes de salvar, nada salva sozinho. Diálogo com altura limitada e
+  rolagem interna: nada encosta ou corta nas bordas no celular e no
+  computador; voz e foto seguem só com ação explícita. Leitura de texto
+  da foto (OCR) continua não entregue.
+- **Revisar respostas**: o diálogo abre sempre no topo, com título e
+  início visíveis, no celular e no computador.
+
+## [1.33.0]
+
+### Menu, criação de OS e navegação técnica
+
+- **Menu da assistência**: a descrição do item tocado fica numa faixa fixa
+  visível na tela (sem rolar até o fim da grade); primeiro clique descreve,
+  segundo abre, outro item troca a descrição.
+- **Criar nova OS**: o registro novo nasce válido para o validador do
+  histórico (criação pelo Início não falha mais ao salvar).
+- **Criação assistida de OS**: texto, voz (onde o navegador oferece) e foto
+  preenchem nome, telefone, aparelho e defeito para revisão; nada é salvo
+  sem clique explícito após a revisão. Sem serviço pago.
+- **Quadro**: todas as etapas reais do fluxo são colunas (pré-check-in e
+  recebido nas colunas certas); "Outros estados / legados" só para status
+  desconhecido. Arrastar ou mover usa o status canônico da etapa.
+- **Navegação técnica**: no computador, trilho lateral também na home da
+  assistência; no celular, grade de dois por linha. A seleção do menu
+  acompanha a tela aberta pelo Acesso rápido. Estoque e Novo Atendimento
+  ocupam a largura da grade.
+- **Defeitos menores**: Calendário abre na data de hoje; "Abrir" não quebra
+  em duas linhas; ajuda do Teczinho sem duplicar nos painéis; balão sem
+  corte lateral; rodapé com versão e build do commit visíveis no menu.
+
 ## [1.32.0]
 
 ### Versão em fonte única
@@ -25,21 +143,16 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - **CPF**: a fala do Teczinho diz que o CPF ajuda a validar a garantia e mantém
   "digite 0" para não informar; o aviso visível repetido saiu da tela e o texto
   segue para leitores de tela.
-- **Teczinho no celular e no computador**: o balão nunca cobre título, campo,
-  botão, aba, rodapé, Termos, checklist, Execução ou menu, e se reposiciona ao
-  rolar ou quando o conteúdo muda; arrastar fixa a posição escolhida.
-- **Balão e perguntas**: a fala de Tele-Busca e Entrega segue a pergunta da
-  etapa; a ajuda duplicada \"Ajuda desta etapa\" saiu de Histórico, Backup e Base
-  anterior.
-- **Títulos**: o título de cada etapa não fica atrás da barra do topo.
-- **Acesso técnico**: a sessão técnica não persiste; recarregar ou fechar pede a
-  senha de novo. Cancelar recolhe a área técnica, e o campo de senha só mostra
-  erro depois de tentar.
-- **Layout**: logo completo e alinhado; cabeçalho, formulário, Sobre, revisão e
-  rodapé usam a mesma largura no computador e as mesmas margens no celular.
-- **Novo atendimento**: o campo Nome vem vazio, sem exemplo pré-preenchido; o
-  rascunho em andamento e os dados reais seguem preservados.
-- **Nuvem e equipe**: o campo de e-mail segue o mesmo estilo dos demais campos.
+- **Cliques sob o balão**: a caixa transparente do Teczinho não captura mais o
+  ponteiro (só avatar e a caixa da fala capturam), a fala clicável esconde de
+  verdade e o posicionamento seguro também evita resumos clicáveis (summary),
+  como o do acesso técnico. Nas abas técnicas sem etapa, o balão aberto entra
+  no fluxo da página em vez de ficar fixo sobre os controles.
+- **Termos**: o bloco do fluxo ganhou "Ler os termos completos", que abre o
+  diálogo integral com botão próprio de fechamento; o rodapé segue sem botão
+  de Termos e o texto é o mesmo texto canônico do bloco do fluxo.
+- **Calendário do fluxo**: o `aria-invalid` marcado pelo fluxo guiado não é mais
+  apagado pela rotina de pendências enquanto o campo seguir vazio.
 
 ## [1.31.0]
 

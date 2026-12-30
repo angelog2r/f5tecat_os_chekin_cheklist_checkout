@@ -24,9 +24,33 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
   doc.getElementById("cliente").value = "Cliente fictício em edição";
   const inicial = w.localStorage.getItem("f5tec_os_history_v1");
   const botoes = [...doc.querySelectorAll('.abas-principais [role="tab"]')];
+  // Ordem da grade por grupos: etapas da OS, gestão, administração.
   assert.deepEqual(
     botoes.map((b) => b.dataset.modo),
-    [...MODOS_SISTEMA],
+    [
+      "cliente",
+      "tecnico",
+      "os",
+      "checkout",
+      "historico",
+      "inicio",
+      "quadro",
+      "lista",
+      "calendario",
+      "cadastros",
+      "interna",
+      "lembretes",
+      "contratos",
+      "estoque",
+      "financeiro",
+      "catalogo",
+      "importacao",
+      "assinatura",
+      "backup",
+      "recuperacao",
+      "equipe",
+      "configuracoes",
+    ],
   );
   const rotulos = [
     "Triagem",
@@ -34,8 +58,6 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     "Orçamento",
     "Execução",
     "Histórico",
-    "Financeiro",
-    "Catálogo",
     "Início",
     "Quadro",
     "Lista",
@@ -45,6 +67,8 @@ test("cada função tem aba no mesmo nível; seleção, painel e bloqueio são c
     "Lembretes",
     "Contratos",
     "Estoque",
+    "Financeiro",
+    "Catálogo",
     "Importações técnicas",
     "Assinaturas",
     "Backup completo",

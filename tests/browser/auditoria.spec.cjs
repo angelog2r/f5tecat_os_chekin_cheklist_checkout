@@ -134,14 +134,18 @@ test("QC-04: reenvio na aba 3 usa valores revisados e preserva original", async 
   });
   await page.evaluate(() => alternarModo("os", true));
   const botao = page.locator("#btnReenviarPreOrcamento");
+  // Sincroniza pela evidência do envio: o botão só reabilita no fim do
+  // envio assíncrono, e sob carga isso pode passar da espera padrão.
+  const envios = () => page.evaluate(() => window.mensagensTeste.length);
   await botao.click();
+  await expect.poll(envios, { timeout: 15000 }).toBe(1);
   await expect(botao).toBeEnabled();
   const valor = page.locator(".registro-valor-input").first();
   await valor.fill("200,00");
   await valor.press("Tab");
   await botao.click();
+  await expect.poll(envios, { timeout: 15000 }).toBe(2);
   await expect(botao).toBeEnabled();
-  expect(await page.evaluate(() => window.mensagensTeste.length)).toBe(2);
   expect(await page.evaluate(() => window.mensagensTeste[1])).toContain(
     "200,00",
   );
@@ -183,6 +187,7 @@ test("QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
   );
   await page.evaluate(() => alternarModo("cliente", true));
   await page.locator("#voltarMenuAssistencia").click();
+  await page.locator("#btnNovoAtendimento").click();
   await page.locator("#btnNovoAtendimento").click();
   await page.locator("#dialogoBotoes button[value=ok]").click();
   await expect(page.locator("#cliente")).toHaveValue("");

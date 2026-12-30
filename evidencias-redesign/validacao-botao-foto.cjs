@@ -24,15 +24,13 @@ async function andar(page, responder) {
     const titulo = await page.locator("#flowTitle").textContent();
     await responder();
     if (!(await page.locator("#flowNext").isVisible())) return;
-    const antes = (await page.locator("#flowCount").textContent()) + titulo;
+    const antes = titulo;
     await page.locator("#flowNext").click();
     await expect
-      .poll(
-        async () =>
-          (await page.locator("#flowCount").textContent()) +
-          (await page.locator("#flowTitle").textContent()),
-        { timeout: 5000, message: `Etapa ${titulo}` },
-      )
+      .poll(async () => await page.locator("#flowTitle").textContent(), {
+        timeout: 5000,
+        message: `Etapa ${titulo}`,
+      })
       .not.toBe(antes);
   }
   throw Error("Guia não terminou");

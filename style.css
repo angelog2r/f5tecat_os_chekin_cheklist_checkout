@@ -247,7 +247,6 @@ input[type="text"],
 input[type="tel"],
 input[type="number"],
 input[type="url"],
-input[type="email"],
 input[type="file"],
 input[type="password"],
 input[type="datetime-local"],
@@ -1457,6 +1456,11 @@ dialog p {
   color: var(--f5-texto-suave);
   font-size: 0.85rem;
 }
+/* "Abrir" nunca quebra em duas linhas na linha da OS recente. */
+.inicio-os button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .gestao-lista {
   display: flex;
   flex-direction: column;
@@ -1806,12 +1810,11 @@ button:not(.teczinho-avatar):disabled {
   }
 }
 
-/* Mensagem de senha incorreta só aparece depois de uma tentativa. */
+/* Senha incorreta/vazia: o alerta só aparece depois de tentar. */
 #erroSenhaAbas[hidden] {
   display: none !important;
 }
-
-/* Título da etapa nunca fica atrás da barra do topo ao avançar. */
+/* O título da etapa não fica atrás da barra fixa do topo. */
 #flowTitle {
   scroll-margin-top: 96px;
 }

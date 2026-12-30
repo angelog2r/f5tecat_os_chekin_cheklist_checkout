@@ -116,9 +116,20 @@ test("Dark Tech: salvar e limpar não altera histórico, rascunhos ou fotos da o
   expect(
     await page.evaluate((k) => localStorage.getItem(k), original.key),
   ).toBe(original.historico);
-  expect(await page.evaluate(() => localStorage.getItem(CFG.rascunhoKey))).toBe(
-    original.rascunho,
-  );
+  // A página dona pode ressalvar o próprio rascunho na sincronia entre
+  // abas: id da aba, chave de fotos e instante mudam; o conteúdo fica.
+  const rascunhoComparado = (bruto) => {
+    const dados = JSON.parse(bruto);
+    delete dados.abaRascunho;
+    delete dados.chaveFotosRascunho;
+    delete dados.salvoEm;
+    return dados;
+  };
+  expect(
+    rascunhoComparado(
+      await page.evaluate(() => localStorage.getItem(CFG.rascunhoKey)),
+    ),
+  ).toEqual(rascunhoComparado(original.rascunho));
   expect(
     await page.evaluate(
       async () => (await fotosRascunho.ler("original-foto")).length,

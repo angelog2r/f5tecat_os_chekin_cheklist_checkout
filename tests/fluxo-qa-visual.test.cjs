@@ -60,8 +60,11 @@ test("fluxo cliente não duplica orientações, recolhe privacidade e usa termos
   );
   assert.equal(doc.getElementById("ajudaRecebimentoBancada"), null);
   assert.equal(doc.querySelectorAll("#btnNovoAtendimento").length, 1);
-  assert.ok(
+  // Fora da grade rolável: fica no fim da coluna do menu, sempre visível.
+  assert.ok(doc.getElementById("btnNovoAtendimento").closest(".mode-switch"));
+  assert.equal(
     doc.getElementById("btnNovoAtendimento").closest(".abas-principais"),
+    null,
   );
   assert.match(
     fs.readFileSync(path.join(__dirname, "../dark-tech.css"), "utf8"),

@@ -124,9 +124,6 @@ for (const ambiente of ["./", "./dark-tech/"]) {
       );
       await destino.locator("#backupCompletoRecarregar").click();
       await fecharSobre(destino);
-      // Recarregar exige a senha de novo; aqui o desbloqueio é o mesmo atalho de
-      // teste usado em abrir() (não prova a senha).
-      await destino.evaluate(() => alternarModo("historico", true));
       await abrirFerramentaInterna(destino, "clientesLocal");
       await expect(destino.locator("#clientesLista")).toContainText(
         "Pessoa XLSX QA",

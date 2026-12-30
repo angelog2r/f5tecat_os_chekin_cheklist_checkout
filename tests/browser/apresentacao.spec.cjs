@@ -16,8 +16,14 @@ test("Boot de 5s, apresentação de 10s e logo exclusivo, acessíveis em celular
   await expect(page.locator("#presentationPanel")).toBeVisible();
   await expect(page.locator("#bootLoadingPanel")).toBeHidden();
   await expect(page.locator("#presentationTitle")).toBeFocused();
-  // Sobre sem botões: a apresentação fecha sozinha em dez segundos.
-  await expect(page.locator("#presentationPanel button")).toHaveCount(0);
+  // Primeira abertura: o botão Voltar existe só para o Sobre reaberto pelo
+  // rodapé; na primeira abertura fica oculto e a apresentação avança sozinha.
+  await expect(page.locator("#presentationPanel button")).toHaveCount(1);
+  await expect(page.locator("#presentationVoltar")).toBeHidden();
+  await expect(page.locator("#presentationPanel")).not.toHaveAttribute(
+    "data-modo",
+    "reaberto",
+  );
   // A marca também está presente no cabeçalho da assistência.
   await expect(
     page.locator('img[src^="./logo-f5tec-transparente.png"]'),
