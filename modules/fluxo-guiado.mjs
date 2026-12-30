@@ -109,7 +109,21 @@ export function iniciarFluxoGuiado({
         el.closest(".field")?.querySelector("label, legend") ||
         el.closest("section, fieldset")?.querySelector("h2, h3, legend");
       const nome = contexto?.textContent?.trim().replace(/\s*\*\s*$/, "");
-      summary.textContent = nome ? `Ajuda: ${nome}` : "Ajuda desta seção";
+      const rotulo = nome ? `Ajuda: ${nome}` : "Ajuda desta seção";
+      // Duas explicações da mesma seção viram um só painel "Ajuda", sem repetir o rótulo.
+      const escopo =
+        el.closest("[data-aba-funcao], section, fieldset, form") ||
+        document.body;
+      const existente = [
+        ...escopo.querySelectorAll("details[data-help-details]"),
+      ].find(
+        (d) => d.querySelector(":scope > summary")?.textContent === rotulo,
+      );
+      if (existente) {
+        existente.append(el);
+        return;
+      }
+      summary.textContent = rotulo;
       el.before(details);
       details.append(summary, el);
     };

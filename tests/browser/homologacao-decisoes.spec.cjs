@@ -54,6 +54,11 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   await page.reload();
   if (await page.locator("#bootScreen").evaluate((e) => e.open))
     await page.keyboard.press("Escape");
+  // Recarregar bloqueia a sessão técnica: a senha sintética é pedida de novo.
+  await page.locator("#acessoTecnico > summary").click();
+  await page.locator("#entrarAssistencia").click();
+  await page.locator("#senhaAbas").fill("senha-sintetica-homologacao");
+  await page.locator("#formAcessoProtegido button[type=submit]").click();
   await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
   await irParaAba(page, "os");
   await expect(page.locator("#blocoOS")).toBeVisible();

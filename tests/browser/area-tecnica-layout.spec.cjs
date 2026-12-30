@@ -1,6 +1,7 @@
 const { irParaAba } = require("../helpers/menu-navegacao.cjs");
 const {
   configurarAcessoSintetico,
+  entrarAssistenciaSintetica,
 } = require("../helpers/acesso-sintetico.cjs");
 const { test, expect } = require("@playwright/test");
 const { fecharSobre } = require("../helpers/sobre.cjs");
@@ -129,6 +130,8 @@ for (const ambiente of ["./", "./dark-tech/"]) {
     await irParaAba(page, "financeiro");
     await page.reload();
     await fecharSobre(page);
+    // Recarregar bloqueia a sessão técnica: a senha é pedida de novo.
+    await entrarAssistenciaSintetica(page);
     await expect(page.locator("#tituloMenuAssistencia")).toBeVisible();
     await irParaAba(page, "financeiro");
     await expect(page.locator("#abaFinanceiro")).toBeVisible();

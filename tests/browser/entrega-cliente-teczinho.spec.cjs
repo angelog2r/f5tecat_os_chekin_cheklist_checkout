@@ -212,6 +212,8 @@ test("item 4: Acesso Restrito sem erro antes de tentativa inválida real", async
   // Fechar e reabrir: nasce limpo.
   await page.locator("#cancelarSenha").click();
   await expect(page.locator("#dialogAcessoProtegido")).toBeHidden();
+  // Cancelar recolhe a área técnica: reabre o resumo antes de pedir a senha de novo.
+  await page.locator("#acessoTecnico > summary").click();
   await page.locator("#entrarAssistencia").click();
   await expect(page.locator("#dialogAcessoProtegido")).toBeVisible();
   await expect(page.locator("#erroSenhaAbas")).toBeHidden();
@@ -245,11 +247,12 @@ test("item 5: sessão técnica sobrevive ao Novo Atendimento e à navegação", 
     "aria-selected",
     "true",
   );
-  // Recarregar mantém a sessão local (sem pedir senha).
+  // Recarregar bloqueia a sessão técnica: a senha é pedida de novo.
   await page.reload();
   await page.waitForFunction(() => window.F5TECBoot);
   await page.keyboard.press("Escape");
-  await expect(page.locator("#dialogAcessoProtegido")).toBeHidden();
+  await expect(page.locator("#conteudoAssistencia")).toBeHidden();
+  await entrarAssistenciaSintetica(page);
   await expect(page.locator("#btnModoQuadro")).toBeVisible();
 });
 

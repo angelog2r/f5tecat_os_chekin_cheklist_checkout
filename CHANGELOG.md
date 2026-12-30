@@ -15,6 +15,8 @@ versão; o detalhe narrativo integral segue recuperável no histórico Git.
 - **Balão e perguntas**: a fala de Tele-Busca e Entrega segue a pergunta da
   etapa; o "?" de ajuda da etapa não se repete no menu da assistência.
 - **Títulos**: o título de cada etapa não fica atrás da barra do topo.
+- **Ajuda**: explicações da mesma seção (ex.: Backup completo) ficam em um só
+  painel "Ajuda", sem repetir o rótulo.
 - **Acesso técnico**: a sessão técnica não persiste; recarregar ou fechar pede
   a senha de novo. Cancelar recolhe a área técnica com o foco no resumo dela, e
   o campo de senha só mostra erro depois de tentar.

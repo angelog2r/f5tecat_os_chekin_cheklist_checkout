@@ -177,6 +177,8 @@ for (const width of [320, 390, 1280]) {
     await page.reload();
     await page.waitForFunction(() => window.F5TECBoot);
     await page.keyboard.press("Escape");
+    // Recarregar bloqueia a sessão técnica: a senha é pedida de novo.
+    await entrarAssistenciaSintetica(page);
     await expect(page.locator("body")).toHaveAttribute(
       "data-menu-assistencia",
       "",

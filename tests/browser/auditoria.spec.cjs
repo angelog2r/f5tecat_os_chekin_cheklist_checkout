@@ -185,6 +185,8 @@ test("QC-05: foto sobrevive ao refresh, senha não persiste e Novo Atendimento l
   await expect(page.locator("#avisoFotosRascunho")).toContainText(
     "recuperadas",
   );
+  // Recarregar exige a senha de novo; este trecho testa o rascunho, não o bloqueio.
+  await page.evaluate(() => alternarModo("tecnico", true));
   await page.evaluate(() => alternarModo("cliente", true));
   await page.locator("#voltarMenuAssistencia").click();
   await page.locator("#btnNovoAtendimento").click();
