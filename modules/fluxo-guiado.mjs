@@ -385,7 +385,6 @@ export function iniciarFluxoGuiado({
   const groups = new WeakMap();
   const field = (id) => $(id)?.closest(".field");
   const definitions = [
-    { title: "Checklist do cliente", nodes: () => [$("perguntasTriagem")] },
     {
       title: "Comodato · disponibilidade e identificação",
       nodes: () => [
@@ -560,8 +559,12 @@ export function iniciarFluxoGuiado({
     if (!unit || key !== "cliente") return "";
     if (unit.id === "blocoTermos")
       return "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.";
-    if (unit.id === "perguntasTriagem")
-      return "Responda esse checklist rapidinho para a gente fazer a entrada do aparelho (check-in).";
+    if (unit.closest("#perguntasTriagem")) {
+      const pergunta = title(unit).trim();
+      return pergunta
+        ? `${pergunta} Me responde rapidinho pra gente seguir.`
+        : "Responde esse checklist rapidinho para a gente fazer a entrada do aparelho (check-in).";
+    }
     const ids = controlsOf(unit).map((control) => control.id);
     const falas = {
       cliente:
@@ -608,7 +611,7 @@ export function iniciarFluxoGuiado({
       });
   }
   const context =
-    "#avisoAgendamentoPendente, #avisoDefeitosPorEscolha, #avisoCheckoutReprovado, #avisoComodatoIndisponivel, #avisoReprovado, #avisoReprovadoModo";
+    "#avisoAgendamentoPendente, #avisoComodatoCliente, #avisoDefeitosPorEscolha, #avisoCheckoutReprovado, #avisoComodatoIndisponivel, #avisoReprovado, #avisoReprovadoModo";
   function project(parent, unit, nodes = members(unit)) {
     for (const child of parent.children) {
       // Avisos críticos e o reinício confirmado nunca desaparecem no recorte.
@@ -886,7 +889,7 @@ export function iniciarFluxoGuiado({
       if (!options.some((el) => el.checked))
         return {
           el: options[0],
-          message: "Selecione uma opção para cada item do checklist.",
+          message: "Selecione uma opção para continuar.",
         };
     }
     for (const el of controls.filter((el) =>
@@ -903,7 +906,10 @@ export function iniciarFluxoGuiado({
         return {
           el,
           message:
-            el.validationMessage || "Confira este campo antes de continuar.",
+            el.id === "senha"
+              ? "Informe a senha do aparelho ou desenhe o padrão abaixo. Se não houver bloqueio, escreva “Sem senha”."
+              : el.validationMessage ||
+                "Confira este campo antes de continuar.",
         };
       if (
         el.id === "cpf" &&

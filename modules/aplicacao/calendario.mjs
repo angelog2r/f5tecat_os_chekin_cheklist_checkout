@@ -66,7 +66,7 @@ import {
   atualizarBloqueioBancada,
   atualizarConfirmacaoCliente,
 } from "./agendamento-entrega.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 
 export function atualizarDiaSemanaCalendario(chave) {
   const cfg = cfgCalendario(chave),

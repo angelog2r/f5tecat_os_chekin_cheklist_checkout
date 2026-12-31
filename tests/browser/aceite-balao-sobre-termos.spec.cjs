@@ -64,8 +64,9 @@ test("celular: boas-vindas, Sobre, atendimento, Sobre reabre e Termos", async ({
     "1 Pedimos que leia com atenção nossas políticas de atendimento:",
   );
   expect(await caixa.evaluate((el) => el.scrollTop)).toBe(0);
+  // Uma rolagem só: a caixa não rola por dentro; quem rola é a página.
   expect(await caixa.evaluate((el) => getComputedStyle(el).overflowY)).toBe(
-    "auto",
+    "visible",
   );
   await expect(page.locator("#aceiteTermos")).toBeVisible();
   // Volta à primeira etapa antes da recarga: a posição da etapa persiste na

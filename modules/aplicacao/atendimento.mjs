@@ -25,13 +25,13 @@ import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=26";
+} from "./checklists.mjs?v=27";
 import { atualizarMinimoDataCalendario } from "./calendario.mjs?v=26";
 import {
   atualizarVisibilidadeChecklistFinalizacao,
   atualizarVisibilidadeEnviarLaudo,
 } from "./diagnostico.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import { restaurarWorkflow } from "./workflow.mjs?v=26";
 import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { carregarDadosDaURL } from "./links-atendimento.mjs?v=26";

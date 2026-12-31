@@ -23,7 +23,7 @@ import { atualizarVisibilidadeChecklistFinalizacao } from "./diagnostico.mjs?v=2
 import {
   atualizarEstadoEnvio,
   mostrarPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=26";
+} from "./envio-estado.mjs?v=27";
 import {
   abrirWhatsApp,
   obterFotosComodatoEntrada,

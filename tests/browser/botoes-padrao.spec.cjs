@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
 // Padrão único de botão (o do "Sobre a F5 Tec"): arredondado, vidro 3D
-// perceptível em todos os clicáveis; selecionado segue verde/vermelho.
+// perceptível em todos os clicáveis; selecionado neutro nos segmentados.
 
 async function abrirCliente(page, width) {
   await page.setViewportSize({ width, height: 844 });
@@ -58,8 +58,9 @@ for (const width of [390, 1280]) {
     expect(voltar.raio).toBe("999px");
     expect(voltar.sombra).not.toBe("none");
     expect(voltar.brilho).toContain("linear-gradient");
-    // Pills Sim/Não: arredondadas; selecionado positivo verde, negativo
-    // vermelho (sobreposição 3D não apaga a cor semântica).
+    // Pills Sim/Não: controle segmentado (moldura única arredondada no
+    // grupo; segmentos retos por dentro) com selecionado neutro da paleta
+    // — sem verde/vermelho de semáforo nem vermelho de erro.
     const cores = await page.evaluate(() => {
       const coresDe = (nome, classe) => {
         const pill = document
@@ -81,7 +82,7 @@ for (const width of [390, 1280]) {
     });
     for (const pill of [cores.positivo, cores.negativo]) {
       expect(pill).not.toBeNull();
-      expect(pill.raio).toBe("999px");
+      expect(pill.raio).toBe("0px");
       expect(pill.depois).not.toBe(pill.antes);
     }
     const canais = (cor) =>
@@ -89,9 +90,14 @@ for (const width of [390, 1280]) {
         .match(/[\d.]+/g)
         .slice(0, 3)
         .map(Number);
-    const [rp, gp] = canais(cores.positivo.depois);
-    expect(gp).toBeGreaterThan(rp);
-    const [rn, gn] = canais(cores.negativo.depois);
-    expect(rn).toBeGreaterThan(gn);
+    const [rp, gp, bp] = canais(cores.positivo.depois);
+    const [rn, gn, bn] = canais(cores.negativo.depois);
+    // Neutro igual nos dois lados: o azul da ação domina (nada de
+    // verde de acerto num lado e vermelho de erro no outro).
+    expect(bp).toBeGreaterThanOrEqual(rp);
+    expect(bp).toBeGreaterThanOrEqual(gp);
+    expect(bn).toBeGreaterThanOrEqual(rn);
+    expect(bn).toBeGreaterThanOrEqual(gn);
+    expect(cores.positivo.depois).toBe(cores.negativo.depois);
   });
 }

@@ -38,16 +38,17 @@ function entrada({ navegador = false } = {}) {
   let source = `import { iniciarAplicacao } from './modules/aplicacao.mjs?v=27';\n`;
   source += `import { renderizarTermosCanonicos } from './modules/termos-canonicos.mjs?v=2';\n`;
   // Espelha o grafo real da entrada da página (app-entry também importa o mascote).
-  source += `import { iniciarTeczinho } from './modules/teczinho.mjs?v=26';\n`;
+  source += `import { iniciarTeczinho } from './modules/teczinho.mjs?v=33';\n`;
   arquivos.forEach((f, i) => {
-    const versão = [
-      "modules/aplicacao/acesso-navegacao.mjs",
-      "modules/aplicacao/eventos-formulario.mjs",
-      "modules/aplicacao/atendimento.mjs",
-      "modules/aplicacao/praticos-interface.mjs",
-    ].includes(f)
-      ? 27
-      : 26;
+    const versão =
+      {
+        "modules/aplicacao/acesso-navegacao.mjs": 27,
+        "modules/aplicacao/atendimento.mjs": 27,
+        "modules/aplicacao/praticos-interface.mjs": 27,
+        "modules/aplicacao/checklists.mjs": 27,
+        "modules/aplicacao/envio-estado.mjs": 27,
+        "modules/aplicacao/eventos-formulario.mjs": 28,
+      }[f] ?? 26;
     source += `import * as modulo${i} from './${f}?v=${versão}';\n`;
   });
   source += `import * as dados from './modules/atendimento-dados.mjs?v=26';\nimport * as utils from './utils.mjs?v=26';\n`;
@@ -67,7 +68,7 @@ renderizarTermosCanonicos(window.document);
 const app = iniciarAplicacao(window);
 `;
   if (navegador)
-    source += `await app.pronto;\ndocument.body.dataset.aplicacaoPronta = '1';\ndocument.body.classList.add('f5tec-pronto');\ndocument.getElementById('btnSobreF5Tec')?.addEventListener('click', () => window.F5TECBoot?.reapresentar());\ndocument.getElementById('buildSistema')?.append(document.createTextNode(' · build local'));\nif (window.document.getElementById('formOS')) iniciarTeczinho(window.document, { momento: 'chegada' });\ntry { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=32'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\n`;
+    source += `await app.pronto;\ndocument.body.dataset.aplicacaoPronta = '1';\ndocument.body.classList.add('f5tec-pronto');\ndocument.getElementById('btnSobreF5Tec')?.addEventListener('click', () => window.F5TECBoot?.reapresentar());\ndocument.getElementById('buildSistema')?.append(document.createTextNode(' · build local'));\nif (window.document.getElementById('formOS')) iniciarTeczinho(window.document, { momento: 'chegada' });\ntry { const { iniciarFluxoGuiado } = await import('./modules/fluxo-guiado.mjs?v=33'); app.iniciarGuia(iniciarFluxoGuiado); } catch { console.warn('Guia indisponível; formulário completo mantido.'); }\n`;
   return navegador ? marcarImports(source) : source;
 }
 function marcarImports(source) {

@@ -8,7 +8,7 @@ import {
   renderizarRegistrosOS,
   toggleTaxaDeslocamento,
 } from "./registros.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import { campoWorkflow } from "./workflow.mjs?v=26";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";
 

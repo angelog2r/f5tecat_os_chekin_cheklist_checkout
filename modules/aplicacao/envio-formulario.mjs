@@ -19,7 +19,7 @@ import {
   voltarEdicaoOrcamento,
 } from "./orcamento.mjs?v=26";
 import { irParaPrimeiraPendencia } from "./diagnostico.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import {
   desistenciaAdministrativa,
   registrarAceiteLocal,

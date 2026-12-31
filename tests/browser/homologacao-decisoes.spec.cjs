@@ -77,7 +77,7 @@ test("6/12/16: acesso local nativo, senha sintética, bloqueio e recarga sem exp
   expect(erros).toEqual([]);
 });
 
-test("4/9/14/16: triagem unida e Salvar OS sem janela/rede, senha não persistida e posição restaurada", async ({
+test("4/9/14/16: triagem uma pergunta por vez e Salvar OS sem janela/rede, senha não persistida e posição restaurada", async ({
   page,
 }) => {
   let popups = 0;
@@ -112,15 +112,16 @@ test("4/9/14/16: triagem unida e Salvar OS sem janela/rede, senha não persistid
       }
     }
     if (await page.locator("#perguntasTriagem").isVisible()) {
+      // Uma pergunta por vez: só o fieldset da pergunta atual está visível;
+      // o laço responde e avança até a próxima.
       await expect(
         page.locator("#perguntasTriagem fieldset:visible"),
-      ).toHaveCount(7);
-      const grupos = page.locator("#perguntasTriagem fieldset");
-      for (let j = 0; j < (await grupos.count()); j++) {
-        const radios = grupos.nth(j).locator("input[type=radio]");
-        const nao = grupos.nth(j).locator('input[value="Não"]');
-        await ((await nao.count()) ? nao : radios.first()).check();
-      }
+      ).toHaveCount(1);
+      const visivel = page.locator("#perguntasTriagem fieldset:visible");
+      const nao = visivel.locator('input[value="Não"]');
+      await (
+        (await nao.count()) ? nao : visivel.locator("input[type=radio]").first()
+      ).check();
       checklistUnido = true;
     }
     await page.locator("#flowNext").click();

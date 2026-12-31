@@ -45,7 +45,7 @@ import {
   prepararCheckoutPorEscolha,
   renderizarDiagnostico,
 } from "./diagnostico.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import { retomarOSDoLink } from "./links-atendimento.mjs?v=26";
 import { getHistorico } from "./historico-repositorio.mjs?v=26";
 import { cacheFotosBase64 } from "./fotos-processamento.mjs?v=26";

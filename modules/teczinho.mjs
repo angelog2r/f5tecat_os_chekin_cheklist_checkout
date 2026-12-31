@@ -94,9 +94,34 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   fala.setAttribute("role", "status");
   fala.textContent = "Ajuda?";
 
+  // Minimizar explícito: o × recolhe o balão pelo mesmo gesto do avatar
+  // (evento teczinho:ajuda), sem precisar tocar no personagem.
+  const fechar = doc.createElement("button");
+  fechar.type = "button";
+  fechar.className = "teczinho-fechar";
+  fechar.id = "teczinhoFechar";
+  fechar.setAttribute("aria-label", "Fechar a ajuda do Teczinho");
+  fechar.title = "Fechar ajuda";
+  // Sem texto no botão: o glifo vem do CSS (::before) e não polui o
+  // textContent da fala, lido por leitores de tela e testes.
+  fechar.addEventListener("click", (event) => {
+    event.stopPropagation();
+    doc.dispatchEvent(new win.CustomEvent("teczinho:ajuda", { bubbles: true }));
+  });
+
   avatar.append(foto);
   avatar.addEventListener("dragstart", (event) => event.preventDefault());
+  // O × mora dentro do balão: ancorado nele, nunca escapa da caixa do widget
+  // (na ajuda inline a raiz é static e um botão absoluto fugiria dela).
+  fala.append(fechar);
   raiz.append(avatar, fala);
+  // O fluxo troca a fala por textContent (apaga os filhos): um observador
+  // recoloca o × no balão sempre que ele é removido, sem custo quando fica.
+  if (win.MutationObserver) {
+    new win.MutationObserver(() => {
+      if (fechar.parentElement !== fala) fala.append(fechar);
+    }).observe(fala, { childList: true });
+  }
   doc.body.append(raiz);
   // Um diálogo modal pertence à top layer: o mascote precisa acompanhá-lo
   // para ser alcançável, sem interferir na abertura ou no fechamento.
@@ -130,6 +155,41 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   let posicaoAutomatica = false;
   let ancoragemInicialAtiva = true;
   const MARGEM_VISIVEL = 4;
+  // Área segura do aparelho (notch, barra de gestos): o avatar nasce e é
+  // ancorado somando os insetos do sistema à margem mínima.
+  let areasSegurasCache = null;
+  function areasSeguras() {
+    if (areasSegurasCache) return areasSegurasCache;
+    if (!doc.body) {
+      areasSegurasCache = { esquerda: 0, direita: 0, topo: 0, inferior: 0 };
+      return areasSegurasCache;
+    }
+    const sonda = doc.createElement("span");
+    sonda.className = "teczinho-sonda-area-segura";
+    doc.body.appendChild(sonda);
+    const cs = win.getComputedStyle(sonda);
+    const px = (valor) => {
+      const n = parseFloat(valor);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    areasSegurasCache = {
+      esquerda: px(cs.left),
+      direita: px(cs.right),
+      topo: px(cs.top),
+      inferior: px(cs.bottom),
+    };
+    sonda.remove();
+    return areasSegurasCache;
+  }
+  function margensSeguras() {
+    const a = areasSeguras();
+    return {
+      esquerda: MARGEM_VISIVEL + a.esquerda,
+      direita: MARGEM_VISIVEL + a.direita,
+      topo: MARGEM_VISIVEL + a.topo,
+      inferior: MARGEM_VISIVEL + a.inferior,
+    };
+  }
 
   // Área útil da tela, sem a barra de rolagem: a posição fixa é medida a partir
   // dela. Com innerWidth, o avatar encostava (e ficava sob) a barra.
@@ -153,15 +213,16 @@ export function iniciarTeczinho(doc, opcoes = {}) {
 
   function limitesVisiveis() {
     const { width, height } = dimensoesAvatar();
+    const m = margensSeguras();
     const maxLeft = Math.max(0, larguraVisivel() - width);
     const maxTop = Math.max(0, alturaVisivel() - height);
-    const margemX = Math.min(MARGEM_VISIVEL, maxLeft);
-    const margemY = Math.min(MARGEM_VISIVEL, maxTop);
+    const minLeft = Math.min(m.esquerda, maxLeft);
+    const minTop = Math.min(m.topo, maxTop);
     return {
-      minLeft: margemX,
-      maxLeft: Math.max(margemX, maxLeft - margemX),
-      minTop: margemY,
-      maxTop: Math.max(margemY, maxTop - margemY),
+      minLeft,
+      maxLeft: Math.max(minLeft, maxLeft - m.direita),
+      minTop,
+      maxTop: Math.max(minTop, maxTop - m.inferior),
     };
   }
 
@@ -197,14 +258,15 @@ export function iniciarTeczinho(doc, opcoes = {}) {
   function posicaoNoCanto(left, top) {
     const { width, height } = dimensoesAvatar();
     const canto = cantoDe(left, top);
+    const m = margensSeguras();
     return {
       canto,
       x: canto.endsWith("direita")
-        ? Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL)
-        : MARGEM_VISIVEL,
+        ? Math.max(m.esquerda, larguraVisivel() - width - m.direita)
+        : m.esquerda,
       y: canto.startsWith("inferior")
-        ? Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL)
-        : MARGEM_VISIVEL,
+        ? Math.max(m.topo, alturaVisivel() - height - m.inferior)
+        : m.topo,
     };
   }
 
@@ -362,10 +424,11 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     }
     if (restaurouPosicao) return;
     const { width, height } = dimensoesAvatar();
+    const m = margensSeguras();
     posicaoAutomatica = true;
     aplicarPosicao(
-      Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL),
-      Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL),
+      Math.max(m.esquerda, larguraVisivel() - width - m.direita),
+      Math.max(m.topo, alturaVisivel() - height - m.inferior),
     );
   }
   let observadorInicial;
@@ -507,13 +570,14 @@ export function iniciarTeczinho(doc, opcoes = {}) {
     if (direcao === "esquerda" || direcao === "direita") horizontal = direcao;
     else vertical = direcao;
     const { width, height } = dimensoesAvatar();
+    const m = margensSeguras();
     aplicarPosicao(
       horizontal === "direita"
-        ? Math.max(MARGEM_VISIVEL, larguraVisivel() - width - MARGEM_VISIVEL)
-        : MARGEM_VISIVEL,
+        ? Math.max(m.esquerda, larguraVisivel() - width - m.direita)
+        : m.esquerda,
       vertical === "inferior"
-        ? Math.max(MARGEM_VISIVEL, alturaVisivel() - height - MARGEM_VISIVEL)
-        : MARGEM_VISIVEL,
+        ? Math.max(m.topo, alturaVisivel() - height - m.inferior)
+        : m.topo,
     );
   });
   // Clicar no balão aberto esconde a fala (mesmo gesto de alternar do avatar).
@@ -563,7 +627,10 @@ export function iniciarTeczinho(doc, opcoes = {}) {
       posicionarAjudaContextual();
     });
   }
-  win.addEventListener("resize", programarReajuste);
+  win.addEventListener("resize", () => {
+    areasSegurasCache = null;
+    programarReajuste();
+  });
   win.visualViewport?.addEventListener("resize", programarReajuste);
   if (win.ResizeObserver) {
     const observador = new win.ResizeObserver(programarReajuste);

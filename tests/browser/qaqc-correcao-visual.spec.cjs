@@ -62,6 +62,9 @@ test("rodapé e espaçamento mantêm ordem, grade compacta e alvos acessíveis",
   page,
 }) => {
   await abrir(page);
+  // Contatos nascem recolhidos no fluxo: expande para medir a grade.
+  await page.locator(".site-footer-extra summary").click();
+  await expect(page.locator(".site-footer-extra")).toHaveAttribute("open", "");
   const layout = await page.evaluate(() => {
     const box = (seletor) =>
       document.querySelector(seletor).getBoundingClientRect();

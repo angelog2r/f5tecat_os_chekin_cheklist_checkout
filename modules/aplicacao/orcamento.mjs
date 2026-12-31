@@ -11,7 +11,7 @@ import { obterDadosPagamento, validarTroco } from "./pagamento.mjs?v=26";
 import {
   mostrarPendenciasDiagnostico,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=26";
+} from "./envio-estado.mjs?v=27";
 import {
   campoWorkflow,
   desistenciaAdministrativa,

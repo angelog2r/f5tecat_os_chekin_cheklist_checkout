@@ -7,7 +7,7 @@ import { registrarAceiteLocal } from "./workflow.mjs?v=26";
 import {
   atualizarEstadoEnvio,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=26";
+} from "./envio-estado.mjs?v=27";
 import {
   checklistSaidaCompleto,
   atualizarVisibilidadeChecklistFinalizacao,

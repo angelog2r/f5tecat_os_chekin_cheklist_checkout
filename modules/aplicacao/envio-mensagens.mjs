@@ -19,7 +19,7 @@ import {
   atualizarEstadoEnvio,
   mostrarPendenciasDiagnostico,
   obterPendenciasDiagnostico,
-} from "./envio-estado.mjs?v=26";
+} from "./envio-estado.mjs?v=27";
 import {
   abrirWhatsApp,
   obterFotoSalva,

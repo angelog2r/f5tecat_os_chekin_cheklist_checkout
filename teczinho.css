@@ -102,7 +102,7 @@ body.boot-active #teczinho {
   font-family: var(--f5-fonte);
   font-size: 0.85rem;
   line-height: 1.35;
-  max-width: min(16rem, calc(100vw - 24px));
+  max-width: min(14.5rem, calc(100vw - 24px));
   /* Sem rolagem interna: o rabinho (::before) precisa aparecer inteiro
      fora da caixa, ligando o balão ao personagem. Os textos de ajuda são
      curtos e o posicionamento mantém o conjunto dentro da tela. */
@@ -493,15 +493,8 @@ body[data-guided] .flow-controls:has(#flowNext[hidden]) {
 body[data-guided] .flow-controls:has(#flowNext[hidden]) #flowHint {
   grid-column: 1 / -1;
 }
-body[data-guided] .flow-redundant-label {
-  position: static !important;
-  width: auto !important;
-  height: auto !important;
-  margin: 0 0 8px !important;
-  overflow: visible !important;
-  clip: auto !important;
-  white-space: normal !important;
-}
+/* Rótulo que repete o título da etapa fica escondido (sr-only do
+   dark-tech.css): o título já diz o que o campo pede. */
 #flowTitle:focus-visible {
   outline: none;
 }
@@ -1731,7 +1724,7 @@ body[data-acesso-tecnico]:not([data-menu-assistencia])
    Teczinho não alcançar o botão do rodapé logo acima. */
 @media (max-width: 480px) {
   #teczinhoFala {
-    width: min(88vw, 340px);
+    width: min(80vw, 300px);
     max-width: none;
     padding: 7px 10px;
   }
@@ -1884,4 +1877,231 @@ body[data-guided] .site-footer {
     max-width: none;
     margin-inline: 12px;
   }
+}
+
+/* ===== Equilíbrio UI/UX (QA/QC): segmentado, neutro, reservas ===== */
+/* Sim/Não (até 3 opções) em controle segmentado único em todo o fluxo:
+   uma moldura só, segmentos iguais colados com divisória. Grupos longos
+   (4+ opções, textos corridos) mantêm as pills empilháveis de antes. */
+.radio-group:not(:has(> :nth-child(4))) {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 28%, var(--f5-borda));
+  border-radius: var(--f5-raio-pilula);
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 72%, transparent);
+  box-shadow: var(--f5-vidro-sombra);
+}
+.radio-group:not(:has(> :nth-child(4))) .radio-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+.radio-group:not(:has(> :nth-child(4))) .radio-pill + .radio-pill {
+  border-left: 1px solid color-mix(in srgb, var(--f5-acao) 18%, var(--f5-borda));
+}
+/* Selecionado neutro nos segmentados: destaque da paleta (ação), sem
+   verde/vermelho de semáforo e sem o vermelho de erro. */
+body[data-guided]
+  .radio-group:not(:has(> :nth-child(4)))
+  .radio-pill:has(input:checked) {
+  background-color: color-mix(
+    in srgb,
+    var(--f5-acao) 18%,
+    var(--f5-superficie-2)
+  );
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.22),
+    rgb(255 255 255 / 0.04) 45%,
+    rgb(0 0 0 / 0.18)
+  );
+  box-shadow: inset 0 0 0 2px var(--f5-acao);
+  color: var(--f5-texto);
+}
+/* Checkbox no padrão de vidro (aceite e demais linhas de verificação). */
+.checkbox-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 45%, var(--f5-borda));
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 85%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.25),
+    rgb(255 255 255 / 0.04) 45%,
+    rgb(0 0 0 / 0.2)
+  );
+  box-shadow: var(--f5-vidro-sombra);
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.checkbox-row input[type="checkbox"]:checked {
+  background-color: var(--f5-acao);
+  border-color: var(--f5-acao);
+}
+.checkbox-row input[type="checkbox"]:checked::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--f5-acao-texto);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.checkbox-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--f5-acao);
+  outline-offset: 2px;
+}
+/* Novo Atendimento discreto na navegação do fluxo: mesmo alvo de toque,
+   presença quieta (sem o vidro forte de Voltar/Continuar). */
+body[data-guided] .flow-controls #flowNewService {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--f5-texto-suave);
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 45%, transparent);
+  border-color: color-mix(in srgb, var(--f5-borda) 60%, transparent);
+}
+/* Fechar/minimizar do balão do Teczinho:× de vidro no canto do balão. */
+.teczinho-fala {
+  position: relative;
+}
+.teczinho-fechar {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: none;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  background-color: rgb(8 22 18 / 0.55);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--f5-sombra);
+}
+.teczinho:not(.teczinho-silencioso) .teczinho-fechar {
+  display: grid;
+}
+.teczinho[data-canto^="superior"] .teczinho-fechar {
+  top: auto;
+  bottom: 6px;
+}
+.teczinho-fechar:focus-visible {
+  outline: 2px solid var(--f5-acao);
+  outline-offset: 2px;
+}
+@media (max-width: 1023px) {
+  /* Espaço inferior reservado: o fim da página (rodapé, versão, ações)
+     nunca fica sob o Teczinho no canto. */
+  body[data-guided] .site-footer,
+  body[data-menu-assistencia] .site-footer {
+    padding-bottom: calc(172px + env(safe-area-inset-bottom));
+  }
+  /* Menu sem estouro horizontal: a cadeia do rodapé não soma margens
+     laterais à largura total. */
+  body[data-menu-assistencia] .site-footer {
+    margin-inline: 0 !important;
+    width: auto !important;
+  }
+}
+/* Termos em uma rolagem só: o texto integral rola com a página (sem caixa
+   interna), do começo ao aceite — nenhuma rolagem dentro de rolagem. */
+.terms-box,
+body[data-guided] .terms-box {
+  max-height: none;
+  overflow-y: visible;
+  overscroll-behavior: auto;
+}
+/* Senha digitada com mostrar/ocultar: campo e botão na mesma linha. */
+.senha-campo {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.senha-campo input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.btn-senha-olho {
+  flex: 0 0 auto;
+  min-height: var(--f5-alvo-toque);
+  padding: 8px 14px;
+  border-radius: var(--f5-raio-pilula);
+  border: 1px solid color-mix(in srgb, var(--f5-acao) 45%, var(--f5-borda));
+  background-color: color-mix(in srgb, var(--f5-superficie-2) 85%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.25),
+    rgb(255 255 255 / 0.04) 45%,
+    rgb(0 0 0 / 0.2)
+  );
+  box-shadow: var(--f5-vidro-sombra);
+  color: var(--f5-texto);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-senha-olho[aria-pressed="true"] {
+  background-color: var(--f5-acao);
+  color: var(--f5-acao-texto);
+}
+/* Cabeçalho sem cobrir o topo ao rolar: alvos ganham respiro além da
+   barra fixa e o título continua com a margem própria já existente. */
+body[data-guided]:not([data-menu-assistencia]) .card {
+  scroll-margin-top: 84px;
+}
+/* Marca presente sem distorcer: altura maior na mesma proporção natural
+   e subtítulo legível ao lado, também no celular. */
+body[data-guided]:not([data-menu-assistencia]) .abertura-neon-logo {
+  height: 56px;
+  max-width: min(205px, 54vw);
+}
+body[data-guided] .tech-edition {
+  font-size: 10px;
+}
+body[data-guided] .tech-eyebrow {
+  font-size: 9px;
+}
+/* Sonda de área segura do Teczinho (lida via getComputedStyle em JS). */
+.teczinho-sonda-area-segura {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  left: env(safe-area-inset-left);
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+}
+/* O texto do balão não corre sob o botão de fechar. */
+.teczinho-fala {
+  padding-inline-end: 42px;
+}
+/* × do balão como glifo CSS: o botão fica sem texto próprio. */
+.teczinho-fechar::before {
+  content: "×";
+  font-size: 17px;
+  line-height: 1;
 }

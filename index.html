@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./boot.css?v=14">
   <link rel="stylesheet" href="./dark-tech.css?v=10">
   <link rel="stylesheet" href="./componentes.css?v=14">
-  <link rel="stylesheet" href="./teczinho.css?v=9">
+  <link rel="stylesheet" href="./teczinho.css?v=10">
 </head>
 <body>
 
@@ -304,10 +304,13 @@
       </div>
       <div class="field">
         <label for="senha">Senha de Desbloqueio *</label>
-        <small id="ajudaSenhaDispositivo" class="field-note">Informe a senha ou desenhe o padrão abaixo. Se o aparelho não tiver bloqueio, informe “Sem senha”. A senha ou padrão será incluído somente no check-in enviado ao WhatsApp oficial da assistência, para testes e manutenção. Não fica no histórico, rascunhos ou link técnico.</small>
-        <input type="password" id="senha" required pattern=".*\S.*" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha ou desenhe abaixo">
+        <small id="ajudaSenhaDispositivo" class="field-note">Informe a senha digitada para desbloquear o aparelho. Se não houver bloqueio, escreva “Sem senha”. Uso somente no check-in enviado à assistência, para testes e manutenção. Não fica no histórico, rascunhos ou link técnico.</small>
+        <div class="senha-campo">
+          <input type="password" id="senha" required pattern=".*\S.*" aria-describedby="ajudaSenhaDispositivo" autocomplete="off" placeholder="Senha do aparelho">
+          <button type="button" id="mostrarSenha" class="btn-senha-olho" aria-pressed="false" aria-controls="senha" aria-label="Mostrar senha">Mostrar</button>
+        </div>
         <div class="pattern-helper">
-          <small id="padraoAjuda">Senha de desenho? Toque na ordem:</small>
+          <small id="padraoAjuda">Padrão de desbloqueio — toque nos pontos na ordem, se o aparelho usar desenho:</small>
           <div class="pattern-grid" role="group" aria-describedby="padraoAjuda">
             <button type="button" class="dot-btn" aria-pressed="false" data-ponto="1" aria-label="Ponto 1">1</button>
             <button type="button" class="dot-btn" aria-pressed="false" data-ponto="2" aria-label="Ponto 2">2</button>
@@ -1247,7 +1250,7 @@
 
 <footer class="site-footer" role="contentinfo">
   <div class="site-footer-content">
-    <details class="site-footer-extra" open>
+    <details class="site-footer-extra">
       <summary>Contato e redes da F5 Tec</summary>
       <p class="site-footer-contato"><strong>F5 Tec Assistência Técnica</strong></p>
       <p class="site-footer-links">

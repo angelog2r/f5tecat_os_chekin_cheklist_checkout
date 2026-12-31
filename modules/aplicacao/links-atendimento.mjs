@@ -1,5 +1,5 @@
 import { camposEntradaAparelho } from "../atendimento-dados.mjs?v=26";
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=26";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=27";
 // links-atendimento: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
@@ -13,8 +13,8 @@ import { mostrarAlerta, radioValor } from "./dialogos.mjs?v=26";
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+} from "./checklists.mjs?v=27";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import { campoWorkflow, validarAceiteReferencia } from "./workflow.mjs?v=26";
 import { alternarModo } from "./acesso-navegacao.mjs?v=27";
 import { avisarFotosRascunho } from "./fotos-interface.mjs?v=26";

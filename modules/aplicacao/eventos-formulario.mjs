@@ -47,7 +47,7 @@ import {
   atualizarPerfilAtendimento,
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=26";
+} from "./checklists.mjs?v=27";
 import {
   abrirCalendario,
   abrirCalendarioRetirada,
@@ -66,7 +66,7 @@ import {
   atualizarVisibilidadeChecklistFinalizacao,
   irParaPrimeiraPendencia,
 } from "./diagnostico.mjs?v=26";
-import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=26";
+import { atualizarEstadoEnvio } from "./envio-estado.mjs?v=27";
 import {
   campoWorkflow,
   registrarAceiteLocal,
@@ -723,6 +723,20 @@ export function conectarEventosFormulario() {
           b.setAttribute("aria-pressed", "false");
         });
       }
+    });
+  // Mostrar/ocultar a senha digitada (o padrão desenhado não é texto).
+  const mostrarSenha = document.getElementById("mostrarSenha");
+  if (mostrarSenha && senhaInput)
+    mostrarSenha.addEventListener("click", () => {
+      const visivel = senhaInput.type === "text";
+      senhaInput.type = visivel ? "password" : "text";
+      mostrarSenha.setAttribute("aria-pressed", String(!visivel));
+      mostrarSenha.setAttribute(
+        "aria-label",
+        visivel ? "Mostrar senha" : "Ocultar senha",
+      );
+      mostrarSenha.textContent = visivel ? "Mostrar" : "Ocultar";
+      senhaInput.focus();
     });
   cpfInput = document.getElementById("cpf");
   if (cpfInput) {

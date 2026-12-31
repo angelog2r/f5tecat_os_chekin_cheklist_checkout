@@ -293,7 +293,7 @@ test("Guiado: uma pergunta, obrigatoriedade, CPF, Enter e voltar sem perder dado
   expect(errors).toEqual([]);
 });
 
-test("Guiado: condicionais, preservação ao voltar, calendário e neon por opção", async ({
+test("Guiado: condicionais, preservação ao voltar, calendário e selecionado neutro", async ({
   page,
 }) => {
   await abrir(page);
@@ -335,16 +335,19 @@ test("Guiado: condicionais, preservação ao voltar, calendário e neon por opç
   );
   const positive = page.locator(`input[name="${name}"][value="Sim"]`);
   await positive.check();
-  const green = await positive.evaluate(
+  const sombraPositivo = await positive.evaluate(
     (el) => getComputedStyle(el.closest("label")).boxShadow,
   );
   const negative = page.locator(`input[name="${name}"][value="Não"]`);
   await negative.check();
-  const red = await negative.evaluate(
+  const sombraNegativo = await negative.evaluate(
     (el) => getComputedStyle(el.closest("label")).boxShadow,
   );
-  expect(green).not.toBe("none");
-  expect(red).not.toBe(green);
+  // Selecionado neutro: mesmo anel interno (ação) nos dois lados — sem
+  // verde de acerto num lado e vermelho de erro no outro.
+  expect(sombraPositivo).not.toBe("none");
+  expect(sombraPositivo).toContain("inset");
+  expect(sombraNegativo).toBe(sombraPositivo);
 });
 
 test("Guiado: Novo Atendimento confirma, cancela sem perder dados e reinicia no check-in", async ({
@@ -425,6 +428,12 @@ test("Guiado: acessível, sem overflow e sem animação obrigatória em celular"
 }) => {
   await abrir(page);
   await page.evaluate(axe.source);
+  // Contatos nascem recolhidos no fluxo; o resumo expande sob demanda.
+  await expect(page.locator(".site-footer-extra")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+  await page.locator(".site-footer-extra summary").click();
   await expect(page.locator(".site-footer-extra")).toHaveAttribute("open", "");
   const youtube = page
     .getByRole("contentinfo")
