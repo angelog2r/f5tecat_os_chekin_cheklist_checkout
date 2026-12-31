@@ -156,20 +156,19 @@ test("nome tem apenas balão; CPF usa uma fala própria sem repetir a nota", (t)
 
 test("Teczinho orienta com falas práticas nos termos e no checklist do cliente", (t) => {
   const { doc, guia } = abrir(t);
-  const falas = [
-    [
-      "perguntasTriagem",
-      "Responda esse checklist rapidinho para a gente fazer a entrada do aparelho (check-in).",
-    ],
-    [
-      "blocoTermos",
-      "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.",
-    ],
-  ];
-  for (const [id, fala] of falas) {
-    assert.equal(guia.revelar(doc.getElementById(id)), true, id);
-    assert.equal(doc.getElementById("teczinhoFala").textContent, fala, id);
-  }
+  // Checklist uma pergunta por vez: a fala é a da pergunta revelada.
+  const primeira = doc.querySelector("#perguntasTriagem input[type='radio']");
+  assert.ok(primeira, "triagem tem perguntas");
+  assert.equal(guia.revelar(primeira), true, "perguntasTriagem");
+  assert.match(
+    doc.getElementById("teczinhoFala").textContent,
+    /Me responde rapidinho pra gente seguir\.$/,
+  );
+  assert.equal(guia.revelar(doc.getElementById("blocoTermos")), true);
+  assert.equal(
+    doc.getElementById("teczinhoFala").textContent,
+    "Leia e aceite os termos tudinho e marque que concorda, para não dar confusão depois.",
+  );
 });
 
 test("Ajuda substitui a explicação longa por um painel contextual, sem caixa vazia ou duplicada", (t) => {

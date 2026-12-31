@@ -68,12 +68,15 @@ test("balão contextual tem contraste alto e fecha com Escape", async ({
   );
 });
 
-test("rodapé começa com contatos expandidos em grade compacta", async ({
+test("rodapé começa com contatos recolhidos no fluxo e expande ao toque", async ({
   page,
 }) => {
   await page.goto("./?sem-instrumentacao=1");
   await fecharSobre(page);
   const contatos = page.locator(".site-footer-extra");
+  // Recolhido por padrão no fluxo; o resumo expande para a grade compacta.
+  await expect(contatos).not.toHaveAttribute("open", "");
+  await contatos.locator("summary").click();
   await expect(contatos).toHaveAttribute("open", "");
   await expect(contatos.locator("a")).toHaveCount(6);
   expect(

@@ -25,7 +25,13 @@ import { renderizarDiagnostico } from "./diagnostico.mjs?v=26";
 import { atualizarStatusOS } from "./historico-interface.mjs?v=26";
 import { atualizarPrioridadesChecklist } from "./escolhas-servicos.mjs?v=26";
 
-export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
+export function criarGrupoOpcoes(
+  contId,
+  lista,
+  opcoesPadrao,
+  prefixo,
+  obrigatorio = false,
+) {
   const cont = document.getElementById(contId);
   if (!cont) return;
   cont.replaceChildren();
@@ -58,6 +64,7 @@ export function criarGrupoOpcoes(contId, lista, opcoesPadrao, prefixo) {
       inp.type = "radio";
       inp.name = chave;
       inp.value = op;
+      if (obrigatorio) inp.required = true;
       if (chave === "comodato")
         inp.addEventListener("change", atualizarCamposComodato);
       if (chave.startsWith("hw_"))
@@ -141,7 +148,7 @@ export function atualizarCamposEntrega() {
 }
 
 export function prepararChecklists() {
-  criarGrupoOpcoes("perguntasTriagem", itensTriagem, [], "");
+  criarGrupoOpcoes("perguntasTriagem", itensTriagem, [], "", true);
   atualizarPerfilAtendimento({ restaurar: true });
 }
 

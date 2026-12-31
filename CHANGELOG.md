@@ -5,6 +5,23 @@ releases antigas sem verificação. As versões abaixo não recebem datas
 retroativas. A partir da 1.29.1 as entradas antigas guardam o essencial de cada
 versão; o detalhe narrativo integral segue recuperável no histórico Git.
 
+## [1.34.5]
+
+### Equilíbrio de UI/UX pelo QA/QC
+
+- Teczinho inteiro com balão menor em vidro transparente, fechar/minimizar,
+  área segura e espaço inferior reservado, sem cobrir botões, campos,
+  títulos nem rodapé.
+- Senha numérica e senha de desenho separadas e claras, erro específico
+  junto ao campo e mostrar/ocultar a senha digitada.
+- Checklist uma pergunta por vez, selecionado neutro e grade uniforme.
+- Termos com uma rolagem só, aceite sem inválido inicial e botão de revisar
+  desabilitado explicado.
+- Menu técnico sem corte horizontal e grade simétrica; título sem repetir
+  o rótulo, logo sem distorção com subtítulo legível, contatos do rodapé
+  recolhidos no fluxo, larguras únicas, Novo Atendimento discreto com
+  confirmação e Sim/Não segmentados em todo o fluxo.
+
 ## [1.34.4]
 
 ### Teczinho, títulos, logo e larguras

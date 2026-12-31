@@ -153,6 +153,8 @@ export function atualizarEstadoEnvio() {
     atualizarIndicadoresPendencia(estado.validacaoIniciada);
     btn.classList.toggle("awaiting-completion", !pronto);
     btn.setAttribute("aria-disabled", String(!pronto));
+    // Desabilitado de fato até ficar pronto; o texto explica o que falta.
+    btn.disabled = !pronto;
     txt.textContent = pronto ? "Revisar respostas" : "Verificar Preenchimento";
     return pronto;
   }

@@ -3,7 +3,7 @@ import {
   limparComprovantePDF,
   atualizarSolicitacaoComprovantePDF,
 } from "./comprovante-pdf.mjs?v=26";
-import { atualizarPerfilAtendimento } from "./checklists.mjs?v=26";
+import { atualizarPerfilAtendimento } from "./checklists.mjs?v=27";
 // restauracao-atendimento: contratos ES explícitos, sem efeitos na importação.
 import { estado } from "./estado.mjs?v=26";
 import {
@@ -30,7 +30,7 @@ import {
 import {
   atualizarCampoAcessorios,
   atualizarCamposEntrega,
-} from "./checklists.mjs?v=26";
+} from "./checklists.mjs?v=27";
 import {
   atualizarDiaSemanaAgendamento,
   atualizarDiaSemanaColeta,

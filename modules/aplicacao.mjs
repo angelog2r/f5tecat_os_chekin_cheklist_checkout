@@ -19,8 +19,8 @@ import {
 import { obterFotoSalva } from "./aplicacao/acesso-navegacao.mjs?v=27";
 import { validarCPF } from "../utils.mjs?v=26";
 import { prepararContexto } from "./aplicacao/contexto.mjs?v=26";
-import { prepararChecklists } from "./aplicacao/checklists.mjs?v=26";
-import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=27";
+import { prepararChecklists } from "./aplicacao/checklists.mjs?v=27";
+import { conectarEventosFormulario } from "./aplicacao/eventos-formulario.mjs?v=28";
 import {
   prepararAcessoNavegacao,
   prepararConfiguracoes,
